@@ -83,14 +83,6 @@ pub fn chunked(headers: [Header]) -> Bool {
     (first_header(headers, "transfer-encoding") ?? "").lower().contains("chunked")
 }
 
-/// The data of a body sent in chunks, without the chunk sizes and the
-/// trailers; none until the last chunk (size 0) has come, or when the
-/// chunks are not well formed.
-pub fn dechunk(body: Bytes) -> Bytes? {
-    const whole = unchunk(body) ?? return none
-    whole.data
-}
-
 /// The length a message's `content-length` header gives, or none when it
 /// has none (spec 14.11). A value that isn't a number of bytes (digits
 /// only) fails, naming the header and the value.
@@ -121,15 +113,6 @@ pub fn whole(data: Bytes) -> (message: Message, used: Int)? ! HttpError {
     }
     const done = Message(first: m.first, headers: m.headers, body: m.body[:length])
     (message: done, used: head + length)
-}
-
-/// The answer to a `HEAD` request in `data`: its head alone, which has no
-/// body whatever its `content-length` says (spec 14.11), and how many bytes
-/// it took; none until the head has come.
-pub fn whole_head(data: Bytes) -> (message: Message, used: Int)? {
-    const m = parse(data) ?? return none
-    const head = Message(first: m.first, headers: m.headers, body: Bytes([]))
-    (message: head, used: data.len() - m.body.len())
 }
 
 /// A body sent in chunks: its data, and how many bytes of `body` it

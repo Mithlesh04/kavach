@@ -104,21 +104,16 @@ pub fn call(method: String, url: String, given: [Header], body: Bytes) -> Respon
         }
     }
     head = head + `content-length: {body.len()}{message.crlf()}connection: close{message.crlf()}{message.crlf()}`
-    const all = exchange(conn, head.bytes() + body) catch e => {
+    conn.write(head.bytes() + body) catch e => {
+        conn.close()
         fail HttpError.Network(error: e)
     }
-    const reply = message.parse(all) ?? fail HttpError.BadMessage(reason: "the response is not HTTP")
-    const parts = reply.first.split(" ")
-    const status = Int(parts.get(1) ?? "") catch e => {
-        fail HttpError.BadMessage(reason: `no status in \`{reply.first}\``)
+    const response = read_response(conn, method, name) catch e => {
+        conn.close()
+        fail e
     }
-    const _length = try message.content_length(reply.headers)
-    const body = if message.chunked(reply.headers) {
-        message.dechunk(reply.body) ?? fail HttpError.BadMessage(reason: "a chunked body is cut off")
-    } else {
-        reply.body
-    }
-    Response(status: status, headers: reply.headers, body: body)
+    conn.close()
+    response
 }
 
 /// A connection to `target`; with TLS, HTTP/2 is offered too.
@@ -129,16 +124,79 @@ pub fn connect(target: Target) -> Connection ! NetError uses Net {
     try net.connect(target.host)
 }
 
-/// Sends `data` on `conn` and reads everything that comes back.
-pub fn exchange(conn: Connection, data: Bytes) -> Bytes ! NetError uses Net {
-    try conn.write(data)
-    let all = Bytes([])
+/// The response to a `method` request, read from `conn` (spec 14.11,
+/// RFC 9112 6.3). Its body is sized by `content-length` or chunks, and
+/// without either runs until the server closes the connection. `host`
+/// names the server in errors.
+pub fn read_response(conn: Connection, method: String, host: String) -> Response ! HttpError uses Net {
+    let data = Bytes([])
+    let closed = false
     while true {
-        const piece = (try conn.read()) ?? break
-        all = all + piece
+        if let m = message.parse(data) {
+            const status = try status_of(m.first)
+            // An interim answer (`103 Early Hints`): the real one follows.
+            if status >= 100 and status < 200 and status != 101 {
+                data = data[data.len() - m.body.len():]
+                continue
+            }
+            const length = try message.content_length(m.headers)
+            if let body = try body_of(m, status, method, length, closed) {
+                return Response(status: status, headers: m.headers, body: body)
+            }
+        }
+        if closed {
+            fail HttpError.BadMessage(reason: "the response is not HTTP")
+        }
+        const gone = NetError.Failed(address: host, reason: "the server closed the connection")
+        // Windows reports a connection the server closed as aborted or
+        // reset when it is read, where Linux gives its end.
+        const piece = conn.read() catch e => {
+            fail HttpError.Network(error: if data.is_empty() { gone } else { e })
+        }
+        if let p = piece {
+            data = data + p
+        } else if data.is_empty() {
+            fail HttpError.Network(error: gone)
+        } else {
+            closed = true
+        }
     }
-    conn.close()
-    all
+    fail HttpError.BadMessage(reason: "no response")
+}
+
+/// The status in a response's first line.
+fn status_of(first: String) -> Int ! HttpError {
+    Int(first.split(" ").get(1) ?? "") catch e => fail HttpError.BadMessage(reason: `no status in \`{first}\``)
+}
+
+/// The body of response `m` once all of it has come; none until then.
+/// `closed` says the server has closed the connection.
+fn body_of(m: Message, status: Int, method: String, length: Int?, closed: Bool) -> Bytes? ! HttpError {
+    if method == "HEAD" or status == 101 or status == 204 or status == 304 {
+        return Bytes([])
+    }
+    if message.chunked(m.headers) {
+        if let whole = message.unchunk(m.body) {
+            return whole.data
+        }
+        if closed {
+            fail HttpError.BadMessage(reason: "a chunked body is cut off")
+        }
+        return none
+    }
+    if let n = length {
+        if m.body.len() >= n {
+            return m.body[:n]
+        }
+        if closed {
+            fail HttpError.BadMessage(reason: `the body is cut off: {m.body.len()} of its {n} bytes came`)
+        }
+        return none
+    }
+    if closed {
+        return m.body
+    }
+    none
 }
 
 pub fn from_h2(e: H2Error) -> HttpError {
