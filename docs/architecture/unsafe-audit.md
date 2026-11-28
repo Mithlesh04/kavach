@@ -211,6 +211,7 @@ Each is fixed with a test that fails before the fix. Each finding says when it w
   - Fixed 2026-11-28, "Require an ASCII separator to split text at a byte", test `runtime/native/src/text_items.rs` (`splitting_at_a_byte_inside_a_character_is_refused`, which failed before). `split_at_byte` asserts it (one compare a call), and `push_part`, private already, says what it needs.
 - **rt_json_tape.rs:92-97 (`Doc::str`):** its soundness rests on `Builder::string`'s pointer-range test (rt_json_build.rs:51) and on `finish` receiving a byte-identical `base`. `Doc`'s fields are `pub`.
   - Make the fields private, and `debug_assert` the base length in `finish`.
+  - Fixed 2026-11-28, "Keep a JSON document's fields private", tests `runtime/native/src/rt_json_build.rs` (`a_document_given_other_text_is_refused`, which failed before, and `a_document_reads_its_strings_from_its_text`). `Doc::new` is `pub(crate)`, for `Builder::finish` only.
 - **lists.rs:104-127 (`room_for_limit`):** relies on `shrink_to` and `reserve_exact` giving exactly the capacity asked for. Std doesn't promise that. Rebuild the buffer exactly instead (part of (a) 1). Fixed 2026-11-26 with (a) 1: the buffer is made again with `Vec::with_capacity`, which std promises is exact.
 - **rt_bytes.rs:230-231:** `unsafe fn crc32c_sse` has no `# Safety` doc ("the caller checked sse4.2").
 

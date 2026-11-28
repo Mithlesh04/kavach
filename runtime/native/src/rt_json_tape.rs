@@ -58,14 +58,22 @@ pub fn container(kind: u64, i: usize) -> u64 {
     kind << 60 | i as u64
 }
 
-/// One parsed document.
+/// One parsed document. Its fields are private: `str` trusts that each
+/// word covers whole strings or numbers of `text` or `side`, which only
+/// `Builder` makes sure of.
 pub struct Doc {
-    pub text: Box<str>,
-    pub side: Box<str>,
-    pub nodes: Box<[u64]>,
+    text: Box<str>,
+    side: Box<str>,
+    nodes: Box<[u64]>,
 }
 
 impl Doc {
+    /// The document `Builder::finish` made: `text` is the text the builder
+    /// was given (or empty), `side` and `nodes` its own.
+    pub(crate) fn new(text: Box<str>, side: Box<str>, nodes: Box<[u64]>) -> Doc {
+        Doc { text, side, nodes }
+    }
+
     /// The bytes of string or number `w`.
     pub fn bytes(&self, w: u64) -> &[u8] {
         let (side, off, len) = if w & LONG != 0 {
@@ -93,7 +101,9 @@ impl Doc {
     pub fn str(&self, w: u64) -> &str {
         // SAFETY: the document's text and side text are `str`s, and a
         // word covers a whole string or number of them (`Builder`), which
-        // starts and ends between characters.
+        // starts and ends between characters. Places in `text` are places
+        // in the text the builder was given, of which `text` is a copy
+        // (`Builder::finish`); only the builder makes a `Doc`.
         unsafe { std::str::from_utf8_unchecked(self.bytes(w)) }
     }
 
