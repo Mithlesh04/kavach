@@ -201,6 +201,8 @@ fn work() {
 - **Checked file by file.** Opening a file checks the whole program. After that, an edit that changes only what is inside the bodies of functions, methods and tests checks that file alone: the other files are read for their declarations, and for the bodies the file can reach through its calls or that name what it declares. So in a big project, a change inside a function doesn't check every other function again. The other files keep the messages they had.
 - An edit that changes a declaration (a signature, a type, a `use`, a constant, or the lines between items), a file opened, or a file saved checks the whole program again, and every file's messages are shown anew. Until then, a file that only another file's body change affects (a `pub` function no longer used anywhere) shows its old messages.
 - A program whose tags' checkers or models' providers run while it is checked (10.15, 8.4) is checked whole, as their code may be anywhere.
+- A file never saved yet has no folder, so no project and no `kavach.toml`: it is checked alone, with the default settings.
+- **A crash is not the end.** The server checks as deep a program as `kavach check` does. A check that crashes all the same is a bug in Kavach: the file shows one error on its first line, saying so, and the server goes on answering.
 
 ## Open questions
 

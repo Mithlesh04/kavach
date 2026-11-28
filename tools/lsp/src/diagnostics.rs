@@ -32,18 +32,35 @@ pub fn check(
 ) -> (Compiled, Option<String>) {
     let was_quick = quick.is_some();
     let (mut compiled, config_error) = compile(path, text, &open, quick);
-    let c = &compiled;
-    let runs_code = !c.literal_uses.is_empty()
-        || !c.ai_written.is_empty()
-        || c.resolution.builtin_fn("std.ai", "wire").is_some();
-    if was_quick && runs_code {
+    if was_quick && runs_code(&compiled) {
         return check(path, text, open, None);
     }
-    if runs_code && !compiled.has_errors() {
-        let found = kavach_interp::check_literals(&compiled);
+    run_checkers(&mut compiled);
+    (compiled, config_error)
+}
+
+/// A document not saved yet (an `untitled:` one) has no folder, so no
+/// project and no `kavach.toml`: it is checked alone, as a single file
+/// with the default settings, named `name`.
+pub fn check_alone(name: &str, text: &str) -> (Compiled, Option<String>) {
+    let mut compiled = kavach_driver::compile(text, name, Options::default());
+    run_checkers(&mut compiled);
+    (compiled, None)
+}
+
+/// Whether checking the program runs Kavach code: tags' checkers or
+/// models' providers.
+fn runs_code(c: &Compiled) -> bool {
+    !c.literal_uses.is_empty()
+        || !c.ai_written.is_empty()
+        || c.resolution.builtin_fn("std.ai", "wire").is_some()
+}
+
+fn run_checkers(compiled: &mut Compiled) {
+    if runs_code(compiled) && !compiled.has_errors() {
+        let found = kavach_interp::check_literals(compiled);
         compiled.messages.extend(found);
     }
-    (compiled, config_error)
 }
 
 fn compile(
@@ -156,5 +173,20 @@ pub fn config_diagnostic(error: &str) -> Value {
         "severity": 1,
         "source": "kavach",
         "message": format!("kavach.toml: {error}"),
+    })
+}
+
+/// The diagnostic for a check that panicked: a bug in Kavach, not in the
+/// file. The server keeps running.
+pub fn internal_error(panic: &str) -> Value {
+    let at = json!({"line": 0, "character": 0});
+    json!({
+        "range": {"start": at, "end": at},
+        "severity": 1,
+        "source": "kavach",
+        "message": format!(
+            "internal error: the check of this file crashed ({panic}). \
+             This is a bug in Kavach; please report it with the file."
+        ),
     })
 }

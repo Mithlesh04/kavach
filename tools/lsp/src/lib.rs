@@ -257,10 +257,14 @@ impl Server {
                 .collect();
         };
         for (uri, quick) in dirty.into_iter().zip(quick) {
-            let Some(path) = self.docs.get(&uri).and_then(|d| d.path.clone()) else {
-                continue; // not saved yet: no project, no kavach.toml
+            let Some(doc) = self.docs.get(&uri) else {
+                continue;
             };
+            // Not saved yet: no project, no kavach.toml, checked alone.
+            let alone = doc.path.is_none();
+            let path = doc.path.clone().unwrap_or_else(|| uri.clone());
             let job = checking::Job {
+                alone,
                 text: self.docs[&uri].text.clone(),
                 open: self
                     .docs
@@ -296,8 +300,15 @@ impl Server {
             }
             return Vec::new();
         }
+        let checked = match checked {
+            Ok(checked) => checked,
+            Err(panic) => {
+                let error = diagnostics::internal_error(&panic);
+                return vec![publish(&done.uri, vec![error])];
+            }
+        };
         *self.last.borrow_mut() = Some((done.path.clone(), done.version, checked.clone()));
-        if !done.quick {
+        if !done.quick && self.docs[&done.uri].path.is_some() {
             self.whole = quick::Whole::of(self, &done.path);
         }
         self.published(&done.uri, &done.path, &checked, done.quick)
@@ -329,7 +340,9 @@ impl Server {
             return Vec::new();
         };
         let Some(path) = doc.path.clone() else {
-            return Vec::new(); // not saved yet: no project, no kavach.toml
+            // Not saved yet: no project, no kavach.toml, checked alone.
+            let checked = Arc::new(diagnostics::check_alone(uri, &doc.text));
+            return self.published(uri, uri, &checked, false);
         };
         let checked = if quick {
             let outlines = &mut *self.outlines.borrow_mut();
