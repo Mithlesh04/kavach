@@ -301,20 +301,20 @@ Inlining and `unrecurse` change frame sizes, so a program near the stack limit c
 ## Cheap fixes (small and safe, can be done now)
 
 1. **Raise the native cross-check floor** from 85 (`tools/cli/tests/native.rs:219`) to the number that runs today, or assert that every runnable file was checked.
-2. **Check the `// error:` markers.** In `checker/tests/spec_sync.rs:71-74`, require exactly one error per marked line, and require that its text contains the marker's text. First run it as a report, to see how many tests differ.
+2. **Check the `// error:` markers.** In `checker/tests/spec_sync.rs:71-74`, require exactly one error per marked line, and require that its text contains the marker's text. First run it as a report, to see how many tests differ. **Done 2026-11-29** (`spec_sync` requires, on each marked line, exactly one error holding the marker's text, and no error on another line. Its first run: 406 of 687 marked files differed. 399 markers were stale, with the right error in other words: they now quote the compiler's message. 7 lines had two errors. Fixed: two `inout` arguments naming one variable reported twice; a list literal reporting every item a type argument refused; the parser reporting again after a misplaced `...rest`; a name that a top-level `const (a, b)` takes apart called "not defined"; a value's name suggested as a type's (`did you mean `Mul`?`); `try` in a module constant naming "`a module constant`" as if it were a function. Two tests had two real mistakes on one line and now have one.)
 3. **One "changes its receiver" function.** Make `checker::changes_in_place` public and use it from `interp/src/receivers.rs:20` and `kir/src/lower_lambda/scan.rs:11`. Add a test with `pop` and the text builder's methods.
-4. **No silent `Unit`.** In `kir/src/lower_expr.rs:19`, a missing type should be a lowering error (`Unsupported`, with its line), or at least a `debug_assert`.
-5. **Read `kavach.toml` once.** The driver puts the log, drop, agent and NaN-watch settings into `Compiled` or the options. KIR stops calling `Config::for_file` (5 places) and `watch_nan`.
+4. **No silent `Unit`.** In `kir/src/lower_expr.rs:19`, a missing type should be a lowering error (`Unsupported`, with its line), or at least a `debug_assert`. **Done 2026-11-29** (the checker gives `()` to a block given to a call and to an optional call on a line of its own; `ty_of` returns `Unsupported` at the line; tests in `kir/src/lower_expr/tests.rs`, and `every_program_lowers` in `tools/cli/tests/native.rs` lowers every program without building it).
+5. **Read `kavach.toml` once.** The driver puts the log, drop, agent and NaN-watch settings into `Compiled` or the options. KIR stops calling `Config::for_file` (5 places) and `watch_nan`. **Done 2026-11-29** (`Compiled::config` and `Compiled::watch_nan`, read once in `compile_sources`; KIR, the interpreter and `agent_config` read them; test `kavach_toml_is_read_once_when_compiling` in `driver/tests/settings.rs`).
 6. **Add `KAVACH_PASSES`** in `passes.rs` as section 6 describes, with `KAVACH_NO_SROA` folded in, documented in `kir/README.md`.
 7. **Unit tests for `moves.rs` and `exits.rs`:** operand order for calls with named arguments, record literals and method receivers (spec 3.10); and an early exit in the middle of an expression.
-8. **Bring the docs up to date:**
+8. **Bring the docs up to date.** **Done 2026-11-29** (all five below; every source file of the compiler crates has its README row):
    - `overview.md`: add the interpreter, WGSL and `runtime/native`; replace the runtime table, whose four folders (`memory`, `tasks`, `agents`, `durable`) hold only `.gitkeep`; say that the driver stops after checking.
    - `compiler/README.md`: it still says "89 of the conformance tests", "not yet errors, lambdas, maps" and "Phase 1 has started".
    - `interp/README.md`: it says "Not supported yet: agents, capabilities, `ask`", but `agents.rs`, `guard.rs` and `ai.rs` exist.
    - Replace the KIR README's prose on pass order with a pointer to `passes.rs`.
    - Fill in the missing README rows.
 9. **A per-stage timer** (for example `KAVACH_TIMES=1`) covering parse, resolve, check, rewrites, lowering, passes, code generation and link, so section 4's open numbers can be measured.
-10. **Decide GPU shaders from the checker.** Replace `c.src.contains("gpu.pipeline")` (`tools/cli/src/native.rs:191`) with what the checker knows, such as a `gpu_pipelines` table.
+10. **Decide GPU shaders from the checker.** Replace `c.src.contains("gpu.pipeline")` (`tools/cli/src/native.rs:191`) with what the checker knows, such as a `gpu_pipelines` table. **Done 2026-11-29** (`Compiled::gpu_pipelines`, read by `give_shaders` and by the test runner's `interpret`; test `the_checker_lists_each_pipeline` in `checker/tests/gpu_messages.rs`).
 
 ## What this review could not check
 
