@@ -204,8 +204,11 @@ pub fn run_entry(entry: *const u8, fails: bool) -> i32 {
     // program kept can be freed now; never while a stop's hooks run.
     rt_stop::not_while_stopping(rt_end::run_free_at_end);
     // With KAVACH_CHECK_LEAKS=1, report `Shared` values a cycle kept
-    // alive (spec 6.2), else objects reference counting missed.
-    let cycles = if check_leaks {
+    // alive (spec 6.2), else objects reference counting missed. Not after
+    // a task panicked: what its frames held was never let go of (decision
+    // 0065), `Shared` values too, and no cycle keeps those.
+    let panicked = rt_task_errors::PANICKED.load(std::sync::atomic::Ordering::Relaxed);
+    let cycles = if check_leaks && !panicked {
         send::leaked_shared()
     } else {
         Vec::new()
@@ -222,11 +225,7 @@ pub fn run_entry(entry: *const u8, fails: bool) -> i32 {
     let live = || heap::live_objects().saturating_sub(rt_maps::known_keys::held());
     if !cycles.is_empty() {
         eprintln!("{}", kavach_runtime_core::LEAK_HINT);
-    } else if check_leaks
-        && live() != 0
-        // What a panicking task's frames held is never freed (decision 0065).
-        && !rt_task_errors::PANICKED.load(std::sync::atomic::Ordering::Relaxed)
-    {
+    } else if check_leaks && live() != 0 && !panicked {
         eprintln!("kavach: {} heap objects were not freed", live());
     }
     exit_code

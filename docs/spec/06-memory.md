@@ -206,6 +206,8 @@ leak: a `Shared` value made at rooms.kav:8 was never freed: a cycle keeps it
   make the link back a `Weak`, so no cycle forms (spec 6.2)
 ```
 
+- After a task panicked, a native program leaves this report out: what the task's frames held is never let go of (6.1), `Shared` values among it, so one still alive at the end is no sign of a cycle.
+
 ## 6.3 Level 3: arenas
 
 An arena is a block whose values can't outlive it: they are freed when it ends, at the latest. Each is freed as it would be anyway, when its last holder lets go: taking them all from one block of memory, freed at once, was measured on 2026-11-18 and gained too little, as plain blocks already allocate fast ([decision 0128](../decisions/0128-arenas-as-regions.md)).
