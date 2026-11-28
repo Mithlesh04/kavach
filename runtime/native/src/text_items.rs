@@ -171,7 +171,12 @@ pub fn join(words: &[u64], sep: &str) -> crate::text::Text {
 /// The items of `s` split at the ASCII byte `sep` (`text.split`), about
 /// `n` of them. Eight bytes are searched at once, and a short part's item
 /// is two masked 8-byte loads instead of a byte-by-byte copy.
+///
+/// `sep` must be ASCII: then every part starts and ends at a character's
+/// edge, so its bytes are whole UTF-8, which inline items are trusted to be
+/// (`with_item`). A byte of a longer character would cut one in two.
 pub fn split_at_byte(s: &str, sep: u8, n: usize, ty: Type) -> Vec<u64> {
+    assert!(sep.is_ascii(), "split_at_byte needs an ASCII separator");
     const LOW7: u64 = 0x7f7f_7f7f_7f7f_7f7f;
     let b = s.as_bytes();
     let pattern = u64::from_le_bytes([sep; 8]);
@@ -202,6 +207,8 @@ pub fn split_at_byte(s: &str, sep: u8, n: usize, ty: Type) -> Vec<u64> {
 
 /// Adds the item for `s[start..end]`: from two loads when it is short
 /// and 16 bytes from `start` are inside `s`, otherwise by `encode`.
+/// `start` and `end` are at characters' edges (`split_at_byte`'s ASCII
+/// separator): the short path copies the bytes as they are, unchecked.
 fn push_part(words: &mut Vec<u64>, s: &str, start: usize, end: usize, ty: Type) {
     let (b, len) = (s.as_bytes(), end - start);
     if len > SHORT || start + 16 > b.len() {
@@ -403,6 +410,14 @@ mod tests {
                 assert!(g == w || g[1] == 0, "{s:?}");
             }
         }
+    }
+
+    #[test]
+    #[should_panic(expected = "ASCII separator")]
+    fn splitting_at_a_byte_inside_a_character_is_refused() {
+        // 0xBC is the last byte of "ü": the short parts cut there would
+        // hold half a character, unchecked.
+        split_at_byte("gü and a longer text after it", 0xBC, 2, Type::I64);
     }
 
     #[test]

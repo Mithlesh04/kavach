@@ -208,6 +208,7 @@ Each is fixed with a test that fails before the fix. Each finding says when it w
 - **rt_map.rs:29-36 (`Mapping::bytes`):** hands out `&[u8]` over memory another process may change, which breaks the rule that a shared reference's memory does not change. (a) 4 is the concrete case. Say so in the comment, and list which users read twice.
 - **text_items.rs:174-221 (`split_at_byte`, `push_part`, both `pub`):** the fast path copies raw bytes into inline items that :85 later trusts as UTF-8. That is sound only when `sep` is ASCII, which only the caller checks (rt_text.rs:95).
   - Add `assert!(sep.is_ascii())`, or make them `pub(crate)` and document the requirement.
+  - Fixed 2026-11-28, "Require an ASCII separator to split text at a byte", test `runtime/native/src/text_items.rs` (`splitting_at_a_byte_inside_a_character_is_refused`, which failed before). `split_at_byte` asserts it (one compare a call), and `push_part`, private already, says what it needs.
 - **rt_json_tape.rs:92-97 (`Doc::str`):** its soundness rests on `Builder::string`'s pointer-range test (rt_json_build.rs:51) and on `finish` receiving a byte-identical `base`. `Doc`'s fields are `pub`.
   - Make the fields private, and `debug_assert` the base length in `finish`.
 - **lists.rs:104-127 (`room_for_limit`):** relies on `shrink_to` and `reserve_exact` giving exactly the capacity asked for. Std doesn't promise that. Rebuild the buffer exactly instead (part of (a) 1). Fixed 2026-11-26 with (a) 1: the buffer is made again with `Vec::with_capacity`, which std promises is exact.
