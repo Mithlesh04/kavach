@@ -335,7 +335,7 @@ pub type Session {
         }
         let data = Bytes([])
         while true {
-            const done = if method == "HEAD" { message.whole_head(data) } else { message.whole(data) }
+            const done = if method == "HEAD" { message.whole_head(data) } else { try message.whole(data) }
             if let got = done {
                 const parts = got.message.first.split(" ")
                 const status = Int(parts.get(1) ?? "") catch e => {

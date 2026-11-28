@@ -1,0 +1,36 @@
+// Rule: a response whose `content-length` isn't a number of bytes fails with `BadMessage`, its reason naming the header and the value; it never counts as an empty body.
+// Spec: 14.11
+// expect output: get: BadMessage(reason: "`content-length: abc` is not a length")
+// expect output: session: BadMessage(reason: "`content-length: -5` is not a length")
+
+use std.http
+use std.net
+
+// A server that answers every request with `length` as its `content-length`.
+fn bad_server(listener: Listener, length: String) ! NetError uses Net {
+    while true {
+        const conn = try listener.accept()
+        const _got = try conn.read()
+        try conn.write(`HTTP/1.1 200 OK\u{D}\ncontent-length: {length}\u{D}\n\u{D}\nhello`.bytes())
+        conn.close()
+    }
+}
+
+fn main() ! Error {
+    const a = try net.listen("127.0.0.1:0")
+    const _a = spawn bad_server(a, "abc")
+    const got = match http.get(`http://{a.address()}/`) {
+        ok(r) => `status {r.status}, {r.body.len()} bytes`,
+        err(e) => `{e}`,
+    }
+    print(`get: {got}`)
+    const b = try net.listen("127.0.0.1:0")
+    const _b = spawn bad_server(b, "-5")
+    const session = try http.open(`http://{b.address()}`)
+    const then = match session.get("/") {
+        ok(r) => `status {r.status}, {r.body.len()} bytes`,
+        err(e) => `{e}`,
+    }
+    print(`session: {then}`)
+    session.close()
+}

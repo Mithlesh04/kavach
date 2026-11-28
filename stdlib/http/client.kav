@@ -112,6 +112,7 @@ pub fn call(method: String, url: String, given: [Header], body: Bytes) -> Respon
     const status = Int(parts.get(1) ?? "") catch e => {
         fail HttpError.BadMessage(reason: `no status in \`{reply.first}\``)
     }
+    const _length = try message.content_length(reply.headers)
     const body = if message.chunked(reply.headers) {
         message.dechunk(reply.body) ?? fail HttpError.BadMessage(reason: "a chunked body is cut off")
     } else {

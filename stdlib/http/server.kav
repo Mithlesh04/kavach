@@ -159,10 +159,9 @@ fn read_request(conn: Connection, data: Bytes, limits: ServeLimits, stop: StopHo
         }
     }
     const head = message.parse(all) ?? return Got.Refused(status: 400)
-    const length = Int(message.first_header(head.headers, "content-length") ?? "0") catch e => {
-        return Got.Refused(status: 400)
-    }
-    if length > limits.max_body_bytes or length < 0 {
+    const given = message.content_length(head.headers) catch e => return Got.Refused(status: 400)
+    const length = given ?? 0
+    if length > limits.max_body_bytes {
         return Got.Refused(status: 413)
     }
     // The client waits for a go-ahead before sending the body.
@@ -178,7 +177,8 @@ fn read_request(conn: Connection, data: Bytes, limits: ServeLimits, stop: StopHo
     const body_started = time.monotonic_ms()
     const head_bytes = all.len() - head.body.len()
     while true {
-        if let got = message.whole(all) {
+        const ready = message.whole(all) catch e => return Got.Refused(status: 400)
+        if let got = ready {
             // A chunked body says its size only as it comes, so it can
             // arrive whole and still be too big.
             if got.message.body.len() > limits.max_body_bytes {

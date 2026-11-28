@@ -9,6 +9,7 @@
 // std.http can use it from its client and its server; programs use
 // std.http.
 
+use std.http
 use std.http.hpack
 
 /// The first line, headers and body of an HTTP message. Header names are
@@ -90,10 +91,23 @@ pub fn dechunk(body: Bytes) -> Bytes? {
     whole.data
 }
 
+/// The length a message's `content-length` header gives, or none when it
+/// has none (spec 14.11). A value that isn't a number of bytes (digits
+/// only) fails, naming the header and the value.
+pub fn content_length(headers: [Header]) -> Int? ! HttpError {
+    const value = first_header(headers, "content-length") ?? return none
+    const bad = HttpError.BadMessage(reason: `\`content-length: {value}\` is not a length`)
+    if value.is_empty() or value.chars().any(c => c < '0' or c > '9') {
+        fail bad
+    }
+    Int(value) catch e => fail bad
+}
+
 /// The complete message at the start of `data`, its body sized by
 /// `content-length` (none means an empty body) or sent in chunks, and how
-/// many bytes of `data` it took; none until all of it has come.
-pub fn whole(data: Bytes) -> (message: Message, used: Int)? {
+/// many bytes of `data` it took; none until all of it has come. A
+/// `content-length` that isn't a length fails.
+pub fn whole(data: Bytes) -> (message: Message, used: Int)? ! HttpError {
     const m = parse(data) ?? return none
     const head = data.len() - m.body.len()
     if chunked(m.headers) {
@@ -101,7 +115,7 @@ pub fn whole(data: Bytes) -> (message: Message, used: Int)? {
         const done = Message(first: m.first, headers: m.headers, body: body.data)
         return (message: done, used: head + body.used)
     }
-    const length = Int(first_header(m.headers, "content-length") ?? "0") catch e => 0
+    const length = (try content_length(m.headers)) ?? 0
     if m.body.len() < length {
         return none
     }
