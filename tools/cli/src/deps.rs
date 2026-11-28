@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach add` and `kavach update` (spec 10.12), and fetching what a
-//! project depends on before it is compiled.
+//! `kavach add` and `kavach update` (spec 10.12). Fetching what a
+//! project depends on before it is compiled is in `kavach_ai::compile_file`.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -16,21 +16,6 @@ fn project_root() -> Result<PathBuf, ExitCode> {
         .map(Path::to_path_buf)
         .ok_or_else(|| {
             eprintln!("error: no kavach.toml here or above: run this in a project");
-            ExitCode::from(2)
-        })
-}
-
-/// Fetches the dependencies of the project `path` is in, when it has
-/// any that aren't here yet, and writes `kavach.lock`.
-pub fn fetch_for(path: &str) -> Result<(), ExitCode> {
-    let full = std::fs::canonicalize(path).unwrap_or_else(|_| PathBuf::from(path));
-    let Some(root) = full.ancestors().find(|d| d.join("kavach.toml").is_file()) else {
-        return Ok(());
-    };
-    kavach_driver::deps::resolve(root, true)
-        .map(|_| ())
-        .map_err(|e| {
-            eprintln!("error: {e}");
             ExitCode::from(2)
         })
 }

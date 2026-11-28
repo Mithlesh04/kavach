@@ -119,3 +119,23 @@ fn a_run_that_never_ends_is_stopped() {
     assert!(started.elapsed() < std::time::Duration::from_secs(20));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// `kavach_check` compiles a project's file as `kavach check` does: with
+/// the project's other modules, so `use shop` is no error.
+#[test]
+fn a_project_checks_as_the_cli_checks_it() {
+    let file = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join(
+            "../../tests/conformance/10-modules/a-modules-members-are-what-it-offers/src/main.kav",
+        )
+        .to_string_lossy()
+        .to_string();
+    let reply = &exchange(&[json!({"jsonrpc": "2.0", "id": 4, "method": "tools/call",
+        "params": {"name": "kavach_check", "arguments": {"file": file}}})])[0];
+    assert_eq!(reply["result"]["isError"], false, "{reply}");
+    // Warnings only, as `kavach check` gives: `shop` offers more than
+    // `main` uses.
+    let text = reply["result"]["content"][0]["text"].as_str().unwrap();
+    assert!(text.contains(r#""code":"unused""#), "{text}");
+    assert!(!text.contains(r#""severity":"error""#), "{text}");
+}

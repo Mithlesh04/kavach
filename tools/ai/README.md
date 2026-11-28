@@ -33,7 +33,9 @@ The server offers six tools: `kavach_outline`, `kavach_query`, `kavach_context`,
 
 **The index (spec 13.9):** `query` and `context` answer from an index of every declaration and reference. A project keeps it in `.kavach/index` and checks the program again only when a file or `kavach.toml` changed (compared by hash), so in a project they need no file. A single file outside a project is checked on every call.
 
-**Next (spec 13.11):** refreshing the index file by file as files change, fixes inside messages, then `kavach edit` and the token benchmark.
+Messages carry their fix where the compiler knows one (13.6). Every tool that takes a path, here and in the CLI, compiles it as `kavach check` does (`compile_file`): with the project's other files, `kavach.toml` and dependencies, so MCP's `kavach_check` says what `kavach check` says.
+
+**Next (spec 13.11):** refreshing the index file by file as files change, then `kavach edit` and the token benchmark.
 
 | File | Job |
 |---|---|
@@ -43,6 +45,7 @@ The server offers six tools: `kavach_outline`, `kavach_query`, `kavach_context`,
 | `src/context.rs` | `context`: a declaration plus what it uses, within a token budget |
 | `src/index.rs` | `Index`: the declarations and references of a checked program |
 | `src/store.rs` | `index_for`: a project's index in `.kavach/index`, rebuilt when a file changed |
+| `src/compile.rs` | `compile_file`: a file compiled as `kavach check` compiles it, for the CLI and MCP |
 | `src/mcp.rs` | `serve`: the MCP server (JSON-RPC over stdin/stdout) |
 | `tests/tools.rs` | Exact expected answers for each tool |
 | `tests/index.rs` | The index is saved, used, rebuilt; names with their module |

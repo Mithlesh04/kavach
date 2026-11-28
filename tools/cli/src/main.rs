@@ -301,26 +301,13 @@ fn read(path: &str) -> Result<Compiled, ExitCode> {
     read_as(path, false)
 }
 
-/// `path` compiled, as a library when `library` (spec 10.10).
+/// `path` compiled, as a library when `library` (spec 10.10), with its
+/// project, `kavach.toml` and dependencies (`kavach_ai::compile_file`).
 pub(crate) fn read_as(path: &str, library: bool) -> Result<Compiled, ExitCode> {
-    let src = std::fs::read_to_string(path).map_err(|e| {
-        eprintln!("error: can't read {path}: {e}");
+    kavach_ai::compile_file(path, library).map_err(|e| {
+        eprintln!("error: {e}");
         ExitCode::from(2)
-    })?;
-    deps::fetch_for(path)?;
-    let mut options = config(path)?.options_for(std::path::Path::new(path));
-    options.library = library;
-    // In a project, every file of `src/` is compiled with it (spec 10.1).
-    let mut compiled = match kavach_driver::project_sources(std::path::Path::new(path)) {
-        Some(sources) => kavach_driver::compile_sources(sources, options),
-        None => kavach_driver::compile(&src, path, options),
-    };
-    // Tagged literals, checked by their tags' checkers (spec 10.15).
-    if !compiled.has_errors() {
-        let found = kavach_interp::check_literals(&compiled);
-        compiled.messages.extend(found);
-    }
-    Ok(compiled)
+    })
 }
 
 /// The nearest `kavach.toml` for `path`, or the defaults (spec 10.4).

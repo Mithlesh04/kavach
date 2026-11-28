@@ -138,8 +138,8 @@ fn call(name: &Value, args: &Value) -> Value {
     };
     let outcome = (|| -> Result<String, String> {
         let path = text("file")?;
-        let src = std::fs::read_to_string(&path).map_err(|e| format!("can't read {path}: {e}"))?;
-        let c = kavach_driver::compile(&src, &path, kavach_driver::Options::default());
+        // As `kavach check` does: the project, `kavach.toml`, dependencies.
+        let c = crate::compile_file(&path, false)?;
         let needs_clean = |c: &kavach_driver::Compiled| {
             if c.has_errors() {
                 Err(c.render())
