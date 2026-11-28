@@ -13,6 +13,7 @@
 
 use crate::heap::Data;
 use crate::rt_tasks::TaskObj;
+use std::sync::atomic::Ordering;
 
 /// Tasks that failed, for the errors nobody reads by the program's end.
 static FAILED: std::sync::Mutex<Vec<std::sync::Weak<TaskObj>>> = std::sync::Mutex::new(Vec::new());
@@ -42,7 +43,8 @@ pub(crate) fn unread(t: &TaskObj) {
     let Some((_, error)) = t.result.get() else {
         return;
     };
-    if error != 0 && !t.read.replace(true) && !t.quiet.get() {
+    let was_read = t.read.swap(true, Ordering::Relaxed);
+    if error != 0 && !was_read && !t.quiet.get() {
         let shown = crate::display::show_error(error);
         if let Some(event) = &*t.event.borrow() {
             eprintln!("error in an event run again after a restart: {event}: {shown}");
@@ -50,6 +52,42 @@ pub(crate) fn unread(t: &TaskObj) {
         }
         let (path, line) = crate::rt::location(t.line);
         eprintln!("error in a task nobody waited for: {shown} (spawned at {path}:{line})");
+    }
+}
+
+/// What `.wait()` gives once task object `task` (borrowed), of value type
+/// `value_ty`, has ended: its value (owned), or 0 with its error set.
+pub(crate) fn taken(task: i64, value_ty: kavach_kir::Type, line: i32) -> i64 {
+    crate::rt_tasks::with_task(task, |t| t.read.store(true, Ordering::Relaxed));
+    // When copies of the task may be on other cores, each waiter gets a
+    // copy of the result, as from a `Shared` (`send.rs`): two waiters
+    // holding the result itself would change its count at once. With one
+    // copy of the task left, only this thread can reach it.
+    let many = kavach_runtime_core::tasks::many_workers() && copies_of(task) > 1;
+    let held = |p: i64, ty| {
+        if many {
+            crate::send::copy(p as u64, ty) as i64
+        } else {
+            crate::heap::retain(p);
+            p
+        }
+    };
+    match crate::rt_tasks::data_of(task) {
+        Some((value, 0)) if value_ty.is_ref() && value != 0 => held(value as i64, value_ty),
+        Some((value, 0)) => value as i64,
+        Some((_, error)) => {
+            crate::rt_errors::set_error(held(error, crate::heap::obj(error).ty()));
+            0
+        }
+        None => crate::rt::panic_with("the task has no result", line),
+    }
+}
+
+/// How many copies of task object `task` share its cell (`send.rs`).
+fn copies_of(task: i64) -> usize {
+    match &*crate::heap::data(task).borrow() {
+        Data::Task(t) => std::sync::Arc::strong_count(t),
+        _ => 1,
     }
 }
 

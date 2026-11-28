@@ -113,18 +113,27 @@ fn crossing(v: u64, ty: Type) -> u64 {
 unsafe impl Send for SharedCell {}
 #[allow(unsafe_code)]
 unsafe impl Sync for SharedCell {}
-// SAFETY: a task's or channel's cell is used only by the thread holding
-// its program's turn, and the turn passes through a mutex, which orders
-// memory between threads. Only the atomic count of the `Arc` around it
-// is touched by threads running at once.
+// SAFETY: a task's cell is written by the task's own thread and read by
+// its waiters, and each write comes before each read it must be seen by:
+// - `result`, `quiet` and `event` are set by the task's thread before
+//   `Scheduler::end(id)`, which marks the task done under its worker's
+//   mutex (`event` is set by the spawner of a replayed event, a coroutine
+//   task, before it runs: on the spawner's thread, `rt_replays.rs`). A
+//   waiter reads them only after `wait_for` or `join` saw the task done
+//   under that mutex, so the mutex's release and acquire order the
+//   writes before the reads.
+//   Waiters on several cores only read `result`, and each takes a copy of
+//   the value when copies of the task may be elsewhere
+//   (`rt_task_errors::taken`).
+// - `read` is atomic: waiters on several cores may set it at once.
+// - `free_task` runs where the last copy goes, after `turn()`, when the
+//   task's thread has let go of its own copy, before `end`.
+// The `Arc`'s count is atomic. (`ChanObj` needs no such argument: its
+// state is behind a `Spin`, so it is `Send` and `Sync` as it is.)
 #[allow(unsafe_code)]
 unsafe impl Send for crate::rt_tasks::TaskObj {}
 #[allow(unsafe_code)]
 unsafe impl Sync for crate::rt_tasks::TaskObj {}
-#[allow(unsafe_code)]
-unsafe impl Send for crate::rt_channels::ChanObj {}
-#[allow(unsafe_code)]
-unsafe impl Sync for crate::rt_channels::ChanObj {}
 
 /// `Shared(v)` (`v` owned) of type `ty`. With tasks on several cores the
 /// cell holds a copy of `v`: other cores reach the value under the lock,

@@ -44,9 +44,10 @@ pub(crate) use crate::rt_waits::{
 pub struct TaskObj {
     id: TaskId,
     pub(crate) result: Cell<Option<(u64, i64)>>,
-    /// A `.wait()` read the result; the task was cancelled (so its error
-    /// is none); the line it was spawned at: for an error nobody reads.
-    pub(crate) read: Cell<bool>,
+    /// A `.wait()` read the result (atomic: waiters on several cores may
+    /// set it at once); the task was cancelled (so its error is none); the
+    /// line it was spawned at: for an error nobody reads.
+    pub(crate) read: std::sync::atomic::AtomicBool,
     pub(crate) quiet: Cell<bool>,
     pub(crate) line: i32,
     /// The event it runs again after a restart: `event #17 of request`.
@@ -170,21 +171,7 @@ pub fn task_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
                 release(a);
                 return 0;
             }
-            with_task(a, |t| t.read.set(true));
-            let result = match data_of(a) {
-                Some((value, 0)) => {
-                    if value_ty.is_ref() {
-                        retain(value as i64);
-                    }
-                    value as i64
-                }
-                Some((_, error)) => {
-                    retain(error);
-                    crate::rt_errors::set_error(error);
-                    0
-                }
-                None => panic_with("the task has no result", line),
-            };
+            let result = crate::rt_task_errors::taken(a, value_ty, line);
             release(a);
             result
         }
@@ -281,7 +268,7 @@ fn spawn(closure: i64, kind: i64, code: i64, line: i32) -> i64 {
             Data::Task(std::sync::Arc::new(TaskObj {
                 id,
                 result: Cell::new(None),
-                read: Cell::new(false),
+                read: std::sync::atomic::AtomicBool::new(false),
                 quiet: Cell::new(false),
                 line,
                 event: std::cell::RefCell::new(None),
@@ -458,7 +445,7 @@ fn task_of(task: i64) -> (TaskId, Type) {
     (with_task(task, |t| t.id), value_ty)
 }
 
-fn data_of(task: i64) -> Option<(u64, i64)> {
+pub(crate) fn data_of(task: i64) -> Option<(u64, i64)> {
     with_task(task, |t| t.result.get())
 }
 

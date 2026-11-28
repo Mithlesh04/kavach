@@ -1,0 +1,36 @@
+// Rule: tasks on other cores that wait for the same task each get its value as a copy of their own, as `.wait()` gives the same every time; changing one copy changes no other.
+// Spec: 9.1, 9.8
+// expect output: 8 waiters saw [a, b, c]
+// expect output: [a, b, c]
+
+fn letters() -> [String] {
+    ["a", "b", "c"]
+}
+
+fn waiter(t: Task<[String]>) -> Int {
+    let same = 0
+    for _ in 0..500 {
+        let mine = t.wait() catch []
+        if mine == ["a", "b", "c"] {
+            same += 1
+        }
+        mine.push("d")
+    }
+    same
+}
+
+fn main() {
+    const t = spawn letters()
+    let waiters: [Task<Int>] = []
+    for _ in 0..8 {
+        waiters.push(spawn cores waiter(t))
+    }
+    let seen = 0
+    for w in waiters {
+        if (w.wait() catch 0) == 500 {
+            seen += 1
+        }
+    }
+    print(`{seen} waiters saw [a, b, c]`)
+    print(t.wait() catch [])
+}
