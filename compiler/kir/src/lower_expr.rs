@@ -2,21 +2,25 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Lowering expressions and `if`. Calls, data, `match`, errors and
+//! Lowering expressions. Names, calls, data, `if`, `match`, errors and
 //! lambdas each have their own `lower_*.rs` file.
 
 use crate::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type, UnOp};
 use crate::lower::{Lowered, Lowerer};
 use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, BinaryOp, ExprKind, StrPart, UnaryOp};
-use kavach_resolver::DefKind;
+
+/// What a missing type from the checker is reported as.
+pub(crate) const NO_TYPE: &str = "an expression the checker gave no type (a compiler bug)";
 
 impl<'a> Lowerer<'a> {
-    /// The KIR type of `e`, from the checker.
+    /// The KIR type of `e`, from the checker. The checker types every
+    /// expression lowering reads, so a missing type is a compiler bug: it
+    /// stops the build at its line instead of becoming `()` unnoticed.
     pub(crate) fn ty_of(&mut self, e: &ast::Expr) -> Lowered<Type> {
         match self.c.expr_types.get(&(e.span.start, e.span.end)).cloned() {
             Some(ty) => self.kir_type(&ty, e.span),
-            None => Ok(Type::Unit),
+            None => Err(self.unsupported(NO_TYPE, e.span)),
         }
     }
 
@@ -397,58 +401,6 @@ impl<'a> Lowerer<'a> {
         }
         Ok(K::Format(values))
     }
-
-    fn name(&mut self, id: &'a ast::Ident, ty: Type, line: u32) -> Lowered<ir::Expr> {
-        let def = self.c.resolution.uses.get(&id.span.start).copied();
-        // A number parameter (spec 2.9).
-        if let Some(n) = def.and_then(|d| self.number_param(d, line)) {
-            return Ok(n);
-        }
-        match def.map(|d| self.c.resolution.defs[d].kind) {
-            Some(DefKind::Variant { .. }) => {
-                self.variant_value(ty, &id.name, Vec::new(), line, id.span)
-            }
-            Some(DefKind::Fn) => match self.c.resolution.uses.get(&id.span.start) {
-                Some(d) if self.fn_ids.contains_key(d) => {
-                    let fid = self.fn_ids[d];
-                    self.function_value(fid, ty, id.span)
-                }
-                Some(&d) if self.generic_fns.contains_key(&d) => {
-                    self.generic_fn_value(d, ty, id.span)
-                }
-                _ => Err(self.unsupported("generic functions as values", id.span)),
-            },
-            Some(DefKind::Builtin) if id.name == "count" => self
-                .rule_count(line)
-                .ok_or_else(|| self.unsupported("`count` outside a `limit` rule", id.span)),
-            Some(DefKind::Builtin) if id.name == "held" => self
-                .rule_held(line)
-                .ok_or_else(|| self.unsupported("`held` outside a `limit` rule", id.span)),
-            Some(DefKind::Builtin) if id.name == "tokens" => self
-                .rule_tokens(line)
-                .ok_or_else(|| self.unsupported("`tokens` outside a `limit` rule", id.span)),
-            Some(DefKind::Builtin) if id.name == "cost" => self
-                .rule_cost(ty, line)
-                .ok_or_else(|| self.unsupported("`cost` outside a `limit` rule", id.span)),
-            Some(DefKind::Field) => {
-                // A field name inside an `invariant` reads the record being checked.
-                let (local, record_ty) = self
-                    .invariant_of
-                    .ok_or_else(|| self.unsupported("this field", id.span))?;
-                let (index, _) = self.field_index(record_ty, &id.name, id.span)?;
-                let record = self.local_expr(local, line);
-                Ok(ir::Expr {
-                    kind: K::GetField(Box::new(record), index),
-                    ty,
-                    line,
-                })
-            }
-            None if self.c.resolution.ambiguous.contains_key(&id.span.start) => {
-                self.variant_value(ty, &id.name, Vec::new(), line, id.span)
-            }
-            _ => self.local_or_const(id, ty, line),
-        }
-    }
 }
 
 /// A block holding `e` as its value, or as its only statement.
@@ -493,3 +445,6 @@ pub(crate) fn first_word(text: &str) -> &str {
         .find(|w| !w.is_empty())
         .unwrap_or(text)
 }
+
+#[cfg(test)]
+mod tests;

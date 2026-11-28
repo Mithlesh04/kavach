@@ -33,8 +33,16 @@ impl Checker<'_> {
         self.block_value(body, expected)
     }
 
+    /// `call { body }` as a statement: its type is `()`, which lowering
+    /// reads as for any expression.
+    pub(crate) fn scoped_stmt(&mut self, span: Span, call: &Expr, body: &Block) {
+        self.check_scoped_call(call);
+        self.block_stmt(body, None);
+        self.expr_types.push((span, Ty::Unit));
+    }
+
     /// The call a block is given to, and its argument.
-    pub(crate) fn check_scoped_call(&mut self, call: &Expr) {
+    fn check_scoped_call(&mut self, call: &Expr) {
         match self.scoped_call(call) {
             Some(("gpu", "on", _)) => match &call.kind {
                 ExprKind::Call { args, .. } if args.len() == 1 && args[0].name.is_none() => {

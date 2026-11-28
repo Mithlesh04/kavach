@@ -23,20 +23,24 @@ use std::process::Command;
 /// from the interpreter.
 type Checked = Option<(String, Vec<String>)>;
 
-/// Runs program `n` at `path` in the interpreter, with `run --native` and
-/// as an executable from `kavach build`, and compares them.
-fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Checked {
-    let src = fs::read_to_string(path).unwrap();
+/// The program at `path`, checked, when it is one the interpreter runs
+/// (not a compile-error test or a test of `kavach test`).
+fn runnable(path: &Path, src: &str) -> Option<kavach_driver::Compiled> {
     if src.contains("// expect compile error") || src.contains("// expect test") {
         return None;
     }
     let compiled = match kavach_driver::project_sources(path) {
         Some(sources) => kavach_driver::compile_sources(sources, Options::default()),
-        None => compile(&src, &path.to_string_lossy(), Options::default()),
+        None => compile(src, &path.to_string_lossy(), Options::default()),
     };
-    if compiled.has_errors() {
-        return None;
-    }
+    (!compiled.has_errors()).then_some(compiled)
+}
+
+/// Runs program `n` at `path` in the interpreter, with `run --native` and
+/// as an executable from `kavach build`, and compares them.
+fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Checked {
+    let src = fs::read_to_string(path).unwrap();
+    let compiled = runnable(path, &src)?;
     let name = path
         .strip_prefix(root)
         .unwrap_or(path)
@@ -140,6 +144,32 @@ fn native_code_matches_the_interpreter() {
         supported.len() >= 1380,
         "only {} programs compile natively: {supported:?}",
         supported.len()
+    );
+}
+
+/// Every program the interpreter runs lowers to KIR: the gaps alone,
+/// found in a minute without building anything. A type the checker left
+/// out is one (compiler review, cheap fix 4): lowering never reads it as
+/// `()`.
+#[test]
+fn every_program_lowers() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut files = Vec::new();
+    kav_files(&root.join("tests/conformance"), &mut files);
+    kav_files(&root.join("examples"), &mut files);
+    let gaps: Vec<String> = programs::each(&files, |_, path| {
+        let src = fs::read_to_string(path).unwrap();
+        let gap = kavach_kir::lower(&runnable(path, &src)?).err()?;
+        let name = path.strip_prefix(&root).unwrap_or(path).display();
+        Some(format!("{name}:{}: {}", gap.line, gap.feature))
+    })
+    .into_iter()
+    .flatten()
+    .collect();
+    assert!(
+        gaps.is_empty(),
+        "native code doesn't lower:\n{}",
+        gaps.join("\n")
     );
 }
 

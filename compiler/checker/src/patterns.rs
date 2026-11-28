@@ -275,10 +275,7 @@ impl Checker<'_> {
                 self.block_stmt(b, None);
                 self.in_unsafe -= 1;
             }
-            ExprKind::Scoped { call, body } => {
-                self.check_scoped_call(call);
-                self.block_stmt(body, None);
-            }
+            ExprKind::Scoped { call, body } => self.scoped_stmt(e.span, call, body),
             _ => {
                 self.branches(e, None, false);
                 self.flow_branches(e);

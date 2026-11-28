@@ -406,8 +406,10 @@ impl Checker<'_> {
     /// An expression on its own line: its value must not be thrown away (spec 3.7).
     pub(crate) fn expr_stmt(&mut self, e: &Expr) {
         // `x?.m()` on its own line: the parser's `none` for when `x` is
-        // `none` (one character wide, at the `?`), not one written.
+        // `none` (one character wide, at the `?`), not one written. As a
+        // statement it is `()`, the type lowering reads.
         if matches!(e.kind, ExprKind::None) && e.span.end == e.span.start + 1 {
+            self.expr_types.push((e.span, Ty::Unit));
             return;
         }
         if is_statement_like(e) {
