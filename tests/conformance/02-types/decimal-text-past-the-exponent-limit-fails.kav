@@ -1,0 +1,21 @@
+// Rule: reading a `Decimal` from text fails when its exponent puts it beyond 10^10_000 or below 10^-10_000, so short text can't make a huge value.
+// Spec: 2.1
+// Checks: misuse
+// expect output: 2500
+// expect output: 10001
+// expect output: fails: `1e20000` is not a valid Decimal
+// expect output: fails: `1e-20000` is not a valid Decimal
+// expect output: fails: `1e999999999` is not a valid Decimal
+
+fn read(text: String) -> String {
+    const d = Decimal(text) catch e => return `fails: {e}`
+    `{d}`
+}
+
+fn main() {
+    print(read("2.5e3"))
+    print(read("1e10000").len())             // 1 and 10,000 zeros
+    print(read("1e20000"))
+    print(read("1e-20000"))
+    print(read("1e999999999"))
+}

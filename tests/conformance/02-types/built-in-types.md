@@ -104,3 +104,4 @@ Conformance tests for spec section [2.1 Built-in types](../../../docs/spec/02-ty
 | 2.1, 2.12 | [an-int-of-128-bits-holds-its-whole-range.kav](an-int-of-128-bits-holds-its-whole-range.kav) | A `bits` type wider than 64 bits holds every value of its width, with arithmetic, bit operators, wrapping, conversions and JSON at that width. | runs |
 | 2.1, 5.6 | [a-uint-of-128-bits-panics-past-its-largest.kav](a-uint-of-128-bits-panics-past-its-largest.kav) | A result that doesn't fit a `bits` type wider than 64 bits panics, as overflow does. | panic |
 | 2.1 | [a-literal-too-big-for-128-bits-is-an-error.kav](a-literal-too-big-for-128-bits-is-an-error.kav) | A literal that doesn't fit a `bits` type wider than 64 bits is a compile error. | compile error |
+| 2.1 | [decimal-text-past-the-exponent-limit-fails.kav](decimal-text-past-the-exponent-limit-fails.kav) | Reading a `Decimal` from text fails when its exponent puts it beyond 10^10_000 or below 10^-10_000. | runs |

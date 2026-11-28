@@ -214,7 +214,7 @@ pub extern "C-unwind" fn kv_parse(p: i64, code: i64, str_code: i64) -> i64 {
             }
             Type::Ref(_) if big => s.parse().ok().map(|n| crate::rt_bigint::new_big(n, code)),
             Type::Ref(_) => {
-                AnyDecimal::parse(s).map(|d| crate::rt_big_decimal::new_decimal(d, code))
+                AnyDecimal::read(s).map(|d| crate::rt_big_decimal::new_decimal(d, code))
             }
             // Only a number past `Int` needs 128 bits.
             _ => s

@@ -411,7 +411,7 @@ impl<'a> Interp<'a> {
             Prim::Float32 => s.parse::<f32>().ok().map(Value::Float32),
             Prim::Float => s.parse::<f64>().ok().map(Value::Float),
             Prim::Decimal => {
-                kavach_runtime_core::AnyDecimal::parse(s).map(crate::bigint::decimal_value)
+                kavach_runtime_core::AnyDecimal::read(s).map(crate::bigint::decimal_value)
             }
             Prim::BigInt => s.parse().ok().map(|n| Value::BigInt(std::rc::Rc::new(n))),
             p if p.is_wide() => crate::wide::from_text(s, p),
