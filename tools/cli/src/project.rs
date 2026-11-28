@@ -56,6 +56,7 @@ pub(crate) fn expand(args: Vec<String>) -> Vec<String> {
             "--watch-nan",
         ],
         "check" => &["--format", "json"],
+        "audit" => &["--fail-on-unsafe"],
         _ => &[],
     };
     let mut flags = Vec::new();

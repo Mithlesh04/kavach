@@ -94,7 +94,7 @@ fn cli() -> ExitCode {
         ["new", name] => project::new(name),
         ["add", rest @ ..] => deps::add(rest),
         ["update"] => deps::update(),
-        ["audit", path] => audit::audit(path),
+        ["audit", rest @ ..] => audit::audit(rest),
         ["approvals"] => approvals::list(),
         ["approve", id, rest @ ..] => approvals::answer(true, id, rest),
         ["deny", id, rest @ ..] => approvals::answer(false, id, rest),

@@ -12,7 +12,21 @@ use kavach_ast::{Expr, ExprKind, ItemKind, Span};
 use kavach_driver::Compiled;
 use std::process::ExitCode;
 
-pub(crate) fn audit(path: &str) -> ExitCode {
+/// `kavach audit [--fail-on-unsafe] <file>`: with the flag, exit code 1
+/// when any unsafe code is listed, so CI can refuse it.
+pub(crate) fn audit(args: &[&str]) -> ExitCode {
+    let (fail_on_unsafe, path) = match args {
+        ["--fail-on-unsafe", path] => (true, *path),
+        [path] if !path.starts_with('-') => (false, *path),
+        [] | ["--fail-on-unsafe"] => {
+            eprintln!("error: give a file (`kavach audit app.kav`) or run it inside a project");
+            return ExitCode::from(2);
+        }
+        _ => {
+            eprintln!("error: usage: kavach audit [--fail-on-unsafe] [file.kav]");
+            return ExitCode::from(2);
+        }
+    };
     let c = match crate::load(path) {
         Ok(c) => c,
         Err(code) => return code,
@@ -43,6 +57,7 @@ pub(crate) fn audit(path: &str) -> ExitCode {
     for span in &found.unsafes {
         lines.push((*span, "unsafe block".to_string()));
     }
+    let any_unsafe = !lines.is_empty();
     list(&c, lines);
 
     println!("revealed secrets:");
@@ -82,6 +97,9 @@ pub(crate) fn audit(path: &str) -> ExitCode {
         .collect();
     list(&c, lines);
 
+    // The program's functions and its dependencies'. A standard library
+    // function isn't listed: what it uses shows on the functions that
+    // call it, as their `uses` include it (spec 8.1).
     println!("capability use:");
     let mut lines = Vec::new();
     for (def, uses) in &c.uses {
@@ -90,9 +108,17 @@ pub(crate) fn audit(path: &str) -> ExitCode {
         }
         let d = &c.resolution.defs[*def];
         let Some(span) = d.span else { continue };
+        let module = &c.resolution.modules[c.resolution.module_at(span.start)];
+        if module.name == "std" || module.name.starts_with("std.") {
+            continue;
+        }
         lines.push((span, format!("fn {}: {}", d.name, uses.join(", "))));
     }
     list(&c, lines);
+    if fail_on_unsafe && any_unsafe {
+        eprintln!("error: the program has unsafe code (`--fail-on-unsafe`)");
+        return ExitCode::from(1);
+    }
     ExitCode::SUCCESS
 }
 
