@@ -188,7 +188,9 @@ pub(super) fn dechunk(mut data: &[u8]) -> Result<Vec<u8>, &'static str> {
         if size == 0 {
             return Ok(out);
         }
-        if data.len() < size + 2 {
+        // A hostile size is near `usize::MAX`: adding the line end must
+        // not overflow.
+        if size.checked_add(2).is_none_or(|n| data.len() < n) {
             return Err("a chunk is cut off");
         }
         out.extend_from_slice(&data[..size]);

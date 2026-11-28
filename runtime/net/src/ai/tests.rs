@@ -9,6 +9,7 @@ use std::net::TcpListener;
 mod fake_google_key;
 mod fallbacks;
 mod google;
+mod hostile_replies;
 mod signing;
 
 /// A provider written in Rust, as `std.ai`'s `wire` answers: the request
