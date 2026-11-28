@@ -102,7 +102,7 @@ impl Checker<'_> {
         self.defaults_filled(variant.unwrap_or(def), &fields, args, span);
         // A type's number bounds (spec 2.9), now its fields are known.
         for (g, t) in &subst {
-            self.check_number_bound(*g, t, span);
+            self.check_type_bounds(*g, t, span);
             self.filled_checks.push((*g, t.clone(), span));
         }
         instance

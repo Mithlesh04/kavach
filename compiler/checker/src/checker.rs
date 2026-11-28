@@ -154,6 +154,11 @@ pub(crate) struct Checker<'a> {
     /// Interface bounds met by a type not known at the call (spec 2.9):
     /// the bounds, the type given, and the call.
     pub(crate) iface_checks: Vec<(Vec<DefId>, Ty, Span)>,
+    /// Generic types written with their arguments (`Box<Int>`), whose
+    /// interface bounds are checked once every type is collected.
+    pub(crate) written_bounds: Vec<(DefId, Vec<Ty>, Span)>,
+    /// Type parameters already reported as missing an interface bound.
+    pub(crate) params_told: HashSet<(DefId, DefId)>,
     /// Each method's `where` bounds (spec 2.9), by its type and name: the
     /// type parameter, and the bound.
     pub(crate) wheres: HashMap<(DefId, String), Vec<(DefId, crate::where_bounds::Bound)>>,
@@ -347,6 +352,8 @@ impl<'a> Checker<'a> {
             ptr_checks: Vec::new(),
             filled_checks: Vec::new(),
             iface_checks: Vec::new(),
+            written_bounds: Vec::new(),
+            params_told: HashSet::new(),
             wheres: HashMap::new(),
             where_checks: Vec::new(),
             param_ops: HashMap::new(),

@@ -1,0 +1,16 @@
+// Rule: A generic type's interface bound must be met by the type it is made with: `Int` doesn't implement `Describe`, so it can't fill `T: Describe`.
+// Spec: 2.9
+// expect compile error
+
+interface Describe {
+    fn describe(self) -> String
+}
+
+type Labelled<T: Describe> {
+    item: T
+}
+
+fn main() {
+    const l = Labelled(item: 5)       // error: `Int` does not implement `Describe`
+    print(l.item)
+}

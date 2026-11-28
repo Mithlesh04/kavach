@@ -1,0 +1,19 @@
+// Rule: A generic type written with its arguments must meet its interface bounds, in a signature as anywhere: `Labelled<Int>` is a compile error when `Labelled` needs `T: Describe`.
+// Spec: 2.9, 2.10
+// expect compile error
+
+interface Describe {
+    fn describe(self) -> String
+}
+
+type Labelled<T: Describe> {
+    item: T
+}
+
+fn first(ls: [Labelled<Int>]) -> Int {     // error: `Int` does not implement `Describe`
+    ls.len()
+}
+
+fn main() {
+    print(first([]))
+}

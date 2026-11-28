@@ -29,9 +29,36 @@ impl Checker<'_> {
         self.iface_bounds_now(bounds, t, span);
     }
 
+    /// Notes the interface bounds of a generic type's parameter `def`,
+    /// written as `g` (spec 2.9), so they are checked where the type is
+    /// made or written, and its methods may use them.
+    pub(crate) fn note_type_bounds(&mut self, g: &kavach_ast::GenericParam, def: DefId) {
+        if g.is_number() {
+            return;
+        }
+        let bounds = (g.bounds.iter())
+            .filter_map(|b| match self.lower(b, None) {
+                Ty::Adt(d, _) => Some(d),
+                _ => None,
+            })
+            .collect();
+        self.bounds.insert(def, bounds);
+    }
+
+    /// A generic type's parameter `g`, given `t` where a value is made or
+    /// a static function called: its number, operator and interface
+    /// bounds (spec 2.9).
+    pub(crate) fn check_type_bounds(&mut self, g: DefId, t: &Ty, span: Span) {
+        self.check_number_bound(g, t, span);
+        let bounds = self.bounds.get(&g).cloned().unwrap_or_default();
+        self.iface_bounds(&bounds, t, span);
+    }
+
     /// The bounds noted while their type was not known, now the bodies
-    /// have said what it is.
+    /// have said what it is, and those of each generic type written with
+    /// its arguments.
     pub(crate) fn iface_bounds_later(&mut self) {
+        self.written_bounds_now();
         for (bounds, t, span) in std::mem::take(&mut self.iface_checks) {
             // A literal with no type of its own is an `Int` or a `Float`.
             let t = match self.inf.resolve(&t) {
@@ -47,14 +74,25 @@ impl Checker<'_> {
         }
     }
 
+    /// The interface bounds of each generic type written with its
+    /// arguments so far. Signatures are collected first, so a type
+    /// parameter missing a bound is reported at its signature.
+    pub(crate) fn written_bounds_now(&mut self) {
+        for (def, args, span) in std::mem::take(&mut self.written_bounds) {
+            let generics = self.types.get(&def).map(|t| t.generics.clone());
+            for (g, t) in generics.unwrap_or_default().iter().zip(args) {
+                let bounds = self.bounds.get(g).cloned().unwrap_or_default();
+                self.iface_bounds_now(&bounds, &t, span);
+            }
+        }
+    }
+
     fn iface_bounds_now(&mut self, bounds: &[DefId], t: &Ty, span: Span) {
         let ty = self.inf.resolve(t);
         let has: Option<HashSet<DefId>> = match &ty {
             Ty::Adt(def, _) => self.implements.get(def).cloned(),
             Ty::Prim(p) => self.ext_implements.get(p.name()).cloned(),
-            // A function's type parameter has the bounds it was declared
-            // with. A type's parameters keep none yet, so they aren't
-            // checked here.
+            // A type parameter has the bounds it was declared with.
             Ty::Param(p) => match self.bounds.get(p) {
                 Some(b) => Some(b.iter().copied().collect()),
                 None => return,
@@ -68,6 +106,13 @@ impl Checker<'_> {
             .copied()
             .collect();
         for b in missing {
+            // A type parameter missing a bound: one message, not one at
+            // each use.
+            if let Ty::Param(p) = &ty
+                && !self.params_told.insert((*p, b))
+            {
+                continue;
+            }
             let i = self.def_name(b).to_string();
             let (t, fix) = match &ty {
                 Ty::Adt(def, _) => {

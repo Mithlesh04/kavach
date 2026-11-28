@@ -1,0 +1,33 @@
+// Rule: Inside a generic type, a type parameter with an interface bound has that interface's methods.
+// Spec: 2.9
+// expect output: [asha]
+// expect output: [ravi]
+
+interface Describe {
+    fn describe(self) -> String
+}
+
+type User: Describe {
+    name: String
+
+    fn describe(self) -> String {
+        self.name
+    }
+}
+
+type Labelled<T: Describe> {
+    item: T
+
+    fn label(self) -> String {
+        "[" + self.item.describe() + "]"
+    }
+}
+
+fn wrap<U: Describe>(u: U) -> Labelled<U> {
+    Labelled(item: u)
+}
+
+fn main() {
+    print(Labelled(item: User(name: "asha")).label())
+    print(wrap(User(name: "ravi")).label())
+}

@@ -30,6 +30,7 @@ impl Checker<'_> {
                 let kind = self.res.defs[def].kind;
                 if matches!(kind, DefKind::Type) {
                     let args = self.adt_args(def, written, self_ty, t.span, false);
+                    self.written_bounds.push((def, args.clone(), t.span));
                     return Ty::Adt(def, args);
                 }
                 // Numbers come after the types (spec 2.9).
@@ -378,6 +379,7 @@ impl Checker<'_> {
             .collect();
         for (g, p) in t.generics.iter().zip(&generics) {
             self.note_number_bound(g, *p);
+            self.note_type_bounds(g, *p);
         }
         let self_ty = Ty::Adt(def, generics.iter().map(|g| Ty::Param(*g)).collect());
         // Register the generics first, so fields can be lowered.

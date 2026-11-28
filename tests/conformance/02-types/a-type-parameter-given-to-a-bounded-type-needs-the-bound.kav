@@ -1,0 +1,19 @@
+// Rule: A type parameter given to a generic type with an interface bound must have that bound itself.
+// Spec: 2.9
+// expect compile error
+
+interface Describe {
+    fn describe(self) -> String
+}
+
+type Labelled<T: Describe> {
+    item: T
+}
+
+fn wrap<U>(u: U) -> Labelled<U> {     // error: `U` does not implement `Describe`
+    Labelled(item: u)
+}
+
+fn main() {
+    print(wrap(5).item)
+}

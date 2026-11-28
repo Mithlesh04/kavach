@@ -274,6 +274,7 @@ pub fn builtin_methods(t: &Ty, resolution: &Resolution) -> Vec<&'static str> {
 pub fn check(file: &File, resolution: &Resolution, options: Options) -> Checked {
     let mut checker = checker::Checker::new(resolution, options);
     checker.collect(file);
+    checker.written_bounds_now();
     checker.check_conformance(file);
     checker.collect_uses(file);
     checker.check_capability_errors(file);

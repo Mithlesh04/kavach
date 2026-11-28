@@ -48,7 +48,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/collection_literals.rs` | List, dict, tuple and anonymous record literals: each part checked with `fits` where the literal's type is expected (spec 2.2, 2.3, 2.14) |
 | `src/failures.rs` | `try`, `fail`, `return`, error compatibility, `unsafe` |
 | `src/calls.rs` | Calls, static calls, arguments |
-| `src/iface_bounds.rs` | Interface bounds at a call (spec 2.9): met by a type that implements the interface, or by a type parameter bounded by it; a type not known yet is checked once it is |
+| `src/iface_bounds.rs` | Interface bounds (spec 2.9) at a call, where a generic type is made, and where it is written with its arguments: met by a type that implements the interface, or by a type parameter bounded by it; a type not known yet is checked once it is |
 | `src/type_args.rs` | Type arguments that must be known (spec 2.9): written in a signature (`Pair<Int>`, not `Pair`), and worked out or written at each call of a generic function |
 | `src/construct.rs` | Making records and variants: named arguments, type arguments, number bounds (spec 2.4) |
 | `src/changes.rs` | What changes a value in place: `items.push(x)` needs `items` to be a `let` (spec 2.2) |

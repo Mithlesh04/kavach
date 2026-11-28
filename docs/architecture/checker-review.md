@@ -248,6 +248,8 @@ check(loud, 3)                           // loud prints; the require prints
 
 ### 12. Interface bounds of generic types are never checked
 
+**Fixed 2026-11-28** (a type's interface bounds are stored as a function's are, and checked where the type is made, where its static functions are called, and where it is written with its arguments; this also fixes I1; with conformance tests that failed before).
+
 ```kavach
 type Box<T: Describe> { item: T }
 const a = Box(item: 5)                   // accepted
@@ -274,7 +276,7 @@ print(zero())                             // accepted: nothing says what T is
 
 ## Confirmed: refused but the spec allows it
 
-- **I1. A type's interface bound can't be used.** `type Box<T: Describe> { item: T  fn show(self) -> String { self.item.describe() } }` gives "`T` has no method `describe`" (`bound-in-type.kav`); so does an invariant. Spec 2.9 allows bounds on a type's parameters, and spec 7.3 says an invariant "may use the type's parameters". Cause: `collect.rs:155-172`, as in finding 12.
+- **I1 (fixed 2026-11-28, with finding 12). A type's interface bound can't be used.** `type Box<T: Describe> { item: T  fn show(self) -> String { self.item.describe() } }` gives "`T` has no method `describe`" (`bound-in-type.kav`); so does an invariant. Spec 2.9 allows bounds on a type's parameters, and spec 7.3 says an invariant "may use the type's parameters". Cause: `collect.rs:155-172`, as in finding 12.
 - **I2. Tuple `match` coverage.** `match x { (true, _) => 1, (false, _) => 2 }` on a `(Bool, Bool)` is refused with "does not cover every other value" (`match3.kav`). Spec 4.3: "It must cover every possible case", and these arms do. The message on a truly incomplete tuple match names no missing case.
 - **I3. One mistake, several messages.** `if c { [1, 2] } else { xs }` into `[Int]<max: 2>` reports the same mistake twice, at the `else` and at `xs` (`sized-if.kav`). `dot(xs, ys)` with plain lists reports three messages, two showing `len: _` (`numparam.kav`). This is the duplicate the compiler review could not measure.
 

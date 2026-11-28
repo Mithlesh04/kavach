@@ -388,7 +388,7 @@ impl Checker<'_> {
                             subst.iter().map(|(g, t)| (*g, t.clone())).collect();
                         let ty = self.apply(&sig, subst, generics, args, span, &name.name);
                         for (g, t) in own {
-                            self.check_number_bound(g, &t, span);
+                            self.check_type_bounds(g, &t, span);
                         }
                         Some(ty)
                     }
