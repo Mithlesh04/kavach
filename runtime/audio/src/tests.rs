@@ -290,3 +290,48 @@ fn a_fed_voice_plays_what_it_is_given() {
     assert_eq!((out[2 * 250], out[2 * 250 + 1]), (0.0, 0.0));
     assert_eq!(voices.len(), 1);
 }
+
+/// Byte soup and damaged WAV and Ogg Vorbis files never panic the
+/// decoder (to-do item 11): each is read or refused with its reason. The
+/// inputs stay small, so the work is bounded. Deterministic xorshift;
+/// `KAVACH_FUZZ_CASES` raises the count for a long run.
+#[test]
+fn damaged_sound_files_never_panic() {
+    let cases = std::env::var("KAVACH_FUZZ_CASES")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(300usize);
+    let mut seed = 0x00A0_D10F_u64;
+    let mut next = move || {
+        seed ^= seed >> 12;
+        seed ^= seed << 25;
+        seed ^= seed >> 27;
+        seed.wrapping_mul(0x2545_F491_4F6C_DD1D)
+    };
+    let samples: Vec<i16> = (0..200).map(|i| (i * 300) as i16).collect();
+    let good = [wav_file(&samples, 8_000), include_bytes!("tone.ogg").to_vec()];
+    for case in 0..cases {
+        let mut file = match case % 5 {
+            0 => {
+                let head: &[u8] = [&b"RIFF\0\0\0\0WAVE"[..], b"OggS"][case / 5 % 2];
+                let mut f = head.to_vec();
+                f.extend((0..next() % 200).map(|_| next() as u8));
+                f
+            }
+            k => good[k % 2].clone(),
+        };
+        if case % 5 > 0 {
+            for _ in 0..1 + next() % 6 {
+                let at = (next() % file.len() as u64) as usize;
+                file[at] = next() as u8;
+            }
+            if next().is_multiple_of(4) {
+                file.truncate((next() % file.len() as u64) as usize);
+            }
+        }
+        if let Ok(sound) = crate::decode::decode(&file) {
+            assert!((1..=2).contains(&sound.channels));
+            assert_eq!(sound.samples.len() % usize::from(sound.channels), 0);
+        }
+    }
+}
