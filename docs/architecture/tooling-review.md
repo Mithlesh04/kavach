@@ -234,20 +234,20 @@ The smallest useful versions:
 
 Each is small and safe, with the test that shows it done.
 
-1. **The server's checking thread on a big stack, and a panic caught.** Spawn it with the CLI's 256 MB stack and wrap each check in `catch_unwind`, publishing an "internal error" diagnostic. Test: the 2,000-parentheses file in `tools/lsp/src/tests.rs`.
-2. **VS Code uses what the server offers:** send `didSave`; register code actions and semantic tokens; keep the diagnostic's code; map all four severities; show the server's stderr in an output channel; add a restart command. Test: `client.test.js` for the requests; a manual check in VS Code.
-3. **MCP compiles as the CLI does:** call the CLI's `read_as` path (or its driver equivalent): config, project sources, dependencies, literal checks. Test: a two-module project checks clean in `tools/ai/tests/mcp.rs`.
-4. **`kavach fmt` refuses what it doesn't know:** an unknown flag or a non-`.kav` path is an error, exit 2, nothing written; a folder formats that folder. Test: `tools/cli/tests/fmt.rs`.
-5. **"Unknown command" says so**, with the closest command, instead of printing the whole help. Test: `tools/cli/tests/usage.rs`.
-6. **`--tracy` only before the file**, as `--watch-nan` is. Test: `kavach run app.kav -- --tracy` passes it to the program.
-7. **Help for every command:** add `add`, `update` and the `--env` flags; a unit test that each matched command has help lines and each 10.5 row is present or listed as not built.
-8. **Crash-fix advice from the real operator and type,** and the overflow message from the shrunk case. Test: the overflow in `n * 2` on an `Int` suggests `checked_mul` and no "wider type".
-9. **Report wording:** "1 function", and no "0 passed, 0 failed" line when nothing was written by hand. Test: exact report lines.
-10. **`kavach audit` lists only what the program reaches**, and exits 1 under a flag when it finds `unsafe`. Test: `tools/cli/tests/audit.rs`, a program that reads a file lists no `fs.write`.
-11. **Untitled files get diagnostics,** checked as a single file. Test: a `didOpen` with an `untitled:` URI.
-12. **A grammar test:** every lexer keyword appears in `kavach.tmLanguage.json`.
-13. **Tools docs brought up to date:** `tools/README.md` (status, `pkg/`), `tools/cli/README.md` (commands, files, exit codes), `tools/lsp/README.md` ("Next"), `tools/ai/README.md` ("fixes inside messages"), the extension's spec number; and to-do step 4 item 15, which lists `kavach fix` and `kavach audit` as not built. Test: the repo check, plus a reader.
-14. **Fix the 13.6 table** (`style` is an error) and give "there is no module" the code `unknown-name` (until R6). Test: `driver/tests/codes.rs` for that message.
+1. **The server's checking thread on a big stack, and a panic caught.** Spawn it with the CLI's 256 MB stack and wrap each check in `catch_unwind`, publishing an "internal error" diagnostic. Test: the 2,000-parentheses file in `tools/lsp/src/tests.rs`. **Fixed 2026-11-28** (spec 13.12; tests in `tools/lsp/src/checking.rs`).
+2. **VS Code uses what the server offers:** send `didSave`; register code actions and semantic tokens; keep the diagnostic's code; map all four severities; show the server's stderr in an output channel; add a restart command. Test: `client.test.js` for the requests; a manual check in VS Code. **Fixed 2026-11-28** (`editors/vscode/client/protocol.js`; `client.test.js` sends the same messages; not yet checked by hand in VS Code).
+3. **MCP compiles as the CLI does:** call the CLI's `read_as` path (or its driver equivalent): config, project sources, dependencies, literal checks. Test: a two-module project checks clean in `tools/ai/tests/mcp.rs`. **Fixed 2026-11-28** (`kavach_ai::compile_file`, shared by the CLI and MCP; test in `tools/ai/tests/mcp.rs`).
+4. **`kavach fmt` refuses what it doesn't know:** an unknown flag or a non-`.kav` path is an error, exit 2, nothing written; a folder formats that folder. Test: `tools/cli/tests/fmt.rs`. **Fixed 2026-11-28** (spec 10.5; `tools/cli/tests/fmt.rs`).
+5. **"Unknown command" says so**, with the closest command, instead of printing the whole help. Test: `tools/cli/tests/usage.rs`. **Fixed 2026-11-28** (spec 10.5; `tools/cli/tests/usage.rs`; a known command with wrong arguments prints its own usage).
+6. **`--tracy` only before the file**, as `--watch-nan` is. Test: `kavach run app.kav -- --tracy` passes it to the program. **Fixed 2026-11-28** (`tools/cli/tests/usage.rs`).
+7. **Help for every command:** add `add`, `update` and the `--env` flags; a unit test that each matched command has help lines and each 10.5 row is present or listed as not built. **Fixed 2026-11-28** (`deny` too; the test in `tools/cli/src/help.rs` reads `main.rs` and spec 10.5).
+8. **Crash-fix advice from the real operator and type,** and the overflow message from the shrunk case. Test: the overflow in `n * 2` on an `Int` suggests `checked_mul` and no "wider type". **Fixed 2026-11-28** (spec 11.10; `compiler/interp/src/testing/tests.rs`).
+9. **Report wording:** "1 function", and no "0 passed, 0 failed" line when nothing was written by hand. Test: exact report lines. **Partly fixed 2026-11-28** ("1 function", spec 11.7). Left: the "0 passed, 0 failed" line, printed in `compiler/interp/src/run.rs`.
+10. **`kavach audit` lists only what the program reaches**, and exits 1 under a flag when it finds `unsafe`. Test: `tools/cli/tests/audit.rs`, a program that reads a file lists no `fs.write`. **Fixed 2026-11-28** (spec 10.5: the program's and its dependencies' functions, not the standard library's; `--fail-on-unsafe`). Dependencies' functions are still all listed, called or not.
+11. **Untitled files get diagnostics,** checked as a single file. Test: a `didOpen` with an `untitled:` URI. **Fixed 2026-11-28** (spec 13.12; test in `tools/lsp/src/checking.rs`).
+12. **A grammar test:** every lexer keyword appears in `kavach.tmLanguage.json`. **Fixed 2026-11-28** (`tools/lsp/tests/grammar.rs`).
+13. **Tools docs brought up to date:** `tools/README.md` (status, `pkg/`), `tools/cli/README.md` (commands, files, exit codes), `tools/lsp/README.md` ("Next"), `tools/ai/README.md` ("fixes inside messages"), the extension's spec number; and to-do step 4 item 15, which lists `kavach fix` and `kavach audit` as not built. Test: the repo check, plus a reader. **Fixed 2026-11-28** (`tools/README.md`, `tools/cli/README.md`, `tools/lsp/README.md`, `tools/ai/README.md`, the extension's spec number; the to-do is a maintainer's).
+14. **Fix the 13.6 table** (`style` is an error) and give "there is no module" the code `unknown-name` (until R6). Test: `driver/tests/codes.rs` for that message. **Fixed 2026-11-28** (`compiler/driver/tests/codes.rs`).
 
 ## Bigger work worth a decision record
 
@@ -257,7 +257,7 @@ Each is small and safe, with the test that shows it done.
 
 **T3. One way for every tool to compile** (extends compiler review R5). The CLI, the language server, MCP, `fmt`, `fix` and the playground each assemble the compile differently today, and MCP gives false errors because of it. One driver call, taking a path, open editor texts and a flag for "this is a single file", that reads `kavach.toml`, the project, dependencies and literal checkers. *Unblocks:* cheap fix 3 for good, `fmt` in projects, the same messages everywhere (13.12 promises this).
 
-**T4. What the formatter may change.** Settle spec 1.5 against 12.7. Recommended: layout only in `fmt`; name fixes in `kavach fix` and as a quick fix. A maintainer's choice, since it changes a language promise.
+**T4. What the formatter may change.** Settle spec 1.5 against 12.7. Recommended: layout only in `fmt`; name fixes in `kavach fix` and as a quick fix. A maintainer's choice, since it changes a language promise. **Built 2026-11-28** (decided 2026-11-27; spec 1.5, 10.5, 12.7: `kavach fmt` sets only the layout; `kavach fix` and the quick fix rename with every use, `tools/lsp/src/names.rs`; tests in `tools/lsp/src/names.rs` and `tools/cli/tests/fmt.rs`).
 
 **T5. One argument parser for the CLI.** Flags in any order before `--`, unknown flags refused, per-command help and the 10.5 table generated from one list. Either Kavach's own small parser or `clap` (an outside dependency, so a decision record either way).
 
