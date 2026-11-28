@@ -115,12 +115,18 @@ pub fn unpack(file: &[u8]) -> Result<Vec<u8>, String> {
     let t = trailer(file).ok_or("not a packed program")?;
     let end = file.len() - TRAILER;
     let packed = &file[end - t.packed_len as usize..end];
+    // The trailer's length is only a claim: the program is read to at
+    // most one byte past it, and memory is set aside as it comes.
+    let most = usize::try_from(t.unpacked_len).unwrap_or(usize::MAX);
     let program = match t.method {
-        Method::Deflate => miniz_oxide::inflate::decompress_to_vec(packed)
-            .map_err(|e| format!("can't unpack: {e:?}"))?,
+        Method::Deflate => {
+            miniz_oxide::inflate::decompress_to_vec_with_limit(packed, most.saturating_add(1))
+                .map_err(|e| format!("can't unpack: {e:?}"))?
+        }
         Method::Xz => {
-            let mut out = Vec::with_capacity(t.unpacked_len as usize);
+            let mut out = Vec::new();
             lzma_rust2::XzReader::new(packed, false)
+                .take(t.unpacked_len.saturating_add(1))
                 .read_to_end(&mut out)
                 .map_err(|e| format!("can't unpack: {e}"))?;
             out
