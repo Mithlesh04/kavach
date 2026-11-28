@@ -47,7 +47,7 @@ impl BigDecimal {
         };
         let (int, frac) = number.split_once('.').unwrap_or((&number, ""));
         let mantissa: BigInt = format!("{int}{frac}").parse().ok()?;
-        let scale = frac.len() as i32 - exponent;
+        let scale = i32::try_from(frac.len()).ok()?.checked_sub(exponent)?;
         Some(if scale >= 0 {
             BigDecimal {
                 mantissa,
@@ -286,6 +286,16 @@ mod tests {
 
     fn d(text: &str) -> AnyDecimal {
         AnyDecimal::parse(text).unwrap()
+    }
+
+    /// A scale past what an `i32` holds is not a number: it overflowed
+    /// (a panic), and in a release build asked for 10 to the 2^31.
+    #[test]
+    fn a_scale_past_its_range_is_not_a_number() {
+        for text in ["1e-2147483648", "0.5e-2147483647", "1_0e-2147483648"] {
+            assert!(AnyDecimal::parse(text).is_none(), "{text}");
+            assert!(Decimal::parse(text).is_none(), "{text}");
+        }
     }
 
     #[test]

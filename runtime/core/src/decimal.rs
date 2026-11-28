@@ -37,7 +37,7 @@ impl Decimal {
         };
         let (int, frac) = number.split_once('.').unwrap_or((&number, ""));
         let mantissa: i128 = format!("{int}{frac}").parse().ok()?;
-        let scale = frac.len() as i32 - exponent;
+        let scale = i32::try_from(frac.len()).ok()?.checked_sub(exponent)?;
         Some(if scale >= 0 {
             Decimal {
                 mantissa,
