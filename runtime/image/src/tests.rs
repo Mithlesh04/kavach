@@ -5,7 +5,7 @@
 //! PNG written and read back, JPEG files of a known color read, and what
 //! isn't an image refused.
 
-use crate::{Image, decode, png};
+use crate::{Image, MOST, decode, decode_within, png};
 
 #[test]
 fn a_png_written_reads_back_the_same() {
@@ -62,13 +62,6 @@ fn a_jpeg_is_read_as_rgba() {
     );
 }
 
-/// Pixels a JPEG's header claims, when it has one.
-fn claimed(bytes: &[u8]) -> Option<u64> {
-    let mut d = jpeg_decoder::Decoder::new(std::io::Cursor::new(bytes));
-    d.read_info().ok()?;
-    d.info().map(|i| u64::from(i.width) * u64::from(i.height))
-}
-
 /// Byte soup and damaged PNG and JPEG files never panic the decoder
 /// (to-do item 11): each is read or refused with its reason.
 /// Deterministic xorshift, so a failure reproduces; `KAVACH_FUZZ_CASES`
@@ -111,15 +104,47 @@ fn damaged_images_never_panic() {
                 file.truncate((next() % file.len() as u64) as usize);
             }
         }
-        // A JPEG header claiming a huge picture is decoded whole, its
-        // missing data as zeros: kept small here until there is a limit
-        // (to-do item 11).
-        if file.starts_with(&[0xFF, 0xD8]) && claimed(&file).is_some_and(|n| n > 1 << 20) {
-            continue;
-        }
-        if let Ok(img) = decode(&file) {
+        // A header claiming a huge picture is refused before it is
+        // decoded; a small `most` keeps each case quick.
+        if let Ok(img) = decode_within(&file, 1 << 22) {
             let pixels = u64::from(img.width) * u64::from(img.height);
             assert_eq!(img.rgba.len() as u64, pixels * 4);
         }
     }
+}
+
+/// `grey.jpg` with a header claiming `width` × `height` pixels, its data
+/// cut off: the decoder reads what is missing as zeros.
+fn claiming(width: u16, height: u16) -> Vec<u8> {
+    let mut f = include_bytes!("grey.jpg").to_vec();
+    let sof = f.windows(2).position(|w| w == [0xFF, 0xC0]).expect("SOF0");
+    f[sof + 5..sof + 7].copy_from_slice(&height.to_be_bytes());
+    f[sof + 7..sof + 9].copy_from_slice(&width.to_be_bytes());
+    let sos = f.windows(2).position(|w| w == [0xFF, 0xDA]).expect("SOS");
+    let len = usize::from(u16::from_be_bytes([f[sos + 2], f[sos + 3]]));
+    f.truncate(sos + 2 + len);
+    f.extend([0xFF, 0xD9]);
+    f
+}
+
+/// A picture of more than `most` bytes is refused from its header (spec
+/// 14.29): 158 bytes of JPEG made 268 MB of pixels in 8 seconds.
+#[test]
+fn a_picture_past_most_is_refused_from_its_header() {
+    let started = std::time::Instant::now();
+    let why = decode(&claiming(8192, 8192)).unwrap_err();
+    assert!(why.contains(&format!("more than {MOST}")), "{why}");
+    assert!(decode(&claiming(65_535, 65_535)).is_err());
+    assert!(started.elapsed().as_secs() < 2, "{:?}", started.elapsed());
+    // Exactly `most` is allowed, one byte less is not: PNG and JPEG alike.
+    let file = png(2, 2, &[7; 16]).unwrap();
+    assert!(decode_within(&file, 16).is_ok());
+    assert!(
+        decode_within(&file, 15)
+            .unwrap_err()
+            .contains("2 × 2 pixels")
+    );
+    let red = include_bytes!("red.jpg");
+    assert!(decode_within(red, 256).is_ok());
+    assert!(decode_within(red, 255).is_err());
 }

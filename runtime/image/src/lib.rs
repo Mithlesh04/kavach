@@ -22,24 +22,54 @@ pub struct Image {
     pub rgba: Vec<u8>,
 }
 
+/// The most bytes of pixels `image.decode` makes unless told otherwise
+/// (spec 14.29): four a pixel.
+pub const MOST: u64 = 64_000_000;
+
 /// The picture in a PNG or JPEG file's bytes, told apart by their first
-/// bytes; or why there is none.
+/// bytes; or why there is none. At most `MOST` bytes of pixels.
 pub fn decode(bytes: &[u8]) -> Result<Image, String> {
+    decode_within(bytes, MOST)
+}
+
+/// As `decode`, with pixels of at most `most` bytes, four a pixel: a
+/// larger picture is refused from its header, before it is decoded, so a
+/// small hostile file can't make a huge one (spec 14.29).
+pub fn decode_within(bytes: &[u8], most: u64) -> Result<Image, String> {
     if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
-        png_image(bytes)
+        png_image(bytes, most)
     } else if bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {
-        jpeg_image(bytes)
+        jpeg_image(bytes, most)
     } else {
         Err("this is not a PNG or JPEG file".into())
     }
 }
 
-fn png_image(bytes: &[u8]) -> Result<Image, String> {
+/// Why a picture of `width` × `height` pixels is more than `most` bytes,
+/// if it is.
+fn too_big(width: u32, height: u32, most: u64) -> Result<(), String> {
+    let bytes = u64::from(width) * u64::from(height) * 4;
+    match bytes > most {
+        true => Err(format!(
+            "the picture would be {width} × {height} pixels, {bytes} bytes, more than {most}"
+        )),
+        false => Ok(()),
+    }
+}
+
+fn png_image(bytes: &[u8], most: u64) -> Result<Image, String> {
     let bad = |e: png::DecodingError| format!("this PNG file can't be read: {e}");
-    let mut decoder = png::Decoder::new(std::io::Cursor::new(bytes));
+    // `too_big` bounds the picture; the decoder's own budget covers its
+    // other buffers too.
+    let budget = usize::try_from(most.saturating_mul(2)).unwrap_or(usize::MAX);
+    let limits = png::Limits {
+        bytes: budget.max(64 << 20),
+    };
+    let mut decoder = png::Decoder::new_with_limits(std::io::Cursor::new(bytes), limits);
     // Palettes and low bit depths widened, 16-bit parts cut to 8.
     decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
     let mut reader = decoder.read_info().map_err(bad)?;
+    too_big(reader.info().width, reader.info().height, most)?;
     let size = reader
         .output_buffer_size()
         .ok_or("this PNG file is too big")?;
@@ -70,11 +100,15 @@ fn png_image(bytes: &[u8]) -> Result<Image, String> {
     })
 }
 
-fn jpeg_image(bytes: &[u8]) -> Result<Image, String> {
+fn jpeg_image(bytes: &[u8], most: u64) -> Result<Image, String> {
+    let bad = |e: jpeg_decoder::Error| format!("this JPEG file can't be read: {e}");
     let mut decoder = jpeg_decoder::Decoder::new(std::io::Cursor::new(bytes));
-    let pixels = decoder
-        .decode()
-        .map_err(|e| format!("this JPEG file can't be read: {e}"))?;
+    // The header first: a JPEG's missing data is decoded as zeros, so the
+    // size it claims alone decides the work.
+    decoder.read_info().map_err(bad)?;
+    let claimed = decoder.info().ok_or("this JPEG file has no size")?;
+    too_big(u32::from(claimed.width), u32::from(claimed.height), most)?;
+    let pixels = decoder.decode().map_err(bad)?;
     let info = decoder.info().ok_or("this JPEG file has no size")?;
     use jpeg_decoder::PixelFormat as F;
     let rgba = match info.pixel_format {
