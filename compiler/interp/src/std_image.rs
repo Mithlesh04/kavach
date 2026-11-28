@@ -24,7 +24,7 @@ impl<'a> Interp<'a> {
             _ => Rc::from(&[][..]),
         };
         Ok(match name {
-            "decode_id" => match image::decode_kept(&bytes(0)) {
+            "decode_id" => match image::decode_kept(&bytes(0), int(1)) {
                 Ok(n) => Value::Int(i128::from(n), Prim::Int),
                 Err(why) => {
                     let reason = self.str_value(&why);

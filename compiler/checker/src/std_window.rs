@@ -141,7 +141,7 @@ impl Checker<'_> {
             "decode_id" => {
                 let error = self.builtin_ty("ImageError");
                 (
-                    vec![p("bytes", &bytes)],
+                    vec![p("bytes", &bytes), p("most", &int)],
                     Ty::Result(Box::new(int), Box::new(error)),
                 )
             }

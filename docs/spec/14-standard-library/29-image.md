@@ -23,7 +23,7 @@ try fs.write_bytes("copy.png", image.png(img))
 - An `Image` is a record of `width: Int`, `height: Int` and `pixels: [UInt8]`: four for each pixel, red, green, blue and opacity, row by row from the top. That is what `gpu.texture` takes (14.24).
 - Every image is read as 8 bits a part, with opacity: a grey image's parts are the same, an image without opacity is fully opaque, and 16-bit parts keep their high 8 bits.
 - `ImageError` is `BadImage(reason: String)`: the bytes aren't a PNG or JPEG file, or the file is cut or damaged.
-- A picture whose pixels would take more than `most` bytes (four a pixel: 64,000,000 is 16,000,000 pixels, 4000 × 4000) is `BadImage`, refused from its header before it is decoded, PNG and JPEG alike. A file says its size in its header, and a JPEG's missing data is read as zeros, so without this a file of a few hundred bytes could make a picture of gigabytes. A program that reads larger pictures says so: `image.decode(bytes, most: 400_000_000)` (for a maintainer's review).
+- A picture whose pixels would take more than `most` bytes (four a pixel: 64,000,000 is 16,000,000 pixels, 4000 × 4000) is `BadImage`, refused from its header before it is decoded, PNG and JPEG alike. A file says its size in its header, and a JPEG's missing data is read as zeros, so without this a file of a few hundred bytes could make a picture of gigabytes. A program that reads larger pictures says so: `image.decode(bytes, most: 400_000_000)`. A negative `most` is `BadImage` too (for a maintainer's review).
 - `image.new` with a width or height outside 1 to 65,535, or the wrong number of pixels, is a panic (a contract).
 
 ## Open questions

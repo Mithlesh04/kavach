@@ -21,13 +21,13 @@ fn fail(why: &str) -> i64 {
     0
 }
 
-// `a` is the file's bytes (owned) for `ImageDecode`, a picture's number,
-// or the width for `ImagePng`, with `b` the height and `c` the pixels
-// (owned).
+// `a` is the file's bytes (owned) for `ImageDecode`, with `b` its
+// `most`; a picture's number; or the width for `ImagePng`, with `b` the
+// height and `c` the pixels (owned).
 crate::rt_data::entry!(kv_rt_image, |op, a, b, c, code, line| {
     match op {
         RtOp::ImageDecode => {
-            let made = crate::rt_bytes::with_bytes(a, image::decode_kept);
+            let made = crate::rt_bytes::with_bytes(a, |bytes| image::decode_kept(bytes, b));
             release(a);
             made.unwrap_or_else(|why| fail(&why))
         }

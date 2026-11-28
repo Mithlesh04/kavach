@@ -166,9 +166,11 @@ fn kept() -> MutexGuard<'static, (HashMap<i64, Image>, i64)> {
         .unwrap_or_else(|e| e.into_inner())
 }
 
-/// Decodes `bytes` and keeps the picture: its number.
-pub fn decode_kept(bytes: &[u8]) -> Result<i64, String> {
-    let img = decode(bytes)?;
+/// Decodes `bytes`, its pixels at most `most` bytes, and keeps the
+/// picture: its number.
+pub fn decode_kept(bytes: &[u8], most: i64) -> Result<i64, String> {
+    let most = u64::try_from(most).map_err(|_| format!("`most` is {most}: it can't be below 0"))?;
+    let img = decode_within(bytes, most)?;
     let mut k = kept();
     k.1 += 1;
     let n = k.1;

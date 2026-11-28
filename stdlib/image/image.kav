@@ -30,9 +30,10 @@ pub type Image {
     }
 }
 
-/// The picture in a PNG or JPEG file's bytes.
-pub fn decode(bytes: Bytes) -> Image ! ImageError {
-    const id = try image.decode_id(bytes)
+/// The picture in a PNG or JPEG file's bytes, its pixels at most `most`
+/// bytes: a larger one is refused from its header (spec 14.29).
+pub fn decode(bytes: Bytes, most: Int = 64_000_000) -> Image ! ImageError {
+    const id = try image.decode_id(bytes, most)
     const size = image.size_id(id)
     Image(width: size[0], height: size[1], pixels: image.pixels_id(id).to_list())
 }
