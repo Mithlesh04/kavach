@@ -187,6 +187,7 @@ Each is fixed with a test that fails before the fix. Each finding says when it w
 
 - **crash_stack.rs:121-148 (Windows stack walk):** every frame with no function entry is treated as a leaf, with `[Rsp]` as its return address. JIT frames whose table wasn't registered (jit_unwind.rs:117 skips code over 4 GB) make it walk wild memory inside the crash path.
   - Fix: allow a leaf only for the first frame, stop when Rsp doesn't grow, and bound Rsp with `GetCurrentThreadStackLimits`.
+  - Fixed 2026-11-28, "Keep the Windows crash stack walk on its stack", tests `runtime/native/src/crash_stack.rs` (`the_walk_stays_on_the_stack_and_moves_up`, table-driven over the bounds check; `the_walk_ends_on_this_threads_stack`). All three were done. Neither test failed before: no test can put an unregistered JIT frame under the walk.
 - **crash_stack.rs:96-105 (`prefix_number`):** reads 8 bytes before each function start. That is safe on PE. On ELF it assumes adjacent PT_LOAD segments; `-z separate-code` breaks that. Add a comment or a bound.
 - **rt_ptr.rs:6-7, 185-193:** "C may free what Kavach allocated" holds on Windows only if the C library uses the same dynamic UCRT. A `/MT` library corrupts the heap.
   - Document the limit in spec 6.4 and 10.10, or export an allocator pair for C.

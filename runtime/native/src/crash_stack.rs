@@ -106,12 +106,20 @@ fn prefix_number(start: usize) -> Option<usize> {
 
 /// The return addresses on this thread's stack, innermost first: walked
 /// with the unwind tables, the program's own and those the JIT registered
-/// (`unwind_tables.rs`), as an exception would unwind.
+/// (`unwind_tables.rs`), as an exception would unwind. The walk stops at
+/// a frame it can't undo: a frame with no unwind entry after the first
+/// (JIT code whose table wasn't registered), or a step that leaves the
+/// stack pointer outside this thread's stack or doesn't move it up.
 #[cfg(all(windows, target_arch = "x86_64"))]
 #[allow(unsafe_code)]
 fn return_addresses() -> Vec<usize> {
     use windows_sys::Win32::System::Diagnostics::Debug::{
         CONTEXT, RtlCaptureContext, RtlLookupFunctionEntry, RtlVirtualUnwind,
+    };
+    let (mut low, mut high) = (0usize, 0usize);
+    // SAFETY: writes this thread's stack bounds into the two locals.
+    unsafe {
+        windows_sys::Win32::System::Threading::GetCurrentThreadStackLimits(&mut low, &mut high)
     };
     // SAFETY: `CONTEXT` is plain data, all zeros a valid value.
     let mut ctx: CONTEXT = unsafe { std::mem::zeroed() };
@@ -120,33 +128,59 @@ fn return_addresses() -> Vec<usize> {
     let mut out = Vec::new();
     while ctx.Rip != 0 && out.len() < 128 {
         out.push(ctx.Rip as usize);
+        let before = ctx.Rsp as usize;
         let mut base = 0u64;
         // SAFETY: looks the address up in the unwind tables; reads only.
         let entry = unsafe { RtlLookupFunctionEntry(ctx.Rip, &mut base, std::ptr::null_mut()) };
         if entry.is_null() {
-            // A leaf function: its return address is on top of the stack.
-            // SAFETY: `Rsp` is this thread's stack, which holds it.
+            // A leaf function, whose return address is on top of the
+            // stack: only the frame the walk starts in may be one. Any
+            // later frame without an entry can't be undone.
+            if out.len() > 1 || !on_stack(before, 8, low, high) {
+                break;
+            }
+            // SAFETY: the eight bytes at `Rsp` are inside this thread's
+            // stack, checked just above.
             ctx.Rip = unsafe { (ctx.Rsp as *const u64).read() };
             ctx.Rsp += 8;
-            continue;
+        } else {
+            let (mut data, mut frame) = (std::ptr::null_mut(), 0u64);
+            // SAFETY: undoes one frame of `ctx` as its unwind codes say;
+            // `Rsp` is inside this thread's stack (checked after each
+            // step), and the frame it reads lies above it.
+            unsafe {
+                RtlVirtualUnwind(
+                    0,
+                    base,
+                    ctx.Rip,
+                    entry,
+                    &mut ctx,
+                    &mut data,
+                    &mut frame,
+                    std::ptr::null_mut(),
+                )
+            };
         }
-        let (mut data, mut frame) = (std::ptr::null_mut(), 0u64);
-        // SAFETY: undoes one frame of `ctx` as its unwind codes say; the
-        // stack it reads is this thread's, below the current frame.
-        unsafe {
-            RtlVirtualUnwind(
-                0,
-                base,
-                ctx.Rip,
-                entry,
-                &mut ctx,
-                &mut data,
-                &mut frame,
-                std::ptr::null_mut(),
-            )
-        };
+        if !moved_up(before, ctx.Rsp as usize, low, high) {
+            break;
+        }
     }
     out
+}
+
+/// Whether `len` bytes at `at` are inside the stack from `low` to `high`.
+#[cfg_attr(not(all(windows, target_arch = "x86_64")), allow(dead_code))]
+fn on_stack(at: usize, len: usize, low: usize, high: usize) -> bool {
+    at >= low && at.checked_add(len).is_some_and(|end| end <= high)
+}
+
+/// Whether one step of the walk took the stack pointer from `before` up
+/// to `after`, with room for a return address still inside the stack: a
+/// frame always pops something, so a step that doesn't is a table that
+/// doesn't match the code.
+#[cfg_attr(not(all(windows, target_arch = "x86_64")), allow(dead_code))]
+fn moved_up(before: usize, after: usize, low: usize, high: usize) -> bool {
+    after > before && on_stack(after, 8, low, high)
 }
 
 #[cfg(all(windows, not(target_arch = "x86_64")))]
@@ -248,4 +282,43 @@ pub fn names_text(functions: &[kavach_kir::Function]) -> String {
             format!("{own}\t{}\n", f.line)
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_walk_stays_on_the_stack_and_moves_up() {
+        let (low, high) = (0x1000, 0x2000);
+        // (before, after, keeps walking)
+        for (before, after, ok) in [
+            (0x1100, 0x1180, true),
+            (0x1100, 0x1100, false),
+            (0x1100, 0x10f0, false),
+            (0x1100, 0x1ff8, true),
+            (0x1100, 0x2000, false),
+            (0x1100, 0x2008, false),
+            (0x1100, usize::MAX, false),
+        ] {
+            assert_eq!(
+                moved_up(before, after, low, high),
+                ok,
+                "{before:#x} -> {after:#x}"
+            );
+        }
+        assert!(on_stack(0x1ff8, 8, low, high));
+        assert!(!on_stack(0x1ffc, 8, low, high));
+        assert!(!on_stack(0xff8, 8, low, high));
+        assert!(!on_stack(usize::MAX - 2, 8, low, high));
+    }
+
+    #[test]
+    fn the_walk_ends_on_this_threads_stack() {
+        let frames = std::thread::spawn(return_addresses).join().unwrap();
+        if cfg!(any(windows, target_env = "gnu", target_os = "macos")) {
+            assert!(frames.len() > 1, "{frames:?}");
+        }
+        assert!(frames.len() <= 128);
+    }
 }
