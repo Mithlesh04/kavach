@@ -81,6 +81,11 @@ impl Checker<'_> {
                 }
                 missing
             }
+            // Each member, by an arm `s: String` (spec 2.6).
+            Ty::Union(members) => (members.iter())
+                .filter(|m| !self.member_covered(&open, m))
+                .map(|m| self.show(m))
+                .collect(),
             Ty::Error | Ty::Var(_) => Vec::new(),
             _ => vec!["every other value (add `_ => …`)".to_string()],
         };
@@ -236,8 +241,14 @@ impl Checker<'_> {
                         if v.to_string() == *b)
                 })
             }),
+            Ty::Union(members) => members.iter().all(|m| self.member_covered(pats, m)),
             _ => false,
         }
+    }
+
+    /// Whether an arm `s: T` takes member `m` of an inline union.
+    fn member_covered(&self, pats: &[&Pattern], m: &Ty) -> bool {
+        (pats.iter()).any(|p| self.unions.patterns.get(&p.span.start) == Some(m))
     }
 }
 

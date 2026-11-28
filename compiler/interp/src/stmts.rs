@@ -305,6 +305,7 @@ impl<'a> Interp<'a> {
                 true
             }
             (PatternKind::None, Value::None) => true,
+            (PatternKind::Typed(id, _), v) => self.match_typed(p, id, v, out),
             (PatternKind::Ok(inner), Value::Ok(x)) | (PatternKind::Err(inner), Value::Err(x)) => {
                 let mut x = (**x).clone();
                 while let Value::Context(_, inner_error) = x {
@@ -360,6 +361,37 @@ impl<'a> Interp<'a> {
             }
             _ => false,
         })
+    }
+
+    pub(crate) fn match_expr(
+        &mut self,
+        scrutinee: &'a Expr,
+        arms: &'a [MatchArm],
+        span: Span,
+    ) -> Eval<'a> {
+        let can_fail = arms
+            .iter()
+            .any(|a| matches!(a.pattern.kind, PatternKind::Ok(_) | PatternKind::Err(_)));
+        let value = match self.eval(scrutinee) {
+            Ok(v) if can_fail => Value::Ok(Box::new(v)),
+            Err(Flow::Fail(e)) if can_fail => Value::Err(Box::new(e)),
+            other => other?,
+        };
+        for arm in arms {
+            let Some(bindings) = self.matches(&arm.pattern, &value)? else {
+                continue;
+            };
+            for (def, v) in bindings {
+                self.frame().vars.insert(def, v);
+            }
+            if let Some(g) = &arm.guard
+                && self.eval(g)? != Value::Bool(true)
+            {
+                continue;
+            }
+            return self.eval(&arm.body);
+        }
+        Err(self.panic("no `match` arm matched", span))
     }
 
     /// Whether the fields of a variant or record match their patterns: a

@@ -1,0 +1,8 @@
+// Rule: `x is T` on an inline union with `T` not one of its members is a compile error.
+// Spec: 2.15, 2.6
+// expect compile error
+
+fn main() {
+    const x: String | Int = 1
+    print(x is Bool)                         // error: `Bool` is not a member of `String | Int`
+}

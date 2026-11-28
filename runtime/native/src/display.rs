@@ -201,6 +201,11 @@ fn display_ref(p: i64, ty: Type, top: bool) -> String {
         Shape::Union { .. } if crate::rt_json::is_json(ty) => {
             kavach_runtime_core::json::write(&crate::rt_json::tree(p), 0)
         }
+        // An inline union prints as its member (spec 2.6).
+        Shape::Union { name, variants } if kavach_kir::is_inline_union(name) => {
+            let variant = crate::heap::tag_of(p) as usize;
+            display(items_of(p)[0] as i64, variants[variant].fields[0].ty, top)
+        }
         Shape::Union { variants, .. } => {
             let variant = crate::heap::tag_of(p) as usize;
             fields_text(

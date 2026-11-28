@@ -8,13 +8,17 @@
 
 use crate::interp::Interp;
 use crate::value::{Eval, Value};
-use kavach_ast::Expr;
+use kavach_ast::{Expr, ExprKind, Span};
+use kavach_checker::TypeOf;
 use std::rc::Rc;
 
 impl<'a> Interp<'a> {
     /// The answer to reflection call `e`, if it is one.
     pub(crate) fn reflected(&mut self, e: &'a Expr) -> Option<Eval<'a>> {
         let at = (e.span.start, e.span.end);
+        if let Some(answer) = self.c.unions.type_ofs.get(&at) {
+            return Some(self.type_of(e, answer));
+        }
         if let Some(&has) = self.c.reflect_bools.get(&at) {
             return Some(Ok(Value::Bool(has)));
         }
@@ -25,5 +29,43 @@ impl<'a> Interp<'a> {
                     == "std.reflect"
         })?;
         Some(self.call_fn(f, None, vec![(None, Value::Str(Rc::new(text)))], e.span))
+    }
+
+    /// `reflect.type_of(x)` (spec 14.32): known while compiling, or the
+    /// type of what `x` holds.
+    fn type_of(&mut self, e: &'a Expr, answer: &'a TypeOf) -> Eval<'a> {
+        let held = match answer {
+            TypeOf::Known(t) => return self.type_value(&t.kind, &t.name, e.span),
+            TypeOf::Held(held) => held,
+        };
+        let ExprKind::Call { args, .. } = &e.kind else {
+            return Err(self.panic("`type_of` takes one value", e.span));
+        };
+        let v = self.eval(&args[0].value)?;
+        let found = match &v {
+            Value::Member(tag, _) => {
+                let member = &self.c.unions.members[*tag as usize];
+                held.iter().find(|t| t.ty == *member)
+            }
+            v => held.iter().find(|t| crate::members::holds(v, &t.ty)),
+        };
+        match found {
+            Some(t) => self.type_value(&t.kind, &t.name, e.span),
+            None => Err(self.panic("`type_of` found no type for this value", e.span)),
+        }
+    }
+
+    /// A `std.reflect` `Type` of kind `kind` named `name`.
+    pub(crate) fn type_value(&mut self, kind: &str, name: &str, span: Span) -> Eval<'a> {
+        let f = self.fns.values().copied().find(|f| {
+            f.name.name == "type_from"
+                && self.c.resolution.modules[self.c.resolution.module_at(f.name.span.start)].name
+                    == "std.reflect"
+        });
+        let Some(f) = f else {
+            return Err(self.panic("this needs `use std.reflect` (spec 14.32)", span));
+        };
+        let text = |t: &str| (None, Value::Str(Rc::new(t.to_string())));
+        self.call_fn(f, None, vec![text(kind), text(name)], span)
     }
 }

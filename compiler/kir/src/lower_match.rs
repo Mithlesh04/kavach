@@ -313,7 +313,7 @@ impl<'a> Lowerer<'a> {
             }
             // A variant pattern on an optional matches a present value of
             // that variant (C9): present, then the variant inside.
-            PatternKind::Variant { .. }
+            PatternKind::Variant { .. } | PatternKind::Typed(..)
                 if matches!(self.shapes.shape(ty), Some(Shape::Optional(_))) =>
             {
                 let Some(Shape::Optional(inner)) = self.shapes.shape(ty).cloned() else {
@@ -339,6 +339,23 @@ impl<'a> Lowerer<'a> {
                 };
                 let fields = fields.as_deref().unwrap_or_default();
                 self.field_patterns(p, fields, &shape, tmp, path, conds, binds)?;
+            }
+            // `s: String` (spec 2.6): that member, its value named `s`.
+            PatternKind::Typed(id, _) => {
+                let (index, member_ty) = (self.tested_member(ty, p.span))
+                    .ok_or_else(|| self.unsupported("this pattern", p.span))?;
+                conds.push(ir::Expr {
+                    kind: K::HasVariant(Box::new(self.part(tmp, path, line)), index),
+                    ty: Type::Bool,
+                    line,
+                });
+                if id.name != "_" {
+                    path.push((Step::Field(0), member_ty));
+                    let local = self.new_local(member_ty);
+                    self.bind(id, local);
+                    binds.push((local, self.part(tmp, path, line)));
+                    path.pop();
+                }
             }
             PatternKind::Variant { path: name, fields } => {
                 let variant_name = &name.segments.last().expect("a name").name;

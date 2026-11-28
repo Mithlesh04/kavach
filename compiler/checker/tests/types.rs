@@ -409,3 +409,34 @@ fn print_takes_values_then_sep_and_end() {
         ),
     ]);
 }
+
+/// Inline unions (spec 2.6) and `is` (2.15): what fits, and the messages.
+#[test]
+fn inline_unions_and_is() {
+    check_all(&[
+        (
+            "fn f(x: String | Int) {}\nfn main() {\n  f(\"a\")\n  f(1)\n}\n",
+            &[],
+        ),
+        (
+            "fn main() {\n  const x: String | Int = true\n}\n",
+            &["2: expected `String | Int`, found `Bool`"],
+        ),
+        (
+            "fn main() {\n  const a: String | Int = 1\n  const b: String | Bool = a\n}\n",
+            &["3: expected `String | Bool`, found `String | Int`"],
+        ),
+        (
+            "fn main() {\n  const x: Int | Int = 1\n}\n",
+            &["2: `Int` is in this union twice: write each member once (spec 2.6)"],
+        ),
+        (
+            "fn main() {\n  const x: String | Int = 1\n  if x is String {\n    print(x.upper())\n  } else {\n    print(x + 1)\n  }\n}\n",
+            &[],
+        ),
+        (
+            "fn main() {\n  const x: String | Int = 1\n  match x {\n    s: Bool => print(s),\n    _ => print(1),\n  }\n}\n",
+            &["4: `Bool` is not a member of `String | Int` (spec 2.6)"],
+        ),
+    ]);
+}

@@ -1,0 +1,165 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! Written types as checker types (spec 2): names, collections, function
+//! types, numbers in types, and inline unions (`inline_unions.rs`).
+
+use crate::checker::Checker;
+use crate::collect::builtin_type;
+use crate::ty::Ty;
+use kavach_ast::*;
+use kavach_resolver::DefKind;
+
+impl Checker<'_> {
+    /// A written type as a checker type. `self_ty` is what `Self` means.
+    pub(crate) fn lower(&mut self, t: &TypeExpr, self_ty: Option<&Ty>) -> Ty {
+        let boxed = |c: &mut Self, t: &TypeExpr| Box::new(c.lower(t, self_ty));
+        match &t.kind {
+            TypeKind::Named {
+                path,
+                args: written,
+            } => {
+                // `regex.Regex`, `fs.FsError`: the type is the last name.
+                let named = path.segments.last().unwrap_or(&path.segments[0]);
+                let Some(&def) = self.res.uses.get(&named.span.start) else {
+                    return Ty::Error;
+                };
+                if let Some(t) = self.aliases.get(&def) {
+                    return t.clone();
+                }
+                if self.unions.aliases.contains(&def) {
+                    self.error(t.span, "an inline union that holds itself is not built yet: declare a union with variants, as `type Tree = Leaf(value: Int) | Node(items: [Tree])` (spec 2.6)");
+                    return Ty::Error;
+                }
+                let kind = self.res.defs[def].kind;
+                if matches!(kind, DefKind::Type) {
+                    let args = self.adt_args(def, written, self_ty, t.span, false);
+                    self.written_bounds.push((def, args.clone(), t.span));
+                    return Ty::Adt(def, args);
+                }
+                // Numbers come after the types (spec 2.9).
+                let nums: Vec<&TypeExpr> = (written.iter())
+                    .filter(|a| matches!(a.kind, TypeKind::Num { .. }))
+                    .collect();
+                let args: Vec<Ty> = (written.iter())
+                    .filter(|a| !matches!(a.kind, TypeKind::Num { .. }))
+                    .map(|a| self.lower(a, self_ty))
+                    .collect();
+                let d = &self.res.defs[def];
+                match d.kind {
+                    DefKind::Interface | DefKind::Capability | DefKind::Agent => Ty::Adt(def, args),
+                    DefKind::GenericParam if self.is_num_param(def) => {
+                        self.error(t.span, format!("`{}` is a number, not a type: it goes in `<…>` with a name, as `[Float]<len: {0}>` (spec 2.9)", d.name));
+                        Ty::Error
+                    }
+                    DefKind::GenericParam => Ty::Param(def),
+                    // `Int<bits: 24>`, `Int<range: 1..=65535>` (spec 2.1).
+                    DefKind::Builtin
+                        if matches!(d.name.as_str(), "Int" | "UInt") && !nums.is_empty() =>
+                    {
+                        let name = d.name.clone();
+                        self.int_type(&name, &nums, t.span)
+                    }
+                    DefKind::Builtin if d.name == "UInt" => self.bare_uint(t.span),
+                    DefKind::Builtin if !nums.is_empty() => {
+                        let name = d.name.clone();
+                        // `List<max: 2>`: the item types are inferred.
+                        let args = match (args.is_empty(), name.as_str()) {
+                            (true, "Dict") => vec![self.fresh(), self.fresh()],
+                            (true, _) => vec![self.fresh()],
+                            (false, _) => args,
+                        };
+                        let base = builtin_type(&name, args, self_ty);
+                        self.sized_type(&name, base, &nums)
+                    }
+                    DefKind::Builtin => {
+                        self.frozen.used |= d.name == "Frozen";
+                        let t = builtin_type(&d.name, args, self_ty);
+                        if let Ty::Builtin("Ptr", pointee) = &t
+                            && let Some(p) = pointee.first()
+                        {
+                            self.ptr_checks.push((p.clone(), named.span));
+                        }
+                        t
+                    }
+                    _ => Ty::Error,
+                }
+            }
+            TypeKind::List(t) => Ty::List(boxed(self, t)),
+            TypeKind::Map(k, v) => Ty::Map(boxed(self, k), boxed(self, v)),
+            TypeKind::Optional(t) => Ty::Optional(boxed(self, t)),
+            TypeKind::Tuple(ts) => Ty::Tuple(ts.iter().map(|t| self.lower(t, self_ty)).collect()),
+            TypeKind::AnonRecord(fields) => {
+                let mut fs: Vec<(String, Ty)> = Vec::new();
+                for (name, ft) in fields {
+                    let ty = self.lower(ft, self_ty);
+                    if fs.iter().any(|(n, _)| *n == name.name) {
+                        self.error(
+                            name.span,
+                            format!("the field `{}` is written twice", name.name),
+                        );
+                        continue;
+                    }
+                    fs.push((name.name.clone(), ty));
+                }
+                fs.sort_by(|a, b| a.0.cmp(&b.0));
+                Ty::Anon(fs)
+            }
+            // A function that can fail returns a `Result` (spec 3.4).
+            TypeKind::Fn {
+                params,
+                ret,
+                errors,
+                uses,
+            } => {
+                let r = ret.as_ref().map_or(Ty::Unit, |r| self.lower(r, self_ty));
+                let r = match errors {
+                    Some(e) => Ty::Result(Box::new(r), Box::new(self.lower(e, self_ty))),
+                    None => r,
+                };
+                let limit = uses.as_ref().map(|paths| {
+                    paths
+                        .iter()
+                        .map(|p| {
+                            let names: Vec<&str> =
+                                p.segments.iter().map(|s| s.name.as_str()).collect();
+                            names.join(".")
+                        })
+                        .collect()
+                });
+                Ty::Fn(
+                    params.iter().map(|t| self.lower(t, self_ty)).collect(),
+                    Box::new(r),
+                    limit,
+                )
+            }
+            // `[Int]<max: 2>`, `{K: V}<max: 100>` (spec 2.2).
+            TypeKind::WithNums(base, nums) => {
+                let what = match base.kind {
+                    TypeKind::Map(..) => "Dict",
+                    _ => "List",
+                };
+                let lowered = self.lower(base, self_ty);
+                let nums: Vec<&TypeExpr> = nums.iter().collect();
+                for n in &nums {
+                    if !matches!(n.kind, TypeKind::Num { .. }) {
+                        self.error(n.span, format!("a type in `<…>` after a {} type: write the item type inside it (spec 2.2)", if what == "Dict" { "dict's" } else { "list's" }));
+                    }
+                }
+                self.sized_type(what, lowered, &nums)
+            }
+            // A number alone where a type goes.
+            TypeKind::Num { .. } => {
+                self.error(t.span, "a number goes in `<…>` after the types (spec 2.9)");
+                Ty::Error
+            }
+            TypeKind::Union(members) => self.lower_union(t, members, self_ty),
+            TypeKind::None => {
+                self.error(t.span, "`none` alone is not a type: write it in a union, `String | none`, or write an optional, `String?` (spec 2.6, 2.7)");
+                Ty::Error
+            }
+            TypeKind::Error => Ty::Error,
+        }
+    }
+}

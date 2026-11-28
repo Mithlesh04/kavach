@@ -1,0 +1,29 @@
+// Rule: JSON writes an inline union's value as it is, and `json.decode` takes the first member, in the order written, that the JSON fits.
+// Spec: 2.6, 2.12
+// expect output: ["a",1,null]
+// expect output: n 1
+// expect output: s b
+// expect output: b true
+// expect output: 2
+
+use std.json
+
+fn main() {
+    const xs: [String | Int | none] = ["a", 1, none]
+    print(json.stringify(xs))
+    const back = json.decode<[String | Int | Bool]>(`[1, "b", true]`) catch e => {
+        print(e)
+        return
+    }
+    for x in back {
+        match x {
+            s: String => print(`s {s}`),
+            n: Int => print(`n {n}`),
+            b: Bool => print(`b {b}`),
+        }
+    }
+    const f = json.decode<Int | Float>("2") catch _ => {
+        return
+    }
+    print(f)
+}

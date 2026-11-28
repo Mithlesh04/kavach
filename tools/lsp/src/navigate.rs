@@ -105,7 +105,13 @@ pub fn show(c: &Compiled, ty: &Ty) -> String {
         Ty::List(t) => format!("[{}]", show(c, t)),
         Ty::Set(t) => format!("Set<{}>", show(c, t)),
         Ty::Map(k, v) => format!("{{{}: {}}}", show(c, k), show(c, v)),
+        Ty::Optional(t) if matches!(**t, Ty::Union(_)) => format!("{} | none", show(c, t)),
         Ty::Optional(t) => format!("{}?", show(c, t)),
+        Ty::Union(ts) => ts
+            .iter()
+            .map(|t| show(c, t))
+            .collect::<Vec<_>>()
+            .join(" | "),
         Ty::Range(t) => format!("Range<{}>", show(c, t)),
         Ty::Tuple(ts) => format!("({})", list(ts)),
         Ty::Fn(ps, r, limit) => {

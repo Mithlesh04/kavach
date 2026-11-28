@@ -12,7 +12,8 @@ Not supported yet: agents, capabilities, `ask` and `unsafe` (Phase 2 and the nat
 | `src/interp.rs` | State, function calls with `require`/`ensure`, invariants, test mode |
 | `src/eval.rs` | Expressions |
 | `src/module_consts.rs` | Module constants (spec 1.13): each worked out on first read and kept, all before `main` |
-| `src/reflect.rs` | `std.reflect`'s answers (spec 14.32), given as the compiler worked them out |
+| `src/reflect.rs` | `std.reflect`'s answers (spec 14.32), given as the compiler worked them out, and `reflect.type_of` |
+| `src/members.rs` | Inline unions (spec 2.6): values made members with their tag, `s: String` arms, `x is T` (2.15), and JSON decoded into a member |
 | `src/text_views.rs` | Text views and builders (spec 2.18): a view is its text, a builder text changed in place |
 | `src/stmts.rs` | Statements, assignment into fields and lists, pattern matching |
 | `src/drops.rs` | `Drop` (spec 6.1): the identity copies share, and running `drop` at statement boundaries |

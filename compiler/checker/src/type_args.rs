@@ -58,7 +58,9 @@ impl Checker<'_> {
                 self.bare_generics(k);
                 self.bare_generics(v);
             }
-            TypeKind::Tuple(ts) => ts.iter().for_each(|x| self.bare_generics(x)),
+            TypeKind::Tuple(ts) | TypeKind::Union(ts) => {
+                ts.iter().for_each(|x| self.bare_generics(x))
+            }
             TypeKind::AnonRecord(fs) => fs.iter().for_each(|(_, x)| self.bare_generics(x)),
             TypeKind::Fn {
                 params,
@@ -69,7 +71,7 @@ impl Checker<'_> {
                 params.iter().for_each(|x| self.bare_generics(x));
                 ret.iter().chain(errors).for_each(|x| self.bare_generics(x));
             }
-            TypeKind::Num { .. } | TypeKind::Error => {}
+            TypeKind::Num { .. } | TypeKind::Error | TypeKind::None => {}
         }
     }
 

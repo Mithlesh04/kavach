@@ -1,0 +1,263 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! Inline unions (spec 2.6): `String | Int` written where a type goes.
+//! A value of a member type fits as it is; which member it is gets fixed
+//! where it fits and kept with it as a tag. Running code learns where
+//! from `UnionFacts`: each value made a member here (`wraps`), each type
+//! check (`tests`, for `match` and `is`), and each use of a narrowed name
+//! that reads the member out (`unwraps`).
+
+use crate::checker::Checker;
+use crate::infer::VarKind;
+use crate::ty::{Prim, Ty};
+use kavach_ast::{Span, TypeExpr, TypeKind};
+use kavach_resolver::DefId;
+use std::collections::{HashMap, HashSet};
+
+/// What a type check asks of a value while the program runs: a pattern
+/// `s: String` or an `x is T` (spec 2.6, 2.15).
+#[derive(Clone, Debug, PartialEq)]
+pub enum TypeTest {
+    /// An inline union's value holds the member with this tag.
+    Member(u32),
+    /// An interface value holds a value of this type.
+    Type(Ty),
+    /// A declared union's value is this variant.
+    Variant(String),
+    /// Known while compiling (a warning says so).
+    Always(bool),
+}
+
+/// What running code needs to know about inline unions and `is`.
+#[derive(Clone, Debug, Default)]
+pub struct UnionFacts {
+    /// Each member type, by its tag. One type has one tag in a program,
+    /// whatever union it is in, so a value moves between unions as it is.
+    pub members: Vec<Ty>,
+    /// Each member type's name as code writes it, by its tag.
+    pub names: Vec<String>,
+    /// The values made members where they fit: the tag, by the span of
+    /// the expression that gives the value.
+    pub wraps: HashMap<(u32, u32), u32>,
+    /// Each type check, by the span of its pattern or `is` expression.
+    pub tests: HashMap<(u32, u32), TypeTest>,
+    /// The uses of a narrowed name that read its member out (2.15).
+    pub unwraps: HashSet<(u32, u32)>,
+    /// Each inline union written, by its span: its type, for code
+    /// generation that reads written types.
+    pub written: HashMap<(u32, u32), Ty>,
+    /// Each `reflect.type_of` call's answer, by its span (spec 14.32).
+    pub type_ofs: HashMap<(u32, u32), crate::type_of::TypeOf>,
+    /// Each type name compared with a `Type`, by its span: the `Type` it
+    /// stands for.
+    pub type_names: HashMap<(u32, u32), crate::type_of::TypeName>,
+}
+
+impl UnionFacts {
+    /// Whether some value is made a member, or read out of one, or a
+    /// type's name stands for its `Type` (spec 14.32).
+    pub fn has_wraps(&self) -> bool {
+        !self.wraps.is_empty() || !self.unwraps.is_empty() || !self.type_names.is_empty()
+    }
+
+    /// The tag of member type `ty`, if any value has it.
+    pub fn tag_of(&self, ty: &Ty) -> Option<u32> {
+        self.members.iter().position(|m| m == ty).map(|i| i as u32)
+    }
+}
+
+/// The checker's own state for inline unions.
+#[derive(Default)]
+pub(crate) struct Unions {
+    pub(crate) facts: UnionFacts,
+    /// One order for each set of members: the first written.
+    orders: Vec<Vec<Ty>>,
+    /// The expression `fits` is asked about, while it is.
+    pub(crate) fit_at: Option<(u32, u32)>,
+    /// The aliases being lowered, to refuse one that holds itself.
+    pub(crate) aliases: Vec<DefId>,
+    /// The type each `s: String` pattern takes, by its start.
+    pub(crate) patterns: HashMap<u32, Ty>,
+    /// The names narrowed now by `is` (`is_checks.rs`).
+    pub(crate) narrowed: Vec<DefId>,
+}
+
+impl Checker<'_> {
+    /// `String | Int | none` as a checker type.
+    pub(crate) fn lower_union(
+        &mut self,
+        t: &TypeExpr,
+        written: &[TypeExpr],
+        self_ty: Option<&Ty>,
+    ) -> Ty {
+        let mut members: Vec<Ty> = Vec::new();
+        let mut none = false;
+        for m in written {
+            if matches!(m.kind, TypeKind::None) {
+                none = true;
+                continue;
+            }
+            let ty = self.lower(m, self_ty);
+            let ty = self.inf.resolve(&ty);
+            if members.contains(&ty) {
+                let shown = self.show(&ty);
+                self.error(
+                    m.span,
+                    format!("`{shown}` is in this union twice: write each member once (spec 2.6)"),
+                );
+            }
+            self.add_member(ty, &mut members, &mut none, m.span);
+        }
+        let ty = match members.len() {
+            0 if none => {
+                self.error(t.span, "a union needs a type besides `none` (spec 2.6)");
+                Ty::Error
+            }
+            0 => Ty::Error,
+            1 => members.remove(0),
+            _ => self.union_of(members),
+        };
+        let ty = if none { Ty::Optional(Box::new(ty)) } else { ty };
+        self.unions
+            .facts
+            .written
+            .insert((t.span.start, t.span.end), ty.clone());
+        ty
+    }
+
+    /// Adds member `ty`: an inline union's members one by one, an
+    /// optional's inner type with `none`.
+    fn add_member(&mut self, ty: Ty, members: &mut Vec<Ty>, none: &mut bool, span: Span) {
+        match ty {
+            Ty::Error => {}
+            Ty::Union(inner) => {
+                for t in inner {
+                    self.add_member(t, members, none, span);
+                }
+            }
+            Ty::Optional(inner) => {
+                *none = true;
+                self.add_member(*inner, members, none, span);
+            }
+            Ty::Param(_) => self.error(
+                span,
+                "a type parameter in an inline union is not built yet: declare a union with variants (spec 2.6)",
+            ),
+            t if members.contains(&t) => {}
+            t => members.push(t),
+        }
+    }
+
+    /// A union of `members`, in the order its set was first written, so
+    /// one set is one type.
+    pub(crate) fn union_of(&mut self, members: Vec<Ty>) -> Ty {
+        let same = |known: &Vec<Ty>| {
+            known.len() == members.len() && members.iter().all(|m| known.contains(m))
+        };
+        if let Some(known) = self.unions.orders.iter().find(|k| same(k)) {
+            return Ty::Union(known.clone());
+        }
+        // Every member has a tag, for values decoded from JSON too.
+        for m in &members {
+            self.member_tag(m);
+        }
+        self.unions.orders.push(members.clone());
+        Ty::Union(members)
+    }
+
+    /// The tag of member type `ty`.
+    pub(crate) fn member_tag(&mut self, ty: &Ty) -> u32 {
+        let ty = self.inf.resolve(ty);
+        if let Some(i) = self.unions.facts.tag_of(&ty) {
+            return i;
+        }
+        let name = self.show(&ty);
+        let facts = &mut self.unions.facts;
+        facts.members.push(ty);
+        facts.names.push(name);
+        (facts.members.len() - 1) as u32
+    }
+
+    /// Whether a value of type `a` fits where inline union `members` is
+    /// expected: an inline union with no other members, or a value of one
+    /// member, made that member here (spec 2.6).
+    pub(crate) fn fits_union(&mut self, a: &Ty, members: &[Ty]) -> bool {
+        match a {
+            Ty::Error | Ty::Never => return true,
+            Ty::Union(xs) => return xs.iter().all(|x| members.contains(x)),
+            Ty::Var(v) if self.inf.kind(*v) == VarKind::Any => {
+                return self.inf.unify(a, &Ty::Union(members.to_vec()));
+            }
+            _ => {}
+        }
+        let Some(member) = self.member_for(a, members) else {
+            return false;
+        };
+        let Some(at) = self.unions.fit_at else {
+            // A value known only by its type, as a branch's: nothing to
+            // make it a member at. The branches need a written type.
+            return false;
+        };
+        let fits = self.fits_ty(a, &member);
+        let tag = self.member_tag(&member);
+        self.unions.facts.wraps.insert(at, tag);
+        fits
+    }
+
+    /// The member a value of type `a` is: the same type, or the one
+    /// member it fits. A number literal takes its own type when that is a
+    /// member: `2` is an `Int`, `2.0` a `Float` (spec 2.6).
+    fn member_for(&mut self, a: &Ty, members: &[Ty]) -> Option<Ty> {
+        let resolved = self.inf.resolve(a);
+        if let Some(m) = members.iter().find(|m| **m == resolved) {
+            return Some(m.clone());
+        }
+        if let Ty::Var(v) = a {
+            let own = match self.inf.kind(*v) {
+                VarKind::IntLiteral => Ty::Prim(Prim::Int),
+                _ => Ty::Prim(Prim::Float),
+            };
+            if members.contains(&own) {
+                return Some(own);
+            }
+        }
+        let fitting: Vec<Ty> = members
+            .iter()
+            .filter(|m| self.would_fit(a, m))
+            .cloned()
+            .collect();
+        match fitting.as_slice() {
+            [one] => Some(one.clone()),
+            [] => None,
+            many => {
+                let shown: Vec<String> =
+                    many.iter().map(|m| format!("`{}`", self.show(m))).collect();
+                if let Some(at) = self.unions.fit_at {
+                    self.error(
+                        Span { start: at.0, end: at.1 },
+                        format!(
+                            "this value could be {}: give it its type first, as `const items: [Int] = []`, so its member is known (spec 2.6)",
+                            shown.join(" or ")
+                        ),
+                    );
+                }
+                // Reported here, so the place doesn't report it again.
+                Some(many[0].clone())
+            }
+        }
+    }
+
+    /// Whether `a` fits `m`, leaving every type as it was.
+    fn would_fit(&mut self, a: &Ty, m: &Ty) -> bool {
+        let inf = self.inf.clone();
+        let errors = self.errors.len();
+        let at = self.unions.fit_at.take();
+        let fits = self.fits_ty(a, m);
+        self.unions.fit_at = at;
+        self.errors.truncate(errors);
+        self.inf = inf;
+        fits
+    }
+}

@@ -14,7 +14,7 @@ Every place a value goes asks one function, `Checker::fits(actual, expected, flo
 - `actual` is the value's type, `expected` the type where it goes.
 - `flow` says how the value comes there. `Flow::Value(e)` is a value written at that place: a named function or a lambda it makes is checked against a function type's `uses` limit once what it uses is known (spec 3.4). `Flow::Typed` is a value known only by its type, as a branch's.
 
-`fits` goes through the rules of table 1 in order, and the first that applies decides. The rules for numbers in types, frozen values and function types live in their own files, and are reached only through `fits` (or `fits_ty`, the same relation for a part of the value `fits` was asked about).
+`fits` goes through the rules of table 1 in order, and the first that applies decides; rows 29–31, for inline unions, are asked right after numbers in types and frozen values. The rules for numbers in types, frozen values and function types live in their own files, and are reached only through `fits` (or `fits_ty`, the same relation for a part of the value `fits` was asked about).
 
 `Infer::unify` is not this relation. It makes two types **the same**, binding unknown types as it goes, and is right where the checker works a type out: a pattern's shape, a literal's type, the arguments of a generic call. Where a value is given, `fits` is asked.
 
@@ -52,6 +52,9 @@ A value of type **A** fits where **B** is needed when the row for the first matc
 | 26 | `StrView`, `TextBuilder` → `String` | Where text is read: comparisons, `+`, text functions | 2.18 | `text_views.rs` (`is_text`) |
 | 27 | number → `Tensor<T>` argument | A tensor of shape `[]` holding it | 14.33 | `number_as_tensor` (`std_tensor.rs`) |
 | 28 | anything else | Never | — | `Infer::unify` |
+| 29 | inline union → inline union | Every member of A is a member of B: `String \| Int` fits `String \| Int \| Bool`. The value keeps its tag | 2.6 | `fits_union` (`inline_unions.rs`) |
+| 30 | member's type → inline union | The same type as a member, else the one member it fits (a number literal takes its own type first); more than one is a compile error that asks for a type. Only a value written here (`Flow::Value`) can be made a member: the checker notes where, for running code (`UnionFacts::wraps`) | 2.6 | `fits_union`, `member_for` |
+| 31 | `T?` → inline union with `none` | `T` is a member, or an inline union with no other members | 2.6, 2.7 | `fits_ty`, `fits_union` |
 
 ### Function limits inside other types
 

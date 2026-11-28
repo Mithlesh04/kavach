@@ -183,6 +183,8 @@ pub enum ExprKind {
     /// `a < b <= c`: two or more comparisons in a row, each pair of
     /// neighbours compared, each operand worked out once (spec 1.8).
     Compare(Box<Expr>, Vec<(BinaryOp, Expr)>),
+    /// `x is T`: whether `x` holds a `T` (spec 2.15).
+    Is(Box<Expr>, TypeExpr),
     Call {
         callee: Box<Expr>,
         /// `ask<RefundDecision>(…)`
@@ -390,6 +392,9 @@ pub struct Pattern {
 pub enum PatternKind {
     Wildcard,
     Binding(Ident),
+    /// `s: String` in a `match` on an inline union (spec 2.6): the member
+    /// of that type, named `s` (`_` for no name).
+    Typed(Ident, TypeExpr),
     Literal(Expr),
     Range {
         lo: Expr,

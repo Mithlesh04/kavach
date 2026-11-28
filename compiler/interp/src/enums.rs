@@ -49,6 +49,14 @@ pub(crate) fn is_carried(t: &Tree, value: &VariantValue) -> bool {
 }
 
 impl<'a> Interp<'a> {
+    /// The value the first variant of union `def` carries, if any.
+    pub(crate) fn first_carried(&self, def: usize) -> Option<&'a VariantValue> {
+        match &self.unions.get(&def)?.body {
+            TypeBody::Union(vs) => vs.first()?.value.as_ref(),
+            _ => None,
+        }
+    }
+
     /// `Type.all()`, `Type.parse(text)` or `Type.from(value)` on union `def`;
     /// `None` when `name` is none of them.
     pub(crate) fn enum_call(

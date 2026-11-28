@@ -1,0 +1,21 @@
+// Rule: `none` as a member makes an inline union optional: `String | Int | none` is used with `??` and `match` as any optional.
+// Spec: 2.6, 2.7
+// expect output: none
+// expect output: 7
+// expect output: text a
+
+fn show(x: String | Int | none) -> String {
+    match x {
+        s: String => `text {s}`,
+        n: Int => `number {n}`,
+        none => "nothing",
+    }
+}
+
+fn main() {
+    const missing: String | Int | none = none
+    print(missing)
+    const found: String | Int | none = missing ?? 7
+    print(found)
+    print(show("a"))
+}

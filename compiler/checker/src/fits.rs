@@ -68,8 +68,14 @@ impl Checker<'_> {
             Flow::Typed => None,
         };
         let outer = std::mem::replace(&mut self.fitting, made);
+        let at = match flow {
+            Flow::Value(e) => Some((e.span.start, e.span.end)),
+            Flow::Typed => None,
+        };
+        let outer_at = std::mem::replace(&mut self.unions.fit_at, at);
         let fits = self.fits_ty(actual, expected);
         self.fitting = outer;
+        self.unions.fit_at = outer_at;
         fits
     }
 
@@ -85,6 +91,19 @@ impl Checker<'_> {
             return fits;
         }
         let (a, e) = (self.inf.shallow(actual), self.inf.shallow(expected));
+        // A member's value where an inline union is expected (spec 2.6).
+        if let Ty::Union(members) = &e {
+            return self.fits_union(&a, members);
+        }
+        // A member's optional where the union's optional is: `String?`
+        // fits `String | Int | none`.
+        if let (Ty::Optional(x), Ty::Optional(y)) = (&a, &e)
+            && let Ty::Union(members) = self.inf.shallow(y)
+            && !matches!(self.inf.shallow(x), Ty::Var(_))
+        {
+            let x = self.inf.shallow(x);
+            return self.fits_union(&x, &members);
+        }
         // A value of a type that implements the interface fits where the
         // interface is expected (spec 2.15).
         if self.implements_interface(&a, &e) {

@@ -16,7 +16,9 @@ impl Parser<'_> {
         let generics = self.generic_params();
         let implements = self.implements();
         let body = if self.eat(&TokenKind::Eq) {
-            if self.at(&TokenKind::LParen) {
+            // `type Point = (x: Int, y: Int)` (spec 2.14), and `type Item
+            // = String | [Int]`, an inline union only types can make (2.6).
+            if self.at(&TokenKind::LParen) || self.type_union_ahead() {
                 return TypeDecl {
                     name,
                     generics,
@@ -74,6 +76,47 @@ impl Parser<'_> {
             generics,
             implements,
             body,
+        }
+    }
+
+    /// Whether the members after `type X =` are types, not variants: one
+    /// of them is written as only a type can be, as `[Int]`, `{String:
+    /// Int}`, `Int?`, `Box<Int>`, `fn() -> Int`, `geo.Point` or `none`
+    /// (spec 2.6). Bare names stay variants here; the driver makes a
+    /// line of type names alone an inline union.
+    fn type_union_ahead(&self) -> bool {
+        use TokenKind::*;
+        let mut n = 0;
+        loop {
+            // At a member's start.
+            match self.nth(n) {
+                LBracket | LBrace | Keyword(self::Keyword::Fn | self::Keyword::None) => {
+                    return true;
+                }
+                Ident => {
+                    let lower = self.nth_text(n).starts_with(char::is_lowercase);
+                    match self.nth(n + 1) {
+                        Lt | Question => return true,
+                        Dot if lower => return true,
+                        _ => {}
+                    }
+                }
+                _ => return false,
+            }
+            // On to the next `|`, past a variant's fields or value.
+            let mut depth = 0i32;
+            loop {
+                n += 1;
+                match self.nth(n) {
+                    LParen | LBracket | LBrace => depth += 1,
+                    RParen | RBracket | RBrace => depth -= 1,
+                    Pipe if depth == 0 => break,
+                    Newline if depth <= 0 => return false,
+                    Eof => return false,
+                    _ => {}
+                }
+            }
+            n += 1;
         }
     }
 

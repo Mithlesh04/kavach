@@ -1,0 +1,10 @@
+// Rule: `json.decode` into an inline union with two members whose JSON looks the same is a compile error.
+// Spec: 2.6, 2.12
+// expect compile error
+
+use std.json
+
+fn main() {
+    const x = json.decode<Int | Int32>("2") catch _ => 0   // error: `Int` and `Int32` look the same in JSON
+    print(x)
+}

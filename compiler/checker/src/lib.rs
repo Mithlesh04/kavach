@@ -58,9 +58,11 @@ mod grouped_sums;
 mod growing_calls;
 mod iface_bounds;
 mod infer;
+mod inline_unions;
 mod inout;
 mod instances;
 mod int_numbers;
+mod is_checks;
 mod items;
 mod json;
 mod json_texts;
@@ -115,16 +117,19 @@ mod text_views;
 mod tuple_assign;
 mod ty;
 mod type_args;
+mod type_of;
 mod unwraps;
 mod user_index;
 mod user_ops;
 mod where_bounds;
+mod written;
 
 pub use agent_settings::{AgentSetup, AuditSetup};
 pub use ai_models::{AiModel, AiModels};
 pub use always_panics::widened;
 pub use frozen::{FrozenCall, WRONG_KEY};
 pub use grouped_sums::{GroupedSum, grouped_sum};
+pub use inline_unions::{TypeTest, UnionFacts};
 pub use int_numbers::bits_type;
 pub use json::json_literal_kind;
 use kavach_ast::{Expr, File, Span};
@@ -132,10 +137,12 @@ pub use kavach_resolver::Diagnostic;
 use kavach_resolver::{DefId, Resolution};
 pub use literals::LiteralUse;
 pub use methods::{changes_in_place, changes_some_receiver};
+pub use reflect::{show_type, type_member_lines};
 pub use size_calls::Settled;
 use std::collections::{HashMap, HashSet};
 pub use tagged_templates::{Hole, ParamConv};
 pub use ty::{Prim, SizeKind, Ty};
+pub use type_of::{TypeName, TypeOf};
 
 /// The units a whole number can be followed by to make a `Duration`
 /// (`5.seconds`, spec 14.4), and their length in milliseconds.
@@ -258,6 +265,8 @@ pub struct Checked {
     /// Where a sealed value, `(value, key)` while running, is read as
     /// its value, by span.
     pub frozen_reads: HashSet<(u32, u32)>,
+    /// Inline unions and type checks, for running code (spec 2.6, 2.15).
+    pub unions: UnionFacts,
 }
 
 /// The built-in methods a value of type `t` has (spec 14.2), for tools
@@ -435,5 +444,6 @@ pub fn check(file: &File, resolution: &Resolution, options: Options) -> Checked 
         numbers,
         frozen_calls: std::mem::take(&mut checker.frozen.calls),
         frozen_reads: std::mem::take(&mut checker.frozen.reads),
+        unions: std::mem::take(&mut checker.unions.facts),
     }
 }

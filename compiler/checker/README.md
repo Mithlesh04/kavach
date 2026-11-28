@@ -38,7 +38,11 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/text_views.rs` | `StrView` and `TextBuilder` methods, `s.view()`, and text compared with views (spec 2.18) |
 | `src/module_consts.rs` | Module constants (spec 1.13), checked before the functions that read them |
 | `src/reflect.rs` | `T.members()`, `m.members()` and `x.has_member(name)` (spec 14.32), worked out while compiling |
-| `src/collect.rs` | Written types → checker types; signatures of functions, types and methods |
+| `src/collect.rs` | Signatures of functions, types and methods |
+| `src/written.rs` | Written types → checker types |
+| `src/inline_unions.rs` | Inline unions (spec 2.6): their members, one order per set, which member a value is where it fits, and the facts running code needs (`UnionFacts`) |
+| `src/is_checks.rs` | `s: String` arms and `x is T` (spec 2.6, 2.15), and the narrowing `is` gives an `if` and `and` |
+| `src/type_of.rs` | `reflect.type_of(x)` (spec 14.32): a type's kind and name, or the types a value may hold; a `Type` compared with a type's name |
 | `src/sizes.rs` | Numbers in types (spec 2.9): number parameters, number arguments, `[T]<max: n>` and the other built-in types with numbers |
 | `src/size_checks.rs` | What is checked about numbers in types: literals that don't fit, values given for other numbers, indexes past a `len`, changing a fixed-length list |
 | `src/size_calls.rs` | `try List<Int, max: 2>(xs)` and the other conversions, `Ring<T, max: n>(…)`, and the numbers code generation needs (`Settled`) |

@@ -85,6 +85,10 @@ impl Checker<'_> {
             Ty::Prim(_) | Ty::Param(_) | Ty::Error | Ty::Var(_) => None,
             Ty::List(x) | Ty::Set(x) | Ty::Optional(x) => self.decodable_in(x, seen),
             Ty::Tuple(ts) => ts.iter().find_map(|t| self.decodable_in(t, seen)),
+            // An inline union whose members' JSON looks alike (spec 2.6).
+            Ty::Union(ms) => {
+                (ms.iter().find_map(|t| self.decodable_in(t, seen))).or_else(|| self.json_alike(ms))
+            }
             // Keys are JSON text, read back as the key type (decision 0132).
             Ty::Map(k, v) => self
                 .decodable_in(k, seen)
@@ -106,6 +110,32 @@ impl Checker<'_> {
                 "`{}` can't be read from JSON: it is written as its printed form, one way only (spec 2.12)",
                 self.show(other)
             )),
+        }
+    }
+
+    /// Two members of an inline union whose JSON looks the same, so
+    /// `json.decode` can't tell them apart (spec 2.6).
+    fn json_alike(&self, members: &[Ty]) -> Option<String> {
+        let forms: Vec<String> = members.iter().map(|m| self.json_form(m)).collect();
+        let (i, j) = (0..forms.len())
+            .flat_map(|i| (i + 1..forms.len()).map(move |j| (i, j)))
+            .find(|&(i, j)| forms[i] == forms[j])?;
+        Some(format!(
+            "`{}` and `{}` look the same in JSON, so `json.decode` can't tell them apart: keep one of them in the union (spec 2.6)",
+            self.show(&members[i]),
+            self.show(&members[j])
+        ))
+    }
+
+    /// How a value of type `t` looks in JSON, for `json_alike`.
+    fn json_form(&self, t: &Ty) -> String {
+        match self.inf.resolve(t) {
+            Ty::Prim(p) if p.is_int() || p == Prim::BigInt => "whole".to_string(),
+            Ty::Prim(Prim::Float | Prim::Float32 | Prim::Decimal) => "fraction".to_string(),
+            Ty::List(x) | Ty::Set(x) => format!("[{}]", self.json_form(&x)),
+            Ty::Optional(x) => format!("{}?", self.json_form(&x)),
+            Ty::Map(_, v) => format!("{{{}}}", self.json_form(&v)),
+            other => self.show(&other),
         }
     }
 

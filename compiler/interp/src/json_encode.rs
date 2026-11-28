@@ -111,6 +111,8 @@ pub(crate) fn encode(v: &Value<'_>, o: Encode) -> Tree {
             Tree::Object(vec![(name.to_string(), object(fields))])
         }
         Value::None | Value::Unit => Tree::Null,
+        // An inline union's value as it is (spec 2.6).
+        Value::Member(_, x) => encode(x, o),
         Value::Shared(inner) => encode(&inner.borrow(), o),
         Value::Weak(w) => w
             .upgrade()

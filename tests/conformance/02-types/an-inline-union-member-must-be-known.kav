@@ -1,0 +1,11 @@
+// Rule: A value whose member of an inline union can't be told from its type is a compile error that asks for its type.
+// Spec: 2.6
+// expect compile error
+
+fn main() {
+    const fine: [Int] = []
+    const a: [Int] | [String] = fine
+    const b: [Int] | [String] = []          // error: could be `[Int]` or `[String]`
+    print(a)
+    print(b)
+}

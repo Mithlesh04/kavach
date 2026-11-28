@@ -109,7 +109,12 @@ impl Checker<'_> {
                 Some(t @ Ty::Optional(_)) => t,
                 _ => Ty::Optional(Box::new(self.fresh())),
             },
-            ExprKind::Name(id) => self.name(id, expected),
+            ExprKind::Name(id) => {
+                let t = self.name(id, expected);
+                self.note_narrowed(id, e.span, &t);
+                t
+            }
+            ExprKind::Is(x, t) => self.is_check(x, t, e.span),
             ExprKind::SelfValue => self
                 .ctx
                 .as_ref()
@@ -130,6 +135,7 @@ impl Checker<'_> {
             } => {
                 let t = self.call(e, callee, generics, args, expected);
                 self.flow_call(callee, args);
+                self.note_type_of(e, callee, args);
                 t
             }
             ExprKind::Field {
@@ -328,12 +334,25 @@ impl Checker<'_> {
         match op {
             And | Or => {
                 self.check_expect(l, &BOOL);
+                // `x is String and x.len() > 2` (spec 2.15).
+                let narrowed = match op {
+                    And => self.narrowings(l, &|n| crate::is_checks::assigns(r, n)),
+                    _ => Vec::new(),
+                };
+                let saved = self.narrow(&narrowed, false);
                 self.check_expect(r, &BOOL);
+                self.unnarrow(saved);
                 BOOL
             }
             // A collection's number doesn't matter to an operator (2.9).
             Eq | NotEq | Lt | Le | Gt | Ge => {
                 let lt = self.plain_value(l);
+                // `reflect.type_of(a) == Order` (spec 14.32).
+                if matches!(op, Eq | NotEq)
+                    && let Some(t) = self.type_compare(&lt, r)
+                {
+                    return t;
+                }
                 if !matches!(op, Eq | NotEq)
                     && let Some(t) = self.user_binary(op, l, r, &lt)
                 {

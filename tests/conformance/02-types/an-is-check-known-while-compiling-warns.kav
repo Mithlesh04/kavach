@@ -1,0 +1,9 @@
+// Rule: A type check the compiler can already answer is a warning: always true or always false.
+// Spec: 2.15
+// expect warning
+// expect output: true
+
+fn main() {
+    const n = 3
+    print(n is Int)                          // warning: `n` is an `Int`, so this is always true
+}

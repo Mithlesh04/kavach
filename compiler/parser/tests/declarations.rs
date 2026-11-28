@@ -239,3 +239,27 @@ fn tags_and_tagged_templates() {
         ),
     ]);
 }
+
+/// Inline unions (spec 2.6): `|` between types, `none` among them, a
+/// `type` line whose members only types can be, and arms `s: String`.
+#[test]
+fn inline_unions() {
+    check_all(&[
+        (
+            "const a: [String | Int] = xs",
+            "(const a:[(union String Int)] xs)",
+        ),
+        (
+            "const b: String | Int | none = none",
+            "(const b:(union String Int none) none)",
+        ),
+        (
+            "type Item = String | [Int]",
+            "(type Item = (union String [Int]))",
+        ),
+        (
+            "type Status = Pending | Paid",
+            "(type Status = Pending Paid)",
+        ),
+    ]);
+}

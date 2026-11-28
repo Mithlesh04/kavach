@@ -72,7 +72,20 @@ impl Parser<'_> {
         let start = self.span();
         let mut lhs = self.unary();
         let mut last_prec = None;
-        while let Some((op, prec)) = binary_op(self.kind()) {
+        loop {
+            // `x is Circle` (spec 2.15): `is` is a keyword only here (1.6).
+            if COMPARISON >= min && self.at_is() {
+                self.bump();
+                let ty = self.type_expr();
+                lhs = Expr {
+                    kind: ExprKind::Is(Box::new(lhs), ty),
+                    span: self.span_from(start),
+                };
+                continue;
+            }
+            let Some((op, prec)) = binary_op(self.kind()) else {
+                break;
+            };
             if prec < min {
                 break;
             }
@@ -112,6 +125,19 @@ impl Parser<'_> {
             };
         }
         lhs
+    }
+
+    /// Whether `is` and a type follow: a type check (spec 2.15).
+    fn at_is(&self) -> bool {
+        self.at_word("is")
+            && matches!(
+                self.nth(1),
+                TokenKind::Ident
+                    | TokenKind::LBracket
+                    | TokenKind::LBrace
+                    | TokenKind::LParen
+                    | TokenKind::Keyword(Keyword::Fn)
+            )
     }
 
     pub(crate) fn unary(&mut self) -> Expr {

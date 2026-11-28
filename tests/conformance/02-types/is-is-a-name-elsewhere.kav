@@ -1,0 +1,8 @@
+// Rule: `is` is a keyword only between a value and a type; elsewhere it is an ordinary name.
+// Spec: 1.6, 2.15
+// expect output: 3
+
+fn main() {
+    const is = 3
+    print(is)
+}

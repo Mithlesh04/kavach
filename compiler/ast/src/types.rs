@@ -46,6 +46,11 @@ pub enum TypeKind {
     /// `[Int]<max: 2>`, `{K: V}<max: 100>`: numbers after a list's or a
     /// dict's type (spec 2.2); each is a `Num`.
     WithNums(Box<TypeExpr>, Vec<TypeExpr>),
+    /// `String | Int`: an inline union (spec 2.6), its members as written.
+    Union(Vec<TypeExpr>),
+    /// `none` as a member of an inline union: `String | Int | none` is
+    /// `(String | Int)?` (spec 2.6).
+    None,
     /// Stands in for a type that had a syntax error.
     Error,
 }

@@ -23,7 +23,7 @@ fn main() {
 - A method that can fail (`fn read(self) -> Int ! ReadError`) fails the same way through an interface value: the call takes `try` or `catch`, as a direct call does (chapter 5).
 - A generic interface is a value type with its type arguments: a `Getter<Int>` holds any type that implements `Getter<Int>`, and its `get` gives an `Int`. A type that implements `Getter<String>` doesn't fit there.
 
-**Checking a value's type: `is`** ([decision 0149](../../decisions/0149-is-checks-a-type.md); *not built yet*). `x is T` gives a `Bool`: whether `x` holds a `T`, for an interface value, an inline union (2.6) or a declared union's variant. Inside `if x is T { … }`, and in the rest of a condition joined by `and`, `x` is a `T`:
+**Checking a value's type: `is`** ([decision 0149](../../decisions/0149-is-checks-a-type.md)). `x is T` gives a `Bool`: whether `x` holds a `T`, for an interface value, an inline union (2.6) or a declared union's variant. Inside `if x is T { … }`, and in the rest of a condition joined by `and`, `x` is a `T`:
 
 ```kavach
 fn area(s: Describe) -> Float {
@@ -42,3 +42,4 @@ print(shape is Shape.Circle)                                 // a declared union
 - Narrowing holds for a name the block doesn't assign to. For an inline union, `else` narrows to the members left.
 - A check the compiler can already answer is a warning: `b is Name` where `b` is a `Name` is always true.
 - `is` is a keyword only between a value and a type (1.6).
+- On an optional that is not an inline union's, `x is T` is a compile error that says to compare with `none` (2.7), as the check could mean either (for a maintainer's review).

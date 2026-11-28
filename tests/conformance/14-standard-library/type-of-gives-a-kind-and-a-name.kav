@@ -1,0 +1,29 @@
+// Rule: `reflect.type_of(x)` gives a `Type`: `kind`, a `reflect.Kind`, and `name`, the whole type as code writes it; a `Type` prints as its name.
+// Spec: 14.32
+// expect output: [Int]
+// expect output: List
+// expect output: {String: Float}
+// expect output: a big number
+// expect output: Order Record
+
+use std.reflect
+use std.reflect.{Kind}
+
+type Order {
+    id: Int
+}
+
+fn main() {
+    const t = reflect.type_of([2, 3, 4])
+    print(t)
+    print(t.kind)
+    const prices: {String: Float} = {"tea": 1.5}
+    print(reflect.type_of(prices).name)
+    const big: BigInt = 5
+    match reflect.type_of(big).kind {
+        Kind.BigInt => print("a big number"),
+        _ => print("something else"),
+    }
+    const o = reflect.type_of(Order(id: 1))
+    print(`{o.name} {o.kind}`)
+}

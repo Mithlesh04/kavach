@@ -1,0 +1,86 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! Written types: each name in a type linked to its definition, through
+//! its module for `orders.Order` (spec 10.2).
+
+use crate::DefKind;
+use crate::resolver::Resolver;
+use kavach_ast::*;
+
+impl Resolver {
+    pub(crate) fn type_expr(&mut self, t: &TypeExpr) {
+        match &t.kind {
+            TypeKind::Named { path, args } => {
+                // `orders.Order`: a type in another module (spec 10.2).
+                let module = match path.segments.as_slice() {
+                    [first, _, ..] => self
+                        .lookup(&first.name)
+                        .and_then(|d| self.res.module_defs.get(&d).copied()),
+                    _ => None,
+                };
+                match module {
+                    Some(m) => {
+                        let first = &path.segments[0];
+                        if let Some(d) = self.lookup(&first.name) {
+                            self.res.uses.insert(first.span.start, d);
+                        }
+                        let last = &path.segments[path.segments.len() - 1];
+                        // A built-in type named through its standard
+                        // module, `regex.Regex`: the module's file
+                        // doesn't declare it, the language does.
+                        if self.member(m, last).is_none()
+                            && let Some(d) = self.lookup(&last.name)
+                            && self.res.defs[d].kind == DefKind::Builtin
+                        {
+                            self.res.uses.insert(last.span.start, d);
+                        }
+                    }
+                    None => {
+                        self.use_type(&path.segments[0]);
+                        // `regex.Regex`: a module the runtime provides
+                        // whole, with no file of its own.
+                        if let [_, .., last] = path.segments.as_slice()
+                            && let Some(d) = self.lookup(&last.name)
+                            && self.res.defs[d].kind == DefKind::Builtin
+                        {
+                            self.res.uses.insert(last.span.start, d);
+                        }
+                    }
+                }
+                args.iter().for_each(|a| self.type_expr(a));
+            }
+            TypeKind::List(inner) | TypeKind::Optional(inner) => self.type_expr(inner),
+            TypeKind::Map(k, v) => {
+                self.type_expr(k);
+                self.type_expr(v);
+            }
+            TypeKind::Tuple(items) | TypeKind::Union(items) => {
+                items.iter().for_each(|x| self.type_expr(x))
+            }
+            TypeKind::AnonRecord(fields) => fields.iter().for_each(|(_, x)| self.type_expr(x)),
+            TypeKind::Fn {
+                params,
+                ret,
+                errors,
+                uses,
+            } => {
+                params.iter().for_each(|x| self.type_expr(x));
+                for r in ret.iter().chain(errors) {
+                    self.type_expr(r);
+                }
+                for path in uses.iter().flatten() {
+                    self.use_type(&path.segments[0]);
+                }
+            }
+            // `len: n`: a literal, a constant or a number parameter (2.9).
+            TypeKind::Num { value, .. } => self.expr(value),
+            TypeKind::WithNums(base, nums) => {
+                self.type_expr(base);
+                nums.iter().for_each(|x| self.type_expr(x));
+            }
+            TypeKind::Error | TypeKind::None => {}
+        }
+    }
+}

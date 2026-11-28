@@ -20,6 +20,8 @@ mod plain_strings;
 mod prelude;
 pub use prelude::{APART, cap_covers};
 mod resolver;
+mod std_names;
+mod types;
 mod unused;
 mod unused_params;
 mod walk;

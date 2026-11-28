@@ -140,6 +140,10 @@ impl Resolver {
                 self.expr(first);
                 links.iter().for_each(|(_, x)| self.expr(x));
             }
+            ExprKind::Is(x, t) => {
+                self.expr(x);
+                self.type_expr(t);
+            }
             ExprKind::Call {
                 callee,
                 generics,
@@ -270,6 +274,14 @@ impl Resolver {
                 self.check_snake(ident, "variables");
                 self.define(ident, DefKind::Local { mutable });
             }
+            // `s: String` (spec 2.6): `_` names nothing.
+            PatternKind::Typed(ident, t) => {
+                self.type_expr(t);
+                if ident.name != "_" {
+                    self.check_snake(ident, "variables");
+                    self.define(ident, DefKind::Local { mutable });
+                }
+            }
             PatternKind::Literal(e) => self.expr(e),
             PatternKind::Range { lo, hi, .. } => {
                 self.expr(lo);
@@ -399,83 +411,11 @@ impl Resolver {
             self.unknown(first, "is not a variant of any type");
         }
     }
-
-    pub(crate) fn type_expr(&mut self, t: &TypeExpr) {
-        match &t.kind {
-            TypeKind::Named { path, args } => {
-                // `orders.Order`: a type in another module (spec 10.2).
-                let module = match path.segments.as_slice() {
-                    [first, _, ..] => self
-                        .lookup(&first.name)
-                        .and_then(|d| self.res.module_defs.get(&d).copied()),
-                    _ => None,
-                };
-                match module {
-                    Some(m) => {
-                        let first = &path.segments[0];
-                        if let Some(d) = self.lookup(&first.name) {
-                            self.res.uses.insert(first.span.start, d);
-                        }
-                        let last = &path.segments[path.segments.len() - 1];
-                        // A built-in type named through its standard
-                        // module, `regex.Regex`: the module's file
-                        // doesn't declare it, the language does.
-                        if self.member(m, last).is_none()
-                            && let Some(d) = self.lookup(&last.name)
-                            && self.res.defs[d].kind == DefKind::Builtin
-                        {
-                            self.res.uses.insert(last.span.start, d);
-                        }
-                    }
-                    None => {
-                        self.use_type(&path.segments[0]);
-                        // `regex.Regex`: a module the runtime provides
-                        // whole, with no file of its own.
-                        if let [_, .., last] = path.segments.as_slice()
-                            && let Some(d) = self.lookup(&last.name)
-                            && self.res.defs[d].kind == DefKind::Builtin
-                        {
-                            self.res.uses.insert(last.span.start, d);
-                        }
-                    }
-                }
-                args.iter().for_each(|a| self.type_expr(a));
-            }
-            TypeKind::List(inner) | TypeKind::Optional(inner) => self.type_expr(inner),
-            TypeKind::Map(k, v) => {
-                self.type_expr(k);
-                self.type_expr(v);
-            }
-            TypeKind::Tuple(items) => items.iter().for_each(|x| self.type_expr(x)),
-            TypeKind::AnonRecord(fields) => fields.iter().for_each(|(_, x)| self.type_expr(x)),
-            TypeKind::Fn {
-                params,
-                ret,
-                errors,
-                uses,
-            } => {
-                params.iter().for_each(|x| self.type_expr(x));
-                for r in ret.iter().chain(errors) {
-                    self.type_expr(r);
-                }
-                for path in uses.iter().flatten() {
-                    self.use_type(&path.segments[0]);
-                }
-            }
-            // `len: n`: a literal, a constant or a number parameter (2.9).
-            TypeKind::Num { value, .. } => self.expr(value),
-            TypeKind::WithNums(base, nums) => {
-                self.type_expr(base);
-                nums.iter().for_each(|x| self.type_expr(x));
-            }
-            TypeKind::Error => {}
-        }
-    }
 }
 
 fn binding_names(p: &Pattern, out: &mut Vec<String>) {
     match &p.kind {
-        PatternKind::Binding(ident) => out.push(ident.name.clone()),
+        PatternKind::Binding(ident) | PatternKind::Typed(ident, _) => out.push(ident.name.clone()),
         PatternKind::Tuple(items) => items.iter().for_each(|x| binding_names(x, out)),
         PatternKind::List { items, rest } => {
             items.iter().for_each(|x| binding_names(&x.pattern, out));

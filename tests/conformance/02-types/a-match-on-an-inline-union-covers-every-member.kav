@@ -1,0 +1,10 @@
+// Rule: A `match` on an inline union covers every member, each with an arm `name: Type`.
+// Spec: 2.6, 4.3
+// expect compile error
+
+fn main() {
+    const x: String | Int = 3
+    match x {                               // error: `Int` is not covered
+        s: String => print(s),
+    }
+}

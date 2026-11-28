@@ -99,6 +99,9 @@ pub enum Value<'a> {
     BuiltinError(Rc<str>),
     /// An error passed on with `context "…"` (spec 5.7).
     Context(Rc<str>, Box<Value<'a>>),
+    /// A value of an inline union (spec 2.6): its member's tag
+    /// (`kavach_checker::UnionFacts::members`) and the value.
+    Member(u32, Rc<Value<'a>>),
     /// The two sides of a call that can fail, inside `match` (spec 5.4).
     Ok(Box<Value<'a>>),
     Err(Box<Value<'a>>),
@@ -269,6 +272,7 @@ impl PartialEq for Value<'_> {
             (Context(_, a), b) | (b, Context(_, a)) => **a == *b,
             (Ok(a), Ok(b)) | (Err(a), Err(b)) => a == b,
             (Func(a), Func(b)) => a == b,
+            (Member(s, a), Member(t, b)) => s == t && a == b,
             _ => false,
         }
     }
@@ -357,6 +361,8 @@ impl Value<'_> {
             out.push(')');
         };
         match self {
+            // As its member prints (spec 1.11, 2.6).
+            Value::Member(_, v) => v.write_as(out, top, union, shown),
             Value::Unit => out.push_str("()"),
             Value::Int(n, _) => {
                 let _ = write!(out, "{n}");

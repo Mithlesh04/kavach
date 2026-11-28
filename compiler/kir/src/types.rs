@@ -240,6 +240,8 @@ impl Lowerer<'_> {
                 let ret = self.kir_type(ret, span)?;
                 self.shapes.intern(Shape::Func(params, ret, err))
             }
+            // `String | Int` (spec 2.6).
+            Ty::Union(members) => self.members_type(members, span)?,
             // A number in a type (spec 2.9).
             Ty::Num(n) => self.shapes.intern(Shape::Num(*n)),
             // A call that can fail: its success value (spec 5).

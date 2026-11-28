@@ -121,6 +121,7 @@ impl Infer {
             Ty::Map(k, v) => Ty::Map(b(k), b(v)),
             Ty::Result(o, e) => Ty::Result(b(o), b(e)),
             Ty::Tuple(ts) => Ty::Tuple(ts.iter().map(g).collect()),
+            Ty::Union(ts) => Ty::Union(ts.iter().map(g).collect()),
             Ty::Anon(fs) => Ty::Anon(fs.iter().map(|(n, t)| (n.clone(), g(t))).collect()),
             Ty::Fn(ps, r, u) => Ty::Fn(ps.iter().map(g).collect(), b(r), u.clone()),
             Ty::Adt(d, ts) => Ty::Adt(*d, ts.iter().map(g).collect()),
@@ -182,7 +183,9 @@ impl Infer {
             (Ty::Map(k1, v1), Ty::Map(k2, v2)) | (Ty::Result(k1, v1), Ty::Result(k2, v2)) => {
                 self.unify(k1, k2) && self.unify(v1, v2)
             }
-            (Ty::Tuple(xs), Ty::Tuple(ys)) => xs.len() == ys.len() && self.unify_all(xs, ys),
+            (Ty::Tuple(xs), Ty::Tuple(ys)) | (Ty::Union(xs), Ty::Union(ys)) => {
+                xs.len() == ys.len() && self.unify_all(xs, ys)
+            }
             (Ty::Anon(xs), Ty::Anon(ys)) => {
                 xs.len() == ys.len()
                     && xs
@@ -224,7 +227,7 @@ fn contains_var(ty: &Ty, var: u32) -> bool {
             contains_var(t, var) || k.as_ref().is_some_and(|k| contains_var(k, var))
         }
         Ty::Map(a, b) | Ty::Result(a, b) => contains_var(a, var) || contains_var(b, var),
-        Ty::Tuple(ts) | Ty::Adt(_, ts) | Ty::Builtin(_, ts) => {
+        Ty::Tuple(ts) | Ty::Union(ts) | Ty::Adt(_, ts) | Ty::Builtin(_, ts) => {
             ts.iter().any(|t| contains_var(t, var))
         }
         Ty::Anon(fs) => fs.iter().any(|(_, t)| contains_var(t, var)),

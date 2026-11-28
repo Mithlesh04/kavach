@@ -38,3 +38,34 @@ pub type MemberOrigin = BuiltIn | Declared | Extended(module: String)
 pub fn members_from(text: String) -> [Member] {
     json.decode<[Member]>(text) catch _ => []
 }
+
+/// What kind of data a type holds (spec 14.32): one variant per built-in
+/// type, one per collection, and one for each other kind.
+pub type Kind = String | Char | Bool | Int | Int8 | Int16 | Int32 | Int64 | UInt8 | UInt16 | UInt32 | UInt64 | Float | Float32 | Decimal | BigInt | Bytes | Json | List | Dict | Set | Ring | Tuple | Tensor | Record | Union | Enum | Optional | Function | Interface | Shared | Task | Channel
+
+/// A value's type, as `reflect.type_of` gives it (spec 14.32). It prints
+/// as its name.
+pub type Type: Display {
+    /// what kind of data it is
+    pub kind: Kind
+    /// the whole type as code writes it: `[Int]`, `String?`, `Order`
+    pub name: String
+
+    pub fn display(self) -> String
+        example Type(kind: Kind.Int, name: "Int").display() == "Int"
+    {
+        self.name
+    }
+}
+
+/// `x`'s type (spec 14.32). The compiler works it out, or, for an
+/// inline union or an interface value, reads it from what the value
+/// holds; this body is never what runs.
+pub fn type_of<T>(x: T) -> Type {
+    Type(kind: Kind.Record, name: "")
+}
+
+/// The `Type` the compiler worked out: its kind's name and its own.
+pub fn type_from(kind: String, name: String) -> Type {
+    Type(kind: Kind.parse(kind) ?? Kind.Record, name: name)
+}

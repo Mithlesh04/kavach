@@ -1,0 +1,20 @@
+// Rule: A value of any member type fits where an inline union is expected, as it is, and prints as its member does.
+// Spec: 2.6, 1.11
+// expect output: ["2", "3", 2]
+// expect output: text 2
+// expect output: text 3
+// expect output: number 3
+// expect output: {"name": "shop", "port": 8080, "debug": false}
+
+fn main() {
+    const a: [String | Int] = ["2", "3", 2]
+    print(a)
+    for x in a {
+        match x {
+            s: String => print(`text {s}`),
+            n: Int => print(`number {n + 1}`),
+        }
+    }
+    const settings: {String: String | Int | Bool} = {"name": "shop", "port": 8080, "debug": false}
+    print(settings)
+}

@@ -1,0 +1,18 @@
+// Rule: Inside `if x is T { … }`, and in the rest of a condition joined by `and`, `x` is a `T`; for an inline union, `else` has the members left.
+// Spec: 2.15, 2.6
+// expect output: A
+// expect output: 3
+// expect output: long
+
+fn show(a: String | Int) {
+    if a is String { print(a.upper()) } else { print(a + 1) }
+}
+
+fn main() {
+    show("a")
+    show(2)
+    const b: String | Int = "word"
+    if b is String and b.len() > 3 {
+        print("long")
+    }
+}

@@ -169,6 +169,12 @@ pub enum Ty {
     /// the key's type when sealed with one. `Infer::shallow` sees through
     /// it, so reading works as on `T`.
     Frozen(Box<Ty>, bool, Option<Box<Ty>>),
+    /// `String | Int`: an inline union (spec 2.6). At least two members,
+    /// each different, none an inline union or optional itself; `none`
+    /// among them makes the whole an `Optional`. One set of members has
+    /// one order in a program, the first written (`inline_unions.rs`),
+    /// so equal unions are equal here.
+    Union(Vec<Ty>),
 }
 
 /// What a collection's number says (spec 2.2).

@@ -28,6 +28,7 @@ mod std_table;
 mod tables;
 mod tensors;
 pub mod times;
+mod type_unions;
 mod variants;
 mod version;
 pub mod workspace;
@@ -37,7 +38,7 @@ pub use config::{
     AgentConfig, AgentMode, AiConfig, Config, Level, Limits, TestConfig, relative_path,
 };
 use kavach_ast::{File, Item, Span};
-pub use kavach_checker::{AiModel, Prim, Ty};
+pub use kavach_checker::{AiModel, Prim, Ty, show_type, type_member_lines};
 use kavach_resolver::Resolution;
 pub use options::Options;
 pub use project::{Source, SourceFile, project_sources};
@@ -127,6 +128,8 @@ pub struct Compiled {
     /// Each `f.unfreeze(key: k)`, by span: the key is checked while
     /// running (spec 2.20).
     pub sealed_unfreezes: std::collections::HashSet<(u32, u32)>,
+    /// Inline unions' members and type checks (spec 2.6, 2.15).
+    pub unions: kavach_checker::UnionFacts,
     pub messages: Vec<Message>,
 }
 
@@ -278,6 +281,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         (modules.iter()).any(|m| m.name.starts_with("std.") && m.start <= at && at < m.end)
     };
     let twice = variants::name_variants(&mut parsed.file, in_std);
+    type_unions::to_aliases(&mut parsed.file, &modules);
     let mut resolution = kavach_resolver::resolve_modules(&parsed.file, &modules);
     resolution.errors.extend(twice);
     project::unqualify(&mut parsed.file, &resolution);
@@ -426,6 +430,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
             .filter(|(_, c)| **c == kavach_checker::FrozenCall::Unfreeze(true))
             .map(|(s, _)| *s)
             .collect(),
+        unions: checked.unions,
         messages,
     }
 }

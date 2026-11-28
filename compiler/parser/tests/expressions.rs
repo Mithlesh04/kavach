@@ -195,3 +195,21 @@ fn var_is_a_method_name_after_a_dot() {
         ("t.var(correction: 0)", "(call (. t var) correction:0)"),
     ]);
 }
+
+/// `x is T` (spec 2.15): a type check at the comparisons' level, so
+/// `and` joins two; `is` stays a name elsewhere (1.6).
+#[test]
+fn is_checks_a_type() {
+    check_all(&[
+        ("x is String and ok", "(and (is x String) ok)"),
+        ("shape is Shape.Circle", "(is shape Shape.Circle)"),
+        ("is + 1", "(+ is 1)"),
+        (
+            "match x {
+  s: String => 1
+  _: Int => 2
+}",
+            "(match x (s:String => 1) (_:Int => 2))",
+        ),
+    ]);
+}

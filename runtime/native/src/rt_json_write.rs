@@ -319,6 +319,11 @@ impl Writer {
                 None => self.fields(fields, slots(p), level),
             },
             Shape::Union { .. } if crate::rt_json::is_json(ty) => self.json(p, ty, level),
+            // An inline union writes its member (spec 2.6).
+            Shape::Union { name, variants } if kavach_kir::is_inline_union(name) => {
+                let v = &variants[tag_of(p) as usize];
+                self.value(slots(p)[0] as i64, v.fields[0].ty, level);
+            }
             Shape::Union { variants, .. } => {
                 let inner = innermost(p);
                 let variant = &variants[tag_of(inner) as usize];

@@ -67,6 +67,7 @@ After lowering, `lower_tasks.rs` wraps each function that spawns tasks so that i
 | `src/lower_statics.rs` | Calls through a built-in type's name: `Set.of`, `List`/`Map`/`Set.capacity` (spec 2.2), `Ptr.from_int`, `Bytes.of`, `Float.from_bits` |
 | `src/lower_every.rs` | `for tick in time.every_ms(ms)`: a loop whose rounds each wait for their start (spec 14.4) |
 | `src/lower_iface.rs` | Interface values (spec 2.15): a box of the value, its type and one closure per method; calls through the box |
+| `src/lower_members.rs` | Inline unions (spec 2.6): a union shape with a variant per member, values made members, narrowed names read out, and `x is T` (2.15) |
 | `src/lower_loaded.rs` | Libraries loaded while running (spec 10.7): `open`'s body, which loads the library and finds each function, and each C function's, a call through the address it keeps |
 | `src/lower_json.rs` | `Json` literals, `j["key"]`, and `std.json` calls (spec 2.12) |
 | `src/lower_json_wholes.rs` | `json.decode` into a type holding whole numbers with their own limits: the plan of where they are, passed to the decoder |

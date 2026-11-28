@@ -1,0 +1,8 @@
+// Rule: Each member of an inline union is written once.
+// Spec: 2.6
+// expect compile error
+
+fn main() {
+    const x: String | Int | String = 1      // error: `String` is in this union twice
+    print(x)
+}

@@ -30,6 +30,7 @@ It also reads `kavach.toml` (spec 10.4), found in the file's folder or a parent:
 | `src/config.rs` | `kavach.toml`: finding and reading it |
 | `src/run_config.rs` | `[run]`: the program's most cores and whether its GPU maps stay on the CPU (spec 4.9, 15.2) |
 | `src/limits.rs` | File and function length limits, with a suggested split (spec 12.1) |
+| `src/type_unions.rs` | `type Item = String \| Int` (spec 2.6): a `type` line of bare names that are all types made an inline union's name, before names are resolved |
 | `src/operators.rs` | Operators on a program's own types made into the method calls they stand for, once checked (spec 2.16) |
 | `src/frozen.rs` | Frozen values made into plain code, once checked (spec 2.20): a value frozen without a key is the value, a sealed one `(value, key)` |
 | `src/version.rs` | What built a program (spec 10.5): the compiler's version and commit (from `build.rs`), the text each executable carries, and finding it again |

@@ -43,6 +43,7 @@ mod json_encode;
 mod json_texts;
 mod literal_checks;
 mod map;
+mod members;
 mod module_consts;
 mod more_methods;
 mod net;

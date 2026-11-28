@@ -305,6 +305,11 @@ pub(crate) fn encode(slot: i64, ty: Type) -> Tree {
             ),
         },
         Shape::Union { .. } if is_json(ty) => tree(p),
+        // An inline union is its member (spec 2.6).
+        Shape::Union { name, variants } if kavach_kir::is_inline_union(name) => encode(
+            items_of(p)[0] as i64,
+            variants[tag_of(p) as usize].fields[0].ty,
+        ),
         Shape::Union { variants, .. } => {
             let v = &variants[tag_of(crate::shapes::innermost(p)) as usize];
             if v.fields.is_empty() {

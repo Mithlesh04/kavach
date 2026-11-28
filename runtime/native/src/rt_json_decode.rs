@@ -16,8 +16,8 @@ use crate::heap::{
 };
 use crate::rt::{type_code, type_of};
 use crate::rt_errors::set_error;
-use crate::rt_json_fields::decode_fields;
 pub(crate) use crate::rt_json_fields::template;
+use crate::rt_json_fields::{decode_fields, drop_all};
 use crate::rt_json_wholes::part;
 use crate::shapes::{new_text, shape, with_str};
 use kavach_kir::{RtOp, Shape, Type, VariantValue};
@@ -53,8 +53,14 @@ pub(crate) fn stop_at(e: Failed) -> Option<Failed> {
 }
 
 /// How many problems have been noted so far.
-fn problems_noted() -> usize {
+pub(crate) fn problems_noted() -> usize {
     PROBLEMS.with(|p| p.borrow().as_ref().map_or(0, Vec::len))
+}
+
+/// Takes back the problems noted after the first `n`, to try another
+/// member of an inline union (`rt_json_members.rs`).
+pub(crate) fn take_back_problems(n: usize) {
+    PROBLEMS.with(|p| p.borrow_mut().as_mut().map(|all| all.truncate(n)));
 }
 
 /// Decodes `t` as type `ty` for `json.decode`, listing every problem:
@@ -352,6 +358,9 @@ pub(crate) fn decode_at(
             let built = decode_fields(given, fields, ty, path, templates, &nodes)?;
             Ok(fixed(ty, 0, &built))
         }
+        (Shape::Union { name, variants }, _) if kavach_kir::is_inline_union(name) => {
+            crate::rt_json_members::decode(t, ty, variants, path, templates, node)
+        }
         (Shape::Union { name, variants }, _) => {
             let found = match t {
                 Tree::Text(_) | Tree::Int(_) | Tree::Number(_) => {
@@ -484,11 +493,4 @@ pub(crate) fn key_kind(ty: Type) -> json::KeyKind {
 /// Drops a key decoded before its value failed.
 pub(crate) fn release_key(slot: i64, ty: Type) {
     release_slot(slot, ty);
-}
-
-pub(crate) fn drop_all(built: Vec<u64>, types: &[Type], e: Failed) -> Failed {
-    for (slot, t) in built.into_iter().zip(types) {
-        release_slot(slot as i64, *t);
-    }
-    e
 }

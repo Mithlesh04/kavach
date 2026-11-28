@@ -1,0 +1,131 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! Inline unions while running (spec 2.6): a value made a member where
+//! the checker said, with its member's tag (`Value::Member`); `s:
+//! String` in a `match`; and `x is T` (spec 2.15), whose narrowed uses
+//! read the member out.
+
+use crate::interp::Interp;
+use crate::json_decode::{problems_noted, take_back_problems};
+use crate::value::{Eval, Flow, Value};
+use kavach_ast::{Expr, Ident, Pattern, Span};
+use kavach_checker::{Prim, Ty, TypeTest};
+use kavach_resolver::DefId;
+use kavach_runtime_core::json::Tree;
+use std::rc::Rc;
+
+impl<'a> Interp<'a> {
+    /// `e`'s value, made the member the checker chose for it, or read out
+    /// of its inline union where `is` narrowed the name.
+    pub(crate) fn eval_member(&mut self, e: &'a Expr) -> Eval<'a> {
+        let at = (e.span.start, e.span.end);
+        // `Order` compared with a `Type` (spec 14.32).
+        if let Some(t) = self.c.unions.type_names.get(&at) {
+            return self.type_value(&t.kind, &t.name, e.span);
+        }
+        let v = self.eval_plain(e)?;
+        if self.c.unions.unwraps.contains(&at) {
+            return Ok(match v {
+                Value::Member(_, inner) => (*inner).clone(),
+                v => v,
+            });
+        }
+        match self.c.unions.wraps.get(&at) {
+            // A present optional is its value, so `none` stays `none`.
+            Some(&tag) if !matches!(v, Value::Member(..) | Value::None) => {
+                Ok(Value::Member(tag, Rc::new(v)))
+            }
+            _ => Ok(v),
+        }
+    }
+
+    /// `s: String` in a `match`: whether `v` holds that member, binding
+    /// it to `s`.
+    pub(crate) fn match_typed(
+        &mut self,
+        p: &Pattern,
+        id: &Ident,
+        v: &Value<'a>,
+        out: &mut Vec<(DefId, Value<'a>)>,
+    ) -> bool {
+        let at = (p.span.start, p.span.end);
+        let Some(TypeTest::Member(tag)) = self.c.unions.tests.get(&at) else {
+            return false;
+        };
+        match v {
+            Value::Member(t, inner) if t == tag => {
+                if let Some(&def) = self.decl.get(&id.span.start) {
+                    out.push((def, (**inner).clone()));
+                }
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// `json.decode` into an inline union (spec 2.6): the first member,
+    /// in the order written, that the JSON fits; a `Json` member takes
+    /// what the others don't, wherever it is written.
+    pub(crate) fn decode_member(&mut self, t: &Tree, members: &[Ty], path: &str) -> Eval<'a> {
+        let json = |m: &&Ty| matches!(m, Ty::Adt(d, _) if crate::json::is_json(*d));
+        let plain = members.iter().filter(|m| !json(m));
+        for m in plain.chain(members.iter().filter(json)) {
+            let noted = problems_noted();
+            match self.decode(t, m, path) {
+                Ok(v) if problems_noted() == noted => {
+                    let tag = self.c.unions.tag_of(m).unwrap_or(0);
+                    return Ok(Value::Member(tag, Rc::new(v)));
+                }
+                Ok(_) | Err(Flow::Fail(_)) => take_back_problems(noted),
+                Err(other) => return Err(other),
+            }
+        }
+        let names: Vec<&str> = (members.iter())
+            .filter_map(|m| self.c.unions.tag_of(m))
+            .map(|tag| self.c.unions.names[tag as usize].as_str())
+            .collect();
+        self.problem(path, &one_of(&names))
+    }
+
+    /// `x is T` (spec 2.15).
+    pub(crate) fn is_check(&mut self, x: &'a Expr, span: Span) -> Eval<'a> {
+        let v = self.eval(x)?;
+        let Some(test) = self.c.unions.tests.get(&(span.start, span.end)) else {
+            return Err(self.panic("this type check has a compile error", span));
+        };
+        Ok(Value::Bool(match test {
+            TypeTest::Member(tag) => matches!(&v, Value::Member(t, _) if t == tag),
+            TypeTest::Type(ty) => holds(&v, ty),
+            TypeTest::Variant(name) => {
+                matches!(&v, Value::Variant { name: n, .. } if **n == **name)
+            }
+            TypeTest::Always(b) => *b,
+        }))
+    }
+}
+
+/// What JSON decoding wanted for an inline union: `one of String, Int`.
+/// Native code writes the same (`rt_json_members.rs`).
+pub(crate) fn one_of(names: &[&str]) -> String {
+    format!("one of {}", names.join(", "))
+}
+
+/// Whether `v`, an interface value's concrete value, is a `ty`.
+pub(crate) fn holds(v: &Value<'_>, ty: &Ty) -> bool {
+    match (v, ty) {
+        (Value::Record { def, .. }, Ty::Adt(d, _)) => def == d,
+        (Value::Variant { union, .. }, Ty::Adt(d, _)) => union == d,
+        (Value::Int(_, p), Ty::Prim(q)) => p == q,
+        (Value::Float(_), Ty::Prim(p)) => *p == Prim::Float,
+        (Value::Float32(_), Ty::Prim(p)) => *p == Prim::Float32,
+        (Value::Decimal(_) | Value::BigDecimal(_), Ty::Prim(p)) => *p == Prim::Decimal,
+        (Value::BigInt(_), Ty::Prim(p)) => *p == Prim::BigInt,
+        (Value::Bool(_), Ty::Prim(p)) => *p == Prim::Bool,
+        (Value::Char(_), Ty::Prim(p)) => *p == Prim::Char,
+        (Value::Str(_), Ty::Prim(p)) => *p == Prim::String,
+        (Value::Bytes(_), Ty::Prim(p)) => *p == Prim::Bytes,
+        _ => false,
+    }
+}

@@ -100,6 +100,8 @@ pub fn ty(t: &TypeExpr) -> String {
             None => format!("(unnamed {})", expr(value)),
         },
         TypeKind::WithNums(base, nums) => format!("{}<{}>", ty(base), list(nums, ty)),
+        TypeKind::Union(ms) => format!("(union {})", list(ms, ty)),
+        TypeKind::None => "none".to_string(),
         TypeKind::Error => "ERR".to_string(),
     }
 }
@@ -171,6 +173,7 @@ pub fn pattern(p: &Pattern) -> String {
     match &p.kind {
         PatternKind::Wildcard => "_".to_string(),
         PatternKind::Binding(i) => i.name.clone(),
+        PatternKind::Typed(i, t) => format!("{}:{}", i.name, ty(t)),
         PatternKind::Literal(e) => expr(e),
         PatternKind::Range { lo, hi, inclusive } => format!(
             "({} {} {})",
@@ -286,6 +289,7 @@ pub fn expr(e: &Expr) -> String {
             format!("({op} {})", expr(e))
         }
         ExprKind::Binary(op, l, r) => format!("({} {} {})", op.as_str(), expr(l), expr(r)),
+        ExprKind::Is(x, t) => format!("(is {} {})", expr(x), ty(t)),
         ExprKind::Compare(first, links) => {
             let rest: Vec<String> = links
                 .iter()

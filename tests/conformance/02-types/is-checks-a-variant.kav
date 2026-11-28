@@ -1,0 +1,12 @@
+// Rule: `x is Union.Variant` checks a declared union's variant.
+// Spec: 2.15
+// expect output: true
+// expect output: false
+
+type Shape = Circle(radius: Float) | Rect(width: Float, height: Float)
+
+fn main() {
+    const shape = Shape.Circle(radius: 1.0)
+    print(shape is Shape.Circle)
+    print(shape is Shape.Rect)
+}

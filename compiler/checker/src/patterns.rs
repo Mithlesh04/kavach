@@ -74,6 +74,7 @@ impl Checker<'_> {
             PatternKind::Variant { path, fields } => {
                 self.bind_variant(p, path, fields.as_deref(), ty)
             }
+            PatternKind::Typed(name, t) => self.bind_typed(p, name, t, ty),
         }
     }
 
@@ -321,11 +322,23 @@ impl Checker<'_> {
                 otherwise,
             } => {
                 self.condition(cond);
+                // `if x is String { … }` narrows `x` (spec 2.15).
+                let changed = |n: &str| {
+                    crate::is_checks::assigns_block(then, n)
+                        || otherwise
+                            .as_deref()
+                            .is_some_and(|o| crate::is_checks::assigns(o, n))
+                };
+                let narrowed = self.narrowings(cond, &changed);
+                let saved = self.narrow(&narrowed, false);
                 types.push(self.block_branch(then, expected, want_value));
+                self.unnarrow(saved);
+                let saved = self.narrow(&narrowed, true);
                 match otherwise {
                     Some(o) => types.push(self.branch(o, expected, want_value)),
                     None => types.push(Ty::Unit),
                 }
+                self.unnarrow(saved);
             }
             ExprKind::IfLet {
                 name,

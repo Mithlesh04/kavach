@@ -1,0 +1,8 @@
+// Rule: No method can be called on an inline union value directly: `match` or `is` first.
+// Spec: 2.6
+// expect compile error
+
+fn main() {
+    const x: String | Int = "a"
+    print(x.upper())                        // error: `String | Int` has no method `upper`
+}

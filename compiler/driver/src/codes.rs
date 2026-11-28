@@ -222,6 +222,10 @@ const TABLE: &[(&str, &[&str])] = &[
             "the limit is known while compiling",
             // Distinct types (spec 2.21).
             "a distinct type holds",
+            // Inline unions (spec 2.6).
+            "in this union twice",
+            "this value could be",
+            "look the same in JSON",
             // Widths and ranges (spec 2.1).
             "a width is from",
             "a value could never be in it",

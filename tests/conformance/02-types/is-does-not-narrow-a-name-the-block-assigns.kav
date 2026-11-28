@@ -1,0 +1,11 @@
+// Rule: Narrowing holds only for a name the block doesn't assign to.
+// Spec: 2.15
+// expect compile error
+
+fn main() {
+    let x: String | Int = "a"
+    if x is String {
+        x = 3
+        print(x.upper())                     // error: `x` is not narrowed, as the block assigns to it
+    }
+}

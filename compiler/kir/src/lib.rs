@@ -85,6 +85,7 @@ mod lower_lambda;
 mod lower_loaded;
 mod lower_log;
 mod lower_match;
+mod lower_members;
 mod lower_methods;
 mod lower_numbers;
 mod lower_ops;
@@ -145,6 +146,7 @@ pub use ir::*;
 pub use kavach_driver::times;
 pub use library::{Library, library};
 pub use lower::{lower, lower_with};
+pub use lower_members::is_inline_union;
 pub use pass_set::PassSet;
 pub use rt_op::RtOp;
 

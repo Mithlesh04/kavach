@@ -10,7 +10,39 @@ use kavach_ast::{Expr, ExprKind, GenericParam, Path, TypeExpr, TypeKind};
 use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
+    /// A type, maybe an inline union of several: `String | Int | none`
+    /// (spec 2.6).
     pub(crate) fn type_expr(&mut self) -> TypeExpr {
+        let start = self.span();
+        let first = self.union_member();
+        if !self.at(&TokenKind::Pipe) {
+            return first;
+        }
+        let mut members = vec![first];
+        while self.eat(&TokenKind::Pipe) {
+            members.push(self.union_member());
+        }
+        TypeExpr {
+            kind: TypeKind::Union(members),
+            span: self.span_from(start),
+        }
+    }
+
+    /// One member of an inline union: a type, or `none`.
+    fn union_member(&mut self) -> TypeExpr {
+        if self.at_kw(Keyword::None) {
+            let span = self.span();
+            self.bump();
+            return TypeExpr {
+                kind: TypeKind::None,
+                span,
+            };
+        }
+        self.type_one()
+    }
+
+    /// One type, with no `|` after it.
+    fn type_one(&mut self) -> TypeExpr {
         let start = self.span();
         let kind = match self.kind() {
             // `{String: Int}`, a dict (spec 2.2, decision 0130).
@@ -271,8 +303,19 @@ impl Parser<'_> {
                 Lt => depth += 1,
                 Gt => depth -= 1,
                 Shr => depth -= 2,
-                Ident | Comma | Dot | Question | LBracket | RBracket | LBrace | RBrace | Colon
-                | Arrow => {}
+                // `Pipe` and `none`: an inline union, `decode<Int | Float>` (2.6).
+                Ident
+                | Comma
+                | Dot
+                | Question
+                | LBracket
+                | RBracket
+                | LBrace
+                | RBrace
+                | Colon
+                | Arrow
+                | Pipe
+                | Keyword(self::Keyword::None) => {}
                 Keyword(self::Keyword::Fn) | LParen | RParen if depth > 0 => {}
                 // `zeros<n: 4>()`, `List<Int, max: 2>(xs)`: a named number.
                 // `Int<range: -5..=5>(x)`: a range of numbers (spec 2.1).

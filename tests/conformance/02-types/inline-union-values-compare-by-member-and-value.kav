@@ -1,0 +1,16 @@
+// Rule: Two inline union values are equal when they hold the same member type with equal values; a member's value compares with the union.
+// Spec: 2.6
+// expect output: true
+// expect output: false
+// expect output: true
+// expect output: 2 and 2
+
+fn main() {
+    const a: String | Int = 2
+    const b: String | Int = 2
+    const c: String | Int = "2"
+    print(a == b)
+    print(a == c)
+    print(c == "2")
+    print(`{a} and {c}`)
+}

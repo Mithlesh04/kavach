@@ -75,6 +75,28 @@ impl<'a> Lowerer<'a> {
                 })
             }
             Some(Shape::Iface { .. }) if expr.ty != want => self.iface_value(expr, want),
+            // A member's value where an inline union is (spec 2.6).
+            Some(Shape::Union { name, .. }) if expr.ty != want && crate::is_inline_union(name) => {
+                self.make_member(expr, want)
+            }
+            // A member's optional where the union's optional is.
+            Some(Shape::Optional(inner))
+                if expr.ty != want
+                    && self.members_of(*inner).is_some()
+                    && matches!(self.shapes.shape(expr.ty), Some(Shape::Optional(_))) =>
+            {
+                self.optional_into_member(expr, want)
+            }
+            // A member's value where the union's optional is.
+            Some(Shape::Optional(inner))
+                if expr.ty != *inner
+                    && self.members_of(*inner).is_some()
+                    && !matches!(self.shapes.shape(expr.ty), Some(Shape::Optional(_))) =>
+            {
+                let inner = *inner;
+                let made = self.make_member(expr, inner)?;
+                self.coerce(made, want)
+            }
             // A value where an optional interface is: boxed, then present.
             Some(Shape::Optional(inner))
                 if expr.ty != want

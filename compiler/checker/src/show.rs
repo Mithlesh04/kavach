@@ -33,7 +33,15 @@ impl Checker<'_> {
             Ty::List(t) => format!("[{}]", self.show(&t)),
             Ty::Set(t) => format!("Set<{}>", self.show(&t)),
             Ty::Map(k, v) => format!("{{{}: {}}}", self.show(&k), self.show(&v)),
+            // `String | Int | none`: `(String | Int)?` reads as a tuple.
+            Ty::Optional(t) if matches!(self.inf.resolve(&t), Ty::Union(_)) => {
+                format!("{} | none", self.show(&t))
+            }
             Ty::Optional(t) => format!("{}?", self.show(&t)),
+            Ty::Union(ts) => (ts.iter())
+                .map(|t| self.show(t))
+                .collect::<Vec<_>>()
+                .join(" | "),
             Ty::Range(t) => format!("Range<{}>", self.show(&t)),
             Ty::Tuple(ts) => format!("({})", list(&ts)),
             Ty::Anon(fs) => format!(

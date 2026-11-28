@@ -1,0 +1,310 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! Type checks: `s: String` in a `match` on an inline union (spec 2.6),
+//! and `x is T` (spec 2.15, decision 0149), which narrows `x` inside an
+//! `if` and in the rest of a condition joined by `and`.
+
+use crate::checker::{Checker, Shape};
+use crate::inline_unions::TypeTest;
+use crate::ty::{Prim, Ty};
+use kavach_ast::visit::{VisitMut, walk_stmt};
+use kavach_ast::*;
+use kavach_resolver::{DefId, DefKind};
+
+/// A name a condition narrows: its type when the condition holds, and
+/// when it doesn't, if that is known.
+pub(crate) struct Narrowed {
+    def: DefId,
+    then: Ty,
+    otherwise: Option<Ty>,
+}
+
+impl Checker<'_> {
+    /// `s: String` in a `match`: the member of that type, named `s`.
+    pub(crate) fn bind_typed(&mut self, p: &Pattern, name: &Ident, t: &TypeExpr, ty: &Ty) {
+        let want = self.lower(t, None);
+        let want = self.inf.resolve(&want);
+        let bound = match self.union_inside(ty) {
+            Some(members) if members.contains(&want) => {
+                let tag = self.member_tag(&want);
+                let at = (p.span.start, p.span.end);
+                self.unions.facts.tests.insert(at, TypeTest::Member(tag));
+                self.unions.patterns.insert(p.span.start, want.clone());
+                want
+            }
+            Some(members) => {
+                let message = match want {
+                    Ty::Union(_) => "an arm takes one member: write an arm for each, as `s: String => …` (spec 2.6)".to_string(),
+                    _ => format!(
+                        "`{}` is not a member of `{}` (spec 2.6)",
+                        self.show(&want),
+                        self.show(&Ty::Union(members))
+                    ),
+                };
+                self.error(t.span, message);
+                Ty::Error
+            }
+            None if matches!(self.inf.shallow(ty), Ty::Error) => Ty::Error,
+            None => {
+                let shown = self.show(ty);
+                self.error(p.span, format!("`{}: {}` matches a member of an inline union, and this value is `{shown}` (spec 2.6)", name.name, self.show(&want)));
+                Ty::Error
+            }
+        };
+        if let Some(&def) = self.decl.get(&name.span.start) {
+            self.locals.insert(def, bound);
+        }
+    }
+
+    /// The members of `ty`, an inline union or an optional one.
+    pub(crate) fn union_inside(&self, ty: &Ty) -> Option<Vec<Ty>> {
+        match self.inf.shallow(ty) {
+            Ty::Union(members) => Some(members),
+            Ty::Optional(inner) => match self.inf.shallow(&inner) {
+                Ty::Union(members) => Some(members),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    /// `x is T`: a `Bool`.
+    pub(crate) fn is_check(&mut self, x: &Expr, t: &TypeExpr, span: Span) -> Ty {
+        let xt = self.value(x, None);
+        let at = (span.start, span.end);
+        // A number literal's type is its own here: `3` is an `Int`.
+        let (inner, optional) = match self.defaulted(&xt) {
+            Ty::Optional(i) => (*i, true),
+            other => (other, false),
+        };
+        // `shape is Shape.Circle`: a declared union's variant.
+        if let Some(name) = self.variant_written(t, &inner) {
+            self.unions.facts.tests.insert(at, TypeTest::Variant(name));
+            return Ty::Prim(Prim::Bool);
+        }
+        let want = self.lower(t, None);
+        let want = self.inf.resolve(&want);
+        let interface = matches!(&inner, Ty::Adt(d, _)
+            if self.res.defs[*d].kind == DefKind::Interface);
+        match &inner {
+            Ty::Error | Ty::Var(_) => {}
+            _ if matches!(want, Ty::Error) => {}
+            Ty::Union(members) if members.contains(&want) => {
+                let tag = self.member_tag(&want);
+                self.unions.facts.tests.insert(at, TypeTest::Member(tag));
+            }
+            Ty::Union(members) => {
+                let message = format!(
+                    "`{}` is not a member of `{}`, so this is always false (spec 2.15)",
+                    self.show(&want),
+                    self.show(&Ty::Union(members.clone()))
+                );
+                self.error(t.span, message);
+            }
+            _ if interface && self.implements_interface(&want, &inner) => {
+                self.unions.facts.tests.insert(at, TypeTest::Type(want));
+            }
+            _ if interface => {
+                let message = format!(
+                    "`{}` doesn't implement `{}`, so this is always false (spec 2.15)",
+                    self.show(&want),
+                    self.show(&inner)
+                );
+                self.warn(span, &message);
+                self.unions.facts.tests.insert(at, TypeTest::Always(false));
+            }
+            _ if optional => {
+                let message = format!(
+                    "`{}` is a `{}?`: check whether it holds a value with `!= none` or `if let` (spec 2.7)",
+                    self.describe(x),
+                    self.show(&inner)
+                );
+                self.error(span, message);
+            }
+            _ => {
+                let always = inner == want;
+                let message = format!(
+                    "`{}` is a `{}`, so this is always {always} (spec 2.15)",
+                    self.describe(x),
+                    self.show(&inner)
+                );
+                self.warn(span, &message);
+                self.unions.facts.tests.insert(at, TypeTest::Always(always));
+            }
+        }
+        Ty::Prim(Prim::Bool)
+    }
+
+    /// The variant `t` names, `Shape.Circle`, when `ty` is that union.
+    fn variant_written(&self, t: &TypeExpr, ty: &Ty) -> Option<String> {
+        let TypeKind::Named { path, args } = &t.kind else {
+            return None;
+        };
+        let ([union, variant], true, Ty::Adt(def, _)) =
+            (path.segments.as_slice(), args.is_empty(), ty)
+        else {
+            return None;
+        };
+        if self.res.uses.get(&union.span.start) != Some(def) {
+            return None;
+        }
+        match &self.types.get(def)?.shape {
+            Shape::Union(vs) if vs.iter().any(|v| v.name == variant.name) => {
+                Some(variant.name.clone())
+            }
+            _ => None,
+        }
+    }
+
+    /// The names `cond`, already checked, narrows (spec 2.15): `x is T`,
+    /// and each side of `and`, whose `else` narrows nothing.
+    /// `changed` says whether the code the narrowing covers assigns to a
+    /// name.
+    pub(crate) fn narrowings(
+        &mut self,
+        cond: &Expr,
+        changed: &dyn Fn(&str) -> bool,
+    ) -> Vec<Narrowed> {
+        match &cond.kind {
+            ExprKind::Binary(BinaryOp::And, l, r) => {
+                let mut all = self.narrowings(l, changed);
+                all.extend(self.narrowings(r, changed));
+                for n in &mut all {
+                    n.otherwise = None;
+                }
+                all
+            }
+            ExprKind::Is(x, _) => {
+                let ExprKind::Name(id) = &x.kind else {
+                    return Vec::new();
+                };
+                let Some(&def) = self.res.uses.get(&id.span.start) else {
+                    return Vec::new();
+                };
+                let Some(own) = self.locals.get(&def).cloned() else {
+                    return Vec::new();
+                };
+                let then = match self
+                    .unions
+                    .facts
+                    .tests
+                    .get(&(cond.span.start, cond.span.end))
+                {
+                    Some(TypeTest::Member(tag)) => self.unions.facts.members[*tag as usize].clone(),
+                    Some(TypeTest::Type(t)) => t.clone(),
+                    _ => return Vec::new(),
+                };
+                if changed(&id.name) && self.may_change(def) {
+                    return Vec::new();
+                }
+                let otherwise = self.members_left(&own, &then);
+                vec![Narrowed {
+                    def,
+                    then,
+                    otherwise,
+                }]
+            }
+            _ => Vec::new(),
+        }
+    }
+
+    /// Whether variable `def` can be assigned to: a `let`.
+    fn may_change(&self, def: DefId) -> bool {
+        matches!(self.res.defs[def].kind, DefKind::Local { mutable: true })
+    }
+
+    /// What `own`, an inline union or an optional one, is when it isn't
+    /// `taken`: the members left.
+    fn members_left(&mut self, own: &Ty, taken: &Ty) -> Option<Ty> {
+        let optional = matches!(self.inf.shallow(own), Ty::Optional(_));
+        let members = self.union_inside(own)?;
+        let mut left: Vec<Ty> = members.into_iter().filter(|m| m != taken).collect();
+        let t = match left.len() {
+            0 => return None,
+            1 => left.remove(0),
+            _ => self.union_of(left),
+        };
+        Some(if optional {
+            Ty::Optional(Box::new(t))
+        } else {
+            t
+        })
+    }
+
+    /// Gives each narrowed name its type when the condition holds (or,
+    /// with `otherwise`, when it doesn't); the types to put back after.
+    pub(crate) fn narrow(&mut self, all: &[Narrowed], otherwise: bool) -> Vec<(DefId, Ty)> {
+        let mut saved = Vec::new();
+        for n in all {
+            let t = if otherwise {
+                n.otherwise.clone()
+            } else {
+                Some(n.then.clone())
+            };
+            let (Some(t), Some(own)) = (t, self.locals.get(&n.def).cloned()) else {
+                continue;
+            };
+            self.locals.insert(n.def, t);
+            self.unions.narrowed.push(n.def);
+            saved.push((n.def, own));
+        }
+        saved
+    }
+
+    /// Puts back the types `narrow` changed.
+    pub(crate) fn unnarrow(&mut self, saved: Vec<(DefId, Ty)>) {
+        for (def, own) in saved.into_iter().rev() {
+            self.locals.insert(def, own);
+            self.unions.narrowed.pop();
+        }
+    }
+
+    /// A use of a narrowed name: when it was an inline union and is one
+    /// member now, the code that runs reads the member out.
+    pub(crate) fn note_narrowed(&mut self, id: &Ident, span: Span, ty: &Ty) {
+        let Some(&def) = self.res.uses.get(&id.span.start) else {
+            return;
+        };
+        if self.unions.narrowed.contains(&def) && self.union_inside(ty).is_none() {
+            self.unions.facts.unwraps.insert((span.start, span.end));
+        }
+    }
+}
+
+/// Whether the code of `e` assigns to a variable named `name`.
+pub(crate) fn assigns(e: &Expr, name: &str) -> bool {
+    assigns_in(name, |f| f.expr(&mut e.clone()))
+}
+
+/// Whether block `b` assigns to a variable named `name`.
+pub(crate) fn assigns_block(b: &Block, name: &str) -> bool {
+    assigns_in(name, |f| {
+        b.stmts.iter().for_each(|s| f.stmt(&mut s.clone()))
+    })
+}
+
+fn assigns_in(name: &str, walk: impl FnOnce(&mut dyn VisitMut)) -> bool {
+    struct Finder<'n>(&'n str, bool);
+    impl VisitMut for Finder<'_> {
+        fn stmt(&mut self, s: &mut Stmt) {
+            if let StmtKind::Assign { target, .. } = &s.kind {
+                let mut root = target;
+                while let ExprKind::Field { base, .. }
+                | ExprKind::TupleField { base, .. }
+                | ExprKind::Index { base, .. } = &root.kind
+                {
+                    root = base;
+                }
+                if matches!(&root.kind, ExprKind::Name(id) if id.name == self.0) {
+                    self.1 = true;
+                }
+            }
+            walk_stmt(self, s);
+        }
+    }
+    let mut finder = Finder(name, false);
+    walk(&mut finder);
+    finder.1
+}

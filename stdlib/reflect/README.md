@@ -4,4 +4,4 @@
 
 | File | Contents |
 |---|---|
-| `reflect.kav` | `Member`, `MemberKind`, `Param` and `MemberOrigin`, and the functions that read the lists the compiler works out while compiling |
+| `reflect.kav` | `Member`, `MemberKind`, `Param` and `MemberOrigin`, `Kind` and `Type` for `type_of`, and the functions that read what the compiler works out while compiling |

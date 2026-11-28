@@ -9,6 +9,22 @@ use kavach_ast::{FieldPattern, ListItem, MapKey, Pattern, PatternKind, RecordFie
 use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
+    /// A `match` arm's pattern: any pattern, or `s: String`, a member of
+    /// an inline union with a name for it (spec 2.6).
+    pub(crate) fn arm_pattern(&mut self) -> Pattern {
+        if !(self.at(&TokenKind::Ident) && *self.nth(1) == TokenKind::Colon) {
+            return self.pattern();
+        }
+        let start = self.span();
+        let name = self.ident("a name for the value");
+        self.bump();
+        let ty = self.type_expr();
+        Pattern {
+            kind: PatternKind::Typed(name, ty),
+            span: self.span_from(start),
+        }
+    }
+
     pub(crate) fn pattern(&mut self) -> Pattern {
         let start = self.span();
         let kind = match self.kind() {

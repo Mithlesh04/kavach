@@ -138,6 +138,10 @@ fn hash_into(v: &Value<'_>, h: &mut DefaultHasher) {
             .fold(0u64, |acc, (k, _)| acc.wrapping_add(key_hash(k)))
             .hash(h),
         Value::Record { fields, .. } => fields.iter().for_each(|f| hash_into(&f.value, h)),
+        Value::Member(tag, x) => {
+            tag.hash(h);
+            hash_into(x, h);
+        }
         Value::Variant { name, fields, .. } => {
             name.hash(h);
             fields.iter().for_each(|f| hash_into(&f.value, h));

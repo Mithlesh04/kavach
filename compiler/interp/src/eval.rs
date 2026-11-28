@@ -15,6 +15,15 @@ use std::rc::Rc;
 
 impl<'a> Interp<'a> {
     pub(crate) fn eval(&mut self, e: &'a Expr) -> Eval<'a> {
+        // A value made an inline union's member, or read out of one
+        // (spec 2.6, 2.15): `members.rs`.
+        if self.c.unions.has_wraps() {
+            return self.eval_member(e);
+        }
+        self.eval_plain(e)
+    }
+
+    pub(crate) fn eval_plain(&mut self, e: &'a Expr) -> Eval<'a> {
         if !self.held.is_empty()
             && let Some(v) = self.take_held(e)
         {
@@ -137,6 +146,7 @@ impl<'a> Interp<'a> {
             }
             ExprKind::Binary(op, l, r) => self.binary(*op, l, r, e.span),
             ExprKind::Compare(first, links) => self.chain(first, links, e.span),
+            ExprKind::Is(x, _) => self.is_check(x, e.span),
             ExprKind::Call { callee, args, .. } => {
                 let made = self.call(e, callee, args)?;
                 self.limited(e.span, made)
@@ -465,31 +475,5 @@ impl<'a> Interp<'a> {
                 .map_err(|m| self.panic(m, span)),
             _ => Err(self.panic("this can't be indexed", span)),
         }
-    }
-
-    fn match_expr(&mut self, scrutinee: &'a Expr, arms: &'a [MatchArm], span: Span) -> Eval<'a> {
-        let can_fail = arms
-            .iter()
-            .any(|a| matches!(a.pattern.kind, PatternKind::Ok(_) | PatternKind::Err(_)));
-        let value = match self.eval(scrutinee) {
-            Ok(v) if can_fail => Value::Ok(Box::new(v)),
-            Err(Flow::Fail(e)) if can_fail => Value::Err(Box::new(e)),
-            other => other?,
-        };
-        for arm in arms {
-            let Some(bindings) = self.matches(&arm.pattern, &value)? else {
-                continue;
-            };
-            for (def, v) in bindings {
-                self.frame().vars.insert(def, v);
-            }
-            if let Some(g) = &arm.guard
-                && self.eval(g)? != Value::Bool(true)
-            {
-                continue;
-            }
-            return self.eval(&arm.body);
-        }
-        Err(self.panic("no `match` arm matched", span))
     }
 }

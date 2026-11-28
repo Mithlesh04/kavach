@@ -1,0 +1,22 @@
+// Rule: An inline union fits where one with more members is expected, keeping its member; a number literal takes its own default type.
+// Spec: 2.6
+// expect output: 2
+// expect output: number
+// expect output: 2.5
+// expect output: fraction
+
+fn kind(x: Int | Float) -> String {
+    match x {
+        _: Int => "number",
+        _: Float => "fraction",
+    }
+}
+
+fn main() {
+    const small: String | Int = 2
+    const wide: String | Int | Bool = small
+    print(wide)
+    print(kind(2))
+    print(2.5)
+    print(kind(2.5))
+}

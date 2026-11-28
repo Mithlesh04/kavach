@@ -219,88 +219,6 @@ impl Resolver {
         self.finish()
     }
 
-    /// The standard library's built-in types, such as `Json` (spec 2.1),
-    /// come from modules written in Kavach (`std.json`, added by the
-    /// driver). Their public types and interfaces (`LogEvent`) are names in
-    /// every other module, unless it has its own; and a variant name that a
-    /// program also uses for its own variants stays the program's (write
-    /// `Json.Text` then). A name two standard unions share (`FsError.Denied`
-    /// and `AiError.Denied`) stays ambiguous: the checker settles it by type.
-    fn share_builtin_types(&mut self, scopes: &mut [HashMap<String, DefId>]) {
-        let std_variants: std::collections::HashSet<DefId> = (0..scopes.len())
-            .filter(|&b| self.modules.names[b].starts_with("std."))
-            .flat_map(|b| scopes[b].values().copied().collect::<Vec<_>>())
-            .filter(|d| self.modules.public.contains(d))
-            .filter_map(|d| self.union_variants.get(&d))
-            .flat_map(|vs| vs.values().copied())
-            .collect();
-        for b in 0..scopes.len() {
-            if !self.modules.names[b].starts_with("std.") {
-                continue;
-            }
-            let types: Vec<(String, DefId)> = scopes[b]
-                .iter()
-                .filter(|(_, d)| {
-                    self.modules.public.contains(d)
-                        && matches!(self.res.defs[**d].kind, DefKind::Type | DefKind::Interface)
-                })
-                .map(|(n, d)| (n.clone(), *d))
-                .collect();
-            for (m, scope) in scopes.iter_mut().enumerate() {
-                if m != b {
-                    for (name, def) in &types {
-                        scope.entry(name.clone()).or_insert(*def);
-                    }
-                }
-            }
-            for (_, def) in &types {
-                let Some(variants) = self.union_variants.get(def) else {
-                    continue;
-                };
-                for (name, v) in variants {
-                    if let Some(all) = self.variants.get_mut(name)
-                        && all.iter().any(|x| !std_variants.contains(x))
-                    {
-                        all.retain(|x| x != v);
-                    }
-                }
-            }
-        }
-    }
-
-    /// `use std.time.{Date, utc}`: the public types and functions written
-    /// in Kavach themselves (spec 14.1). A name the runtime provides is
-    /// reached through its module.
-    fn std_names(&mut self, scope: &mut HashMap<String, DefId>, path: &[Ident], names: &[Ident]) {
-        let std = self.module_named(path);
-        for n in names {
-            let def = std.and_then(|s| self.modules.own[s].get(&n.name).copied());
-            let def = def.filter(|d| {
-                self.modules.public.contains(d)
-                    && matches!(
-                        self.res.defs[*d].kind,
-                        DefKind::Type | DefKind::Interface | DefKind::Fn
-                    )
-            });
-            if let Some(def) = def {
-                scope.insert(n.name.clone(), def);
-                self.res.uses.insert(n.span.start, def);
-                continue;
-            }
-            let module: Vec<&str> = path.iter().map(|s| s.name.as_str()).collect();
-            let last = module.last().copied().unwrap_or("std");
-            self.error(
-                n.span,
-                format!(
-                    "`{}` can't be named alone: write `use {}` and `{last}.{}` (spec 14.1)",
-                    n.name,
-                    module.join("."),
-                    n.name
-                ),
-            );
-        }
-    }
-
     /// `pub use client.{Client}` (spec 10.2, decision 0101): each name a
     /// module re-exports joins its own names, so `pg.Client` finds it,
     /// repeated until nothing changes. Only public names are taken; a
@@ -362,7 +280,7 @@ impl Resolver {
     /// The module named by `path`, if there is one. Inside a dependency,
     /// its own modules come first: in package `geometry`, `shapes` is
     /// `geometry.shapes` (spec 10.12).
-    fn module_named(&self, path: &[Ident]) -> Option<usize> {
+    pub(crate) fn module_named(&self, path: &[Ident]) -> Option<usize> {
         let name: Vec<&str> = path.iter().map(|s| s.name.as_str()).collect();
         let name = name.join(".");
         let package = self

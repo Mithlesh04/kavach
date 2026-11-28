@@ -36,6 +36,21 @@ thread_local! {
     static IGNORE: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
 }
 
+/// How many problems are noted so far, to try an inline union's member
+/// and take its problems back (`members.rs`).
+pub(crate) fn problems_noted() -> Option<usize> {
+    PROBLEMS.with(|p| p.borrow().as_ref().map(Vec::len))
+}
+
+/// Takes back the problems noted after `noted`.
+pub(crate) fn take_back_problems(noted: Option<usize>) {
+    PROBLEMS.with(|p| {
+        if let (Some(all), Some(n)) = (p.borrow_mut().as_mut(), noted) {
+            all.truncate(n);
+        }
+    });
+}
+
 impl<'a> Interp<'a> {
     /// `json.decode<T>(text, limits…)` or `json.decode_value<T>(j)`; `ty` is
     /// the call's type, `T ! JsonError`.
@@ -118,7 +133,7 @@ impl<'a> Interp<'a> {
     /// A problem at `path`, where decoding wanted `want`: noted, with an
     /// empty value in its place, while every problem is collected;
     /// otherwise the error at once.
-    fn problem(&self, path: &str, want: &str) -> Decoded<'a> {
+    pub(crate) fn problem(&self, path: &str, want: &str) -> Decoded<'a> {
         let noted = PROBLEMS.with(|p| match p.borrow_mut().as_mut() {
             Some(all) => {
                 all.push((path.to_string(), want.to_string()));
@@ -313,15 +328,8 @@ impl<'a> Interp<'a> {
             (Ty::Map(..), _) => wrong(expected::OBJECT),
             (Ty::Adt(def, _), _) if crate::json::is_json(*def) => Ok(self.json_value(t.clone())),
             (Ty::Adt(def, args), _) => self.decode_type(t, *def, args, path),
+            (Ty::Union(members), _) => self.decode_member(t, members, path),
             _ => wrong(expected::OBJECT),
-        }
-    }
-
-    /// The value the first variant of union `def` carries, if any.
-    fn first_carried(&self, def: usize) -> Option<&'a VariantValue> {
-        match &self.unions.get(&def)?.body {
-            TypeBody::Union(vs) => vs.first()?.value.as_ref(),
-            _ => None,
         }
     }
 

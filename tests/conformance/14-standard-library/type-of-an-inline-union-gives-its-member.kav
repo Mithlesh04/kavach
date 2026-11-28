@@ -1,0 +1,17 @@
+// Rule: `reflect.type_of` of an inline union gives the type of the member it holds, and a `Type` compares with a type's name.
+// Spec: 14.32, 2.6, 2.15
+// expect output: String
+// expect output: [Int]
+// expect output: true
+// expect output: false
+
+use std.reflect
+
+fn main() {
+    const a: String | [Int] = "x"
+    const b: String | [Int] = [1]
+    print(reflect.type_of(a))
+    print(reflect.type_of(b).name)
+    print(reflect.type_of(a) == String)
+    print(reflect.type_of(b) == String)
+}

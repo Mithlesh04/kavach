@@ -214,6 +214,14 @@ impl Lowerer<'_> {
                     drop: false,
                 })
             }
+            // `String | Int` (spec 2.6), as the checker made it.
+            TypeKind::Union(_) => match self.c.unions.written.get(&(span.start, span.end)) {
+                Some(t) => {
+                    let t = t.clone();
+                    self.kir_type(&t, span)?
+                }
+                None => return Err(self.unsupported("this inline union", span)),
+            },
             _ => return Err(self.unsupported(format!("the type `{}`", self.text(span)), span)),
         })
     }

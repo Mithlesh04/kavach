@@ -153,6 +153,11 @@ print(self.name)
 const context = 3
 //    ^^^^^^^ source.kavach - keyword.control.kavach
 
+if shape is Circle { print("round") }
+//       ^^ keyword.operator.kavach
+const is = 3
+//    ^^ source.kavach - keyword.operator.kavach
+
 print(context)
 //    ^^^^^^^ source.kavach - keyword.control.kavach
 

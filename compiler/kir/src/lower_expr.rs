@@ -47,6 +47,10 @@ impl<'a> Lowerer<'a> {
             let held = *held;
             return Ok(self.local_expr(held, line));
         }
+        // `Order` compared with a `Type` (spec 14.32).
+        if let Some(t) = self.c.unions.type_names.get(&(e.span.start, e.span.end)) {
+            return self.type_value(t, ty, e.span);
+        }
         if crate::lower_body::leaves(e) {
             let mut stmts = Vec::new();
             self.expr_stmt(e, &mut stmts)?;
@@ -219,6 +223,10 @@ impl<'a> Lowerer<'a> {
                 }
             }
             ExprKind::Compare(first, links) => return self.chain(first, links, e.span),
+            ExprKind::Is(x, _) => {
+                let x = self.expr(x)?;
+                return self.is_test(x, e.span);
+            }
             ExprKind::AnonRecord(fs) => {
                 // The shape's fields are sorted by name (spec 2.14);
                 // build in that order.

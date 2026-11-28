@@ -211,6 +211,7 @@ pub fn walk_pattern<V: VisitMut + ?Sized>(v: &mut V, p: &mut Pattern) {
                 }
             }
         }
+        PatternKind::Typed(_, t) => v.type_expr(t),
         PatternKind::Wildcard | PatternKind::Binding(_) | PatternKind::None => {}
     }
 }
@@ -223,7 +224,9 @@ pub fn walk_type<V: VisitMut + ?Sized>(v: &mut V, t: &mut TypeExpr) {
             v.type_expr(k);
             v.type_expr(x);
         }
-        TypeKind::Tuple(items) => items.iter_mut().for_each(|x| v.type_expr(x)),
+        TypeKind::Tuple(items) | TypeKind::Union(items) => {
+            items.iter_mut().for_each(|x| v.type_expr(x))
+        }
         TypeKind::AnonRecord(fields) => fields.iter_mut().for_each(|(_, x)| v.type_expr(x)),
         TypeKind::Fn {
             params,
@@ -241,7 +244,7 @@ pub fn walk_type<V: VisitMut + ?Sized>(v: &mut V, t: &mut TypeExpr) {
             v.type_expr(base);
             nums.iter_mut().for_each(|x| v.type_expr(x));
         }
-        TypeKind::Error => {}
+        TypeKind::Error | TypeKind::None => {}
     }
 }
 
@@ -282,6 +285,10 @@ pub fn walk_expr<V: VisitMut + ?Sized>(v: &mut V, e: &mut Expr) {
         ExprKind::Binary(_, a, b) => {
             v.expr(a);
             v.expr(b);
+        }
+        ExprKind::Is(x, t) => {
+            v.expr(x);
+            v.type_expr(t);
         }
         ExprKind::Compare(first, links) => {
             v.expr(first);

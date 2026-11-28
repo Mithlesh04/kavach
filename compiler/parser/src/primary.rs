@@ -366,7 +366,7 @@ impl Parser<'_> {
                     break;
                 }
                 let before = self.position();
-                let pattern = self.pattern();
+                let pattern = self.arm_pattern();
                 let guard = self.eat_kw(Keyword::If).then(|| {
                     self.in_guard = true;
                     let guard = self.expr();

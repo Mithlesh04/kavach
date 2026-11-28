@@ -6,8 +6,8 @@
 //! from the text, or its default from the type's template, or `none`.
 //! Split from `rt_json_decode.rs`, which reads every other kind of value.
 
-use crate::heap::{obj, retain, slots};
-use crate::rt_json_decode::{Failed, IGNORE, decode_at, drop_all, stop_at};
+use crate::heap::{obj, release_slot, retain, slots};
+use crate::rt_json_decode::{Failed, IGNORE, decode_at, stop_at};
 use crate::shapes::shape;
 use kavach_kir::{FieldShape, Shape, Type};
 use kavach_runtime_core::json::{Tree, expected, path_field};
@@ -71,4 +71,11 @@ pub(crate) fn template(templates: i64, record: Type) -> Option<(i64, u64)> {
         .chunks(2)
         .find(|pair| pair[0] != 0 && obj(pair[0] as i64).ty() == record)
         .map(|pair| (pair[0] as i64, pair.get(1).copied().unwrap_or(0)))
+}
+
+pub(crate) fn drop_all(built: Vec<u64>, types: &[Type], e: Failed) -> Failed {
+    for (slot, t) in built.into_iter().zip(types) {
+        release_slot(slot as i64, *t);
+    }
+    e
 }

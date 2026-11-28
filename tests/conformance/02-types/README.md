@@ -454,3 +454,21 @@ The tests are listed in two files, by section:
 | 2.2 | [swap-out-of-range-panics.kav](swap-out-of-range-panics.kav) | `swap` with an index out of range panics with the message `xs[i]` gives. | panic |
 | 2.2 | [swap-needs-a-let.kav](swap-needs-a-let.kav) | `swap` changes the list, so like `push` it is a compile error on a `const`. | compile error |
 | 2.11 | [secret-cannot-be-printed-among-values.kav](secret-cannot-be-printed-among-values.kav) | A secret value must not flow into print, whichever of its values it is. | compile error |
+| 2.6 | [an-inline-union-holds-any-of-its-members.kav](an-inline-union-holds-any-of-its-members.kav) | A value of any member type fits where an inline union is expected, as it is, and prints as its member does. | runs |
+| 2.6 | [a-match-on-an-inline-union-covers-every-member.kav](a-match-on-an-inline-union-covers-every-member.kav) | A `match` on an inline union covers every member, each with an arm `name: Type`. | compile error |
+| 2.6 | [an-inline-union-member-must-be-known.kav](an-inline-union-member-must-be-known.kav) | A value whose member can't be told from its type, such as `[]` for `[Int] \| [String]`, is a compile error. | compile error |
+| 2.6 | [an-inline-union-fits-a-wider-one.kav](an-inline-union-fits-a-wider-one.kav) | An inline union fits where one with more members is expected; a number literal takes its own default type. | runs |
+| 2.6 | [a-type-name-for-an-inline-union.kav](a-type-name-for-an-inline-union.kav) | `type Item = String \| Int` names an inline union when every member is a type; otherwise the line declares variants. | runs |
+| 2.6 | [none-in-an-inline-union-makes-it-optional.kav](none-in-an-inline-union-makes-it-optional.kav) | `none` as a member makes an inline union optional. | runs |
+| 2.6 | [inline-union-values-compare-by-member-and-value.kav](inline-union-values-compare-by-member-and-value.kav) | Two inline union values are equal when they hold the same member with equal values. | runs |
+| 2.6 | [an-inline-union-has-no-methods-of-its-own.kav](an-inline-union-has-no-methods-of-its-own.kav) | No method can be called on an inline union value directly. | compile error |
+| 2.6 | [a-member-written-twice-is-an-error.kav](a-member-written-twice-is-an-error.kav) | Each member of an inline union is written once. | compile error |
+| 2.6 | [inline-unions-write-and-read-json.kav](inline-unions-write-and-read-json.kav) | JSON writes an inline union's value as it is; `json.decode` takes the first member the JSON fits. | runs |
+| 2.6 | [members-alike-in-json-cant-be-decoded.kav](members-alike-in-json-cant-be-decoded.kav) | `json.decode` into an inline union with two members whose JSON looks the same is a compile error. | compile error |
+| 2.15 | [is-narrows-an-inline-union.kav](is-narrows-an-inline-union.kav) | `x is T` narrows `x` inside `if` and after `and`; `else` has the members left. | runs |
+| 2.15 | [is-checks-an-interface-value.kav](is-checks-an-interface-value.kav) | `x is T` checks the type an interface value holds, and narrows it. | runs |
+| 2.15 | [is-checks-a-variant.kav](is-checks-a-variant.kav) | `x is Union.Variant` checks a declared union's variant. | runs |
+| 2.15 | [an-is-check-known-while-compiling-warns.kav](an-is-check-known-while-compiling-warns.kav) | A type check the compiler can already answer is a warning. | warning |
+| 2.15 | [is-with-a-type-not-a-member-is-an-error.kav](is-with-a-type-not-a-member-is-an-error.kav) | `x is T` with `T` not a member of `x`'s inline union is a compile error. | compile error |
+| 2.15 | [is-does-not-narrow-a-name-the-block-assigns.kav](is-does-not-narrow-a-name-the-block-assigns.kav) | Narrowing holds only for a name the block doesn't assign to. | compile error |
+| 1.6, 2.15 | [is-is-a-name-elsewhere.kav](is-is-a-name-elsewhere.kav) | `is` is a keyword only between a value and a type. | runs |

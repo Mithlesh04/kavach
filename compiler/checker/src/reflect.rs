@@ -304,3 +304,36 @@ impl Checker<'_> {
         rows
     }
 }
+
+/// The members of the type named `name` (`String`, `List`, `Int`,
+/// `Json`), one line each, as `kavach query type` shows them: `upper() ->
+/// String`, `name: String`. `None` when no built-in or standard library
+/// type has that name.
+pub fn type_member_lines(
+    name: &str,
+    resolution: &kavach_resolver::Resolution,
+) -> Option<Vec<String>> {
+    let mut checker = Checker::new(resolution, crate::Options::default());
+    let builtin = (0..resolution.defs.len())
+        .find(|d| resolution.defs[*d].kind == DefKind::Builtin && resolution.defs[*d].name == name);
+    let def = builtin.or_else(|| resolution.std_type(name))?;
+    let ty = checker.reflected_type(def)?;
+    let rows = checker.type_rows(&ty);
+    Some(
+        rows.iter()
+            .map(|r| match r.kind {
+                "Field" => format!("{}: {}", r.name, r.result),
+                _ => {
+                    let params: Vec<String> =
+                        r.params.iter().map(|(n, t)| format!("{n}: {t}")).collect();
+                    format!("{}({}) -> {}", r.name, params.join(", "), r.result)
+                }
+            })
+            .collect(),
+    )
+}
+
+/// `ty` as code writes it, for tools.
+pub fn show_type(ty: &Ty, resolution: &kavach_resolver::Resolution) -> String {
+    Checker::new(resolution, crate::Options::default()).show(ty)
+}

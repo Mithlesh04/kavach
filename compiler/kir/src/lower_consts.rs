@@ -61,8 +61,15 @@ impl<'a> Lowerer<'a> {
                 line,
             });
         }
+        // A name `is` narrowed (spec 2.15): its own value, read as `ty`.
+        let local = self.local(id)?;
+        let own = self.locals[local as usize];
+        if own != ty && self.narrowable(own) {
+            let value = self.local_expr(local, line);
+            return self.read_narrowed(value, ty);
+        }
         Ok(ir::Expr {
-            kind: K::Local(self.local(id)?),
+            kind: K::Local(local),
             ty,
             line,
         })

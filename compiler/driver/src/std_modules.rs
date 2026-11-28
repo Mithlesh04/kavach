@@ -47,7 +47,12 @@ fn names() -> &'static Vec<HashSet<String>> {
                     // `ask` or a type of its own (decision 0140).
                     // So are `std.table`'s (`File`, `Value`, `Unknown`):
                     // a program reading a CSV names `CsvError` or `table`.
-                    if *module == "std.ai" || module.starts_with("std.table") {
+                    // `std.reflect`'s `Kind` has one per type (`Int`, `Json`):
+                    // they go with `Kind` or `reflect` (spec 14.32).
+                    if *module == "std.ai"
+                        || *module == "std.reflect"
+                        || module.starts_with("std.table")
+                    {
                         continue;
                     }
                     if let TypeBody::Union(vs) = &t.body {
