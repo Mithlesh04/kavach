@@ -55,6 +55,7 @@ mod gpu_draw;
 mod gpu_fit;
 mod gpu_walk;
 mod grouped_sums;
+mod growing_calls;
 mod iface_bounds;
 mod infer;
 mod inout;
@@ -285,6 +286,7 @@ pub fn check(file: &File, resolution: &Resolution, options: Options) -> Checked 
     checker.check_numbers_later();
     checker.iface_bounds_later();
     checker.open_type_args();
+    checker.check_growing_calls();
     checker.check_tensor_items();
     checker.check_pointees();
     checker.check_float32_literals();

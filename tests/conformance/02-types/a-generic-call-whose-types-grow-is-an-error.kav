@@ -1,0 +1,14 @@
+// Rule: A generic function that calls itself with a type made from its own type parameter, as `[T]` for `T`, is a compile error: its copies would never end.
+// Spec: 2.9
+// expect compile error
+
+fn depth<T>(x: T, n: Int) -> Int {
+    if n == 0 {
+        return 0
+    }
+    1 + depth([x], n - 1)       // error: `depth` calls itself with `[T]` for `T`
+}
+
+fn main() {
+    print(depth(1, 3))
+}

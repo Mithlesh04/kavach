@@ -1,0 +1,48 @@
+// Rule: A generic function may call itself, directly or through others, with its own type parameters, in any order, or with types written out.
+// Spec: 2.9
+// expect output: 0
+// expect output: 0
+// expect output: 2
+// expect output: 0
+
+fn swap<A, B>(a: A, b: B, n: Int) -> Int {
+    if n == 0 {
+        return 0
+    }
+    swap(b, a, n - 1)
+}
+
+fn settle<T>(x: T, n: Int) -> Int {
+    if n == 0 {
+        return [x].len() - 1
+    }
+    settle<Int>(n, n - 1)
+}
+
+fn count<T>(xs: [T], n: Int) -> Int {
+    if n == 0 {
+        return xs.len()
+    }
+    count(xs, n - 1)
+}
+
+fn ping<T>(x: T, n: Int) -> Int {
+    if n == 0 {
+        return 0
+    }
+    pong(x, n - 1)
+}
+
+fn pong<U>(x: U, n: Int) -> Int {
+    if n == 0 {
+        return 0
+    }
+    ping(x, n - 1)
+}
+
+fn main() {
+    print(swap(1, "a", 3))
+    print(settle("a", 2))
+    print(count([1, 2], 3))
+    print(ping("a", 3))
+}

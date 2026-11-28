@@ -1,0 +1,21 @@
+// Rule: Generic functions that call each other in a circle are a compile error when a call on the circle gives a type made from a type parameter, as `[T]` for `U`.
+// Spec: 2.9
+// expect compile error
+
+fn ping<T>(x: T, n: Int) -> Int {
+    if n == 0 {
+        return 0
+    }
+    pong([x], n - 1)        // error: this call gives `pong` `[T]` for `U`, and the calls come back
+}
+
+fn pong<U>(x: U, n: Int) -> Int {
+    if n == 0 {
+        return 0
+    }
+    ping(x, n - 1)
+}
+
+fn main() {
+    print(ping("a", 3))
+}
