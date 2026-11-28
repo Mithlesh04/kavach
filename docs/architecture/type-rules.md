@@ -103,3 +103,8 @@ Three properties are not checked per flow, so they have no column:
 ### `Infer::unify` sites that are not "fits"
 
 Most of the direct `unify` calls work a type out, and are right as they are: a pattern's shape (`patterns.rs`, `destructure.rs`, `record_patterns.rs`), a literal's type when nothing else says (`tagged_templates.rs`, `where_bounds.rs`, `numbers.rs`, `gpu.rs`), the type arguments of a generic call or type (`instances.rs`, `size_calls.rs`, `table_methods.rs`), and trying each of several methods to choose one (`op_impls.rs`, `list_keys.rs`, `std_tensor.rs`). Two give a value where a type is written, and are open in table 2: a lambda's written result (`lambdas.rs`) and a key given to an indexer (`user_index.rs`).
+
+## Open
+
+- **A type in parentheses is a tuple of one.** `(fn() -> Int)?` and `(Int)?` are read as an optional of a one-item tuple, so a function type can't be made optional, and `const o: (Int)? = 1` is refused. The spec doesn't say whether parentheses group a type; one-item tuples have no values, so reading them as grouping looks safe. This needs a spec line in 2.3 or 3.4 and a parser change.
+- **Table 2's open cells:** a lambda's written result and a key given to an indexer still use `Infer::unify`, so a `T` doesn't fill a `T?` there and limits inside are not compared.
