@@ -62,8 +62,9 @@ thread_local! {
     static LEAVING: Leaving = const { Leaving };
 }
 
-/// Reached by a thread's first span: when the thread ends, its blocks go to
-/// the shared lists.
+/// Reached by a thread's first span, and by a block given back to an empty
+/// list: when the thread ends, its blocks go to the shared lists. A thread
+/// that only frees, never cutting a span, still leaves what it freed.
 struct Leaving;
 
 impl Drop for Leaving {
@@ -168,6 +169,9 @@ pub(crate) unsafe fn give(p: *mut u8, bytes: usize) {
     LOCAL.with(|l| {
         // SAFETY: as in `take`.
         let l = unsafe { &mut *l.get() };
+        if l.free[i].is_null() {
+            leaving();
+        }
         // SAFETY: `p` is free now.
         unsafe { set_next(p, l.free[i]) };
         l.free[i] = p;
@@ -183,8 +187,7 @@ pub(crate) unsafe fn give(p: *mut u8, bytes: usize) {
 /// otherwise one cut from another span. Null when the system has no memory.
 #[cold]
 fn refill(l: &mut Local, i: usize) -> *mut u8 {
-    // So this thread's blocks are handed back when it ends.
-    let _ = LEAVING.try_with(|_| {});
+    leaving();
     let mut s = shared();
     let size = i * STEP;
     if s.free[i] != 0 {
@@ -245,6 +248,16 @@ fn refill(l: &mut Local, i: usize) -> *mut u8 {
     l.next = unsafe { start.add(size) };
     l.end = end;
     start
+}
+
+/// So this thread's blocks are handed back when it ends: the first reach
+/// of `LEAVING` registers its destructor. Std keeps the list of thread-local
+/// destructors in the C library's memory or in memory from `System`, never
+/// from the global allocator, so this doesn't call back into it
+/// (`rt_memory.rs`).
+#[inline]
+fn leaving() {
+    let _ = LEAVING.try_with(|_| {});
 }
 
 /// Half of list `i` goes to the shared list.

@@ -78,8 +78,9 @@ thread_local! {
     static LEAVING: Leaving = const { Leaving };
 }
 
-/// Reached by a thread's first block: when the thread ends, what its pool
-/// holds goes to `LEFT`.
+/// Reached by a thread's first block, and by an object given back to an
+/// empty list of its own pool: when the thread ends, what its pool holds
+/// goes to `LEFT`. A thread that only frees still leaves what it freed.
 struct Leaving;
 
 impl Drop for Leaving {
@@ -200,12 +201,22 @@ fn from_left(pool: &mut Pool, n: usize, size: usize) -> Option<*mut u8> {
 /// Gives back an object taken with `take(n, …)`.
 #[allow(unsafe_code)]
 pub fn give(p: *mut u8, n: usize) {
-    // SAFETY: as in `take`; `p` is at least 8 bytes and no longer used.
-    unsafe {
-        let pool = &mut *pool();
-        *(p as *mut *mut u8) = pool.free[n];
-        pool.free[n] = p;
+    let own = crate::rt::parallel();
+    // SAFETY: as in `take`.
+    let pool = unsafe { &mut *pool() };
+    give_to(pool, p, n, own);
+}
+
+/// `give` to `pool`, which is this thread's own when `own`.
+#[allow(unsafe_code)]
+#[inline]
+fn give_to(pool: &mut Pool, p: *mut u8, n: usize, own: bool) {
+    if own && pool.free[n].is_null() {
+        let _ = LEAVING.try_with(|_| {});
     }
+    // SAFETY: `p` is at least 8 bytes and no longer used.
+    unsafe { *(p as *mut *mut u8) = pool.free[n] };
+    pool.free[n] = p;
 }
 
 #[cfg(test)]
@@ -230,5 +241,29 @@ mod tests {
         // Only this test leaves blocks (no test runs tasks on threads),
         // so the second object comes right after the first.
         assert_eq!(second, first + 32, "{first:#x} then {second:#x}");
+    }
+
+    /// A thread that only gives objects back, and never takes a block,
+    /// still leaves them for the threads after it.
+    #[test]
+    #[allow(unsafe_code)]
+    fn a_thread_that_only_frees_leaves_its_objects() {
+        // Memory no pool knows, so neither thread below touches a block,
+        // and no other test uses lists of `MAX_SLOTS` slots.
+        let object = Box::leak(Box::new([0u64; MAX_SLOTS + 1])).as_mut_ptr() as usize;
+        std::thread::spawn(move || {
+            // SAFETY: this thread's own pool, used only here.
+            LOCAL.with(|p| give_to(unsafe { &mut *p.get() }, object as *mut u8, MAX_SLOTS, true))
+        })
+        .join()
+        .expect("the thread ends");
+        let taken = std::thread::spawn(|| {
+            let size = 8 * (MAX_SLOTS + 1);
+            // SAFETY: as above.
+            LOCAL.with(|p| take_from(unsafe { &mut *p.get() }, MAX_SLOTS, size, true) as usize)
+        })
+        .join()
+        .expect("the thread ends");
+        assert_eq!(taken, object, "the object the first thread freed");
     }
 }

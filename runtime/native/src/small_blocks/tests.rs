@@ -117,3 +117,20 @@ fn a_thread_that_ends_leaves_its_blocks_for_others() {
     .join()
     .unwrap();
 }
+
+#[test]
+fn a_thread_that_only_frees_leaves_its_blocks_too() {
+    let i = size_index(488);
+    let before = LEFT[i].load(std::sync::atomic::Ordering::Relaxed);
+    // SAFETY: given back on the thread below, with this size.
+    let p = unsafe { take(488) } as usize;
+    // The thread takes nothing: it never cuts a span of its own.
+    std::thread::spawn(move || {
+        // SAFETY: it came from `take(488)`, and only this thread has it.
+        unsafe { give(p as *mut u8, 488) }
+    })
+    .join()
+    .unwrap();
+    let after = LEFT[i].load(std::sync::atomic::Ordering::Relaxed);
+    assert!(after > before, "the block it freed is left for others");
+}

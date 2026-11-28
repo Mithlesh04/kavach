@@ -179,6 +179,7 @@ Each is fixed with a test that fails before the fix. Each finding says when it w
   - Name that guarantee, and the compiler check that enforces it, in the comment.
 - **rt_drops.rs:135-148:** (fixed 2026-11-26 with (a) 3: the SAFETY comment says why the closure lives without being retained.) The `drop` closure from the global `TABLE` is called from any thread without retaining it. It is sound only while `drop` closures capture nothing, and while nobody releases them concurrently (see (a) 3).
 - **small_blocks.rs:166-179, and pool.rs `give`:** a thread that only frees, never cutting a span, never registers `LEAVING`. Its free lists are lost at thread exit. That is a leak, not UB. Fix: `LEAVING.try_with(|_| {})` on the first `give`.
+  - Fixed 2026-11-28, "Leave a free-only thread's blocks at its exit", tests `runtime/native/src/small_blocks/tests.rs` (`a_thread_that_only_frees_leaves_its_blocks_too`) and `runtime/native/src/pool.rs` (`a_thread_that_only_frees_leaves_its_objects`), which both failed before. `give` reaches `LEAVING` when it gives a block to an empty list, so the check costs one compare on a value already read.
 - **rt_memory.rs:141-150 (`GlobalAlloc`):** the comment doesn't cover re-entry.
   - `refill` registers a thread-local destructor from inside `alloc`. That is sound only because std registers TLS destructors without the global allocator.
   - State that, and the thread-safety argument (a per-thread `Local`, and `SHARED` behind a mutex that never allocates). Name the existing test.
