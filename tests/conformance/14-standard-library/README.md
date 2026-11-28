@@ -200,6 +200,7 @@ The tests are listed in five files, by area:
 | 14.4 | [zones-unknown-name-fails.kav](zones-unknown-name-fails.kav) | `time.zone(name)` fails with `UnknownZone(name)` for a name the IANA database doesn't have. | runs |
 | 14.4 | [zones-can-be-fixed-offsets.kav](zones-can-be-fixed-offsets.kav) | `time.zone` also takes a fixed offset from UTC; one that can't be fails with `UnknownZone`. | runs |
 | 14.4 | [zones-write-moments-with-their-offset.kav](zones-write-moments-with-their-offset.kav) | `z.iso(ms)` writes a moment with its offset, and `parse_moment` reads it back. | runs |
+| 14.4 | [zones-utc-needs-no-database.kav](zones-utc-needs-no-database.kav) | `UTC` and `Etc/UTC` need no zone database: they are offset zero on every machine, even one without tzdata. | runs |
 | 14.4 | [times-are-read-from-text.kav](times-are-read-from-text.kav) | `parse_time` and `parse_datetime` read what `iso` writes; anything else fails with `Invalid`. | runs |
 | 14.4 | [moments-are-read-only-with-an-offset.kav](moments-are-read-only-with-an-offset.kav) | `parse_moment` needs `Z` or an offset: a time with no zone is no moment. | runs |
 | 14.4 | [time-patterns-write-dates-and-times.kav](time-patterns-write-dates-and-times.kav) | `format` writes a `Date`, `Time` or `DateTime` as a pattern says: its letters are fields, with English names, and other text, or text in quotes, is written as it is. | runs |

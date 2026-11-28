@@ -104,7 +104,7 @@ There is no wait until a time of day and no cron schedule, as in the standard li
 
 ## Time zones
 
-A **`Zone`** is a named time zone of the IANA database (`Asia/Kolkata`, `Europe/Berlin`, `America/New_York`, `UTC`), or a fixed offset from UTC (`+05:30`, `-08:00`), which never changes: what the clocks there show at each moment, daylight saving time included. The rules of a named zone come from the operating system where it has them (Linux, macOS), and otherwise from a copy built into the program (Windows) ([decision 0064](../../decisions/0064-time-zones-through-jiff.md)). Like reading the clock, it needs no capability.
+A **`Zone`** is a named time zone of the IANA database (`Asia/Kolkata`, `Europe/Berlin`, `America/New_York`, `UTC`), or a fixed offset from UTC (`+05:30`, `-08:00`), which never changes: what the clocks there show at each moment, daylight saving time included. Like reading the clock, it needs no capability.
 
 | Function or method | Gives |
 |---|---|
@@ -132,6 +132,23 @@ When daylight saving time starts, the clocks skip an hour, so some times of day 
 - A **repeated** time is its earlier moment: 01:30 on the night clocks go back from 02:00 to 01:00 is the first 01:30, still on summer time.
 
 A program that must choose otherwise matches on `z.resolve(dt)`: `Skipped(earlier, later)` gives the moments the time would be with the offset after and before the jump (`moment` gives `later`), and `Repeated(earlier, later)` both moments it happens.
+
+The rules of a named zone come from the IANA database, found once when the program first needs a zone ([decision 0064](../../decisions/0064-time-zones-through-jiff.md), [decision 0150](../../decisions/0150-zone-data-built-in-on-linux.md)):
+
+| System | Where the rules come from |
+|---|---|
+| Linux | The system's database (the folder `TZDIR` names, or a usual one such as `/usr/share/zoneinfo`); a copy built into the program when the system has none, as in containers without `tzdata` |
+| macOS | The system's database |
+| Windows | A copy built into the program |
+
+When the system has a database, every zone comes from it, and a name it lacks is unknown. `UTC` and `Etc/UTC` need no database: they are offset zero everywhere.
+
+```kavach
+use std.time
+
+const utc = try time.zone("UTC")             // works on every machine
+print(utc.iso(0))                            // 1970-01-01T00:00:00Z
+```
 
 Kavach never reads the machine's own time zone: a program names the zone it means, so it runs the same on every machine.
 

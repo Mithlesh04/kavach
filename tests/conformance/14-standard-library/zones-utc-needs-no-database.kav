@@ -1,0 +1,16 @@
+// Rule: `UTC` and `Etc/UTC` need no zone database: they are offset zero on every machine, even one without tzdata.
+// Spec: 14.4
+// expect output: 1970-01-01T00:00:00Z
+// expect output: 2026-07-01T12:00:00Z
+// expect output: 0
+// expect output: 0
+
+use std.time
+
+fn main() ! Error {
+    const utc = try time.zone("UTC")
+    print(utc.iso(0))
+    print(time.Zone(name: "Etc/UTC").iso(1_782_907_200_000))
+    print(utc.offset_seconds(1_782_907_200_000))
+    print(time.zone_offset("Etc/UTC", 0) ?? -1)
+}

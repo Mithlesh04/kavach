@@ -1,6 +1,6 @@
 # 0064. Time zones through `jiff`, with the operating system's rules
 
-- **Status:** Accepted (Mithlesh's choice, 2026-11-04)
+- **Status:** Accepted (Mithlesh's choice, 2026-11-04), amended by [0150](0150-zone-data-built-in-on-linux.md) (the copy built in on Linux too)
 - **Date:** 2026-11-04
 - **Changes:** spec 14.4; `runtime/core` gains a dependency
 
