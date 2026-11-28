@@ -6,3 +6,4 @@ Larger Kavach programs that exercise many features together. Each file's `test` 
 |---|---|
 | [fuzz-decoders.kav](fuzz-decoders.kav) | Hostile and corrupted bytes never crash the wire decoders: Protocol Buffers (`grpc.decode<T>`), HPACK, QPACK (to-do item 4) |
 | [fuzz-wire.kav](fuzz-wire.kav) | A server answering junk never crashes the HTTP/1 and HTTP/2 clients, and hostile text never crashes `json.decode<T>` (to-do item 4) |
+| [fuzz-servers.kav](fuzz-servers.kav) | Hostile clients never crash the servers: junk and damaged requests to `http.serve` over HTTP/1, HTTP/2, a WebSocket and a multipart form, and damaged messages to `grpc.serve`; the server still answers afterwards (to-do item 11) |

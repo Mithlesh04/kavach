@@ -153,6 +153,11 @@ pub type WebSocket {
             h = self.held.get()
             length = 0
             for i in 2..10 {
+                // Past the limit already: refused below, before the
+                // length overflows an `Int` (a hostile 2^64 - 1).
+                if length > (self.most - Int(h[i])) / 256 {
+                    fail broken(`a frame larger than {self.most} bytes`)
+                }
                 length = length * 256 + Int(h[i])
             }
             at = 10
