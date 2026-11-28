@@ -24,6 +24,8 @@ kavach query callers orders.total_paid      # who calls it
 kavach query uses Payments                  # every function that can touch Payments
 kavach query fails BankError                # every function that can fail with it
 kavach query type Order                     # fields, variants, methods, invariants
+kavach query type String                    # a built-in type's members
+kavach query type total:12                  # a variable's type at line 12, narrowed where `is` narrows it
 kavach query find refund                    # names containing "refund"
 ```
 
