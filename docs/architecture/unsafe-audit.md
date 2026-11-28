@@ -192,6 +192,7 @@ Each is fixed with a test that fails before the fix. Each finding says when it w
   - Document the limit in spec 6.4 and 10.10, or export an allocator pair for C.
 - **lib_calls.rs:64-74, 111-121:** a re-entrant library call (C callback → library) sets the stack limit again in `begin`, and `kv_lib_leave` never puts the outer one back. Deep recursion then hits the guard page instead of giving the overflow panic.
   - Fix: save the limit in `begin` and restore it on leave.
+  - Fixed 2026-11-28, "Put a library call's outer stack limit back", test `runtime/native/src/lib_calls.rs` (`a_call_from_a_callback_puts_the_outer_limit_back`, which failed before: the inner call's limit stayed). Each call keeps the limit it found on a per-thread list, and `kv_lib_leave` puts it back. No C test: a C callback into a library function needs a test in `tools/cli/tests/`, outside this change.
 - **Safe `pub extern "C-unwind" fn`s that dereference raw pointers:** `kv_set_functions` (crash_stack.rs:47, which carries `#[expect(clippy::not_unsafe_ptr_arg_deref)]`), `kv_print_str` and `kv_panic` via `rt::text` (rt.rs:285, `from_utf8_unchecked`), `kv_lib_text_in` (rt_ptr.rs:118), `kv_main`, `kv_lib_enter*`, `kv_par_for_red` (rt_par.rs:227).
   - Safe Rust in the workspace (the compiler crates link this library) can cause UB through them.
   - Make them `pub unsafe extern "C-unwind" fn` with `# Safety` docs. The ABI doesn't change.

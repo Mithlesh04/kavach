@@ -16,7 +16,7 @@
 //! library from the same call goes on instead of waiting.
 
 use crate::rt;
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::sync::{Condvar, Mutex};
 
 /// The stack a library function may use below where it was called: the
@@ -34,6 +34,11 @@ thread_local! {
     static CALLS: Cell<u32> = const { Cell::new(0) };
     /// Whether this thread holds the library lock.
     static HELD: Cell<bool> = const { Cell::new(false) };
+    /// The stack limit each running call found when it began, innermost
+    /// last: a call that a C callback made inside another puts the outer
+    /// call's limit back as it leaves, so the outer call's deep recursion
+    /// still panics instead of reaching the guard page.
+    static OUTER: RefCell<Vec<usize>> = const { RefCell::new(Vec::new()) };
 }
 
 fn lock() {
@@ -69,8 +74,27 @@ fn begin(path: *const u8, path_len: usize, shapes: *const u8, shapes_len: usize)
             .expect("the compiler wrote a valid shape table");
         crate::start(&path, &shapes);
     });
+    enter_stack();
+}
+
+/// Counts a call on this thread and gives it `LIB_STACK` bytes below
+/// here, keeping the limit it found.
+fn enter_stack() {
     CALLS.set(CALLS.get() + 1);
+    OUTER.with_borrow_mut(|o| o.push(crate::rt_tasks::LIMIT.get()));
     rt::set_stack_use(LIB_STACK);
+}
+
+/// Ends a call on this thread and puts back the limit it found. Gives
+/// the calls still running on this thread.
+fn leave_stack() -> u32 {
+    let calls = CALLS.get().saturating_sub(1);
+    CALLS.set(calls);
+    if let Some(limit) = OUTER.with_borrow_mut(Vec::pop) {
+        crate::rt_tasks::LIMIT.set(limit);
+        rt::restore_stack_limit(limit, !rt::parallel());
+    }
+    calls
 }
 
 /// Before an exported function of a library built with Cranelift runs:
@@ -109,13 +133,36 @@ pub extern "C-unwind" fn kv_lib_enter_ahead(
 /// gives the lock back.
 #[unsafe(no_mangle)]
 pub extern "C-unwind" fn kv_lib_leave() {
-    let calls = CALLS.get().saturating_sub(1);
-    CALLS.set(calls);
+    let calls = leave_stack();
     crate::live::flush_live();
     if HELD.get() {
         rt::flush();
         if calls == 0 {
             unlock();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[inline(never)]
+    fn inner_call() -> usize {
+        let pad = std::hint::black_box([0u8; 4096]);
+        enter_stack();
+        let inner = crate::rt_tasks::LIMIT.get();
+        assert_eq!(leave_stack(), 1);
+        inner + pad[0] as usize
+    }
+
+    #[test]
+    fn a_call_from_a_callback_puts_the_outer_limit_back() {
+        enter_stack();
+        let outer = crate::rt_tasks::LIMIT.get();
+        let inner = inner_call();
+        assert!(inner < outer, "the inner call starts deeper");
+        assert_eq!(crate::rt_tasks::LIMIT.get(), outer);
+        assert_eq!(leave_stack(), 0);
     }
 }
