@@ -15,6 +15,8 @@ mod rng;
 pub use keep::Kept;
 mod shrink;
 mod targets;
+#[cfg(test)]
+mod tests;
 pub(crate) mod values;
 
 use crate::interp::Interp;
@@ -249,6 +251,12 @@ impl<'a> Interp<'a> {
                     Outcome::Native => reaches_c = true,
                     Outcome::Fail(m, at) => {
                         let small = self.shrink(t, args, at, opts.step_budget);
+                        // The message of the smallest input, not the first:
+                        // the values it names are the ones shown.
+                        let m = match self.run_case(t, &small, opts.step_budget) {
+                            Outcome::Fail(shrunk, _) => shrunk,
+                            _ => m,
+                        };
                         let line = write_case(self, &t.name, &small);
                         if let (Some(f), true) = (&file, small.iter().all(can_save))
                             && !saved.contains(&line)
@@ -303,8 +311,13 @@ impl<'a> Interp<'a> {
         }
         self.save_found(&new_found);
         let checked = targets.len() - native;
+        let functions = if checked == 1 {
+            "function"
+        } else {
+            "functions"
+        };
         self.out.push_str(&format!(
-            "{checked} functions   {} ✓   {failed} ✗   {} weakly tested\n",
+            "{checked} {functions}   {} ✓   {failed} ✗   {} weakly tested\n",
             checked - failed,
             weak.len()
         ));

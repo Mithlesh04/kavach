@@ -42,11 +42,10 @@ pub(crate) fn suggest(message: &str, at: &str, ret: &str) -> Vec<String> {
         ];
     }
     if message.starts_with("integer overflow") || message == "decimal overflow" {
-        return vec![
+        return overflow(
+            message,
             require("…  (a condition that bounds how large the inputs can be)"),
-            "Use a wider type, such as `Int` instead of `Int32`.".into(),
-            "Use `checked_add` (and similar), which returns `none` on overflow.".into(),
-        ];
+        );
     }
     if message.starts_with("contract failed: require") {
         let condition = message.trim_start_matches("contract failed: require ");
@@ -80,4 +79,67 @@ pub(crate) fn suggest(message: &str, at: &str, ret: &str) -> Vec<String> {
         "If this can happen in production, turn the `panic` into an error variant and `fail` with it.".into(),
         require("…  (a condition that rules this input out)"),
     ]
+}
+
+/// The fixes for an overflow, from its message (`integer overflow: x * y
+/// doesn't fit in Int32`): a wider type only when there is one, and the
+/// checked method of the operator that overflowed.
+fn overflow(message: &str, require: String) -> Vec<String> {
+    let (calc, ty) = message
+        .strip_prefix("integer overflow: ")
+        .and_then(|m| m.split_once(" doesn't fit in "))
+        .unwrap_or(("", ""));
+    let op = calc.split_whitespace().nth(1).unwrap_or("");
+    let mut out = vec![require];
+    let narrow = ["Int8", "Int16", "Int32", "UInt8", "UInt16", "UInt32"];
+    if narrow.contains(&ty) {
+        out.push(format!("Use a wider type: `Int` instead of `{ty}`."));
+    }
+    let method = match op {
+        "+" => Some("add"),
+        "-" => Some("sub"),
+        "*" => Some("mul"),
+        "/" => Some("div"),
+        _ => None,
+    };
+    out.push(match method {
+        Some(name) => {
+            format!("Use `a.checked_{name}(b)` instead of `a {op} b`: it gives `none` on overflow.")
+        }
+        None => "Use `checked_add` (and similar), which give `none` on overflow.".into(),
+    });
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::suggest;
+
+    /// The advice names the operator that overflowed, and a wider type
+    /// only when there is one.
+    #[test]
+    fn overflow_advice_fits_the_overflow() {
+        let int = suggest(
+            "integer overflow: -9223372036854775808 * 2 doesn't fit in Int",
+            "n * 2",
+            "Int",
+        );
+        assert!(
+            int[1].contains("checked_mul") && int[1].contains("`a * b`"),
+            "{int:?}"
+        );
+        assert!(!int.iter().any(|f| f.contains("wider type")), "{int:?}");
+        let small = suggest(
+            "integer overflow: 2147483647 + 1 doesn't fit in Int32",
+            "n + 1",
+            "Int32",
+        );
+        assert!(small[1].contains("`Int` instead of `Int32`"), "{small:?}");
+        assert!(small[2].contains("checked_add"), "{small:?}");
+        let other = suggest("decimal overflow", "a * b", "Decimal");
+        assert!(
+            other.last().unwrap().contains("checked_add` (and similar)"),
+            "{other:?}"
+        );
+    }
 }

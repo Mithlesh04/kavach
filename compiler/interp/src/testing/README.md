@@ -12,5 +12,6 @@ Generated tests for `kavach test` (spec [chapter 11](../../../../docs/spec/11-te
 | `found.rs` | The `tests/found/*.kavf` format: writing and reading calls (11.4) |
 | `fixes.rs` | Fix suggestions for each kind of crash (11.10) |
 | `keep.rs` | `kavach test --keep`: found cases that now pass, as `example` clauses (11.4) |
+| `tests.rs` | The report on whole programs: the smallest failing input, its message and its fixes (11.7, 11.10) |
 
 Only the program's own functions are tested, not the standard library modules every program has. Functions that can't be called with generated values are listed as not generated, with the reason (spec 11.2): generic ones, those taking values with no generator, those using a capability with no fake, and C functions and what reaches them.

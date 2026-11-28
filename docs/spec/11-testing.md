@@ -192,7 +192,7 @@ The last line is a **finding**, not a failure: everything declared held, but Kav
 
 ## 11.7 The test report
 
-`kavach test` ends with what it could and could not check:
+`kavach test` ends with what it could and could not check (one function is `1 function`):
 
 ```
 142 functions   138 ✓   1 ✗   3 weakly tested
@@ -310,7 +310,7 @@ Fixes are **never applied automatically**. The developer picks one, because only
 |---|---|
 | Index out of range: `list[i]` | `list.get(i)` with `??` or `if let`; or `require i < list.len()` |
 | `.unwrap()` on `none` | `if let`, `match`, or `?? default`; or return an error |
-| Integer overflow | A `require` that bounds the inputs; a wider type; `checked_add` (and similar), which returns `none` on overflow |
+| Integer overflow | A `require` that bounds the inputs; a wider type, when there is one (`Int` for `Int32` and the smaller types); the checked method of the operator that overflowed (`a.checked_mul(b)` for `a * b`), which returns `none` on overflow. The message and the input shown are the smallest failing input's |
 | Division by zero | `require divisor != 0`; or return an error; or a default |
 | A called function's `require` failed | Copy that `require` onto this function, or check the value before the call |
 | Time budget exceeded | Show the loop or recursion that did not end, and the input that caused it |
