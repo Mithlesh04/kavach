@@ -82,6 +82,36 @@ fn value(v: &Option<VariantValue>) -> String {
     }
 }
 
+/// A union's or variant's name, with the characters this format splits on
+/// written as `%XX`: an inline union is named `String | Int`, and a member
+/// may be `{String: Int}` or `(Int, String)`.
+fn name(n: &str) -> String {
+    let mut out = String::with_capacity(n.len());
+    for c in n.chars() {
+        match c {
+            ' ' | '%' | '=' | ',' | '~' | ':' | '\n' | '\r' => {
+                out.push_str(&format!("%{:02x}", c as u8));
+            }
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+fn parse_name(text: &str) -> Option<String> {
+    let mut out = Vec::with_capacity(text.len());
+    let mut bytes = text.bytes();
+    while let Some(b) = bytes.next() {
+        if b == b'%' {
+            let hex = [bytes.next()?, bytes.next()?];
+            out.push(u8::from_str_radix(std::str::from_utf8(&hex).ok()?, 16).ok()?);
+        } else {
+            out.push(b);
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
 fn parse_value(text: &str) -> Option<VariantValue> {
     if let Some(n) = text.strip_prefix('i') {
         return whole(n).map(VariantValue::Int);
@@ -171,10 +201,15 @@ pub fn encode_shapes(shapes: &[Shape]) -> String {
                 .iter()
                 .map(|v| {
                     let fields: Vec<String> = v.fields.iter().map(field).collect();
-                    format!("{}{}={}", v.name, value(&v.value), fields.join(","))
+                    format!(
+                        "{}{}={}",
+                        self::name(&v.name),
+                        value(&v.value),
+                        fields.join(",")
+                    )
                 })
                 .collect();
-            format!("union {name} {}", vs.join(" "))
+            format!("union {} {}", self::name(name), vs.join(" "))
         }
     };
     shapes.iter().map(line).collect::<Vec<_>>().join("\n")
@@ -246,7 +281,7 @@ pub fn decode_shapes(text: &str) -> Option<Vec<Shape>> {
                         .collect::<Option<_>>()?,
                 },
                 "union" => Shape::Union {
-                    name: rest.first()?.to_string(),
+                    name: parse_name(rest.first()?)?,
                     variants: rest[1..]
                         .iter()
                         .map(|v| {
@@ -256,7 +291,7 @@ pub fn decode_shapes(text: &str) -> Option<Vec<Shape>> {
                                 None => (name, None),
                             };
                             Some(VariantShape {
-                                name: name.to_string(),
+                                name: parse_name(name)?,
                                 value,
                                 fields: fields
                                     .split(',')
@@ -343,6 +378,18 @@ mod tests {
                     value: Some(VariantValue::Text((*text).into())),
                 })
                 .collect(),
+            },
+            // An inline union (spec 2.6): its names hold spaces and more.
+            Shape::Union {
+                name: "String | {String: Int} | (Int, String) | 100%".into(),
+                variants: ["String", "{String: Int}", "(Int, String)", "a=b~c"]
+                    .iter()
+                    .map(|n| VariantShape {
+                        name: (*n).into(),
+                        fields: vec![f("value", Type::Ref(0), false)],
+                        value: None,
+                    })
+                    .collect(),
             },
             Shape::Union {
                 name: "Code".into(),
