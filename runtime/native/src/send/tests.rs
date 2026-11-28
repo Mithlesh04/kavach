@@ -23,6 +23,7 @@ const PAIR: Type = Type::Ref(6);
 const PAIRS: Type = Type::Ref(7);
 /// `[UInt8]`, a packed list (`lists.rs`'s tests).
 pub(crate) const BYTES: Type = Type::Ref(8);
+const SHARED_CMD: Type = Type::Ref(9);
 
 fn field(name: &str, ty: Type) -> FieldShape {
     FieldShape {
@@ -33,7 +34,8 @@ fn field(name: &str, ty: Type) -> FieldShape {
 }
 
 /// The types of S16's probe: `Word = Text(text: String) | Items(items:
-/// [Word])`, `Cmd {name: String, words: [Word], line: Int}`, and lists.
+/// [Word])`, `Cmd {name: String, words: [Word], line: Int}`, lists, and
+/// `Shared<Cmd>`.
 /// The shape table is set once per process, so the crate's other tests
 /// that need shapes use this one too.
 pub(crate) fn set_shapes() {
@@ -72,6 +74,7 @@ pub(crate) fn set_shapes() {
             record("Pair", vec![field("a", Type::I64), field("b", Type::I64)]),
             Shape::List(PAIR),
             Shape::List(Type::U8),
+            Shape::Shared(CMD),
         ]);
     });
 }
@@ -153,4 +156,29 @@ fn a_copy_shares_no_object_and_keeps_every_value() {
         release(value as i64);
         release(copied as i64);
     }
+}
+
+/// With tasks on several cores, `Shared(v)` holds a copy: other cores
+/// reach the cell's value under its lock while the task that made it may
+/// still hold `v` in a variable, outside the lock.
+#[test]
+fn a_shared_made_on_many_cores_holds_a_copy_of_its_value() {
+    set_shapes();
+    let value = cmd(
+        1,
+        "a text longer than thirty bytes, kept outside the object",
+    );
+    // The maker keeps its own hold, as a variable would.
+    crate::heap::retain(value as i64);
+    let shared = super::new_shared_on(true, value, SHARED_CMD, 0);
+    let held = super::with_shared_value(shared, |v| v).expect("a Shared");
+    let mut objects = (Vec::new(), Vec::new());
+    same(value, held, CMD, &mut objects);
+    let mut all: Vec<u64> = objects.0.iter().chain(&objects.1).copied().collect();
+    all.sort_unstable();
+    all.dedup();
+    assert_eq!(all.len(), objects.0.len() * 2, "no object is in both");
+    assert_eq!(obj(value as i64).rc, 1, "only the maker holds its value");
+    release(shared);
+    release(value as i64);
 }

@@ -13,6 +13,12 @@
 //! (decision 0052); freeing an object around a cell, which may free what
 //! the cell holds, waits for the turn (`rt_tasks::turn`). Compiled regular
 //! expressions are shared as they are: nothing in them changes.
+//!
+//! The invariant, with tasks on several cores: every object is reachable
+//! from one thread's values only, or only from one cell's value, which a
+//! thread reaches under the cell's lock. So a value crosses into a cell or
+//! out of one as a copy: `Shared(v)`, `set`, `get` and `update` (through
+//! `get` and `set`), and channels' `put` and `take`.
 
 use crate::heap::{
     Data, FIXED, alloc, alloc_fixed, data, has_data, new_obj, obj, release_slot, slot_type, slots,
@@ -120,8 +126,32 @@ unsafe impl Send for crate::rt_channels::ChanObj {}
 #[allow(unsafe_code)]
 unsafe impl Sync for crate::rt_channels::ChanObj {}
 
-/// `Shared(v)` (`v` owned) of type `ty`.
+/// `Shared(v)` (`v` owned) of type `ty`. With tasks on several cores the
+/// cell holds a copy of `v`: other cores reach the value under the lock,
+/// while the task that made it may still hold `v`'s objects in its own
+/// variables, outside the lock.
 pub fn new_shared(v: u64, ty: Type, line: i32) -> i64 {
+    new_shared_on(kavach_runtime_core::tasks::many_workers(), v, ty, line)
+}
+
+/// `new_shared`, with tasks on several cores (`many`) or not.
+fn new_shared_on(many: bool, v: u64, ty: Type, line: i32) -> i64 {
+    let inner = match shape(ty) {
+        Shape::Shared(t) => *t,
+        _ => Type::Unit,
+    };
+    let given = if many && inner.is_ref() && v != 0 {
+        let given = copy(v, inner);
+        release_slot(v as i64, inner);
+        given
+    } else {
+        v
+    };
+    new_shared_cell(given, ty, line)
+}
+
+/// A `Shared` object of type `ty` around a new cell holding `v` (owned).
+fn new_shared_cell(v: u64, ty: Type, line: i32) -> i64 {
     let cell = Arc::new(SharedCell {
         value: Cell::new(v),
         owner: std::sync::atomic::AtomicUsize::new(0),
@@ -342,14 +372,12 @@ pub fn copy(slot: u64, ty: Type) -> u64 {
     let p = slot as i64;
     let (own, tag) = (obj(p).ty(), obj(p).tag);
     if has_data(p) {
-        // SAFETY: copying only reads `p`. An object two threads can reach
-        // has more than one holder, so nothing changes it in place (it is
-        // copied on write); reading it through `borrow()` would write the
-        // `RefCell`'s borrow count, which isn't atomic, so two threads
-        // copying one object, or one copying while another reads it, could
-        // corrupt the count ("already mutably borrowed", seen under load
-        // in `06-memory/drop-runs-once-for-copies-on-other-cores.kav`).
-        let mut d = unsafe { (*data(p).as_ptr()).clone() };
+        // Only this thread reaches `p` (the invariant at the top of this
+        // file). `Shared(v)` once kept `v` as it was, so one object could be
+        // in a cell and in its maker's variables, and two threads read it
+        // at once ("already mutably borrowed", seen under load in
+        // `06-memory/drop-runs-once-for-copies-on-other-cores.kav`).
+        let mut d = data(p).borrow().clone();
         match &mut d {
             Data::Map(t) => {
                 for (i, s) in t.slots.iter_mut().enumerate() {
