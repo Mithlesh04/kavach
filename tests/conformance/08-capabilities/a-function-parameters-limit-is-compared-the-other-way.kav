@@ -1,0 +1,21 @@
+// Rule: A function that takes a function fits a function type only if it accepts every function that type passes it: one that wants functions limited to nothing doesn't fit a type that passes any function.
+// Spec: 3.4, 8.1
+// expect compile error
+
+use std.net
+
+fn talk() -> Int uses Net {
+    1
+}
+
+fn wants_pure(f: fn() -> Int uses ()) -> Int {
+    f()
+}
+
+fn give(g: fn(fn() -> Int) -> Int) -> Int {
+    g(talk)
+}
+
+fn main() {
+    print(give(wants_pure))     // error: `give` passes any function, but `wants_pure` takes only functions that use nothing
+}

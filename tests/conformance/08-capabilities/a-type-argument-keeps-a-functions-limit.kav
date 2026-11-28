@@ -1,0 +1,23 @@
+// Rule: A function type's `uses` limit holds inside a type argument: a `Box<fn() -> Int>` doesn't fit a `Box<fn() -> Int uses Random>`.
+// Spec: 3.4, 2.9
+// expect compile error
+
+use std.net
+
+fn talk() -> Int uses Net {
+    1
+}
+
+type Box<T> {
+    item: T
+}
+
+fn run(b: Box<fn() -> Int uses Random>) -> Int {
+    (b.item)()
+}
+
+fn main() {
+    const any: fn() -> Int = talk
+    const b = Box(item: any)
+    print(run(b))       // error: the function inside sets no limit, and the type allows only Random
+}

@@ -1,0 +1,105 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! List, dict, tuple and anonymous record literals (spec 2.2, 2.3,
+//! 2.14). Where the literal's type is expected, each part is checked
+//! against its own type with `fits`, so a function in it keeps to a
+//! `uses` limit and a `T` fills a `T?` (split from `exprs.rs`).
+
+use crate::checker::Checker;
+use crate::ty::Ty;
+use kavach_ast::*;
+
+impl Checker<'_> {
+    pub(crate) fn list_literal(&mut self, items: &[Expr], expected: Option<&Ty>) -> Ty {
+        let item = match expected.map(|t| self.inf.shallow(t)) {
+            Some(Ty::List(t)) => *t,
+            _ => self.fresh(),
+        };
+        for x in items {
+            let actual = self.value(x, Some(&item));
+            if self.fits(&actual, &item, crate::fits::Flow::Value(x)) {
+                continue;
+            }
+            // `[2, 3, [4, 5]]`: a list holds one type.
+            let lists = |t: &Ty| matches!(t, Ty::List(_));
+            let (want, got) = (self.inf.resolve(&item), self.inf.resolve(&actual));
+            if lists(&want) != lists(&got) {
+                let (want, got) = (self.show(&want), self.show(&got));
+                self.error(
+                    x.span,
+                    format!("expected `{want}`, found `{got}`: a list holds one type; to mix numbers and lists, use a union (2.6) or `Json` (2.12)"),
+                );
+            } else {
+                self.mismatch(x, &item, &actual);
+            }
+        }
+        Ty::List(Box::new(item))
+    }
+
+    pub(crate) fn dict_literal(&mut self, entries: &[(Expr, Expr)], expected: Option<&Ty>) -> Ty {
+        // Where a dict is expected, each entry is checked against
+        // its key and value types, as a list's items are.
+        let (k, v) = match expected.map(|t| self.inf.shallow(t)) {
+            Some(Ty::Map(k, v)) => (*k, *v),
+            _ => (self.fresh(), self.fresh()),
+        };
+        for (key, value) in entries {
+            self.check_expect(key, &k);
+            let before = self.errors.len();
+            self.check_expect(value, &v);
+            self.dict_of_functions_hint(before, value.span);
+        }
+        Ty::Map(Box::new(k), Box::new(v))
+    }
+
+    pub(crate) fn tuple_literal(&mut self, items: &[Expr], expected: Option<&Ty>) -> Ty {
+        // Where a tuple of as many parts is expected, each part is
+        // checked against its type, as a record literal's fields are.
+        let want = match expected.map(|t| self.inf.shallow(t)) {
+            Some(Ty::Tuple(ts)) if ts.len() == items.len() => ts,
+            _ => Vec::new(),
+        };
+        let mut parts = Vec::new();
+        for (i, x) in items.iter().enumerate() {
+            parts.push(match want.get(i) {
+                Some(t) => {
+                    self.check_expect(x, t);
+                    t.clone()
+                }
+                None => self.value(x, None),
+            });
+        }
+        Ty::Tuple(parts)
+    }
+
+    pub(crate) fn record_literal(&mut self, fields: &[(Ident, Expr)], expected: Option<&Ty>) -> Ty {
+        // Where a record of known fields is expected, each field is
+        // checked against its type, so a `T` fills a `T?` (2.7).
+        let wanted = match expected.map(|t| self.inf.resolve(t)) {
+            Some(Ty::Anon(fs)) => fs,
+            _ => Vec::new(),
+        };
+        let mut fs: Vec<(String, Ty)> = Vec::new();
+        for (name, x) in fields {
+            let ty = match wanted.iter().find(|(n, _)| *n == name.name) {
+                Some((_, want)) => {
+                    self.check_expect(x, want);
+                    want.clone()
+                }
+                None => self.value(x, None),
+            };
+            if fs.iter().any(|(n, _)| *n == name.name) {
+                self.error(
+                    name.span,
+                    format!("the field `{}` is written twice", name.name),
+                );
+                continue;
+            }
+            fs.push((name.name.clone(), ty));
+        }
+        fs.sort_by(|a, b| a.0.cmp(&b.0));
+        Ty::Anon(fs)
+    }
+}

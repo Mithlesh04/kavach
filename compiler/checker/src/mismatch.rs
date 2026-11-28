@@ -43,9 +43,20 @@ impl Checker<'_> {
                     "expected `{want}`, found `{got}`: every copy of a `Shared` sees one value, so its type can't change; make it as `{want}` from the start"
                 )
             }
+            _ if self.only_limits_differ(&we, &ga) => format!(
+                "expected `{want}`, found `{got}`: the `uses` limits of the functions in them don't fit, as a function may use only what its type's `uses` lists (spec 3.4)"
+            ),
             _ => format!("expected `{want}`, found `{got}`"),
         };
         self.error(e.span, message);
+    }
+
+    /// Whether `expected` and `actual` are one type but for the `uses`
+    /// limits of functions in them.
+    fn only_limits_differ(&self, expected: &Ty, actual: &Ty) -> bool {
+        (self.has_limit(expected) || self.has_limit(actual))
+            && self.inf.clone().unify(actual, expected)
+            && !self.limits_fit(actual, expected, crate::fits::Way::Out)
     }
 
     /// Whether `ty` carries no value worth keeping. A number literal's

@@ -47,11 +47,20 @@ impl Checker<'_> {
                             if let Some(t) = self.tensor_conversion(def, generics, args, e.span) {
                                 return t;
                             }
-                            return self.construct(def, None, args, e.span, &id.name, generics);
+                            return self
+                                .construct(def, None, args, e.span, &id.name, generics, expected);
                         }
                         DefKind::Variant { of } => {
                             self.bare_variant(id, of);
-                            return self.construct(of, Some(def), args, e.span, &id.name, generics);
+                            return self.construct(
+                                of,
+                                Some(def),
+                                args,
+                                e.span,
+                                &id.name,
+                                generics,
+                                expected,
+                            );
                         }
                         DefKind::Builtin => {
                             let name = self.res.defs[def].name.clone();
@@ -360,7 +369,7 @@ impl Checker<'_> {
                 if let Some(Shape::Union(vs)) = self.types.get(&def).map(|t| &t.shape)
                     && let Some(v) = vs.iter().find(|v| v.name == name.name).map(|v| v.def)
                 {
-                    return Some(self.construct(def, Some(v), args, span, &name.name, &[]));
+                    return Some(self.construct(def, Some(v), args, span, &name.name, &[], None));
                 }
                 let sig = self
                     .methods

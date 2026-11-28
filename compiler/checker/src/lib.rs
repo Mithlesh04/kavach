@@ -27,6 +27,7 @@ mod checker;
 mod cli_parse;
 mod collect;
 mod collection_ext;
+mod collection_literals;
 mod conform;
 mod constants;
 mod construct;

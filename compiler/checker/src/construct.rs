@@ -11,8 +11,33 @@ use kavach_ast::*;
 use kavach_resolver::DefId;
 
 impl Checker<'_> {
+    /// A type argument of the expected type that holds a function type
+    /// with a `uses` limit is the instance's too, so the fields are
+    /// checked against the limit (spec 3.4): `Box(item: f)` where a
+    /// `Box<fn() -> Int uses Random>` is expected.
+    fn limits_from(&mut self, instance: &Ty, expected: Option<&Ty>) {
+        let want = match expected.map(|t| self.inf.shallow(t)) {
+            Some(Ty::Optional(t)) => self.inf.shallow(&t),
+            Some(t) => t,
+            None => return,
+        };
+        let (Ty::Adt(d, args), Ty::Adt(w, wants)) = (instance, want) else {
+            return;
+        };
+        if *d != w || args.len() != wants.len() {
+            return;
+        }
+        for (a, w) in args.iter().zip(&wants) {
+            if self.has_limit(w) {
+                self.inf.unify(a, w);
+            }
+        }
+    }
+
     /// `User(name: …)` or `TooLarge(value: …)`: records and variants are
-    /// created with named arguments (spec 2.4).
+    /// created with named arguments (spec 2.4). `expected` is the type
+    /// where the value goes, if known.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn construct(
         &mut self,
         def: DefId,
@@ -21,8 +46,10 @@ impl Checker<'_> {
         span: Span,
         name: &str,
         written: &[kavach_ast::TypeExpr],
+        expected: Option<&Ty>,
     ) -> Ty {
         let (instance, subst) = self.written_instance(def, written, span);
+        self.limits_from(&instance, expected);
         let fields = match (variant, self.types.get(&def).map(|t| t.shape.clone())) {
             (Some(v), _) => self.variant_fields(def, v).unwrap_or_default(),
             (None, Some(Shape::Record(fields))) => fields,

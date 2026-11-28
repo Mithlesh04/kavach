@@ -45,6 +45,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/drops.rs` | `Drop` (spec 6.1): which types implement it, which values hold one, and that making one needs what its `drop` uses |
 | `src/items.rs` | Declarations, function bodies, blocks, statements, unused values |
 | `src/exprs.rs` | Expressions: names, operators, lambdas |
+| `src/collection_literals.rs` | List, dict, tuple and anonymous record literals: each part checked with `fits` where the literal's type is expected (spec 2.2, 2.3, 2.14) |
 | `src/failures.rs` | `try`, `fail`, `return`, error compatibility, `unsafe` |
 | `src/calls.rs` | Calls, static calls, arguments |
 | `src/iface_bounds.rs` | Interface bounds at a call (spec 2.9): met by a type that implements the interface, or by a type parameter bounded by it; a type not known yet is checked once it is |

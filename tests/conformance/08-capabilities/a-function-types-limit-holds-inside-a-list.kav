@@ -1,0 +1,19 @@
+// Rule: A function type's `uses` limit holds inside other types: a list of functions whose type sets no limit doesn't fit a list of functions limited to `Random`.
+// Spec: 3.4, 8.1
+// expect compile error
+
+use std.net
+
+fn talk() -> Int uses Net {
+    1
+}
+
+fn random_only(fs: [fn() -> Int uses Random]) -> Int {
+    fs.sum(f => f())
+}
+
+fn main() {
+    const any: fn() -> Int = talk
+    const fs = [any]
+    print(random_only(fs))      // error: `[fn() -> Int]` sets no limit, and the list's type allows only Random
+}

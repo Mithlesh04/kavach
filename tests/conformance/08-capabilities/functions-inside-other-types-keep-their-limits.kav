@@ -1,0 +1,33 @@
+// Rule: Functions that keep to a `uses` limit fit it inside lists, dicts, tuples and type arguments, and a function with a narrower limit fits a wider one.
+// Spec: 3.4, 8.1
+// expect output: 2
+// expect output: 1
+// expect output: 2
+// expect output: 3
+
+fn two() -> Int {
+    2
+}
+
+type Box<T> {
+    item: T
+}
+
+fn random_only(fs: [fn() -> Int uses Random]) -> Int {
+    fs.sum(f => f())
+}
+
+fn any_list(fs: [fn() -> Int]) -> Int {
+    fs.len()
+}
+
+fn main() {
+    const pure: fn() -> Int uses () = two
+    print(random_only([two]))
+    print(any_list([pure]))
+    const handlers: {String: fn() -> Int uses Random} = {"a": two}
+    const pair: (fn() -> Int uses Random, Int) = (two, 1)
+    print(handlers.len() + pair.1)
+    const b: Box<fn() -> Int uses Random> = Box(item: two)
+    print((b.item)() + 1)
+}

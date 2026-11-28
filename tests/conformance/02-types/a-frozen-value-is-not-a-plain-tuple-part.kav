@@ -1,0 +1,13 @@
+// Rule: A frozen value doesn't go into a tuple's part where a plain type is written, as it doesn't go into a plain variable.
+// Spec: 2.20, 2.3
+// expect compile error
+
+type Point {
+    x: Int
+}
+
+fn main() {
+    const p = Point(x: 1).freeze()
+    const pair: (Point, Int) = (p, 2)     // error: `p` is a `Frozen<Point>`
+    print(pair.1)
+}

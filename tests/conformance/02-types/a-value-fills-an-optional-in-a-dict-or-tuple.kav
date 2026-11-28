@@ -1,0 +1,11 @@
+// Rule: A `T` fills a `T?` inside a dict or tuple literal written where the dict's or tuple's type is expected.
+// Spec: 2.7
+// expect output: 2
+// expect output: 5
+
+fn main() {
+    const ages: {String: Int?} = {"asha": 30, "ravi": none}
+    const pair: (Int?, String) = (5, "five")
+    print(ages.len())
+    print(pair.0 ?? 0)
+}

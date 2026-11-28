@@ -1,0 +1,23 @@
+// Rule: When the branches of an `if` give a function with a `uses` limit and one without, the `if` gives a function with no limit, which doesn't fit a limited function type.
+// Spec: 3.4, 8.1
+// expect compile error
+
+use std.net
+
+fn talk() -> Int uses Net {
+    1
+}
+
+fn two() -> Int {
+    2
+}
+
+fn random_only(f: fn() -> Int uses Random) -> Int {
+    f()
+}
+
+fn main() {
+    const r: fn() -> Int uses Random = two
+    const f = if r() > 5 { r } else { talk }
+    print(random_only(f))       // error: `f` may be `talk`, which uses Net
+}

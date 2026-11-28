@@ -38,20 +38,32 @@ A value of type **A** fits where **B** is needed when the row for the first matc
 | 12 | number literal → interface | Its own type, `Int` or `Float`, implements it | 2.8, 2.15 | `fits_ty` |
 | 13 | `T` → `I?`, `T?` → `I?` | `T` implements `I` | 2.7, 2.15 | `fits_ty` |
 | 14 | `fn` → `fn` | Rows 15–17 | 3.4 | `fn_fits` (`fn_values.rs`) |
-| 15 | parameters and result | As many parameters; each parameter and the result the same type | 3.4 | `fn_fits` |
+| 15 | parameters and result | As many parameters; each parameter and the result the same type, but for the `uses` limits of functions in them (below) | 3.4 | `fn_fits`, `limits_fit` |
 | 16 | can fail → can't fail; can't fail → can fail | Never; always, with an error that fits (row 25) | 3.4, 5.2 | `fn_fits`, `error_fits` |
-| 17 | `uses` limit | A has a limit inside B's; or A is a named function or lambda written here, and what it uses is inside B's limit (checked once capabilities are known). B with no limit takes any | 3.4, 8.1 | `fits_limit`, `limits_broken` |
+| 17 | `uses` limit | B with no limit takes any. Otherwise A has a limit inside B's; or A is a named function or lambda written here, and what it uses is inside B's limit, checked once capabilities are known. A value known only by a type with no limit doesn't fit | 3.4, 8.1 | `fits_limit`, `limits_broken` |
 | 18 | `T` → `T?` | Always; `none` → `T?` too. A number literal fills `T` | 2.7 | `fits_ty` |
-| 19 | generic type → the same type | Each type argument the same | 2.9 | `Infer::unify` |
+| 19 | generic type → the same type | Each type argument the same, functions in them with the same `uses` limits (below) | 2.9 | `same`, `limits_fit` |
 | 20 | `Pair` (no arguments) → `Pair<Int>`, and back | Fits any instance. Refused in a signature (`type_args.rs`); in a field's or variable's type it is an open question of 2.9 | 2.9 | `Infer::unify_args` |
 | 21 | distinct type ↔ the type it holds | Never: `NetId(7)` makes one, `.value` reads it | 2.21 | `Infer::unify` (two types) |
 | 22 | number type → another number type, `Int<bits: n>` or `Int<range: …>` ↔ `Int` | Never: there are no implicit number conversions; convert with `Int8(x)` | 2.1 | `Infer::unify` (two types) |
-| 23 | anonymous record → anonymous record | The same field names, each field the same type. A record literal where one is expected checks each field with `fits`, so a `T` fills a `T?` field | 2.14 | `Infer::unify`, `exprs.rs` |
-| 24 | list, set, dict, optional, tuple, range → the same form | Each part the same type | 2.2, 2.3, 2.7 | `Infer::unify` |
+| 23 | anonymous record → anonymous record | The same field names, each field the same type. A record literal where one is expected checks each field with `fits`, so a `T` fills a `T?` field | 2.14 | `same`, `collection_literals.rs` |
+| 24 | list, set, dict, optional, tuple, range → the same form | Each part the same type, but for the `uses` limits of functions in them (below). A literal where its type is expected checks each part with `fits`, so a `T` fills a `T?` part | 2.2, 2.3, 2.7 | `same`, `limits_fit`, `collection_literals.rs` |
 | 25 | error type → a function's error type | The same type, the `Error` catch-all, or a union with a variant of that name | 5.2 | `error_fits` (`failures.rs`) |
 | 26 | `StrView`, `TextBuilder` → `String` | Where text is read: comparisons, `+`, text functions | 2.18 | `text_views.rs` (`is_text`) |
 | 27 | number → `Tensor<T>` argument | A tensor of shape `[]` holding it | 14.33 | `number_as_tensor` (`std_tensor.rs`) |
 | 28 | anything else | Never | — | `Infer::unify` |
+
+### Function limits inside other types
+
+A function type's `uses` limit (spec 3.4) holds wherever the function type is written, not only at the top: in a list's items, a dict's values, a tuple's parts, an optional, a field's type and a type argument. Two types that are the same apart from the limits of functions in them fit as the way values go between them allows (`Way` in `fits.rs`):
+
+| Where the function is | Fits when | Why |
+|---|---|---|
+| Read out of the value: a list's item, a dict's value, a tuple's part, a function's result | A's limit is inside B's (B may allow more) | Values are copied (spec 6.1), so code that reads B's functions can only get ones that keep to B's limit |
+| A function's parameter | B's limit is inside A's (the other way) | The function will be given what B's callers pass |
+| A type argument, as `Box<fn() -> Int uses Random>` | The limits are the same | A type argument may be held in a `Shared<T>`, which every copy changes, so neither way is safe |
+
+Making a generic record or variant where its type is expected takes the expected type's arguments that hold a limited function type, so `Box(item: f)` where a `Box<fn() -> Int uses Random>` is expected checks `f` against the limit (`construct.rs`). When two branches give a function with a limit and one without, the branches give the one without (`wider_fn`).
 
 ## Table 2: the flow matrix (first draft)
 
@@ -67,12 +79,12 @@ The ways a value moves, and which property each checks. **fits** means `Checker:
 | `x = v`, `x[i] = v`, `m[k] = v` | fits | fits | `items.rs` (`check_assigned`) |
 | `x += v` and the other `op=` | fits | fits | `operators.rs`, `user_ops.rs` |
 | `(a, b) = v` | fits | fits | `tuple_assign.rs` |
-| List item | fits, as a typed value | open | `exprs.rs` |
-| Dict key and value | fits against a new unknown type; the whole dict against the expected type | open | `exprs.rs` |
-| Tuple item | the whole tuple against the expected type | open | `exprs.rs` |
-| Anonymous record field | fits, when the record's type is expected | fits | `exprs.rs` |
+| List item | fits | fits | `collection_literals.rs` |
+| Dict key and value | fits, when the dict's type is expected | fits | `collection_literals.rs` |
+| Tuple part | fits, when the tuple's type is expected | fits | `collection_literals.rs` |
+| Anonymous record field | fits, when the record's type is expected | fits | `collection_literals.rs` |
 | `if` and `match` branch, with an expected type | fits | fits | `patterns.rs` (`branch`) |
-| `if` and `match` branches, joined | fits, as a typed value | open | `patterns.rs` |
+| `if` and `match` branches, joined | fits, as a typed value; functions join to the wider limit | fits | `patterns.rs` |
 | `??` right side | fits | fits | `operators.rs` |
 | Condition | fits `Bool` | — | `items.rs` (`condition`) |
 | Comparison operand | fits, as a read (a frozen value may be compared) | — | `frozen.rs` (`expect_read`) |
@@ -80,7 +92,7 @@ The ways a value moves, and which property each checks. **fits** means `Checker:
 | Key given to a program's own indexer | `Infer::unify`: open | open | `user_index.rs` (`key_fits`) |
 | Error passed on by `try` | `error_fits` | — | `failures.rs` |
 | Text interpolation `{x}` | any type | — | `exprs.rs` |
-| Element of a type argument (`Box<fn…>`) | the whole value | open | — |
+| Field of a generic record made where its type is expected | fits, against the expected type argument when it holds a limited function | fits | `construct.rs` |
 
 Three properties are not checked per flow, so they have no column:
 

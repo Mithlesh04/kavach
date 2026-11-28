@@ -119,6 +119,7 @@ The tests are listed in two files, by section:
 | 2.7 | [no-null.kav](no-null.kav) | There is no null; only an optional type can hold none. | compile error |
 | 2.7 | [optional-chaining-and-default.kav](optional-chaining-and-default.kav) | ?. reads through an optional, ?? gives a default, if let unwraps. | runs |
 | 2.7 | [a-value-fills-an-optional-inside-a-type.kav](a-value-fills-an-optional-inside-a-type.kav) | A `T` can be used wherever a `T?` is expected, also as a lambda's result and as the value of a `Shared<T?>`. | runs |
+| 2.7 | [a-value-fills-an-optional-in-a-dict-or-tuple.kav](a-value-fills-an-optional-in-a-dict-or-tuple.kav) | A `T` fills a `T?` inside a dict or tuple literal written where the dict's or tuple's type is expected. | runs |
 | 2.7 | [unwrap-none-panics.kav](unwrap-none-panics.kav) | .unwrap() on none panics. | panic |
 | 2.7 | [unwrap-gives-the-value-of-every-kind.kav](unwrap-gives-the-value-of-every-kind.kav) | `.unwrap()`, `is_some()` and `is_none()` work on an optional of every kind of value. | runs |
 | 2.7 | [unwrap-outside-tests-warns.kav](unwrap-outside-tests-warns.kav) | `.unwrap()` outside `test` blocks and `example` clauses gets a warning; `?? panic("…")` says why and gets none. | warning |
@@ -412,6 +413,7 @@ The tests are listed in two files, by section:
 | 2.20 | [a-frozen-value-goes-to-a-function-that-only-reads.kav](a-frozen-value-goes-to-a-function-that-only-reads.kav) | A frozen value goes where a plain type is written to a function, or a method's `self`, that only reads it, also through other functions that only read. | runs |
 | 2.20 | [a-function-that-keeps-a-parameter-refuses-a-frozen-value.kav](a-function-that-keeps-a-parameter-refuses-a-frozen-value.kav) | A frozen value given to a function that does more than read that parameter, such as giving it back, is a compile error that says why. | compile error |
 | 2.20 | [a-frozen-value-is-not-a-plain-value-elsewhere.kav](a-frozen-value-is-not-a-plain-value-elsewhere.kav) | Outside a call to a function that only reads it, a frozen value doesn't go where a plain type is written; where the type is worked out, it stays frozen. | compile error |
+| 2.20, 2.3 | [a-frozen-value-is-not-a-plain-tuple-part.kav](a-frozen-value-is-not-a-plain-tuple-part.kav) | A frozen value doesn't go into a tuple's part where a plain type is written, as it doesn't go into a plain variable. | compile error |
 | 2.20 | [a-key-seals-a-frozen-value.kav](a-key-seals-a-frozen-value.kav) | `x.freeze(key: k)` gives a `Frozen<T, K>` that reads as its value and opens only with `unfreeze(key:)` and an equal key. | runs |
 | 2.20 | [a-wrong-key-panics.kav](a-wrong-key-panics.kav) | `unfreeze(key: k)` with a key of the right type that isn't equal to the one the value was sealed with is a panic. | panic |
 | 2.20 | [a-match-reads-a-frozen-union.kav](a-match-reads-a-frozen-union.kav) | A `match` on a frozen value reads its parts as on its type; an arm that names the whole value keeps it frozen. | runs |

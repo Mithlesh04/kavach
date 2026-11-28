@@ -1,0 +1,14 @@
+// Rule: A function written as a dict's value keeps to the `uses` limit of the dict's value type.
+// Spec: 3.4, 8.1
+// expect compile error
+
+use std.net
+
+fn talk() -> Int uses Net {
+    1
+}
+
+fn main() {
+    const handlers: {String: fn() -> Int uses Random} = {"a": talk}     // error: `talk` uses Net, but the value type allows only Random
+    print(handlers.len())
+}

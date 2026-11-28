@@ -12,6 +12,41 @@ use crate::ty::Ty;
 use kavach_ast::Expr;
 use std::collections::HashMap;
 
+/// Which way values go between two types' parts, for the `uses` limits
+/// of functions inside them (spec 3.4).
+#[derive(Clone, Copy)]
+pub(crate) enum Way {
+    /// Read out of the value: a list's items, a function's result. A
+    /// function there may have a narrower limit.
+    Out,
+    /// Given to the value: a function's parameters. A function there may
+    /// have a wider limit.
+    In,
+    /// Both: a type argument. The limits must be the same.
+    Both,
+}
+
+impl Way {
+    fn flip(self) -> Way {
+        match self {
+            Way::Out => Way::In,
+            Way::In => Way::Out,
+            Way::Both => Way::Both,
+        }
+    }
+}
+
+/// Whether a function limited to `own` (`None`: no limit) keeps to `limit`.
+fn within(own: &Option<Vec<String>>, limit: &Option<Vec<String>>) -> bool {
+    match (own, limit) {
+        (_, None) => true,
+        (None, Some(_)) => false,
+        (Some(own), Some(limit)) => own
+            .iter()
+            .all(|c| limit.iter().any(|l| kavach_resolver::cap_covers(l, c))),
+    }
+}
+
 /// How a value comes to where it is needed.
 #[derive(Clone, Copy)]
 pub(crate) enum Flow<'e> {
@@ -89,10 +124,84 @@ impl Checker<'_> {
             // A number literal is never itself optional, so it fills the inner type.
             let literal = matches!(a, Ty::Var(v) if self.inf.kind(v) != crate::infer::VarKind::Any);
             if literal || !matches!(a, Ty::Optional(_) | Ty::Var(_)) {
-                return self.inf.unify(&a, inner);
+                return self.fits_ty(&a, inner);
             }
         }
-        self.inf.unify(&a, &e)
+        self.same(&a, &e, Way::Out)
+    }
+
+    /// Whether `actual` and `expected` are one type, binding unknown types
+    /// as `Infer::unify` does, where a function inside may differ only in
+    /// its `uses` limit as `way` allows (spec 3.4).
+    pub(crate) fn same(&mut self, actual: &Ty, expected: &Ty, way: Way) -> bool {
+        self.inf.unify(actual, expected) && self.limits_fit(actual, expected, way)
+    }
+
+    /// Whether each function inside `actual` keeps to the `uses` limit of
+    /// the function in the same place in `expected`, the two types being
+    /// the same apart from limits.
+    pub(crate) fn limits_fit(&self, actual: &Ty, expected: &Ty, way: Way) -> bool {
+        let (a, e) = (self.inf.shallow(actual), self.inf.shallow(expected));
+        let all = |xs: &[Ty], ys: &[Ty], way: Way| {
+            xs.iter().zip(ys).all(|(x, y)| self.limits_fit(x, y, way))
+        };
+        match (&a, &e) {
+            (Ty::Fn(ap, ar, al), Ty::Fn(ep, er, el)) => {
+                let limit = match way {
+                    Way::Out => within(al, el),
+                    Way::In => within(el, al),
+                    Way::Both => within(al, el) && within(el, al),
+                };
+                // A function's parameters take values the other way.
+                limit && all(ap, ep, way.flip()) && self.limits_fit(ar, er, way)
+            }
+            (Ty::List(x), Ty::List(y))
+            | (Ty::Set(x), Ty::Set(y))
+            | (Ty::Optional(x), Ty::Optional(y))
+            | (Ty::Range(x), Ty::Range(y)) => self.limits_fit(x, y, way),
+            (Ty::Map(k1, v1), Ty::Map(k2, v2)) | (Ty::Result(k1, v1), Ty::Result(k2, v2)) => {
+                self.limits_fit(k1, k2, way) && self.limits_fit(v1, v2, way)
+            }
+            // A function that can't fail, given where one that can is.
+            (t, Ty::Result(ok, _)) => self.limits_fit(t, ok, way),
+            (Ty::Tuple(xs), Ty::Tuple(ys)) => all(xs, ys, way),
+            (Ty::Anon(xs), Ty::Anon(ys)) => xs
+                .iter()
+                .zip(ys)
+                .all(|((_, x), (_, y))| self.limits_fit(x, y, way)),
+            // A type argument may be held in a `Shared<T>`, which is
+            // changed through every copy, so its limits must be the same.
+            (Ty::Adt(_, xs), Ty::Adt(_, ys)) | (Ty::Builtin(_, xs), Ty::Builtin(_, ys)) => {
+                all(xs, ys, Way::Both)
+            }
+            _ => true,
+        }
+    }
+
+    /// Whether `t` holds a function type with a `uses` limit.
+    pub(crate) fn has_limit(&self, t: &Ty) -> bool {
+        fn any(t: &Ty) -> bool {
+            match t {
+                Ty::Fn(ps, r, limit) => limit.is_some() || ps.iter().any(any) || any(r),
+                Ty::List(x) | Ty::Set(x) | Ty::Optional(x) | Ty::Range(x) => any(x),
+                Ty::Map(a, b) | Ty::Result(a, b) => any(a) || any(b),
+                Ty::Tuple(ts) | Ty::Adt(_, ts) | Ty::Builtin(_, ts) => ts.iter().any(any),
+                Ty::Anon(fs) => fs.iter().any(|(_, t)| any(t)),
+                Ty::Sized(t, ..) | Ty::Frozen(t, ..) => any(t),
+                _ => false,
+            }
+        }
+        any(&self.inf.resolve_keep(t))
+    }
+
+    /// `a` and `b` joined as two branches' functions, when they differ
+    /// only in their `uses` limits: the one that allows more.
+    pub(crate) fn wider_fn(&mut self, a: &Ty, b: &Ty) -> Option<Ty> {
+        let both = matches!(
+            (self.inf.shallow(a), self.inf.shallow(b)),
+            (Ty::Fn(..), Ty::Fn(..))
+        );
+        (both && self.fits(a, b, Flow::Typed)).then(|| b.clone())
     }
 
     /// Whether `actual` is a type that implements the interface
@@ -133,7 +242,7 @@ impl Checker<'_> {
         given.len() == want.len()
             && given.iter().zip(want).all(|(g, w)| {
                 let g = self.inf.subst(g, &subst);
-                self.inf.unify(&g, w)
+                self.same(&g, w, Way::Both)
             })
     }
 }

@@ -383,6 +383,10 @@ impl Checker<'_> {
                 result = t;
             } else if self.fits(&t, &result, crate::fits::Flow::Typed) {
                 continue;
+            } else if let Some(wider) = self.wider_fn(&result, &t) {
+                // A function with a `uses` limit and one without: the
+                // branches give one that may use anything (spec 3.4).
+                result = wider;
             } else if let Some(lifted) = self.with_none(&result, &t) {
                 // `none` in one branch makes the whole optional (spec 2.7).
                 result = lifted;

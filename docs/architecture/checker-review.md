@@ -168,6 +168,8 @@ print(f(5))                                  // panic: expected an integer
 
 ### 7. Two function-type `uses` limits are not compared inside other types
 
+**Fixed 2026-11-28** (through `Checker::fits`: limits are compared inside lists, dicts, tuples, optionals, fields and type arguments, the other way for a function's parameters, and a function written in a literal is checked against the item type's limit; [type-rules.md](type-rules.md), with conformance tests that failed before).
+
 ```kavach
 fn quiet_only(hs: [fn() -> Int uses Random]) -> Int { hs.sum(h => h()) }
 const w: fn() -> Int = loud              // loud uses Console

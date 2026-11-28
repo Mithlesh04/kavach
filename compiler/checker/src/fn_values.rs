@@ -8,6 +8,7 @@
 
 use crate::capabilities::Need;
 use crate::checker::Checker;
+use crate::fits::Way;
 use crate::ty::Ty;
 use kavach_ast::{Expr, ExprKind, Span};
 use kavach_resolver::{DefId, DefKind};
@@ -32,7 +33,8 @@ impl Checker<'_> {
         let (Ty::Fn(ap, ar, _), Ty::Fn(ep, er, _)) = (actual, expected) else {
             return false;
         };
-        if ap.len() != ep.len() || !ap.iter().zip(ep).all(|(a, e)| self.inf.unify(a, e)) {
+        let params = ap.iter().zip(ep).all(|(a, e)| self.same(a, e, Way::In));
+        if ap.len() != ep.len() || !params {
             return false;
         }
         if let Ty::Fn(.., Some(limit)) = expected
@@ -42,18 +44,18 @@ impl Checker<'_> {
         }
         match (self.inf.shallow(ar), self.inf.shallow(er)) {
             (Ty::Result(ok, err), Ty::Result(want_ok, want_err)) => {
-                self.inf.unify(&ok, &want_ok) && self.error_fits(&err, &want_err)
+                self.same(&ok, &want_ok, Way::Out) && self.error_fits(&err, &want_err)
             }
             (Ty::Result(ok, err), want) => match self.rethrow.as_mut() {
                 // A built-in method passes the error on.
                 Some(errors) => {
                     errors.push(*err);
-                    self.inf.unify(&ok, &want)
+                    self.same(&ok, &want, Way::Out)
                 }
                 None => false,
             },
-            (r, Ty::Result(want_ok, _)) => self.inf.unify(&r, &want_ok),
-            (r, want) => self.inf.unify(&r, &want),
+            (r, Ty::Result(want_ok, _)) => self.same(&r, &want_ok, Way::Out),
+            (r, want) => self.same(&r, &want, Way::Out),
         }
     }
 
@@ -95,16 +97,20 @@ impl Checker<'_> {
     }
 
     /// Whether a value of function type `actual` keeps to `limit`: its
-    /// own limit within it, or, for a function or lambda made here, what
-    /// it uses, checked once that is known (`limits_broken`).
+    /// own limit within it, or, for a value written here, what it uses,
+    /// checked once that is known (`limits_broken`). A value known only by
+    /// a type with no limit doesn't.
     fn fits_limit(&mut self, actual: &Ty, limit: &[String]) -> bool {
         if let Ty::Fn(.., Some(own)) = actual {
             return own.iter().all(|c| covers(limit, c));
         }
-        if let Some(made) = self.fitting.clone() {
-            self.uses_limits.push((made, limit.to_vec()));
+        match self.fitting.clone() {
+            Some(made) => {
+                self.uses_limits.push((made, limit.to_vec()));
+                true
+            }
+            None => false,
         }
-        true
     }
 
     /// The errors of `uses` limits broken, with what each function uses

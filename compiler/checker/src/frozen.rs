@@ -218,8 +218,10 @@ impl Checker<'_> {
         let open = |t: &Ty| matches!(t, Ty::Var(_) | Ty::Error | Ty::Never);
         match (&a, &e) {
             (Ty::Frozen(x, _, k1), Ty::Frozen(y, _, k2)) => Some(match (k1, k2) {
-                (None, None) => self.inf.unify(x, y),
-                (Some(k1), Some(k2)) => self.inf.unify(x, y) && self.inf.unify(k1, k2),
+                (None, None) => self.same(x, y, crate::fits::Way::Out),
+                (Some(k1), Some(k2)) => {
+                    self.same(x, y, crate::fits::Way::Out) && self.inf.unify(k1, k2)
+                }
                 _ => false,
             }),
             // Worked out from here: the frozen type (spec 2.20).

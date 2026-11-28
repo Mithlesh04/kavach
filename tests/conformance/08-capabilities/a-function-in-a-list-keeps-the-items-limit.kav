@@ -1,0 +1,17 @@
+// Rule: A function written in a list keeps to the `uses` limit of the list's item type, as it does when given alone.
+// Spec: 3.4, 8.1
+// expect compile error
+
+use std.net
+
+fn talk() -> Int uses Net {
+    1
+}
+
+fn random_only(fs: [fn() -> Int uses Random]) -> Int {
+    fs.sum(f => f())
+}
+
+fn main() {
+    print(random_only([talk]))      // error: `talk` uses Net, but the item type allows only Random
+}
