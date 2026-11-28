@@ -20,7 +20,7 @@ Checks types and the rules that need them (spec chapters 2–7), on one parsed a
 | `unsafe` needs opt-in (6.4) | this package doesn't allow `unsafe`: set `unsafe = true` in kavach.toml |
 | Contracts are pure (7.5) | a contract can't call `noisy_check`: it uses Console |
 
-Not checked yet: capability inference and `uses` rules, and the expressions inside an agent's `limit` and `approve` rules (spec chapter 8). These come with Phase 2.
+Capabilities, agents and `ask` (spec chapter 8) and GPU code (chapter 15) are checked too.
 
 ## How it works
 
@@ -33,6 +33,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/lib.rs` | Public API: `check`, `Options`, `Checked` |
 | `src/ty.rs`, `src/infer.rs` | Types; type variables, unification, substitution |
 | `src/checker.rs` | State, type display, mismatch messages |
+| `src/show.rs` | Types shown in messages as people write them, with their unknown parts settled |
 | `src/fits.rs` | Whether a value fits where it goes: the one relation every place a value goes asks (table 1 of [type-rules.md](../../docs/architecture/type-rules.md)) |
 | `src/mismatch.rs` | "expected `X`, found `Y`" messages and how a value is described in them |
 | `src/text_views.rs` | `StrView` and `TextBuilder` methods, `s.view()`, and text compared with views (spec 2.18) |
@@ -40,18 +41,33 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/reflect.rs` | `T.members()`, `m.members()` and `x.has_member(name)` (spec 14.32), worked out while compiling |
 | `src/collect.rs` | Signatures of functions, types and methods |
 | `src/written.rs` | Written types → checker types |
+| `src/instances.rs` | A generic type's instances: fresh type arguments for each use, or the ones written at a construction (spec 2.9) |
+| `src/distinct.rs` | Distinct types (spec 2.21): `type NetId = distinct Int`, a record of one field, `value`, never mixed with another type |
+| `src/enums.rs` | Enums (spec 2.6): `name()`, `Type.all()` and `Type.parse(text)`, and `value()` and `Type.from(value)` for variants with values |
 | `src/inline_unions.rs` | Inline unions (spec 2.6): their members, one order per set, which member a value is where it fits, and the facts running code needs (`UnionFacts`) |
 | `src/is_checks.rs` | `s: String` arms and `x is T` (spec 2.6, 2.15), and the narrowing `is` gives an `if` and `and` |
 | `src/type_of.rs` | `reflect.type_of(x)` (spec 14.32): a type's kind and name, or the types a value may hold; a `Type` compared with a type's name |
 | `src/sizes.rs` | Numbers in types (spec 2.9): number parameters, number arguments, `[T]<max: n>` and the other built-in types with numbers |
 | `src/size_checks.rs` | What is checked about numbers in types: literals that don't fit, values given for other numbers, indexes past a `len`, changing a fixed-length list |
 | `src/size_calls.rs` | `try List<Int, max: 2>(xs)` and the other conversions, `Ring<T, max: n>(…)`, and the numbers code generation needs (`Settled`) |
+| `src/int_numbers.rs` | Whole numbers with numbers in their types (spec 2.1, 2.9, decision 0137): `Int<bits: 24>`, `UInt<bits: 12>`, `Int<range: 1..=65535>` |
+| `src/constants.rs` | Whole-number constants worked out exactly (spec 2.1, decision 0041): one that doesn't fit `Int` is a `BigInt` when no type is written |
+| `src/where_bounds.rs` | `where T: Floating` on a method (spec 2.9): a bound the method adds to its type's parameter |
 | `src/drops.rs` | `Drop` (spec 6.1): which types implement it, which values hold one, and that making one needs what its `drop` uses |
 | `src/items.rs` | Declarations, function bodies, blocks, statements, unused values |
 | `src/exprs.rs` | Expressions: names, operators, lambdas |
+| `src/names.rs` | The type of a name used as a value: a local, a function, a type through which a variant is reached, a field inside an `invariant` |
+| `src/operators.rs` | Rules of single operators beyond "both sides the same number type" (spec 1.8): `**` and compound assignment |
+| `src/lambdas.rs` | Lambdas (spec 3.3): their parameter types from where they are used, and those settled after the rest of the function |
+| `src/conversions.rs` | `T(value)` between built-in types (spec 2.1); a literal is read now, so `Int("abc")` is a compile error |
+| `src/destructure.rs` | Destructuring in `const` and `let` (spec 1.12, decision 0037): lists, maps, records, nested patterns, and parts that may be missing |
+| `src/tuple_assign.rs` | Tuple assignment, `(a, b) = (b, a)` (spec 1.14): each place checked as `=` checks it alone |
 | `src/collection_literals.rs` | List, dict, tuple and anonymous record literals: each part checked with `fits` where the literal's type is expected (spec 2.2, 2.3, 2.14) |
 | `src/failures.rs` | `try`, `fail`, `return`, error compatibility, `unsafe` |
 | `src/calls.rs` | Calls, static calls, arguments |
+| `src/fn_values.rs` | Function values that can fail (spec 3.4, 5.2, decision 0085): a function's errors are part of its type |
+| `src/inout.rs` | `inout` arguments (spec 3.9, decision 0038): a place the caller could assign to, named nowhere else in the call |
+| `src/spawn_parts.rs` | The parts of a spawned call worked out before its task starts (spec 9.1), which the interpreter and lowering both read |
 | `src/growing_calls.rs` | Generic calls whose types grow (spec 2.9): a call that gives `[T]` for `T` and comes back to its caller is refused, as its copies would never end |
 | `src/iface_bounds.rs` | Interface bounds (spec 2.9) at a call, where a generic type is made, and where it is written with its arguments: met by a type that implements the interface, or by a type parameter bounded by it; a type not known yet is checked once it is |
 | `src/type_args.rs` | Type arguments that must be known (spec 2.9): written in a signature (`Pair<Int>`, not `Pair`), and worked out or written at each call of a generic function |
@@ -63,6 +79,11 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/table_methods.rs` | Grouping and statistics (spec 14.2): the result type of `mean` and `median`, other tools' names, and the removed `math.mean` and `collections.unique` and `counts` |
 | `src/c_functions.rs` | C functions (spec 10.7): the types their signatures may use, and the Kavach functions C calls back |
 | `src/fields.rs` | Fields, indexing, `with`, and arena escapes |
+| `src/arena_escape.rs` | What may leave an `arena` (spec 6.3): only its block's value |
+| `src/slicing.rs` | Indexing and slicing (spec 2.19): `x[#k]`, `x[start:end:step]`, `x[i, j]`, and the forms that are errors (`xs[-1]`) |
+| `src/user_index.rs` | `Index`, `IndexSet` and `Slice` for a program's own types (spec 2.16, decision 0134) |
+| `src/list_keys.rs` | Indexing a program's own type with a key of any length, `t[1, #1]`, or with more than one `Index` (spec 2.16, decision 0136) |
+| `src/pointers.rs` | C's pointer syntax on `Ptr<T>` (spec 6.4): `*p`, `p[i]` and `p + n`, only inside `unsafe` |
 | `src/patterns.rs` | Patterns, `if`/`match` branches |
 | `src/coverage.rs` | Whether a `match`'s arms cover each case: variants and records, nested ones and an optional's too (spec 4.3) |
 | `src/record_patterns.rs` | Record patterns, `Customer(name, age)`: their fields' types and who may name them (spec 4.3) |
@@ -74,19 +95,41 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/builtins.rs` | Prelude functions |
 | `src/builtin_methods.rs` | Methods of built-in types, and `x.timeout(d)` |
 | `src/stdlib.rs` | The standard library: `Set`, `use std.<module>` and its functions (spec 14) |
+| `src/std_caps.rs` | The capability each call into the standard library needs (spec 8.1) |
+| `src/std_matrix.rs` | The signature of `matrix.product_id<T>`, behind `std.tensor`'s `@` (spec 14.33); only the standard library may use it |
+| `src/std_table.rs` | `std.table`'s rules that need types (spec 14.34): a row type's fields are cells, and `t["name"]` is typed by its field |
+| `src/std_tensor.rs` | What the checker knows of `std.tensor` (spec 14.33): items are numbers or `Bool`s, `Tensor<U>(t)`, and numbers given where a tensor is asked for |
+| `src/grouped_sums.rs` | Whether a call is `xs.group_by(key).map_values(g => g.sum(f))`, a sum per key run in one pass (spec 14.2), so the interpreter and lowering decide alike |
 | `src/more_methods.rs` | More methods of built-in types: text, lists, maps, numbers (spec 14.2) |
 | `src/order.rs` | Which values have an order (spec 1.8), and the waits refused inside `Shared.update` (spec 6.2) |
 | `src/method_names.rs` | The name of every built-in method, for `builtin_methods` (code completion); a test keeps it in step with the method tables |
 | `src/processes.rs` | `spawn process` (spec 9.8): a call of a named, non-generic function whose arguments, result and error JSON can carry |
 | `src/json.rs` | `Json` (spec 2.12): literals that become one where it is expected, and which types can be encoded |
+| `src/json_texts.rs` | `json.decode_texts<T>` and `json.encode_texts` (spec 2.12): a record as one text for each field, as a CSV row has them |
+| `src/generic_json.rs` | `json.decode<T>` of a type parameter, checked where `T` becomes a real type, at the generic call (spec 2.12) |
+| `src/decode_access.rs` | `json.decode<T>`, `json.decode_texts<T>`, `cli.parse<T>` and `ask<T>` can't make another module's private or `pub(read)` fields (spec 2.12, 10.1) |
 | `src/capabilities.rs` | Built-in capabilities: inferring and checking `uses` (spec 8.1) |
+| `src/cap_parts.rs` | Capabilities outside a function's own body (spec 8.1, 2.8, 7.5): an interface method's `uses` (decision 0147), each package's defaults (0148), a field's default |
+| `src/agents.rs` | Agents and declared capabilities (spec 8.2, 8.3, 8.8): what `start` takes, the `Denied` variant every capability method's error needs, and `limit` and `approve` rules |
+| `src/agent_settings.rs` | Each agent's `settings` (spec 8.5, decision 0060), worked out when the program is built |
+| `src/ai_models.rs` | The `Model` of each agent and of each `ask` that names one (spec 8.4, decision 0056), worked out when the program is built |
+| `src/ask_calls.rs` | `ask<T>`, `ai.ask_full<T>` and `ai.count` (spec 8.4): the prompt, the call's own `model:`, and the answer's type |
+| `src/secret_flow.rs` | Which variables hold a secret (spec 8.7), settled once the whole file is checked |
 | `src/gpu.rs` | `gpu fn` (spec 15.1): its signature, its number literals, no recursion, and which `map`s may run on the GPU |
 | `src/gpu_draw.rs` | `gpu vertex fn` and `gpu fragment fn`, `gpu.pipeline` typed `Pipeline<V, I, S, T>` with `depth:`, textures in fragment fns, and `frame.draw`'s arguments (spec 15.3) |
 | `src/gpu_choice.rs` | Choosing a GPU (spec 15.6): the `GpuDevice` given to `gpu.on` and `on:`, and the `map`s of a `gpu(n) fn`, each needing `uses Gpu` |
 | `src/user_ops.rs` | Operators for a program's own types through `Add`, `Sub`, `Mul`, `Div`, `Rem`, `Pow`, `Neg`, `MatMul`, `Comparable`, `Compare`, `BitAnd`, `BitOr` and `BitNot` (spec 2.16) |
+| `src/op_bounds.rs` | Operator bounds (spec 2.16, 2.9, decision 0115): `T: Add` lets generic code write `a + b` |
+| `src/op_impls.rs` | An operator or indexing interface implemented more than once (spec 2.16, decision 0136): which method each use chooses |
+| `src/conform.rs` | A type that says it implements an interface has each of its methods, with the same parameters, `inout`s, errors and types (spec 2.8) |
 | `src/gpu_walk.rs` | The walk over a `gpu fn`'s body: what it may use, with a message naming anything else |
 | `src/always_panics.rs` | Arithmetic that always panics (spec 1.8): division by a known `0`, `+ - *` of known values that can't fit, an index past a known list's end; `1 / 2` warns |
 | `src/always_panics/help.rs` | The help line of an overflow of a type smaller than `Int` (spec 1.8): widen first, or wrap |
+| `src/always_panics/lets.rs` | A `let` whose value is known where it is read (spec 1.8) |
+| `src/always_panics/rounds.rs` | A `for` over a range the compiler knows: its body sees each round's value, so a round that always panics is found (spec 1.8) |
+| `src/always_panics/contracts.rs` | A call that always breaks a `require`, or a value that always breaks an `ensure` (spec 7.7) |
+| `src/unwraps.rs` | A warning for `.unwrap()` outside tests (spec 2.7) |
+| `src/costly_invariants.rs` | A warning for a change in a loop to a record whose `invariant` walks a collection (spec 7.3) |
 | `src/deprecated.rs` | Calls to a deprecated function warn with its message (spec 12.6) |
 | `src/never_runs.rs` | Code that never runs (spec 4.7): `match` arms that can't match; `never_runs/chains.rs`, an `else if` an earlier condition covers; `never_runs/loops.rs`, a `while` that never ends, and a `for` over `0..=xs.len()` reading `xs[i]` (4.4) |
 | `src/gpu_fit.rs` | Whether a plain `fn` would fit the GPU's rules, for the message when a `gpu fn` calls one |
@@ -102,7 +145,12 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/std_process.rs` | The signatures of `std.process`'s built-in functions, by the child's number (spec 14.23) |
 | `src/std_window.rs` | The signatures of `std.window`'s built-in functions, by the window's number (spec 14.22), and of `std.input`'s (14.26) and `std.audio`'s (14.27) |
 | `src/cli_parse.rs` | `cli.parse<T>()` (spec 14.6): a record of options, or a union of commands |
+| `src/literals.rs` | Tagged literals (spec 10.15): a `literal` declaration's type and checker, and each literal kept, with its text, for its checker |
+| `src/tagged_templates.rs` | A tagged template's `{…}` parameters (spec 10.15, decision 0142), each converted to the tag's `P` |
 | `tests/types.rs` | Valid programs pass; each mistake gets its message on the right line |
+| `tests/int_types.rs` | `Int<bits: n>`, `UInt<bits: n>` and `Int<range: a..=b>` (spec 2.1): right code passes, and each mistake gets its message |
+| `tests/std_messages.rs` | Messages in programs that use the standard library, compiled with it as the driver adds it |
+| `tests/warnings.rs` | Warnings on the right line, and none where the code is fine (spec 1.8, 3.3, 5.2) |
 | `tests/from_other_languages.rs` | Habits from other languages (`===`, `null`, inheritance, `2nd_place`, …) get one clear error that says what Kavach does instead |
-| `tests/gpu_messages.rs` | A `gpu fn` calling a plain `fn` says whether it fits the GPU's rules, or what keeps it off |
-| `tests/spec_sync.rs` | Every conformance test and example: no false errors, and every compile-error test caught on its marked line by some stage |
+| `tests/gpu_messages.rs` | A `gpu fn` calling a plain `fn` says whether it fits the GPU's rules, or what keeps it off; the checker lists each `gpu.pipeline` call (15.3) |
+| `tests/spec_sync.rs` | Every conformance test and example: no false errors, and on each line marked `// error:` exactly one error, holding the marker's text |

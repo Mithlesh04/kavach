@@ -17,28 +17,36 @@ How Kavach source code becomes a running program.
                     checker .......... types, capabilities, contracts,
                         │              secrets, ownership
                         ▼
-                      kir ............ Kavach IR: reference counting
-                        │              inserted and removed, optimizations
-           ┌────────────┴────────────┐
-           ▼                         ▼
-   backend/cranelift          backend/llvm
-   fast compile               fully optimized
-   (kavach run --native)      (kavach build)
-           │                         │
-           └───────────┬─────────────┘
-                       ▼
-          native binary  +  runtime (linked in)
+                 driver rewrites ..... operators, indexing, tensors,
+                        │              tables, frozen values
+          ┌─────────────┴──────────────┐
+          ▼                            ▼
+       interp                         kir ........... Kavach IR: lowering,
+  (kavach run, test)                   │              then the passes
+                       ┌───────────────┼───────────────┐
+                       ▼               ▼               ▼
+               backend/cranelift   backend/llvm    backend/wgsl
+               in memory, and      optimized       GPU kernels
+               when LLVM can't     executables     and shaders
+                       │               │
+                       └───────┬───────┘
+                               ▼
+               executable  +  runtime/native (linked in)
 ```
+
+The driver runs the stages from the lexer to the checker, then the rewrites after checking, and stops there: it returns a `Compiled`. The CLI goes on from there (`tools/cli`): it runs the checkers of tagged literals with the interpreter (spec 10.15), then either runs the program in the interpreter or lowers it to KIR and chooses a backend (`tools/cli/src/native.rs`).
 
 | Stage | Folder | Input → Output |
 |---|---|---|
 | Lexing | `compiler/lexer` | text → tokens |
 | Parsing | `compiler/parser` | tokens → syntax tree (`compiler/ast`) |
 | Resolving | `compiler/resolver` | syntax tree → every name linked to its definition |
-| Checking | `compiler/checker` | resolved tree → typed tree, or clear errors |
-| Lowering | `compiler/kir` | typed tree → Kavach IR (KIR) |
-| Code generation | `compiler/backend/*` | KIR → machine code or WASM |
-| Orchestration | `compiler/driver` | runs all stages; shared by the CLI and language server |
+| Checking | `compiler/checker` | resolved tree → the type of every expression and the other facts later stages need, or clear errors |
+| Front end | `compiler/driver` | runs the four stages above and the rewrites after checking; reads `kavach.toml` once; shared by the CLI, the language server and the tests |
+| Interpreting | `compiler/interp` | checked program → a run, for `kavach run` and `kavach test` ([decision 0014](../decisions/0014-development-interpreter.md)) |
+| Lowering | `compiler/kir` | checked program → Kavach IR (KIR), then the passes in `compiler/kir/src/passes.rs` |
+| Code generation | `compiler/backend/cranelift`, `compiler/backend/llvm` | KIR → machine code |
+| GPU code | `compiler/backend/wgsl` | the KIR of `gpu fn`s → WGSL kernels and shaders |
 
 ### What the checker verifies
 
@@ -53,14 +61,15 @@ The checker is where Kavach's guarantees come from:
 
 ## Runtime
 
-Linked into every program.
+Code linked into programs, or used by the interpreter. [runtime/README.md](../../runtime/README.md) lists every folder.
 
 | Part | Folder | Job |
 |---|---|---|
-| Memory | `runtime/memory` | Allocation, reference counts, arenas, cycle detection in debug builds |
-| Tasks | `runtime/tasks` | Lightweight tasks, scheduler, non-blocking I/O |
-| Agents | `runtime/agents` | Capability gate, limit counters, approval requests, audit log |
-| Durable | `runtime/durable` | Checkpoints so handlers survive crashes and pause for approvals |
+| Shared core | `runtime/core` | What the interpreter and native code share: JSON, text, `Decimal`, the task scheduler, agents' bookkeeping, the journal of durable handlers |
+| Native runtime | `runtime/native` | The run-time library of native programs, linked into every executable ([decision 0016](../decisions/0016-native-runtime-and-executables.md)): heap values and reference counts, printing, panics, tasks, agents' guards |
+| One library per feature | `runtime/net`, `gpu`, `window`, `input`, `audio`, `watch`, `image`, `font`, `dialog`, `process`, `matrix`, `tracy`, `unpack` | Networking, the GPU, windows and the other parts of the standard library that need native code, the Tracy profiler's client, and the starter of packed executables; each linked only into programs that use it ([decision 0024](../decisions/0024-pay-only-for-what-you-use.md)) |
+
+`runtime/memory`, `runtime/tasks`, `runtime/agents` and `runtime/durable` are empty: what they were kept for lives in `core/` and `native/`.
 
 ## How agent guardrails are enforced
 
@@ -95,4 +104,4 @@ tools/lsp ──┼──► compiler/driver
 tools/ai  ──┘
 ```
 
-The CLI, the language server and the AI tooling all use the same compiler driver, so error messages are identical everywhere.
+The CLI, the language server and the AI tooling all use the same compiler driver, so error messages are identical everywhere. The CLI also calls the interpreter, KIR and the backends itself; the [compiler review](compiler-review.md) (rewrite R5) suggests moving those steps into the driver too.

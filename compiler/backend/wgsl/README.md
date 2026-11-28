@@ -18,3 +18,4 @@ KIR to WGSL: the kernel of each `map` that may run on the GPU (spec [chapter 15]
 | [src/reduce.rs](src/reduce.rs) | Kernels for `sum`, `min` and `max` of 32-bit whole numbers: one ordered partial per workgroup |
 | [src/tests.rs](src/tests.rs) | Kernels written from whole programs: the work estimate, record items |
 | [src/tests_draw.rs](src/tests_draw.rs) | Depth, textures, indices and `std.vec`, written and drawn off-screen (spec 15.3, 14.24, 14.28) |
+| [src/tests_ui.rs](src/tests_ui.rs) | Drawing for user interfaces (spec 14.24.1, 15.3), off-screen: the shared value, `fwidth` and `smoothstep`, the mask, the clip and premultiplied blending |

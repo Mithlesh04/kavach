@@ -15,6 +15,7 @@ The generated code calls the same runtime functions and reads the same object la
 | `src/module.rs` | Declarations, text constants, the C `main` |
 | `src/func.rs` | One function: stack slots, blocks, runtime calls, the stack check, returns |
 | `src/expr.rs` | Expressions |
+| `src/branches.rs` | Expressions that branch: `if`/`else`, `fallback` and the short-circuit `and`/`or`, each merged through a stack slot |
 | `src/json.rs` | Reading a `Json` with a constant key: `j["key"]` and `j["key"].int() ?? 0`, read in place (decision 0082) |
 | `src/inout.rs` | The `inout` values a call leaves for its caller: a store into and a load from the thread's `@kv_tls_inout` slots, no runtime call (S11) |
 | `src/calls.rs` | Calls of program functions and through function values: a closure's function borrows its closure (`kavach_kir::borrows`) |
@@ -24,6 +25,10 @@ The generated code calls the same runtime functions and reads the same object la
 | `src/pointers.rs` | Reads and writes through a `Ptr` (spec 6.4): one load or store |
 | `src/heap.rs` | Reference counting, places, packing values into slots, runtime calls |
 | `src/lists.rs` | Lists: bounds checks, steady buffers in loops, items (one byte per byte for one-byte types), pushes, prefetching |
+| `src/bytes.rs` | `b[i]` on `Bytes` (spec 2.13): the address and length from two runtime functions LLVM may move out of a loop, a bounds check and one load |
+| `src/maps.rs` | Reading a map in place: `m[k] ?? d` for integer keys, `m[k]` and `m[k] ?? d` for text keys, with no call through the runtime's generic entry |
 | `src/records.rs` | Records, tuples and flat lists of them |
 | `src/data.rs` | Optionals, unions, errors as values (`try`, `fail`), decimals, closures |
 | `src/text.rs` | Text, interpolation, operators on heap values, lists of text |
+| `src/text_views.rs` | A `for` variable over a list of text kept as a view of each item, not a text object made for every item |
+| `src/library.rs` | A shared library from LLVM-optimized code (decision 0026): the same export shims as the Cranelift backend, written as LLVM IR |

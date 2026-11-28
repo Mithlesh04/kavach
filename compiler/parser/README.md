@@ -18,14 +18,18 @@ assert!(parsed.errors.is_empty());
 | `src/type_decls.rs` | `type` declarations: unions and records with fields, invariants, methods |
 | `src/loaded.rs` | `extern c library Name { … }` (spec 10.7): the block made a type `Name` holding its functions' addresses, with `open` and one method per C function |
 | `src/stmts.rs` | Blocks, `const`/`let`, assignment, `for`, `while`, `assert` |
+| `src/places.rs` | What an assignment can set (spec 1.4, 1.14): a place or a tuple of places; Python's `a, b = b, a` gets a message showing how Kavach writes it |
 | `src/exprs.rs` | Operator precedence (spec 1.8), `try`/`catch`/`fail`, calls, fields, `with` |
+| `src/index.rs` | What is written inside `x[ … ]` (spec 2.19): an index, `#k` from the end, a slice `start:end:step`, or one part per dimension |
 | `src/primary.rs` | Literals, strings, lambdas, lists, `if`, `match` |
 | `src/maps.rs` | Dict literals with braces, `{"a": 1}`, `{name: x}`, `{[key]: x}`, `{:}`, told apart from blocks (decisions 0129, 0130) |
+| `src/literals.rs` | Tagged literals (spec 10.15): the `literal` declaration, and a name written right before a string, `sql"…"` or `pg.sql"…"` |
 | `src/patterns.rs` | Patterns (spec 4.3) |
 | `src/types.rs` | Types and generic parameters |
 | `tests/expressions.rs`, `tests/declarations.rs` | Source → expected tree, printed as S-expressions |
 | `tests/syntax_errors.rs` | Error messages, lines, and recovery |
 | `tests/spec_sync.rs` | Every conformance test and example parses as expected; 3,000 random inputs never crash it |
+| `tests/common/mod.rs` | Trees printed as short S-expressions, `(+ 1 (* 2 3))`, so a test compares a whole tree in one line |
 
 ## Design notes
 

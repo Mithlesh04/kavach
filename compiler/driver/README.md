@@ -1,6 +1,6 @@
 # compiler/driver (`kavach-driver`)
 
-Runs the compiler pipeline on one file: lexer → parser → resolver → type checker. It collects every message and renders it for a terminal:
+Runs the front end of the compiler on a program: lexer → parser → resolver → type checker, then the rewrites after checking (operators, indexing, tensors, tables and frozen values become plain calls). It collects every message and renders it for a terminal:
 
 ```text
 error: `totl` is not defined; did you mean `total`?
@@ -10,13 +10,17 @@ error: `totl` is not defined; did you mean `total`?
   |           ^^^^
 ```
 
-Everything that compiles Kavach goes through `compile()`, so messages look the same in the CLI, the interpreter and (later) the language server.
+Everything that compiles Kavach goes through `compile()` or `compile_sources()`, so messages look the same in the CLI, the interpreter and the language server. The driver stops after checking: the CLI runs the tagged literals' checkers with the interpreter, then interprets the program or lowers it to KIR and chooses a backend (`tools/cli/src/native.rs`).
 
-It also reads `kavach.toml` (spec 10.4), found in the file's folder or a parent: `[package] unsafe`, `[limits]` (spec 12.1) and `[test]` (spec 11.9). Other sections belong to later phases.
+It also reads `kavach.toml` (spec 10.4; every key in 10.11), found in the file's folder or a parent, once per compile: `Compiled::config` holds it, and lowering and the interpreter take their `[log]`, `[run]`, `[build]` and agent settings from there.
 
 | File | Job |
 |---|---|
-| `src/lib.rs` | `compile`, `compile_sources`, `Options`, `Compiled` (tree, resolution, literal types, file table, messages), `render`; adds the standard library modules the program uses after its own files, and shows only syntax errors when there are any (spec 13.6) |
+| `src/lib.rs` | `compile`, `compile_sources`, `Compiled` (tree, resolution, the checker's tables, file table, `kavach.toml`, messages); adds the standard library modules the program uses after its own files, and shows only syntax errors when there are any (spec 13.6) |
+| `src/render.rs` | Messages rendered for a terminal (`render`), and source files' paths as messages show them (`display_path`) |
+| `src/options.rs` | `Options`: what the compiler is told about a file, from `kavach.toml` |
+| `src/codes.rs` | The stable code of each message (spec 13.6), for tools and AI assistants that act on the kind of mistake |
+| `src/times.rs` | `KAVACH_TIMES=1` (spec 10.11): how long each compiler stage takes, printed as it ends |
 | `src/agent_config.rs` | Agents' and `ask` calls' settings as a run uses them: `agent_config`, `agents_folder`, `ask_model`, the default model (spec 8.4, 8.5) |
 | `src/project.rs` | Projects: every file of `src/`, parsed as one source; `orders.total` rewritten to the name it links to |
 | `src/deps.rs` | Dependencies (spec 10.12): `[dependencies]` by path or git, and each dependency's files as modules of its package |
@@ -28,11 +32,20 @@ It also reads `kavach.toml` (spec 10.4), found in the file's folder or a parent:
 | `src/std_modules.rs` | Which standard library modules a program uses: those it names with `std.<name>`, by a public type or variant, or through a built-in such as `ask` (decision 0024) |
 | `src/std_table.rs` | The standard library modules written in Kavach: each one's path, module name and source |
 | `src/config.rs` | `kavach.toml`: finding and reading it |
-| `src/run_config.rs` | `[run]`: the program's most cores and whether its GPU maps stay on the CPU (spec 4.9, 15.2) |
+| `src/default_caps.rs` | `[capabilities] default` (spec 8.1, decision 0148): what every function of a package may use without writing `uses` |
+| `src/run_config.rs` | `[run]`: the program's most cores and whether its GPU maps stay on the CPU (spec 4.9, 15.2), and the NaN watch (5.9) |
 | `src/limits.rs` | File and function length limits, with a suggested split (spec 12.1) |
 | `src/type_unions.rs` | `type Item = String \| Int` (spec 2.6): a `type` line of bare names that are all types made an inline union's name, before names are resolved |
+| `src/variants.rs` | Methods written more than once with one name (spec 2.16, decision 0136), renamed `mul#2`, `mul#3` … before names are resolved |
 | `src/operators.rs` | Operators on a program's own types made into the method calls they stand for, once checked (spec 2.16) |
+| `src/indexing.rs` | Indexing and slicing on a program's own types made into the method calls they stand for, once checked (spec 2.16) |
+| `src/tensors.rs` | `std.tensor`'s rules made plain code, once checked (spec 14.33): `Tensor<U>(t)` is `t.converted<U>()`, and a number given where a tensor is asked for becomes one |
+| `src/tables.rs` | A table's column, `t["amount"]`, made the call it stands for, once checked (spec 14.34) |
 | `src/frozen.rs` | Frozen values made into plain code, once checked (spec 2.20): a value frozen without a key is the value, a sealed one `(value, key)` |
 | `src/version.rs` | What built a program (spec 10.5): the compiler's version and commit (from `build.rs`), the text each executable carries, and finding it again |
 | `build.rs` | Records the commit the compiler is built from |
 | `src/schema.rs` | The JSON Schema of a type: what `ask<T>` sends the model (spec 8.4) and `json.schema<T>()` gives (2.12), for the interpreter and native code |
+| `tests/codes.rs` | Every message has a code, and the table knows the kind of every error the conformance tests expect (spec 13.6) |
+| `tests/fuzz.rs` | The compiler never panics on hostile input: seeded random and broken programs and `kavach.toml` files |
+| `tests/settings.rs` | Spec 10.11's list of settings matches the code, and `kavach.toml` is read once, when compiling |
+| `tests/syntax_first.rs` | A file with syntax errors gets only those (spec 13.6) |

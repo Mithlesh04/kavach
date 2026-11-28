@@ -36,6 +36,8 @@ Text constants are placed in the module's data, never as addresses from the comp
 | `src/loops.rs` | `for` over ranges and lists |
 | `src/calls.rs` | Calls of program functions and through function values: a closure's function borrows its closure (`kavach_kir::borrows`) |
 | `src/data.rs` | Heap values: text, lists, records, optionals; values as 64-bit slots |
+| `src/bytes.rs` | `b[i]` on `Bytes` (spec 2.13): the address and length from the runtime, a bounds check and one load |
+| `src/maps.rs` | `m[k] ?? d` on a map with text keys and plain values, read in place as the LLVM backend does |
 | `src/ops.rs` | Operators and conversions, with overflow and division checks |
 | `src/pointers.rs` | Reads and writes through a `Ptr` (spec 6.4): one load or store |
 | `src/inline.rs` | Heap access in generated code: reference counts, items, fields, `push`, in-place changes |

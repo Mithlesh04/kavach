@@ -4,12 +4,16 @@ A development interpreter ([decision 0014](../../docs/decisions/0014-development
 
 It follows the spec's run-time rules: integer overflow and division by zero panic (5.6), contracts are checked (7.4), exact `Decimal` math (2.1), values print like literals (1.11), and exit codes are 1 for an error from `main` and 101 for a panic (5.8).
 
-Not supported yet: agents, capabilities, `ask` and `unsafe` (Phase 2 and the native backend).
+Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run only in native code; a program that reaches them is told to run with `kavach run --native`.
 
 | File | Job |
 |---|---|
 | `src/lib.rs` | `run` and `test`, run on a thread with a large stack |
 | `src/interp.rs` | State, function calls with `require`/`ensure`, invariants, test mode |
+| `src/contracts.rs` | Contracts while the program runs (spec 7): `require`, `ensure` and record invariants |
+| `src/receivers.rs` | A method call's receiver, worked out before its arguments (spec 3.10), and the methods that change it in place |
+| `src/places.rs` | The place an assignment stores into: a variable's field, item, slice or tuple element, reached step by step |
+| `src/destructure.rs` | Destructuring (spec 1.12): one part of a list, map or record, with its default where it is missing |
 | `src/eval.rs` | Expressions |
 | `src/module_consts.rs` | Module constants (spec 1.13): each worked out on first read and kept, all before `main` |
 | `src/reflect.rs` | `std.reflect`'s answers (spec 14.32), given as the compiler worked them out, and `reflect.type_of` |
@@ -21,6 +25,13 @@ Not supported yet: agents, capabilities, `ask` and `unsafe` (Phase 2 and the nat
 | `src/frozen.rs` | `f.unfreeze(key: k)` (spec 2.20): the sealed value's key checked, its value given back |
 | `src/inout.rs` | `inout` arguments: lent to a call that can't fail, then written back (spec 3.9) |
 | `src/ops.rs` | Operators, with overflow checks per integer type |
+| `src/bigint.rs` | `BigInt` (spec 2.1, decision 0041): the constants the checker worked out, arithmetic and conversions |
+| `src/wide.rs` | Whole numbers of a `bits` type wider than 64 (spec 2.1), worked through `kavach_runtime_core::wide` as native code does |
+| `src/conversions.rs` | `T(value)` between built-in types (spec 2.1): a number that doesn't fit panics, or under `try` fails with a `SizeError` |
+| `src/distinct.rs` | Distinct types (spec 2.21): a value is the value it holds, as in native code |
+| `src/enums.rs` | Enums (spec 2.6): `Type.all()`, `Type.parse`, `Type.from`, `v.name()` and `v.value()` |
+| `src/slicing.rs` | Indexing and slicing (spec 2.19), with the rules native code shares in `kavach_runtime_core::slices` |
+| `src/items.rs` | A list's items, and the most it may hold when made with `List.capacity(n)` (spec 2.2) |
 | `src/panic_places.rs` | Where a panic is shown: one from the standard library's code, leaving it for the program's, points at the program's call (spec 5.6); the functions a crash report lists (14.30) |
 | `src/builtins.rs` | Prelude functions and methods of built-in types |
 | `src/shown.rs` | Values as `print` shows them, `Display` too (spec 1.11); `print` and `debug` with several values, `sep:` and `end:` (1.10) |
@@ -32,6 +43,8 @@ Not supported yet: agents, capabilities, `ask` and `unsafe` (Phase 2 and the nat
 | `src/fake_net.rs` | The fake network of generated tests (spec 11.5): connections that fail, or reach a fake server answering HTTP with HTTP |
 | `src/files.rs` | Files read as a `for` loop goes: `fs.lines`, `fs.chunks` (spec 14.3), from disk or from a generated test's memory |
 | `src/tasks.rs` | Tasks (spec 9): each on its own thread, taking turns through the scheduler in `runtime/core` |
+| `src/baton.rs` | How values cross between task threads (spec 9, decision 0146): only the task holding the turn touches a value |
+| `src/arena.rs` | `arena { … }` (spec 6.3): it waits for the tasks spawned in it before it ends, as native code does |
 | `src/task_errors.rs` | An error nobody reads (spec 9.1): printed when the last holder of its task lets it go |
 | `src/task_waits.rs` | Waits in a task: for another task, until a time, for the tasks a call spawned; where a cancelled task stops (spec 9.1, 9.2, 9.6) |
 | `src/parallel_map.rs` | `items.parallel_map(f, max: m)` (spec 9.3): a task for each item, the first error in order ends the call |
@@ -51,17 +64,24 @@ Not supported yet: agents, capabilities, `ask` and `unsafe` (Phase 2 and the nat
 | `src/std_time.rs` | `std.time` (spec 14.4): clocks, sleeping, intervals, `time.after` |
 | `src/json_decode.rs` | `json.decode<T>`: JSON into typed values, with defaults and exact error paths |
 | `src/json.rs` | `Json` and `std.json` (spec 2.12): parsing, writing, encoding, literals, `j["key"]`, printing |
+| `src/json_encode.rs` | Values as JSON (spec 2.12, decision 0132): `secret` fields hidden by `json.of`, whole values kept for the journal and other processes |
+| `src/json_texts.rs` | `json.decode_texts<T>` and `json.encode_texts` (spec 2.12): a record read from, and written as, one text for each field |
+| `src/grouped_sums.rs` | `xs.group_by(key).map_values(g => g.sum(f))` in one pass, with no groups made, as native code runs it (spec 14.2) |
 | `src/cli.rs` | `cli.parse<T>()`: options from a record's fields, and the usage text |
 | `src/agents.rs` | Agents (spec 8.2, 8.3): `start`, handlers, capability calls through the guard, dry runs and test fakes |
 | `src/guard.rs` | An agent's limits and approvals, evaluated per call; the bookkeeping is `runtime/core`'s |
 | `src/ai.rs` | `ask<T>` (spec 8.4): through the guard, the model call, the answer checked against `T` |
+| `src/ai/count.rs` | `ai.count(prompt)` (spec 8.4): a prompt's input tokens, counted by the model's provider or estimated offline |
 | `src/ai_checks.rs` | Each `Model` checked by its provider's `check` while the program is compiled (spec 8.4) |
+| `src/literal_checks.rs` | Tagged literals checked while the program is compiled (spec 10.15): each tag's checker runs on its literals' text |
+| `src/tagged_templates.rs` | Tagged templates with parameters (spec 10.15, decision 0142): the tag's record, its `params` holding the values |
 | `src/journal.rs` | Durable agents (spec 8.5, decision 0025): events and calls written to the journal (`runtime/core`), and events run again after a crash |
 | `src/run.rs` | The two ways to run a file: `main` and its tests (`example` and `test`) |
 | `src/std_crypto.rs` | `std.crypto` (spec 14.19), from `runtime/net` |
 | `src/std_base64.rs` | `std.base64` (spec 14.20), from `runtime/core` |
 | `src/std_compress.rs` | `std.compress` (spec 14.21), from `runtime/core` |
 | `src/std_writers.rs` | `FileWriter` (spec 14.3), on real files or the fake file system of `kavach test` |
+| `src/std_fs.rs` | A file's details and permissions, renaming, and copying and removing a folder (spec 14.3), through `kavach_runtime_core::file_info` |
 | `src/std_log.rs` | `std.log` (spec 14.12): events, spans and seeds run as blocks given to a call (4.8), metrics, to the collector of `[log.otlp]` |
 | `src/std_gpu.rs` | `std.gpu`'s drawing (spec 14.24), from `runtime/gpu/src/draw.rs` |
 | `src/gpu_choice.rs` | Choosing a GPU (spec 15.6): the start's check of every GPU the code names, and `gpu.on`, `on:` and `on gpu(n)`, whose maps run on the CPU here |
@@ -75,7 +95,9 @@ Not supported yet: agents, capabilities, `ask` and `unsafe` (Phase 2 and the nat
 | `src/hot.rs` | `kavach run --hot` (spec 10.5): the program's generations, each call and lambda run in its own, calls finding the newest version of a function, and a reload at a call when only bodies changed |
 | `src/std_app.rs` | `std.app` (spec 14.30): folders, crash reports and dialogs; under `kavach test`, fake folders |
 | `src/std_math.rs` | `std.math`'s functions of floats (spec 14.5): a `Float32` worked out as a `Float` and rounded once |
+| `src/std_matrix.rs` | `matrix.product_id`, behind `std.tensor`'s `@` (spec 14.33), through `kavach_runtime_matrix` as native code does |
 | `src/text_methods.rs` | Text methods that came from `std.text`, and those added with them (spec 14.2), from `runtime/core` |
 | [src/testing/](src/testing/README.md) | Generated tests: values, shrinking, found cases, fix suggestions (spec 11) |
+| `src/tests.rs` | Tests of whole programs run by the interpreter: speed traps, and what `kavach test` finds |
 
-Tests live in [tools/cli/tests/conformance.rs](../../tools/cli/tests/conformance.rs): every conformance test, plus examples 01–04.
+Tests live in [tools/cli/tests/conformance.rs](../../tools/cli/tests/conformance.rs), which runs every conformance test, and in `src/tests.rs`.

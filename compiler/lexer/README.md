@@ -19,6 +19,7 @@ let lexed = kavach_lexer::lex("let total = 1 +\n    2");
 | `tests/tokens.rs` | Table-driven tests: source → expected tokens |
 | `tests/spec_sync.rs` | Keywords match spec 1.6; every conformance test and example lexes as expected |
 | `tests/random_input.rs` | 3,000 random inputs: no panics, valid spans, balanced strings |
+| `tests/common/mod.rs` | Shared test helpers: tokens shown as short text, so tests read like the source |
 
 ## Design notes
 
