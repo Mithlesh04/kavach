@@ -10,10 +10,18 @@
 //! does. Out of stack, the line is ignored: inlining changes how big
 //! each frame is, so the stack can run out in another function.
 //!
-//! It covers a selection, so it runs in minutes: the conformance tests
-//! of control flow and of memory (spec 4 and 6, where the passes do the
-//! most) and the loop benchmarks. Some speedups happen during lowering
-//! and stay on (`compiler/kir/README.md`).
+//! The programs: every conformance test and example the interpreter
+//! runs, and every benchmark in `benchmarks/<topic>/kavach/`. Each is
+//! built twice, so all of them take long; by default the test checks
+//! the control-flow and memory chapters (spec 4 and 6, where the passes
+//! do the most), the loop benchmarks, and one in eight of the others,
+//! chosen by a hash of the path, so the choice stays put as files come
+//! and go. `KAVACH_PASSES_OFF_ALL=1` checks every one, and
+//! `KAVACH_PASSES_OFF_ALL=2/3` the second of three parts, so a long run
+//! can be split. With two workers on Windows (2026-11-29), the default
+//! was 288 programs in 17 to 22 minutes, and half of all 745 in 62 minutes.
+//! Some speedups
+//! happen during lowering and stay on (`compiler/kir/README.md`).
 
 // For `Running`, which `programs::each` uses; not its interpreter run.
 #[allow(dead_code)]
@@ -21,11 +29,54 @@ mod common;
 #[path = "common/programs.rs"]
 mod programs;
 
-use kavach_driver::{Options, compile};
-use programs::{kav_files, panic_line, test_args};
+use programs::{kav_files, panic_line, runnable, test_args};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
+
+/// The folders checked in full even by default.
+const FOCUS: [&str; 3] = [
+    "tests/conformance/04-control-flow/",
+    "tests/conformance/06-memory/",
+    "benchmarks/loops/kavach/",
+];
+
+/// Which part `KAVACH_PASSES_OFF_ALL` asks for: `1` is every program,
+/// `k/n` the `k`th of `n` parts; `None`, the default selection.
+fn part() -> Option<(u64, u64)> {
+    let v = std::env::var("KAVACH_PASSES_OFF_ALL").ok()?;
+    let (k, n) = v.split_once('/').unwrap_or((&v, "1"));
+    let (k, n) = (k.trim().parse().ok()?, n.trim().parse().ok()?);
+    (1..=n).contains(&k).then_some((k, n))
+}
+
+/// Whether the program named `name` (its path from the repository's
+/// root, with `/`) is checked: those in its part, or by default those
+/// in a focus folder and one in eight of the others.
+fn chosen(name: &str, part: Option<(u64, u64)>) -> bool {
+    // FNV-1a, so the sample is the same on every machine and run.
+    let hash = name.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+    });
+    match part {
+        Some((k, n)) => hash % n == k - 1,
+        None => FOCUS.iter().any(|f| name.starts_with(f)) || hash % 8 == 0,
+    }
+}
+
+/// What a program printed, with each time a benchmark measured
+/// (`12 ms`) read as `_ ms`, as it differs from run to run.
+fn without_times(stdout: &[u8]) -> String {
+    let text = String::from_utf8_lossy(stdout);
+    let words: Vec<&str> = text.split(' ').collect();
+    let read = words.iter().enumerate().map(|(i, w)| {
+        let timed = !w.is_empty()
+            && w.bytes().all(|b| b.is_ascii_digit())
+            && words.get(i + 1).is_some_and(|next| next.starts_with("ms"));
+        if timed { "_" } else { w }
+    });
+    read.collect::<Vec<_>>().join(" ")
+}
 
 /// What one program printed, for the message when they differ.
 fn said(how: &str, out: &Output) -> String {
@@ -63,8 +114,13 @@ fn build_and_run(
     if !built.status.success() {
         return Err(String::from_utf8_lossy(&built.stderr).into());
     }
+    // Every `map` with a `gpu fn` on the CPU. A GPU may fuse a multiply
+    // with an add (spec 15.2), and while it opens the first `map`s run on
+    // the CPU, so the last digits `benchmarks/gpu/kavach/frames.kav`
+    // printed changed with how many frames each build ran on the CPU.
     Ok(Command::new(exe)
         .env("KAVACH_CHECK_LEAKS", "1")
+        .env("KAVACH_GPU", "off")
         .args(args)
         .stdin(Stdio::null())
         .output()
@@ -72,24 +128,23 @@ fn build_and_run(
 }
 
 /// Program `n` at `path` built both ways and compared: `None` when it
-/// doesn't build natively, else its name and how the two runs differ.
-fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Option<(String, Vec<String>)> {
+/// isn't chosen or doesn't build natively, else its name and how the two
+/// runs differ.
+fn check(
+    n: usize,
+    path: &Path,
+    root: &Path,
+    out_dir: &Path,
+    part: Option<(u64, u64)>,
+) -> Option<(String, Vec<String>)> {
+    let name = path.strip_prefix(root).unwrap_or(path);
+    let name = name.display().to_string().replace('\\', "/");
+    if !chosen(&name, part) {
+        return None;
+    }
     let src = fs::read_to_string(path).unwrap();
-    if src.contains("// expect compile error") || src.contains("// expect test") {
-        return None;
-    }
-    let compiled = match kavach_driver::project_sources(path) {
-        Some(sources) => kavach_driver::compile_sources(sources, Options::default()),
-        None => compile(&src, &path.to_string_lossy(), Options::default()),
-    };
-    if compiled.has_errors() || kavach_kir::lower(&compiled).is_err() {
-        return None;
-    }
-    let name = path
-        .strip_prefix(root)
-        .unwrap_or(path)
-        .display()
-        .to_string();
+    let compiled = runnable(path, &src)?;
+    kavach_kir::lower(&compiled).ok()?;
     let args = test_args(&src);
     let exe = |how: &str| out_dir.join(format!("p{n}-{how}{}", std::env::consts::EXE_SUFFIX));
     let on = build_and_run(path, None, &exe("on"), &args);
@@ -104,13 +159,8 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Option<(String, 
                 .iter()
                 .filter_map(|(how, e)| Some(format!("{how}: {}", e.as_ref()?)));
             let failed: Vec<String> = failed.collect();
-            return Some((
-                name.clone(),
-                vec![format!(
-                    "{name}: kavach build failed: {}",
-                    failed.join("; ")
-                )],
-            ));
+            let found = format!("{name}: kavach build failed: {}", failed.join("; "));
+            return Some((name, vec![found]));
         }
     };
     let mut found = Vec::new();
@@ -120,7 +170,14 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Option<(String, 
             found.push(format!("{name} ({how}): leaked memory: {}", stderr(out)));
         }
     }
-    if on.stdout != off.stdout
+    let stdout = |o: &Output| {
+        if name.starts_with("benchmarks/") {
+            without_times(&o.stdout)
+        } else {
+            String::from_utf8_lossy(&o.stdout).into()
+        }
+    };
+    if stdout(&on) != stdout(&off)
         || on.status.code() != off.status.code()
         || panic_line(&stderr(&on)) != panic_line(&stderr(&off))
     {
@@ -135,14 +192,22 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Option<(String, 
 
 #[test]
 fn programs_do_the_same_with_the_passes_off() {
+    let part = part();
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let mut files: Vec<PathBuf> = Vec::new();
-    for dir in [
-        "tests/conformance/04-control-flow",
-        "tests/conformance/06-memory",
-        "benchmarks/loops/kavach",
-    ] {
-        kav_files(&root.join(dir), &mut files);
+    kav_files(&root.join("tests/conformance"), &mut files);
+    kav_files(&root.join("examples"), &mut files);
+    // Each benchmark's Kavach side; not `ai-writes/` (functions graded
+    // by hidden tests, with no `main`) or `mistakes/` (wrong programs,
+    // one of which never ends).
+    let mut topics: Vec<PathBuf> = fs::read_dir(root.join("benchmarks"))
+        .unwrap()
+        .map(|e| e.unwrap().path().join("kavach"))
+        .filter(|p| p.is_dir())
+        .collect();
+    topics.sort();
+    for topic in &topics {
+        kav_files(topic, &mut files);
     }
     // Cargo's folder for a test's own files, on the build drive.
     let out_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
@@ -152,7 +217,7 @@ fn programs_do_the_same_with_the_passes_off() {
     fs::create_dir_all(&work).unwrap();
     let home = std::env::current_dir().unwrap();
     std::env::set_current_dir(&work).unwrap();
-    let results = programs::each(&files, |n, path| check(n, path, &root, &out_dir));
+    let results = programs::each(&files, |n, path| check(n, path, &root, &out_dir, part));
     std::env::set_current_dir(home).unwrap();
     let _ = fs::remove_dir_all(&out_dir);
     let (mut built, mut mismatches) = (Vec::new(), Vec::new());
@@ -171,5 +236,11 @@ fn programs_do_the_same_with_the_passes_off() {
         mismatches.join("\n")
     );
     // Guard against the selection silently shrinking.
-    assert!(built.len() >= 120, "only {} programs built", built.len());
+    // A part is a fifth smaller than its share at most.
+    let least = match part {
+        Some((_, 1)) => 1400,
+        Some((_, n)) => 1400 * 4 / 5 / n as usize,
+        None => 280,
+    };
+    assert!(built.len() >= least, "only {} programs built", built.len());
 }

@@ -53,7 +53,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/integration.rs` | Every program in `tests/integration/` passes `kavach test` |
 | `tests/stdlib.rs` | The standard library modules written in Kavach pass `kavach test` |
 | `tests/native.rs` | Native code must match the interpreter on every program it supports |
-| `tests/passes_off.rs` | The differential test: control-flow and memory conformance programs and the loop benchmarks built with `KAVACH_PASSES=none` behave as with every pass (spec 10.11) |
+| `tests/passes_off.rs` | The differential test: conformance programs, examples and benchmarks built with `KAVACH_PASSES=none` behave as with every pass (spec 10.11); by default chapters 4 and 6, the loop benchmarks and one in eight of the rest, all of them with `KAVACH_PASSES_OFF_ALL=1`, or one part of them with `2/3` |
 | `tests/times.rs` | `KAVACH_TIMES=1` prints each compiler stage's time, in order, for `build` and `run --native` (spec 10.11) |
 | `tests/big_match.rs` | A `match` with many arms builds in time that grows with its arms |
 | `tests/size.rs` | A program pays only for what it uses: "hello world" links none of the runtime's features (decision 0024) |

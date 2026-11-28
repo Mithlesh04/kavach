@@ -12,8 +12,7 @@ mod common;
 #[path = "common/programs.rs"]
 mod programs;
 
-use kavach_driver::{Options, compile};
-use programs::{kav_files, panic_line, test_args};
+use programs::{kav_files, panic_line, runnable, test_args};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -22,19 +21,6 @@ use std::process::Command;
 /// doesn't support it, else its name and how its native runs differ
 /// from the interpreter.
 type Checked = Option<(String, Vec<String>)>;
-
-/// The program at `path`, checked, when it is one the interpreter runs
-/// (not a compile-error test or a test of `kavach test`).
-fn runnable(path: &Path, src: &str) -> Option<kavach_driver::Compiled> {
-    if src.contains("// expect compile error") || src.contains("// expect test") {
-        return None;
-    }
-    let compiled = match kavach_driver::project_sources(path) {
-        Some(sources) => kavach_driver::compile_sources(sources, Options::default()),
-        None => compile(src, &path.to_string_lossy(), Options::default()),
-    };
-    (!compiled.has_errors()).then_some(compiled)
-}
 
 /// Runs program `n` at `path` in the interpreter, with `run --native` and
 /// as an executable from `kavach build`, and compares them.

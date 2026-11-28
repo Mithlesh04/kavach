@@ -3,11 +3,12 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! What the test targets that run many programs natively share
-//! (`native.rs`, `passes_off.rs`): finding the programs, their
-//! arguments, the first line of a panic, and running a check on each
+//! (`native.rs`, `passes_off.rs`): finding the programs, which of them
+//! run, their arguments, the first line of a panic, and running a check on each
 //! program, several at once. A module of its own (`#[path]`), so the
 //! targets that don't run programs this way don't see it unused.
 
+use kavach_driver::{Options, compile};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -31,6 +32,19 @@ pub fn kav_files(dir: &Path, out: &mut Vec<PathBuf>) {
             out.push(path);
         }
     }
+}
+
+/// The program at `path`, checked, when it is one the interpreter runs
+/// (not a compile-error test or a test of `kavach test`).
+pub fn runnable(path: &Path, src: &str) -> Option<kavach_driver::Compiled> {
+    if src.contains("// expect compile error") || src.contains("// expect test") {
+        return None;
+    }
+    let compiled = match kavach_driver::project_sources(path) {
+        Some(sources) => kavach_driver::compile_sources(sources, Options::default()),
+        None => compile(src, &path.to_string_lossy(), Options::default()),
+    };
+    (!compiled.has_errors()).then_some(compiled)
 }
 
 /// The first line of a panic or of `main`'s error, and the line number
