@@ -14,9 +14,10 @@ fancy-regex = "0.20"
 rpassword = { version = "7", optional = true }
 # Whole numbers of any size, `BigInt` (decision 0041).
 num-bigint = "0.4"
-# Time zones from the IANA database: the system's, or a copy built in on
-# Windows (decision 0064).
-jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-zoneinfo", "tzdb-bundle-platform"] }
+# Time zones from the IANA database: the system's where there is one
+# (decision 0064), and a copy built in for when there is none, on every
+# system but macOS (below; decision 0150).
+jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-zoneinfo"] }
 # The system clipboard, text only (decision 0066).
 arboard = { version = "3", default-features = false, optional = true }
 # Serial ports (decision 0068).
@@ -35,6 +36,12 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 brotli = "9"
 lz4_flex = "0.14"
 zstd = { version = "0.14", optional = true }
+
+# The zone database's copy: used on Linux when the system has none (slim
+# containers lack tzdata), and always on Windows. macOS always has its
+# own, so it doesn't carry one (decision 0150).
+[target.'cfg(not(target_vendor = "apple"))'.dependencies]
+jiff = { version = "0.2", default-features = false, features = ["tzdb-bundle-always"] }
 
 [features]
 default = ["devices", "zstd"]
