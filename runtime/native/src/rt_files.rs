@@ -121,7 +121,11 @@ unsafe fn read_into(file: &std::fs::File, at: *mut u8, len: usize) -> std::io::R
         let e = std::io::Error::last_os_error();
         // A pipe whose writer closed is at its end, as `File::read` says.
         const BROKEN_PIPE: i32 = 109;
-        return if e.raw_os_error() == Some(BROKEN_PIPE) { Ok(0) } else { Err(e) };
+        return if e.raw_os_error() == Some(BROKEN_PIPE) {
+            Ok(0)
+        } else {
+            Err(e)
+        };
     }
     Ok(n as usize)
 }
