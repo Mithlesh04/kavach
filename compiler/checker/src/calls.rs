@@ -316,12 +316,11 @@ impl Checker<'_> {
             let want = &params[index].1;
             let actual = self.value(&a.value, Some(want));
             self.rethrow = passing.take();
-            self.fitting = Some(self.made(&a.value));
             self.frozen.at = Some((callee, index, a.value.span));
             self.frozen.at_name = crate::frozen::shown(&a.value);
-            let fits = self.coerce(&actual, want) || self.number_as_tensor(&a.value, &actual, want);
+            let fits = self.fits(&actual, want, crate::fits::Flow::Value(&a.value))
+                || self.number_as_tensor(&a.value, &actual, want);
             self.frozen.at = None;
-            self.fitting = None;
             if !fits {
                 self.mismatch(&a.value, want, &actual);
             }

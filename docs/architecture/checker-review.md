@@ -299,6 +299,8 @@ Probes of these were all refused, with good messages:
 
 ## 6. Where the rules are written down
 
+**Done 2026-11-28** ([type-rules.md](type-rules.md): table 1, a first draft of table 2, and one entry point, `Checker::fits`, that every place a value goes asks; most of the direct `unify` calls work a type out, and are listed there).
+
 **Today:**
 
 - The **spec** is the source of truth for each rule, chapter by chapter. It is good at single rules and weak at their meeting points: 2.8 and 8.1 never say how interfaces and capabilities meet (finding 1), 7.5 and 8.1 disagree on calling function values (finding 11), 2.11 and 8.7 say "wherever their value goes" without listing the ways a value goes.

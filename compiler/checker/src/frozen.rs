@@ -248,7 +248,7 @@ impl Checker<'_> {
                     self.frozen.reads.insert((span.start, span.end));
                 }
                 let inner = (**inner).clone();
-                Some(self.coerce(&inner, expected))
+                Some(self.fits_ty(&inner, expected))
             }
             (a, Ty::Frozen(..)) if !open(a) => Some(false),
             _ => None,
@@ -350,11 +350,9 @@ impl Checker<'_> {
             && crate::constants::const_int(x).is_some();
         let actual = self.value(x, Some(t));
         self.range_operand = false;
-        self.fitting = Some(self.made(x));
         self.frozen.at = Some((Callee::Reads, 0, x.span));
-        let fits = self.coerce(&actual, t);
+        let fits = self.fits(&actual, t, crate::fits::Flow::Value(x));
         self.frozen.at = None;
-        self.fitting = None;
         if !fits {
             self.mismatch(x, t, &actual);
         }

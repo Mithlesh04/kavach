@@ -211,7 +211,9 @@ impl Checker<'_> {
                     let found = one(self, None);
                     let found = self.inf.resolve(&found);
                     let string = Ty::Prim(Prim::String);
-                    if !crate::text_views::is_text(&found) && !self.coerce(&found, &string) {
+                    if !crate::text_views::is_text(&found)
+                        && !self.fits(&found, &string, crate::fits::Flow::Value(&args[0].value))
+                    {
                         self.mismatch(&args[0].value, &string, &found);
                     }
                 }

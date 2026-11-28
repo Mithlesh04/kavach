@@ -30,9 +30,7 @@ impl Checker<'_> {
             Ty::Optional(_) => Ty::Optional(Box::new(inner)),
             _ => inner,
         };
-        self.fitting = Some(self.made(r));
-        let fits = self.coerce(&rt, &want);
-        self.fitting = None;
+        let fits = self.fits(&rt, &want, crate::fits::Flow::Value(r));
         if !fits {
             self.mismatch(r, &want, &rt);
         }

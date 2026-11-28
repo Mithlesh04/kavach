@@ -459,7 +459,7 @@ impl Checker<'_> {
     /// Conditions must be `Bool`; there is no truthiness (spec 4.1).
     pub(crate) fn condition(&mut self, cond: &Expr) {
         let t = self.value(cond, Some(&BOOL));
-        if !self.coerce(&t, &BOOL) {
+        if !self.fits(&t, &BOOL, crate::fits::Flow::Value(cond)) {
             let shown = self.show(&t);
             self.error(cond.span, format!("conditions must be `Bool`, not `{shown}`: there is no truthiness, so compare explicitly (for example `!= 0`)"));
         }

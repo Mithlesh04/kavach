@@ -381,7 +381,7 @@ impl Checker<'_> {
         for t in types {
             if matches!(self.inf.shallow(&result), Ty::Never) {
                 result = t;
-            } else if self.coerce(&t, &result) {
+            } else if self.fits(&t, &result, crate::fits::Flow::Typed) {
                 continue;
             } else if let Some(lifted) = self.with_none(&result, &t) {
                 // `none` in one branch makes the whole optional (spec 2.7).
@@ -408,6 +408,7 @@ impl Checker<'_> {
             return None;
         }
         let lifted = Ty::Optional(Box::new(self.inf.resolve(result)));
-        self.coerce(t, &lifted).then_some(lifted)
+        self.fits(t, &lifted, crate::fits::Flow::Typed)
+            .then_some(lifted)
     }
 }

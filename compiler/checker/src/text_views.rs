@@ -88,14 +88,20 @@ impl Checker<'_> {
         let int = Ty::Prim(Prim::Int);
         for a in &args[..at] {
             let found = self.value(&a.value, None);
-            if !self.coerce(&found, &int) {
+            if !self.fits(&found, &int, crate::fits::Flow::Value(&a.value)) {
                 self.mismatch(&a.value, &int, &found);
             }
         }
         let text = &args[at].value;
         let found = self.value(text, None);
         let found = self.inf.resolve(&found);
-        if !is_text(&found) && !self.coerce(&found, &Ty::Prim(Prim::String)) {
+        if !is_text(&found)
+            && !self.fits(
+                &found,
+                &Ty::Prim(Prim::String),
+                crate::fits::Flow::Value(text),
+            )
+        {
             let shown = self.show(&found);
             self.error(
                 text.span,
@@ -119,7 +125,7 @@ impl Checker<'_> {
         let found = self.value(right, if view { None } else { Some(&left) });
         let found = self.inf.resolve(&found);
         let fits = is_text(&found) || matches!(found, Ty::Error | Ty::Never);
-        if !fits && !self.coerce(&found, &left) {
+        if !fits && !self.fits(&found, &left, crate::fits::Flow::Value(right)) {
             self.mismatch(right, &left, &found);
         }
         true

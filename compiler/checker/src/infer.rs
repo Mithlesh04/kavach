@@ -155,7 +155,7 @@ impl Infer {
             }
             // `[Float]<len: 3>` and `[Float]<len: 2>` are two types; a
             // number on one side only is checked where a value is given
-            // (`Checker::coerce`, spec 2.9).
+            // (`Checker::fits`, spec 2.9).
             (Ty::Sized(x, k1, n1), Ty::Sized(y, k2, n2)) => {
                 k1 == k2 && self.unify(x, y) && self.unify(n1, n2)
             }

@@ -2,17 +2,45 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Whether a value of one type fits where another is needed: a `T`
-//! where a `T?` is, and a type where an interface it implements is.
+//! The one "fits" relation: whether a value of one type fits where
+//! another is needed. Every place a value goes asks `fits`, and each rule
+//! is decided in one place: table 1 of `docs/architecture/type-rules.md`
+//! lists them, with the function that decides each.
 
 use crate::checker::{Checker, impl_key_adt};
 use crate::ty::Ty;
+use kavach_ast::Expr;
 use std::collections::HashMap;
 
+/// How a value comes to where it is needed.
+#[derive(Clone, Copy)]
+pub(crate) enum Flow<'e> {
+    /// A value written here. A named function or a lambda it makes is
+    /// checked against a function type's `uses` limit once what it uses
+    /// is known (spec 3.4).
+    Value(&'e Expr),
+    /// A value known only by its type: one worked out elsewhere, as a
+    /// branch's.
+    Typed,
+}
+
 impl Checker<'_> {
-    /// Whether a value of type `actual` fits where `expected` is needed.
-    /// A `T` fits where a `T?` is expected (spec 2.7).
-    pub(crate) fn coerce(&mut self, actual: &Ty, expected: &Ty) -> bool {
+    /// Whether a value of type `actual` fits where `expected` is needed,
+    /// coming there as `flow` says.
+    pub(crate) fn fits(&mut self, actual: &Ty, expected: &Ty, flow: Flow) -> bool {
+        let made = match flow {
+            Flow::Value(e) => Some(self.made(e)),
+            Flow::Typed => None,
+        };
+        let outer = std::mem::replace(&mut self.fitting, made);
+        let fits = self.fits_ty(actual, expected);
+        self.fitting = outer;
+        fits
+    }
+
+    /// `fits`, for the value `fits` was asked about or a part of it: the
+    /// rules of table 1, in order. The first that applies decides.
+    pub(crate) fn fits_ty(&mut self, actual: &Ty, expected: &Ty) -> bool {
         // Numbers in types (spec 2.9).
         if let Some(fits) = self.coerce_sized(actual, expected) {
             return fits;

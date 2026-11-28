@@ -41,9 +41,7 @@ impl Checker<'_> {
                 self.count_mismatch(places.len(), items.len(), value.span)
             }
             Ty::Tuple(_) | Ty::Var(_) => {
-                self.fitting = Some(self.made(value));
-                let fits = self.coerce(&got, &want);
-                self.fitting = None;
+                let fits = self.fits(&got, &want, crate::fits::Flow::Value(value));
                 if !fits {
                     self.mismatch(value, &want, &got);
                 }

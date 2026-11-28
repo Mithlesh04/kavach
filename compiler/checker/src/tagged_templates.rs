@@ -103,7 +103,7 @@ impl Checker<'_> {
             return ParamConv::Json;
         }
         let t = self.value(x, None);
-        if self.coerce(&t, p) {
+        if self.fits(&t, p, crate::fits::Flow::Value(x)) {
             return ParamConv::Same;
         }
         // A number literal is an `Int` or a `Float` (spec 1.7).

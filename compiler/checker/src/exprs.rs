@@ -123,7 +123,7 @@ impl Checker<'_> {
                 };
                 for x in items {
                     let actual = self.value(x, Some(&item));
-                    if self.coerce(&actual, &item) {
+                    if self.fits(&actual, &item, crate::fits::Flow::Typed) {
                         continue;
                     }
                     // `[2, 3, [4, 5]]`: a list holds one type.

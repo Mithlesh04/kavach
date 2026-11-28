@@ -161,7 +161,7 @@ impl Checker<'_> {
             let found = self.value(&arg.value, None);
             let string = Ty::Prim(Prim::String);
             if !matches!(self.inf.resolve(&found), Ty::Prim(Prim::Char))
-                && !self.coerce(&found, &string)
+                && !self.fits(&found, &string, crate::fits::Flow::Value(&arg.value))
             {
                 self.mismatch(&arg.value, &string, &found);
             }

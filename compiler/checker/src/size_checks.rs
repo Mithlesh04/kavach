@@ -114,16 +114,16 @@ impl Checker<'_> {
         );
         match (&a, &e) {
             (Ty::Sized(ab, ak, an), Ty::Sized(eb, ek, en)) => {
-                Some(ak == ek && self.inf.unify(an, en) && self.coerce(ab, eb))
+                Some(ak == ek && self.inf.unify(an, en) && self.fits_ty(ab, eb))
             }
-            (Ty::Sized(ab, ..), _) if !matches!(e, Ty::Var(_)) => Some(self.coerce(ab, &e)),
+            (Ty::Sized(ab, ..), _) if !matches!(e, Ty::Var(_)) => Some(self.fits_ty(ab, &e)),
             (Ty::Var(_) | Ty::Error | Ty::Never, Ty::Sized(..)) => None,
             (_, Ty::Sized(..)) => Some(false),
             (_, Ty::Optional(inner))
                 if matches!(self.inf.shallow_keep(inner), Ty::Sized(..))
                     && !matches!(a, Ty::Optional(_) | Ty::Var(_)) =>
             {
-                Some(self.coerce(&a, inner))
+                Some(self.fits_ty(&a, inner))
             }
             _ => None,
         }

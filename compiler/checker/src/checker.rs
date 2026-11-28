@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! The checker's state and the helpers every part uses: errors, type
-//! display and mismatch messages (coercion is `coerce.rs`).
+//! display and mismatch messages (whether a value fits is `fits.rs`).
 
 use crate::Options;
 use crate::infer::{Infer, VarKind};
@@ -441,9 +441,7 @@ impl<'a> Checker<'a> {
     /// Checks `e` against `expected`, reporting a clear mismatch.
     pub(crate) fn check_expect(&mut self, e: &Expr, expected: &Ty) -> Ty {
         let actual = self.value(e, Some(expected));
-        self.fitting = Some(self.made(e));
-        let fits = self.coerce(&actual, expected);
-        self.fitting = None;
+        let fits = self.fits(&actual, expected, crate::fits::Flow::Value(e));
         if !fits {
             self.mismatch(e, expected, &actual);
         }

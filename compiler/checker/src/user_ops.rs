@@ -332,9 +332,7 @@ impl Checker<'_> {
             && crate::constants::const_int(r).is_some();
         let rt = self.value(r, Some(lt));
         self.range_operand = false;
-        self.fitting = Some(self.made(r));
-        let fits = self.coerce(&rt, lt);
-        self.fitting = None;
+        let fits = self.fits(&rt, lt, crate::fits::Flow::Value(r));
         if fits {
             return;
         }
