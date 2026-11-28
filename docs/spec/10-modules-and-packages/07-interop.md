@@ -101,6 +101,8 @@ fn main() ! LibraryError {
 }
 ```
 
+**Freeing memory across the line.** `alloc` and `free` (6.4) are the program's C library's `calloc` and `free`. So C code may free what Kavach allocated, and Kavach what C allocated, only when both use that one C library. On Linux and macOS a program has one. On Windows each library can bring its own: a C library built with the static C runtime (`/MT`) has a heap of its own, and memory freed in the wrong heap corrupts it, with no error at the time. Free memory with the library that allocated it: call the C library's own free function for what it gives, and give it only memory it may free, as its documentation says.
+
 ### Python and JavaScript (Phase 3)
 
 ```kavach

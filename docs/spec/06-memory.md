@@ -258,7 +258,7 @@ unsafe {
 | Operation | Does |
 |---|---|
 | `alloc(n)` | `n` values of `T`, set to zero, from C's `calloc`; the type comes from where the result goes (`const p: Ptr<Int32> = alloc(4)`) |
-| `free(p)` | Gives the memory back (C's `free`), so C code may free what Kavach allocated and the other way round |
+| `free(p)` | Gives the memory back (C's `free`), so C code may free what Kavach allocated and the other way round, when both use the same C library ([10.7](10-modules-and-packages/07-interop.md#c-phase-2)) |
 | `p.read(i)` | The `i`th value (from 0) |
 | `p.write(i, v)` | Sets the `i`th value to `v` |
 | `p.text()` | For a `Ptr<UInt8>`: a copy of the text there, up to the first zero byte, as C keeps text; `none` for a null pointer; bytes that aren't UTF-8 panic |

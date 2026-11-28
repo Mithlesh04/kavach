@@ -4,7 +4,9 @@
 
 //! Raw memory for `unsafe` code (spec 6.4) and text passed to C (10.7).
 //! The memory is C's own (`calloc` and `free`), so C code may free what
-//! Kavach allocated and the other way round. Reads and writes through a
+//! Kavach allocated and the other way round, when both use the same C
+//! library: on Windows a C library built with the static C runtime
+//! (`/MT`) has a heap of its own (spec 10.7). Reads and writes through a
 //! `Ptr` don't come here: the backends load and store in place
 //! (`compiler/kir/src/lower_ptr.rs`).
 
