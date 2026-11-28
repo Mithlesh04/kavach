@@ -10,10 +10,28 @@ use std::process::ExitCode;
 
 /// `kavach query <kind> <name> [file]`.
 pub(crate) fn query(kind: &str, name: &str, path: Option<&str>) -> ExitCode {
-    match index(path) {
-        Ok(index) => answer(kavach_ai::query(&index, kind, name)),
-        Err(code) => code,
+    // `type total:12` (a variable at a line) needs no index.
+    let found = match name.contains(':') {
+        true => Err(format!(
+            "no variable `{name}`: write a variable's name and a line where it is declared or used, as `total:12`"
+        )),
+        false => match index(path) {
+            Ok(index) => kavach_ai::query(&index, kind, name),
+            Err(code) => return code,
+        },
+    };
+    match found {
+        Err(e) if kind == "type" => answer(type_answer(name, path).ok_or(e)),
+        found => answer(found),
     }
+}
+
+/// `kavach query type` for a built-in type or a variable at a line,
+/// which the index doesn't hold (spec 13.2).
+fn type_answer(name: &str, path: Option<&str>) -> Option<String> {
+    let entry = path.map(str::to_string).or_else(project_entry)?;
+    let compiled = kavach_ai::compile_file(&entry, false).ok()?;
+    kavach_ai::type_answer(&compiled, name)
 }
 
 /// `kavach context <name> [file] [--budget N]`.

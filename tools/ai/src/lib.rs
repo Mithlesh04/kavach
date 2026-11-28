@@ -15,6 +15,7 @@ mod mcp;
 mod outline;
 mod query;
 mod store;
+mod types;
 
 pub use compile::compile_file;
 pub use context::{context, estimate_tokens};
@@ -24,3 +25,4 @@ pub use mcp::serve;
 pub use outline::{outline, outline_item};
 pub use query::query;
 pub use store::{NoIndex, index_for};
+pub use types::type_answer;
