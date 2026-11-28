@@ -15,7 +15,7 @@
 | `kavach run --tracy`, `kavach build --tracy` | Run or build the program with Tracy's client, so the Tracy profiler shows its spans, tasks and GPU work live (14.12) |
 | `kavach run --watch-nan`, `kavach build --watch-nan` | Run or build the program with the NaN watch: the first float operation that gives `NaN` panics, naming it (5.9) |
 | `kavach test` | Run generated and hand-written tests (chapter 11) |
-| `kavach fmt` | Format all code |
+| `kavach fmt [files or folders] [--check]` | Set the layout of the `.kav` files given, and of every `.kav` file in the folders given; with none, of the project's `src/` and `tests/` (12.7). `--check` only lists the files not formatted. An option it doesn't know, or a path that is neither a `.kav` file nor a folder, is an error: nothing is written |
 | `kavach add <name> --path <folder>` / `kavach add <name> --git <url> [--tag T \| --branch B \| --rev C] [--unsafe]` | Add a dependency, fetch it, write the capabilities it uses into its `can` and write `kavach.lock` (10.12) |
 | `kavach update` | Fetch every git dependency again at the tag, branch or commit `kavach.toml` asks for, and rewrite `kavach.lock` (10.12) |
 | `kavach audit` | List unsafe code, revealed secrets and capability use across all dependencies |

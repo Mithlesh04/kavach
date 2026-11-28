@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach fmt [file.kav] [--check]` (spec 10.5, 12.6): one style, no
-//! options. Without a file, it formats every `.kav` file of the project.
+//! `kavach fmt [files or folders] [--check]` (spec 10.5, 12.7): one
+//! style, no options. Without a path, it formats every `.kav` file of the
+//! project.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -25,22 +26,44 @@ fn kav_files(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// With `check`, only reports which files are not formatted (exit 1).
+/// With `check`, only reports which files are not formatted (exit 1). An
+/// unknown flag, or a path that is neither a `.kav` file nor a folder, is
+/// wrong usage (exit 2), found before any file is written.
 pub(crate) fn fmt(args: &[&str]) -> ExitCode {
-    let check = args.contains(&"--check");
-    let mut files: Vec<PathBuf> = args
-        .iter()
-        .filter(|a| a.ends_with(".kav"))
-        .map(PathBuf::from)
-        .collect();
-    if files.is_empty() {
+    let mut check = false;
+    let mut files: Vec<PathBuf> = Vec::new();
+    let mut paths = 0;
+    for &arg in args {
+        let path = Path::new(arg);
+        if arg == "--check" {
+            check = true;
+        } else if arg.starts_with('-') {
+            eprintln!(
+                "error: `kavach fmt` has no option `{arg}`: it takes `--check`, and files or folders"
+            );
+            return ExitCode::from(2);
+        } else if path.is_dir() {
+            paths += 1;
+            kav_files(path, &mut files);
+        } else if arg.ends_with(".kav") {
+            paths += 1;
+            files.push(PathBuf::from(arg));
+        } else {
+            eprintln!("error: `kavach fmt` formats `.kav` files and folders: {arg} is neither");
+            return ExitCode::from(2);
+        }
+    }
+    if paths == 0 {
         let Some(root) = crate::project::root() else {
-            eprintln!("error: give a file (`kavach fmt app.kav`) or run it inside a project");
+            eprintln!(
+                "error: give a file or folder (`kavach fmt app.kav`) or run it inside a project"
+            );
             return ExitCode::from(2);
         };
         kav_files(&root.join("src"), &mut files);
         kav_files(&root.join("tests"), &mut files);
     }
+    files.sort();
     let (mut changed, mut failed) = (0, 0);
     for f in &files {
         let src = match std::fs::read_to_string(f) {
