@@ -16,5 +16,5 @@ fn show<T: Describe>(item: T) -> String {
 }
 
 fn main() {
-    print(show(User(name: "Asha")))     // error: User does not declare `: Describe`
+    print(show(User(name: "Asha")))     // error: `User` does not implement `Describe`
 }

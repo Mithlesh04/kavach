@@ -13,5 +13,5 @@ fn norm(p: Point) -> Int {
 
 fn main() {
     print(norm(Point(x: 3, y: 4)))
-    print(norm((x: 3, y: 4)))      // error: an anonymous `(x: Int, y: Int)` is not a `Point`
+    print(norm((x: 3, y: 4)))      // error: expected `Point`, found `(x
 }

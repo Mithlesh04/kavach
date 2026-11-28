@@ -9,7 +9,7 @@ type Args {
 }
 
 pub fn limit() -> Int ! CliError uses Console {
-    const args = try cli.parse<Args>()     // error: `limit` uses Env, which its `uses` clause doesn't list
+    const args = try cli.parse<Args>()     // error: `limit` uses Env, but its `uses` clause doesn't list it
     args.limit
 }
 

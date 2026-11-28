@@ -5,5 +5,5 @@
 use std.log
 
 fn main() {
-    log.info("order 7 placed")      // error: String does not implement LogEvent
+    log.info("order 7 placed")      // error: `String` does not implement `LogEvent`
 }

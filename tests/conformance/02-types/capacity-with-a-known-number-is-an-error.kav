@@ -3,6 +3,6 @@
 // expect compile error
 
 fn main() {
-    let r: [Int] = List.capacity(5)     // error: write `List<max: 5>`
+    let r: [Int] = List.capacity(5)     // error: the limit is known while compiling
     print(r)
 }

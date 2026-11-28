@@ -2,7 +2,7 @@
 // Spec: 2.6
 // expect compile error
 
-type Shape = Circle(radius: Int = "big") | Dot    // error: the default is text, not Int
+type Shape = Circle(radius: Int = "big") | Dot    // error: expected `Int`, found `String`
 
 fn main() {
     print(Shape.Dot)

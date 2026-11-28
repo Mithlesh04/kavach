@@ -3,7 +3,7 @@
 // expect compile error
 
 extend<T> [T] {
-    fn len(self) -> Int {      // error: lists already have `len`
+    fn len(self) -> Int {      // error: `[T]` already has a method `len`
         0
     }
 }

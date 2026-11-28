@@ -8,5 +8,5 @@ fn same<T>(a: T, b: T) -> Bool {
 
 fn main() {
     print(same(1, 2))
-    print(same(1, "one"))      // error: `T` can't be both `Int` and `String`
+    print(same(1, "one"))      // error: expected `Int`, found `String`
 }

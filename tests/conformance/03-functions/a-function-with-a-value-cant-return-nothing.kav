@@ -4,7 +4,7 @@
 
 fn label(n: Int) -> Int {
     if n < 0 {
-        return                 // error: `label` must return an Int
+        return                 // error: `return` needs a value of type `Int` here
     }
     n
 }

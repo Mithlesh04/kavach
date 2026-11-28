@@ -2,7 +2,7 @@
 // Spec: 2.21
 // expect compile error
 
-type Ids = distinct [Int]       // error: a list can't be held
+type Ids = distinct [Int]       // error: a distinct type holds a built-in number, `Bool`, `Char` or `String`, not `[Int]`
 
 fn main() {
 }

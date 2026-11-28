@@ -5,5 +5,5 @@
 use std.fs
 
 pub fn has_notes(folder: String) -> Bool {
-    fs.exists(`{folder}/notes.txt`)     // error: `has_notes` is pub but doesn't say it uses Fs.read
+    fs.exists(`{folder}/notes.txt`)     // error: `has_notes` is `pub`, so it must say what it uses
 }

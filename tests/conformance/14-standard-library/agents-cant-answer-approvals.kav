@@ -9,7 +9,7 @@ capability Payments {
 }
 
 agent Bot {
-    can Payments.pay, Approvals      // error: Approvals can't be in can
+    can Payments.pay, Approvals      // error: an agent can't answer approvals
 
     on request(amount: Int) -> Int ! Error {
         try Payments.pay(amount)

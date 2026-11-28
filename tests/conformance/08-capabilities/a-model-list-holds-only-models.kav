@@ -11,6 +11,6 @@ fn careful() -> Model {
 }
 
 fn main() {
-    const v = ask<Verdict>("Fine?", model: [careful(), "claude-haiku-5-5"]) catch _e => Verdict(ok: false)    // error: expected Model, found String
+    const v = ask<Verdict>("Fine?", model: [careful(), "claude-haiku-5-5"]) catch _e => Verdict(ok: false)    // error: expected `Model`, found `String`
     print(v.ok)
 }

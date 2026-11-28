@@ -8,5 +8,5 @@ fn sum(p: (x: Int, y: Int)) -> Int {
 
 fn main() {
     print(sum((x: 1, y: 2)))
-    print(sum((x: 1, y: "two")))      // error: `y` is an Int, not text
+    print(sum((x: 1, y: "two")))      // error: expected `Int`, found `String`
 }

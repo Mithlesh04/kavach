@@ -10,6 +10,6 @@ type Step {
 }
 
 fn main() ! Error {
-    const s = try json.decode<Step>(`\{"name": "double", "run": "<function>"}`)     // error: a function can't be read from JSON
+    const s = try json.decode<Step>(`\{"name": "double", "run": "<function>"}`)     // error: `fn(Int) -> Int` can't be read from JSON
     print(s.name)
 }

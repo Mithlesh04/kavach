@@ -4,6 +4,6 @@
 
 fn main() {
     const p = (x: 1, y: 2)
-    p.x = 5      // error: `p` is a const; declare it with `let`
+    p.x = 5      // error: `p` is a `const`, so it can't change
     print(p.x)
 }

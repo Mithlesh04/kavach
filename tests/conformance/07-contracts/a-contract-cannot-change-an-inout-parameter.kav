@@ -3,7 +3,7 @@
 // expect compile error
 
 fn take(inout items: [Int]) -> Int
-    require items.pop() != none    // error: a contract can't change items
+    require items.pop() != none    // error: a contract can't change `items` with `pop`
 {
     items.len()
 }

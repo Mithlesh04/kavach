@@ -29,6 +29,6 @@ fn main() ! Error uses Window {
     const screen = try gpu.screen(win)
     const frame = try screen.frame()
     const tiles = gpu.pipeline(place, paint)
-    frame.draw(tiles, [Corner(x: 0.0, y: 0.0)])     // error: the fragment fn reads a texture: no textures:
+    frame.draw(tiles, [Corner(x: 0.0, y: 0.0)])     // error: this pipeline's fragment fn takes a `Texture` too
     frame.show()
 }

@@ -5,5 +5,5 @@
 fn main() {
     const xs: [Int] = [1, 2]
     print(Bytes(xs.map(x => UInt8(x))))   // fine: converted
-    print(Bytes(xs))                      // error: expected [UInt8], found [Int]
+    print(Bytes(xs))                      // error: expected `[UInt8]`, found `[Int]`
 }

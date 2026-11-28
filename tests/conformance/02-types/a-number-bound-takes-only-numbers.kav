@@ -8,6 +8,6 @@ type Point<T: Floating> {
 }
 
 fn main() {
-    const p = Point(x: "a", y: "b")     // error: T is Floating, and this is String
+    const p = Point(x: "a", y: "b")     // error: `T` must be `Float` or `Float32` (`T
     print(p.x)
 }

@@ -3,7 +3,7 @@
 // expect compile error
 
 fn add(item: Int, into: [Int]) -> [Int] {
-    into.push(item)            // error: copy it into a `let` first, or make it `inout`
+    into.push(item)            // error: `push` changes `into`, but it is a parameter
     into
 }
 

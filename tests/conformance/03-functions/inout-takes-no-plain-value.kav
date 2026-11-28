@@ -7,5 +7,5 @@ fn bump(inout n: Int) {
 }
 
 fn main() {
-    bump(5)                         // error: 5 is not a variable
+    bump(5)                         // error: `n` is `inout`, so its argument must be a `let` variable, or a field or item of one
 }

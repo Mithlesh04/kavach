@@ -23,5 +23,5 @@ gpu fragment fn glow(l: Lit) -> (Float32, Float32, Float32, Float32) {
 
 fn main() {
     const deep = 2 > 1
-    const _ = gpu.pipeline(place, glow, depth: deep)     // error: depth: is true or false as written
+    const _ = gpu.pipeline(place, glow, depth: deep)     // error: `depth:` is written `true` or `false`
 }

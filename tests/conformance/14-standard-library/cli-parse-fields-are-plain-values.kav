@@ -10,6 +10,6 @@ type Args {
 }
 
 fn main() ! Error {
-    const args = try cli.parse<Args>()     // error: the option `sizes` is a list
+    const args = try cli.parse<Args>()     // error: option `sizes` is `[Int]`
     print(args.sizes)
 }

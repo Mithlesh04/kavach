@@ -6,7 +6,7 @@ type Lit {
     position: (Float32, Float32, Float32, Float32)
 }
 
-gpu vertex fn place(x: Float32) -> Lit {     // error: the vertex is a record
+gpu vertex fn place(x: Float32) -> Lit {     // error: a `gpu vertex fn` takes the vertex, then the instance and the value shared by the draw if it has them
     Lit(position: (x, 0.0, 0.0, 1.0))
 }
 

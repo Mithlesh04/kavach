@@ -7,6 +7,6 @@ type User {
 }
 
 fn main() {
-    const { name: userName } = User(name: "Asha")   // error: variables use snake_case: user_name
+    const { name: userName } = User(name: "Asha")   // error: variables use snake_case: write `user_name`
     print(userName)
 }

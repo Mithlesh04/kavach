@@ -6,5 +6,5 @@ fn main() {
     const scores = [90, 75]
     const [first, second = 0] = scores
     print(second + 1)
-    print(first + 1)                // error: `first` is `Int?`
+    print(first + 1)                // error: expected a number, found `Int?`
 }

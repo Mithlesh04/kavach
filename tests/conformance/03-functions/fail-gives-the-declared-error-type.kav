@@ -10,7 +10,7 @@ fn parse_age(text: String) -> Int ! AgeError {
         fail AgeError.Empty
     }
     if text == "-" {
-        fail NameError.Blank       // error: `parse_age` fails with AgeError, not NameError
+        fail NameError.Blank       // error: expected `AgeError`, found `NameError`
     }
     Int(text) catch _ => fail AgeError.TooLarge(value: 0)
 }

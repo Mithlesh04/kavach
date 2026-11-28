@@ -4,7 +4,7 @@
 
 fn yes() {
     print("t")
-    1                   // error: yes has no `->`, so its last line can't be a value
+    1                   // error: `yes` has no `->`, so it returns nothing, but its last line is a value
 }
 
 fn main() {

@@ -13,6 +13,6 @@ type User {
 
 fn main() {
     const { home } = User(name: "Asha", home: Address(city: "Pune"))
-    home.city = "Delhi"             // error: `home` is a `const`; use `let`
+    home.city = "Delhi"             // error: `home` is a `const`, so it can't change
     print(home)
 }

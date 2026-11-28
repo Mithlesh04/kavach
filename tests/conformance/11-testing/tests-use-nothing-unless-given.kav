@@ -10,5 +10,5 @@ fn save(text: String) ! FsError uses Fs {
 
 test "writes a report" {
     print("writing")
-    try save("hi")                    // error: the test doesn't say `uses Fs`
+    try save("hi")                    // error: this test uses Fs, but a test runs with no capabilities unless given some
 }

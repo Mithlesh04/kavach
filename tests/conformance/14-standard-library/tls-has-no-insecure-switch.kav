@@ -5,6 +5,6 @@
 use std.net
 
 fn main() ! Error {
-    const conn = try net.connect_tls("example.com:443", verify: false)    // error: no such argument
+    const conn = try net.connect_tls("example.com:443", verify: false)    // error: `net.connect_tls` has no argument `verify`
     conn.close()
 }

@@ -15,5 +15,5 @@ fn random_only(fs: [fn() -> Int uses Random]) -> Int {
 fn main() {
     const any: fn() -> Int = talk
     const fs = [any]
-    print(random_only(fs))      // error: `[fn() -> Int]` sets no limit, and the list's type allows only Random
+    print(random_only(fs))      // error: expected `[fn() -> Int uses Random]`, found `[fn() -> Int]`
 }

@@ -2,7 +2,7 @@
 // Spec: 2.1
 // expect compile error
 
-const n: UInt<bits: 128> = 340282366920938463463374607431768211456     // error: doesn't fit in 128 bits
+const n: UInt<bits: 128> = 340282366920938463463374607431768211456     // error: `340282366920938463463374607431768211456` doesn't fit in `UInt<bits
 
 fn main() {
     print(n)

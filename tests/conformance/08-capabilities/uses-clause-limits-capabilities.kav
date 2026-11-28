@@ -5,5 +5,5 @@
 use std.fs
 
 fn save(path: String) -> Bool uses Fs.write {
-    fs.exists(path)             // error: Fs.read is not listed in `uses Fs.write`
+    fs.exists(path)             // error: `save` uses Fs.read, but its `uses` clause doesn't list it
 }

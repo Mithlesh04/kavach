@@ -3,7 +3,7 @@
 // expect compile error
 
 fn send(p: Ptr<UInt32>) {
-    p.write_volatile(65)            // error: raw memory outside unsafe
+    p.write_volatile(65)            // error: `.write_volatile` of a `Ptr` works on raw memory
 }
 
 fn main() {

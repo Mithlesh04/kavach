@@ -3,5 +3,5 @@
 // expect compile error
 
 fn main() uses Random {
-    print(random_ints(3, 0, 10))    // error: only the standard library may call it
+    print(random_ints(3, 0, 10))    // error: `random_ints` is for `std.tensor`
 }

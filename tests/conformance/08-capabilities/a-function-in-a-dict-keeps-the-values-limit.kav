@@ -9,6 +9,6 @@ fn talk() -> Int uses Net {
 }
 
 fn main() {
-    const handlers: {String: fn() -> Int uses Random} = {"a": talk}     // error: `talk` uses Net, but the value type allows only Random
+    const handlers: {String: fn() -> Int uses Random} = {"a": talk}     // error: `talk` uses Net, but the function type it is given as allows only Random
     print(handlers.len())
 }

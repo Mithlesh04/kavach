@@ -3,7 +3,7 @@
 // expect compile error
 
 fn with_zero(items: [Int]) -> [Int] {
-    items.push(0)       // error: items is a parameter; copy it into a `let` first
+    items.push(0)       // error: `push` changes `items`, but it is a parameter
     items
 }
 

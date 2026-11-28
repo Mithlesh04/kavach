@@ -5,7 +5,7 @@
 use std.app
 
 pub fn level() -> String uses Window {
-    const path: String = app.open_file("Load a level")      // error: open_file gives String?, not String
+    const path: String = app.open_file("Load a level")      // error: expected `String`, found `String?`
     path
 }
 

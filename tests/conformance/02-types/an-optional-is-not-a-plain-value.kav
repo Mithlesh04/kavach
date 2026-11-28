@@ -12,5 +12,5 @@ fn find(id: Int) -> Int? {
 
 fn main() {
     print(double(find(1) ?? 0))
-    print(double(find(1)))      // error: `Int?` is not an `Int`
+    print(double(find(1)))      // error: expected `Int`, found `Int?`
 }

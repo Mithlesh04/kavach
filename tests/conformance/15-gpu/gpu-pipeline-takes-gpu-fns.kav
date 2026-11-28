@@ -23,5 +23,5 @@ gpu fragment fn glow(l: Lit) -> (Float32, Float32, Float32, Float32) {
 }
 
 fn main() {
-    const _ = gpu.pipeline(place, glow)     // error: place is not a gpu vertex fn
+    const _ = gpu.pipeline(place, glow)     // error: `gpu.pipeline` takes a `gpu vertex fn` and a `gpu fragment fn`, by name
 }

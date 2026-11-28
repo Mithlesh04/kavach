@@ -10,7 +10,7 @@ fn main() {
     let kept = [0]
     arena {
         const xs = [1, 2, 3]
-        keep(kept, xs)          // error: xs was made in the arena and would be kept outside it
+        keep(kept, xs)          // error: this value was made inside the `arena`, and the `inout` argument could keep it outside
     }
     print(kept)
 }

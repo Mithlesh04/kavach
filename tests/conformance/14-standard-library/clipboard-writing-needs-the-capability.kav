@@ -5,7 +5,7 @@
 use std.clipboard
 
 pub fn copy(text: String) ! ClipboardError uses Console {
-    try clipboard.write_text(text)     // error: copy doesn't list Clipboard
+    try clipboard.write_text(text)     // error: `copy` uses Clipboard, but its `uses` clause doesn't list it
 }
 
 fn main() {

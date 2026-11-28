@@ -4,5 +4,5 @@
 
 fn main() {
     const n = 5
-    print(*n)                       // error: n is an Int, not a pointer
+    print(*n)                       // error: `*` reads through a pointer, and this is `Int`
 }

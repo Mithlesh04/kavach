@@ -7,7 +7,7 @@ fn main() {
     let grid = [0, 0, 0, 0]
     on cores for i in 0..2 {
         for j in 0..w {
-            grid[i * w + j] = 1    // error: `w` is a `let`
+            grid[i * w + j] = 1    // error: this changes `grid`, which every round shares
         }
     }
     w = 3

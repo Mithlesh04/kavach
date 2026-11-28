@@ -3,7 +3,7 @@
 // expect compile error
 
 fn check(f: fn(Int) -> Int, x: Int) -> Int
-    require f(x) > 0            // error: `f` may use capabilities; give it the type `fn(Int) -> Int uses ()`
+    require f(x) > 0            // error: `f` may use capabilities, and contracts must be pure
 {
     x
 }

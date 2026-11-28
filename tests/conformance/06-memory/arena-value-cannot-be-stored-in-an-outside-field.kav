@@ -10,7 +10,7 @@ fn main() {
     let b = Box(items: [])
     arena {
         const xs = [1, 2, 3]
-        b.items = xs            // error: xs was made in the arena and can't be kept outside it
+        b.items = xs            // error: this value was made inside the `arena` and can't be stored outside it
     }
     print(b.items)
 }

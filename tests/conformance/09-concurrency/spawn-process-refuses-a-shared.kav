@@ -8,6 +8,6 @@ fn bump(counter: Shared<Int>) -> Int {
 
 fn main() {
     const counter = Shared(0)
-    const job = spawn process bump(counter)     // error: a `Shared` value can't be copied into another process
+    const job = spawn process bump(counter)     // error: `Shared<Int>` can't be read from JSON
     print(job.wait() catch _ => 0)
 }

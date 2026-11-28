@@ -36,7 +36,7 @@ Every test is one `.kav` file named after the rule it checks (`const-cannot-be-r
 
 fn main() {
     const count = 1
-    count = 2           // error: count is a let, so it cannot change
+    count = 2           // error: `count` is a `const`
 }
 ```
 
@@ -47,7 +47,7 @@ fn main() {
 | `// Checks: misuse` | The test checks that wrong use is refused with an error value the program prints, not with a compile error or a panic. Optional; the docs site uses it to list the test as a "refused" case. The runner ignores it. |
 | `// expect output: …` | One line of standard output. Repeat it for each line, in order. Standard output must match these lines exactly. |
 | `// expect exit: N` | The exit code. Default: `0` when the program runs. |
-| `// expect compile error` | Compilation must fail. The line that must be reported ends with `// error: <why>`. The reason is for people; the runner checks only the line. |
+| `// expect compile error` | Compilation must fail. Each line that must be reported ends with `// error: <text>`, where `<text>` is part of the compiler's message for that line. The runner checks that compiling fails; the checker's own test (`compiler/checker/tests/spec_sync.rs`) checks that each marked line gets exactly one error, holding the text, and that no other line gets one (one mistake, one message). Another implementation may check only the lines, as its wording may differ. |
 | `// expect warning` | Compilation must succeed with a warning on each line that ends with `// warning: <why>`, and on no other line; then the program runs as usual. |
 | `// expect panic` | The program must stop with a panic (5.6). |
 | `// expect panic: <text>` | The panic message must contain `<text>`. Used only where the spec defines the message, e.g. contract failures (7.4). |
@@ -59,7 +59,7 @@ fn main() {
 ## Rules for writing tests
 
 - **One rule per file.** If a test checks two things, split it.
-- **Only use what the spec defines.** If a test needs something the spec doesn't say (for example the wording of a compiler error), don't guess: add it to the chapter's **Open questions** and leave the test out.
+- **Only use what the spec defines.** If a test needs something the spec doesn't say, don't guess: add it to the chapter's **Open questions** and leave the test out. The one exception is an `// error:` marker's text, which quotes this compiler's message: the spec leaves the wording to the implementation.
 - **Keep them tiny.** Most tests are under 20 lines.
 - **Expected output follows the printing rules** in spec [1.11](../../docs/spec/01-basics.md#111-how-values-are-printed).
 - When a spec rule changes, the test changes in the same commit (see [AGENTS.md](../../AGENTS.md)).

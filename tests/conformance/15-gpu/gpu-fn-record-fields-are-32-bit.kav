@@ -7,7 +7,7 @@ type Ball {
     vy: Float32
 }
 
-gpu fn fall(b: Ball) -> Float32 {       // error: `Ball.y` is a `Float`, 64 bits
+gpu fn fall(b: Ball) -> Float32 {       // error: `b` is a `Ball`, and a `gpu fn` works with `Float32`, `Int32`, `UInt32` and `Bool`, and records and tuples of 1 to 8 of them
     b.vy
 }
 

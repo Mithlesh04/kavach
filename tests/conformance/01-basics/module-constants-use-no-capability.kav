@@ -4,7 +4,7 @@
 
 use std.fs
 
-const text = fs.read_text("notes.txt") catch ""     // error: a module constant uses no capability
+const text = fs.read_text("notes.txt") catch ""     // error: `text` is a module constant, worked out before `main` starts, so it can't use a capability, and this uses `Fs.read`
 
 fn main() {
     print(text.len())

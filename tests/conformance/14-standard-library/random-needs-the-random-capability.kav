@@ -5,7 +5,7 @@
 use std.random
 
 pub fn roll() -> Int uses Console {
-    random.int(1, 7)                // error: roll doesn't list Random
+    random.int(1, 7)                // error: `roll` uses Random (through `int`), but its `uses` clause doesn't list it
 }
 
 fn main() {

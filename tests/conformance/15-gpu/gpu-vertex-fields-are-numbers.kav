@@ -12,7 +12,7 @@ type Lit {
     position: (Float32, Float32, Float32, Float32)
 }
 
-gpu vertex fn place(c: Corner) -> Lit {     // error: `Corner.lit` is a `Bool`
+gpu vertex fn place(c: Corner) -> Lit {     // error: a `gpu vertex fn` takes the vertex, then the instance and the value shared by the draw if it has them
     Lit(position: (c.x, c.y, 0.0, 1.0))
 }
 

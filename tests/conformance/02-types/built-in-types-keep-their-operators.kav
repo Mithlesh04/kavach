@@ -2,7 +2,7 @@
 // Spec: 2.16
 // expect compile error
 
-extend Int: Add {     // error: Int keeps its own operators
+extend Int: Add {     // error: `Int` keeps its own operators
 }
 
 fn main() {

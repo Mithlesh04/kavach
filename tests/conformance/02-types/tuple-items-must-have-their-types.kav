@@ -3,6 +3,6 @@
 // expect compile error
 
 fn main() {
-    const pair: (Int, String) = (200, 404)      // error: item 1 is an `Int`, not a `String`
+    const pair: (Int, String) = (200, 404)      // error: expected `String`, found `Int`
     print(pair)
 }

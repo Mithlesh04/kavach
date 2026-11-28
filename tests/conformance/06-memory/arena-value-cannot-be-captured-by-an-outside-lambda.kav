@@ -6,7 +6,7 @@ fn main() {
     let f = () => 0
     arena {
         const xs = [1, 2, 3]
-        f = () => xs.len()      // error: the lambda holds xs, made in the arena, and can't be kept outside it
+        f = () => xs.len()      // error: this value was made inside the `arena` and can't be stored outside it
     }
     print(f())
 }

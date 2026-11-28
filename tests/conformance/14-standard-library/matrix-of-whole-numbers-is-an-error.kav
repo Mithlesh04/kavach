@@ -6,6 +6,6 @@ use std.vec
 
 fn main() {
     const v: Vec3<Int> = Vec3(x: 1, y: 2, z: 3)
-    const m = Mat3.scaling(v)           // error: `Mat3` needs `T: Floating`, and `T` is `Int` here
+    const m = Mat3.scaling(v)           // error: `T` must be `Float` or `Float32` (`T
     print(m)
 }

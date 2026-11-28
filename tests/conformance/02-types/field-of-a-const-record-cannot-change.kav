@@ -9,6 +9,6 @@ type User {
 
 fn main() {
     const asha = User(name: "Asha", age: 31)
-    asha.age = 32      // error: `asha` is a const; use `let` or `with`
+    asha.age = 32      // error: `asha` is a `const`, so it can't change
     print(asha.age)
 }

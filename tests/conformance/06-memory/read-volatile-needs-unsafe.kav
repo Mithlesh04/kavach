@@ -3,7 +3,7 @@
 // expect compile error
 
 fn status(p: Ptr<UInt32>) -> UInt32 {
-    p.read_volatile()               // error: raw memory outside unsafe
+    p.read_volatile()               // error: `.read_volatile` of a `Ptr` works on raw memory
 }
 
 fn main() {

@@ -4,6 +4,6 @@
 
 fn main() {
     let n = 2
-    const xs: [Int]<max: n> = []     // error: `n` is known only while running
+    const xs: [Int]<max: n> = []     // error: a number in a type is a whole-number literal, a constant, or a number parameter
     print(xs)
 }

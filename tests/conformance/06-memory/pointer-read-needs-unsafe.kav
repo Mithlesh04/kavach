@@ -3,7 +3,7 @@
 // expect compile error
 
 fn second(p: Ptr<Int32>) -> Int32 {
-    p.read(1)                       // error: raw memory outside unsafe
+    p.read(1)                       // error: `.read` of a `Ptr` works on raw memory
 }
 
 fn main() {

@@ -6,7 +6,7 @@ type Box {
     n: Int
 
     fn size(self) -> Int { self.n }
-    fn size(self) -> Int { self.n * 2 }   // error: `size` is written twice
+    fn size(self) -> Int { self.n * 2 }   // error: the method `size` of `Box` is written twice
 }
 
 fn main() {

@@ -12,7 +12,7 @@ type Lit {
     tile: Int32
 }
 
-gpu vertex fn place(c: Corner) -> Lit {     // error: `tile` is an `Int32`
+gpu vertex fn place(c: Corner) -> Lit {     // error: `place` must give a record with the field `position
     Lit(position: (c.x, c.y, 0.0, 1.0), tile: 3)
 }
 

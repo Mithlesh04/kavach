@@ -4,7 +4,7 @@
 
 type User {
     name: String
-    age: Int = "zero"      // error: the default is text, and `age` is an Int
+    age: Int = "zero"      // error: expected `Int`, found `String`
 }
 
 fn main() {

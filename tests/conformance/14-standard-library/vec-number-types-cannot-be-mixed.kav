@@ -7,5 +7,5 @@ use std.vec
 fn main() {
     const a: Vec2<Int> = Vec2(x: 1, y: 2)
     const b: Vec2<Float> = Vec2(x: 1.0, y: 2.0)
-    print(a + b)                        // error: `+` on a Vec2<Int> takes a Vec2<Int>
+    print(a + b)                        // error: expected `Vec2<Int>`, found `Vec2<Float>`
 }

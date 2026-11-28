@@ -4,5 +4,5 @@
 
 fn main() {
     const fixed = [1, 2]
-    fixed.push(3)       // error: `fixed` is a `const`, so `push` can't change it
+    fixed.push(3)       // error: `push` changes `fixed`, but it is a `const`
 }

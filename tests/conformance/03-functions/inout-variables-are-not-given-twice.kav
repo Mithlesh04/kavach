@@ -8,5 +8,5 @@ fn add(inout n: Int, by: Int) {
 
 fn main() {
     let x = 1
-    add(x, x)                       // error: x is given as inout and again
+    add(x, x)                       // error: `x` is given as `inout` in this call, so it can't be another argument too
 }

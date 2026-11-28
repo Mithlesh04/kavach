@@ -4,5 +4,5 @@
 
 fn main() {
     const total = 1
-    const total = 2       // error: total is already declared in this scope
+    const total = 2       // error: `total` is already declared in this scope
 }

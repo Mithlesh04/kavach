@@ -3,5 +3,5 @@
 // expect compile error
 
 fn main() {
-    log_write(1, "order 7 placed")     // error: only std.log may write lines
+    log_write(1, "order 7 placed")     // error: `log_write` is for `std.log`
 }

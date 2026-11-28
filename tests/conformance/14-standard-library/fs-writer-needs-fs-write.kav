@@ -5,7 +5,7 @@
 use std.fs
 
 fn export(path: String) ! FsError uses Fs.read {
-    const w = try fs.create_writer(path)     // error: `export` uses Fs.write, which its `uses` clause doesn't list
+    const w = try fs.create_writer(path)     // error: `export` uses Fs.write (through `create_writer`), but its `uses` clause doesn't list it
     try w.write_text("rows")
     const _size = try w.finish()
 }

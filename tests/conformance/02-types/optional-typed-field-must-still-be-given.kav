@@ -10,6 +10,6 @@ type User {
 fn main() {
     const given = User(name: "Ravi", nickname: none)
     print(given.nickname ?? "-")
-    const u = User(name: "Asha")      // error: `nickname` must be given
+    const u = User(name: "Asha")      // error: missing field `nickname` for `User`
     print(u.nickname ?? "-")
 }

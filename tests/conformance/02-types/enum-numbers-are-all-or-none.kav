@@ -2,7 +2,7 @@
 // Spec: 2.6
 // expect compile error
 
-type Code = Ok = 200 | NotFound       // error: NotFound has no number
+type Code = Ok = 200 | NotFound       // error: `NotFound` has no value: give every variant of `Code` a value, or none
 
 fn main() {
     print(Code.Ok)

@@ -8,7 +8,7 @@ type User {
 }
 
 fn older(u: User) -> User {
-    u.age = u.age + 1   // error: u is a parameter; copy it into a `let` first
+    u.age = u.age + 1   // error: `u` is a parameter, so it can't change
     u
 }
 

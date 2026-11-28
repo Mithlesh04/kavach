@@ -7,7 +7,7 @@ interface Shape {
     fn name(self) -> String
 }
 
-type Square: Shape {     // error: `Square` has no method `name`
+type Square: Shape {     // error: `Square` says it implements `Shape`, so it needs the method `name`
     side: Int
 
     fn area(self) -> Int { self.side * self.side }

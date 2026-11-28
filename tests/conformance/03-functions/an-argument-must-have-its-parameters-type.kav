@@ -8,5 +8,5 @@ fn order(name: String, count: Int = 0) -> String {
 
 fn main() {
     print(order("a"))
-    print(order("a", 3.0))    // error: `count` is an Int, not a Float
+    print(order("a", 3.0))    // error: expected `Int`, found `Float`
 }

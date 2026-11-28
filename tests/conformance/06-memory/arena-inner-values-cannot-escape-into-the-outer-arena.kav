@@ -7,7 +7,7 @@ fn main() {
         let mid: [Int] = []
         arena {
             const xs = [1, 2, 3]
-            mid = xs            // error: xs was made in the inner arena and can't be kept outside it
+            mid = xs            // error: this value was made inside the `arena` and can't be stored outside it
         }
         mid
     }

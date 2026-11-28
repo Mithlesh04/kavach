@@ -8,6 +8,6 @@ fn grow(inout items: [Int], by: Int) {
 
 fn main() {
     let items = [1, 2]
-    grow(items, items.len())        // error: items is given as inout and read again
+    grow(items, items.len())        // error: `items` is given as `inout` in this call, so it can't be another argument too
     print(items)
 }

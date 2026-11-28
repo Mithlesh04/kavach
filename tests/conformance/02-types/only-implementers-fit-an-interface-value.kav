@@ -13,6 +13,6 @@ type Plain {
 }
 
 fn main() {
-    const d: Describe = Plain(n: 1)      // error: `Plain` does not implement `Describe`
+    const d: Describe = Plain(n: 1)      // error: expected `Describe`, found `Plain`
     print(d.describe())
 }

@@ -5,7 +5,7 @@
 use std.gpu
 
 pub fn count() -> Int {
-    gpu.devices().len()     // error: `count` is `pub`, so it must say it uses `Gpu`
+    gpu.devices().len()     // error: `count` is `pub`, so it must say what it uses
 }
 
 fn main() {

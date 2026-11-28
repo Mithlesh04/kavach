@@ -4,6 +4,6 @@
 
 fn main() {
     const ok_2 = 2
-    const 2nd = 3                   // error: a name must not start with a digit
+    const 2nd = 3                   // error: a name can't start with a digit
     print(ok_2)
 }

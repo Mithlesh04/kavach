@@ -10,7 +10,7 @@ fn hello(r: Request) -> Response {
 }
 
 fn run(listener: Listener) ! NetError uses Console {
-    try http.serve(listener, hello)    // error: `run` uses Net, which its `uses` clause doesn't list
+    try http.serve(listener, hello)    // error: `run` uses Net (through `serve`), but its `uses` clause doesn't list it
 }
 
 fn main() {

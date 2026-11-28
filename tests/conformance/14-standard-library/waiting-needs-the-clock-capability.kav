@@ -5,7 +5,7 @@
 use std.time
 
 pub fn pause() uses Console {
-    time.sleep_ms(1)                // error: pause doesn't list Clock
+    time.sleep_ms(1)                // error: `pause` uses Clock, but its `uses` clause doesn't list it
 }
 
 fn main() {

@@ -4,6 +4,6 @@
 
 fn main() {
     const ages = {"asha": 31}
-    const age: Int = ages["asha"]      // error: `ages["asha"]` is an `Int?`
+    const age: Int = ages["asha"]      // error: expected `Int`, found `Int?`
     print(age)
 }

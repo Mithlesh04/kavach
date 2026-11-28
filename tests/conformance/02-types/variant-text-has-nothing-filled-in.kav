@@ -4,7 +4,7 @@
 
 const region = "IN"
 
-type Server = Main = `api-{region}`      // error: nothing is filled in
+type Server = Main = `api-{region}`      // error: a variant's text is fixed when compiling
 
 fn main() {
     print(Server.Main)

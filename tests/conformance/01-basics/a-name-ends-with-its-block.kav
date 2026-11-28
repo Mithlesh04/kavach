@@ -7,5 +7,5 @@ fn main() {
         const inner = 1
         print(inner)
     }
-    print(inner)                    // error: `inner` is not declared here
+    print(inner)                    // error: `inner` is not defined
 }

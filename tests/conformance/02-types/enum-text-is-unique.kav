@@ -2,7 +2,7 @@
 // Spec: 2.6
 // expect compile error
 
-type Currency = Rupee = "INR" | Dollar = "USD" | Peso = "USD"      // error: "USD" is already `Dollar`'s
+type Currency = Rupee = "INR" | Dollar = "USD" | Peso = "USD"      // error: two variants of `Currency` have the value "USD"
 
 fn main() {
     print(Currency.Rupee.value())

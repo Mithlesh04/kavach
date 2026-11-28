@@ -3,6 +3,6 @@
 // expect compile error
 
 fn main() {
-    const length = text => text.len()     // error: `length(5)` makes `text` an Int, which has no `len`
+    const length = text => text.len()     // error: `Int` has no method `len`
     print(length(5))
 }

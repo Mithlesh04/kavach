@@ -5,5 +5,5 @@
 fn main() {
     const head = "a".bytes()
     print(head + "b".bytes())      // fine
-    print(head + "b")              // error: expected Bytes, found String
+    print(head + "b")              // error: expected `Bytes`, found `String`
 }

@@ -5,7 +5,7 @@
 fn main() {
     const (send, receive) = Channel<Int>(capacity: 1)
     const (other, _other_in) = Channel<Int>(capacity: 1)
-    send = other            // error: `send` is a const
+    send = other            // error: `send` is a `const`, so it can't change
     send.put(1)
     print(receive.take())
 }

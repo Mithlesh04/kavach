@@ -5,6 +5,6 @@
 fn main() {
     let data = "hi".bytes()
     data = "ho".bytes()            // fine: a new value
-    data[0] = 72                   // error: Bytes are immutable
+    data[0] = 72                   // error: `Bytes` never change: make new bytes instead, such as with `slice` and `+`
     print(data)
 }

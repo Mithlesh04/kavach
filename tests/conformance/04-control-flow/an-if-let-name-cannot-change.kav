@@ -5,7 +5,7 @@
 fn main() {
     const found: Int? = 3
     if let n = found {
-        n += 1          // error: n never changes
+        n += 1          // error: `n` is a `const`, so it can't change
         print(n)
     }
 }

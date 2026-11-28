@@ -8,5 +8,5 @@ type User {
 }
 
 fn main() {
-    const u = User("Asha", "asha@example.com")    // error: write User(name: …, email: …)
+    const u = User("Asha", "asha@example.com")    // error: records are created with named arguments
 }

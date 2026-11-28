@@ -3,7 +3,7 @@
 // expect compile error
 
 gpu fn sign(x: Int32) -> Int32 {
-    match x {                           // error: a `gpu fn` can't use `match`
+    match x {                           // error: a `gpu fn` can't use this
         0 => 0,
         _ => 1,
     }

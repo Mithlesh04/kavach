@@ -3,5 +3,5 @@
 // expect compile error
 
 fn main() {
-    const orderCount = 3  // error: variables use snake_case: order_count
+    const orderCount = 3  // error: variables use snake_case: write `order_count`
 }

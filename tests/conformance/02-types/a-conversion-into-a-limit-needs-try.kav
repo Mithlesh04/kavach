@@ -3,7 +3,7 @@
 // expect compile error
 
 fn pair(xs: [Int]) -> [Int]<max: 2> {
-    List<Int, max: 2>(xs)     // error: it fails with a `SizeError` when `xs` doesn't fit
+    List<Int, max: 2>(xs)     // error: a value may not fit `List<Int, max
 }
 
 fn main() {

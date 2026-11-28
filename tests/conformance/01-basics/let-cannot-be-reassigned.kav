@@ -4,5 +4,5 @@
 
 fn main() {
     const count = 1
-    count = 2           // error: count is a let, so it cannot change
+    count = 2           // error: `count` is a `const`, so it can't change
 }

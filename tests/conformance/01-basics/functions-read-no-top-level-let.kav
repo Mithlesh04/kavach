@@ -5,7 +5,7 @@
 let count = 3
 
 fn show() -> Int {
-    count                           // error: made by the script's code, so a function can't read it
+    count                           // error: `count` is a `let` of the program's top-level code, a variable of `main` that functions can't read
 }
 
 print(show())

@@ -6,7 +6,7 @@ fn main() {
     let kept: [[Int]] = []
     const total = arena {
         const doubled = [1, 2, 3].map(n => n * 2)
-        kept.push(doubled)      // error: doubled was created in the arena and can't be stored outside it
+        kept.push(doubled)      // error: this value was made inside the `arena` and can't be stored outside it
         doubled.sum(n => n)
     }
 }

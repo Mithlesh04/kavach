@@ -8,7 +8,7 @@ fn noisy_check(n: Int) -> Bool uses Console {
 }
 
 fn half(n: Int) -> Int
-    require noisy_check(n)  // error: contracts can't call functions with `uses`
+    require noisy_check(n)  // error: a contract can't call `noisy_check`
 {
     n / 2
 }

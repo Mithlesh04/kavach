@@ -4,6 +4,6 @@
 
 fn main() {
     let name = "Asha"
-    name -= "a"       // error: `-` needs a number, and this is `String`
+    name -= "a"       // error: expected a number, found `String`
     print(name)
 }

@@ -5,5 +5,5 @@
 use std.json
 
 fn main() {
-    print(json.schema<(Int, String)>())       // error: a tuple has no schema
+    print(json.schema<(Int, String)>())       // error: `(Int, String)` has no JSON Schema
 }

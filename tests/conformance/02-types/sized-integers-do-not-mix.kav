@@ -6,5 +6,5 @@ fn main() {
     const a: Int8 = 1
     const b: Int16 = 2
     print(Int16(a) + b)            // fine: converted
-    print(a + b)                   // error: Int8 is not Int16
+    print(a + b)                   // error: there are no implicit number conversions
 }

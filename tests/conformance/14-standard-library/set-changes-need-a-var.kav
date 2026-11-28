@@ -4,5 +4,5 @@
 
 fn main() {
     const names = Set.of("asha")
-    names.add("ravi")       // error: `names` is a `const`
+    names.add("ravi")       // error: `add` changes `names`, but it is a `const`
 }

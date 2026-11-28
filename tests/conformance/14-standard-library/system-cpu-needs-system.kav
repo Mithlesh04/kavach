@@ -5,7 +5,7 @@
 use std.system
 
 pub fn maker() -> String uses Console {
-    system.cpu().vendor           // error: maker doesn't list System
+    system.cpu().vendor           // error: `maker` uses System (through `cpu`), but its `uses` clause doesn't list it
 }
 
 fn main() {

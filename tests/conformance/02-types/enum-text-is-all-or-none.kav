@@ -2,7 +2,7 @@
 // Spec: 2.6
 // expect compile error
 
-type Country = India = "IN" | UnitedStates       // error: UnitedStates has no text
+type Country = India = "IN" | UnitedStates       // error: `UnitedStates` has no value
 
 fn main() {
     print(Country.India)

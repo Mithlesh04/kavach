@@ -4,5 +4,5 @@
 
 fn main() {
     const x = 2.345
-    print(x.round(2))        // error: `Float` has no `round`
+    print(x.round(2))        // error: `Float` has no method `round`
 }

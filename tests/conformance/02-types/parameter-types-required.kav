@@ -2,6 +2,6 @@
 // Spec: 2.10
 // expect compile error
 
-fn double(x) -> Int {   // error: write the type of x
+fn double(x) -> Int {   // error: write the type of `x`: parameters always have a type
     x * 2
 }

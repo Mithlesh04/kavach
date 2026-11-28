@@ -8,6 +8,6 @@ type Team {
 
 fn main() {
     const { rows } = Team(rows: [[1, 2], [3]])
-    rows[0][1] = 9                  // error: `rows` is a `const`; use `let`
+    rows[0][1] = 9                  // error: `rows` is a `const`, so it can't change
     print(rows)
 }

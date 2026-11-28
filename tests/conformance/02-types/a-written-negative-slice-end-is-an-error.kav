@@ -4,5 +4,5 @@
 
 fn main() {
     const xs = [10, 20, 30]
-    print(xs[-2:])          // error: write `xs[#2:]`
+    print(xs[-2:])          // error: Kavach counts from the end with `#`
 }

@@ -5,7 +5,7 @@
 use std.app
 
 pub fn saves() -> String ! AppError uses Fs.read {
-    try app.data_dir("Skyfall")      // error: saves doesn't list Fs.write
+    try app.data_dir("Skyfall")      // error: `saves` uses Fs.write (through `data_dir`), but its `uses` clause doesn't list it
 }
 
 fn main() {

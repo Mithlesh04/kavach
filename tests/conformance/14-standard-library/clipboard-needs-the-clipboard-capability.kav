@@ -5,7 +5,7 @@
 use std.clipboard
 
 pub fn copied() -> String ! Error uses Console {
-    try clipboard.read_text()      // error: copied doesn't list Clipboard
+    try clipboard.read_text()      // error: `copied` uses Clipboard, but its `uses` clause doesn't list it
 }
 
 fn main() {

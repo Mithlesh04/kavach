@@ -4,7 +4,7 @@
 
 fn label(n: Int) -> Int {
     if n < 0 {
-        return "negative"      // error: `label` returns an Int, not a String
+        return "negative"      // error: expected `Int`, found `String`
     }
     n
 }

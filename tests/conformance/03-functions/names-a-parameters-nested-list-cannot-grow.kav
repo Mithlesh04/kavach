@@ -8,7 +8,7 @@ type Order {
 }
 
 fn add_line(o: Order) -> Order {
-    o.lines.push(5)     // error: o is a parameter; copy it into a `let` first
+    o.lines.push(5)     // error: `push` changes `o`, but it is a parameter
     o
 }
 

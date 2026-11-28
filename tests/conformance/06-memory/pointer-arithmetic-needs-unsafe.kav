@@ -3,7 +3,7 @@
 // expect compile error
 
 fn next(p: Ptr<Int32>) -> Ptr<Int32> {
-    p + 1                           // error: pointer arithmetic outside unsafe
+    p + 1                           // error: `p + n` works on raw memory
 }
 
 fn main() {

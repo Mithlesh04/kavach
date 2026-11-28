@@ -4,5 +4,5 @@
 
 fn main() {
     const n = 5
-    print(n.upper())        // error: `Int` has no `upper`
+    print(n.upper())        // error: `Int` has no method `upper`
 }

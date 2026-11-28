@@ -8,5 +8,5 @@ fn order(name: String, count: Int = 0) -> String {
 
 fn main() {
     print(order("a"))
-    print(order("a", amount: 3))    // error: `order` has no parameter `amount`
+    print(order("a", amount: 3))    // error: `order` has no argument `amount`
 }

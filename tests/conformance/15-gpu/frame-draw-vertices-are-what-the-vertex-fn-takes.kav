@@ -28,7 +28,7 @@ gpu fragment fn glow(l: Lit) -> (Float32, Float32, Float32, Float32) {
 
 fn paint(frame: Frame) uses Window {
     const p = gpu.pipeline(place, glow)
-    frame.draw(p, [Spot(u: 0.0, v: 0.0)])     // error: the vertices are `Corner`s
+    frame.draw(p, [Spot(u: 0.0, v: 0.0)])     // error: expected `Corner`, found `Spot`
 }
 
 fn main() {

@@ -12,5 +12,5 @@ fn loud(n: Int) -> Int {
 }
 
 fn main() {
-    print(apply(loud, 1))       // error: `loud` uses Console, but the function type allows nothing
+    print(apply(loud, 1))       // error: `loud` uses Console, but the function type it is given as allows nothing
 }

@@ -4,6 +4,6 @@
 
 fn main() {
     let xs = [1, 2, 3]
-    xs[0], xs[2] = xs[2], xs[0]     // error: write `(xs[0], xs[2]) = (xs[2], xs[0])`, or `xs.swap(i, j)`
+    xs[0], xs[2] = xs[2], xs[0]     // error: Kavach writes several places in parentheses
     print(xs)
 }

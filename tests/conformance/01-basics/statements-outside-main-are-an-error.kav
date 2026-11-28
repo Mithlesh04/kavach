@@ -3,7 +3,7 @@
 // expect compile error
 
 const limit = 3
-print("top")                       // error: outside `main`, in a file with `fn main`
+print("top")                       // error: this statement is outside `main`, so it would never run
 
 fn main() {
     print(limit)

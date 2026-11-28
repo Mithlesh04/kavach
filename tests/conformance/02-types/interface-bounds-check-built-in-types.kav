@@ -11,5 +11,5 @@ fn show<T: Describe>(item: T) -> String {
 }
 
 fn main() {
-    print(show("text"))         // error: String does not implement Describe
+    print(show("text"))         // error: `String` does not implement `Describe`
 }

@@ -5,5 +5,5 @@
 fn main() {
     let a = 0
     let b = 0
-    a = b = 1           // error: assignment has no value, so it cannot be assigned
+    a = b = 1           // error: assignment is a statement, not an expression
 }

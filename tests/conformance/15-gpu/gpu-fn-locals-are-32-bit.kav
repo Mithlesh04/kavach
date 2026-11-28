@@ -3,7 +3,7 @@
 // expect compile error
 
 gpu fn scale(x: Float32) -> Float32 {
-    const k: Float = 0.5                // error: `Float` is 64 bits
+    const k: Float = 0.5                // error: this is a `Float`, and a `gpu fn` works with `Float32`, `Int32`, `UInt32` and `Bool`, and records and tuples of 1 to 8 of them
     x * Float32(k)
 }
 

@@ -2,7 +2,7 @@
 // Spec: 3.2, 2.1
 // expect compile error
 
-fn greet(name: String, times: Int = "twice") -> String {    // error: `times` is an Int, not a String
+fn greet(name: String, times: Int = "twice") -> String {    // error: expected `Int`, found `String`
     name.repeat(times)
 }
 

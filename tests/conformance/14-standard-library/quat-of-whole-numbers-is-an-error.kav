@@ -5,6 +5,6 @@
 use std.vec
 
 fn main() {
-    const q: Quat<Int> = Quat(x: 0, y: 0, z: 0, w: 1)  // error: `Quat` needs `T: Floating`, and `T` is `Int` here
+    const q: Quat<Int> = Quat(x: 0, y: 0, z: 0, w: 1)  // error: `T` must be `Float` or `Float32` (`T
     print(q)
 }

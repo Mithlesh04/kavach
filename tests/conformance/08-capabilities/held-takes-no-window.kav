@@ -15,7 +15,7 @@ agent Lab {
     can Tools.simulate
 
     limit Tools.simulate {
-        held <= 2 per day           // error: `held` takes no window
+        held <= 2 per day           // error: `held` counts the calls under way now
     }
 
     on run(job: Int) -> Report ! ToolError {

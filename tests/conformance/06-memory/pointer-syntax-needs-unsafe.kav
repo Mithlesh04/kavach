@@ -3,7 +3,7 @@
 // expect compile error
 
 fn first(p: Ptr<Int32>) -> Int32 {
-    *p                              // error: raw memory outside unsafe
+    *p                              // error: `*p` works on raw memory: use it inside `unsafe { … }`
 }
 
 fn main() {

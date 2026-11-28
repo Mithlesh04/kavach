@@ -3,5 +3,5 @@
 // expect compile error
 
 fn main() {
-    print(random_bits())            // error: only std.random may call it
+    print(random_bits())            // error: `random_bits` is for `std.random`
 }

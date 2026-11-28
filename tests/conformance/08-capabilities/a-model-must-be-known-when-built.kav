@@ -7,7 +7,7 @@ fn chosen(name: String) -> Model {
 }
 
 agent Reviewer {
-    model chosen("claude-opus-5-5")    // error: not known when the program is built
+    model chosen("claude-opus-5-5")    // error: a model is chosen when the program is built
     can Ai
     on check(text: String) -> Bool ! Error {
         true

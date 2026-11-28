@@ -10,7 +10,7 @@ fn positive(n: Int) -> Bool {
 type Count {
     n: Int
 
-    invariant positive(n)       // error: `positive` uses Console, and contracts must be pure
+    invariant positive(n)       // error: a contract can't call `positive`
 }
 
 fn main() {

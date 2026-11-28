@@ -8,5 +8,5 @@ type Point {
 
 fn main() {
     const points = [Point(x: 2), Point(x: 1)]
-    print(points.sort())        // error: `Point` has no order
+    print(points.sort())        // error: `[Point]` has no method `sort`
 }

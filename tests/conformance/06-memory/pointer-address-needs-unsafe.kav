@@ -3,7 +3,7 @@
 // expect compile error
 
 fn where_it_is(p: Ptr<UInt8>) -> Int {
-    p.address()                     // error: raw pointer outside unsafe
+    p.address()                     // error: `.address` of a `Ptr` works on raw memory
 }
 
 fn main() {

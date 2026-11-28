@@ -6,5 +6,5 @@ use std.vec
 
 fn main() {
     const a = Vec3(x: 1.0, y: 2.0, z: 3.0)
-    print(a * a)                        // error: `*` on a Vec3<Float> takes a Float
+    print(a * a)                        // error: expected `Float`, found `Vec3<Float>`
 }

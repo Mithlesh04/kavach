@@ -6,5 +6,5 @@ type Receipt { id: String }
 type PaymentError = Declined | Unavailable
 
 capability Payments {
-    fn refund(order_id: Int) -> Receipt ! PaymentError   // error: no `Denied(reason: String)`
+    fn refund(order_id: Int) -> Receipt ! PaymentError   // error: `Payments.refund` can be refused, so its error type needs a variant `Denied(reason
 }

@@ -12,7 +12,7 @@ capability Payments {
 agent Bot {
     can Payments.refund
     limit Payments.refund {
-        tokens <= 100    // error: tokens are for `limit Ai`
+        tokens <= 100    // error: `tokens` counts what AI calls took
     }
     on go() -> Receipt ! PaymentError {
         try Payments.refund(1, 5)

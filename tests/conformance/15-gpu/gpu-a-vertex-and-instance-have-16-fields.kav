@@ -31,7 +31,7 @@ type Spot {
     position: (Float32, Float32, Float32, Float32)
 }
 
-gpu vertex fn place(c: Corner, b: Box) -> Spot {   // error: 17 fields
+gpu vertex fn place(c: Corner, b: Box) -> Spot {   // error: a vertex and an instance have at most 16 fields between them, and `place` takes 17
     Spot(position: (c.x + b.a, c.y, c.z, 1.0))
 }
 

@@ -2,7 +2,7 @@
 // Spec: 2.6
 // expect compile error
 
-type Shape = Circle(radius: Float) = "circle" | Square = "square"      // error: Circle has fields
+type Shape = Circle(radius: Float) = "circle" | Square = "square"      // error: `Shape` has variants with fields
 
 fn main() {
     print(Shape.Square)

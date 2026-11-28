@@ -4,5 +4,5 @@
 
 fn main() {
     const xs = [1, 2, 3]
-    print(xs.join(", "))        // error: `join` needs `[String]` or `[Char]`
+    print(xs.join(", "))        // error: `[Int]` has no method `join`
 }

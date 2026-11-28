@@ -12,6 +12,6 @@ fn check_age(age: Int) -> Int ! AgeError {
 }
 
 fn double_age(age: Int) -> Int {
-    const checked = try check_age(age)    // error: double_age has no `!` for AgeError
+    const checked = try check_age(age)    // error: `try` passes the error on, but `double_age` has no `!` in its signature
     checked * 2
 }

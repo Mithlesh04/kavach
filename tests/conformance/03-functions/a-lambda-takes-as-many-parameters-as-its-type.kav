@@ -5,6 +5,6 @@
 fn main() {
     const one: fn(Int) -> Int = x => x + 1
     print(one(1))
-    const two: fn(Int) -> Int = (a, b) => a + b    // error: the type takes 1 value, the lambda 2
+    const two: fn(Int) -> Int = (a, b) => a + b    // error: expected `fn(Int) -> Int`, found `fn(Int, Int) -> Int`
     print(two(1))
 }

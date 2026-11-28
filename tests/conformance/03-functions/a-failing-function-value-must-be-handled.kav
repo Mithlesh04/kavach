@@ -14,5 +14,5 @@ fn check(n: Int) -> Int ! E {
 fn main() {
     const f: fn(Int) -> Int ! E = check
     print(f(1) catch 0)
-    print(f(9))                  // error: `f` can fail with `E`, so the call needs `try` or `catch`
+    print(f(9))                  // error: `f` can fail: handle the error with `try`, `catch` or `match`
 }

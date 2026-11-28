@@ -7,7 +7,7 @@ fn main() {
     for i in 0..3 {
         arena {
             const xs = [i, i]
-            last = xs           // error: xs was made in the arena and can't be kept outside it
+            last = xs           // error: this value was made inside the `arena` and can't be stored outside it
         }
     }
     print(last)

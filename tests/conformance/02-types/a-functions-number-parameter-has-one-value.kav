@@ -8,5 +8,5 @@ fn dot<n: Int>(a: [Float]<len: n>, b: [Float]<len: n>) -> Float {
 
 fn main() {
     const u: [Float]<len: 3> = [1.0, 2.0, 3.0]
-    print(dot(u, [4.0, 5.0]))     // error: `n` is 3 for `a` and 2 for `b`
+    print(dot(u, [4.0, 5.0]))     // error: a list of 2 items doesn't fit `[Float]<len
 }

@@ -12,5 +12,5 @@ fn find(id: Int) -> User? {
 
 fn main() {
     print(find(1)?.name ?? "guest")
-    print(find(1).name)      // error: `User?` may be `none`; write `?.name`
+    print(find(1).name)      // error: `User?` might be `none`: use `?.name` or `if let`
 }

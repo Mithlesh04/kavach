@@ -6,5 +6,5 @@ use std.vec
 
 fn main() {
     const m = Mat4.translation(Vec3(x: 1.0, y: 0.0, z: 0.0))
-    print(m @ Vec3(x: 1.0, y: 2.0, z: 3.0))  // error: `@` on a Mat4 takes a Vec4
+    print(m @ Vec3(x: 1.0, y: 2.0, z: 3.0))  // error: expected `Vec4<Float>`, found `Vec3<Float>`
 }

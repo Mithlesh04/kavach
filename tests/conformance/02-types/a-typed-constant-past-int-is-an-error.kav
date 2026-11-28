@@ -3,6 +3,6 @@
 // expect compile error
 
 fn main() {
-    const x: Int = 2 ** 70         // error: doesn't fit in Int
+    const x: Int = 2 ** 70         // error: `1180591620717411303424` doesn't fit in `Int`, which holds -9223372036854775808 to 9223372036854775807
     print(x)
 }

@@ -19,5 +19,5 @@ fn random_only(f: fn() -> Int uses Random) -> Int {
 fn main() {
     const r: fn() -> Int uses Random = two
     const f = if r() > 5 { r } else { talk }
-    print(random_only(f))       // error: `f` may be `talk`, which uses Net
+    print(random_only(f))       // error: this function value's type sets no `uses` limit, so it can't be given where only Random is allowed
 }

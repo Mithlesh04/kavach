@@ -5,7 +5,7 @@
 use std.cli
 
 pub fn first_arg() -> String uses Console {
-    const args = cli.args()        // error: `first_arg` uses Env, which its `uses` clause doesn't list
+    const args = cli.args()        // error: `first_arg` uses Env, but its `uses` clause doesn't list it
     args[0]
 }
 

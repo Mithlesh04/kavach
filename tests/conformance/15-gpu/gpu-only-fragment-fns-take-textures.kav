@@ -13,7 +13,7 @@ type Lit {
     position: (Float32, Float32, Float32, Float32)
 }
 
-gpu vertex fn place(c: Corner, skin: Texture) -> Lit {     // error: a vertex fn takes no texture
+gpu vertex fn place(c: Corner, skin: Texture) -> Lit {     // error: a `gpu vertex fn` takes the vertex, then the instance and the value shared by the draw if it has them
     const s = skin.sample(c.x, c.y)
     Lit(position: (c.x, c.y, s.0, 1.0))
 }

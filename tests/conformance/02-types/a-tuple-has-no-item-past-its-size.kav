@@ -4,5 +4,5 @@
 
 fn main() {
     const pair = (200, "OK")
-    print(pair.2)           // error: a `(Int, String)` has items 0 and 1
+    print(pair.2)           // error: `(Int, String)` has no element 2
 }

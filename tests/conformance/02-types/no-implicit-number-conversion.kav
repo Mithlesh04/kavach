@@ -4,5 +4,5 @@
 
 fn main() {
     const n: Int = 7
-    const f: Float = n    // error: Int is not Float; write Float(n)
+    const f: Float = n    // error: there are no implicit number conversions
 }

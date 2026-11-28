@@ -7,5 +7,5 @@ fn add(a: Int, b: Int) -> Int {
 }
 
 fn main() {
-    add(1, 2)           // error: the result of add is unused; write `const _ = add(1, 2)`
+    add(1, 2)           // error: the result of `add` is unused
 }

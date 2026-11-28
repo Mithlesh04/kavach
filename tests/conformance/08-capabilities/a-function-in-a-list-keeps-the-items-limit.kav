@@ -13,5 +13,5 @@ fn random_only(fs: [fn() -> Int uses Random]) -> Int {
 }
 
 fn main() {
-    print(random_only([talk]))      // error: `talk` uses Net, but the item type allows only Random
+    print(random_only([talk]))      // error: `talk` uses Net, but the function type it is given as allows only Random
 }

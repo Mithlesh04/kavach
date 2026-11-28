@@ -14,7 +14,7 @@ type Wide {
     i: Float32
 }
 
-gpu fn first(w: Wide) -> Float32 {      // error: `Wide` has 9 fields
+gpu fn first(w: Wide) -> Float32 {      // error: `w` is a `Wide`, and a `gpu fn` works with `Float32`, `Int32`, `UInt32` and `Bool`, and records and tuples of 1 to 8 of them
     w.a
 }
 

@@ -2,4 +2,4 @@
 // Spec: 1.5
 // expect compile error
 
-const COUNT = 1_000_000      // error: `COUNT` is read as a variant; write `count`
+const COUNT = 1_000_000      // error: `COUNT` is not a variant of any type

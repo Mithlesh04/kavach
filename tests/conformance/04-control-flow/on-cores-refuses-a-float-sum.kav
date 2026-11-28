@@ -5,7 +5,7 @@
 fn main() {
     let sum = 0.0
     on cores for i in 0..3 {
-        sum += Float(i)             // error: a float sum in an `on cores` loop
+        sum += Float(i)             // error: `sum +=` in an `on cores` loop adds in a different order on each run, which changes a float's last bits
     }
     print(sum)
 }

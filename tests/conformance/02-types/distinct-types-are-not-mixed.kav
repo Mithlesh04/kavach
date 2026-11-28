@@ -11,5 +11,5 @@ fn driver(net: NetId) -> Int {
 
 fn main() {
     const c = CellId(7)
-    print(driver(c))            // error: driver takes a NetId, not a CellId
+    print(driver(c))            // error: expected `NetId`, found `CellId`
 }

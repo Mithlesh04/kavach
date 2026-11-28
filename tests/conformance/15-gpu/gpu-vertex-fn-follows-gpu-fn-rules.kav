@@ -12,7 +12,7 @@ type Lit {
 }
 
 gpu vertex fn place(c: Corner) -> Lit {
-    print(c.x)                          // error: `print` isn't a `gpu fn`
+    print(c.x)                          // error: a `gpu fn` can't use `print`
     Lit(position: (c.x, c.y, 0.0, 1.0))
 }
 

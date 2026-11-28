@@ -4,6 +4,6 @@
 
 fn main() {
     on cores for i in 0..3 {
-        print(i)                    // error: printing in an `on cores` loop
+        print(i)                    // error: using `Console` in an `on cores` loop would happen in a different order on each run
     }
 }

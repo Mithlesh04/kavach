@@ -5,7 +5,7 @@
 use std.net
 
 fn first_bytes(conn: Connection) -> Bytes? ! NetError uses Console {
-    try conn.read()    // error: `first_bytes` uses Net, which its `uses` clause doesn't list
+    try conn.read()    // error: `first_bytes` uses Net, but its `uses` clause doesn't list it
 }
 
 fn main() {

@@ -9,6 +9,6 @@ fn shout(text: String) -> String {
 fn main() {
     const f: fn(String) -> String = shout
     print(f("a"))
-    const g: fn(Int) -> String = shout     // error: `shout` takes a String, not an Int
+    const g: fn(Int) -> String = shout     // error: expected `fn(Int) -> String`, found `fn(String) -> String`
     print(g(1))
 }

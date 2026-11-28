@@ -9,5 +9,5 @@ type Scores {
 }
 
 fn main() {
-    print(json.schema<Scores>())       // error: a map with `Int` keys has no schema
+    print(json.schema<Scores>())       // error: `{Int: Float}` has no JSON Schema
 }

@@ -5,7 +5,7 @@
 fn main() {
     const present: Int? = 7
     if let n = present {
-        n = 3                       // error: `n` never changes; copy it into a `let`
+        n = 3                       // error: `n` is a `const`, so it can't change
         print(n)
     }
 }

@@ -9,5 +9,5 @@ type Handler {
 fn main() {
     const h = Handler(on: x => x + 1)
     print(h.on(1))
-    print(h.on(1, 2))        // error: `on` takes 1 value, not 2
+    print(h.on(1, 2))        // error: too many arguments: `on` takes 1
 }

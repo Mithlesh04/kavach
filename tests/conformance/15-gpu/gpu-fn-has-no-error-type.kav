@@ -2,7 +2,7 @@
 // Spec: 15.1
 // expect compile error
 
-gpu fn safe_div(a: Int32, b: Int32) -> Int32 ! Error {      // error: a `gpu fn` has no error to give back
+gpu fn safe_div(a: Int32, b: Int32) -> Int32 ! Error {      // error: a `gpu fn` can't be generic, fail (`!`) or use capabilities
     a / b
 }
 

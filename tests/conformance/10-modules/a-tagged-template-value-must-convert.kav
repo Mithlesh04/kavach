@@ -21,6 +21,6 @@ fn pg_param(n: Int) -> String {
 
 fn main() {
     const paid = true
-    const q = sql`select id from orders where paid = {paid}`     // error: a Bool is no Param
+    const q = sql`select id from orders where paid = {paid}`     // error: this `Bool` doesn't convert to `Param`, the type of `sql`'s parameters
     print(q.text)
 }

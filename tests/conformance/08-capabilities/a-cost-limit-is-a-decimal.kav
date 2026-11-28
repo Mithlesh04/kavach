@@ -9,7 +9,7 @@ type Verdict {
 agent Reviewer {
     can Ai
     limit Ai {
-        cost <= "5 dollars" per day    // error: a Decimal, not a String
+        cost <= "5 dollars" per day    // error: expected `Decimal`, found `String`
     }
     on check(text: String) -> Verdict ! Error {
         try ask<Verdict>(text)

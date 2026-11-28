@@ -9,5 +9,5 @@ fn main() {
         const part = 2
         part + 1
     }
-    print(total + part)             // error: part is not declared here
+    print(total + part)             // error: `part` is not defined
 }

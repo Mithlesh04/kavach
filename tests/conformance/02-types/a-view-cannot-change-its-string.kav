@@ -4,6 +4,6 @@
 
 fn main() {
     let v = "hello".view()
-    v.push("!")                  // error: a `StrView` can't change its string
+    v.push("!")                  // error: `StrView` has no method `push`
     print(v)
 }

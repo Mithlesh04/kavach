@@ -5,5 +5,5 @@
 fn main() {
     const numbers = [1, 2]
     const words = ["a"]
-    print(numbers + words)      // error: `[Int]` and `[String]` are different types
+    print(numbers + words)      // error: expected `[Int]`, found `[String]`
 }

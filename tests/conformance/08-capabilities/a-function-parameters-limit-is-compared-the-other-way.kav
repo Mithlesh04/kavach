@@ -17,5 +17,5 @@ fn give(g: fn(fn() -> Int) -> Int) -> Int {
 }
 
 fn main() {
-    print(give(wants_pure))     // error: `give` passes any function, but `wants_pure` takes only functions that use nothing
+    print(give(wants_pure))     // error: expected `fn(fn() -> Int) -> Int`, found `fn(fn() -> Int uses ()) -> Int`
 }

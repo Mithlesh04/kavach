@@ -5,7 +5,7 @@
 use std.http
 
 fn download(r: Request) -> Response uses Net {
-    http.file("./report.pdf") catch _ => http.text(404, "no such file")    // error: `download` uses Fs.read, which its `uses` clause doesn't list
+    http.file("./report.pdf") catch _ => http.text(404, "no such file")    // error: `download` uses Fs.read (through `file`), but its `uses` clause doesn't list it
 }
 
 fn main() {

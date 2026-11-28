@@ -12,7 +12,7 @@ capability Payments {
 agent Bot {
     can Payments.refund
     limit Payments.refund {
-        cost <= 5.00    // error: cost is for `limit Ai`
+        cost <= 5.00    // error: `cost` counts what AI calls cost
     }
     on go() -> Receipt ! PaymentError {
         try Payments.refund(1, 5)

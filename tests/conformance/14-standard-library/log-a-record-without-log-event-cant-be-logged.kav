@@ -9,5 +9,5 @@ type OrderPlaced {
 }
 
 fn main() {
-    log.info(OrderPlaced(order_id: 7))      // error: OrderPlaced doesn't implement LogEvent
+    log.info(OrderPlaced(order_id: 7))      // error: `OrderPlaced` does not implement `LogEvent`
 }

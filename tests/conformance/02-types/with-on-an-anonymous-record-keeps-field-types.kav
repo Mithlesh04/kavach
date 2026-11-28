@@ -4,6 +4,6 @@
 
 fn main() {
     const r = (w: 2, h: 3)
-    const t = r with { h: "tall" }      // error: `h` is an Int, not text
+    const t = r with { h: "tall" }      // error: expected `Int`, found `String`
     print(t)
 }

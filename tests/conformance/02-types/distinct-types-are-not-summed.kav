@@ -7,5 +7,5 @@ type NetId = distinct Int
 fn main() {
     const ids = [NetId(1), NetId(2)]
     print(ids.sum(p => p.value))
-    print(ids.sum(p => p))      // error: `sum` adds numbers, and `NetId` is not one
+    print(ids.sum(p => p))      // error: `sum` adds numbers, and `NetId` is a distinct type, which has no arithmetic
 }

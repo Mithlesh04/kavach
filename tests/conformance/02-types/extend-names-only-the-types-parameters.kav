@@ -6,7 +6,7 @@ type Box<T> {
     value: T
 }
 
-extend<T, U> Box<T> {      // error: `U` is not one of `Box`'s parameters
+extend<T, U> Box<T> {      // error: `U` isn't one of the type's parameters
     fn get(self) -> T {
         self.value
     }

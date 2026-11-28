@@ -3,7 +3,7 @@
 // expect compile error
 
 gpu fn cube(n: Int32) -> Int32 {
-    n ** 3                              // error: `**` on an `Int32` in a `gpu fn`
+    n ** 3                              // error: a `gpu fn` can't use `**` on `Int32`
 }
 
 fn main() {

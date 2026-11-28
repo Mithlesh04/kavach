@@ -19,5 +19,5 @@ fn run(b: Box<fn() -> Int uses Random>) -> Int {
 fn main() {
     const any: fn() -> Int = talk
     const b = Box(item: any)
-    print(run(b))       // error: the function inside sets no limit, and the type allows only Random
+    print(run(b))       // error: expected `Box<fn() -> Int uses Random>`, found `Box<fn() -> Int>`
 }

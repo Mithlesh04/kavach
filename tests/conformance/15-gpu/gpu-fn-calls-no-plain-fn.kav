@@ -7,7 +7,7 @@ fn half(x: Float32) -> Float32 {
 }
 
 gpu fn quarter(x: Float32) -> Float32 {
-    half(half(x))                       // error: `half` isn't a `gpu fn`
+    half(half(x))                       // error: a `gpu fn` can't use `half`
 }
 
 fn main() {

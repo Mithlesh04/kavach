@@ -2,7 +2,7 @@
 // Spec: 2.16
 // expect compile error
 
-type Loud: Index<Int, Int> {     // error: `index` gives `[…]`, so it can't use capabilities
+type Loud: Index<Int, Int> {     // error: `Loud.index` gives `[…]`, so it can't use capabilities (`uses`) or fail (`!`), as an operator can't
     n: Int
 
     fn index(self, key: Int) -> Int uses Console {

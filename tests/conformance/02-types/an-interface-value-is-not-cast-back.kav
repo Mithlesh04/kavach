@@ -14,6 +14,6 @@ type User: Describe {
 
 fn main() {
     const d: Describe = User(name: "Asha")
-    const u: User = d      // error: a `Describe` is not a `User`
+    const u: User = d      // error: expected `User`, found `Describe`
     print(u.name)
 }

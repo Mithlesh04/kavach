@@ -3,6 +3,6 @@
 // expect compile error
 
 fn main() {
-    const k = #1            // error: `#` counts from the end only inside `[ ]`
+    const k = #1            // error: `#` counts from the end, and is written only inside `[ ]`
     print(k)
 }

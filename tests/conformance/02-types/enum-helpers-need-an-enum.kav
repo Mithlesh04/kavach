@@ -5,5 +5,5 @@
 type Shape = Circle(r: Float) | Square(side: Float)
 
 fn main() {
-    print(Shape.all())                // error: Shape's variants carry fields
+    print(Shape.all())                // error: `Shape.all` is for enums: unions whose variants carry no fields
 }

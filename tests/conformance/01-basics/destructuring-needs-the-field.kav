@@ -7,5 +7,5 @@ type User {
 }
 
 fn main() {
-    const { zip } = User(name: "Asha")       // error: User has no field zip
+    const { zip } = User(name: "Asha")       // error: `User` has no field `zip`
 }

@@ -4,5 +4,5 @@
 
 fn main() {
     const none_left = 0
-    print(10 / none_left)    // error: always divides by zero
+    print(10 / none_left)    // error: this always panics: division by zero
 }

@@ -4,6 +4,6 @@
 
 fn main() {
     const pair = (200, "OK")
-    const (code, message, extra) = pair     // error: the tuple has two items
+    const (code, message, extra) = pair     // error: this tuple pattern can't match `(Int, String)`
     print(code)
 }

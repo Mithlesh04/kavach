@@ -5,5 +5,5 @@
 fn main() {
     const n = 3
     print("items: " + String(n))   // fine: converted
-    print("items: " + n)           // error: expected String, found Int
+    print("items: " + n)           // error: expected `String`, found `Int`
 }

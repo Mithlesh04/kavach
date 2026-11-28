@@ -8,5 +8,5 @@ fn bump(inout n: Int) {
 
 fn main() {
     const fixed = 1
-    bump(fixed)                     // error: fixed is a const
+    bump(fixed)                     // error: `n` is `inout`, so `fixed` must be able to change
 }

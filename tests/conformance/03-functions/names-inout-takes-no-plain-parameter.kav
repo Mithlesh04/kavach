@@ -7,7 +7,7 @@ fn bump(inout n: Int) {
 }
 
 fn twice(n: Int) -> Int {
-    bump(n)                         // error: n is a parameter, not a variable
+    bump(n)                         // error: `n` is `inout`, so its argument must be a `let` variable, and `n` is not one
     n
 }
 

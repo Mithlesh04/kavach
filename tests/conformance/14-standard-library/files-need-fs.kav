@@ -5,5 +5,5 @@
 use std.fs
 
 pub fn has_config() -> Bool uses Console {
-    fs.exists("kavach.toml")        // error: Fs is not listed in `uses`
+    fs.exists("kavach.toml")        // error: `has_config` uses Fs.read, but its `uses` clause doesn't list it
 }

@@ -5,5 +5,5 @@
 fn main() {
     let wide: Float = 1.5
     let narrow: Float32 = 2.5
-    print(wide + narrow)        // error: Float and Float32 do not mix
+    print(wide + narrow)        // error: there are no implicit number conversions
 }

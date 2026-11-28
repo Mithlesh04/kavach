@@ -3,6 +3,6 @@
 // expect compile error
 
 fn main() {
-    const count = count + 1         // error: `count` is not declared yet
+    const count = count + 1         // error: `count` is used before its `let`
     print(count)
 }

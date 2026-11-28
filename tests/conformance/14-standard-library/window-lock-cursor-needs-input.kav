@@ -5,7 +5,7 @@
 use std.window
 
 pub fn aim(win: AppWindow) uses Window {
-    win.lock_cursor(true)      // error: aim doesn't list Input
+    win.lock_cursor(true)      // error: `aim` uses Input (through `lock_cursor`), but its `uses` clause doesn't list it
 }
 
 fn main() {

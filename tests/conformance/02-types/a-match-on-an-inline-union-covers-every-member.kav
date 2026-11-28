@@ -4,7 +4,7 @@
 
 fn main() {
     const x: String | Int = 3
-    match x {                               // error: `Int` is not covered
+    match x {                               // error: this `match` does not cover `Int`
         s: String => print(s),
     }
 }

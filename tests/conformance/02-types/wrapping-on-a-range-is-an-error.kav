@@ -3,7 +3,7 @@
 // expect compile error
 
 fn next(p: Int<range: 1..=9>) -> Int<range: 1..=9> {
-    p.wrapping_add(1)     // error: a range doesn't wrap
+    p.wrapping_add(1)     // error: `Int<range: 1..=9>` has no method `wrapping_add`
 }
 
 fn main() {

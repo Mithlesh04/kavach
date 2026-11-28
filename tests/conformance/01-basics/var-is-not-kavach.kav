@@ -3,7 +3,7 @@
 // expect compile error
 
 fn main() {
-    var count = 0       // error: write `let count`
+    var count = 0       // error: `var` is not Kavach: write `let` for a variable, or `const` for a value that never changes
     count += 1
     print(count)
 }

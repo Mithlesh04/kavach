@@ -13,6 +13,6 @@ type Note: Drop {
 }
 
 pub fn make() -> String uses Net {
-    const n = Note(text: "hi")  // error: `drop` uses Fs.read, which `make` doesn't list
+    const n = Note(text: "hi")  // error: `make` uses Fs.read (through `drop`), but its `uses` clause doesn't list it
     n.text
 }

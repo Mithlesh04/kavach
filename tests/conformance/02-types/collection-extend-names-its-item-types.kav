@@ -2,7 +2,7 @@
 // Spec: 2.5
 // expect compile error
 
-extend [Int] {               // error: `extend<T> [T]` names the item type
+extend [Int] {               // error: an extend of a list, dict, set or ring names each item type, so its methods work for every one
     fn total(self) -> Int {
         0
     }

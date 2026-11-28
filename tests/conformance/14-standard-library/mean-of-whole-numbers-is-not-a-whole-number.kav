@@ -3,6 +3,6 @@
 // expect compile error
 
 fn main() {
-    const m: Int? = [1, 2].mean(x => x)       // error: the mean of whole numbers is a `Float?`
+    const m: Int? = [1, 2].mean(x => x)       // error: expected `Int?`, found `Float?`
     print(m ?? 0)
 }

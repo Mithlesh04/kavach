@@ -3,7 +3,7 @@
 // expect compile error
 
 fn odd(p: Int<range: 1..=9>) -> Bool {
-    p & 1 == 1     // error: convert first, as `Int(p) & 1`
+    p & 1 == 1     // error: `&` works on bits, and `Int<range
 }
 
 fn main() {

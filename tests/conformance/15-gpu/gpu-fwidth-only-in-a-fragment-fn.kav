@@ -5,7 +5,7 @@
 use std.math
 
 gpu fn soft(d: Float32) -> Float32 {
-    math.fwidth(d)   // error: only in a gpu fragment fn
+    math.fwidth(d)   // error: `math.fwidth` works only in a `gpu fragment fn`, where the GPU draws neighbouring pixels together
 }
 
 fn main() {

@@ -5,7 +5,7 @@
 type Status = Pending | Paid | Refunded
 
 fn label(status: Status) -> String {
-    match status {      // error: Refunded is not covered
+    match status {      // error: this `match` does not cover `Status.Refunded`
         Status.Pending => "waiting"
         Status.Paid => "paid"
     }

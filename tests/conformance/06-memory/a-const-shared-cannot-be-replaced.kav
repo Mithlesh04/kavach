@@ -5,6 +5,6 @@
 fn main() {
     const counter = Shared(0)
     counter.update(n => n + 1)
-    counter = Shared(5)         // error: `counter` is a const
+    counter = Shared(5)         // error: `counter` is a `const`, so it can't change
     print(counter.get())
 }

@@ -16,5 +16,5 @@ fn main() {
         print(`failed: {e}`)
         0
     }
-    print(`{n} {e}`)                // error: e is not declared here
+    print(`{n} {e}`)                // error: `e` is not defined; did you mean `n`?
 }

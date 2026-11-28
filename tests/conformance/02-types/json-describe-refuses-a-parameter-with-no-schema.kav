@@ -14,5 +14,5 @@ fn total(scores: {Int: Float}) -> Float {
 }
 
 fn main() {
-    print(json.describe(total).doc)       // error: `scores` has no schema
+    print(json.describe(total).doc)       // error: `{Int: Float}` has no JSON Schema, so this function can't be described
 }

@@ -10,6 +10,6 @@ type Order {
 }
 
 fn main() {
-    const orders = table.of([Order(id: 1, items: ["pen"])])     // error: `items: [String]` can't be a cell
+    const orders = table.of([Order(id: 1, items: ["pen"])])     // error: `Table<Order>` can't hold `Order`'s field `items
     print(orders.len())
 }

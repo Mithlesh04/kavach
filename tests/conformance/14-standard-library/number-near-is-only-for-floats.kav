@@ -4,5 +4,5 @@
 
 fn main() {
     const n = 5
-    print(n.near(5))        // error: `Int` has no `near`
+    print(n.near(5))        // error: `Int` has no method `near`
 }

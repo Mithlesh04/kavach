@@ -7,5 +7,5 @@ type Point {
 }
 
 fn main() {
-    print(Point(x: 1) < Point(x: 2))       // error: `<` needs values with an order
+    print(Point(x: 1) < Point(x: 2))       // error: `Point` has no `<`: give it one by implementing `Comparable`
 }

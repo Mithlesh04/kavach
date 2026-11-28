@@ -4,6 +4,6 @@
 
 fn main() {
     const [low = 0, high = 9] = [1, 2]
-    low = 5                         // error: `low` is a `const`; use `let`
+    low = 5                         // error: `low` is a `const`, so it can't change
     print(`{low} {high}`)
 }

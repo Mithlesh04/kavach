@@ -27,5 +27,5 @@ gpu fragment fn glow(o: Other) -> (Float32, Float32, Float32, Float32) {
 }
 
 fn main() {
-    const _ = gpu.pipeline(place, glow)     // error: glow takes an Other
+    const _ = gpu.pipeline(place, glow)     // error: `glow` takes a `Other`, and `place` gives a `Lit`
 }

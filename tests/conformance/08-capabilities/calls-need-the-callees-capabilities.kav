@@ -9,5 +9,5 @@ fn has(path: String) -> Bool uses Fs.read {
 }
 
 pub fn work() -> Bool uses Net {
-    has("notes.txt")            // error: `has` uses Fs.read, which `work` doesn't list
+    has("notes.txt")            // error: `work` uses Fs.read (through `has`), but its `uses` clause doesn't list it
 }

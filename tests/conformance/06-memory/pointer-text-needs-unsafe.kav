@@ -3,7 +3,7 @@
 // expect compile error
 
 fn name_at(p: Ptr<UInt8>) -> String? {
-    p.text()                        // error: raw memory outside unsafe
+    p.text()                        // error: `.text` of a `Ptr` works on raw memory
 }
 
 fn main() {

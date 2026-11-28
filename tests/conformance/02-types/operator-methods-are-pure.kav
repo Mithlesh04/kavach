@@ -2,7 +2,7 @@
 // Spec: 2.16
 // expect compile error
 
-type Score: Add {     // error: add uses Console
+type Score: Add {     // error: `Score.add` gives an operator, so it can't use capabilities (`uses`) or fail (`!`)
     points: Int
 
     fn add(self, other: Score) -> Score uses Console {

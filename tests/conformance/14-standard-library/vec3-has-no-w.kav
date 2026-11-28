@@ -6,5 +6,5 @@ use std.vec
 
 fn main() {
     const v = Vec3(x: 1.0, y: 2.0, z: 3.0)
-    print(v.w)                          // error: Vec3 has no field `w`
+    print(v.w)                          // error: `Vec3<Float>` has no field `w`
 }

@@ -5,7 +5,7 @@
 use std.devices
 
 pub fn ports() -> Int uses Console {
-    devices.serial_ports().len()      // error: ports doesn't list Serial
+    devices.serial_ports().len()      // error: `ports` uses Serial, but its `uses` clause doesn't list it
 }
 
 fn main() {

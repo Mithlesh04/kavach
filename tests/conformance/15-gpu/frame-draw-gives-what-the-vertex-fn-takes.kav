@@ -32,6 +32,6 @@ fn main() ! Error uses Window {
     const screen = try gpu.screen(win)
     const frame = try screen.frame()
     const p = gpu.pipeline(place, glow)
-    frame.draw(p, [Corner(x: 0.0, y: 0.0)])     // error: the Camera is the instance: no instances:
+    frame.draw(p, [Corner(x: 0.0, y: 0.0)])     // error: this pipeline's vertex fn takes a `Camera` too
     frame.show()
 }

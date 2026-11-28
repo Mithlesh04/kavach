@@ -2,7 +2,7 @@
 // Spec: 2.6
 // expect compile error
 
-type Code = Ok = 200 | Created = 200      // error: 200 is already `Ok`'s number
+type Code = Ok = 200 | Created = 200      // error: two variants of `Code` have the value 200
 
 fn main() {
     print(Code.Ok.value())

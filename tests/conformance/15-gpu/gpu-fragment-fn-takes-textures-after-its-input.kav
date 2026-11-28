@@ -9,7 +9,7 @@ type Lit {
     u: Float32
 }
 
-gpu fragment fn paint(l: Lit, skin: Texture, shade: Float32) -> (Float32, Float32, Float32, Float32) {     // error: a Float32 after the input
+gpu fragment fn paint(l: Lit, skin: Texture, shade: Float32) -> (Float32, Float32, Float32, Float32) {     // error: after what the vertex fn gives, a `gpu fragment fn` takes the value shared by the draw, if it reads it, then only `Texture`s
     skin.sample(l.u, shade)
 }
 

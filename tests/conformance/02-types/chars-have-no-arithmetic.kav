@@ -5,5 +5,5 @@
 fn main() {
     const c = 'a'
     print(Char(Int(c) + 1))        // fine: b
-    print(c + 1)                   // error: expected a number, found Char
+    print(c + 1)                   // error: expected a number, found `Char`
 }

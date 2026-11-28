@@ -2,7 +2,7 @@
 // Spec: 3.1
 // expect compile error
 
-fn sign(n: Int) -> Int {         // error: the last line has no value
+fn sign(n: Int) -> Int {         // error: `sign` must return `Int`, but its last line has no value
     if n < 0 {
         return -1
     }

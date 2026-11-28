@@ -13,7 +13,7 @@ fn check_sql(text: String) -> [LiteralProblem] {
 }
 
 fn main() {
-    const q = sql"""    // error: write sql`…` instead
+    const q = sql"""    // error: write the text in backticks
         select id
         """
     print(q.text)

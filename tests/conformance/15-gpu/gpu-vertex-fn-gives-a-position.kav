@@ -7,7 +7,7 @@ type Corner {
     y: Float32
 }
 
-gpu vertex fn place(c: Corner) -> Corner {     // error: no position
+gpu vertex fn place(c: Corner) -> Corner {     // error: `place` must give a record with the field `position
     c
 }
 

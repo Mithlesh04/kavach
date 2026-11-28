@@ -4,5 +4,5 @@
 
 fn main() {
     const s = "cab"
-    print(s.sort())        // error: `String` has no `sort`
+    print(s.sort())        // error: `String` has no method `sort`
 }

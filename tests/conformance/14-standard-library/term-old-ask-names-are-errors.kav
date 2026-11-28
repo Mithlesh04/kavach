@@ -6,6 +6,6 @@
 use std.term
 
 fn main() {
-    const name = term.ask("Your name?") ?? "friend"     // error: renamed to `term.prompt`
+    const name = term.ask("Your name?") ?? "friend"     // error: `term.ask` is now `term.prompt`
     print(name)
 }

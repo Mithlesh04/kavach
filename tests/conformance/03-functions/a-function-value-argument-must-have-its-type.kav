@@ -6,5 +6,5 @@ fn main() {
     const scale: fn(Int, Float) -> Float = (n, f) => Float(n) * f
     print(scale(2, 1.5))
     const count = [1, 2, 3].len()
-    print(scale(2, count))   // error: the second parameter is a Float, not an Int
+    print(scale(2, count))   // error: there are no implicit number conversions
 }

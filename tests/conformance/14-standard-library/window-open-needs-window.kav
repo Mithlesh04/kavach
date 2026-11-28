@@ -5,7 +5,7 @@
 use std.window
 
 pub fn show() -> AppWindow ! WindowError uses Console {
-    try window.open("Tool", 320, 200)      // error: show doesn't list Window
+    try window.open("Tool", 320, 200)      // error: `show` uses Window (through `open`), but its `uses` clause doesn't list it
 }
 
 fn main() {

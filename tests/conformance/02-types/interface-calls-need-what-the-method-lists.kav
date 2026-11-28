@@ -7,5 +7,5 @@ interface Report {
 }
 
 pub fn save(r: Report) -> Bool {
-    r.write()                   // error: `write` uses Fs, which `save` doesn't list
+    r.write()                   // error: `save` is `pub`, so it must say what it uses
 }

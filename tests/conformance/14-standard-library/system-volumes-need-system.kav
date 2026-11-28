@@ -5,7 +5,7 @@
 use std.system
 
 pub fn free_bytes() -> Int {
-    system.volumes().sum(v => v.available)      // error: free_bytes doesn't list System
+    system.volumes().sum(v => v.available)      // error: `free_bytes` is `pub`, so it must say what it uses
 }
 
 fn main() {

@@ -5,7 +5,7 @@
 use std.window
 
 fn compose(win: AppWindow) uses Window {
-    win.set_text_input(true)   // error: needs Input
+    win.set_text_input(true)   // error: `compose` uses Input (through `set_text_input`), but its `uses` clause doesn't list it
 }
 
 fn main() uses Window {

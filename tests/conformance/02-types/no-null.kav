@@ -3,5 +3,5 @@
 // expect compile error
 
 fn main() {
-    const count: Int = none   // error: Int can't be none; use Int?
+    const count: Int = none   // error: `Int` can't hold `none`: write `Int?` for a value that may be missing
 }

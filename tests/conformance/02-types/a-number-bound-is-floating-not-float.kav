@@ -2,7 +2,7 @@
 // Spec: 2.9
 // expect compile error
 
-fn same<T: Float>(x: T) -> T {      // error: `Float` is a type; the bound is `Floating`
+fn same<T: Float>(x: T) -> T {      // error: `Float` is a type, and a bound names an interface
     x
 }
 

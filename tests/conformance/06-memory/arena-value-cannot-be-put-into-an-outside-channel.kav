@@ -6,7 +6,7 @@ fn main() {
     const (send, receive) = Channel<[Int]>(capacity: 4)
     arena {
         const xs = [1, 2, 3]
-        send.put(xs)            // error: xs was made in the arena and can't be kept outside it
+        send.put(xs)            // error: this value was made inside the `arena` and can't be stored outside it
     }
     send.close()
     for v in receive {

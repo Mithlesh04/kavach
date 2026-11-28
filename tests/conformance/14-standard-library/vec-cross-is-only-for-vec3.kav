@@ -6,5 +6,5 @@ use std.vec
 
 fn main() {
     const a = Vec2(x: 1.0, y: 0.0)
-    print(a.cross(Vec2(x: 0.0, y: 1.0)))  // error: Vec2 has no method `cross`
+    print(a.cross(Vec2(x: 0.0, y: 1.0)))  // error: `Vec2<Float>` has no method `cross`
 }

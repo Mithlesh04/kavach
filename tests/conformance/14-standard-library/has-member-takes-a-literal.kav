@@ -4,5 +4,5 @@
 
 fn main() {
     const name = "len"
-    print("hi".has_member(name))      // error: takes the name as a text literal
+    print("hi".has_member(name))      // error: `has_member` takes the member's name as a text literal
 }

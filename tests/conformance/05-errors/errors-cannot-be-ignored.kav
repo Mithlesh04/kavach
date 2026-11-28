@@ -12,5 +12,5 @@ fn check_age(age: Int) -> Int ! AgeError {
 }
 
 fn main() {
-    const age = check_age(200)    // error: check_age can fail; use try, catch or match
+    const age = check_age(200)    // error: `check_age` can fail: handle the error with `try`, `catch` or `match`
 }

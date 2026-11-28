@@ -5,7 +5,7 @@
 fn first_three(n: Int) -> [Int] {
     arena {
         const xs = [n, n, n]
-        return xs               // error: xs was made in the arena and can't leave it except as the block's value
+        return xs               // error: this value was made inside the `arena` and can't leave it with `return`
     }
 }
 

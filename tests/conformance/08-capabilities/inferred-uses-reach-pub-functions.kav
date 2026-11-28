@@ -9,5 +9,5 @@ fn has(path: String) -> Bool {
 }
 
 pub fn ready() -> Bool {
-    has("ready.txt")            // error: `has` uses Fs.read, so `ready` must say `uses Fs.read`
+    has("ready.txt")            // error: `ready` is `pub`, so it must say what it uses
 }

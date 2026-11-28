@@ -2,7 +2,7 @@
 // Spec: 2.6
 // expect compile error
 
-type Code = Ok = 200 | NotFound = "Not Found"      // error: a number and a text in one type
+type Code = Ok = 200 | NotFound = "Not Found"      // error: `Code` mixes numbers and text
 
 fn main() {
     print(Code.Ok)

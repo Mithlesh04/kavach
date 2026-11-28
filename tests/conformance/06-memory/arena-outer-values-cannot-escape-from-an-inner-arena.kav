@@ -7,7 +7,7 @@ fn main() {
     arena {
         const xs = [1, 2, 3]
         arena {
-            kept = xs           // error: xs was made in the outer arena and can't be kept outside it
+            kept = xs           // error: this value was made inside the `arena` and can't be stored outside it
         }
     }
     print(kept)

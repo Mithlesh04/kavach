@@ -10,7 +10,7 @@ type Lit {
 }
 
 gpu fragment fn paint(l: Lit, skin: Texture) -> (Float32, Float32, Float32, Float32) {
-    const other = skin     // error: a texture is only sampled, not kept
+    const other = skin     // error: a `gpu fn` reads a `Texture` only with `t.sample(u, v)`
     other.sample(l.u, 0.5)
 }
 

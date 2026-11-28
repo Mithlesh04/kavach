@@ -3,6 +3,6 @@
 // expect compile error
 
 fn main() {
-    const v: List<Float, len: 3> = [1.0, 2.0]     // error: 2 items, and the type holds exactly 3
+    const v: List<Float, len: 3> = [1.0, 2.0]     // error: a list of 2 items doesn't fit `[Float]<len
     print(v)
 }

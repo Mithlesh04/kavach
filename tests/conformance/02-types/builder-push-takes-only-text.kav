@@ -5,6 +5,6 @@
 fn main() {
     let b = TextBuilder()
     b.push(`{42}`)                 // fine
-    b.push(42)                     // error: `push` takes a String or a StrView
+    b.push(42)                     // error: `push` takes a `String` or a `StrView`, but this is `Int`
     print(b.to_string())
 }

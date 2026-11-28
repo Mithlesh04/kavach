@@ -10,6 +10,6 @@ type Mode = Fast | Slow
 type Command = Run(mode: Mode) | Stop
 
 fn main() ! Error {
-    const command = try cli.parse<Command>()     // error: the option `mode` is a union
+    const command = try cli.parse<Command>()     // error: option `mode` is `Mode`: options can be text, numbers, `Bool` or optionals of these
     print(`{command}`)
 }

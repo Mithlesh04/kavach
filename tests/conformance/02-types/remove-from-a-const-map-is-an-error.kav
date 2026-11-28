@@ -4,6 +4,6 @@
 
 fn main() {
     const ages = {"asha": 31, "ravi": 27}
-    ages.remove("asha")     // error: `ages` is a `const`
+    ages.remove("asha")     // error: `remove` changes `ages`, but it is a `const`
     print(ages)
 }

@@ -6,5 +6,5 @@ use std.tensor
 
 fn main() {
     const m = tensor.of([1.0, 2.0])
-    print((2.0 * m).items)   // error: write `m * 2.0`
+    print((2.0 * m).items)   // error: `Tensor<Float>` goes on the left of `*`
 }

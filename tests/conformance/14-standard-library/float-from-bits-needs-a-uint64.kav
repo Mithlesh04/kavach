@@ -4,5 +4,5 @@
 
 fn main() {
     const n: Int = 4607182418800017408
-    print(Float.from_bits(n))        // error: `n` is an `Int`, not a `UInt64`
+    print(Float.from_bits(n))        // error: there are no implicit number conversions
 }

@@ -5,7 +5,7 @@
 use std.app
 
 pub fn report_crashes(folder: String) ! AppError uses Console {
-    try app.crash_reports(folder)      // error: report_crashes doesn't list Fs.write
+    try app.crash_reports(folder)      // error: `report_crashes` uses Fs.write (through `crash_reports`), but its `uses` clause doesn't list it
 }
 
 fn main() {

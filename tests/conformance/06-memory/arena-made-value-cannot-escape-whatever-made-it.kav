@@ -6,7 +6,7 @@ fn main() {
     let kept: [Int] = []
     arena {
         const xs = [1, 2, 3]
-        kept = xs.map(n => n * 2)       // error: the new list is made in the arena and can't be kept outside it
+        kept = xs.map(n => n * 2)       // error: this value was made inside the `arena` and can't be stored outside it
     }
     print(kept)
 }

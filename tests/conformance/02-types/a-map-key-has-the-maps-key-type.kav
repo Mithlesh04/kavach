@@ -4,5 +4,5 @@
 
 fn main() {
     const ages = {"asha": 31}
-    print(ages[1] ?? 0)             // error: the keys are `String`, not `Int`
+    print(ages[1] ?? 0)             // error: expected `String`, found `Int`
 }

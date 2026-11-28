@@ -3,7 +3,7 @@
 // expect compile error
 
 fn set_first(p: Ptr<Int32>) {
-    p.write(0, 5)                   // error: raw memory outside unsafe
+    p.write(0, 5)                   // error: `.write` of a `Ptr` works on raw memory
 }
 
 fn main() {

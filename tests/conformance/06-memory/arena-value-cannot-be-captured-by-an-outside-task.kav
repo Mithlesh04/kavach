@@ -6,7 +6,7 @@ fn main() ! Error {
     let t = spawn { 0 }
     arena {
         const xs = [1, 2, 3]
-        t = spawn { xs.len() }  // error: the task holds xs, made in the arena, and can't be kept outside it
+        t = spawn { xs.len() }  // error: this value was made inside the `arena` and can't be stored outside it
     }
     print(try t.wait())
 }

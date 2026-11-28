@@ -4,6 +4,6 @@
 
 fn main() {
     const fixed = [1, 2]
-    fixed.swap(0, 1)    // error: `fixed` is a `const`, so `swap` can't change it
+    fixed.swap(0, 1)    // error: `swap` changes `fixed`, but it is a `const`
     print(fixed)
 }

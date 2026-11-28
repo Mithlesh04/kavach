@@ -36,7 +36,7 @@ fn twice(g: Getter<Int>) -> Int {
 }
 
 fn main() {
-    print(twice(Word(w: "oops")))       // error: a Getter<String> is not a Getter<Int>
+    print(twice(Word(w: "oops")))       // error: expected `Getter<Int>`, found `Word`
     const gs: [Getter<String>] = [Word(w: "a"), Word(w: "b")]
     for g in gs {
         print(g.get() + "!")

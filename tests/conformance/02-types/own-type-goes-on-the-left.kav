@@ -9,5 +9,5 @@ type Vec1: Mul<Float> {
 }
 
 fn main() {
-    print(2.0 * Vec1(x: 1.0))     // error: write the Vec1 first
+    print(2.0 * Vec1(x: 1.0))     // error: `Vec1` goes on the left of `*`
 }

@@ -5,7 +5,7 @@
 use std.http
 
 fn fetch(url: String) -> Response ! HttpError uses Console {
-    try http.get(url)    // error: `fetch` uses Net, which its `uses` clause doesn't list
+    try http.get(url)    // error: `fetch` uses Net (through `get`), but its `uses` clause doesn't list it
 }
 
 fn main() {

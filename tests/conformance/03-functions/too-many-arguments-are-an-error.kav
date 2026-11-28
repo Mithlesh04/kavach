@@ -8,5 +8,5 @@ fn order(name: String, count: Int = 0) -> String {
 
 fn main() {
     print(order("a"))
-    print(order("a", 3, true))    // error: `order` takes 2 values, not 3
+    print(order("a", 3, true))    // error: too many arguments: `order` takes 2
 }

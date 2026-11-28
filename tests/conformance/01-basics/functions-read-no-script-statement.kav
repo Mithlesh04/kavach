@@ -7,7 +7,7 @@ use std.fs
 const notes = fs.read_text("kavach-no-such-file.txt") catch "missing"
 
 fn show() -> String {
-    notes                        // error: made by the script's code, so a function can't read it
+    notes                        // error: `notes` is worked out by the script's own code, as it uses a capability or `try`, so a function can't read it
 }
 
 print(show())

@@ -2,7 +2,7 @@
 // Spec: 6.4
 // expect compile error
 
-fn first_name(p: Ptr<String>) -> Int {      // error: a String is not a type C passes as it is
+fn first_name(p: Ptr<String>) -> Int {      // error: a `Ptr` points at memory C lays out
     0
 }
 

@@ -3,6 +3,6 @@
 // expect compile error
 
 fn grow(size: Int) -> Int {
-    size = size + 1     // error: size is a parameter; copy it into a `let` first
+    size = size + 1     // error: `size` is a parameter, so it can't change
     size
 }

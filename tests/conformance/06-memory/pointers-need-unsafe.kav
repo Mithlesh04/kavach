@@ -3,5 +3,5 @@
 // expect compile error
 
 fn main() {
-    const p: Ptr<Int> = alloc(4)      // error: raw memory outside `unsafe`
+    const p: Ptr<Int> = alloc(4)      // error: `alloc` works on raw memory
 }

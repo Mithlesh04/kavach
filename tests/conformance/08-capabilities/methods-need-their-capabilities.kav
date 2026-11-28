@@ -13,5 +13,5 @@ type Note {
 }
 
 pub fn work(n: Note) -> Bool uses Net {
-    n.saved()                   // error: `saved` uses Fs.read, which `work` doesn't list
+    n.saved()                   // error: `work` uses Fs.read (through `saved`), but its `uses` clause doesn't list it
 }

@@ -7,7 +7,7 @@ fn main() {
     const total = Shared(0)
     const _t = spawn {
         total.update(n => {
-            send.put(n)             // error: `put` waits, and the function given to `update` can't wait
+            send.put(n)             // error: `.put` waits, and the function given to `update` can't wait
             n + 1
         })
     }

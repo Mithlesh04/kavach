@@ -6,7 +6,7 @@ fn area(r: Float) -> Float {
     return r * r
 }
 
-fn area(w: Float, h: Float) -> Float {     // error: a second function named area
+fn area(w: Float, h: Float) -> Float {     // error: Kavach has no overloading
     return w * h
 }
 

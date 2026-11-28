@@ -19,6 +19,6 @@ agent Bot {
 
     on request(order_id: Int) ! PaymentError {
         const receipt = try Payments.refund(order_id)
-        try charge_again(order_id)      // error: Payments.charge is not in `can`
+        try charge_again(order_id)      // error: the handler `request` uses Payments.charge (through `charge_again`), but the agent `Bot` can't
     }
 }

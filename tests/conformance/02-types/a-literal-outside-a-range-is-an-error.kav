@@ -3,7 +3,7 @@
 // expect compile error
 
 const port: Int<range: 1..=65535> = 8080
-const none_yet: Int<range: 1..=65535> = 0       // error: 0 is not in 1..=65535
+const none_yet: Int<range: 1..=65535> = 0       // error: `0` is not in `Int<range: 1..=65535>`, which holds 1 to 65535
 
 fn main() {
     print(port)

@@ -4,6 +4,6 @@
 
 fn main() {
     const fixed = [1, 2]
-    const last = fixed.pop()    // error: fixed is a const
+    const last = fixed.pop()    // error: `pop` changes `fixed`, but it is a `const`
     print(last)
 }

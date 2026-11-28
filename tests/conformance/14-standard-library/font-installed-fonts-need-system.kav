@@ -5,7 +5,7 @@
 use std.font
 
 fn families() uses Console {
-    print(font.installed().len())   // error: needs System
+    print(font.installed().len())   // error: `families` uses System (through `installed`), but its `uses` clause doesn't list it
 }
 
 fn main() uses Console {

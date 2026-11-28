@@ -8,5 +8,5 @@ fn order(name: String, count: Int = 0) -> String {
 
 fn main() {
     print(order("a"))
-    print(order(count: 3))    // error: `name` has no default and is not given
+    print(order(count: 3))    // error: missing argument `name` for `order`
 }

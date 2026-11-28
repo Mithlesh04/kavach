@@ -4,6 +4,6 @@
 
 fn main() {
     const [head, ...rest] = ["asha", "ravi", "mei"]
-    rest.push("li")                 // error: `rest` is a `const`; use `let`
+    rest.push("li")                 // error: `push` changes `rest`, but it is a `const`
     print(`{head} {rest}`)
 }

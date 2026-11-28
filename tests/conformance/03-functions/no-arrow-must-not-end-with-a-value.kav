@@ -3,5 +3,5 @@
 // expect compile error
 
 fn double(x: Int) {
-    x * 2               // error: double has no `->`; write `-> Int`
+    x * 2               // error: `double` has no `->`, so it returns nothing, but its last line is a value
 }

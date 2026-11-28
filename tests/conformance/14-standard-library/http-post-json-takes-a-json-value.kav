@@ -11,7 +11,7 @@ pub type Order {
 
 fn place(url: String) -> Order ! HttpError uses Net {
     const order = Order(id: 7, item: "pen")
-    try http.post_json<Order>(url, order)    // error: the body is an `Order`, not a `Json` value
+    try http.post_json<Order>(url, order)    // error: expected `Json`, found `Order`
 }
 
 fn main() {

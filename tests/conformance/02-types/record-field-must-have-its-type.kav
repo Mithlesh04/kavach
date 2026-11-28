@@ -8,6 +8,6 @@ type User {
 }
 
 fn main() {
-    const u = User(name: "Asha", age: "thirty")      // error: `age` is an Int, not text
+    const u = User(name: "Asha", age: "thirty")      // error: expected `Int`, found `String`
     print(u.age)
 }

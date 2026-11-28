@@ -8,5 +8,5 @@ fn sum(p: (x: Int, y: Int)) -> Int {
 
 fn main() {
     print(sum((y: 2, x: 1)))
-    print(sum((x: 1, z: 2)))      // error: no field `y`, and `z` is not one of `(x: Int, y: Int)`'s
+    print(sum((x: 1, z: 2)))      // error: expected `(x: Int, y: Int)`, found `(x
 }

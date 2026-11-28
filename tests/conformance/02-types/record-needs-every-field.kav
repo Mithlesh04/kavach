@@ -8,5 +8,5 @@ type User {
 }
 
 fn main() {
-    const u = User(name: "Asha")      // error: missing field email
+    const u = User(name: "Asha")      // error: missing field `email` for `User`
 }

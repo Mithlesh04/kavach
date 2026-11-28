@@ -3,6 +3,6 @@
 // expect compile error
 
 fn main() {
-    const p: Ptr<UInt32> = Ptr.at(0x4000_4400)      // error: raw address outside unsafe
+    const p: Ptr<UInt32> = Ptr.at(0x4000_4400)      // error: `Ptr.at` makes a raw address
     print(p == p)
 }

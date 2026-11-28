@@ -2,7 +2,7 @@
 // Spec: 1.5
 // expect compile error
 
-fn addTwo(x: Int) -> Int {          // error: functions use snake_case: add_two
+fn addTwo(x: Int) -> Int {          // error: functions use snake_case: write `add_two`
     x + 2
 }
 

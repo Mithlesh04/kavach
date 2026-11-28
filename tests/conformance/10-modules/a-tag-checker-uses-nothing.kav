@@ -8,7 +8,7 @@ pub type Query {
     text: String
 }
 
-pub literal sql: Query check check_sql            // error: check_sql uses Fs
+pub literal sql: Query check check_sql            // error: `check_sql` checks the text of `sql` literals
 
 fn check_sql(text: String) -> [LiteralProblem] uses Fs {
     const _known = fs.exists("schema.sql")

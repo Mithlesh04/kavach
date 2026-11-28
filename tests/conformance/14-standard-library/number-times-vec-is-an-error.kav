@@ -6,5 +6,5 @@ use std.vec
 
 fn main() {
     const v = Vec2(x: 1.0, y: 2.0)
-    print(2.0 * v)                      // error: write `v * 2.0`
+    print(2.0 * v)                      // error: `Vec2<Float>` goes on the left of `*`
 }

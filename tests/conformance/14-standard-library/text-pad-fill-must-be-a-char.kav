@@ -4,5 +4,5 @@
 
 fn main() {
     const s = "7"
-    print(s.pad_left(3, "0"))        // error: `"0"` is a `String`, not a `Char`
+    print(s.pad_left(3, "0"))        // error: expected `Char`, found `String`
 }

@@ -5,7 +5,7 @@
 use std.net
 
 pub fn spare() -> Int ! NetError {
-    try net.free_port()           // error: spare doesn't list Net
+    try net.free_port()           // error: `spare` is `pub`, so it must say what it uses
 }
 
 fn main() {

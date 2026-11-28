@@ -4,5 +4,5 @@
 
 fn main() {
     const limit: Int32 = 2147483647
-    print(limit + 1)    // error: always overflows
+    print(limit + 1)    // error: this always panics: integer overflow
 }

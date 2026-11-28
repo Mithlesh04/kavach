@@ -3,6 +3,6 @@
 // expect compile error
 
 fn main() {
-    const mixed = [1, "two"]        // error: `[Int]` can't hold a `String`
+    const mixed = [1, "two"]        // error: expected `Int`, found `String`
     print(mixed)
 }

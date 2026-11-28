@@ -10,6 +10,6 @@ type Grid<T, width: Int, height: Int> {
 }
 
 fn main() {
-    const g: Grid<Float, width: 2> = Grid(rows: [[0.0, 1.0]])     // error: `height` is missing
+    const g: Grid<Float, width: 2> = Grid(rows: [[0.0, 1.0]])     // error: `Grid` needs its number `height`
     print(g.cells())
 }

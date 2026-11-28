@@ -3,7 +3,7 @@
 // expect compile error
 
 type User {
-    name                           // error: write the field's type
+    name                           // error: expected `:` and the field's type
 }
 
 fn main() {

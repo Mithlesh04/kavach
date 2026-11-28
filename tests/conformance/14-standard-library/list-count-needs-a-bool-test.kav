@@ -4,5 +4,5 @@
 
 fn main() {
     const xs = [1, 2, 3]
-    print(xs.count(x => x * 2))        // error: `x * 2` is an `Int`, not a `Bool`
+    print(xs.count(x => x * 2))        // error: expected `Bool`, found `Int`
 }

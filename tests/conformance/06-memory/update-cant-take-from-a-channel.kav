@@ -7,7 +7,7 @@ fn main() {
     send.put(1)
     const total = Shared(0)
     total.update(n => {
-        const got = receive.take()       // error: `take` waits, and the function given to `update` can't wait
+        const got = receive.take()       // error: `.take` waits, and the function given to `update` can't wait
         match got {
             Taken.Item(v) => n + v,
             Taken.Closed => n,

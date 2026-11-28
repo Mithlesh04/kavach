@@ -3,7 +3,7 @@
 // expect compile error
 
 fn header_at(p: Ptr<UInt8>) -> Bytes {
-    p.bytes(4)                      // error: raw memory outside unsafe
+    p.bytes(4)                      // error: `.bytes` of a `Ptr` works on raw memory
 }
 
 fn main() {

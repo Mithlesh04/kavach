@@ -4,6 +4,6 @@
 
 fn main() {
     const xs = [1, 2, 3]
-    const p: [Int]<max: 2> = xs     // error: only `try List<Int, max: 2>(xs)` makes one
+    const p: [Int]<max: 2> = xs     // error: a `[Int]` may not fit `[Int]<max
     print(p)
 }

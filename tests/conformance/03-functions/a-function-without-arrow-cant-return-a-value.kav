@@ -4,7 +4,7 @@
 
 fn show(n: Int) {
     if n < 0 {
-        return n               // error: `show` has no `->`, so it returns nothing
+        return n               // error: expected `nothing`, found `Int`
     }
     print(n)
 }

@@ -4,6 +4,6 @@
 
 agent Greeter {
     on hello(name: String) {
-        print(`hello {name}`)   // error: `Greeter` can't use Console: add it to `can`
+        print(`hello {name}`)   // error: the handler `hello` uses Console, but the agent `Greeter` can't
     }
 }

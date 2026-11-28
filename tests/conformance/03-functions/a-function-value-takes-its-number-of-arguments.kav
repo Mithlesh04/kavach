@@ -9,5 +9,5 @@ fn add(a: Int, b: Int) -> Int {
 fn main() {
     const op: fn(Int, Int) -> Int = add
     print(op(1, 2))
-    print(op(1))             // error: `op` takes 2 values, not 1
+    print(op(1))             // error: missing argument `argument 2` for this function
 }

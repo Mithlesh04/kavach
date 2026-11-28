@@ -8,5 +8,5 @@ type User {
 
 fn main() {
     const users = [User(name: "asha")]
-    print([1, 2].inner_join(users, x => x, u => u.name, (x, u) => x).len())       // error: the keys differ in type
+    print([1, 2].inner_join(users, x => x, u => u.name, (x, u) => x).len())       // error: expected `Int`, found `String`
 }

@@ -2,7 +2,7 @@
 // Spec: 2.1
 // expect compile error
 
-const n: UInt = 5     // error: write `UInt<bits: 32>` or `UInt32`
+const n: UInt = 5     // error: `UInt` is written with its width
 
 fn main() {
     print(n)

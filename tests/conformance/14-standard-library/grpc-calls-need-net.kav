@@ -9,7 +9,7 @@ pub type Ping {
 }
 
 fn ping(target: String) -> Ping ! GrpcError uses Console {
-    try grpc.call<Ping, Ping>(target, "/test.Ping/Ping", Ping(n: 1))    // error: `ping` uses Net, which its `uses` clause doesn't list
+    try grpc.call<Ping, Ping>(target, "/test.Ping/Ping", Ping(n: 1))    // error: `ping` uses Net (through `call`), but its `uses` clause doesn't list it
 }
 
 fn main() {

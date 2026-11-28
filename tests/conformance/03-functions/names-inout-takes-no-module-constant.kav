@@ -9,6 +9,6 @@ fn bump(inout n: Int) {
 }
 
 fn main() {
-    bump(limits[0])                 // error: limits is a const
+    bump(limits[0])                 // error: `n` is `inout`, so `limits` must be able to change
     print(limits)
 }

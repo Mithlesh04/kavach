@@ -11,5 +11,5 @@ fn total<T: Add>(items: [T], zero: T) -> T {
 }
 
 fn main() {
-    print(total(["a", "b"], ""))     // error: String doesn't implement Add
+    print(total(["a", "b"], ""))     // error: `String` doesn't implement `Add`, which `T` needs here
 }

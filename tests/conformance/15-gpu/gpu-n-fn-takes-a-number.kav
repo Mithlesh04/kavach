@@ -4,7 +4,7 @@
 
 const n = 1
 
-gpu(n) fn double(x: Float32) -> Float32 {     // error: write the number itself
+gpu(n) fn double(x: Float32) -> Float32 {     // error: `gpu(n) fn` takes a device's number written in the code, 0 or more
     x * 2.0
 }
 

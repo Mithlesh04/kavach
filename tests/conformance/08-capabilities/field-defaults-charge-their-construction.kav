@@ -13,7 +13,7 @@ type Holder {
 }
 
 pub fn make() -> Int {
-    Holder().n                  // error: the default of `n` uses Fs.read, which `make` doesn't list
+    Holder().n                  // error: `make` is `pub`, so it must say what it uses
 }
 
 fn main() {

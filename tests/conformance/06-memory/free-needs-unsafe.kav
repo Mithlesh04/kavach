@@ -3,7 +3,7 @@
 // expect compile error
 
 fn give_back(p: Ptr<Int32>) {
-    free(p)                         // error: raw memory outside unsafe
+    free(p)                         // error: `free` works on raw memory
 }
 
 fn main() {
