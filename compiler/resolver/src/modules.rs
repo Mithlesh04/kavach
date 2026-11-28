@@ -144,17 +144,25 @@ impl Resolver {
                 }
             }
         }
-        // The entry file's top-level `let`s, named when a function reads one.
+        // The entry file's top-level `let`s, and the names its top-level
+        // code takes apart, named when a function reads one.
         for item in ranges.first().copied().unwrap_or_default() {
             if let ItemKind::Stmt(s) = &item.kind
                 && let kavach_ast::StmtKind::Let {
-                    mutable: true,
-                    pattern,
-                    ..
+                    mutable, pattern, ..
                 } = &s.kind
-                && let kavach_ast::PatternKind::Binding(id) = &pattern.kind
             {
-                self.top_lets.insert(id.name.clone());
+                match &pattern.kind {
+                    kavach_ast::PatternKind::Binding(id) if *mutable => {
+                        self.top_lets.insert(id.name.clone());
+                    }
+                    kavach_ast::PatternKind::Binding(_) => {}
+                    _ => {
+                        let mut names = Vec::new();
+                        crate::walk::binding_names(pattern, &mut names);
+                        self.top_parts.extend(names);
+                    }
+                }
             }
         }
         // 3. Every item, in its own module's scope.

@@ -6,5 +6,5 @@ fn first<T>(xs: [T]) -> T? { xs.get(0) }
 
 fn main() {
     print(first([1, 2]) ?? 0)
-    print(first<String>([1, 2]) ?? "")    // error: `T` is `String`, so `xs` is a `[String]`
+    print(first<String>([1, 2]) ?? "")    // error: expected `String`, found `Int`
 }

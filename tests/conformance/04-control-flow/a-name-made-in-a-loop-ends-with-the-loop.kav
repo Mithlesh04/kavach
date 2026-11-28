@@ -11,5 +11,5 @@ fn main() {
             continue
         }
     }
-    print(last)                     // error: last is not declared here
+    print(last)                     // error: `last` is not defined
 }

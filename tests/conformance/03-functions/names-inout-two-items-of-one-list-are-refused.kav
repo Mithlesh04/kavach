@@ -10,6 +10,6 @@ fn swap(inout a: Int, inout b: Int) {
 
 fn main() {
     let scores = [1, 2]
-    swap(scores[0], scores[1])      // error: scores is given twice, as inout
+    swap(scores[0], scores[1])      // error: to swap two items, write `scores.swap(i, j)`
     print(scores)
 }

@@ -5,7 +5,7 @@
 const (low, high) = (1, 9)
 
 fn width() -> Int {
-    high - low                      // error: made by the script's code, so a function can't read it
+    high * 2                        // error: `high` is taken apart by the program's top-level code, a variable of `main` that functions can't read
 }
 
 print(width())

@@ -25,6 +25,9 @@ pub(crate) struct Resolver {
     /// The names the entry file's top-level `let`s declare: variables of
     /// `main`, which functions can't read (spec 1.13).
     pub(crate) top_lets: std::collections::HashSet<String>,
+    /// The names a top-level `const` or `let` takes apart (`const (a, b)
+    /// = …`): also variables of `main` (spec 1.13).
+    pub(crate) top_parts: std::collections::HashSet<String>,
     /// Every variant name and the variants that have it.
     pub(crate) variants: HashMap<String, Vec<DefId>>,
     /// The variants of each union type, by name.
@@ -62,6 +65,7 @@ impl Resolver {
             hides: HashMap::new(),
             later: Vec::new(),
             top_lets: Default::default(),
+            top_parts: Default::default(),
             variants: HashMap::new(),
             union_variants: HashMap::new(),
             capability_params: HashMap::new(),
@@ -283,6 +287,10 @@ impl Resolver {
             format!(
                 "`{name}` is a `let` of the program's top-level code, a variable of `main` that functions can't read: make it a `const`, or pass it as an argument (spec 1.13)"
             )
+        } else if self.top_parts.contains(name) {
+            format!(
+                "`{name}` is taken apart by the program's top-level code, a variable of `main` that functions can't read: pass it as an argument (spec 1.13)"
+            )
         } else {
             match self.suggest(name) {
                 Some(s) => format!("`{name}` {what}; did you mean `{s}`?"),
@@ -348,6 +356,8 @@ impl Resolver {
         candidates
             .map(|c| (edit_distance(name, c), c))
             .filter(|(d, c)| *d <= 2 && *d < name.chars().count().max(2) && c.as_str() != name)
+            // A value's name is never a type's (spec 1.5): `low` isn't `Pow`.
+            .filter(|(_, c)| starts_upper(c) == starts_upper(name))
             .min()
             .map(|(_, c)| c.clone())
     }
@@ -391,4 +401,9 @@ fn edit_distance(a: &str, b: &str) -> usize {
         }
     }
     row[b.len()]
+}
+
+/// Whether `name` starts with a capital letter, as types and variants do.
+fn starts_upper(name: &str) -> bool {
+    name.chars().next().is_some_and(char::is_uppercase)
 }

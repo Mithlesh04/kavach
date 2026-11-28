@@ -5,6 +5,6 @@
 fn main() {
     let count = 1
     let name = "Asha"
-    (count, name) = (name, count)   // error: expected `Int`, found `String`
+    (count, name) = (name, "Ravi")  // error: expected `Int`, found `String`
     print(`{count} {name}`)
 }

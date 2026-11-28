@@ -17,11 +17,15 @@ impl Checker<'_> {
             Some(Ty::List(t)) => *t,
             _ => self.fresh(),
         };
+        // Only the first item that doesn't fit is reported: the others
+        // are most often the same mistake (`first<String>([1, 2])`).
+        let mut reported = false;
         for x in items {
             let actual = self.value(x, Some(&item));
-            if self.fits(&actual, &item, crate::fits::Flow::Value(x)) {
+            if self.fits(&actual, &item, crate::fits::Flow::Value(x)) || reported {
                 continue;
             }
+            reported = true;
             // `[2, 3, [4, 5]]`: a list holds one type.
             let lists = |t: &Ty| matches!(t, Ty::List(_));
             let (want, got) = (self.inf.resolve(&item), self.inf.resolve(&actual));

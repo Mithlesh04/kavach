@@ -137,6 +137,11 @@ fn messages_point_at_the_problem() {
                 "1: a variant is a name, not text: to keep the text, write `US = \"US\"` (spec 2.6)",
             ],
         ),
+        // What follows `...rest` is skipped: one mistake, one message.
+        (
+            "fn main() {\n    const [...rest, last] = [1, 2, 3]\n    print(rest)\n}",
+            &["2: `...rest` comes last in a list pattern"],
+        ),
         (
             "type Status = Paid = `{x}`",
             &["1: a variant's text is fixed when compiling: write it without `{…}` (spec 2.6)"],

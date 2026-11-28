@@ -3,6 +3,6 @@
 // expect compile error
 
 fn main() {
-    const [...rest, last] = [1, 2, 3]   // error: `...rest` must come last
+    const [...rest, last] = [1, 2, 3]   // error: `...rest` comes last in a list pattern
     print(`{rest} {last}`)
 }

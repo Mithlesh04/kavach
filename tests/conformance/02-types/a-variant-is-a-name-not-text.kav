@@ -2,7 +2,7 @@
 // Spec: 2.6
 // expect compile error
 
-type Country = "INDIA" | "US"      // error: write `India = "INDIA" | US = "US"`
+type Country = "INDIA" | US      // error: a variant is a name, not text: to keep the text, write `India = "INDIA"`
 
 fn main() {
     print("none")

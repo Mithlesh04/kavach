@@ -11,7 +11,7 @@ fn check_age(age: Int) -> Int ! AgeError {
     age
 }
 
-const age = try check_age(30)       // error: a module constant can't fail; add `catch`
+const age = try check_age(30)       // error: a module constant can't fail, as it is worked out before `main`
 
 fn main() {
     print(age)

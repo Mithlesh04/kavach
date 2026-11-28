@@ -10,6 +10,6 @@ fn swap(inout a: Int, inout b: Int) {
 
 fn main() {
     let x = 1
-    swap(x, x)                      // error: x is given twice, as inout
+    swap(x, x)                      // error: `x` is given as `inout` in this call, so it can't be another argument too
     print(x)
 }

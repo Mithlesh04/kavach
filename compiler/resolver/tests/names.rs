@@ -98,6 +98,16 @@ fn errors_explain_the_fix() {
                 "3: `total` is a `let` of the program's top-level code, a variable of `main` that functions can't read: make it a `const`, or pass it as an argument (spec 1.13)",
             ],
         ),
+        // A name a top-level `const` takes apart is a variable of `main` too.
+        (
+            "const (low, high) = (1, 9)\nfn width() -> Int {\n  high * 2\n}\nprint(width() + low)",
+            &[
+                "3: `high` is taken apart by the program's top-level code, a variable of `main` that functions can't read: pass it as an argument (spec 1.13)",
+            ],
+        ),
+        // A value's name is never suggested for a type's, nor a type's
+        // for a value's (spec 1.5): no "did you mean `Mul`?".
+        ("fn main() {\n  print(sum)\n}", &["2: `sum` is not defined"]),
         (
             "fn main() {\n  const (_, b) = (1, 2)\n  print(_)\n  print(b)\n}",
             &[

@@ -3,7 +3,7 @@
 // expect compile error
 
 fn total(items: [Int]) -> Int
-    ensure result == sum           // error: sum is declared only in the body
+    ensure result == sum           // error: `sum` is not defined
 {
     let sum = 0
     for x in items {

@@ -413,7 +413,7 @@ impl Resolver {
     }
 }
 
-fn binding_names(p: &Pattern, out: &mut Vec<String>) {
+pub(crate) fn binding_names(p: &Pattern, out: &mut Vec<String>) {
     match &p.kind {
         PatternKind::Binding(ident) | PatternKind::Typed(ident, _) => out.push(ident.name.clone()),
         PatternKind::Tuple(items) => items.iter().for_each(|x| binding_names(x, out)),

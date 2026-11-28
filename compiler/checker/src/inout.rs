@@ -56,7 +56,10 @@ impl Checker<'_> {
         }
         for (i, root) in &roots {
             for (j, other) in args.iter().enumerate() {
-                if j != *i && self.names(&other.value, *root) {
+                // Two `inout` arguments naming one variable: one message,
+                // at the later one.
+                let pair_seen = j < *i && roots.iter().any(|(r, _)| *r == j);
+                if j != *i && !pair_seen && self.names(&other.value, *root) {
                     let name = self.res.defs[*root].name.clone();
                     // `swap(xs[i], xs[j])`: two items of one list.
                     let items = [&args[*i].value, &other.value]

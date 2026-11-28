@@ -93,6 +93,11 @@ impl Parser<'_> {
                 rest = Some(self.ident("a name for the rest of the list"));
                 if !self.at(&TokenKind::RBracket) {
                     self.error_here("`...rest` comes last in a list pattern");
+                    // The items after it, skipped to the `]`: one mistake,
+                    // one message.
+                    while !self.at(&TokenKind::RBracket) && !self.at_end_of_line() {
+                        self.bump();
+                    }
                 }
                 break;
             }

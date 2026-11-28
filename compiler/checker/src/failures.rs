@@ -87,6 +87,10 @@ impl Checker<'_> {
         };
         match own {
             None if self.in_gpu_fn() => {}
+            None if name == "a module constant" => self.error(
+                expr.span,
+                "a module constant can't fail, as it is worked out before `main`: handle the error with `catch` (spec 1.13)",
+            ),
             None => self.error(expr.span, format!(
                 "`try` passes the error on, but `{name}` has no `!` in its signature: add `! {}`, or handle the error with `catch`",
                 self.show(&err)
