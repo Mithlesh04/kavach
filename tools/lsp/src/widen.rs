@@ -124,7 +124,7 @@ mod tests {
             let path = std::env::temp_dir().join(name);
             let path = path.to_string_lossy().into_owned();
             std::fs::write(&path, &src).unwrap();
-            let done = crate::fix_file(&path).unwrap();
+            let done = crate::fix_file(&path).unwrap().0;
             let text = std::fs::read_to_string(&path).unwrap();
             std::fs::remove_file(&path).unwrap();
             assert_eq!(text, format!("{start}{want}}}\n"), "{done:?}");

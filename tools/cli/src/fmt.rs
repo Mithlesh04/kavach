@@ -74,12 +74,8 @@ pub(crate) fn fmt(args: &[&str]) -> ExitCode {
                 continue;
             }
         };
-        // Names first (spec 1.5), then the layout of the lines.
-        let (named, left) = kavach_fmt::fix_names(&src, &f.to_string_lossy());
-        for note in left {
-            eprintln!("note: {}: {note}", f.display());
-        }
-        match kavach_fmt::format(&named) {
+        // Only the layout of the lines: names are `kavach fix`'s (spec 1.5).
+        match kavach_fmt::format(&src) {
             Ok(out) if out == src => {}
             Ok(out) => {
                 changed += 1;

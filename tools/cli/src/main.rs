@@ -255,9 +255,12 @@ fn fix(args: &[&str]) -> ExitCode {
     let mut any = false;
     for f in files {
         match kavach_lsp::fix_file(&f) {
-            Ok(done) => {
+            Ok((done, left)) => {
                 for title in &done {
                     println!("{f}: {title}");
+                }
+                for note in &left {
+                    eprintln!("note: {f}: {note}");
                 }
                 any |= !done.is_empty();
             }

@@ -91,3 +91,37 @@ fn a_folder_formats_that_folder() {
     assert_eq!(read(dir.join("tests/cart.kav")), TIDY);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// `kavach fmt` sets only the layout: a name in the wrong style stays,
+/// so a naming conformance test keeps its mistake. `kavach fix` renames
+/// it with every use (spec 1.5).
+#[test]
+fn names_are_for_fix_not_fmt() {
+    let dir = folder("names");
+    let conformance = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tests/conformance/01-basics/variables-use-snake-case.kav");
+    let test = read(conformance);
+    std::fs::write(dir.join("naming.kav"), &test).unwrap();
+    let messy = "fn main() {\nconst orderCount = 3\nprint(orderCount)\n}\n";
+    std::fs::write(dir.join("app.kav"), messy).unwrap();
+    let (code, err) = fmt(&dir, &["naming.kav", "app.kav"]);
+    assert_eq!(code, 0, "{err}");
+    assert_eq!(read(dir.join("naming.kav")), test);
+    let layout = "fn main() {\n    const orderCount = 3\n    print(orderCount)\n}\n";
+    assert_eq!(read(dir.join("app.kav")), layout);
+    let out = Command::new(env!("CARGO_BIN_EXE_kavach"))
+        .args(["fix", "app.kav"])
+        .current_dir(&dir)
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        said.contains("app.kav: Rename `orderCount` to `order_count`"),
+        "{said}"
+    );
+    assert_eq!(
+        read(dir.join("app.kav")),
+        layout.replace("orderCount", "order_count")
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}

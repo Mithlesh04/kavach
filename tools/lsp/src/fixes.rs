@@ -150,6 +150,10 @@ impl crate::Server {
             .flatten()
         {
             let message = d["message"].as_str().unwrap_or("");
+            if let Some(rename) = self.rename_action(uri, doc, d, message) {
+                actions.push(rename);
+                continue;
+            }
             if let Some(fix) = self.fix_action(uri, doc, d, message) {
                 actions.push(fix);
                 continue;
@@ -174,6 +178,37 @@ impl crate::Server {
             }));
         }
         json!(actions)
+    }
+
+    /// A name in the wrong style renamed with every use in its file
+    /// (spec 1.5, `names.rs`).
+    fn rename_action(&self, uri: &str, doc: &Document, d: &Value, message: &str) -> Option<Value> {
+        if !message.contains(" use snake_case: ") && !message.contains(" use PascalCase: ") {
+            return None;
+        }
+        let path = doc.path.as_ref()?;
+        let at = position::offset(&doc.text, &d["range"]["start"]);
+        let checked = self.checked(path, &doc.text);
+        let (renames, _) = crate::names::renames(&checked.0, path, &doc.text);
+        let mut r = renames.into_iter().find(|r| r.at.first() == Some(&at))?;
+        r.at.sort_unstable();
+        r.at.dedup();
+        let edits: Vec<Value> = (r.at.iter())
+            .map(|&a| {
+                let (start, end) = (
+                    position::position(&doc.text, a),
+                    position::position(&doc.text, a + r.old.len()),
+                );
+                json!({"range": {"start": start, "end": end}, "newText": r.new})
+            })
+            .collect();
+        Some(json!({
+            "title": format!("Rename `{}` to `{}`", r.old, r.new),
+            "kind": "quickfix",
+            "diagnostics": [d],
+            "isPreferred": true,
+            "edit": {"changes": {uri: edits}},
+        }))
     }
 
     /// The quick fix for a warning with one right answer (`fix`).
@@ -204,10 +239,12 @@ fn plain_fn(text: &str, name: &str) -> Option<usize> {
 }
 
 /// `kavach fix` (spec 10.4) on the file at `path`: the fixes that have one
-/// right answer, applied until none is left, and the file written back.
-/// A fix that would add an error (a replacement not in scope where the
-/// call is) is left out. Gives what it did, one title per fix.
-pub fn fix_file(path: &str) -> std::io::Result<Vec<String>> {
+/// right answer, applied until none is left, then names in the wrong
+/// style renamed (spec 1.5), and the file written back. A fix that would
+/// add an error (a replacement not in scope where the call is, a new name
+/// already taken) is left out. Gives what it did, one title per fix, and
+/// the names left for a person to fix.
+pub fn fix_file(path: &str) -> std::io::Result<(Vec<String>, Vec<String>)> {
     // In a project the other files are read from disk; this one is the
     // text fixed so far.
     let compile = |text: &str| {
@@ -267,10 +304,12 @@ pub fn fix_file(path: &str) -> std::io::Result<Vec<String>> {
         (text, c) = (fixed, after);
         done.push(e.title);
     }
+    let (named, renamed, left) = crate::names::fix_names(&text, path, compile);
+    done.extend(renamed);
     if !done.is_empty() {
-        std::fs::write(path, &text)?;
+        std::fs::write(path, named)?;
     }
-    Ok(done)
+    Ok((done, left))
 }
 
 #[cfg(test)]
@@ -317,8 +356,8 @@ mod tests {
         let path = path.to_string_lossy().into_owned();
         let src = "fn name(n: Int) -> String {\n    match n {\n        1 => \"one\",\n        1 => \"uno\",\n        _ => \"other\",\n        2 => \"two\",\n    }\n}\n\nfn main() {\n    print(name(2))\n}\n";
         std::fs::write(&path, src).unwrap();
-        let done = super::fix_file(&path).unwrap();
-        let again = super::fix_file(&path).unwrap();
+        let done = super::fix_file(&path).unwrap().0;
+        let again = super::fix_file(&path).unwrap().0;
         let text = std::fs::read_to_string(&path).unwrap();
         std::fs::remove_file(&path).unwrap();
         assert_eq!(done, ["Remove this arm", "Remove this arm"]);
@@ -340,7 +379,7 @@ mod tests {
         let main = root.join("src").join("main.kav");
         let src = "fn grade(score: Int) -> String {\n    if score > 50 {\n        \"pass\"\n    } else if score > 80 {\n        \"great\"\n    } else {\n        \"try again\"\n    }\n}\n\nfn medal(place: Int) -> String {\n    match place {\n        1 => \"gold\",\n        _ => \"none\",\n        2 => \"silver\",\n    }\n}\n\nfn main() {\n    print(grade(90))\n    print(medal(2))\n}\n";
         std::fs::write(&main, src).unwrap();
-        let done = super::fix_file(&main.to_string_lossy()).unwrap();
+        let done = super::fix_file(&main.to_string_lossy()).unwrap().0;
         let text = std::fs::read_to_string(&main).unwrap();
         std::fs::remove_dir_all(&root).unwrap();
         assert_eq!(done, ["Remove this branch", "Remove this arm"]);

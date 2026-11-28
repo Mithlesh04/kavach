@@ -23,7 +23,7 @@
 | `kavach approve <id> --as <name>` / `kavach deny <id> --as <name> [--reason <text>]` | Answer one; the program waiting sees it within a second, or the next start finds it (8.3) |
 | `kavach proto` | Write the `.proto` file for a program's types, so other languages' gRPC tools can talk to it (14.14) |
 | `kavach svd <file.svd>` | Print a Kavach module of typed register blocks for the chip a CMSIS-SVD file describes (6.5) |
-| `kavach fix` | Apply safe fixes: compiler suggestions, deprecations (12.6), edition upgrades (10.8) |
+| `kavach fix` | Apply safe fixes: compiler suggestions, deprecations (12.6), names in the wrong style renamed with every use (1.5), edition upgrades (10.8) |
 | `kavach api check` | Find breaking changes in `pub` signatures before a release (12.5) |
 | `kavach repl` / `kavach eval` | Try code interactively or evaluate one expression (10.9) |
 | `kavach --version` | Print the compiler's version and the commit it was built from: `kavach 0.2.0 (commit 8f8ae051)` |

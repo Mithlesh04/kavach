@@ -194,7 +194,7 @@ mod tests {
         let main = root.join("src").join("main.kav");
         let src = "use billing\nuse billing.{half}\n\nfn main() {\n    print(billing.half(4))\n    print(half(6))\n}\n";
         std::fs::write(&main, src).unwrap();
-        let done = crate::fix_file(&main.to_string_lossy()).unwrap();
+        let done = crate::fix_file(&main.to_string_lossy()).unwrap().0;
         let text = std::fs::read_to_string(&main).unwrap();
         std::fs::remove_dir_all(&root).unwrap();
         assert_eq!(done, ["Replace with `billing.half_of(4)`"]);

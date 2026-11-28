@@ -2,45 +2,53 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach fmt` fixes names (spec 1.5): a declaration in the wrong style
-//! (`orderCount`, `order_status` for a type) is renamed, with every use.
-//! The resolver links most uses to their declaration; fields and methods
-//! are found through the checked type of the value they are read from,
-//! and named arguments through the function or type they are passed to.
+//! Names in the wrong style (spec 1.5) renamed with every use: by
+//! `kavach fix`, and as the editor's quick fix (`kavach fmt` sets only the
+//! layout, 12.7). The resolver links most uses to their declaration;
+//! fields and methods are found through the checked type of the value
+//! they are read from, and named arguments through the function or type
+//! they are passed to.
 //!
 //! A `pub` name may be used by other files, so it is left for a person to
 //! rename. Each rename is kept only if the file gets no new error from it
 //! (a new name that is already taken); the others are reported.
 
+use crate::navigate::same_file;
 use kavach_ast::visit::{self, VisitMut};
 use kavach_ast::{Expr, ExprKind, Item, ItemKind, Span, TypeBody};
 use kavach_checker::Ty;
-use kavach_driver::{Compiled, Options, Severity, compile};
+use kavach_driver::{Compiled, Severity};
 use kavach_resolver::DefKind;
 use std::collections::HashMap;
 
-/// One declaration to rename, and where its name is written.
-struct Group {
-    old: String,
-    new: String,
-    at: Vec<u32>,
+/// One declaration to rename, and where its name is written: byte
+/// offsets in its own file.
+pub(crate) struct Rename {
+    pub(crate) old: String,
+    pub(crate) new: String,
+    pub(crate) at: Vec<usize>,
 }
 
-/// `src` with its names fixed, and the names left for a person to fix.
-pub fn fix_names(src: &str, path: &str) -> (String, Vec<String>) {
-    let c = compile(src, path, Options::default());
+/// The renames the compile `c` asks for in the file at `path` (its text
+/// `src`), and the names left for a person to fix.
+pub(crate) fn renames(c: &Compiled, path: &str, src: &str) -> (Vec<Rename>, Vec<String>) {
     let mut left = Vec::new();
-    let members = members(&c);
-    let params = params(&c.file.items, &c);
-    let mut groups: Vec<Group> = Vec::new();
+    let Some(file) = c.files.iter().find(|f| same_file(&f.path, path)) else {
+        return (Vec::new(), left);
+    };
+    let (base, end) = (file.start, file.start as usize + src.len());
+    let here = |at: u32| (at >= base && (at as usize) < end).then(|| (at - base) as usize);
+    let members = members(c);
+    let params = params(&c.file.items, c);
+    let mut groups: Vec<Rename> = Vec::new();
     // Fields and methods by (type, old name); parameters by (function,
     // old name): their group.
     let (mut member_groups, mut param_groups) = (HashMap::new(), HashMap::new());
     for (span, fixed) in &c.resolution.name_fixes {
-        if span.start as usize >= src.len() {
-            continue; // the standard library's own files
-        }
-        let old = src[span.start as usize..span.end as usize].to_string();
+        let Some(start) = here(span.start) else {
+            continue; // another file's, or the standard library's
+        };
+        let old = src[start..start + (span.end - span.start) as usize].to_string();
         let member = members.get(&span.start);
         let def = c.resolution.defs.iter().position(|d| d.span == Some(*span));
         let public = member.map_or(is_pub(&c.file.items, *span), |m| m.is_pub);
@@ -48,14 +56,12 @@ pub fn fix_names(src: &str, path: &str) -> (String, Vec<String>) {
             left.push(format!("`{old}` is `pub`: rename it to `{fixed}` by hand"));
             continue;
         }
-        let mut at = vec![span.start];
+        let mut at = vec![start];
         if let (None, Some(def)) = (member, def) {
             at.extend(
-                c.resolution
-                    .uses
-                    .iter()
+                (c.resolution.uses.iter())
                     .filter(|(_, d)| **d == def)
-                    .map(|(a, _)| *a),
+                    .filter_map(|(a, _)| here(*a)),
             );
         }
         if let Some(m) = member {
@@ -64,24 +70,37 @@ pub fn fix_names(src: &str, path: &str) -> (String, Vec<String>) {
         if let Some(f) = params.get(&span.start) {
             param_groups.insert((*f, old.clone()), groups.len());
         }
-        groups.push(Group {
+        groups.push(Rename {
             old,
             new: fixed.clone(),
             at,
         });
     }
-    if groups.is_empty() {
-        return (src.to_string(), left);
-    }
     let mut finder = Uses {
-        c: &c,
+        c,
         members: &member_groups,
         params: &param_groups,
         found: Vec::new(),
     };
     visit::walk_file(&mut finder, &mut c.file.clone());
     for (g, at) in finder.found {
-        groups[g].at.push(at);
+        groups[g].at.extend(here(at));
+    }
+    (groups, left)
+}
+
+/// `src`, the text of the file at `path`, with its names fixed, for
+/// `kavach fix`; `compile` checks a text of it. Also gives a title for
+/// each rename made, and the names left for a person to fix.
+pub(crate) fn fix_names(
+    src: &str,
+    path: &str,
+    compile: impl Fn(&str) -> Compiled,
+) -> (String, Vec<String>, Vec<String>) {
+    let c = compile(src);
+    let (groups, mut left) = renames(&c, path, src);
+    if groups.is_empty() {
+        return (src.to_string(), Vec::new(), left);
     }
     // Keep every rename that adds no error; try them all at once first.
     let errors = |c: &Compiled| {
@@ -92,22 +111,21 @@ pub fn fix_names(src: &str, path: &str) -> (String, Vec<String>) {
             .count()
     };
     let before = errors(&c);
-    let edits = |chosen: &[&Group]| -> Vec<(u32, String, String)> {
-        chosen
-            .iter()
-            .flat_map(|g| g.at.iter().map(|a| (*a, g.old.clone(), g.new.clone())))
+    let titles = |chosen: &[&Rename]| -> Vec<String> {
+        (chosen.iter())
+            .map(|g| format!("Rename `{}` to `{}`", g.old, g.new))
             .collect()
     };
-    let all: Vec<&Group> = groups.iter().collect();
+    let all: Vec<&Rename> = groups.iter().collect();
     let out = apply(src, edits(&all));
-    if errors(&compile(&out, path, Options::default())) <= before {
-        return (out, left);
+    if errors(&compile(&out)) <= before {
+        return (out, titles(&all), left);
     }
-    let mut kept: Vec<&Group> = Vec::new();
+    let mut kept: Vec<&Rename> = Vec::new();
     for g in &groups {
         kept.push(g);
         let out = apply(src, edits(&kept));
-        if errors(&compile(&out, path, Options::default())) > before {
+        if errors(&compile(&out)) > before {
             kept.pop();
             left.push(format!(
                 "`{}` can't become `{}`: that name is already in use",
@@ -115,17 +133,24 @@ pub fn fix_names(src: &str, path: &str) -> (String, Vec<String>) {
             ));
         }
     }
-    (apply(src, edits(&kept)), left)
+    (apply(src, edits(&kept)), titles(&kept), left)
+}
+
+/// Each place to rename: where, the old name and the new one.
+fn edits(chosen: &[&Rename]) -> Vec<(usize, String, String)> {
+    chosen
+        .iter()
+        .flat_map(|g| g.at.iter().map(|a| (*a, g.old.clone(), g.new.clone())))
+        .collect()
 }
 
 /// The edits applied from the end, so earlier offsets stay right. An edit
 /// whose text isn't the old name (twice listed, or a bug) is skipped.
-fn apply(src: &str, mut edits: Vec<(u32, String, String)>) -> String {
+fn apply(src: &str, mut edits: Vec<(usize, String, String)>) -> String {
     edits.sort_by_key(|a| std::cmp::Reverse(a.0));
     edits.dedup_by_key(|e| e.0);
     let mut out = src.to_string();
     for (at, old, new) in edits {
-        let at = at as usize;
         if out.get(at..at + old.len()) == Some(old.as_str()) {
             out.replace_range(at..at + old.len(), &new);
         }
@@ -318,5 +343,68 @@ impl VisitMut for Uses<'_> {
             _ => {}
         }
         visit::walk_expr(self, e);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use kavach_driver::{Options, compile};
+    use serde_json::json;
+
+    fn fixed(src: &str) -> (String, Vec<String>, Vec<String>) {
+        super::fix_names(src, "t.kav", |t| compile(t, "t.kav", Options::default()))
+    }
+
+    /// Names in the wrong style are renamed with every use: variables,
+    /// parameters (and named arguments), functions, types, fields and
+    /// methods (through the values they are read from).
+    #[test]
+    fn names_are_fixed_with_their_uses() {
+        let src = "type order_status = Open | Closed\n\ntype Order {\n    orderId: Int\n    status: order_status\n\n    fn isOpen(self) -> Bool {\n        self.orderId > 0\n    }\n}\n\nfn makeOrder(orderId: Int) -> Order {\n    Order(orderId: orderId, status: Open)\n}\n\nfn main() {\n    const firstOrder = makeOrder(orderId: 7)\n    const copy = firstOrder with { orderId: 8 }\n    print(`{copy.orderId} {firstOrder.isOpen()}`)\n}\n";
+        let want = "type OrderStatus = Open | Closed\n\ntype Order {\n    order_id: Int\n    status: OrderStatus\n\n    fn is_open(self) -> Bool {\n        self.order_id > 0\n    }\n}\n\nfn make_order(order_id: Int) -> Order {\n    Order(order_id: order_id, status: Open)\n}\n\nfn main() {\n    const first_order = make_order(order_id: 7)\n    const copy = first_order with { order_id: 8 }\n    print(`{copy.order_id} {first_order.is_open()}`)\n}\n";
+        let (out, done, left) = fixed(src);
+        assert_eq!(out, want);
+        assert!(
+            done.contains(&"Rename `orderId` to `order_id`".to_string()),
+            "{done:?}"
+        );
+        assert!(left.is_empty(), "{left:?}");
+    }
+
+    /// A `pub` name, and a rename whose new name is taken, are left as
+    /// they are and reported; the other renames still happen.
+    #[test]
+    fn names_that_cant_change_are_reported() {
+        let src = "pub fn sharedName() -> Int {\n    1\n}\n\nfn main() {\n    const my_total = 1\n    const myTotal = 2\n    const otherOne = 3\n    print(my_total + myTotal + otherOne + sharedName())\n}\n";
+        let (out, done, left) = fixed(src);
+        assert!(out.contains("const other_one = 3") && out.contains("myTotal + other_one"));
+        assert!(out.contains("const myTotal = 2") && out.contains("fn sharedName"));
+        assert_eq!(done, ["Rename `otherOne` to `other_one`"]);
+        assert_eq!(left.len(), 2, "{left:?}");
+    }
+
+    /// The editor's quick fix for the error renames the declaration and
+    /// every use.
+    #[test]
+    fn a_quick_fix_renames_with_every_use() {
+        let uri = "file:///kavach-lsp-test/no-such-folder/main.kav";
+        let text = "fn main() {\n    const orderCount = 3\n    print(orderCount + 1)\n}\n";
+        let mut server = crate::Server::default();
+        server.notification(
+            "textDocument/didOpen",
+            &json!({"textDocument": {"uri": uri, "text": text}}),
+        );
+        let range =
+            json!({"start": {"line": 1, "character": 10}, "end": {"line": 1, "character": 20}});
+        let message = "variables use snake_case: write `order_count`";
+        let params = json!({"textDocument": {"uri": uri}, "range": range,
+            "context": {"diagnostics": [{"range": range, "message": message}]}});
+        let actions = server.code_actions(&params);
+        assert_eq!(actions[0]["title"], "Rename `orderCount` to `order_count`");
+        let edits = actions[0]["edit"]["changes"][uri].as_array().unwrap();
+        let lines: Vec<&serde_json::Value> =
+            edits.iter().map(|e| &e["range"]["start"]["line"]).collect();
+        assert_eq!(lines, [1, 2], "{edits:?}");
+        assert!(edits.iter().all(|e| e["newText"] == "order_count"));
     }
 }

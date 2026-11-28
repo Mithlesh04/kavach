@@ -13,6 +13,7 @@ mod complete;
 mod deprecated;
 mod diagnostics;
 mod fixes;
+mod names;
 mod navigate;
 mod position;
 mod quick;

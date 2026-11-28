@@ -138,26 +138,3 @@ fn collect(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
         }
     }
 }
-
-/// Names in the wrong style are renamed with every use: variables,
-/// parameters (and named arguments), functions, types, fields and
-/// methods (through the values they are read from).
-#[test]
-fn names_are_fixed_with_their_uses() {
-    let src = "type order_status = Open | Closed\n\ntype Order {\n    orderId: Int\n    status: order_status\n\n    fn isOpen(self) -> Bool {\n        self.orderId > 0\n    }\n}\n\nfn makeOrder(orderId: Int) -> Order {\n    Order(orderId: orderId, status: Open)\n}\n\nfn main() {\n    const firstOrder = makeOrder(orderId: 7)\n    const copy = firstOrder with { orderId: 8 }\n    print(`{copy.orderId} {firstOrder.isOpen()}`)\n}\n";
-    let want = "type OrderStatus = Open | Closed\n\ntype Order {\n    order_id: Int\n    status: OrderStatus\n\n    fn is_open(self) -> Bool {\n        self.order_id > 0\n    }\n}\n\nfn make_order(order_id: Int) -> Order {\n    Order(order_id: order_id, status: Open)\n}\n\nfn main() {\n    const first_order = make_order(order_id: 7)\n    const copy = first_order with { order_id: 8 }\n    print(`{copy.order_id} {first_order.is_open()}`)\n}\n";
-    let (out, left) = super::fix_names(src, "t.kav");
-    assert_eq!(out, want);
-    assert!(left.is_empty(), "{left:?}");
-}
-
-/// A `pub` name, and a rename whose new name is taken, are left as they
-/// are and reported; the other renames still happen.
-#[test]
-fn names_that_cant_change_are_reported() {
-    let src = "pub fn sharedName() -> Int {\n    1\n}\n\nfn main() {\n    const my_total = 1\n    const myTotal = 2\n    const otherOne = 3\n    print(my_total + myTotal + otherOne + sharedName())\n}\n";
-    let (out, left) = super::fix_names(src, "t.kav");
-    assert!(out.contains("const other_one = 3") && out.contains("myTotal + other_one"));
-    assert!(out.contains("const myTotal = 2") && out.contains("fn sharedName"));
-    assert_eq!(left.len(), 2, "{left:?}");
-}

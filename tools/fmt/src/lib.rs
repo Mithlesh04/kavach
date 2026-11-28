@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach fmt` (spec 12.6, 10.5): one style for all Kavach code, with no
+//! `kavach fmt` (spec 12.7, 10.5): one style for all Kavach code, with no
 //! options.
 //!
 //! The formatter changes only the layout of lines, never what is on them:
@@ -15,15 +15,10 @@
 //! - text over lines is left exactly as it is.
 //!
 //! Comments stay where they are. After formatting, the file's tokens must
-//! be the same as before; if not, nothing is changed.
-//!
-//! Before that, `fix_names` renames declarations in the wrong style, with
-//! their uses (spec 1.5; `names.rs`).
+//! be the same as before; if not, nothing is changed. Names are never
+//! changed: one in the wrong style is `kavach fix`'s (spec 1.5).
 
 use kavach_lexer::{Keyword, Token, TokenKind as T, block_comment_len, lex};
-
-mod names;
-pub use names::fix_names;
 
 /// Tokens after which a line continues on the next one.
 fn continues(t: &T) -> bool {
