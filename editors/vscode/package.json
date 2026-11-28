@@ -1,7 +1,7 @@
 {
   "name": "kavach",
   "displayName": "Kavach",
-  "description": "Kavach for VS Code: syntax highlighting (.kav files and ```kavach blocks in Markdown), errors as you type, hover and go to definition through `kavach lsp`.",
+  "description": "Kavach for VS Code: syntax highlighting (.kav files and ```kavach blocks in Markdown), errors as you type, hover, go to definition, completion, quick fixes and colors through `kavach lsp`.",
   "version": "0.2.0",
   "publisher": "Kavach",
   "license": "Apache-2.0 OR MIT",
@@ -110,6 +110,12 @@
         }
       }
     },
+    "commands": [
+      {
+        "command": "kavach.restartServer",
+        "title": "Kavach: Restart language server"
+      }
+    ],
     "configuration": {
       "title": "Kavach",
       "properties": {

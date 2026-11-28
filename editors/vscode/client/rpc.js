@@ -12,14 +12,23 @@
 const { spawn } = require('child_process');
 
 class Connection {
-  /** Starts `command lsp`. */
-  constructor(command) {
+  /**
+   * Starts `command lsp`. What the server writes to its standard error
+   * goes to `log(text)`; it is always read, so the pipe never fills and
+   * blocks the server.
+   */
+  constructor(command, log = () => {}) {
     this.process = spawn(command, ['lsp'], { stdio: ['pipe', 'pipe', 'pipe'] });
     this.next = 1;
     this.waiting = new Map();
     this.handlers = new Map();
     this.buffer = Buffer.alloc(0);
+    this.stopping = false;
     this.process.stdout.on('data', (data) => this.receive(data));
+    this.process.stderr.on('data', (data) => log(data.toString('utf8')));
+    // Writing to a server that already stopped is not an error here: its
+    // `exit` event says so.
+    this.process.stdin.on('error', () => {});
     this.process.on('exit', () => {
       for (const { reject } of this.waiting.values()) {
         reject(new Error('the Kavach language server stopped'));
@@ -81,6 +90,7 @@ class Connection {
 
   /** Asks the server to stop, then ends it. */
   async stop() {
+    this.stopping = true;
     try {
       await this.request('shutdown', null);
       this.notify('exit', null);

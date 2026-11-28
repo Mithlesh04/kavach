@@ -9,10 +9,13 @@ Kavach in VS Code, Cursor and other VS Code-based editors. Syntax highlighting f
 
 And through the language server (`kavach lsp`, `tools/lsp`), started when a `.kav` file opens:
 
-- errors and warnings as you type
+- errors and warnings as you type, each with its code (spec 13.6); saving a file checks the whole program again
 - hover: the type of what is under the cursor
 - go to definition (`F12`)
 - completion: the names in scope, and after a `.` the fields and methods of the value
+- quick fixes (`Ctrl+.`), the same ones `kavach fix` applies
+- colors for names the compiler knows: imported names and standard library methods
+- the server's own messages in the **Kavach** output channel, and **Kavach: Restart language server** in the command palette; a server that stops starts again once by itself
 
 To install it, follow the steps in [Install](#install) below.
 
@@ -20,14 +23,14 @@ To install it, follow the steps in [Install](#install) below.
 
 | File | Job |
 |---|---|
-| `package.json` | Extension manifest: registers the `kavach` language, the grammars and the `kavach.path` setting |
-| `extension.js` | Starts `kavach lsp` and connects it to VS Code: open files, errors, hover, go to definition, completion |
+| `package.json` | Extension manifest: registers the `kavach` language, the grammars, the restart command and the `kavach.path` setting |
+| `extension.js` | Starts `kavach lsp` and connects it to VS Code: open and saved files, errors, hover, go to definition, completion, quick fixes, colors, restarts |
 | [`client/`](client/README.md) | The messages to and from the server (JSON-RPC as LSP frames it), in plain Node: no npm packages |
 | `syntaxes/kavach.tmLanguage.json` | The grammar: which text is a keyword, string, type, comment… |
 | `syntaxes/kavach-markdown.tmLanguage.json` | Highlights ```` ```kavach ```` blocks in Markdown |
 | `language-configuration.json` | Comments, brackets, auto-closing, indentation |
 | `icons/kavach.svg` | File icon for `.kav` files: a shield (*kavach* means armor) with a K |
-| `tests/` | Grammar tests (each `^` marks a token and the scope it must get), and `client.test.js`, which drives the real server through `client/rpc.js` |
+| `tests/` | Grammar tests (each `^` marks a token and the scope it must get), and `client.test.js`, which drives the real server through `client/` |
 
 ## Install
 
