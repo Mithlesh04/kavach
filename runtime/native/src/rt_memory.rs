@@ -150,6 +150,20 @@ fn out_of_memory(size: usize) -> ! {
 // promises holds for it too; nothing else can reach it while it is kept.
 // A layout `small_blocks::serves` goes there both ways, as it is given the
 // same layout when freed, and gets a block at least as long and as aligned.
+//
+// Threads: small blocks come from the calling thread's own `Local` lists
+// (no other thread reaches them), and from `small_blocks`' `SHARED` and
+// this file's `KEPT` and `ZEROED` behind mutexes; std's `Mutex` never
+// allocates, so taking one here can't call back in. Re-entry: nothing
+// here allocates through the global allocator, with one exception that
+// doesn't call back either. A thread's first span, or first block given
+// back, registers a thread-local destructor (`small_blocks::leaving`),
+// and std keeps its list of those in the C library's memory or in memory
+// from `System`, never from the global allocator. Tests: `small_blocks/tests.rs`
+// (`blocks_freed_on_other_threads_stay_whole`,
+// `a_thread_that_ends_leaves_its_blocks_for_others`,
+// `a_thread_that_only_frees_leaves_its_blocks_too`), which allocate
+// through this allocator from many threads at once.
 unsafe impl GlobalAlloc for Allocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         if small_blocks::serves(layout) {

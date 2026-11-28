@@ -167,6 +167,7 @@ Each is fixed with a test that fails before the fix. Each finding says when it w
 - **heap.rs:308-311 (`obj_mut`), :340-344, :397-401:** the SAFETY text says "native code runs on one thread". That has not been true since decision 0020 (`rt::parallel`, tasks on all cores).
   - The real argument is that no object is reachable from two threads (send.rs's copy-on-spawn).
   - Also, these functions return unbounded-lifetime `&mut` that callers overlap. For example `set_limit` holds `obj_mut` and then `list_mut`, two live `&mut` to one object. That is UB under Stacked Borrows, though harmless in practice. Prefer raw-pointer field writes in such helpers.
+  - Fixed 2026-11-28, "State the unclear safety arguments of the audit", test none: comments, and reads through a shared reference. The SAFETY text now gives the real argument (one thread reaches an object) and the rule that an `obj_mut` or `list_mut` lives for one statement, next to no other reference to the object. `set_limit` keeps to it already. `slot_area`, `list_len_items` and `unique`, which read a list's header while `obj(p)` lived, now use a new shared `list_ref`. `rc::free` still reads `o.ty()` after `Box::from_raw`; left, as it frees.
 - **send.rs:304-318 (`copy`):** the comment says two threads can copy one object at once ("seen under load"). That contradicts the module invariant at send.rs:5-8 that "two threads ... must never hold the same object".
   - If two threads really reach one object, its non-atomic `rc` races too. The unsafe read of the `RefCell` hides a symptom.
   - Find which path lets two threads hold one object. The test named in the comment is `06-memory/drop-runs-once-for-copies-on-other-cores.kav`, so a `Drop` value's copies and `rt_drops::copied` are the likely place. Then state the invariant precisely.
@@ -176,15 +177,18 @@ Each is fixed with a test that fails before the fix. Each finding says when it w
   - Write the real happens-before argument per type: the scheduler mutex in `end` and `wake`, and the spin lock's Acquire/Release.
   - Fixed 2026-11-28, "Copy a task's result for waiters on other cores", test `tests/conformance/09-concurrency/waiters-on-other-cores-each-get-the-value.kav` (it didn't fail before: the race doesn't show in a run). Writing `TaskObj`'s argument found two holes: waiters on several cores set `read`, a plain `Cell`, at once (now atomic), and each `retain`ed the one result, so two threads changed its count and held it (now each takes a copy when the task has copies elsewhere; a task with one copy still gives its value without one). `ChanObj`'s `unsafe impl`s are gone: its state is behind a `Spin`, so it is `Send` and `Sync` as it is.
 - **pool.rs:54-56 (`unsafe impl Sync for Global`):** (comment updated 2026-11-26 with (a) 3: the stop's thread frees no object.) Depends on "one thread at a time while not parallel". (a) 3 breaks it. The JIT (`kavach run --native`) is never parallel, but its signal thread still runs.
+  - Fixed 2026-11-28, "State the unclear safety arguments of the audit", test none: a comment. It names when the global pool is used (tasks taking turns: `run --native` and Cranelift builds), the scheduler's mutex that orders one thread's use before the next's, and that LLVM builds, the only ones on several cores, never read `kv_pool`.
 - **rt_par.rs:240-242, 279-281, 351-410:** the SAFETY comments cover the ABI (capture count, the transmute to the chunk signature).
   - They don't cover that the chunks run on several threads at once over the same capture objects. Soundness rests on a compiler guarantee: chunk bodies never change a capture's rc and write disjoint slots.
   - Name that guarantee, and the compiler check that enforces it, in the comment.
+  - Fixed 2026-11-28, "State the unclear safety arguments of the audit", test none: a comment. The top of rt_par.rs names `eligible`, `reduction`, `value_ok`, `store_ok` and `unshare` in `compiler/kir/src/par/analyze.rs`, and `call` and `call_red` point to it.
 - **rt_drops.rs:135-148:** (fixed 2026-11-26 with (a) 3: the SAFETY comment says why the closure lives without being retained.) The `drop` closure from the global `TABLE` is called from any thread without retaining it. It is sound only while `drop` closures capture nothing, and while nobody releases them concurrently (see (a) 3).
 - **small_blocks.rs:166-179, and pool.rs `give`:** a thread that only frees, never cutting a span, never registers `LEAVING`. Its free lists are lost at thread exit. That is a leak, not UB. Fix: `LEAVING.try_with(|_| {})` on the first `give`.
   - Fixed 2026-11-28, "Leave a free-only thread's blocks at its exit", tests `runtime/native/src/small_blocks/tests.rs` (`a_thread_that_only_frees_leaves_its_blocks_too`) and `runtime/native/src/pool.rs` (`a_thread_that_only_frees_leaves_its_objects`), which both failed before. `give` reaches `LEAVING` when it gives a block to an empty list, so the check costs one compare on a value already read.
 - **rt_memory.rs:141-150 (`GlobalAlloc`):** the comment doesn't cover re-entry.
   - `refill` registers a thread-local destructor from inside `alloc`. That is sound only because std registers TLS destructors without the global allocator.
   - State that, and the thread-safety argument (a per-thread `Local`, and `SHARED` behind a mutex that never allocates). Name the existing test.
+  - Fixed 2026-11-28, "State the unclear safety arguments of the audit", test none: a comment, which names the tests in `small_blocks/tests.rs`.
 
 ### runtime/native: FFI, platform and crash path
 
@@ -192,6 +196,7 @@ Each is fixed with a test that fails before the fix. Each finding says when it w
   - Fix: allow a leaf only for the first frame, stop when Rsp doesn't grow, and bound Rsp with `GetCurrentThreadStackLimits`.
   - Fixed 2026-11-28, "Keep the Windows crash stack walk on its stack", tests `runtime/native/src/crash_stack.rs` (`the_walk_stays_on_the_stack_and_moves_up`, table-driven over the bounds check; `the_walk_ends_on_this_threads_stack`). All three were done. Neither test failed before: no test can put an unregistered JIT frame under the walk.
 - **crash_stack.rs:96-105 (`prefix_number`):** reads 8 bytes before each function start. That is safe on PE. On ELF it assumes adjacent PT_LOAD segments; `-z separate-code` breaks that. Add a comment or a bound.
+  - Fixed 2026-11-28, "State the unclear safety arguments of the audit", test none: a page can't be unmapped in a test. Both: off Windows the bytes are read only when they are on the function's own page, so a Kavach function that starts exactly on a page is left out of a crash report.
 - **rt_ptr.rs:6-7, 185-193:** "C may free what Kavach allocated" holds on Windows only if the C library uses the same dynamic UCRT. A `/MT` library corrupts the heap.
   - Document the limit in spec 6.4 and 10.10, or export an allocator pair for C.
 - **lib_calls.rs:64-74, 111-121:** a re-entrant library call (C callback → library) sets the stack limit again in `begin`, and `kv_lib_leave` never puts the outer one back. Deep recursion then hits the guard page instead of giving the overflow panic.
@@ -210,6 +215,7 @@ Each is fixed with a test that fails before the fix. Each finding says when it w
   - `vec![0u64; room]` uses `alloc_zeroed`, which gives fresh zero pages for large sizes without touching them. That removes both unsafe blocks and keeps the speed the comment is after.
   - Fixed 2026-11-28, "Read file pieces through the system's own read", test `runtime/native/src/rt_files.rs` (`big_pieces_hold_the_files_bytes_and_zeros_after`; it passed before too, as the old code worked in practice). `vec![0u64; room]` was measured first and was slower: a 1 GB file in 64 MB pieces took 0.8 to 1.2 s against 0.4 s, as freed big blocks the allocator keeps can't be reused for zeroed ones, and zeroing with `memset` took 0.6 to 0.7 s. So the bytes now go in through the system's read (`read` on Unix, `ReadFile` on Windows) into the Vec's spare capacity, with no Rust slice over memory not yet written: 0.39 to 0.43 s, as before. Two unsafe blocks remain, each sound; windows-sys gained two features of the same version.
 - **rt_map.rs:29-36 (`Mapping::bytes`):** hands out `&[u8]` over memory another process may change, which breaks the rule that a shared reference's memory does not change. (a) 4 is the concrete case. Say so in the comment, and list which users read twice.
+  - Fixed 2026-11-28, "State the unclear safety arguments of the audit", test none: a comment. No user reads twice now; the comment says so and lists them, and that a file cut shorter makes a read a bus error.
 - **text_items.rs:174-221 (`split_at_byte`, `push_part`, both `pub`):** the fast path copies raw bytes into inline items that :85 later trusts as UTF-8. That is sound only when `sep` is ASCII, which only the caller checks (rt_text.rs:95).
   - Add `assert!(sep.is_ascii())`, or make them `pub(crate)` and document the requirement.
   - Fixed 2026-11-28, "Require an ASCII separator to split text at a byte", test `runtime/native/src/text_items.rs` (`splitting_at_a_byte_inside_a_character_is_refused`, which failed before). `split_at_byte` asserts it (one compare a call), and `push_part`, private already, says what it needs.
@@ -218,6 +224,7 @@ Each is fixed with a test that fails before the fix. Each finding says when it w
   - Fixed 2026-11-28, "Keep a JSON document's fields private", tests `runtime/native/src/rt_json_build.rs` (`a_document_given_other_text_is_refused`, which failed before, and `a_document_reads_its_strings_from_its_text`). `Doc::new` is `pub(crate)`, for `Builder::finish` only.
 - **lists.rs:104-127 (`room_for_limit`):** relies on `shrink_to` and `reserve_exact` giving exactly the capacity asked for. Std doesn't promise that. Rebuild the buffer exactly instead (part of (a) 1). Fixed 2026-11-26 with (a) 1: the buffer is made again with `Vec::with_capacity`, which std promises is exact.
 - **rt_bytes.rs:230-231:** `unsafe fn crc32c_sse` has no `# Safety` doc ("the caller checked sse4.2").
+  - Fixed 2026-11-28, "State the unclear safety arguments of the audit", test none: a comment.
 
 ### runtime/process
 

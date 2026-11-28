@@ -97,11 +97,23 @@ pub fn running() -> Vec<String> {
 
 /// The number in the `prefix` data before the function at `start`, if
 /// it has Kavach's.
+///
+/// On Windows the image is mapped whole, so the eight bytes before any
+/// function are readable: its code, or the headers before the first one.
+/// An ELF executable maps each segment by itself, and one linked with
+/// `-z separate-code` may leave the page before its code unmapped: so
+/// there the bytes are read only when they are on the function's own
+/// page. A Kavach function's prefix is right before it in the same
+/// section, so only one that starts exactly on a page is missed, and the
+/// report leaves it out.
 #[allow(unsafe_code)]
 fn prefix_number(start: usize) -> Option<usize> {
-    // SAFETY: `start` is a function's start in this executable's code;
-    // the eight bytes before it are in the same image, which is mapped
-    // whole: its code, or the headers before the first function.
+    const PAGE: usize = 4096;
+    if cfg!(not(windows)) && start % PAGE < 8 {
+        return None;
+    }
+    // SAFETY: `start` is a function's start in this executable's code,
+    // and the eight bytes before it are mapped (see above).
     let (magic, number) = unsafe {
         let p = (start - 8) as *const u32;
         (p.read_unaligned(), p.add(1).read_unaligned())

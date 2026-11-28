@@ -234,6 +234,11 @@ fn crc32c_fast(data: &[u8]) -> u32 {
     kavach_runtime_core::files::crc32c(data)
 }
 
+/// CRC32C with the processor's own instruction.
+///
+/// # Safety
+/// The processor has SSE 4.2: the caller checked it
+/// (`is_x86_feature_detected!("sse4.2")`).
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "sse4.2")]
 #[allow(unsafe_code)]

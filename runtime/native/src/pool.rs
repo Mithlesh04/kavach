@@ -51,10 +51,17 @@ pub const POOL_END: i32 = POOL_NEXT + 8;
 const _: () = assert!(std::mem::offset_of!(Pool, next) == POOL_NEXT as usize);
 const _: () = assert!(std::mem::offset_of!(Pool, end) == POOL_END as usize);
 
-// SAFETY: the global pool is used only while one thread runs at a time
-// (see the top of this file). The thread a stop signal runs on frees no
-// object: the end hooks that free run only when `main` returns, with no
-// other thread running the program (`rt_end`).
+// SAFETY: the global pool is used only while tasks take turns
+// (`rt::parallel()` is false: `kavach run --native`, and programs built
+// with Cranelift). Then one thread at a time runs the program's code, and
+// the turn passes between threads through the scheduler's mutex, which
+// orders one thread's writes to the pool before the next thread's reads.
+// With tasks on several cores, each thread takes from its own pool
+// (`LOCAL`) and generated code never reads `kv_pool`. Threads that run no
+// program code take no object from it and give none back: the thread a
+// stop signal runs on frees no object, as the end hooks that free run
+// only when `main` returns, with no other thread running the program
+// (`rt_end`).
 unsafe impl Sync for Global {}
 
 /// The pool. Generated code takes small objects from it directly (the

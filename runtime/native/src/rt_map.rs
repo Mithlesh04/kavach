@@ -33,8 +33,17 @@ impl Mapping {
             return &[];
         }
         // SAFETY: `at` points to `len` mapped bytes that stay mapped until
-        // `drop`. Another program can change them (spec 14.3 says so), but
-        // they stay readable memory while the file is as long as it was.
+        // `drop`, readable while the file is as long as it was (a file
+        // another program cuts shorter makes a read past its new end a
+        // bus error, which ends the program). This bends one of Rust's
+        // rules: a `&[u8]` promises its bytes don't change while it lives,
+        // and another program can change a mapped file's (spec 14.3). That
+        // matters only to code that checks the bytes and then trusts a
+        // second read, as the compiler may assume both reads agree. None
+        // does: text is copied first, then checked (unsafe audit (a) 4),
+        // and the other users read each byte once or copy them: the font,
+        // image, audio and texture decoders, `display`, equality, hashing,
+        // slicing, base64 and `to_vec`.
         unsafe { std::slice::from_raw_parts(self.at, self.len) }
     }
 }

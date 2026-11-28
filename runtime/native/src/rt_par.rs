@@ -10,9 +10,15 @@
 //! plain loop then keeps every panic at its exact round and line.
 //!
 //! A chunk function does nothing but arithmetic and loads and stores on
-//! buffers the loop owns (`compiler/kir/src/par.rs` proves it), so the
-//! threads share no reference counts, no allocator and no runtime
-//! state.
+//! buffers the loop owns, so the threads share no reference counts, no
+//! allocator and no runtime state. The compiler proves it before it makes
+//! a chunk: `eligible` and `reduction` in `compiler/kir/src/par/analyze.rs`
+//! take only bodies of arithmetic (`value_ok`), reads of lists the loop
+//! doesn't write, and stores `out[i]` at the loop's own index (`store_ok`)
+//! into lists the function made and never shared (`unshare`). So chunks
+//! running at once over the same captures never change a capture's count
+//! and write disjoint slots; every `SAFETY:` comment below on calling a
+//! chunk rests on that check, as well as on the chunk's signature.
 
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicUsize, Ordering};
 use std::sync::{Condvar, Mutex, OnceLock};
@@ -367,7 +373,9 @@ fn alone(f: *const u8, lo: i64, hi: i64, caps: &[i64], red: bool) -> i64 {
     i64::from(bad != 0)
 }
 
-/// Calls a reduction chunk: its slot number, then the captures.
+/// Calls a reduction chunk: its slot number, then the captures. Several
+/// threads call it at once with the same captures (see the top of this
+/// file for why that is sound), each with its own slot.
 fn call_red(f: *const u8, lo: i64, hi: i64, k: i64, caps: &[i64]) -> i64 {
     // SAFETY: `f` is the chunk function the compiler built for this
     // very call site, taking `lo`, `hi`, the slot and these captures.
@@ -399,7 +407,9 @@ fn call_red(f: *const u8, lo: i64, hi: i64, k: i64, caps: &[i64]) -> i64 {
     }
 }
 
-/// Calls the chunk with its captures spread as plain arguments.
+/// Calls the chunk with its captures spread as plain arguments. Several
+/// threads call it at once with the same captures, over disjoint rounds
+/// (see the top of this file for why that is sound).
 fn call(f: *const u8, lo: i64, hi: i64, caps: &[i64]) -> i64 {
     // SAFETY: `f` is the chunk function the compiler built for this
     // very call site, taking `lo`, `hi` and exactly these captures.

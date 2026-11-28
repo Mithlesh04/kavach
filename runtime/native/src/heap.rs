@@ -304,10 +304,17 @@ pub fn obj<'a>(p: i64) -> &'a Obj {
     unsafe { &*(p as *const Obj) }
 }
 
+/// The header of the object behind a non-null slot, to change. Callers
+/// use it for one statement (`obj_mut(p).rc += 1`), so it never lives
+/// next to another reference to the same object.
 #[allow(unsafe_code)]
 pub(crate) fn obj_mut<'a>(p: i64) -> &'a mut Obj {
-    // SAFETY: as for `obj`; native code runs on one thread, and the
-    // runtime never keeps another reference to the object while it changes.
+    // SAFETY: as for `obj`. Only one thread reaches an object: tasks on
+    // other cores get copies (`send.rs`), and values shared on purpose are
+    // cells around which each thread has its own object. Within the
+    // thread, the reference is the only one while it lives: callers drop
+    // it at the end of the statement, before any other `obj`, `obj_mut`,
+    // `list_mut` or `list_ref` of `p`.
     unsafe { &mut *(p as *mut Obj) }
 }
 
@@ -330,17 +337,30 @@ pub fn set_ring(p: i64, ring: bool) {
 /// Gives `p` the limit `n`; a list's capacity is cut to it.
 pub fn set_limit(p: i64, n: usize) {
     obj_mut(p).limit = n as u32 + 1;
+    // The reference above is gone: `list_mut` below is the only one.
     if obj(p).kind == LIST {
         let l = list_mut(p);
         l.cap = l.cap.min(n);
     }
 }
 
+/// List `p`'s header, to change. Like `obj_mut`, it must be the only
+/// reference to `p` while it lives: read what else is needed first.
 #[allow(unsafe_code)]
 pub(crate) fn list_mut<'a>(p: i64) -> &'a mut ListObj {
     assert_eq!(obj(p).kind, LIST, "a list");
-    // SAFETY: objects of kind LIST are made as a `ListObj` (`new_obj`).
+    // SAFETY: objects of kind LIST are made as a `ListObj` (`new_obj`);
+    // the caller holds no other reference to `p` meanwhile (see above).
     unsafe { &mut *(p as *mut ListObj) }
+}
+
+/// List `p`'s header, to read: it may live next to `obj(p)`.
+#[allow(unsafe_code)]
+pub(crate) fn list_ref<'a>(p: i64) -> &'a ListObj {
+    assert_eq!(obj(p).kind, LIST, "a list");
+    // SAFETY: as for `list_mut`, read only, so other shared references to
+    // the object may live too.
+    unsafe { &*(p as *const ListObj) }
 }
 
 thread_local! {
@@ -365,14 +385,14 @@ pub(crate) fn slot_area(p: i64) -> (*mut u64, usize) {
     let o = obj(p);
     match o.kind {
         LIST if crate::flat::packed(o.ty()) => {
-            let l = list_mut(p);
+            let l = list_ref(p);
             (
                 l.ptr,
                 crate::flat::words_for(l.len, crate::flat::item_size(o.ty())),
             )
         }
         LIST => {
-            let l = list_mut(p);
+            let l = list_ref(p);
             (l.ptr, l.len * crate::flat::width(o.ty()).max(1))
         }
         // SAFETY: a fixed object's slots follow its header (`alloc_fixed`).
@@ -423,7 +443,7 @@ pub(crate) fn new_list_raw(ty: Type, tag: u32, mut words: Vec<u64>, len: usize) 
 
 /// How many items a list holds (its `len` field counts items).
 pub(crate) fn list_len_items(p: i64) -> usize {
-    list_mut(p).len
+    list_ref(p).len
 }
 
 /// `list_len_items`, for the other runtime modules.

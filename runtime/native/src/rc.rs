@@ -6,7 +6,7 @@
 //! (`unique`). Split from `heap.rs`, which allocates and reads objects.
 
 use crate::heap::{
-    DATA, DATA_CLASS, Data, FIXED, LIST, ListObj, WithData, data, fixed_layout, list_mut,
+    DATA, DATA_CLASS, Data, FIXED, LIST, ListObj, WithData, data, fixed_layout, list_ref,
     new_list_raw, new_obj, obj, obj_mut, slot_type, slots,
 };
 use crate::live::count_live;
@@ -162,7 +162,7 @@ pub fn unique(p: i64) -> i64 {
     }
     // A packed list's buffer copies as it is (decisions 0030 and 0045).
     if o.kind == LIST && crate::flat::packed(o.ty()) {
-        let copy = new_list_raw(o.ty(), o.tag, slots(p).to_vec(), list_mut(p).len);
+        let copy = new_list_raw(o.ty(), o.tag, slots(p).to_vec(), list_ref(p).len);
         keep_limit(p, copy);
         release(p);
         return copy;
