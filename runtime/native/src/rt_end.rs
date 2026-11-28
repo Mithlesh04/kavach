@@ -25,6 +25,24 @@ use std::sync::Mutex;
 static AT_EXIT: Mutex<Vec<fn()>> = Mutex::new(Vec::new());
 static FREE_AT_END: Mutex<Vec<fn()>> = Mutex::new(Vec::new());
 
+/// Whether the program ends because `main` returned (`run_entry`), after
+/// it waited for every task: no other thread runs the program's code.
+static MAIN_RETURNED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// `main` returned and waited for its tasks: called before the finishing
+/// hooks run on that path.
+pub(crate) fn main_returned() {
+    MAIN_RETURNED.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Whether a finishing hook runs because `main` returned, so it may run
+/// the program's code (a `Display` closure). On a stop, a panic or
+/// `cli.exit`, other threads may still run it, and a hook may be on a
+/// thread the program's code never runs on: the signal's.
+pub(crate) fn after_main() -> bool {
+    MAIN_RETURNED.load(std::sync::atomic::Ordering::SeqCst)
+}
+
 /// Runs `f` when the program ends, however it ends: for a feature that
 /// must finish something (sending the last log events). `f` must free no
 /// object other threads may hold.
@@ -165,6 +183,15 @@ mod tests {
         assert_eq!(FREED.load(Ordering::SeqCst), 0);
         let form = crate::rt_display::own_form(value, 6);
         assert_eq!(form.as_deref(), Some("shown"), "the closure was let go");
+        // A stop's hooks show a task's error without the closure: the
+        // signal's thread may not run the program's code.
+        assert!(!super::after_main());
+        let plain = crate::rt_display::without_own_forms(|| crate::rt_display::own_form(value, 6));
+        assert_eq!(plain, None);
+        assert!(
+            crate::rt_display::own_form(value, 6).is_some(),
+            "only inside"
+        );
         super::run_free_at_end();
         assert_eq!(FREED.load(Ordering::SeqCst), 1);
         assert_eq!(crate::rt_display::own_form(value, 6), None);

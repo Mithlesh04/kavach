@@ -29,11 +29,21 @@ pub(crate) fn note_failed(task: i64) {
 }
 
 /// The program ends: the objects still held aren't freed one by one, so
-/// the errors nobody read are printed here.
+/// the errors nobody read are printed here. Unless `main` returned, other
+/// threads may still run the program's code, and this may be a stop
+/// signal's thread: the errors show in their plain form, with no
+/// `Display` closure run.
 fn unread_at_exit() {
     let failed = std::mem::take(&mut *FAILED.lock().unwrap_or_else(|e| e.into_inner()));
-    for t in failed.iter().filter_map(std::sync::Weak::upgrade) {
-        unread(&t);
+    let show = || {
+        for t in failed.iter().filter_map(std::sync::Weak::upgrade) {
+            unread(&t);
+        }
+    };
+    if crate::rt_end::after_main() {
+        show();
+    } else {
+        crate::rt_display::without_own_forms(show);
     }
 }
 

@@ -47,10 +47,26 @@ fn forget_all() {
     }
 }
 
+thread_local! {
+    /// Whether this thread shows values without their `Display` closures
+    /// (`without_own_forms`).
+    static PLAIN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Runs `f` with values shown in their plain form, as if no type
+/// implemented `Display`: for a thread that may not run the program's
+/// code, a stop signal's (`rt_task_errors::unread_at_exit`).
+pub(crate) fn without_own_forms<R>(f: impl FnOnce() -> R) -> R {
+    let was = PLAIN.replace(true);
+    let r = f();
+    PLAIN.set(was);
+    r
+}
+
 /// The text `display()` gives for the value `p` of type number `ty`, when
 /// its type implements `Display`.
 pub fn own_form(p: i64, ty: u32) -> Option<String> {
-    if !ANY.load(Ordering::Acquire) || p == 0 {
+    if !ANY.load(Ordering::Acquire) || p == 0 || PLAIN.get() {
         return None;
     }
     let closure = table().get(&ty).copied()?;

@@ -199,6 +199,7 @@ pub fn run_entry(entry: *const u8, fails: bool) -> i32 {
         Some(code) if exit_code == 0 => code,
         _ => exit_code,
     };
+    rt_end::main_returned();
     rt_end::run_at_exit();
     // `main` waited for every task it spawned (spec 9.2), so what the
     // program kept can be freed now; never while a stop's hooks run.
