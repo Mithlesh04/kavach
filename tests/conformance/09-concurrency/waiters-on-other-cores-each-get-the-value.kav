@@ -1,7 +1,7 @@
 // Rule: tasks on other cores that wait for the same task each get its value as a copy of their own, as `.wait()` gives the same every time; changing one copy changes no other.
 // Spec: 9.1, 9.8
 // expect output: 8 waiters saw [a, b, c]
-// expect output: [a, b, c]
+// expect output: ["a", "b", "c"]
 
 fn letters() -> [String] {
     ["a", "b", "c"]
