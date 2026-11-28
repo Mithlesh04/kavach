@@ -1664,11 +1664,7 @@ dependencies = [
 name = "kavach-fmt"
 version = "0.2.0"
 dependencies = [
- "kavach-ast",
- "kavach-checker",
- "kavach-driver",
  "kavach-lexer",
- "kavach-resolver",
 ]
 
 [[package]]

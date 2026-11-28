@@ -8,11 +8,7 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-kavach-ast = { path = "../../compiler/ast" }
-kavach-checker = { path = "../../compiler/checker" }
-kavach-driver = { path = "../../compiler/driver" }
 kavach-lexer = { path = "../../compiler/lexer" }
-kavach-resolver = { path = "../../compiler/resolver" }
 
 [lints]
 workspace = true
