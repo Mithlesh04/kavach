@@ -23,9 +23,20 @@ pub type Next {
 /// Sends one request on stream 1 of a new connection and reads the
 /// response. `headers` has `:method`, `:scheme`, `:authority`, `:path`.
 pub fn request(conn: Connection, headers: [Header], body: Bytes) -> H2Message ! H2Error uses Net {
+    try request_within(conn, headers, body, -1) ?? fail H2Error.Protocol(reason: "no response")
+}
+
+/// `request`, giving none as soon as the response's body passes `most`
+/// bytes (no limit for -1): std.http's client limits (spec 14.11).
+pub fn request_within(conn: Connection, headers: [Header], body: Bytes, most: Int) -> H2Message? ! H2Error uses Net {
     try wire.client_hello(conn)
     let l = try wire.send(wire.start(conn, Bytes([])), 1, headers, body, [])
     while l.done.is_empty() {
+        if let p = l.partial.get(1) {
+            if most >= 0 and p.body.len() > most {
+                return none
+            }
+        }
         if let code = l.resets.get(1) {
             fail H2Error.Reset(stream: 1, code: code)
         }
@@ -33,6 +44,9 @@ pub fn request(conn: Connection, headers: [Header], body: Bytes) -> H2Message ! 
             fail H2Error.Protocol(reason: "the server went away")
         }
         l = try wire.step(l) ?? fail H2Error.Protocol(reason: "the connection closed")
+    }
+    if most >= 0 and l.done[0].body.len() > most {
+        return none
     }
     l.done[0]
 }

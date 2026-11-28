@@ -6,7 +6,7 @@ HTTP/1.1 and HTTP/2 clients and servers, and HTTP/3 clients, written in Kavach o
 pub type Request { method: String, path: String, headers: [Header], body: Bytes, peer: String = "", client_cert: ClientCert? = none }
 pub type Response { status: Int, headers: [Header], body: Bytes }
 pub type HttpError = Network(error: NetError) | BadUrl(url: String) | BadMessage(reason: String) |
-    Status(code: Int) | BadJson(error: JsonError)
+    Status(code: Int) | BadJson(error: JsonError) | TooLarge(field: String, limit: Int)
 ```
 
 A served request's `peer` is the address of whoever opened the connection (`conn.peer()`, 14.10), for limits per client; behind a proxy it is the proxy's, so trust a forwarded address only from a proxy you list. A request made by hand has `""`. With mutual TLS, `r.client_cert` holds the names on the client's certificate (`conn.client_cert()`, 14.10), for allowing callers by name; `none` otherwise.
@@ -27,9 +27,9 @@ fn login(r: Request) -> Response {
 |---|---|
 | `http.get(url) -> Response ! HttpError` | `GET url` |
 | `http.post(url, body) -> Response ! HttpError` | `POST url` with `body` (`Bytes`) |
-| `http.request(method, url, headers: [Header] = [], body: Bytes = Bytes([])) -> Response ! HttpError` | Any method, with the headers given and a body: a form post with basic auth, a bearer token, `PUT`, `PATCH`, `DELETE`, `if-none-match`. HTTP/2 when the server offers it with TLS, else HTTP/1.1; `host`, `content-length` and `connection` are the client's own, so ones given are left out |
+| `http.request(method, url, headers: [Header] = [], body: Bytes = Bytes([]), limits: FetchLimits = FetchLimits()) -> Response ! HttpError` | Any method, with the headers given and a body: a form post with basic auth, a bearer token, `PUT`, `PATCH`, `DELETE`, `if-none-match`. HTTP/2 when the server offers it with TLS, else HTTP/1.1; `host`, `content-length` and `connection` are the client's own, so ones given are left out. The response is held to `limits` (below) |
 | `http.get3(url) -> Response ! HttpError` | `GET url` over HTTP/3 |
-| `http.open(url) -> Session ! HttpError` | A session: one HTTP/1.1 connection to the server of `url` (`http://` or `https://`; the path is not used), kept open for several requests |
+| `http.open(url, limits: FetchLimits = FetchLimits()) -> Session ! HttpError` | A session: one HTTP/1.1 connection to the server of `url` (`http://` or `https://`; the path is not used), kept open for several requests, each response held to `limits` |
 | `s.get(path)`, `s.post(path, body) -> Response ! HttpError` | A request on session `s`'s connection, waiting for its response |
 | `s.request(method, path, headers: [Header] = [], body: Bytes = Bytes([])) -> Response ! HttpError` | The same as `http.request`, on session `s`'s connection |
 | `s.close()` | Closes the session's connection |
@@ -216,7 +216,20 @@ const made = try api.post("/users", body)
 api.close()
 ```
 
-A body's size comes from `content-length`, or the body comes in chunks (`transfer-encoding: chunked`, RFC 9112 7.1): requests and responses sent that way are read whole, chunk sizes and trailers left out. A response with neither runs until the server closes the connection, as HTTP/1.1 has it (RFC 9112 6.3); a request with neither has no body. An answer to `HEAD`, a `204` and a `304` have no body, whatever their headers say, and an interim answer (`103 Early Hints`) is skipped for the one after it. A chunked response cut off before its last chunk fails with `BadMessage`, and so does one cut off before its `content-length`. So does a response whose `content-length` isn't a number of bytes (digits only), its reason naming the header and the value: ``BadMessage(reason: "`content-length: abc` is not a length")``. It never counts as an empty body. `http.serve` answers such a request with 400. `https://` URLs go through `net.connect_tls`, offering `h2` and `http/1.1` (14.10): when the server chooses `h2`, the request goes over HTTP/2. Anything other than `http://` and `https://` gives `BadUrl`.
+A body's size comes from `content-length`, or the body comes in chunks (`transfer-encoding: chunked`, RFC 9112 7.1): requests and responses sent that way are read whole, chunk sizes and trailers left out. A response with neither runs until the server closes the connection, as HTTP/1.1 has it (RFC 9112 6.3); a request with neither has no body. An answer to `HEAD`, a `204` and a `304` have no body, whatever their headers say, and an interim answer (`103 Early Hints`) is skipped for the one after it. A chunked response cut off before its last chunk fails with `BadMessage`, and so does one cut off before its `content-length`. A response whose `content-length` isn't a number of bytes (digits only) fails with `BadMessage` too, its reason naming the header and the value: ``BadMessage(reason: "`content-length: abc` is not a length")``. It never counts as an empty body. `http.serve` answers such a request with 400. `https://` URLs go through `net.connect_tls`, offering `h2` and `http/1.1` (14.10): when the server chooses `h2`, the request goes over HTTP/2. Anything other than `http://` and `https://` gives `BadUrl`.
+
+**A client's limits.** A server can be broken or hostile too: one that sends headers or a body without end would make a client read until its memory runs out. So every response a client reads is held to `FetchLimits`, whose fields have safe defaults, as a server is held to `ServeLimits`: `http.get(url)` is already protected. `http.request` and `http.open` take `limits:` for the calls that need more; `http.get`, `http.post` and the JSON calls use the defaults. The defaults are for a maintainer's review.
+
+```kavach
+pub type FetchLimits {
+    pub max_header_bytes: Int = 65_536     // a response's status line and headers
+    pub max_body_bytes: Int = 10_000_000   // a response's body; refused by `content-length` before it is read
+}
+
+const dump = try http.request("GET", "https://example.com/dump.tar", limits: FetchLimits(max_body_bytes: 500_000_000))
+```
+
+A response past a limit fails with `TooLarge(field:, limit:)`, naming the `FetchLimits` field to raise and its value, as soon as it is known: a `content-length` larger than `max_body_bytes` before the body is read, a body without one once more than that has come. A chunked body counts as it comes on the wire, chunk sizes included, until its last chunk, as `http.serve` counts one. The connection is closed; a session's next request then fails. An HTTP/2 answer's body is held to `max_body_bytes` too; its headers are not held to `max_header_bytes` yet. `http.get3` and WebSockets have no client limits yet.
 
 `http.serve` answers HTTP/2 too, from a client that starts with the HTTP/2 preface without TLS ("prior knowledge", as services calling each other do). It answers that connection's requests at once, as they arrive: each stream's `handler` runs in a task of its own, so one slow handler holds up no other, and each response is sent when it is ready. At most 100 streams are answered at once on a connection, which the server tells the client (`SETTINGS_MAX_CONCURRENT_STREAMS`); a handler that panics gets 500. The program sees the same `Request` and `Response` either way.
 

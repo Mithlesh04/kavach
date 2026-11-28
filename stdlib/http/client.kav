@@ -58,7 +58,7 @@ pub fn plain_request(method: String, url: String, body: Bytes, kind: String) -> 
     if not kind.is_empty() {
         headers.push(Header(name: "content-type", value: kind))
     }
-    try call(method, url, headers, body)
+    try call(method, url, headers, body, FetchLimits())
 }
 
 /// Whether the client writes header `name` itself.
@@ -67,8 +67,9 @@ pub fn own_header(name: String) -> Bool {
     n == "host" or n == "content-length" or n == "connection"
 }
 
-/// A request to `url` on a connection of its own.
-pub fn call(method: String, url: String, given: [Header], body: Bytes) -> Response ! HttpError uses Net {
+/// A request to `url` on a connection of its own, its response held to
+/// `limits`.
+pub fn call(method: String, url: String, given: [Header], body: Bytes, limits: FetchLimits) -> Response ! HttpError uses Net {
     const headers = traced(given)
     const target = try split_url(url)
     const name = target.host[:target.host.index_of(":") ?? target.host.len()]
@@ -87,11 +88,12 @@ pub fn call(method: String, url: String, given: [Header], body: Bytes) -> Respon
                 pseudo.push(Header(name: h.name.lower(), value: h.value))
             }
         }
-        const reply = h2.request(conn, pseudo, body) catch e => {
+        const answer = h2.request_within(conn, pseudo, body, limits.max_body_bytes) catch e => {
             conn.close()
             fail from_h2(e)
         }
         conn.close()
+        const reply = answer ?? fail HttpError.TooLarge(field: "max_body_bytes", limit: limits.max_body_bytes)
         const status = Int(reply.headers.get(":status") ?? "") catch e => {
             fail HttpError.BadMessage(reason: "no status in an HTTP/2 response")
         }
@@ -108,7 +110,7 @@ pub fn call(method: String, url: String, given: [Header], body: Bytes) -> Respon
         conn.close()
         fail HttpError.Network(error: e)
     }
-    const response = read_response(conn, method, name) catch e => {
+    const response = read_response(conn, method, name, limits) catch e => {
         conn.close()
         fail e
     }
@@ -126,13 +128,17 @@ pub fn connect(target: Target) -> Connection ! NetError uses Net {
 
 /// The response to a `method` request, read from `conn` (spec 14.11,
 /// RFC 9112 6.3). Its body is sized by `content-length` or chunks, and
-/// without either runs until the server closes the connection. `host`
-/// names the server in errors.
-pub fn read_response(conn: Connection, method: String, host: String) -> Response ! HttpError uses Net {
+/// without either runs until the server closes the connection. It is
+/// held to `limits`: past one, the connection is closed. `host` names
+/// the server in errors.
+pub fn read_response(conn: Connection, method: String, host: String, limits: FetchLimits) -> Response ! HttpError uses Net {
     let data = Bytes([])
     let closed = false
     while true {
         if let m = message.parse(data) {
+            if data.len() - m.body.len() - 4 > limits.max_header_bytes {
+                fail too_large(conn, "max_header_bytes", limits.max_header_bytes)
+            }
             const status = try status_of(m.first)
             // An interim answer (`103 Early Hints`): the real one follows.
             if status >= 100 and status < 200 and status != 101 {
@@ -140,9 +146,15 @@ pub fn read_response(conn: Connection, method: String, host: String) -> Response
                 continue
             }
             const length = try message.content_length(m.headers)
-            if let body = try body_of(m, status, method, length, closed) {
-                return Response(status: status, headers: m.headers, body: body)
+            const body = body_of(m, status, method, length, closed, limits.max_body_bytes) catch e => match e {
+                HttpError.TooLarge(field, limit) => fail too_large(conn, field, limit),
+                _ => fail e,
             }
+            if let b = body {
+                return Response(status: status, headers: m.headers, body: b)
+            }
+        } else if data.len() > limits.max_header_bytes + 4 {
+            fail too_large(conn, "max_header_bytes", limits.max_header_bytes)
         }
         if closed {
             fail HttpError.BadMessage(reason: "the response is not HTTP")
@@ -169,15 +181,31 @@ fn status_of(first: String) -> Int ! HttpError {
     Int(first.split(" ").get(1) ?? "") catch e => fail HttpError.BadMessage(reason: `no status in \`{first}\``)
 }
 
+/// `TooLarge(field, limit)`, once `conn` is closed: what is left of the
+/// response is never read.
+fn too_large(conn: Connection, field: String, limit: Int) -> HttpError uses Net {
+    conn.close()
+    HttpError.TooLarge(field: field, limit: limit)
+}
+
 /// The body of response `m` once all of it has come; none until then.
-/// `closed` says the server has closed the connection.
-fn body_of(m: Message, status: Int, method: String, length: Int?, closed: Bool) -> Bytes? ! HttpError {
+/// `closed` says the server has closed the connection. A body past
+/// `most` bytes fails, a chunked one counted with its chunk sizes until
+/// it is whole, as `http.serve` counts one.
+fn body_of(m: Message, status: Int, method: String, length: Int?, closed: Bool, most: Int) -> Bytes? ! HttpError {
+    const past = HttpError.TooLarge(field: "max_body_bytes", limit: most)
     if method == "HEAD" or status == 101 or status == 204 or status == 304 {
         return Bytes([])
     }
     if message.chunked(m.headers) {
         if let whole = message.unchunk(m.body) {
+            if whole.data.len() > most {
+                fail past
+            }
             return whole.data
+        }
+        if m.body.len() > most {
+            fail past
         }
         if closed {
             fail HttpError.BadMessage(reason: "a chunked body is cut off")
@@ -185,6 +213,9 @@ fn body_of(m: Message, status: Int, method: String, length: Int?, closed: Bool) 
         return none
     }
     if let n = length {
+        if n > most {
+            fail past
+        }
         if m.body.len() >= n {
             return m.body[:n]
         }
@@ -192,6 +223,9 @@ fn body_of(m: Message, status: Int, method: String, length: Int?, closed: Bool) 
             fail HttpError.BadMessage(reason: `the body is cut off: {m.body.len()} of its {n} bytes came`)
         }
         return none
+    }
+    if m.body.len() > most {
+        fail past
     }
     if closed {
         return m.body

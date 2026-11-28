@@ -157,13 +157,25 @@ pub type ServeLimits {
     pub follow_trace: Bool = true
 }
 
+/// What a client allows each response (spec 14.11), so a broken or
+/// hostile server can't make it read without end.
+pub type FetchLimits {
+    /// The most a response's status line and headers may take.
+    pub max_header_bytes: Int = 65_536
+    /// The most a response's body may take, refused by its
+    /// `content-length` before it is read.
+    pub max_body_bytes: Int = 10_000_000
+}
+
 /// Why an HTTP request failed: `Status` and `BadJson` come from the
-/// JSON calls (`get_json`, `post_json`).
+/// JSON calls (`get_json`, `post_json`); `TooLarge` names the
+/// `FetchLimits` field a response went past.
 pub type HttpError = Network(error: NetError) |
     BadUrl(url: String) |
     BadMessage(reason: String) |
     Status(code: Int) |
-    BadJson(error: JsonError)
+    BadJson(error: JsonError) |
+    TooLarge(field: String, limit: Int)
 
 /// A response with text: `http.text(200, "hello")`.
 pub fn text(status: Int, body: String) -> Response {
@@ -172,9 +184,10 @@ pub fn text(status: Int, body: String) -> Response {
 }
 
 /// A request with any `method`, `headers` and `body`, over HTTP/2 when
-/// the server offers it with TLS, else HTTP/1.1 (spec 14.11).
-pub fn request(method: String, url: String, headers: [Header] = [], body: Bytes = Bytes([])) -> Response ! HttpError uses Net {
-    try client.call(method, url, headers, body)
+/// the server offers it with TLS, else HTTP/1.1 (spec 14.11), the
+/// response held to `limits`.
+pub fn request(method: String, url: String, headers: [Header] = [], body: Bytes = Bytes([]), limits: FetchLimits = FetchLimits()) -> Response ! HttpError uses Net {
+    try client.call(method, url, headers, body, limits)
 }
 
 /// `GET url`.
@@ -298,6 +311,7 @@ pub fn get3(url: String) -> Response ! HttpError uses Net {
 pub type Session {
     conn: Connection
     host: String
+    limits: FetchLimits
 
     /// `GET path` on the session's connection.
     pub fn get(self, path: String) -> Response ! HttpError uses Net {
@@ -333,12 +347,13 @@ pub type Session {
         self.conn.write(head.bytes() + body) catch e => {
             fail HttpError.Network(error: e)
         }
-        try client.read_response(self.conn, method, self.host)
+        try client.read_response(self.conn, method, self.host, self.limits)
     }
 }
 
-/// A session with the server of `url`: one connection, kept open.
-pub fn open(url: String) -> Session ! HttpError uses Net {
+/// A session with the server of `url`: one connection, kept open, each
+/// response held to `limits`.
+pub fn open(url: String, limits: FetchLimits = FetchLimits()) -> Session ! HttpError uses Net {
     const target = try client.split_url(url)
     const conn = if target.secure {
         net.connect_tls(target.host, protocols: ["http/1.1"]) catch e => fail HttpError.Network(error: e)
@@ -346,7 +361,7 @@ pub fn open(url: String) -> Session ! HttpError uses Net {
         net.connect(target.host) catch e => fail HttpError.Network(error: e)
     }
     const host = target.host[:target.host.index_of(":") ?? target.host.len()]
-    Session(conn: conn, host: host)
+    Session(conn: conn, host: host, limits: limits)
 }
 
 /// Serves HTTP on `listener`: each connection in a task of its own, on

@@ -1,0 +1,66 @@
+// Rule: a client holds every response to `FetchLimits`: past one, the call fails with `TooLarge(field:, limit:)` naming the field, a `content-length` too large before the body is read, and a server that sends without end is cut off.
+// Spec: 14.11
+// expect output: fits: 200, 500 bytes
+// expect output: said too large: TooLarge(field: "max_body_bytes", limit: 1000)
+// expect output: without end: TooLarge(field: "max_body_bytes", limit: 10000)
+// expect output: chunked: TooLarge(field: "max_body_bytes", limit: 1000)
+// expect output: headers without end: TooLarge(field: "max_header_bytes", limit: 1000)
+
+use std.http
+use std.net
+
+// A server whose every answer starts with `head` and then sends `piece`
+// `times` times, or without end when `times` is 0, until the client goes.
+fn server(listener: Listener, head: String, piece: String, times: Int) ! NetError uses Net {
+    while true {
+        const conn = try listener.accept()
+        const _got = try conn.read()
+        conn.write(head.bytes()) catch _ => continue
+        let sent = 0
+        while times == 0 or sent < times {
+            conn.write(piece.bytes()) catch _ => break
+            sent += 1
+        }
+        conn.close()
+    }
+}
+
+// What `GET` on `listener`'s server, held to `limits`, gives.
+fn fetch(listener: Listener, limits: FetchLimits) -> String uses Net {
+    match http.request("GET", `http://{listener.address()}/`, limits: limits) {
+        ok(page) => `{page.status}, {page.body.len()} bytes`,
+        err(e) => `{e}`,
+    }
+}
+
+fn main() ! Error {
+    const crlf = `\u{D}\n`
+    const small = FetchLimits(max_header_bytes: 1_000, max_body_bytes: 1_000)
+    const hundred = "x".repeat(100)
+
+    const fits = try net.listen("127.0.0.1:0")
+    const _a = spawn server(fits, `HTTP/1.1 200 OK{crlf}content-length: 500{crlf}{crlf}`, hundred, 5)
+    print(`fits: {fetch(fits, small)}`)
+
+    const said = try net.listen("127.0.0.1:0")
+    const _b = spawn server(said, `HTTP/1.1 200 OK{crlf}content-length: 5000{crlf}{crlf}`, hundred, 50)
+    print(`said too large: {fetch(said, small)}`)
+
+    const endless = try net.listen("127.0.0.1:0")
+    const _c = spawn server(endless, `HTTP/1.1 200 OK{crlf}{crlf}`, hundred, 0)
+    print(`without end: {fetch(endless, FetchLimits(max_body_bytes: 10_000))}`)
+
+    const chunked = try net.listen("127.0.0.1:0")
+    const _d = spawn server(chunked, `HTTP/1.1 200 OK{crlf}transfer-encoding: chunked{crlf}{crlf}`, `64{crlf}{hundred}{crlf}`, 0)
+    const session = try http.open(`http://{chunked.address()}`, limits: small)
+    const got = match session.get("/") {
+        ok(page) => `{page.status}, {page.body.len()} bytes`,
+        err(e) => `{e}`,
+    }
+    print(`chunked: {got}`)
+    session.close()
+
+    const flood = try net.listen("127.0.0.1:0")
+    const _e = spawn server(flood, `HTTP/1.1 200 OK{crlf}`, `x-filler: {hundred}{crlf}`, 0)
+    print(`headers without end: {fetch(flood, small)}`)
+}
