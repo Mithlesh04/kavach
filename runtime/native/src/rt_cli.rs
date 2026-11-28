@@ -195,3 +195,78 @@ pub fn cli_parse(spec: i64, usage: i64, code: i64, args: &[String]) -> i64 {
 fn obj_type(p: i64) -> Type {
     crate::heap::obj(p).ty()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{convert, groups, read, read_command};
+    use kavach_kir::Type;
+
+    /// Hostile arguments never panic `cli.parse<T>` (to-do item 11): each
+    /// is read or refused with a message, and a number that isn't one
+    /// is `None`. Deterministic xorshift; `KAVACH_FUZZ_CASES` raises the
+    /// count for a long run.
+    #[test]
+    fn hostile_arguments_never_panic() {
+        let cases = std::env::var("KAVACH_FUZZ_CASES")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(400usize);
+        let mut seed = 0x00C1_1A65_u64;
+        let mut next = move || {
+            seed ^= seed >> 12;
+            seed ^= seed << 25;
+            seed ^= seed >> 27;
+            seed.wrapping_mul(0x2545_F491_4F6C_DD1D)
+        };
+        const PIECES: &[&str] = &[
+            "--",
+            "--name",
+            "--name=",
+            "=",
+            "-h",
+            "--help",
+            "--dry-run",
+            "--count",
+            "add-item",
+            "show",
+            "-1",
+            "x",
+            "é",
+            "",
+            "\u{0}",
+            "99999999999999999999",
+            "1e-2147483648",
+            "--=",
+        ];
+        let record = groups("name|1||String\ndry-run|0|flag|Bool\ncount|0||Int");
+        let commands = groups("@add-item\nname|1||String\ncount|0||Int\n@show");
+        for _ in 0..cases {
+            let args: Vec<String> = (0..next() % 6)
+                .map(|_| {
+                    let mut arg = String::new();
+                    for _ in 0..1 + next() % 3 {
+                        arg.push_str(PIECES[(next() % PIECES.len() as u64) as usize]);
+                    }
+                    arg
+                })
+                .collect();
+            if let Ok(given) = read(&args, &record[0].1) {
+                for text in given.iter().flatten() {
+                    for t in [
+                        Type::I64,
+                        Type::I8,
+                        Type::U64,
+                        Type::F64,
+                        Type::F32,
+                        Type::Bool,
+                    ] {
+                        let _ = convert(text, t);
+                    }
+                }
+            }
+            if let Ok(i) = read_command(&args, &commands) {
+                let _ = read(&args[1..], &commands[i].1);
+            }
+        }
+    }
+}

@@ -238,3 +238,109 @@ impl<'a> Interp<'a> {
         Ok(fields)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{read_args, read_command};
+    use kavach_ast::{Field, Ident, Path, Span, TypeExpr, TypeKind, Variant};
+
+    fn named(name: &str) -> Ident {
+        let span = Span { start: 0, end: 0 };
+        Ident {
+            name: name.into(),
+            span,
+        }
+    }
+
+    fn field(name: &str, ty: &str) -> Field {
+        let span = Span { start: 0, end: 0 };
+        let path = Path {
+            segments: vec![named(ty)],
+            span,
+        };
+        Field {
+            name: named(name),
+            ty: TypeExpr {
+                kind: TypeKind::Named { path, args: vec![] },
+                span,
+            },
+            default: None,
+            is_pub: true,
+            is_read: false,
+            is_secret: false,
+            docs: vec![],
+        }
+    }
+
+    /// Hostile arguments never panic `cli.parse<T>` (to-do item 11): each
+    /// is read or refused with a message. Deterministic xorshift;
+    /// `KAVACH_FUZZ_CASES` raises the count for a long run.
+    #[test]
+    fn hostile_arguments_never_panic() {
+        let cases = std::env::var("KAVACH_FUZZ_CASES")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(400usize);
+        let mut seed = 0x00C1_1A65_u64;
+        let mut next = move || {
+            seed ^= seed >> 12;
+            seed ^= seed << 25;
+            seed ^= seed >> 27;
+            seed.wrapping_mul(0x2545_F491_4F6C_DD1D)
+        };
+        const PIECES: &[&str] = &[
+            "--",
+            "--name",
+            "--name=",
+            "=",
+            "-h",
+            "--help",
+            "--dry-run",
+            "--count",
+            "add-item",
+            "show",
+            "-1",
+            "x",
+            "é",
+            "",
+            "\u{0}",
+            "99999999999999999999",
+            "1e-2147483648",
+            "--=",
+        ];
+        let fields = [
+            field("name", "String"),
+            field("dry_run", "Bool"),
+            field("count", "Int"),
+        ];
+        let variants = [
+            Variant {
+                name: named("AddItem"),
+                fields: fields.to_vec(),
+                value: None,
+            },
+            Variant {
+                name: named("Show"),
+                fields: vec![],
+                value: None,
+            },
+        ];
+        for _ in 0..cases {
+            let args: Vec<String> = (0..next() % 6)
+                .map(|_| {
+                    let mut arg = String::new();
+                    for _ in 0..1 + next() % 3 {
+                        arg.push_str(PIECES[(next() % PIECES.len() as u64) as usize]);
+                    }
+                    arg
+                })
+                .collect();
+            if let Ok(given) = read_args(&args, &fields) {
+                assert_eq!(given.len(), fields.len());
+            }
+            if let Ok(i) = read_command(&args, &variants) {
+                let _ = read_args(&args[1..], &variants[i].fields);
+            }
+        }
+    }
+}
