@@ -76,3 +76,21 @@ fn syntax_errors_say_so() {
     let c = compile(src, "main.kav", Options::default());
     assert_eq!(c.messages.first().map(|m| m.code), Some("syntax"));
 }
+
+/// A module that doesn't exist is an unknown name (spec 13.6).
+#[test]
+fn a_missing_module_is_an_unknown_name() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tests/conformance/10-modules/a-modules-members-are-what-it-offers/src");
+    let main = root.join("main.kav");
+    let mut sources = kavach_driver::project_sources(&main).expect("the project");
+    sources[0].text = "use money\n\nfn main() {\n    print(money.total())\n}\n".to_string();
+    let c = kavach_driver::compile_sources(sources, Options::default());
+    let first = c.messages.first().expect("an error");
+    assert!(
+        first.text.starts_with("there is no module `money`"),
+        "{}",
+        first.text
+    );
+    assert_eq!(first.code, "unknown-name");
+}
