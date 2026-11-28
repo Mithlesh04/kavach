@@ -9,8 +9,10 @@
 
 use super::poller::{self, Ready, Waits, Waker};
 use super::{ClientTls, DEADLINE, NetFail, Shared, Socket, Try, fail_of, quic, tls};
-use std::net::{TcpStream, ToSocketAddrs};
+use std::io;
+use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::sync::{Arc, Mutex, mpsc};
+use std::time::{Duration, Instant};
 
 /// `net.connect(address)` or `net.connect_tls(address)` in progress, on
 /// a helper thread.
@@ -46,11 +48,12 @@ pub fn connect_quic(address: &str, protocols: &[String]) -> Connecting {
 fn connect_with(address: &str, tls: Option<(Vec<String>, ClientTls)>) -> Connecting {
     let to = address.to_string();
     on_helper(address, move || {
-        let tcp = to.to_socket_addrs().map_err(fail_of).and_then(|mut addrs| {
-            let a = addrs
-                .next()
-                .ok_or_else(|| NetFail::Failed("no such host".into()))?;
-            TcpStream::connect_timeout(&a, DEADLINE).map_err(fail_of)
+        let tcp = to.to_socket_addrs().map_err(fail_of).and_then(|addrs| {
+            let addrs: Vec<SocketAddr> = addrs.collect();
+            if addrs.is_empty() {
+                return Err(NetFail::Failed("no such host".into()));
+            }
+            connect_any(&addrs, DEADLINE).map_err(fail_of)
         });
         tcp.and_then(|s| {
             let Some((protocols, extra)) = &tls else {
@@ -64,6 +67,28 @@ fn connect_with(address: &str, tls: Option<(Vec<String>, ClientTls)>) -> Connect
             )?)))
         })
     })
+}
+
+/// Connects to the first of `addrs` that answers, in the order the
+/// resolver gave them (spec 14.10): a name may have an IPv6 address the
+/// machine can't reach before an IPv4 one it can. Each try gets an equal
+/// share of what is left of `budget`. When none answers, the last error.
+fn connect_any(addrs: &[SocketAddr], budget: Duration) -> io::Result<TcpStream> {
+    let started = Instant::now();
+    let mut last = io::Error::new(io::ErrorKind::NotFound, "no such host");
+    for (i, a) in addrs.iter().enumerate() {
+        let left = budget.saturating_sub(started.elapsed());
+        let tries_left = u32::try_from(addrs.len() - i).unwrap_or(u32::MAX);
+        let share = left / tries_left;
+        if share.is_zero() {
+            return Err(io::Error::from(io::ErrorKind::TimedOut));
+        }
+        match TcpStream::connect_timeout(a, share) {
+            Ok(s) => return Ok(s),
+            Err(e) => last = e,
+        }
+    }
+    Err(last)
 }
 
 /// Runs `work` on a helper thread, which wakes the waiting task when done.
@@ -121,5 +146,33 @@ impl Ready for Connecting {
 
     fn waits(&self) -> Waits {
         Waits::OnThread
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::connect_any;
+    use std::net::{SocketAddr, TcpListener};
+    use std::time::Duration;
+
+    /// A loopback address nobody listens at: a port that was just freed.
+    fn closed_port() -> SocketAddr {
+        let l = TcpListener::bind("127.0.0.1:0").expect("listens");
+        l.local_addr().expect("an address")
+    }
+
+    #[test]
+    fn connecting_tries_the_next_address_when_one_fails() {
+        let open = TcpListener::bind("127.0.0.1:0").expect("listens");
+        let to = open.local_addr().expect("an address");
+        let s = connect_any(&[closed_port(), to], Duration::from_secs(20)).expect("connects");
+        assert_eq!(s.peer_addr().expect("a peer"), to);
+    }
+
+    #[test]
+    fn connecting_gives_the_last_error_when_every_address_fails() {
+        let e = connect_any(&[closed_port(), closed_port()], Duration::from_secs(20))
+            .expect_err("nobody listens");
+        assert_eq!(e.kind(), std::io::ErrorKind::ConnectionRefused);
     }
 }
