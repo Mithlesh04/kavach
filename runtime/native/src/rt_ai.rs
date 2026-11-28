@@ -51,13 +51,11 @@ impl ai::Side for Asking {
 
     fn translate(&mut self, model: usize, input: &str) -> Result<String, Cancelled> {
         let wire = self.wires[model];
-        let f = slots(wire)[0] as usize;
-        // SAFETY: slot 0 of a closure is its function's address; the code
-        // generator compiled `wire`'s lambda as `fn(closure, String) ->
-        // String`, borrowing the closure and taking the text, and the code
-        // lives as long as the program.
+        // SAFETY: the code generator compiled `wire`'s lambda as
+        // `fn(closure, String) -> String`, borrowing the closure and
+        // taking the text.
         #[allow(unsafe_code)]
-        let f: extern "C-unwind" fn(i64, i64) -> i64 = unsafe { std::mem::transmute(f) };
+        let f: extern "C-unwind" fn(i64, i64) -> i64 = unsafe { crate::shapes::closure_fn(wire) };
         let given = new_text(input, text_type());
         let out = f(wire, given);
         let text = str_of(out);

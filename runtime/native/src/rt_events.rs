@@ -24,12 +24,10 @@ pub(crate) fn run(closure: i64, agent: i64, name: i64, line: i32) -> i64 {
     let marks = MARKS.with(|m| m.borrow().len());
     let running = running_depth();
     EVENTS.with(|e| e.borrow_mut().push(None));
-    let thunk = crate::heap::slots(closure)[0] as usize;
-    // SAFETY: slot 0 of a closure is its function's address, and the code
-    // generator compiled an event's thunk as `fn(closure)`, which borrows
-    // the closure; the code lives as long as the program.
+    // SAFETY: the code generator compiled an event's thunk as
+    // `fn(closure)`, which borrows the closure.
     #[allow(unsafe_code)]
-    let thunk: extern "C-unwind" fn(i64) = unsafe { std::mem::transmute(thunk) };
+    let thunk: extern "C-unwind" fn(i64) = unsafe { crate::shapes::closure_fn(closure) };
     let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| thunk(closure)));
     release(closure);
     let given = EVENTS.with(|e| e.borrow_mut().pop()).flatten();

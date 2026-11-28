@@ -79,14 +79,12 @@ fn walk(slot: u64, ty: Type, path: &str, out: &mut Vec<(String, String)>) {
         Shape::Record { fields, .. } => {
             let check = checks().get(&id).cloned();
             if let Some((check, texts)) = check {
-                let f = slots(check)[0] as usize;
-                // SAFETY: slot 0 of a closure is its function's address;
-                // the code generator compiled a check as `fn(closure,
-                // value) -> Int`, borrowing the closure and taking the
-                // value (held once more here), and the code lives as long
-                // as the program.
+                // SAFETY: the code generator compiled a check as
+                // `fn(closure, value) -> Int`, borrowing the closure and
+                // taking the value (held once more here).
                 #[allow(unsafe_code)]
-                let f: extern "C-unwind" fn(i64, i64) -> i64 = unsafe { std::mem::transmute(f) };
+                let f: extern "C-unwind" fn(i64, i64) -> i64 =
+                    unsafe { crate::shapes::closure_fn(check) };
                 retain(p);
                 let bits = f(check, p) as u64;
                 for (i, text) in texts.iter().enumerate().take(64) {

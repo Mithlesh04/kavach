@@ -346,12 +346,10 @@ fn run(id: TaskId, closure: i64, task: i64, ahead: bool) {
         TASK.set(task);
         crate::rt::set_stack_limit(crate::STACK_SIZE);
         crate::rt::call_line(0);
-        let thunk = crate::heap::slots(closure)[0] as usize;
-        // SAFETY: slot 0 of a closure is its function's address, and the
-        // code generator compiled a task's thunk as `fn(closure)`; the
-        // code lives as long as the program. The thunk borrows the closure
+        // SAFETY: the code generator compiled a task's thunk as
+        // `fn(closure)`. The thunk borrows the closure
         // (`kavach_kir::borrows`), which is let go of after.
-        let thunk: extern "C-unwind" fn(i64) = unsafe { std::mem::transmute(thunk) };
+        let thunk: extern "C-unwind" fn(i64) = unsafe { crate::shapes::closure_fn(closure) };
         // A panic stops only this task (spec 9.1, decision 0065): it
         // unwinds to here, and `.wait()` gets it as an error.
         let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| thunk(closure)));

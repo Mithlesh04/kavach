@@ -12,7 +12,7 @@
 //! The program registers each type's `drop` at its start (`DropRegister`):
 //! a program without `Drop` never reaches this file (decision 0024).
 
-use crate::heap::{obj, obj_mut, slots};
+use crate::heap::{obj, obj_mut};
 use kavach_kir::{RtOp, Type};
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
@@ -140,18 +140,15 @@ fn run() -> i64 {
         FLOOR.set(PENDING.with(|q| q.borrow().len()));
         // The closure's function borrows the closure (`kavach_kir::borrows`)
         // and takes the value, owned.
-        let f = slots(closure)[0] as usize;
-        // SAFETY: slot 0 of a closure is its function's address; the code
-        // generator compiled a `drop` closure as `fn(closure, value)`,
-        // returning nothing, and the code lives as long as the program.
-        // `closure` isn't retained for the call, as that would change its
+        // SAFETY: the code generator compiled a `drop` closure as
+        // `fn(closure, value)`, returning nothing. `closure` isn't retained for the call, as that would change its
         // count, which isn't atomic, from any thread. It stays alive all
         // the same: `drop` closures capture nothing, and the table lets go
         // of one only in `register`, at the program's start before any
         // task, and in `forget_all`, a freeing hook (`rt_end`) that runs
         // after `main` waited for every task, never on a stop or a panic.
         #[allow(unsafe_code)]
-        let f: extern "C-unwind" fn(i64, i64) = unsafe { std::mem::transmute(f) };
+        let f: extern "C-unwind" fn(i64, i64) = unsafe { crate::shapes::closure_fn(closure) };
         f(closure, p);
         FLOOR.set(floor);
     }

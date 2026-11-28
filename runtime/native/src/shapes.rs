@@ -247,6 +247,26 @@ pub(crate) fn slot_type(p: i64, i: usize) -> Type {
     }
 }
 
+/// The function of closure object `closure`, as the function pointer
+/// type `F` the caller names. Every call of a closure from the runtime
+/// goes through here, so the one argument below covers them all.
+///
+/// # Safety
+/// The code generator compiled `closure`'s function with exactly the
+/// signature `F`, an `extern "C-unwind" fn` pointer type. Nothing at run
+/// time can check that: a closure object doesn't record its signature.
+#[allow(unsafe_code)]
+pub(crate) unsafe fn closure_fn<F: Copy>(closure: i64) -> F {
+    const { assert!(size_of::<F>() == size_of::<usize>()) };
+    let f = slots(closure)[0] as usize;
+    debug_assert_ne!(f, 0, "slot 0 of a closure holds its function");
+    // SAFETY: slot 0 of a closure is its function's address
+    // (`Shape::Closure`), whose code lives as long as the program; `F` is
+    // that function's signature (the caller's promise), and a function
+    // pointer the size of the address (checked above).
+    unsafe { std::mem::transmute_copy(&f) }
+}
+
 /// The type of each slot inside object `p`, for releasing and printing.
 pub fn slot_types(p: i64) -> Vec<Type> {
     (0..len_of(p)).map(|i| slot_type(p, i)).collect()

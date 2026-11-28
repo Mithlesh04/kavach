@@ -8,7 +8,7 @@
 //! type's values as it gives. A program without `Display` types never
 //! fills the table.
 
-use crate::heap::{release, retain, slots, str_of};
+use crate::heap::{release, retain, str_of};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
@@ -54,18 +54,16 @@ pub fn own_form(p: i64, ty: u32) -> Option<String> {
         return None;
     }
     let closure = table().get(&ty).copied()?;
-    let f = slots(closure)[0] as usize;
-    // SAFETY: slot 0 of a closure is its function's address; the code
-    // generator compiled a `display` closure as `fn(closure, value) ->
-    // String`, borrowing the closure and taking the value (held once more
-    // here), and the code lives as long as the program. `closure` isn't
+    // SAFETY: the code generator compiled a `display` closure as
+    // `fn(closure, value) -> String`, borrowing the closure and taking the
+    // value (held once more here). `closure` isn't
     // retained for the call: its count isn't atomic, and any thread may
     // show a value. It stays alive all the same: the table lets go of a
     // closure only in `register`, at the program's start before any task,
     // and in `forget_all`, a freeing hook (`rt_end`) that runs after
     // `main` waited for every task and never while a stop's hooks run.
     #[allow(unsafe_code)]
-    let f: extern "C-unwind" fn(i64, i64) -> i64 = unsafe { std::mem::transmute(f) };
+    let f: extern "C-unwind" fn(i64, i64) -> i64 = unsafe { crate::shapes::closure_fn(closure) };
     retain(p);
     let text = f(closure, p);
     let shown = str_of(text);
