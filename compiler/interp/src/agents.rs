@@ -385,8 +385,7 @@ impl Interp<'_> {
     /// Where `agent`'s audit entries go besides its file (spec 8.6); the
     /// first such agent sets how they are sent.
     fn audit_otlp(&self, wanted: bool) -> Option<(String, String)> {
-        let config = kavach_driver::Config::for_file(std::path::Path::new(&self.c.path)).ok()?;
-        let target = wanted.then(|| config.otlp_collector()).flatten()?;
+        let target = wanted.then(|| self.c.config.otlp_collector()).flatten()?;
         kavach_runtime_core::agents::set_audit_sink(kavach_runtime_net::otlp::export_audit);
         Some(target)
     }

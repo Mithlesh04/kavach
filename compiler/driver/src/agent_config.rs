@@ -5,7 +5,7 @@
 //! The settings of agents and `ask` calls as a run uses them (spec 8.4,
 //! 8.5, decisions 0056 and 0060), read from what the checker found.
 
-use crate::{AgentConfig, AgentMode, Compiled, Config};
+use crate::{AgentConfig, AgentMode, Compiled};
 
 /// The model an `ask` uses when neither it nor its agent names one
 /// (spec 8.4): the smallest current one.
@@ -22,7 +22,7 @@ impl Compiled {
     /// keeps no state and no journal.
     pub fn agent_config(&self, name: &str, fresh: bool) -> AgentConfig {
         let program = std::path::Path::new(&self.path);
-        let config = Config::for_file(program).unwrap_or_default();
+        let config = &self.config;
         let setup = self.agent_settings.get(name).cloned().unwrap_or_default();
         // Paths are relative to the folder of `kavach.toml`, or the
         // program's own without one.
@@ -68,9 +68,8 @@ impl Compiled {
     /// `agents.answer` look (spec 14.16): `agents/` beside `kavach.toml`,
     /// or `[agents] folder`. `None` outside a project, and when `fresh`.
     pub fn agents_folder(&self, fresh: bool) -> Option<String> {
-        let config = Config::for_file(std::path::Path::new(&self.path)).unwrap_or_default();
-        let all = config.agents.folder.as_deref().unwrap_or("agents");
-        let root = config.root.filter(|_| !fresh)?;
+        let all = self.config.agents.folder.as_deref().unwrap_or("agents");
+        let root = self.config.root.as_ref().filter(|_| !fresh)?;
         Some(root.join(all).to_string_lossy().to_string())
     }
 

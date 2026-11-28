@@ -21,6 +21,7 @@ mod lock_file;
 mod operators;
 mod options;
 mod project;
+mod render;
 mod run_config;
 mod schema;
 mod std_modules;
@@ -42,6 +43,8 @@ pub use kavach_checker::{AiModel, Prim, Ty, show_type, type_member_lines};
 use kavach_resolver::Resolution;
 pub use options::Options;
 pub use project::{Source, SourceFile, project_sources};
+use render::render_at;
+pub use render::{display_path, render};
 pub use run_config::{set_watch_nan, watch_nan};
 pub use schema::{NO_SCHEMA, ask_schema, describe_def, describe_fn, json_schema};
 use std::collections::HashMap;
@@ -130,6 +133,13 @@ pub struct Compiled {
     pub sealed_unfreezes: std::collections::HashSet<(u32, u32)>,
     /// Inline unions' members and type checks (spec 2.6, 2.15).
     pub unions: kavach_checker::UnionFacts,
+    /// The program's `kavach.toml` (spec 10.4), read once when compiling:
+    /// the defaults without one, or when it can't be read. Lowering takes
+    /// its `[log]`, `[run]`, `[build]` and agent settings from here.
+    pub config: Config,
+    /// Whether the program is watched for NaN (spec 5.9): `--watch-nan`,
+    /// or `[run] watch_nan`.
+    pub watch_nan: bool,
     pub messages: Vec<Message>,
 }
 
@@ -397,9 +407,11 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         messages.retain(|m| m.span.start < builtin_start);
     }
 
+    let path = sources.first().map(|s| s.path.clone()).unwrap_or_default();
+    let config = Config::for_file(std::path::Path::new(&path)).unwrap_or_default();
     Compiled {
         src: src.to_string(),
-        path: sources.first().map(|s| s.path.clone()).unwrap_or_default(),
+        path,
         files,
         file: parsed.file,
         resolution,
@@ -431,57 +443,8 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
             .map(|(s, _)| *s)
             .collect(),
         unions: checked.unions,
+        watch_nan: run_config::watch_nan_in(&config),
+        config,
         messages,
-    }
-}
-
-/// Renders a message like this:
-///
-/// ```text
-/// error: `totl` is not defined; did you mean `total`?
-///  --> hello.kav:3:11
-///   |
-/// 3 |     print(totl)
-///   |           ^^^^
-/// ```
-pub fn render(src: &str, path: &str, m: &Message) -> String {
-    render_at(src, path, 1, m)
-}
-
-/// Like [`render`], for a file whose first line is line `first_line` of
-/// `src`.
-fn render_at(src: &str, path: &str, first_line: usize, m: &Message) -> String {
-    let start = m.span.start as usize;
-    let line_start = src[..start].rfind('\n').map_or(0, |i| i + 1);
-    let line_end = src[start..].find('\n').map_or(src.len(), |i| start + i);
-    let line_no = src[..start].matches('\n').count() + 2 - first_line;
-    let col = src[line_start..start].chars().count() + 1;
-    let end = (m.span.end as usize).clamp(start, line_end);
-    let width = src[start..end].chars().count().max(1);
-    let gutter = " ".repeat(line_no.to_string().len());
-    let label = match m.severity {
-        Severity::Error => "error",
-        Severity::Warning => "warning",
-    };
-    // A `help:` line in the message goes under the code it is about.
-    let (text, help) = match m.text.split_once("\nhelp: ") {
-        Some((text, help)) => (text, format!("help: {help}\n")),
-        None => (m.text.as_str(), String::new()),
-    };
-    format!(
-        "{label}: {text}\n{gutter}--> {path}:{line_no}:{col}\n{gutter} |\n{line_no} | {}\n{gutter} | {}{}\n{help}\n",
-        &src[line_start..line_end],
-        " ".repeat(col - 1),
-        "^".repeat(width)
-    )
-}
-
-/// A source file as messages show it: a project's from where `kavach`
-/// runs (`src/main.kav`), not from the disk's root; a standard library
-/// module's as it is (`std/term.kav`).
-pub fn display_path(path: &str) -> String {
-    match is_builtin(path) {
-        true => path.to_string(),
-        false => relative_path(std::path::Path::new(path)),
     }
 }

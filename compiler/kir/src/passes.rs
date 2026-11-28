@@ -45,7 +45,7 @@ pub(crate) fn finish(
     crate::caller_lines::mark_calls(&mut functions, std_from);
     // The NaN watch (spec 5.9), before inlining and the loop passes, and
     // never in a `gpu fn`, which the GPU runs as it is.
-    if kavach_driver::watch_nan(std::path::Path::new(&c.path)) {
+    if c.watch_nan {
         for (f, (decl, _)) in functions.iter_mut().zip(&l.fns) {
             if !matches!(decl, Some(d) if d.is_gpu) {
                 crate::nan_watch::watch_nan(f, std_from);

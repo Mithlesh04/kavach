@@ -20,8 +20,7 @@ impl<'a> Lowerer<'a> {
     pub(crate) fn program_start(&mut self) -> Lowered<Vec<Stmt>> {
         // What built the program, as text inside it; it answers
         // `--version` with it when `[build] version_flag` says (10.5).
-        let path = std::path::Path::new(&self.c.path);
-        let (text, flag) = kavach_driver::program_version(path);
+        let (text, flag) = self.c.program_version();
         let at = |kind, ty| ir::Expr { kind, ty, line: 1 };
         let text = at(K::Str(kavach_driver::marked(&text)), self.str_type());
         let flag = at(K::Bool(flag), Type::Bool);
@@ -32,9 +31,7 @@ impl<'a> Lowerer<'a> {
             Type::Unit,
         ))];
         // `[run] cores` (spec 4.9) and `gpu` (15.2), before anything asks.
-        let run = kavach_driver::Config::for_file(path)
-            .map(|c| c.run)
-            .unwrap_or_default();
+        let run = &self.c.config.run;
         if run.cores.is_some() || run.on_cpu() || run.threads.is_some() {
             let n = at(K::Int(run.cores.unwrap_or(0).into()), Type::I64);
             let cpu = at(K::Int(run.on_cpu().into()), Type::I64);

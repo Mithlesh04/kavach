@@ -317,3 +317,22 @@ fn run_gpu_is_cpu_auto_a_vendor_or_a_number() {
     assert!(wrong.contains("write cpu, auto"), "{wrong}");
     assert!(on.contains("[run] gpu = \"on\""), "{on}");
 }
+
+/// `kavach.toml` is read once, when compiling: lowering takes its
+/// settings from the compiled program, even once the file is gone.
+#[test]
+fn kavach_toml_is_read_once_when_compiling() {
+    let dir = std::env::temp_dir().join(format!("kavach-read-once-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("main.kav");
+    let toml =
+        "[package]\nname = \"shop\"\nversion = \"1.2.0\"\n\n[run]\ncores = 3\nwatch_nan = true\n";
+    std::fs::write(dir.join("kavach.toml"), toml).unwrap();
+    let src = "fn main() {\n    print(1)\n}\n";
+    let c = kavach_driver::compile(src, &file.to_string_lossy(), Default::default());
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(c.config.run.cores, Some(3));
+    assert!(c.watch_nan);
+    let (version, _) = c.program_version();
+    assert!(version.starts_with("shop 1.2.0\n"), "{version}");
+}

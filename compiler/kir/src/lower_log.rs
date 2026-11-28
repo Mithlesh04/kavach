@@ -16,7 +16,7 @@ use kavach_runtime_core::json::{self, Tree};
 
 /// When the program logs, or makes spans or metrics (spec 14.12), `main`
 /// first hands the runtime the `[log]` settings from `kavach.toml`, read
-/// now (as for agents, 8.5), and the collector of `[log.otlp]`.
+/// when compiling (as for agents, 8.5), and the collector of `[log.otlp]`.
 pub(crate) fn configure_log(
     c: &Compiled,
     functions: &mut [ir::Function],
@@ -34,9 +34,7 @@ pub(crate) fn configure_log(
     let Some(main) = functions.get_mut(entry as usize).filter(|_| logs) else {
         return;
     };
-    let s = kavach_driver::Config::for_file(std::path::Path::new(&c.path))
-        .unwrap_or_default()
-        .log_settings();
+    let s = c.config.log_settings();
     let file = s
         .file
         .map_or(Tree::Null, |f| Tree::Text(f.to_string_lossy().into_owned()));
@@ -99,9 +97,7 @@ impl<'a> Lowerer<'a> {
     /// The lowest level written for events of type `ty` (spec 14.12): its
     /// own in `[log.levels]`, else its module's, else `level`.
     pub(crate) fn log_level_for(&self, ty: Type) -> i64 {
-        let settings = kavach_driver::Config::for_file(std::path::Path::new(&self.c.path))
-            .unwrap_or_default()
-            .log_settings();
+        let settings = self.c.config.log_settings();
         let Some(def) = self.shapes.def_of(ty) else {
             return settings.level;
         };
@@ -120,9 +116,7 @@ impl<'a> Lowerer<'a> {
         event_ty: Type,
         lowest: ir::Expr,
     ) -> Lowered<Option<ir::Expr>> {
-        let settings = kavach_driver::Config::for_file(std::path::Path::new(&self.c.path))
-            .unwrap_or_default()
-            .log_settings();
+        let settings = self.c.config.log_settings();
         if settings.otlp.is_none() {
             return Ok(None);
         }

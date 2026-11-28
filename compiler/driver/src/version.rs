@@ -57,7 +57,19 @@ fn build_line(epoch: Option<&str>, options: &[String]) -> String {
 /// third under `kavach build` (`set_build_options`); and whether it
 /// answers `--version` itself (`[build] version_flag`).
 pub fn program_version(file: &Path) -> (String, bool) {
-    let config = Config::for_file(file).unwrap_or_default();
+    version_of(&Config::for_file(file).unwrap_or_default(), file)
+}
+
+impl crate::Compiled {
+    /// [`program_version`] of this program, from the `kavach.toml` read
+    /// when it was compiled.
+    pub fn program_version(&self) -> (String, bool) {
+        version_of(&self.config, Path::new(&self.path))
+    }
+}
+
+/// [`program_version`], with `file`'s `kavach.toml` already read.
+fn version_of(config: &Config, file: &Path) -> (String, bool) {
     let stem = file.file_stem().map(|s| s.to_string_lossy().into_owned());
     let name = match config.package.name.as_str() {
         "" => stem.unwrap_or_default(),

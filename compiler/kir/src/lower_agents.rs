@@ -333,8 +333,6 @@ impl<'a> Lowerer<'a> {
     /// and approvals as written, and every capability method's parameters.
     fn description(&self, def: DefId) -> String {
         let decl = self.agent_decl(def);
-        let path = std::path::Path::new(&self.c.path);
-        let config = kavach_driver::Config::for_file(path).unwrap_or_default();
         // Its settings in code, with the defaults worked out (0060).
         let settings = self.c.agent_config(&decl.name.name, false);
         let text = |s: &str| Tree::Text(s.to_string());
@@ -388,7 +386,7 @@ impl<'a> Lowerer<'a> {
                 "otlp".into(),
                 match settings
                     .audit_otlp
-                    .then(|| config.otlp_collector())
+                    .then(|| self.c.config.otlp_collector())
                     .flatten()
                 {
                     Some((endpoint, service)) => Tree::Array(vec![text(&endpoint), text(&service)]),

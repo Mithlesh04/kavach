@@ -36,8 +36,12 @@ pub fn set_watch_nan() {
 /// Whether the program at `file` is watched for NaN (spec 5.9): by
 /// `--watch-nan`, or `[run] watch_nan` in its `kavach.toml`.
 pub fn watch_nan(file: &std::path::Path) -> bool {
-    WATCH_NAN.load(std::sync::atomic::Ordering::Relaxed)
-        || crate::Config::for_file(file).is_ok_and(|c| c.run.watch_nan)
+    watch_nan_in(&crate::Config::for_file(file).unwrap_or_default())
+}
+
+/// [`watch_nan`], with the program's `kavach.toml` already read.
+pub(crate) fn watch_nan_in(config: &crate::Config) -> bool {
+    WATCH_NAN.load(std::sync::atomic::Ordering::Relaxed) || config.run.watch_nan
 }
 
 impl RunConfig {

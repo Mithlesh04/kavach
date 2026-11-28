@@ -49,13 +49,9 @@ impl<'a> Interp<'a> {
         }
     }
 
-    /// The `[log]` settings, read from `kavach.toml` once.
+    /// The `[log]` settings, from the `kavach.toml` read when compiling.
     fn log_settings(&mut self) -> &mut LogSettings {
-        self.log.get_or_insert_with(|| {
-            kavach_driver::Config::for_file(std::path::Path::new(&self.c.path))
-                .unwrap_or_default()
-                .log_settings()
-        })
+        self.log.get_or_insert_with(|| self.c.config.log_settings())
     }
 
     /// `log.span(name, from: header) { … }` and `random.seeded(seed) { … }`

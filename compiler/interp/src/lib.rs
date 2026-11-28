@@ -188,10 +188,9 @@ fn main_of(i: &mut interp::Interp<'_>, args: &[String], dry_run: bool) -> i32 {
     // With `[build] version_flag`, `--version` alone prints what
     // builds the program, before `main` runs, as native code does
     // (spec 10.5).
-    let (version, answers) = kavach_driver::program_version(program.path.as_ref());
+    let (version, answers) = program.program_version();
     // `[run] cores` (spec 4.9), before anything asks how many.
-    let config = kavach_driver::Config::for_file(program.path.as_ref());
-    let run = config.map(|c| c.run).unwrap_or_default();
+    let run = &program.config.run;
     if let Some(n) = run.cores {
         kavach_runtime_core::set_file_cores(n as usize);
     }
@@ -199,7 +198,7 @@ fn main_of(i: &mut interp::Interp<'_>, args: &[String], dry_run: bool) -> i32 {
         kavach_runtime_core::set_file_gpu_cpu();
     }
     // The NaN watch (spec 5.9): only `run`, never `test`.
-    i.watch_nan = kavach_driver::watch_nan(program.path.as_ref());
+    i.watch_nan = program.watch_nan;
     // Every GPU the code or `[run] gpu` names must be there (spec 15.6).
     if let Err(why) = i.gpu_start(run.gpu.as_deref()) {
         i.err.push_str(&format!("error: {why}\n"));
