@@ -114,16 +114,19 @@ fn c_copy(a: i64, line: i32) -> i64 {
 
 /// A `String` argument of a library's exported function (spec 10.10):
 /// the caller's C text, copied into a new text of type `code`.
+///
+/// # Safety
+/// `p` is null (a panic) or points to text ending in a zero byte, as C's
+/// caller promises.
 #[unsafe(no_mangle)]
-pub extern "C-unwind" fn kv_lib_text_in(p: i64, code: i64) -> i64 {
+pub unsafe extern "C-unwind" fn kv_lib_text_in(p: i64, code: i64) -> i64 {
     if p == 0 {
         panic_with(
             "a library function got a null pointer for text (spec 10.10)",
             0,
         );
     }
-    // SAFETY: none possible: the caller promised, as C does, that `p`
-    // points to text ending in a zero byte.
+    // SAFETY: the caller's promise above; `p` isn't null.
     let bytes = unsafe { std::ffi::CStr::from_ptr(p as *const std::ffi::c_char) };
     let Ok(text) = bytes.to_str() else {
         panic_with(

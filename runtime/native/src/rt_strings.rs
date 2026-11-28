@@ -12,9 +12,16 @@ use crate::equality::compare;
 use crate::heap::{Data, new_str, obj, release, release_slot, str_of, unique, with_str};
 use crate::rt::{text, type_of};
 
+/// A new text of type `code` holding a text constant.
+///
+/// # Safety
+/// `ptr` points to `len` bytes of valid UTF-8 that live as long as the
+/// program: a text constant the code generator wrote.
 #[unsafe(no_mangle)]
-pub extern "C-unwind" fn kv_str_new(ptr: *const u8, len: usize, code: i64) -> i64 {
-    crate::heap::new_text(text(ptr, len), type_of(code))
+#[allow(unsafe_code)]
+pub unsafe extern "C-unwind" fn kv_str_new(ptr: *const u8, len: usize, code: i64) -> i64 {
+    // SAFETY: the caller's promise above.
+    crate::heap::new_text(unsafe { text(ptr, len) }, type_of(code))
 }
 
 /// Appends the printed form of a value to the text `acc` (0 starts new text).
@@ -39,14 +46,21 @@ pub extern "C-unwind" fn kv_str_len(p: i64) -> i64 {
 }
 
 /// Appends constant text to the text `acc` (0 starts new text).
+///
+/// # Safety
+/// `ptr` points to `len` bytes of valid UTF-8 that live as long as the
+/// program: a text constant the code generator wrote.
 #[unsafe(no_mangle)]
-pub extern "C-unwind" fn kv_format_text(
+#[allow(unsafe_code)]
+pub unsafe extern "C-unwind" fn kv_format_text(
     acc: i64,
     ptr: *const u8,
     len: usize,
     str_code: i64,
 ) -> i64 {
-    format_into(acc, str_code, |s| s.push_str(text(ptr, len)))
+    // SAFETY: the caller's promise above.
+    let text = unsafe { text(ptr, len) };
+    format_into(acc, str_code, |s| s.push_str(text))
 }
 
 /// Text being built by string interpolation: `acc` (0 starts new text),

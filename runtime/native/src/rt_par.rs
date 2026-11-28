@@ -180,8 +180,13 @@ fn run_shares(p: &Pool, job: &Job, owner: bool) {
 /// this many partial sums.
 pub const SLOTS: i64 = 256;
 
+///
+/// # Safety
+/// `f` is the chunk function the compiler built for this call site, which
+/// takes `lo`, `hi` and the `n` captures as plain arguments, and `caps`
+/// points to those `n` capture slots, alive across the call.
 #[unsafe(no_mangle)]
-pub extern "C-unwind" fn kv_par_for(
+pub unsafe extern "C-unwind" fn kv_par_for(
     lo: i64,
     hi: i64,
     f: *const u8,
@@ -189,13 +194,19 @@ pub extern "C-unwind" fn kv_par_for(
     n: i64,
     cores: i64,
 ) -> i64 {
-    fan_out(lo, hi, f, caps, n, cores, false, 1)
+    // SAFETY: the caller's promise above.
+    unsafe { fan_out(lo, hi, f, caps, n, cores, false, 1) }
 }
 
 /// A loop over a grid's rows (`ParForRows`): like `kv_par_for`, with each
 /// round a row of `width` items, so few long rows are spread too.
+///
+/// # Safety
+/// `f` is the chunk function the compiler built for this call site, which
+/// takes `lo`, `hi` and the `n` captures as plain arguments, and `caps`
+/// points to those `n` capture slots, alive across the call.
 #[unsafe(no_mangle)]
-pub extern "C-unwind" fn kv_par_for_rows(
+pub unsafe extern "C-unwind" fn kv_par_for_rows(
     lo: i64,
     hi: i64,
     f: *const u8,
@@ -204,7 +215,8 @@ pub extern "C-unwind" fn kv_par_for_rows(
     cores: i64,
     width: i64,
 ) -> i64 {
-    fan_out(lo, hi, f, caps, n, cores, false, width.max(1))
+    // SAFETY: the caller's promise above.
+    unsafe { fan_out(lo, hi, f, caps, n, cores, false, width.max(1)) }
 }
 
 /// `on cores(n)`, `on threads(n)` (spec 4.9): a count under 1 panics.
@@ -223,9 +235,13 @@ pub fn check_count(n: i64, threads: bool, line: i32) -> i64 {
 /// its slot number. The last three captures are the slot lists for the
 /// partial sums and the prefix bounds, zeroed here first, so slots no
 /// grab wrote read as "no rounds ran".
+///
+/// # Safety
+/// `f` is the chunk function the compiler built for this call site, which
+/// takes `lo`, `hi`, the slot number and the `n` captures as plain arguments, and `caps`
+/// points to those `n` capture slots, alive across the call.
 #[unsafe(no_mangle)]
-#[expect(clippy::not_unsafe_ptr_arg_deref, reason = "generated code's ABI")]
-pub extern "C-unwind" fn kv_par_for_red(
+pub unsafe extern "C-unwind" fn kv_par_for_red(
     lo: i64,
     hi: i64,
     f: *const u8,
@@ -246,13 +262,17 @@ pub extern "C-unwind" fn kv_par_for_red(
         }
         slots[..SLOTS as usize].fill(0);
     }
-    fan_out(lo, hi, f, caps, n, cores, true, 1)
+    // SAFETY: the caller's promise above.
+    unsafe { fan_out(lo, hi, f, caps, n, cores, true, 1) }
 }
 
 /// Runs the loop on at most `cores` cores (0: all the program may use).
 /// Each round does `weight` rounds' work: a grid's row.
+///
+/// # Safety
+/// As for `kv_par_for` (`kv_par_for_red` when `red`).
 #[expect(clippy::too_many_arguments, reason = "the generated code's calls")]
-fn fan_out(
+unsafe fn fan_out(
     lo: i64,
     hi: i64,
     f: *const u8,

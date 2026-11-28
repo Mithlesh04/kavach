@@ -67,13 +67,20 @@ fn new_decimal(d: Decimal, code: i64) -> i64 {
 }
 
 /// A `Decimal` literal, from its text.
+///
+/// # Safety
+/// `ptr` points to `len` bytes of valid UTF-8 that live as long as the
+/// program: a text constant the code generator wrote.
 #[unsafe(no_mangle)]
-pub extern "C-unwind" fn kv_dec_new(ptr: *const u8, len: usize, code: i64) -> i64 {
+#[allow(unsafe_code)]
+pub unsafe extern "C-unwind" fn kv_dec_new(ptr: *const u8, len: usize, code: i64) -> i64 {
+    // SAFETY: the caller's promise above.
+    let text = unsafe { text(ptr, len) };
     if shape(type_of(code)) == &Shape::BigInt {
-        let n = text(ptr, len).parse().unwrap_or_default();
+        let n = text.parse().unwrap_or_default();
         return crate::rt_bigint::new_big(n, code);
     }
-    let d = AnyDecimal::parse(text(ptr, len)).unwrap_or(AnyDecimal::Small(Decimal::from_int(0)));
+    let d = AnyDecimal::parse(text).unwrap_or(AnyDecimal::Small(Decimal::from_int(0)));
     crate::rt_big_decimal::new_decimal(d, code)
 }
 

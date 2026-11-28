@@ -71,8 +71,13 @@ fn seen_slot(ptr: *const u8) -> usize {
 /// borrowed and the key given as UTF-8 bytes: the value (retained), or 0
 /// for `none`. What generated code calls for `j["name"]`: no text object
 /// is made for the key, and nothing is dispatched on the map's type.
+///
+/// # Safety
+/// `ptr` points to `len` bytes of valid UTF-8 that live as long as the
+/// program: a text constant (its address is the key's identity) the code generator wrote.
 #[unsafe(no_mangle)]
-pub extern "C-unwind" fn kv_map_get_text(map: i64, ptr: *const u8, len: usize) -> i64 {
+#[allow(unsafe_code)]
+pub unsafe extern "C-unwind" fn kv_map_get_text(map: i64, ptr: *const u8, len: usize) -> i64 {
     let at = seen_slot(ptr);
     let was = SEEN.with(|seen| seen[at].get());
     let mine = was.ptr == ptr as usize && was.len == len;
@@ -93,7 +98,8 @@ pub extern "C-unwind" fn kv_map_get_text(map: i64, ptr: *const u8, len: usize) -
                     return value;
                 }
             }
-            let key = crate::rt::text(ptr, len);
+            // SAFETY: the caller's promise above.
+            let key = unsafe { crate::rt::text(ptr, len) };
             let (hash, hint) = if mine {
                 (was.hash, was.hint)
             } else {

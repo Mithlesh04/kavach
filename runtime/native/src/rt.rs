@@ -257,17 +257,27 @@ pub fn show_int(bits: i64, t: Type) -> String {
 pub use kavach_runtime_core::format_float;
 
 /// Text from native code: a pointer to UTF-8 bytes and their length.
+///
+/// # Safety
+/// `ptr` points to `len` bytes of valid UTF-8 that live for `'a`. Native
+/// code passes only string constants that the code generator leaked for
+/// the life of the program, copied from Rust strings.
 #[allow(unsafe_code)]
-pub(crate) fn text<'a>(ptr: *const u8, len: usize) -> &'a str {
-    // SAFETY: native code only passes pointers to string constants that the
-    // code generator leaked for the life of the program, with their length;
-    // it copies them from Rust strings, so they are valid UTF-8.
+pub(crate) unsafe fn text<'a>(ptr: *const u8, len: usize) -> &'a str {
+    // SAFETY: the caller's promise above.
     unsafe { std::str::from_utf8_unchecked(std::slice::from_raw_parts(ptr, len)) }
 }
 
+/// Prints a text constant.
+///
+/// # Safety
+/// `ptr` points to `len` bytes of valid UTF-8 that live as long as the
+/// program: a text constant the code generator wrote.
 #[unsafe(no_mangle)]
-pub extern "C-unwind" fn kv_print_str(ptr: *const u8, len: usize) {
-    piece(text(ptr, len));
+#[allow(unsafe_code)]
+pub unsafe extern "C-unwind" fn kv_print_str(ptr: *const u8, len: usize) {
+    // SAFETY: the caller's promise above.
+    piece(unsafe { text(ptr, len) });
 }
 
 #[unsafe(no_mangle)]
@@ -301,9 +311,16 @@ pub extern "C-unwind" fn kv_print_end() {
     }
 }
 
+/// Panics with a text constant as the message.
+///
+/// # Safety
+/// `ptr` points to `len` bytes of valid UTF-8 that live as long as the
+/// program: a text constant the code generator wrote.
 #[unsafe(no_mangle)]
-pub extern "C-unwind" fn kv_panic(ptr: *const u8, len: usize, line: i32) {
-    panic_with(text(ptr, len), line)
+#[allow(unsafe_code)]
+pub unsafe extern "C-unwind" fn kv_panic(ptr: *const u8, len: usize, line: i32) {
+    // SAFETY: the caller's promise above.
+    panic_with(unsafe { text(ptr, len) }, line)
 }
 
 #[unsafe(no_mangle)]

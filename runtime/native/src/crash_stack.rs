@@ -41,10 +41,14 @@ pub fn set_functions(names: &str, starts: &[usize]) {
 }
 
 /// `set_functions` for generated code: `starts` is null or `n` addresses.
+///
+/// # Safety
+/// `names` points to `names_len` bytes of UTF-8, and `starts` is null or
+/// points to `n` addresses; both live as long as the program (generated
+/// code's tables).
 #[unsafe(no_mangle)]
 #[allow(unsafe_code)]
-#[expect(clippy::not_unsafe_ptr_arg_deref, reason = "generated code's ABI")]
-pub extern "C-unwind" fn kv_set_functions(
+pub unsafe extern "C-unwind" fn kv_set_functions(
     names: *const u8,
     names_len: usize,
     starts: *const usize,
@@ -59,7 +63,8 @@ pub extern "C-unwind" fn kv_set_functions(
             .map(|i| unsafe { starts.add(i).read_unaligned() })
             .collect()
     };
-    set_functions(crate::rt::text(names, names_len), &starts);
+    // SAFETY: the caller's promise above.
+    set_functions(unsafe { crate::rt::text(names, names_len) }, &starts);
 }
 
 /// The Kavach functions running now, innermost first, each as `name

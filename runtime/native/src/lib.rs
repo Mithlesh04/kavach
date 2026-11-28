@@ -270,8 +270,14 @@ fn ignore_broken_pipes() {
 /// The start of an executable made by `kavach build`: its generated C
 /// `main` calls this with the entry function, the program's file path and
 /// its shape table (as written by `kavach_kir::encode_shapes`).
+///
+/// # Safety
+/// `entry` is a function compiled as `fn()`, or as `fn() -> i64` when
+/// `fails`; `path` and `shapes` point to `path_len` and `shapes_len`
+/// bytes of UTF-8 that live as long as the program; `limit_slot`, when
+/// given, gives the address of the calling thread's stack limit.
 #[unsafe(no_mangle)]
-pub extern "C-unwind" fn kv_main(
+pub unsafe extern "C-unwind" fn kv_main(
     entry: *const u8,
     fails: i8,
     path: *const u8,
@@ -290,9 +296,10 @@ pub extern "C-unwind" fn kv_main(
     // Its first `env` reads the `.env` beside it, or the one
     // `KAVACH_ENV_FILE` names (spec 10.13).
     kavach_runtime_core::env_file::BUILT.store(true, std::sync::atomic::Ordering::Relaxed);
-    let path = rt::text(path, path_len).to_string();
-    let shapes = kavach_kir::decode_shapes(rt::text(shapes, shapes_len))
-        .expect("the compiler wrote a valid shape table");
+    // SAFETY: the caller's promise above.
+    let (path, shapes) = unsafe { (rt::text(path, path_len), rt::text(shapes, shapes_len)) };
+    let path = path.to_string();
+    let shapes = kavach_kir::decode_shapes(shapes).expect("the compiler wrote a valid shape table");
     start(&path, &shapes);
     // Raw pointers can't cross threads; the address can.
     let entry = entry as usize;

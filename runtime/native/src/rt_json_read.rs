@@ -142,9 +142,13 @@ fn len(j: i64) -> i64 {
 /// `j[key].int() ?? fallback` (`float` 0) or `.float()` (1) with a
 /// constant key: what generated code calls, with `j` borrowed and the key
 /// as UTF-8 bytes. Nothing is made for the field.
+///
+/// # Safety
+/// `ptr` points to `len` bytes of valid UTF-8 that live as long as the
+/// program: a text constant the code generator wrote.
 #[unsafe(no_mangle)]
 #[allow(unsafe_code)]
-pub extern "C-unwind" fn kv_json_get_number_or(
+pub unsafe extern "C-unwind" fn kv_json_get_number_or(
     j: i64,
     ptr: *const u8,
     len: usize,
@@ -169,9 +173,13 @@ pub extern "C-unwind" fn kv_json_get_number_or(
 
 /// `j[key]` with a constant key: what generated code calls, with `j`
 /// borrowed and the key as UTF-8 bytes.
+///
+/// # Safety
+/// `ptr` points to `len` bytes of valid UTF-8 that live as long as the
+/// program: a text constant the code generator wrote.
 #[unsafe(no_mangle)]
 #[allow(unsafe_code)]
-pub extern "C-unwind" fn kv_json_get_text(j: i64, ptr: *const u8, len: usize) -> i64 {
+pub unsafe extern "C-unwind" fn kv_json_get_text(j: i64, ptr: *const u8, len: usize) -> i64 {
     // SAFETY: generated code passes a constant text's bytes and length.
     let bytes = unsafe { std::slice::from_raw_parts(ptr, len) };
     // SAFETY: a constant text of the program is UTF-8.

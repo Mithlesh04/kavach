@@ -297,9 +297,15 @@ fn item_append(addr: i64, more: &str, str_code: i64) {
 }
 
 /// Appends constant text to the item being built at `addr`.
+///
+/// # Safety
+/// `ptr` points to `len` bytes of valid UTF-8 that live as long as the
+/// program: a text constant the code generator wrote.
 #[unsafe(no_mangle)]
-pub extern "C-unwind" fn kv_item_text(addr: i64, ptr: *const u8, len: usize, str_code: i64) {
-    item_append(addr, crate::rt::text(ptr, len), str_code);
+#[allow(unsafe_code)]
+pub unsafe extern "C-unwind" fn kv_item_text(addr: i64, ptr: *const u8, len: usize, str_code: i64) {
+    // SAFETY: the caller's promise above.
+    item_append(addr, unsafe { crate::rt::text(ptr, len) }, str_code);
 }
 
 /// Appends value `slot` (consumed), shown as text, to the item being
