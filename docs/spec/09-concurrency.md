@@ -71,6 +71,8 @@ fn main() {
 // on standard error: error in a task nobody waited for: disk full (spawned at main.kav:6)
 ```
 
+When the program ends early instead, by a stop (Ctrl+C), a panic or `cli.exit`, native code prints such errors in their plain form, without calling a `Display` the error's type gives: that code may need state the stop has already let go of (a maintainer's review, 2026-11-28).
+
 A `spawn` on a line of its own starts a task nobody waits for, as `go f()` does in Go: `spawn serve(app)` is the same as `const _t = spawn serve(app)`. The task is still cancelled when the function that spawned it returns (9.2), and an error in it is still printed. A `Task` kept in a name that is never used gets a warning (1.4); a name starting with `_`, as above, says nobody waits for it on purpose and silences the warning.
 
 A panic (5.6) stops only the task it happens in. It is printed when it happens, `panic: <message>` and its place, and `.wait()` on that task fails with an error whose message is `panicked: <message> at <file>:<line>` ([decision 0065](../decisions/0065-a-panic-stops-only-its-task.md)). When that error ends `main`, the program's last line doesn't print it again: it says `error: the panic above ended the program`. A panic in the main task ends the program (5.8). A panic inside the function of a `Shared` value's `update` (6.2) leaves the value as it was, and other tasks can go on using it.
