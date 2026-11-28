@@ -58,7 +58,7 @@ pub fn text_tree(kind: TextKind, text: &str) -> Result<Tree, &'static str> {
         TextKind::Float32 => (text.parse::<f32>())
             .map(|f| Tree::Float(f64::from(f)))
             .map_err(|_| wanted::NUMBER),
-        TextKind::Decimal => crate::AnyDecimal::parse(text)
+        TextKind::Decimal => crate::AnyDecimal::read(text)
             .map(|d| Tree::Number(d.to_string()))
             .ok_or(wanted::NUMBER),
     }
@@ -89,6 +89,8 @@ mod tests {
             (TextKind::Float32, "0.1", Ok(Tree::Float(f64::from(0.1f32)))),
             (TextKind::Decimal, "1.", Ok(Tree::Number("1".into()))),
             (TextKind::Decimal, "x", Err(wanted::NUMBER)),
+            // Past 10^10_000: text from outside can't make a huge value.
+            (TextKind::Decimal, "1e20000", Err(wanted::NUMBER)),
             (TextKind::Bool, "true", Ok(Tree::Bool(true))),
             (TextKind::Bool, "True", Err(wanted::BOOL)),
             (TextKind::Text, " a ", Ok(Tree::Text(" a ".into()))),

@@ -45,6 +45,13 @@ const huge: Decimal = 99999999999999999999999999999999999999.99
 print(huge + rate)        // 99999999999999999999999999999999999999.990000000000000000000000000001
 ```
 
+Reading a `Decimal` from text fails when its exponent puts it beyond 10^10_000 or below 10^-10_000, as JSON's numbers do (2.12), so short text like `1e999999999` can't make a huge value. This holds for text from outside: `Decimal(text)`, `cli.parse` (14.6) and the text fields `json.decode_texts` reads (2.12). A literal in the program is read as written (for a maintainer's review).
+
+```kavach
+const ok = try Decimal("2.5e3")                    // 2500
+const no = Decimal("1e999999999") catch e => 0.0   // fails: past 10^10_000
+```
+
 **Constants are exact** ([decision 0043](../../decisions/0043-constants-are-exact.md)): a constant of number literals (`+ - * /`, a minus, and `**` with a whole exponent) is worked out exactly while compiling, then rounded once to its type. A constant that comes to zero keeps the sign floats give it, so `-0.0` is negative zero (`1.0 / -0.0` is `-inf`). Values worked out while the program runs are rounded at each step, as on every machine.
 
 ```kavach

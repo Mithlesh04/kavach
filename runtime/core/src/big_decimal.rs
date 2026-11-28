@@ -96,6 +96,15 @@ impl AnyDecimal {
         }
     }
 
+    /// Text from outside (spec 2.1): as `parse`, but `None` when its
+    /// exponent is past 10^±10,000, as JSON's numbers are (2.12), so a
+    /// short text like `1e999999999` can't make a huge value.
+    pub fn read(text: &str) -> Option<AnyDecimal> {
+        crate::json::exponent_fits(text)
+            .then(|| AnyDecimal::parse(text))
+            .flatten()
+    }
+
     fn big(&self) -> BigDecimal {
         match self {
             AnyDecimal::Small(d) => BigDecimal::of(*d),
@@ -286,6 +295,19 @@ mod tests {
 
     fn d(text: &str) -> AnyDecimal {
         AnyDecimal::parse(text).unwrap()
+    }
+
+    /// Text from outside can't make a huge value (spec 2.1); a literal
+    /// is read as written.
+    #[test]
+    fn text_from_outside_has_an_exponent_limit() {
+        let read = |text: &str| AnyDecimal::read(text).map(|d| d.to_string());
+        assert_eq!(read("2.5e3").as_deref(), Some("2500"));
+        assert_eq!(read("1e10000"), Some(d("1e10000").to_string()));
+        for text in ["1e10001", "1e-10001", "1e999999999", "1e2147483647"] {
+            assert_eq!(read(text), None, "{text}");
+        }
+        assert!(AnyDecimal::parse("1e10001").is_some());
     }
 
     /// A scale past what an `i32` holds is not a number: it overflowed

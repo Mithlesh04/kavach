@@ -253,6 +253,7 @@ fn hostile_dates_and_text_fields_never_crash() {
         for kind in [
             TextKind::Whole,
             TextKind::Float,
+            TextKind::Decimal,
             TextKind::Bool,
             TextKind::Text,
         ] {
