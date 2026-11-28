@@ -178,6 +178,10 @@ impl<'a> Interp<'a> {
                 }
             }
         }
+        // Nothing written by hand: no line counting it (spec 11.7).
+        if passed + failed + not_run == 0 {
+            return 0;
+        }
         let not_run = match not_run {
             0 => String::new(),
             n => format!(", {n} not run"),

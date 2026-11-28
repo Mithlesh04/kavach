@@ -201,3 +201,20 @@ fn error_function(x: Float) -> Float
     assert!(out.contains("0 passed, 0 failed, 1 not run"), "{out}");
     assert_eq!(output.exit_code, 0, "{out}");
 }
+
+/// The line counting examples and `test` blocks is left out when there
+/// are none: "0 passed, 0 failed" would say nothing (spec 11.7).
+#[test]
+fn no_hand_written_tests_no_count_of_them() {
+    let plain = "fn twice(n: Int) -> Int {\n    n * 2\n}\n";
+    let with_example = "fn twice(n: Int) -> Int\n    example twice(2) == 4\n{\n    n * 2\n}\n";
+    let report = |src: &str| {
+        let compiled = kavach_driver::compile(src, "twice.kav", Default::default());
+        assert!(!compiled.has_errors(), "{}", compiled.render());
+        super::test(&compiled, &Default::default()).stdout
+    };
+    let out = report(plain);
+    assert!(!out.contains(" passed, "), "{out}");
+    let out = report(with_example);
+    assert!(out.contains("1 passed, 0 failed\n"), "{out}");
+}

@@ -192,7 +192,7 @@ The last line is a **finding**, not a failure: everything declared held, but Kav
 
 ## 11.7 The test report
 
-`kavach test` ends with what it could and could not check (one function is `1 function`):
+`kavach test` first runs the examples and `test` blocks, and counts them (`3 passed, 0 failed`); a file with none gets no such line. It ends with what it could and could not check (one function is `1 function`):
 
 ```
 142 functions   138 ✓   1 ✗   3 weakly tested
