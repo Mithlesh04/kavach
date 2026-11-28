@@ -309,7 +309,10 @@ fn damaged_sound_files_never_panic() {
         seed.wrapping_mul(0x2545_F491_4F6C_DD1D)
     };
     let samples: Vec<i16> = (0..200).map(|i| (i * 300) as i16).collect();
-    let good = [wav_file(&samples, 8_000), include_bytes!("tone.ogg").to_vec()];
+    let good = [
+        wav_file(&samples, 8_000),
+        include_bytes!("tone.ogg").to_vec(),
+    ];
     for case in 0..cases {
         let mut file = match case % 5 {
             0 => {
