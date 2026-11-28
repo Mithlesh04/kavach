@@ -69,7 +69,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0061](0061-gpu-maps-dont-wait.md) | A GPU `map` whose list stays on the GPU doesn't wait for it | Accepted |
 | [0062](0062-crashes-restarts-and-clocks.md) | What crashes, restarts and clock changes do | Accepted |
 | [0063](0063-stop-signals-through-libc-and-windows-sys.md) | Ctrl+C and `SIGTERM` through `libc` and `windows-sys` | Accepted |
-| [0064](0064-time-zones-through-jiff.md) | Time zones through `jiff`, with the operating system's rules | Accepted |
+| [0064](0064-time-zones-through-jiff.md) | Time zones through `jiff`, with the operating system's rules | Accepted; amended by [0150](0150-zone-data-built-in-on-linux.md) |
 | [0065](0065-a-panic-stops-only-its-task.md) | A panic stops only its task: how native code gets there | Accepted |
 | [0066](0066-clipboard-through-arboard.md) | The clipboard through `arboard` | Accepted |
 | [0067](0067-streaming-data-through-the-gpu.md) | Streaming data through the GPU | Accepted |
