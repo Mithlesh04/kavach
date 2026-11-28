@@ -70,3 +70,32 @@ fn hostile_replies_never_panic() {
         let _ = http::parse(&reply);
     }
 }
+
+/// An endpoint sending more than `MOST` bytes: the reply is read to the
+/// limit, then refused with a message that names it (spec 8.4).
+#[test]
+fn a_reply_past_the_limit_is_refused() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = listener.local_addr().unwrap();
+    let server = std::thread::spawn(move || {
+        let (mut s, _) = listener.accept().unwrap();
+        let mut buf = [0u8; 4096];
+        let _ = s.read(&mut buf);
+        let _ = s.write_all(b"HTTP/1.1 200 OK\r\ncontent-type: text/plain\r\n\r\n");
+        let piece = vec![b'x'; 1 << 20];
+        // More than the limit, unless the client stops reading first.
+        for _ in 0..http::MOST / piece.len() + 8 {
+            if s.write_all(&piece).is_err() {
+                break;
+            }
+        }
+    });
+    let url = format!("http://{address}/v1/messages");
+    let got = http::post(&url, &[], b"{}", Duration::from_secs(60));
+    match got {
+        Err(http::Trouble::TooLarge(m)) => assert!(m.contains("32 MB"), "{m}"),
+        Err(_) => panic!("another trouble"),
+        Ok((_, _, body)) => panic!("read {} bytes", body.len()),
+    }
+    server.join().unwrap();
+}

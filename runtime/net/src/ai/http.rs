@@ -15,7 +15,14 @@ pub(crate) enum Trouble {
     TimedOut(String),
     /// No connection, or it dropped.
     Network(String),
+    /// The reply passed `MOST` bytes: `Failed(status: 0, …)`, not sent
+    /// again (spec 8.4).
+    TooLarge(String),
 }
+
+/// The most bytes a reply is read to (spec 8.4), so a hostile endpoint
+/// can't fill the memory.
+pub(crate) const MOST: usize = 32_000_000;
 
 /// A reply: its status, headers (names in lowercase) and body.
 pub(crate) type Whole = (i64, Vec<(String, String)>, Vec<u8>);
@@ -112,6 +119,13 @@ pub(crate) fn post(
     let mut reply = Vec::new();
     while let Some(piece) = wait(deadline, || conn.read())? {
         reply.extend(piece);
+        if reply.len() > MOST {
+            conn.close();
+            return Err(Trouble::TooLarge(format!(
+                "the reply is larger than {} MB, the most a reply may be (spec 8.4)",
+                MOST / 1_000_000
+            )));
+        }
     }
     conn.close();
     parse(&reply).map_err(|m| Trouble::Network(m.to_string()))

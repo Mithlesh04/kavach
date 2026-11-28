@@ -159,6 +159,7 @@ impl Sending {
                 }
                 Err(http::Trouble::TimedOut(m)) => Sent::Failed(Kind::TimedOut, m),
                 Err(http::Trouble::Network(m)) => Sent::Failed(Kind::Network, m),
+                Err(http::Trouble::TooLarge(m)) => Sent::Failed(Kind::Other(0), m),
             };
             // Turned away as rate limited (429): the provider took the
             // others under way, not this one.

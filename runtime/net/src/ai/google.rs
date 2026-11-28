@@ -197,6 +197,7 @@ pub(crate) fn token(
             Ok(r) => r,
             Err(http::Trouble::TimedOut(m)) => return Err((Kind::TimedOut, fetching(&m))),
             Err(http::Trouble::Network(m)) => return Err((Kind::Network, fetching(&m))),
+            Err(http::Trouble::TooLarge(m)) => return Err((Kind::Other(0), fetching(&m))),
         };
     let (token, lasts) = read_reply(status, &String::from_utf8_lossy(&reply))?;
     // A token that lasts no longer than the margin is used once.

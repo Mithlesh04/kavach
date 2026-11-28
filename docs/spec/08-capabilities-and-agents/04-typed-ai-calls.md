@@ -108,6 +108,8 @@ const decision = ask<RefundDecision>(prompt) catch e => match e {
 }
 ```
 
+- A reply is read to at most 32 MB, so a hostile or broken endpoint can't fill the memory. A larger one fails the try with `Failed(status: 0, …)`, whose message names the limit, and is not sent again: `Failed(status: 0, message: "the reply is larger than 32 MB, the most a reply may be (spec 8.4)")`. The same holds for a Google token fetch (below) (for a maintainer's review).
+
 ## Providers
 
 A provider is how `ask` speaks to one AI service's API. It is a Kavach interface from `std.ai`, which `std.ai`'s `Anthropic` implements, and so can a program or a package ([decision 0140](../../decisions/0140-ai-providers.md)). So a new provider, or a change in a provider's API, needs new Kavach code, not a new Kavach release.
