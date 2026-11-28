@@ -198,10 +198,10 @@ pub(crate) fn native(path: &str, args: &[&str]) -> ExitCode {
 }
 
 /// Gives the interpreter the shaders of the program's pipelines (spec
-/// 15.3), which only the WGSL backend can write. Only a program that
-/// makes one pays for lowering it.
+/// 15.3), which only the WGSL backend can write. Only a program the
+/// checker found a `gpu.pipeline` call in pays for lowering it.
 pub(crate) fn give_shaders(c: &kavach_driver::Compiled) {
-    if !c.src.contains("gpu.pipeline") {
+    if c.gpu_pipelines.is_empty() {
         return;
     }
     let Ok(program) = kavach_kir::lower(c) else {

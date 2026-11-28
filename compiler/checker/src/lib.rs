@@ -195,6 +195,9 @@ pub struct Checked {
     pub float_constants: HashMap<(u32, u32), f64>,
     /// The `map` calls that may run on the GPU (spec 15.2), by span.
     pub gpu_maps: HashSet<(u32, u32)>,
+    /// Each `gpu.pipeline(v, f)` call's vertex and fragment fns, by span
+    /// (spec 15.3): the shaders the WGSL backend writes.
+    pub gpu_pipelines: HashMap<(u32, u32), (DefId, DefId)>,
     /// The parts of spawned calls worked out before their tasks start
     /// (spec 9.1), by span.
     pub spawn_parts: HashSet<(u32, u32)>,
@@ -418,6 +421,7 @@ pub fn check(file: &File, resolution: &Resolution, options: Options) -> Checked 
         big_constants: checker.big_constants,
         float_constants,
         gpu_maps,
+        gpu_pipelines: std::mem::take(&mut checker.pipelines),
         spawn_parts: std::mem::take(&mut checker.spawns.parts),
         expr_types,
         uses: checker.fn_uses,

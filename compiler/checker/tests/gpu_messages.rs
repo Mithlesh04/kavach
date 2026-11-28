@@ -3,7 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! A `gpu fn` that calls a plain `fn` says whether that function fits the
-//! GPU's rules, or what keeps it off (spec 15.1).
+//! GPU's rules, or what keeps it off (spec 15.1); a `gpu fn` can't fail;
+//! and the checker lists the pipelines a program makes (15.3).
 
 fn first_error(src: &str) -> String {
     let c = kavach_driver::compile(src, "main.kav", Default::default());
@@ -50,5 +51,27 @@ fn a_gpu_fn_cant_fail() {
     assert!(
         errors[0].contains("can't use `try`, `catch` or `fail`: it can't fail"),
         "{errors:?}"
+    );
+}
+
+/// The checker lists each `gpu.pipeline` call (spec 15.3): `kavach run`
+/// lowers a program for its shaders only when it makes one, not when the
+/// words are only in a comment.
+#[test]
+fn the_checker_lists_each_pipeline() {
+    let program = |line: &str| {
+        format!(
+            "use std.gpu\n\ntype Corner {{\n    x: Float32\n    y: Float32\n}}\n\ntype Spot {{\n    position: (Float32, Float32, Float32, Float32)\n}}\n\ngpu vertex fn place(c: Corner) -> Spot {{\n    Spot(position: (c.x, c.y, 0.0, 1.0))\n}}\n\ngpu fragment fn lit(s: Spot) -> (Float32, Float32, Float32, Float32) {{\n    (s.position.0, 1.0, 1.0, 1.0)\n}}\n\nfn main() {{\n    {line}\n}}\n"
+        )
+    };
+    let compile =
+        |line: &str| kavach_driver::compile(&program(line), "main.kav", Default::default());
+    let made = compile("const _ = gpu.pipeline(place, lit)");
+    assert!(!made.has_errors(), "{}", made.render());
+    assert_eq!(made.gpu_pipelines.len(), 1);
+    assert!(
+        compile("// gpu.pipeline(place, lit)")
+            .gpu_pipelines
+            .is_empty()
     );
 }

@@ -87,6 +87,9 @@ pub struct Compiled {
     pub float_constants: HashMap<(u32, u32), f64>,
     /// The `map` calls that may run on the GPU (spec 15.2), by span.
     pub gpu_maps: std::collections::HashSet<(u32, u32)>,
+    /// Each `gpu.pipeline(v, f)` call's vertex and fragment fns, by span
+    /// (spec 15.3).
+    pub gpu_pipelines: HashMap<(u32, u32), (kavach_resolver::DefId, kavach_resolver::DefId)>,
     /// The parts of spawned calls worked out before their tasks start
     /// (spec 9.1), by span.
     pub spawn_parts: std::collections::HashSet<(u32, u32)>,
@@ -420,6 +423,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         big_constants: checked.big_constants,
         float_constants: checked.float_constants,
         gpu_maps: checked.gpu_maps,
+        gpu_pipelines: checked.gpu_pipelines,
         spawn_parts: checked.spawn_parts,
         expr_types: checked.expr_types,
         reflect_texts: checked.reflect_texts,
