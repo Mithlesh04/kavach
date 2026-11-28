@@ -341,7 +341,21 @@ impl<'a> Lowerer<'a> {
                 K::Map(pairs)
             }
             ExprKind::Tuple(items) => {
-                K::Tuple(items.iter().map(|x| self.expr(x)).collect::<Lowered<_>>()?)
+                // Each part made its part's type, as a list's items are:
+                // `(5, "five")` where `(Int?, String)` is wanted (2.7).
+                let parts = match self.shapes.shape(ty).cloned() {
+                    Some(Shape::Tuple(ts)) if ts.len() == items.len() => ts,
+                    _ => Vec::new(),
+                };
+                let mut values = Vec::new();
+                for (i, x) in items.iter().enumerate() {
+                    let v = self.expr(x)?;
+                    values.push(match parts.get(i) {
+                        Some(t) => self.coerce(v, *t)?,
+                        None => v,
+                    });
+                }
+                K::Tuple(values)
             }
             ExprKind::If { .. }
             | ExprKind::IfLet { .. }
