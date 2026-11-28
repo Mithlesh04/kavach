@@ -150,3 +150,80 @@ fn installed_fonts_are_found_by_name_and_glyphs() {
     // Only an installed font's file is read.
     assert!(crate::read_installed("Cargo.toml").is_empty());
 }
+
+/// Where table `tag` starts in a font file.
+fn table(font: &[u8], tag: &[u8; 4]) -> usize {
+    let count = usize::from(u16::from_be_bytes([font[4], font[5]]));
+    (0..count)
+        .map(|i| 12 + 16 * i)
+        .find(|at| &font[*at..*at + 4] == tag)
+        .map(|at| u32::from_be_bytes(font[at + 8..at + 12].try_into().unwrap()) as usize)
+        .expect("the table")
+}
+
+/// The sample font with 16 units to the em (the fewest a font may have)
+/// and glyph 1 (`A`) a square 30,000 units a side: at 40 pixels to the
+/// em, 75,000 pixels a side.
+fn huge_glyph_font() -> Vec<u8> {
+    let mut font = sample_font();
+    let head = table(&font, b"head");
+    font[head + 18..head + 20].copy_from_slice(&16u16.to_be_bytes());
+    // Glyph 1 is first in `glyf`: its points' changes follow a 10-byte
+    // header, its contour's end, no instructions and four flags.
+    let glyf = table(&font, b"glyf");
+    let xs = [0i16, 0, 30_000, 0];
+    let ys = [0i16, 30_000, 0, -30_000];
+    for (k, d) in xs.iter().chain(&ys).enumerate() {
+        let at = glyf + 18 + 2 * k;
+        font[at..at + 2].copy_from_slice(&d.to_be_bytes());
+    }
+    font
+}
+
+/// A glyph larger than any atlas is refused before it is drawn: drawing
+/// it overflowed its pixel count, or took billions of pixels' work.
+#[test]
+fn a_glyph_too_big_for_an_atlas_is_refused_at_once() {
+    let font = huge_glyph_font();
+    for exact in [false, true] {
+        let why = atlas(&font, "A", 40.0, exact).unwrap_err();
+        assert!(why.contains("more than 4096"), "{why}");
+        let small = atlas(&sample_font(), "B", 40.0, exact).unwrap();
+        assert!(atlas_add(small, &font, "A", 40.0, exact).is_err());
+    }
+}
+
+/// Damaged fonts never panic loading, shaping or drawing (to-do item
+/// 11). Deterministic xorshift, so a failure reproduces;
+/// `KAVACH_FUZZ_CASES` raises the count for a long run.
+#[test]
+fn damaged_fonts_never_panic() {
+    let cases = std::env::var("KAVACH_FUZZ_CASES")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(300usize);
+    let mut seed = 0x00F0_47ED_u64;
+    let mut next = move || {
+        seed ^= seed >> 12;
+        seed ^= seed << 25;
+        seed ^= seed >> 27;
+        seed.wrapping_mul(0x2545_F491_4F6C_DD1D)
+    };
+    let good = sample_font();
+    for case in 0..cases {
+        let mut font = match case % 8 {
+            0 => (0..next() % 300).map(|_| next() as u8).collect(),
+            1 => good[..(next() % good.len() as u64) as usize].to_vec(),
+            _ => good.clone(),
+        };
+        if case % 8 > 1 {
+            for _ in 0..1 + next() % 6 {
+                let at = (next() % font.len() as u64) as usize;
+                font[at] = next() as u8;
+            }
+        }
+        let _ = metrics(&font);
+        let _ = shape(&font, "AB A\u{301}", 24.0);
+        let _ = atlas(&font, "AB", 24.0, case % 2 == 0);
+    }
+}

@@ -47,6 +47,9 @@ pub(crate) fn draw(face: &ttf_parser::Face, id: GlyphId, scale: f64) -> Option<D
     let (lines, rect) = outline(face, id, scale)?;
     let r = [rect.x_min, rect.y_min, rect.x_max, rect.y_max].map(f64::from);
     let (left, top, width, height) = bounds((r[0], r[1], r[2], r[3]), scale);
+    if let Some(d) = Drawn::too_big(id.0, width, height) {
+        return Some(d);
+    }
     let mut pixels = Vec::with_capacity((width * height) as usize);
     for row in 0..height {
         for col in 0..width {
@@ -204,6 +207,9 @@ fn draw_colors(face: &ttf_parser::Face, id: GlyphId, scale: f64) -> Option<Drawn
         return None;
     }
     let (left, top, width, height) = bounds((x0, y0, x1, y1), 1.0);
+    if let Some(d) = Drawn::too_big(id.0, width, height) {
+        return Some(d);
+    }
     let mut colors = Vec::with_capacity((width * height * 4) as usize);
     let mut pixels = Vec::with_capacity((width * height) as usize);
     for row in 0..height {

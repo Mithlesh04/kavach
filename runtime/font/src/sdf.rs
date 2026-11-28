@@ -27,8 +27,24 @@ pub(crate) struct Drawn {
     pub(crate) colors: Option<Vec<u8>>,
 }
 
-#[cfg(test)]
 impl Drawn {
+    /// A glyph of `width` × `height` pixels too big for any atlas (a
+    /// damaged or hostile font): its size only, no pixels drawn, so
+    /// `pack` refuses it at once instead of working through billions of
+    /// pixels.
+    pub(crate) fn too_big(id: u16, width: u32, height: u32) -> Option<Drawn> {
+        (width > MAX_ATLAS || height > MAX_ATLAS).then(|| Drawn {
+            id,
+            width: width.min(MAX_ATLAS + 1),
+            height: height.min(MAX_ATLAS + 1),
+            left: 0,
+            top: 0,
+            pixels: Vec::new(),
+            colors: None,
+        })
+    }
+
+    #[cfg(test)]
     /// A glyph of `width` × `height` pixels, all outside.
     pub(crate) fn blank(id: u16, width: u32, height: u32) -> Drawn {
         let pixels = vec![0; (width * height) as usize];
@@ -171,6 +187,9 @@ pub(crate) fn draw(face: &ttf_parser::Face, id: GlyphId, scale: f64, spread: f64
     let top = (f64::from(rect.y_max) * scale + pad).ceil();
     let width = ((f64::from(rect.x_max) * scale + pad).ceil() - left).max(1.0) as u32;
     let height = (top - (f64::from(rect.y_min) * scale - pad).floor()).max(1.0) as u32;
+    if let Some(d) = Drawn::too_big(id.0, width, height) {
+        return Some(d);
+    }
     let mut pixels = Vec::with_capacity((width * height) as usize);
     for row in 0..height {
         let y = top - f64::from(row) - 0.5;
