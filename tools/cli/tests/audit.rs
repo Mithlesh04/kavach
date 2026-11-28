@@ -86,6 +86,8 @@ fn main() {
         "fn charge: Console",
         "audited calls:",
         "dynamic(…)",
+        // `Console` when `kavach.toml` leaves the defaults out.
+        "default capabilities:\n  audit-demo: Console (used by charge, main)\n",
     ] {
         assert!(text.contains(needle), "missing {needle:?} in:\n{text}");
     }
@@ -130,6 +132,7 @@ fn audit_lists_what_the_program_has_and_can_fail_on_unsafe() {
     let text = String::from_utf8_lossy(&reads.stdout);
     assert!(reads.status.success(), "{text}");
     let uses = text.split("capability use:\n").nth(1).unwrap_or("");
+    let uses = uses.split("default capabilities:").next().unwrap_or("");
     assert!(uses.starts_with("  reads.kav:3  fn main: "), "{text}");
     assert_eq!(
         uses.lines().count(),
@@ -143,4 +146,51 @@ fn audit_lists_what_the_program_has_and_can_fail_on_unsafe() {
     assert_eq!(fails.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&fails.stdout).contains("unsafe block"));
     assert_eq!(passes.status.code(), Some(0));
+}
+
+/// Each package's default capabilities, each with the functions that use
+/// it (spec 8.1, rule 7; decision 0148): the program's own from its
+/// `kavach.toml`, and a dependency's from its own, here `default = []`.
+#[test]
+fn audit_lists_each_packages_default_capabilities() {
+    let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-audit-defaults-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(dir.join("src")).unwrap();
+    fs::create_dir_all(dir.join("quiet/src")).unwrap();
+    fs::write(
+        dir.join("kavach.toml"),
+        "[package]\nname = \"shop\"\n\n[capabilities]\ndefault = [\"Console\", \"Fs.read\", \"Random\"]\n\n[dependencies]\nquiet = { path = \"quiet\" }\n",
+    )
+    .unwrap();
+    fs::write(
+        dir.join("src/main.kav"),
+        "use std.fs\nuse quiet\n\nfn notes() -> String ! Error {\n    try fs.read_text(\"notes.txt\")\n}\n\nfn main() ! Error {\n    print(quiet.double(2))\n    print(try notes())\n}\n",
+    )
+    .unwrap();
+    fs::write(
+        dir.join("quiet/kavach.toml"),
+        "[package]\nname = \"quiet\"\n\n[capabilities]\ndefault = []\n",
+    )
+    .unwrap();
+    fs::write(
+        dir.join("quiet/src/lib.kav"),
+        "pub(out) fn double(x: Int) -> Int {\n    x * 2\n}\n",
+    )
+    .unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_kavach"))
+        .arg("audit")
+        .current_dir(&dir)
+        .output()
+        .unwrap();
+    let _ = fs::remove_dir_all(&dir);
+    let text = String::from_utf8_lossy(&out.stdout);
+    let said = String::from_utf8_lossy(&out.stderr);
+    assert!(out.status.success(), "{text}{said}");
+    let defaults = text.split("default capabilities:\n").nth(1).unwrap_or("");
+    assert_eq!(
+        defaults,
+        "  shop: Console (used by main), Fs.read (used by notes, main), Random (unused)\n  quiet: none\n",
+        "{text}"
+    );
 }

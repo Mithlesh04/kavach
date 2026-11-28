@@ -46,3 +46,5 @@ Built on 2026-11-27 (spec 8.1 rule 7, 10.4, 10.11). Where this record didn't set
 5. **A function type that lists capabilities** (`fn() uses Net`) allows the defaults too; `uses ()` allows nothing (3.4). Comparing two function types (a value typed `fn() uses Console` where `fn() uses Net` is wanted) still compares only what they list.
 6. **A default may be any built-in capability, or `Fs.read` or `Fs.write`.** A folder (`Fs("./data")`) can't be a default.
 7. **Not built yet:** `kavach audit` doesn't list each package's defaults (choice 6).
+
+Point 7 built 2026-11-29 (spec 10.5: `kavach audit` lists each package's defaults and the functions that use them).

@@ -40,7 +40,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `src/project.rs` | `kavach new`, finding the project's entry file, and each member of a workspace |
 | `src/deps.rs` | `kavach add` and `kavach update` (spec 10.12); dependencies are fetched before a compile by `kavach_ai::compile_file` |
 | `src/fmt.rs` | `kavach fmt`: the layout of the files and folders given, or of the project; never a name (spec 1.5) |
-| `src/audit.rs` | `kavach audit`: unsafe code, revealed secrets, `audited fn` calls and capability use; `--fail-on-unsafe` |
+| `src/audit.rs` | `kavach audit`: unsafe code, revealed secrets, `audited fn` calls, capability use and each package's default capabilities; `--fail-on-unsafe` |
 | `src/approvals.rs` | `kavach approvals`, `approve` and `deny`: the requests a project's agents wait on, and a person's answer (spec 8.3) |
 | `src/proto.rs` | `kavach proto`: the `proto3` file for a program's types (spec 14.14) |
 | `src/keep.rs` | `kavach test --keep`: passing found cases become `example` clauses (spec 11.4) |
@@ -63,7 +63,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/packages.rs` | A git dependency: `kavach add`, the commit `kavach.lock` keeps until `kavach update`, and a package using `unsafe` refused until allowed (spec 10.12) |
 | `tests/env_files.rs` | `.env` files and `--env` values, and which wins (spec 10.13) |
 | `tests/fmt.rs` | `kavach fmt` on files, folders and a project; `--check`; unknown options and paths refused; names left to `kavach fix` (spec 1.5, 10.5, 12.7) |
-| `tests/audit.rs` | `kavach audit` lists unsafe code, revealed secrets, `audited fn` calls and the program's capability use; `--fail-on-unsafe` |
+| `tests/audit.rs` | `kavach audit` lists unsafe code, revealed secrets, `audited fn` calls, the program's capability use and each package's default capabilities; `--fail-on-unsafe` |
 | `tests/context.rs` | `query` and `context` without a file inside a project |
 | `tests/keep.rs` | Found cases: where they are saved, and `kavach test --keep` |
 | `tests/proto.rs` | `kavach proto` writes the `proto3` file for a program's types (spec 14.14) |

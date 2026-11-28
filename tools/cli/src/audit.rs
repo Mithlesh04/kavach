@@ -3,13 +3,15 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! `kavach audit` (spec 10.5): list unsafe code, revealed secrets, calls
-//! of `audited fn`s (spec 10.15) and capability use across the program
-//! and everything it pulls in, so a review sees every place the safety
-//! promises are loosened.
+//! of `audited fn`s (spec 10.15), capability use and each package's
+//! default capabilities (spec 8.1) across the program and everything it
+//! pulls in, so a review sees every place the safety promises are
+//! loosened.
 
 use kavach_ast::visit::{VisitMut, walk_expr, walk_file};
 use kavach_ast::{Expr, ExprKind, ItemKind, Span};
 use kavach_driver::Compiled;
+use std::path::Path;
 use std::process::ExitCode;
 
 /// `kavach audit [--fail-on-unsafe] <file>`: with the flag, exit code 1
@@ -115,11 +117,79 @@ pub(crate) fn audit(args: &[&str]) -> ExitCode {
         lines.push((span, format!("fn {}: {}", d.name, uses.join(", "))));
     }
     list(&c, lines);
+    default_capabilities(&c);
     if fail_on_unsafe && any_unsafe {
         eprintln!("error: the program has unsafe code (`--fail-on-unsafe`)");
         return ExitCode::from(1);
     }
     ExitCode::SUCCESS
+}
+
+/// Each package's default capabilities (spec 8.1, rule 7), each with
+/// the functions that use it: `  app: Console (used by main)`, or
+/// `  app: none` for `default = []`. The program comes first, then its
+/// dependencies by name; the standard library has no defaults.
+fn default_capabilities(c: &Compiled) {
+    println!("default capabilities:");
+    let res = &c.resolution;
+    let mut packages = vec![String::new()];
+    for m in &res.modules {
+        let std = m.name == "std" || m.name.starts_with("std.");
+        if !std && !packages.contains(&m.package) {
+            packages.push(m.package.clone());
+        }
+    }
+    packages[1..].sort();
+    let defaults = c.config.options_for(Path::new(&c.path)).defaults;
+    // An agent's handlers get no defaults: they use what its `can` lists.
+    let agents: Vec<Span> = (c.file.items.iter())
+        .filter(|item| matches!(item.kind, ItemKind::Agent(_)))
+        .map(|item| item.span)
+        .collect();
+    // Each function's place, name, package and what it uses.
+    let mut used: Vec<(u32, &str, &str, &Vec<String>)> = Vec::new();
+    for (def, uses) in &c.uses {
+        let d = &res.defs[*def];
+        let Some(span) = d.span else { continue };
+        let Some(m) = res.modules.get(res.module_at(span.start)) else {
+            continue;
+        };
+        let std = m.name == "std" || m.name.starts_with("std.");
+        let agent = agents
+            .iter()
+            .any(|a| a.start <= span.start && span.start < a.end);
+        if !std && !agent {
+            used.push((span.start, d.name.as_str(), m.package.as_str(), uses));
+        }
+    }
+    used.sort();
+    for package in &packages {
+        let caps = match defaults.iter().find(|(p, _)| p == package) {
+            Some((_, caps)) => caps.clone(),
+            None => vec!["Console".to_string()],
+        };
+        let name = match package.as_str() {
+            "" if c.config.package.name.is_empty() => "the program",
+            "" => c.config.package.name.as_str(),
+            name => name,
+        };
+        if caps.is_empty() {
+            println!("  {name}: none");
+            continue;
+        }
+        let each = caps.iter().map(|cap| {
+            let covers = |u: &String| u == cap || u.starts_with(&format!("{cap}."));
+            let users: Vec<&str> = (used.iter())
+                .filter(|(_, _, p, uses)| *p == package.as_str() && uses.iter().any(covers))
+                .map(|(_, f, _, _)| *f)
+                .collect();
+            match users.as_slice() {
+                [] => format!("{cap} (unused)"),
+                _ => format!("{cap} (used by {})", users.join(", ")),
+            }
+        });
+        println!("  {name}: {}", each.collect::<Vec<_>>().join(", "));
+    }
 }
 
 /// Prints `lines` sorted by place, as `  path:line  what`.
