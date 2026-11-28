@@ -260,3 +260,85 @@ fn hostile_dates_and_text_fields_never_crash() {
         }
     });
 }
+
+/// Every file and folder in `base` but those in `keep`, sorted.
+fn outside(base: &std::path::Path, keep: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let mut found = Vec::new();
+    let mut todo = vec![base.to_path_buf()];
+    while let Some(dir) = todo.pop() {
+        for entry in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+            let path = entry.path();
+            if path.starts_with(keep) {
+                continue;
+            }
+            if path.is_dir() {
+                todo.push(path.clone());
+            }
+            found.push(path);
+        }
+    }
+    found.sort();
+    found
+}
+
+/// A path `uses Fs("./data")` allows never writes outside `data`,
+/// however it is written: `..`, `.`, separators of both kinds, names
+/// with dots and spaces (to-do item 11). Real files, in a temporary
+/// folder that is removed afterwards.
+#[test]
+fn allowed_paths_never_write_outside_their_folder() {
+    use kavach_runtime_core::fs_scope::{Scope, inside, resolve};
+    let base = std::env::temp_dir().join(format!("kavach-fuzz-scope-{}", std::process::id()));
+    let data = base.join("up").join("data");
+    std::fs::create_dir_all(data.join("inner")).unwrap();
+    std::fs::create_dir_all(base.join("up").join("other")).unwrap();
+    let scopes = [Scope::Folder(resolve(data.to_str().unwrap()))];
+    // Paths are written as a program writes them; what they reach is
+    // checked against the folder's real path.
+    let real_data = std::fs::canonicalize(&data).unwrap();
+    const PIECES: &[&str] = &[
+        "..",
+        ".",
+        "inner",
+        "other",
+        "data",
+        "up",
+        "new",
+        "x.txt",
+        "...",
+        ".. ",
+        "..\u{20}.",
+        "a.",
+        "a ",
+        "~",
+        "%2e%2e",
+        "\u{0}",
+    ];
+    let before = outside(&base, &data);
+    let mut rng = Seeded::new(7);
+    let mut allowed = 0;
+    for _ in 0..cases(400) {
+        let mut path = data.display().to_string();
+        for _ in 0..1 + below(&mut rng, 6) {
+            path.push(if below(&mut rng, 2) == 0 { '/' } else { '\\' });
+            path.push_str(PIECES[below(&mut rng, PIECES.len())]);
+        }
+        if !inside(&scopes, &path) {
+            continue;
+        }
+        allowed += 1;
+        if std::fs::write(&path, b"x").is_ok() {
+            let real = std::fs::canonicalize(&path).unwrap();
+            assert!(
+                real.starts_with(&real_data),
+                "{path} wrote {}",
+                real.display()
+            );
+        }
+        let _ = std::fs::create_dir(&path);
+    }
+    let after = outside(&base, &data);
+    std::fs::remove_dir_all(&base).unwrap();
+    assert_eq!(after, before, "written outside");
+    assert!(allowed > 50, "only {allowed} paths allowed");
+}
