@@ -217,10 +217,7 @@ fn cli() -> ExitCode {
             print!("{HELP}");
             ExitCode::SUCCESS
         }
-        _ => {
-            eprint!("{HELP}");
-            ExitCode::from(2)
-        }
+        _ => help::wrong(&args),
     }
 }
 

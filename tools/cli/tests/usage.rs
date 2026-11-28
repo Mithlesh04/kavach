@@ -1,0 +1,90 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! What `kavach` does with arguments it doesn't take (spec 10.5): an
+//! unknown command names the closest one, a known one shows its own
+//! usage; and Kavach's own flags are taken only before the file.
+
+use std::path::PathBuf;
+use std::process::{Command, Output};
+
+/// A fresh folder of its own for each test, outside any project.
+fn folder(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("kavach-usage-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+fn kavach(dir: &PathBuf, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_kavach"))
+        .args(args)
+        .current_dir(dir)
+        .output()
+        .unwrap()
+}
+
+fn stderr(out: &Output) -> String {
+    String::from_utf8_lossy(&out.stderr).into_owned()
+}
+
+#[test]
+fn an_unknown_command_names_the_closest() {
+    let dir = folder("unknown");
+    let out = kavach(&dir, &["chek", "f.kav"]);
+    assert_eq!(out.status.code(), Some(2));
+    let err = stderr(&out);
+    assert!(
+        err.starts_with("error: unknown command `chek`; did you mean `check`?\n"),
+        "{err}"
+    );
+    assert!(!err.contains("usage:"), "not the whole help: {err}");
+    let out = kavach(&dir, &["zzzzzzzz"]);
+    assert_eq!(
+        stderr(&out),
+        "error: unknown command `zzzzzzzz`\n`kavach --help` lists the commands\n"
+    );
+    let out = kavach(&dir, &["repl"]);
+    assert_eq!(out.status.code(), Some(2));
+    assert_eq!(
+        stderr(&out),
+        "error: `kavach repl` is not built yet (spec 10.5)\n"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_known_command_shows_its_own_usage() {
+    let dir = folder("known");
+    let out = kavach(&dir, &["check", "a.kav", "b.kav", "c.kav"]);
+    assert_eq!(out.status.code(), Some(2));
+    let err = stderr(&out);
+    assert!(
+        err.starts_with("error: `kavach check` doesn't take these arguments; its usage:\n"),
+        "{err}"
+    );
+    assert!(err.contains("kavach check <file.kav>"), "{err}");
+    assert!(!err.contains("kavach run"), "only its own lines: {err}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// After the file, or after `--`, `--tracy` is the program's argument.
+#[test]
+fn tracy_after_the_file_is_the_programs() {
+    let dir = folder("tracy");
+    std::fs::write(
+        dir.join("app.kav"),
+        "use std.cli\n\nfn main() uses Env, Console {\n    print(cli.args())\n}\n",
+    )
+    .unwrap();
+    for args in [
+        &["run", "app.kav", "--", "--tracy"][..],
+        &["run", "app.kav", "--tracy"],
+    ] {
+        let out = kavach(&dir, args);
+        let shown = String::from_utf8_lossy(&out.stdout);
+        assert_eq!(shown, "[\"--tracy\"]\n", "{args:?}: {}", stderr(&out));
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}

@@ -45,32 +45,45 @@ help: run it with `kavach run {path}` (the interpreter) for now",
 /// Whether `kavach build --tracy` was asked for.
 static TRACY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// `args` without `--tracy`. With it, `kavach run` starts Tracy's client
-/// now, in this process, and `kavach build` makes a program that does.
-pub(crate) fn take_tracy(mut args: Vec<String>) -> Vec<String> {
-    let Some(at) = args.iter().position(|a| a == "--tracy") else {
-        return args;
-    };
-    args.remove(at);
-    match args.first().map(String::as_str) {
-        Some("run") => kavach_runtime_tracy::start(),
-        _ => TRACY.store(true, std::sync::atomic::Ordering::Relaxed),
+/// `args` without `--tracy` among Kavach's own flags, before the file
+/// (spec 10.5): after it, it is the program's. With it, `kavach run`
+/// starts Tracy's client now, in this process, and `kavach build` makes a
+/// program that does.
+pub(crate) fn take_tracy(args: Vec<String>) -> Vec<String> {
+    let (args, found) = take_own(args, "--tracy");
+    if found {
+        match args.first().map(String::as_str) {
+            Some("run") => kavach_runtime_tracy::start(),
+            _ => TRACY.store(true, std::sync::atomic::Ordering::Relaxed),
+        }
     }
     args
 }
 
 /// `args` without `--watch-nan` among Kavach's own flags, before the
 /// file (spec 5.9): with it, the program is watched for NaN.
-pub(crate) fn take_watch_nan(mut args: Vec<String>) -> Vec<String> {
+pub(crate) fn take_watch_nan(args: Vec<String>) -> Vec<String> {
+    let (args, found) = take_own(args, "--watch-nan");
+    if found {
+        kavach_driver::set_watch_nan();
+    }
+    args
+}
+
+/// `args` without `flag`, if it comes before the file or `--`, and
+/// whether it did.
+fn take_own(mut args: Vec<String>, flag: &str) -> (Vec<String>, bool) {
     let mine = args
         .iter()
         .position(|a| a.ends_with(".kav") || a == "--")
         .unwrap_or(args.len());
-    if let Some(at) = args[..mine].iter().position(|a| a == "--watch-nan") {
-        args.remove(at);
-        kavach_driver::set_watch_nan();
+    match args[..mine].iter().position(|a| a == flag) {
+        Some(at) => {
+            args.remove(at);
+            (args, true)
+        }
+        None => (args, false),
     }
-    args
 }
 
 /// `kavach build`: an executable file, named after the source file and

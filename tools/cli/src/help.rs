@@ -21,6 +21,9 @@ usage:
                             `kavach build --tracy` builds a program that does (spec 14.12)
   kavach run --watch-nan <f>   panic at the first float operation that gives NaN;
                             `kavach build --watch-nan` builds a program that does (spec 5.9)
+  kavach run --env-file <path> | --env NAME=value | --no-env-file <f>
+                            which .env file and which variables the program gets;
+                            `test` and `build` take them too (spec 10.13)
   kavach build [--compress[=max]] <file.kav> [-o <out>]   write an executable (named after the file), packed smaller if asked
   kavach build --lib <lib.kav> [-o <dir>]   write a shared library and a C header
                             for other languages (spec 10.10)
@@ -29,10 +32,16 @@ usage:
                             tests for every function (spec 11)
   kavach test <file.kav> --keep   found cases that now pass become `example`s
   kavach check <file.kav>   only check it for errors
-  kavach fmt [file.kav] [--check]   format a file, or every file of the project
+  kavach fmt [files or folders] [--check]   set the layout of these, or of every
+                            file of the project; --check only lists what isn't (spec 12.7)
+  kavach add <name> --path <folder>   add a dependency from a folder (spec 10.12)
+  kavach add <name> --git <url> [--tag T | --branch B | --rev C] [--unsafe]
+                            add one from git; both fetch it and write kavach.lock
+  kavach update             fetch every git dependency again, rewrite kavach.lock (spec 10.12)
   kavach audit                              list unsafe code, revealed secrets and capability use (spec 10.5)
   kavach approvals                          the requests the project's agents wait on (spec 8.3)
-  kavach approve <id> --as <name>           approve one; `kavach deny <id> --as <name> [--reason <text>]` refuses it
+  kavach approve <id> --as <name>           approve one
+  kavach deny <id> --as <name> [--reason <text>]   refuse one
   kavach proto file.kav                     print the .proto file for the program's types (spec 14.14)
   kavach svd chip.svd                       print typed register blocks for the chip it describes (spec 6.5)
   kavach check --format json <file.kav>   one compact JSON line per message
@@ -54,6 +63,61 @@ tools for AI assistants (spec 13), which save reading whole files:
   kavach --version                          the compiler's version and commit
   kavach version <program>                  what built an executable, when and how (spec 10.5)
 ";
+
+/// The commands `kavach` takes, as `main.rs` matches them.
+const COMMANDS: &str = "new add update audit approvals approve deny proto svd fmt \
+    run build test check outline context query fix mcp lsp version help";
+
+fn commands() -> impl Iterator<Item = &'static str> {
+    COMMANDS.split_whitespace()
+}
+
+/// Commands spec 10.5 lists that are not built yet.
+const NOT_BUILT: &[&str] = &["api", "repl", "eval"];
+
+/// Arguments no command takes: an unknown command names the closest one;
+/// a known one shows its own usage. Exit code 2 (wrong usage).
+pub(crate) fn wrong(args: &[String]) -> ExitCode {
+    let Some(command) = args.first().map(String::as_str) else {
+        eprint!("{HELP}");
+        return ExitCode::from(2);
+    };
+    if NOT_BUILT.contains(&command) {
+        eprintln!("error: `kavach {command}` is not built yet (spec 10.5)");
+    } else if !commands().any(|c| c == command) {
+        let closest = commands()
+            .map(|c| (distance(command, c), c))
+            .filter(|(d, c)| *d <= 2 && *d < c.len())
+            .min();
+        match closest {
+            Some((_, c)) => eprintln!("error: unknown command `{command}`; did you mean `{c}`?"),
+            None => eprintln!("error: unknown command `{command}`"),
+        }
+        eprintln!("`kavach --help` lists the commands");
+    } else {
+        eprintln!("error: `kavach {command}` doesn't take these arguments; its usage:");
+        eprint!("{}", usage(command));
+    }
+    ExitCode::from(2)
+}
+
+/// How many letters to add, remove or change to make `a` into `b`.
+fn distance(a: &str, b: &str) -> usize {
+    let b: Vec<char> = b.chars().collect();
+    let mut row: Vec<usize> = (0..=b.len()).collect();
+    for (i, ca) in a.chars().enumerate() {
+        let mut diagonal = row[0];
+        row[0] = i + 1;
+        for (j, cb) in b.iter().enumerate() {
+            let above = row[j + 1];
+            row[j + 1] = (diagonal + usize::from(ca != *cb))
+                .min(row[j] + 1)
+                .min(above + 1);
+            diagonal = above;
+        }
+    }
+    row[b.len()]
+}
 
 /// `kavach <command> --help` (or `-h`): the lines of `HELP` about that
 /// command, with the lines that go on under them; all of it for a
@@ -105,5 +169,56 @@ mod tests {
         );
         assert!(!build.contains("kavach run"), "{build}");
         assert_eq!(super::usage("nosuch"), super::HELP);
+    }
+
+    #[test]
+    fn a_misspelled_command_finds_the_closest() {
+        assert_eq!(super::distance("chek", "check"), 1);
+        assert_eq!(super::distance("", "fix"), 3);
+        assert_eq!(super::distance("tset", "test"), 2);
+    }
+
+    /// Every command `main.rs` matches is in `COMMANDS` and has lines of
+    /// its own in the help; every command of spec 10.5 is in the help or
+    /// listed as not built.
+    #[test]
+    fn every_command_has_help() {
+        let main = include_str!("main.rs");
+        let matched: std::collections::BTreeSet<&str> = main
+            .lines()
+            .filter_map(|l| l.trim_start().strip_prefix("[\""))
+            .filter_map(|l| l.split('"').next())
+            .filter(|c| !c.starts_with('-'))
+            .collect();
+        let listed: std::collections::BTreeSet<&str> = super::commands().collect();
+        assert_eq!(matched, listed);
+        for c in super::commands().filter(|c| *c != "help") {
+            assert_ne!(
+                super::usage(c),
+                super::HELP,
+                "`kavach {c}` has no help lines"
+            );
+        }
+        let spec = include_str!("../../../docs/spec/10-modules-and-packages/05-command-line.md");
+        for row in spec.lines().filter_map(|l| l.strip_prefix("| `")) {
+            let Some(rest) = row.strip_prefix("kavach ") else {
+                // A row of options, as `--env-file <path>`.
+                let option = row.split([' ', '`']).next().unwrap_or("");
+                assert!(
+                    super::HELP.contains(option),
+                    "10.5 lists `{option}`; the help doesn't"
+                );
+                continue;
+            };
+            let word = rest.split([' ', '`']).next().unwrap_or("");
+            if word.starts_with('<') || super::NOT_BUILT.contains(&word) {
+                continue;
+            }
+            let named = format!("kavach {word}");
+            assert!(
+                super::HELP.contains(&named),
+                "10.5 lists `{named}`; the help doesn't"
+            );
+        }
     }
 }
