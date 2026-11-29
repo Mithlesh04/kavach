@@ -66,4 +66,4 @@ A built program finds them by walking its stack with the system's unwinder and a
 
 - The line of each call in the list, which needs line tables (debug info) in built programs.
 - File type filters in `open_file`.
-- The program's name in a crash report (chosen 2026-11-22, for a maintainer's review): its main file's name, as the usage of `cli.parse` gives it, so a project's report says `main`. Its package's `name` (10.4) would say more.
+- The program's name in a crash report is its main file's name, as the usage of `cli.parse` gives it (a maintainer chose this, 2026-11-29), so a project's report says `main`. Still open: whether a project's report names its package (10.4) instead, which would say more.
