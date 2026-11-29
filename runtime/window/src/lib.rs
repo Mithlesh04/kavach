@@ -10,7 +10,7 @@
 //! loop through its proxy; events come back into each window's inbox,
 //! where `take` finds them.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, OnceLock, mpsc};
 use std::time::Duration;
 use winit::application::ApplicationHandler;
@@ -104,6 +104,10 @@ struct App {
     numbers: HashMap<WindowId, i64>,
     next: i64,
     focused: Option<i64>,
+    /// Windows whose pointer `lock_cursor` hides, and those whose pointer
+    /// `set_cursor(Cursor.Hidden)` hides (spec 14.22.3).
+    locked: HashSet<i64>,
+    hidden: HashSet<i64>,
 }
 
 impl App {
@@ -133,6 +137,18 @@ impl ApplicationHandler<Command> for App {
             Command::Open(title, settings, reply) => {
                 let _ = reply.send(self.open(el, &title, &settings));
             }
+            Command::Set(n, settings::CURSOR, values) => {
+                if let Some(w) = self.windows.get(&n) {
+                    let shape = settings::cursor(values.first().copied().unwrap_or(0));
+                    if let Some(icon) = shape {
+                        w.set_cursor(icon);
+                        self.hidden.remove(&n);
+                    } else {
+                        self.hidden.insert(n);
+                    }
+                    w.set_cursor_visible(shape.is_some() && !self.locked.contains(&n));
+                }
+            }
             Command::Set(n, which, values) => {
                 if let Some(w) = self.windows.get(&n) {
                     settings::apply(w, which, &values);
@@ -159,7 +175,12 @@ impl ApplicationHandler<Command> for App {
                     if w.set_cursor_grab(mode).is_err() && on {
                         let _ = w.set_cursor_grab(CursorGrabMode::Confined);
                     }
-                    w.set_cursor_visible(!on);
+                    if on {
+                        self.locked.insert(n);
+                    } else {
+                        self.locked.remove(&n);
+                    }
+                    w.set_cursor_visible(!on && !self.hidden.contains(&n));
                 }
             }
             Command::TextInput(n, on) => {
@@ -180,6 +201,8 @@ impl ApplicationHandler<Command> for App {
                 if let Some(w) = self.windows.remove(&n) {
                     self.numbers.remove(&w.id());
                 }
+                self.locked.remove(&n);
+                self.hidden.remove(&n);
                 hub().remove(n);
             }
         }

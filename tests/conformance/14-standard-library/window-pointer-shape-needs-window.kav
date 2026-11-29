@@ -1,0 +1,12 @@
+// Rule: Setting the pointer's shape changes what a window shows, so it needs `Window`; `Input` doesn't cover it.
+// Spec: 14.22.3, 8.1
+// expect compile error
+
+use std.window
+
+pub fn over_text(win: AppWindow) uses Input {
+    win.set_cursor(Cursor.Text)      // error: `over_text` uses Window (through `set_cursor`), but its `uses` clause doesn't list it
+}
+
+fn main() {
+}

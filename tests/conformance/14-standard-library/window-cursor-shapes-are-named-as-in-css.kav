@@ -1,0 +1,23 @@
+// Rule: `Cursor` is the pointer's shapes, named as CSS names its cursors, and `Hidden`; a value of it prints by its name.
+// Spec: 14.22.3
+// expect output: Text I-beam
+// expect output: NwseResize diagonal
+// expect output: Hidden none
+
+use std.window
+
+fn said(c: Cursor) -> String {
+    match c {
+        Cursor.Text => "I-beam",
+        Cursor.NeswResize => "diagonal",
+        Cursor.NwseResize => "diagonal",
+        Cursor.Hidden => "none",
+        _ => "other",
+    }
+}
+
+fn main() {
+    for c in [Cursor.Text, Cursor.NwseResize, Cursor.Hidden] {
+        print(`{c} {said(c)}`)
+    }
+}

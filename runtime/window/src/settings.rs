@@ -6,7 +6,7 @@
 //! `window.open` gives, as numbers, and the changes `set_id` makes later.
 
 use winit::dpi::{PhysicalPosition, PhysicalSize};
-use winit::window::{ResizeDirection, Window, WindowAttributes, WindowLevel};
+use winit::window::{CursorIcon, ResizeDirection, Window, WindowAttributes, WindowLevel};
 
 /// The bits of the settings' flags, as `std.window` gives them.
 pub const RESIZABLE: i64 = 1;
@@ -23,6 +23,8 @@ pub const MAX_SIZE: i64 = 3;
 pub const SET_RESIZABLE: i64 = 4;
 pub const SET_DECORATED: i64 = 5;
 pub const SET_ON_TOP: i64 = 6;
+/// The pointer's shape, numbered as `std.window`'s `Cursor` is.
+pub const CURSOR: i64 = 7;
 /// The system moves the window, or resizes it from an edge, with the
 /// pointer (spec 14.22.3).
 pub const DRAG: i64 = 8;
@@ -139,6 +141,41 @@ pub(crate) fn apply(w: &Window, which: i64, values: &[i64]) {
             let _ = w.drag_resize_window(edge(at(0)));
         }
         _ => {}
+    }
+}
+
+/// The pointer shapes, in the order of `std.window`'s `Cursor`; its
+/// last, `Hidden`, is none.
+const CURSORS: [CursorIcon; 20] = [
+    CursorIcon::Default,
+    CursorIcon::Pointer,
+    CursorIcon::Text,
+    CursorIcon::Crosshair,
+    CursorIcon::Move,
+    CursorIcon::Grab,
+    CursorIcon::Grabbing,
+    CursorIcon::NotAllowed,
+    CursorIcon::Wait,
+    CursorIcon::Progress,
+    CursorIcon::Help,
+    CursorIcon::EwResize,
+    CursorIcon::NsResize,
+    CursorIcon::NeswResize,
+    CursorIcon::NwseResize,
+    CursorIcon::ColResize,
+    CursorIcon::RowResize,
+    CursorIcon::ZoomIn,
+    CursorIcon::ZoomOut,
+    CursorIcon::Copy,
+];
+
+/// The pointer shape numbered `n`; `None` for `Hidden`, and the usual
+/// arrow for a number out of range.
+pub fn cursor(n: i64) -> Option<CursorIcon> {
+    match usize::try_from(n) {
+        Ok(i) if i == CURSORS.len() => None,
+        Ok(i) if i < CURSORS.len() => Some(CURSORS[i]),
+        _ => Some(CursorIcon::Default),
     }
 }
 

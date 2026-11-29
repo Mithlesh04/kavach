@@ -224,6 +224,40 @@ fn pressed(win: AppWindow, x: Float, y: Float) uses Window {
 - A window resized this way keeps its `min_size` and `max_size`.
 - **macOS** can't resize a window this way: `start_resize` does nothing there. **Wayland** starts a drag only while the pointer is inside the window.
 
+### Pointer shapes
+
+`win.set_cursor(cursor: Cursor)` sets the pointer's shape while it is over the window: an I-beam over text, a hand over a link, arrows on an edge that resizes. A window starts with `Default`, and keeps a shape until it is set again.
+
+`Cursor` is a union, named as CSS names its cursors:
+
+| `Cursor` | Shows |
+|---|---|
+| `Default` | The system's usual arrow |
+| `Pointer` | A hand: something to click, as a link |
+| `Text` | An I-beam: text to select or type in |
+| `Crosshair` | A cross: a precise place to pick |
+| `Move` | Something to move |
+| `Grab`, `Grabbing` | Something to drag, and something being dragged |
+| `NotAllowed` | What is under it can't be used |
+| `Wait` | The program is busy and takes no input |
+| `Progress` | The program is busy but takes input |
+| `Help` | Help is there |
+| `EwResize`, `NsResize` | Resizing left and right, up and down |
+| `NeswResize`, `NwseResize` | Resizing along a diagonal |
+| `ColResize`, `RowResize` | Resizing a column, a row |
+| `ZoomIn`, `ZoomOut` | Zooming |
+| `Copy` | Dropping here copies |
+| `Hidden` | No pointer is shown over the window |
+
+```kavach
+fn hovered(win: AppWindow, over_text: Bool) uses Window {
+    win.set_cursor(if over_text { Cursor.Text } else { Cursor.Default })
+}
+```
+
+- Each system draws its own shapes. A shape it doesn't have shows as the nearest it has.
+- `Hidden` only hides the pointer. Unlike `lock_cursor` (14.22), it doesn't keep the pointer in the window, so it needs no `Input`.
+
 ## Open questions
 
 - macOS shows windows only from a program's first thread. Until the runtime gives that thread to the event loop, `window.open` there fails with `Unavailable`.
@@ -232,3 +266,4 @@ fn pressed(win: AppWindow, x: Float, y: Float) uses Window {
 - For a maintainer's review (14.22.1): `wake()` gives an event of its own, `Woken`, beside the system's `Redraw`, so a program can tell its own wakes from the system's; a program's own "draw again" (`winit`'s `request_redraw`) is left out, as `wake()` covers it. The 50 ms a resize waits for a frame is three frames at 60 Hz. Drawing into a window is `std.gpu` (14.24).
 - For a maintainer's review (14.22.3): window settings are named arguments of `window.open` with defaults, not a settings record, as `audio.play` takes its own; sizes and positions are in pixels, as `size()` is, not in points; `0` on a side of `set_min_size` or `set_max_size` removes that side's limit; `Moved` comes without `listen_input()`, as `Resized` does.
 - For a maintainer's review (14.22.3): a borderless window is `decorated: false`, as `winit` names it; `start_drag` and `start_resize` hand the move to the system, as each system's own title bar does, rather than the program moving the window at each `MouseMoved`, which lags and can't cross onto another monitor smoothly; `Edge` names the sides by the compass, as `winit` does.
+- For a maintainer's review (14.22.3): `Cursor`'s shapes are named as CSS names its cursors, as a user interface built like a web page knows them, and are a closed union, not text; a picture of the program's own as a pointer is left for later; `set_cursor` needs `Window`, not `Input`, as it changes what is shown, not what is read.

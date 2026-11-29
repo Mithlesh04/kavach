@@ -30,6 +30,10 @@ pub type Event = Closed | Resized(width: Int, height: Int) | Scaled(factor: Floa
 /// A side or corner of a window, to resize it from (spec 14.22.3).
 pub type Edge = North | South | East | West | NorthEast | NorthWest | SouthEast | SouthWest
 
+/// The pointer's shape over a window, named as CSS names its cursors
+/// (spec 14.22.3).
+pub type Cursor = Default | Pointer | Text | Crosshair | Move | Grab | Grabbing | NotAllowed | Wait | Progress | Help | EwResize | NsResize | NeswResize | NwseResize | ColResize | RowResize | ZoomIn | ZoomOut | Copy | Hidden
+
 /// An open window. It closes when its last holder ends, or at `close()`.
 pub type AppWindow: Drop {
     id: Int
@@ -134,6 +138,11 @@ pub type AppWindow: Drop {
         window.set_id(self.id, 9, [edge_number(edge)])
     }
 
+    /// The pointer's shape while it is over the window.
+    pub fn set_cursor(self, cursor: Cursor) uses Window {
+        window.set_id(self.id, 7, [cursor_number(cursor)])
+    }
+
     /// Whether it stays above other windows.
     pub fn set_always_on_top(self, on: Bool) uses Window {
         window.set_id(self.id, 6, [bit(on, 1)])
@@ -210,6 +219,37 @@ fn bit(on: Bool, value: Int) -> Int
     example bit(false, 8) == 0
 {
     if on { value } else { 0 }
+}
+
+/// The runtime's number for `cursor`, in the order of `Cursor`.
+fn cursor_number(cursor: Cursor) -> Int
+    example cursor_number(Cursor.Default) == 0
+    example cursor_number(Cursor.EwResize) == 11
+    example cursor_number(Cursor.Hidden) == 20
+{
+    match cursor {
+        Cursor.Default => 0,
+        Cursor.Pointer => 1,
+        Cursor.Text => 2,
+        Cursor.Crosshair => 3,
+        Cursor.Move => 4,
+        Cursor.Grab => 5,
+        Cursor.Grabbing => 6,
+        Cursor.NotAllowed => 7,
+        Cursor.Wait => 8,
+        Cursor.Progress => 9,
+        Cursor.Help => 10,
+        Cursor.EwResize => 11,
+        Cursor.NsResize => 12,
+        Cursor.NeswResize => 13,
+        Cursor.NwseResize => 14,
+        Cursor.ColResize => 15,
+        Cursor.RowResize => 16,
+        Cursor.ZoomIn => 17,
+        Cursor.ZoomOut => 18,
+        Cursor.Copy => 19,
+        Cursor.Hidden => 20,
+    }
 }
 
 /// The runtime's number for `edge`.

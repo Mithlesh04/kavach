@@ -246,3 +246,22 @@ fn edges_are_numbered_as_std_window_numbers_them() {
     }
     assert_eq!(settings::edge(-1), D::SouthEast, "out of range");
 }
+
+#[test]
+fn cursors_are_numbered_as_std_window_numbers_them() {
+    use winit::window::CursorIcon as C;
+    let table = [
+        (0, Some(C::Default)),
+        (1, Some(C::Pointer)),
+        (2, Some(C::Text)),
+        (11, Some(C::EwResize)),
+        (14, Some(C::NwseResize)),
+        (19, Some(C::Copy)),
+        (20, None),
+        (21, Some(C::Default)),
+        (-1, Some(C::Default)),
+    ];
+    for (n, want) in table {
+        assert_eq!(settings::cursor(n), want, "cursor {n}");
+    }
+}
