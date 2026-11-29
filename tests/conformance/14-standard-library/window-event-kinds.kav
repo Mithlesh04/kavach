@@ -1,5 +1,5 @@
-// Rule: `Event` is `Closed`, `Resized`, `Scaled`, `Focused`, `Key`, `Text`, `MouseMoved`, `MouseButton`, `Wheel`, `Motion`, `PadConnected`, `PadGone`, `PadButton`, `PadAxis`, `Touch`, `Redraw`, `Woken`, `MouseEntered`, `MouseLeft`, `Composing` or `Moved`, with the fields the spec names.
-// Spec: 14.22
+// Rule: `Event` is `Closed`, `Resized`, `Scaled`, `Focused`, `Key`, `Text`, `MouseMoved`, `MouseButton`, `Wheel`, `Motion`, `PadConnected`, `PadGone`, `PadButton`, `PadAxis`, `Touch`, `Redraw`, `Woken`, `MouseEntered`, `MouseLeft`, `Composing`, `Moved`, `FileHovered`, `FileDropped` or `FileHoverEnded`, with the fields the spec names.
+// Spec: 14.22, 14.22.3
 // expect output: Touch(id: 3, x: 1.5, y: 2.5, phase: "Began", pressure: 1.0) 3 Began
 // expect output: PadAxis(pad: 0, axis: "LeftX", value: -1.0) LeftX
 // expect output: Redraw draw again
@@ -32,6 +32,9 @@ fn said(e: Event) -> String {
         Event.MouseLeft => "out",
         Event.Composing(text, _, _) => text,
         Event.Moved(x, y) => `moved to {x} {y}`,
+        Event.FileHovered(path) => `over: {path}`,
+        Event.FileDropped(path) => `dropped: {path}`,
+        Event.FileHoverEnded => "dragged away",
     }
 }
 

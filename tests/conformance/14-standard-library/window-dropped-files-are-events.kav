@@ -1,0 +1,31 @@
+// Rule: Files dragged onto a window come as events: `FileHovered(path)` for each file over it, `FileDropped(path)` for each file dropped, and `FileHoverEnded` when they leave without a drop.
+// Spec: 14.22.3
+// expect output: highlight on
+// expect output: open notes.txt
+// expect output: open plan.md
+// expect output: highlight on
+// expect output: highlight off
+
+use std.window
+
+fn react(e: Event) -> String {
+    match e {
+        Event.FileHovered(_) => "highlight on",
+        Event.FileHoverEnded => "highlight off",
+        Event.FileDropped(path) => `open {path}`,
+        _ => "",
+    }
+}
+
+fn main() {
+    const events = [
+        Event.FileHovered(path: "notes.txt"),
+        Event.FileDropped(path: "notes.txt"),
+        Event.FileDropped(path: "plan.md"),
+        Event.FileHovered(path: "photo.png"),
+        Event.FileHoverEnded,
+    ]
+    for e in events {
+        print(react(e))
+    }
+}

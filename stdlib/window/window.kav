@@ -25,7 +25,7 @@ pub type Modifiers {
 /// Something that happened to a window, or to a gamepad (spec 14.26).
 /// From `Key` to `Composing`, but `Redraw` and `Woken`, they come only
 /// after `listen_input()`.
-pub type Event = Closed | Resized(width: Int, height: Int) | Scaled(factor: Float) | Focused(on: Bool) | Key(key: String, down: Bool, name: String = "", repeat: Bool = false, modifiers: Modifiers = Modifiers()) | Text(text: String) | MouseMoved(x: Float, y: Float, modifiers: Modifiers = Modifiers()) | MouseButton(button: Int, down: Bool, clicks: Int = 1, modifiers: Modifiers = Modifiers()) | Wheel(x: Float, y: Float, pixels: Bool = false, phase: String = "Moved", modifiers: Modifiers = Modifiers()) | Motion(x: Float, y: Float) | PadConnected(pad: Int, name: String) | PadGone(pad: Int) | PadButton(pad: Int, button: String, down: Bool) | PadAxis(pad: Int, axis: String, value: Float) | Touch(id: Int, x: Float, y: Float, phase: String, pressure: Float) | Redraw | Woken | MouseEntered | MouseLeft | Composing(text: String, from: Int, to: Int) | Moved(x: Int, y: Int)
+pub type Event = Closed | Resized(width: Int, height: Int) | Scaled(factor: Float) | Focused(on: Bool) | Key(key: String, down: Bool, name: String = "", repeat: Bool = false, modifiers: Modifiers = Modifiers()) | Text(text: String) | MouseMoved(x: Float, y: Float, modifiers: Modifiers = Modifiers()) | MouseButton(button: Int, down: Bool, clicks: Int = 1, modifiers: Modifiers = Modifiers()) | Wheel(x: Float, y: Float, pixels: Bool = false, phase: String = "Moved", modifiers: Modifiers = Modifiers()) | Motion(x: Float, y: Float) | PadConnected(pad: Int, name: String) | PadGone(pad: Int) | PadButton(pad: Int, button: String, down: Bool) | PadAxis(pad: Int, axis: String, value: Float) | Touch(id: Int, x: Float, y: Float, phase: String, pressure: Float) | Redraw | Woken | MouseEntered | MouseLeft | Composing(text: String, from: Int, to: Int) | Moved(x: Int, y: Int) | FileHovered(path: String) | FileDropped(path: String) | FileHoverEnded
 
 /// A side or corner of a window, to resize it from (spec 14.22.3).
 pub type Edge = North | South | East | West | NorthEast | NorthWest | SouthEast | SouthWest
@@ -352,6 +352,7 @@ fn event_of(kind: Int, a: Float, b: Float, more: [Float], text: String) -> Event
     example event_of(16, 0.0, 0.0, [0.0, 0.0], "") == Event.Woken
     example event_of(19, 1.0, 2.0, [0.0, 0.0], "かな") == Event.Composing(text: "かな", from: 1, to: 2)
     example event_of(20, -1920.0, 40.0, [0.0, 0.0], "") == Event.Moved(x: -1920, y: 40)
+    example event_of(22, 0.0, 0.0, [0.0, 0.0], "notes.txt") == Event.FileDropped(path: "notes.txt")
 {
     match kind {
         0 => Event.Closed,
@@ -374,6 +375,9 @@ fn event_of(kind: Int, a: Float, b: Float, more: [Float], text: String) -> Event
         18 => Event.MouseLeft,
         19 => Event.Composing(text: text, from: Int(a), to: Int(b)),
         20 => Event.Moved(x: Int(a), y: Int(b)),
+        21 => Event.FileHovered(path: text),
+        22 => Event.FileDropped(path: text),
+        23 => Event.FileHoverEnded,
         _ => touch_of(a, b, text),
     }
 }

@@ -285,3 +285,17 @@ fn the_main_monitor_comes_first() {
     let numbers = monitor_numbers();
     assert_eq!(numbers.len(), monitor_names().len() * 6);
 }
+
+#[test]
+fn dropped_files_come_without_listening() {
+    let mut inbox = Inbox::default();
+    let path = std::path::PathBuf::from("notes.txt");
+    let mut dropped = plain(FILE_DROPPED, 0.0, 0.0);
+    dropped.text = "notes.txt".into();
+    let got = translate(WindowEvent::DroppedFile(path.clone()), &mut inbox);
+    assert_eq!(got, vec![dropped]);
+    let hovered = translate(WindowEvent::HoveredFile(path), &mut inbox);
+    assert_eq!(hovered[0].kind, FILE_HOVERED);
+    let ended = translate(WindowEvent::HoveredFileCancelled, &mut inbox);
+    assert_eq!(ended, vec![plain(FILE_HOVER_ENDED, 0.0, 0.0)]);
+}

@@ -52,6 +52,9 @@ A function that only draws needs no `Input`, so it can't read what a person type
 | `MouseLeft` | The pointer left the window |
 | `Composing(text: String, from: Int, to: Int)` | An input method is composing `text`, not yet typed: show it where the caret is, underlined. The part from character `from` to `to` is the one it works on, where its caret is when they are equal; both are -1 when it shows none. An empty `text` ends the composing: the `Text` typed, if any, comes next |
 | `Moved(x: Int, y: Int)` | It moved: its outer top-left corner is here, in pixels on the desktop (14.22.3) |
+| `FileHovered(path: String)` | A file being dragged is over the window (14.22.3) |
+| `FileDropped(path: String)` | A file was dropped on the window (14.22.3) |
+| `FileHoverEnded` | The files dragged left the window without a drop (14.22.3) |
 
 The events from `Key` to `Composing`, but `Redraw` and `Woken`, come only after `listen_input()`. Gamepad events come to every window that listens to input.
 
@@ -283,6 +286,35 @@ if let m = screens.first() {
 - The list is read when `monitors()` is called: call it again after a screen is connected or taken away.
 - **Wayland** names no main screen: there, `main` is `false` for each.
 
+### Dropped files
+
+A person can drag files from a file manager onto a window. Three events tell the program:
+
+| `Event` | When |
+|---|---|
+| `FileHovered(path: String)` | A file being dragged is over the window: one event for each file dragged |
+| `FileDropped(path: String)` | The file was dropped on the window: one event for each file |
+| `FileHoverEnded` | The files dragged left the window, or the drag was given up, without a drop |
+
+```kavach
+for e in win.events() {
+    match e {
+        Event.FileHovered(_) => highlight = true,
+        Event.FileHoverEnded => highlight = false,
+        Event.FileDropped(path) => {
+            highlight = false
+            open_file(path)            // reading it needs `Fs.read`
+        },
+        _ => {}
+    }
+}
+```
+
+- They come without `listen_input()`: a person who drops a file gives it to the program, so they aren't the keystrokes `Input` guards. Reading the file needs `Fs.read`, as any file does.
+- `path` is the file's full path, as the system gives it.
+- No `FileHoverEnded` comes after a drop.
+- **Wayland** gives no dropped files: none of these events come there.
+
 ## Open questions
 
 - macOS shows windows only from a program's first thread. Until the runtime gives that thread to the event loop, `window.open` there fails with `Unavailable`.
@@ -294,3 +326,4 @@ if let m = screens.first() {
 - For a maintainer's review (14.22.3): `Cursor`'s shapes are named as CSS names its cursors, as a user interface built like a web page knows them, and are a closed union, not text; a picture of the program's own as a pointer is left for later; `set_cursor` needs `Window`, not `Input`, as it changes what is shown, not what is read.
 - A monitor's work area, the part the task bar and docks leave free, isn't in `Monitor` yet: `winit` 0.30 doesn't give it, and reading it from each system needs `unsafe` Rust, which needs a decision record of its own. Until then a program leaves a margin at the screen's edges.
 - For a maintainer's review (14.22.3): `window.monitors()` is a function of the module, not of a window, so a program can choose a screen before it opens one; it needs `Window`; the main monitor comes first.
+- For a maintainer's review (14.22.3): dropped files come without `listen_input()`, as a person who drops a file gives it to the program; a drop gives paths, not the files' bytes, so reading them still needs `Fs.read`; text or pictures dragged from another program, and the place of the pointer during a drag, are left for later.
