@@ -306,3 +306,7 @@ FontFile,
 /// (`runtime/native/src/rt_window.rs`).
 WindowSet,
 WindowInfo,
+/// `window.monitors()` (spec 14.22.3): the screens as six numbers each,
+/// and the names of those last read (`runtime/native/src/rt_window.rs`).
+WindowMonitors,
+WindowMonitorNames,

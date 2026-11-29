@@ -78,6 +78,17 @@ crate::rt_data::entry!(kv_rt_window, |op, a, b, c, code, line| {
             win::set(a, b, ints(c));
             0
         }
+        RtOp::WindowMonitors => {
+            let numbers = win::monitor_numbers().iter().map(|f| f.to_bits()).collect();
+            alloc_slots(type_of(code), 0, numbers)
+        }
+        RtOp::WindowMonitorNames => {
+            let t = item(code);
+            let names = (win::monitor_names().into_iter())
+                .map(|s| new_str(s, t) as u64)
+                .collect();
+            alloc_slots(type_of(code), 0, names)
+        }
         RtOp::WindowInfo => {
             let got = win::info(a, b).into_iter().map(|v| v as u64).collect();
             alloc_slots(type_of(code), 0, got)

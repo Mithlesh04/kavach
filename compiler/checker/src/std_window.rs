@@ -33,6 +33,9 @@ impl Checker<'_> {
             // A window setting changed: which, and its numbers (14.22.3).
             "set_id" => (vec![id, p("which", &int), p("values", &ints)], Ty::Unit),
             "info_id" => (vec![id, p("which", &int)], ints),
+            // Six numbers a screen, and their names (14.22.3).
+            "monitors_id" => (vec![], Ty::List(Box::new(float.clone()))),
+            "monitor_names_id" => (vec![], Ty::List(Box::new(string.clone()))),
             "events_id" => (vec![id, p("wait", &boolean)], Ty::List(Box::new(float))),
             "texts_id" => (vec![id], Ty::List(Box::new(string))),
             "size_id" => (vec![id], Ty::List(Box::new(int))),

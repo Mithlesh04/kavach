@@ -73,6 +73,17 @@ impl<'a> Interp<'a> {
                 win::set(n, int(1), ints(2));
                 Value::Unit
             }
+            "monitors_id" => {
+                let numbers = win::monitor_numbers().into_iter().map(Value::Float);
+                Value::List(Rc::new(numbers.collect()))
+            }
+            "monitor_names_id" => {
+                let names = win::monitor_names()
+                    .iter()
+                    .map(|t| self.str_value(t))
+                    .collect();
+                Value::List(Rc::new(names))
+            }
             "info_id" => {
                 let got = win::info(n, int(1));
                 let got = got

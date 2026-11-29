@@ -89,7 +89,7 @@ win.run(e => match e {
 ```
 
 - The system's event loop runs on a thread of the runtime's own, so a slow frame never freezes a window.
-- `window.open_id`, `events_id`, `texts_id`, `listen_id`, `size_id`, `scale_id`, `set_title_id`, `set_fullscreen_id`, `lock_cursor_id`, `wake_id`, `text_input_id`, `caret_id`, `set_id`, `info_id` and `close_id` are what `open` and the methods are built on, by the window's number.
+- `window.open_id`, `events_id`, `texts_id`, `listen_id`, `size_id`, `scale_id`, `set_title_id`, `set_fullscreen_id`, `lock_cursor_id`, `wake_id`, `text_input_id`, `caret_id`, `set_id`, `info_id`, `monitors_id`, `monitor_names_id` and `close_id` are what `open` and the methods are built on, by the window's number.
 - Generated tests (11.5) skip functions that use `Window` or `Input`: there is no fake screen yet.
 
 ## 14.22.1 Waking and drawing again
@@ -258,6 +258,31 @@ fn hovered(win: AppWindow, over_text: Bool) uses Window {
 - Each system draws its own shapes. A shape it doesn't have shows as the nearest it has.
 - `Hidden` only hides the pointer. Unlike `lock_cursor` (14.22), it doesn't keep the pointer in the window, so it needs no `Input`.
 
+### Monitors
+
+`window.monitors() -> [Monitor]` gives the screens connected to the machine, the main one first, so a program can place a window on one, or size it to fit. It needs `Window`, and gives `[]` where the system shows no windows.
+
+`Monitor` is a record:
+
+| Field | Holds |
+|---|---|
+| `name: String` | The name the system gives the screen, `""` where it gives none |
+| `x: Int`, `y: Int` | Where its top-left corner is, in pixels on the desktop |
+| `width: Int`, `height: Int` | Its size, in pixels |
+| `scale: Float` | How many pixels make one point on it, as `win.scale()` says for a window on it |
+| `main: Bool` | Whether it is the main screen, whose top-left corner is the desktop's `(0, 0)` |
+
+```kavach
+const screens = window.monitors()
+if let m = screens.first() {
+    // In the middle of the main screen.
+    const win = try window.open("Centered", 800, 600, position: (x: m.x + (m.width - 800) / 2, y: m.y + (m.height - 600) / 2))
+}
+```
+
+- The list is read when `monitors()` is called: call it again after a screen is connected or taken away.
+- **Wayland** names no main screen: there, `main` is `false` for each.
+
 ## Open questions
 
 - macOS shows windows only from a program's first thread. Until the runtime gives that thread to the event loop, `window.open` there fails with `Unavailable`.
@@ -267,3 +292,5 @@ fn hovered(win: AppWindow, over_text: Bool) uses Window {
 - For a maintainer's review (14.22.3): window settings are named arguments of `window.open` with defaults, not a settings record, as `audio.play` takes its own; sizes and positions are in pixels, as `size()` is, not in points; `0` on a side of `set_min_size` or `set_max_size` removes that side's limit; `Moved` comes without `listen_input()`, as `Resized` does.
 - For a maintainer's review (14.22.3): a borderless window is `decorated: false`, as `winit` names it; `start_drag` and `start_resize` hand the move to the system, as each system's own title bar does, rather than the program moving the window at each `MouseMoved`, which lags and can't cross onto another monitor smoothly; `Edge` names the sides by the compass, as `winit` does.
 - For a maintainer's review (14.22.3): `Cursor`'s shapes are named as CSS names its cursors, as a user interface built like a web page knows them, and are a closed union, not text; a picture of the program's own as a pointer is left for later; `set_cursor` needs `Window`, not `Input`, as it changes what is shown, not what is read.
+- A monitor's work area, the part the task bar and docks leave free, isn't in `Monitor` yet: `winit` 0.30 doesn't give it, and reading it from each system needs `unsafe` Rust, which needs a decision record of its own. Until then a program leaves a margin at the screen's edges.
+- For a maintainer's review (14.22.3): `window.monitors()` is a function of the module, not of a window, so a program can choose a screen before it opens one; it needs `Window`; the main monitor comes first.

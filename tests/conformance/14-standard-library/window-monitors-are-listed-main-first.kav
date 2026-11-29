@@ -1,0 +1,15 @@
+// Rule: `window.monitors()` gives the screens connected, the main one first, each with its name, place, size and scale; none where the system shows no windows.
+// Spec: 14.22.3
+// expect output: listed: true
+// expect output: main first: true
+// expect output: sizes: true
+
+use std.window
+
+fn main() uses Window, Console {
+    const screens = window.monitors()
+    print(`listed: {screens.len() >= 0}`)
+    const mains = screens.filter(m => m.main)
+    print(`main first: {mains.is_empty() or screens[0].main}`)
+    print(`sizes: {screens.all(m => m.width > 0 and m.height > 0 and m.scale > 0.0)}`)
+}

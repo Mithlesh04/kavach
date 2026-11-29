@@ -1,0 +1,12 @@
+// Rule: Listing the screens needs `Window`.
+// Spec: 14.22.3, 8.1
+// expect compile error
+
+use std.window
+
+pub fn screen_count() -> Int uses Console {
+    window.monitors().len()      // error: `screen_count` uses Window (through `monitors`), but its `uses` clause doesn't list it
+}
+
+fn main() {
+}

@@ -265,3 +265,23 @@ fn cursors_are_numbered_as_std_window_numbers_them() {
         assert_eq!(settings::cursor(n), want, "cursor {n}");
     }
 }
+
+#[test]
+fn the_main_monitor_comes_first() {
+    let screen = |name: &str, main: f64| Monitor {
+        name: name.into(),
+        numbers: [0.0, 0.0, 1920.0, 1080.0, 1.0, main],
+    };
+    let mut all = vec![
+        screen("left", 0.0),
+        screen("main", 1.0),
+        screen("right", 0.0),
+    ];
+    monitors::main_first(&mut all);
+    let names: Vec<&str> = all.iter().map(|m| m.name.as_str()).collect();
+    assert_eq!(names, ["main", "left", "right"]);
+    // Read from the system, or none where it shows no windows: names
+    // and numbers always agree.
+    let numbers = monitor_numbers();
+    assert_eq!(numbers.len(), monitor_names().len() * 6);
+}

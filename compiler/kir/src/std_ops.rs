@@ -63,6 +63,8 @@ pub(crate) fn std_op(module: &str, name: &str) -> Option<RtOp> {
         ("window", "caret_id") => RtOp::WindowCaret,
         ("window", "set_id") => RtOp::WindowSet,
         ("window", "info_id") => RtOp::WindowInfo,
+        ("window", "monitors_id") => RtOp::WindowMonitors,
+        ("window", "monitor_names_id") => RtOp::WindowMonitorNames,
         ("input", "start_id") => RtOp::InputStart,
         ("input", "pads_id") => RtOp::InputPads,
         ("input", "names_id") => RtOp::InputNames,

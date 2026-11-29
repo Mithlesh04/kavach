@@ -21,6 +21,7 @@ use winit::window::{CursorGrabMode, Fullscreen, Window, WindowId};
 
 mod events;
 mod inbox;
+mod monitors;
 mod settings;
 pub use events::*;
 use inbox::{Inbox, hub};
@@ -28,6 +29,7 @@ pub use inbox::{
     Waker, deliver_input, frame_shown, listen_input, on_event, ready, scale, size, take,
     take_numbers, texts, wake,
 };
+pub use monitors::Monitor;
 pub use settings::Settings;
 
 /// How long the event loop waits for a frame after a `Redraw`, while the
@@ -40,6 +42,8 @@ enum Command {
     Title(i64, String),
     /// A change `set_id` makes (spec 14.22.3): which, and its numbers.
     Set(i64, i64, Vec<i64>),
+    /// The screens connected (spec 14.22.3).
+    Monitors(mpsc::Sender<Vec<Monitor>>),
     Fullscreen(i64, bool),
     LockCursor(i64, bool),
     /// Input methods on or off (spec 14.22.2).
@@ -136,6 +140,9 @@ impl ApplicationHandler<Command> for App {
         match command {
             Command::Open(title, settings, reply) => {
                 let _ = reply.send(self.open(el, &title, &settings));
+            }
+            Command::Monitors(reply) => {
+                let _ = reply.send(monitors::read(el));
             }
             Command::Set(n, settings::CURSOR, values) => {
                 if let Some(w) = self.windows.get(&n) {
@@ -303,6 +310,27 @@ pub fn info(n: i64, which: i64) -> Vec<i64> {
         }
         _ => Vec::new(),
     }
+}
+
+/// The screens connected, the main one first, as six numbers each: the
+/// position, the size, the scale, and 1 for the main one (spec 14.22.3).
+/// None where the system shows no windows. Their names wait for
+/// `monitor_names`.
+pub fn monitor_numbers() -> Vec<f64> {
+    let (reply, answer) = mpsc::channel();
+    let sent = proxy().is_ok_and(|p| p.send_event(Command::Monitors(reply)).is_ok());
+    let all = if sent {
+        answer.recv().unwrap_or_default()
+    } else {
+        Vec::new()
+    };
+    *monitors::names() = all.iter().map(|m| m.name.clone()).collect();
+    all.iter().flat_map(|m| m.numbers).collect()
+}
+
+/// The names of the screens `monitor_numbers` read last.
+pub fn monitor_names() -> Vec<String> {
+    monitors::names().clone()
 }
 
 pub fn lock_cursor(n: i64, on: bool) {
