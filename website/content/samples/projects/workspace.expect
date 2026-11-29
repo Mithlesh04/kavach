@@ -9,9 +9,8 @@ $ kavach test --seed 7
 1 passed, 0 failed
 seed 7
 ✓ pens  200 cases
-1 functions   1 ✓   0 ✗   0 weakly tested
+1 function   1 ✓   0 ✗   0 weakly tested
 == packages/shop
-0 passed, 0 failed
 seed 7
 0 functions   0 ✓   0 ✗   0 weakly tested
 $ kavach run packages/shop/src/main.kav

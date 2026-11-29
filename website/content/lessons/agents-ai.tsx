@@ -177,6 +177,12 @@ export const aiFailsDoc: LessonDoc = {
         <li>Each wait is a random time between half and all of that, so calls turned away together don&apos;t all come back together.</li>
         <li>When the provider says how long to wait (Anthropic&apos;s <C>retry-after</C> header), the wait is at least that long, but never longer than the <C>Model</C>&apos;s <C>timeout</C>.</li>
         <li>What is sent again depends on the kind, not on the status alone. <C>QuotaUsedUp</C>, <C>BadKey</C>, <C>NotFound</C>, <C>BadRequest</C>, <C>Refused</C> and <C>CutOff</C> are never sent again: waiting can&apos;t change them.</li>
+        <li>
+          A reply is read to at most 32 MB, so a broken or hostile endpoint can&apos;t fill the memory. A larger one
+          fails with <C>Failed(status: 0, …)</C>, whose message names the limit, and is not sent again. A Google token
+          fetch has the same limit.{" "}
+          <SrcRef file="runtime/net/src/ai/tests/hostile_replies.rs" line={77} symbol="a_reply_past_the_limit_is_refused" label="tested" />
+        </li>
       </ul>
       <H2>One gate for each provider and key</H2>
       <P>

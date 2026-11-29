@@ -150,6 +150,12 @@ export const taskFailsDoc: LessonDoc = {
         </li>
         <li>An error that a <C>.wait()</C> read, as in the first example, is not printed again.</li>
         <li>
+          When the program ends early instead, by a stop (Ctrl+C), a panic or <C>cli.exit</C>, native code prints
+          these errors in their plain form, without the <Link href="/docs/basics/output/how-values-print/#your-own-form">Display</Link>{" "}
+          the error&apos;s type gives: that code may need state the stop has already let go of.{" "}
+          <SrcRef file="runtime/native/src/rt_task_errors.rs" line={36} symbol="unread_at_exit" />
+        </li>
+        <li>
           An agent&apos;s event that runs again after a restart says so instead, with the event&apos;s number:{" "}
           <C>error in an event run again after a restart: …</C>. See{" "}
           <Link href="/docs/agents/audit-log/">the audit log</Link>.

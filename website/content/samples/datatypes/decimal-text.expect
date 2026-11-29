@@ -1,0 +1,4 @@
+19.99
+2500
+fails: `1e999999999` is not a valid Decimal
+fails: `ten` is not a valid Decimal

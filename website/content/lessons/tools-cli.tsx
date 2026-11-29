@@ -6,7 +6,7 @@ import { SrcRef } from "@/components/src-ref";
 import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
-import { fileFigure, fileTables, specBlock, specBlockWith } from "@/lib/spec-tables";
+import { fileFigure, fileTables, specBlockWith } from "@/lib/spec-tables";
 import { H2, Note, P, SpecCode } from "./parts";
 import { Table } from "./spec-table";
 
@@ -32,9 +32,9 @@ const today: [cmd: string, does: string][] = [
   ["kavach test --deep", "many more generated cases, for a run at night or before a release"],
   ["kavach test --keep", "turn each found case that now passes into an example on its function"],
   ["kavach check [file.kav]", "only check for errors; --format json for tools"],
-  ["kavach fmt [--check]", "format every file, or report the ones that aren't"],
-  ["kavach fix <files or folders>", "apply the fixes that have one right answer and add no error"],
-  ["kavach audit", "list unsafe code, revealed secrets, audited calls and capability use"],
+  ["kavach fmt [files or folders] [--check]", "set the layout of the files given, or of the project's src/ and tests/; --check only lists the ones not formatted"],
+  ["kavach fix <files or folders>", "apply the fixes that have one right answer and add no error, renames of names in the wrong style among them"],
+  ["kavach audit [--fail-on-unsafe]", "list unsafe code, revealed secrets, audited calls and the program's capability use; --fail-on-unsafe fails when there is unsafe code"],
   ["kavach approvals", "list the agents' requests that wait for a person"],
   ["kavach approve <id> --as <name>", "approve a waiting request; kavach deny <id> --as <name> [--reason …] refuses it"],
   ["kavach proto file.kav", "print the .proto file for the program's types"],
@@ -48,6 +48,7 @@ const today: [cmd: string, does: string][] = [
 
 const later = ["kavach repl and kavach eval", "kavach api check", "kavach build --release"];
 const help = loadProject("tools/help", ["src/main.kav"]);
+const unknown = loadProject("tools/unknown", []);
 
 // ---------- The kavach Command ----------
 
@@ -80,6 +81,11 @@ export const commandDoc: LessonDoc = {
       <P>Forgot a command&apos;s options? Add <C>--help</C> to it:</P>
       <Terminal session={help.output ?? ""} />
       <P>
+        A command <C>kavach</C> doesn&apos;t know names the closest one it does. A known command given arguments it
+        doesn&apos;t take prints its own usage, not every command&apos;s. Both end with exit code 2:
+      </P>
+      <Terminal session={unknown.output ?? ""} />
+      <P>
         <C>kavach run --watch</C> looks at the project&apos;s <C>src/</C> folder (or the folder of the one file given)
         and its <C>kavach.toml</C>. When one changes, it stops the running program, prints{" "}
         <C>-- changed: src/orders.kav, running again</C>, and starts it again. Ctrl+C stops it. It is for working on a
@@ -111,10 +117,11 @@ export const commandDoc: LessonDoc = {
         <SrcRef file="compiler/backend/wgsl/src/lib.rs" line={254} symbol="attach" />
         <SrcRef file="compiler/backend/llvm/src/lib.rs" line={165} symbol="opt" />
       </div>
-      <Note>Coming later, as spec 10.5 describes: {later.join(", ")}.</Note>
+      <Note>Coming later, as spec 10.5 describes: {later.join(", ")}. Until then, each says it is not built yet.</Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · command line" />
         <SrcRef file="tools/cli/tests/hot.rs" label="--hot, tested" />
+        <SrcRef file="tools/cli/tests/usage.rs" symbol="an_unknown_command_names_the_closest" line={33} label="unknown commands, tested" />
       </div>
     </>
   ),
@@ -164,11 +171,11 @@ const fixes: { key: string; mistake: React.ReactNode; writes: React.ReactNode }[
   { key: "odd", mistake: <><C>x % 2 == 1</C>, the odd test that is wrong for negative numbers</>, writes: <C>x % 2 != 0</C> },
   { key: "const", mistake: <>A <C>const</C> that is changed</>, writes: <C>let</C> },
   { key: "uses", mistake: <>A <C>pub</C> function that uses a capability without saying so</>, writes: <>the <C>uses</C> it needs, such as <C>uses Fs.read</C></> },
+  { key: "names", mistake: <>A <Link href="/docs/basics/syntax/names/">name in the wrong style</Link>, such as <C>totalPrice</C></>, writes: <>the name in the right style, <C>total_price</C>, at the declaration and every use</> },
 ];
 const formatted = loadProject("tools/fmt", ["src/main.kav"]);
 // The spec's own example: the commit in it changes with every compiler, so no sample could hold it still.
-const versionShown = specBlock("10-modules-and-packages/05-command-line.md", "10.5");
-if (!versionShown.includes("kavach version")) throw new Error("spec 10.5: its first code block is no longer the kavach version example");
+const versionShown = specBlockWith("10-modules-and-packages/05-command-line.md", "10.5", "$ kavach version");
 
 export const runDoc: LessonDoc = {
   lead: "kavach run checks a program and runs it at once, like a script. Words after -- go to the program.",
@@ -374,6 +381,7 @@ export const fixDoc: LessonDoc = {
         </table>
       </div>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A rename leaves two names alone, and says so in a <C>note:</C> line: a <C>pub</C> name, which other files may use, and one whose right spelling is already taken.</li>
         <li><strong className="text-ink">It never makes an edit that adds an error.</strong> A fix that wouldn&apos;t compile where it is, such as a replacement that isn&apos;t imported there, is left, with its message.</li>
         <li>A fix that may be wrong is left to you. A misspelled name has a closest match, but it may not be the one you meant, so only the editor offers &quot;Change to <C>total</C>&quot;, and you choose. The same holds for a <C>let</C> that hides another variable.</li>
         <li>The editor offers every fix one at a time, as quick fixes: see <Link href="/docs/tools/editor-setup/">Editor Setup</Link>.</li>
@@ -395,9 +403,10 @@ export const formatterDoc: LessonDoc = {
       <CodeBlock code={formatted.files[0].code} file="src/main.kav, before" />
       <Terminal session={formatted.output ?? ""} />
       <P>
-        After <C>kavach fmt</C>, the body is indented 4 spaces, the two blank lines in a row become one, and{" "}
-        <C>totalPrice</C> is renamed <C>total_price</C> everywhere. It sets only the layout of lines, never what is on
-        them:
+        After <C>kavach fmt</C>, the body is indented 4 spaces, and the two blank lines in a row become one. It sets
+        only the layout of lines, never what is on them, so it never renames: <C>totalPrice</C> is still there, and{" "}
+        <Link href="/docs/tools/the-kavach-command/fix/">kavach fix</Link> renames it, with every use. What{" "}
+        <C>kavach fmt</C> sets:
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>4 spaces for each open <C>{"{"}</C>, <C>[</C> or <C>(</C>; several opened on one line count once.</li>
@@ -408,10 +417,16 @@ export const formatterDoc: LessonDoc = {
       </ul>
       <P>
         <C>--check</C> changes nothing: it lists the files that aren&apos;t formatted and fails, for a check before
-        code is merged. It also fixes names to the language&apos;s style, renaming a declaration and every use, except
-        a <C>pub</C> name, which other files may use.
+        code is merged. Without files or folders, <C>kavach fmt</C> formats the project&apos;s <C>src/</C> and{" "}
+        <C>tests/</C>; given some, it formats those <C>.kav</C> files, and every one in those folders. An option it
+        doesn&apos;t know, or a path that is neither a <C>.kav</C> file nor a folder, is an error, and nothing is
+        written.
       </P>
-      <div><SrcRef file="docs/spec/12-maintainability.md" label="spec 12.7 · one way to write it" /></div>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/12-maintainability.md" label="spec 12.7 · one way to write it" />
+        <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · kavach fmt" />
+        <SrcRef file="tools/cli/tests/fmt.rs" label="tested" />
+      </div>
     </>
   ),
 };

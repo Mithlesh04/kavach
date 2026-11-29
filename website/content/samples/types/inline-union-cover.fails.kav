@@ -1,0 +1,6 @@
+fn main() {
+    const x: String | Int = 3
+    match x {
+        s: String => print(s),
+    }
+}

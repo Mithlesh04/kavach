@@ -101,6 +101,10 @@ export const unionsDoc: LessonDoc = {
       <P>A union whose variants carry nothing is an enum. It can list its variants, name them, and read them back from text:</P>
       <Ex name="records/sub-enum" />
       <Note>Other languages call these enums, tagged unions, sum types or variants.</Note>
+      <P>
+        To hold a value of one of a few types that already exist, with no cases to name, write them joined by{" "}
+        <C>|</C>: <C>String | Int</C>. See <Link href="/docs/types/unions/inline-unions/">Inline unions</Link>.
+      </P>
       <H2>Values on variants</H2>
       <P>
         Each variant of an enum may carry a <strong>value</strong>: a whole number, for wire formats, files and C, as{" "}
@@ -360,6 +364,14 @@ export const interfaceValuesDoc: LessonDoc = {
         methods can be used on such a value. To tell a closed set of types apart, use a{" "}
         <Link href="/docs/types/unions/">union</Link> instead.
       </P>
+      <H2>Which type it holds: is</H2>
+      <P>
+        <C>s is Circle</C> asks whether <C>s</C> holds a <C>Circle</C>. Inside <C>if s is Circle {"{ … }"}</C>,{" "}
+        <C>s</C> is a <C>Circle</C>, so its fields can be read. It works on a declared union&apos;s variants too, and
+        on <Link href="/docs/types/unions/inline-unions/">inline unions</Link>:
+      </P>
+      <Ex name="types/is-interface" />
+      <SrcRef file="tests/conformance/02-types/is-checks-an-interface-value.kav" label="is, tested" />
       <H2>Maybe a value</H2>
       <P>
         An interface can be <Link href="/docs/types/optionals/">optional</Link> too: <C>Describe?</C> holds a value

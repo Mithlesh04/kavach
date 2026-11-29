@@ -85,7 +85,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["Methods", "2.5"],
     ["Method Chains", "1.1"],
     ["Extend", "2.5"],
-    ["Unions", "2.6", ["Declaring", "Matching a union"]],
+    ["Unions", "2.6", ["Declaring", "Matching a union", "Inline unions"]],
     ["Optionals", "2.7", ["What an optional is", "Reading one safely"]],
     ["Anonymous Records", "2.14"],
     ["Generics", "2.9"],

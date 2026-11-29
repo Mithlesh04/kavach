@@ -72,7 +72,7 @@ export const guideDataDoc: LessonDoc = {
       </P>
       <Terminal session={first.said("test --seed 7")} />
       <P>
-        The case is two sales of a negative number of units, huge ones. No real sale is like that, so the fix is to say
+        The case is two sales of a negative number of units, one of them huge. No real sale is like that, so the fix is to say
         so in the type: <C>units: Int&lt;range: 0..=1_000_000&gt;</C>. Generated sales then stay in that range, and
         the same line refuses a negative count in the CSV (step 5).
         A total can be larger than one sale, so it is summed as a plain <C>Int</C>:{" "}

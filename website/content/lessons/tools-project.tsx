@@ -417,6 +417,12 @@ export const queryDoc: LessonDoc = {
         can touch a capability, here only <C>main</C>, which prints; <C>fails BankError</C> lists those that can fail
         with an error.
       </P>
+      <P>
+        <C>query type</C> also takes a variable and a line, <C>cell:3</C>, and gives its type there, narrowed where{" "}
+        <Link href="/docs/types/unions/inline-unions/"><C>is</C></Link> narrows it. A built-in type&apos;s name gives
+        its methods:
+      </P>
+      <Files name="tools/query-narrow" first={["src/main.kav"]} />
     </>
   ),
 };
@@ -444,6 +450,7 @@ export const mcpDoc: LessonDoc = {
         <li>It runs on your machine and talks over standard input and output: your code never leaves the machine.</li>
         <li>Add it to an assistant as an MCP server whose command is <C>kavach mcp</C>.</li>
         <li>Inside a project, answers come from an index kept in <C>.kavach/index</C>, so they are quick.</li>
+        <li>A file is compiled as <C>kavach check</C> compiles it: with the project&apos;s other files, its <C>kavach.toml</C> and its dependencies. So its <C>kavach_check</C> tool says what <C>kavach check</C> says, and each message carries its fix where the compiler knows one. <SrcRef file="tools/ai/tests/mcp.rs" symbol="a_project_checks_as_the_cli_checks_it" line={126} label="tested" /></li>
         <li><Cell text={fileFigure("docs/spec/13-ai-tooling.md", /(A `run` or `test` that is still going after [^:]+):/)} />. A model&apos;s code that never ends can&apos;t hold the server. <SrcRef file="tools/ai/tests/mcp.rs" symbol="a_run_that_never_ends_is_stopped" line={100} label="tested" /></li>
       </ul>
       <Note>The site also serves <Link href="/llms.txt">llms.txt</Link>: a short guide to the whole language that an assistant reads once.</Note>

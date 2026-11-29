@@ -1,0 +1,14 @@
+use std.image
+
+fn main() {
+    // 100 x 100 pixels, four numbers each: 40,000 bytes of pixels.
+    const file = image.png(image.new(100, 100, (0..40_000).map(_ => UInt8(200))))
+    print(`the file is {file.len()} bytes`)
+    const small = image.decode(file, most: 10_000) catch e => {
+        print(e)
+        image.new(1, 1, [0, 0, 0, 0])
+    }
+    print(`{small.width} x {small.height}`)
+    const whole = image.decode(file) catch _ => small
+    print(`{whole.width} x {whole.height}`)
+}

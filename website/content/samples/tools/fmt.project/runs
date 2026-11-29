@@ -1,3 +1,4 @@
 fmt --check
 fmt
 fmt --check
+fix src

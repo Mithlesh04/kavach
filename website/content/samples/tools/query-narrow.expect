@@ -1,0 +1,11 @@
+$ kavach query type cell:1 src/main.kav
+cell: String | Int
+$ kavach query type cell:3 src/main.kav
+cell: String
+$ kavach query type cell:5 src/main.kav
+cell: Int
+$ kavach query type Bool src/main.kav
+Bool (built in)
+bit_and(a: Bool) -> Bool
+bit_not() -> Bool
+bit_or(a: Bool) -> Bool

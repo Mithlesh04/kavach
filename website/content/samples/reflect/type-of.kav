@@ -1,0 +1,29 @@
+use std.reflect
+use std.reflect.{Kind}
+
+type Order {
+    id: Int
+    total: Float
+}
+
+fn kind_of(t: reflect.Type) -> String {
+    match t.kind {
+        Kind.String => "text",
+        Kind.List => "a list",
+        Kind.Record => "a record",
+        _ => "something else",
+    }
+}
+
+fn main() {
+    const t = reflect.type_of([2, 3, 4])
+    print(t)
+    print(t.kind)
+    print(reflect.type_of({"a": 1.5}).name)
+    const name: String? = "Asha"
+    print(reflect.type_of(name))
+    const o = Order(id: 7, total: 499.0)
+    print(reflect.type_of(o) == Order)
+    print(kind_of(reflect.type_of(o)))
+    print(kind_of(reflect.type_of("hi")))
+}

@@ -109,7 +109,7 @@ export const frozenDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 2.20 · frozen values" />
         <SrcRef file="docs/decisions/0141-freeze.md" label="decision 0141" />
-        <SrcRef file="compiler/checker/src/collect.rs" line={461} symbol="Frozen" />
+        <SrcRef file="compiler/checker/src/collect.rs" line={339} symbol="Frozen" />
       </div>
     </>
   ),

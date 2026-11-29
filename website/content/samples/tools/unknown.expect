@@ -1,0 +1,7 @@
+$ kavach chek
+error: unknown command `chek`; did you mean `check`?
+`kavach --help` lists the commands
+$ kavach check src/main.kav extra.kav
+error: `kavach check` doesn't take these arguments; its usage:
+  kavach check <file.kav>   only check it for errors
+  kavach check --format json <file.kav>   one compact JSON line per message

@@ -1,0 +1,11 @@
+fn read(text: String) -> String {
+    const d = Decimal(text) catch e => return `fails: {e}`
+    `{d}`
+}
+
+fn main() {
+    print(read("19.99"))
+    print(read("2.5e3"))
+    print(read("1e999999999"))
+    print(read("ten"))
+}

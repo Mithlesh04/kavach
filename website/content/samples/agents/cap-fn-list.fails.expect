@@ -1,0 +1,1 @@
+error: this function value's type sets no `uses` limit, so it can't be given where nothing is allowed: write `uses` in its type (spec 3.4)

@@ -1,0 +1,20 @@
+// How deep a value is wrapped in lists.
+fn depth<T>(x: T, n: Int) -> Int {
+    if n == 0 {
+        return 0
+    }
+    1 + depth([x], n - 1)
+}
+
+// The types only change places.
+fn swap<A, B>(a: A, b: B, n: Int) -> Int {
+    if n == 0 {
+        return 0
+    }
+    1 + swap(b, a, n - 1)
+}
+
+fn main() {
+    print(swap(1, "one", 3))
+    print(depth(1, 3))
+}

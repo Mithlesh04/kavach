@@ -1,0 +1,5 @@
+fn main() {
+    const names = ["Asha", "Ravi"]
+    const cells: [String | Int] = names
+    print(cells)
+}

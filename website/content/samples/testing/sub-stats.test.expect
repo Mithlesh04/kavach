@@ -1,4 +1,3 @@
-0 passed, 0 failed
 seed 7
 ✗ average: panicked (division by zero)
     stats.kav:6   total / xs.len()
@@ -11,6 +10,6 @@ seed 7
     3. Use a default. Add: if xs.len() == 0 { return … }
        Choose this if a default is a correct answer.
   saved to tests/found/stats.kavf  (replayed on every run)
-1 functions   0 ✓   1 ✗   0 weakly tested
+1 function   0 ✓   1 ✗   0 weakly tested
 nothing checked by hand (no example, ensure, invariant or test) in:
   stats.kav

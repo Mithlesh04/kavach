@@ -128,6 +128,7 @@ import {
   arithmeticDoc, assignmentDoc, booleansDoc, comparisonDoc, exactDoc, logicalDoc, mathDoc, mathFunctionsDoc,
   operatorsDoc, precedenceDoc, roundingDoc,
 } from "./basics-operators";
+import { inlineUnionsDoc } from "./types-inline-unions";
 import { elseIfDoc, guardsDoc, ifDoc, ifLetDoc, ifOnlyDoc, ifValueDoc, matchDoc, matchValuesDoc, patternsDoc } from "./basics-if";
 
 export const lessons: Record<string, LessonDoc> = {
@@ -293,6 +294,7 @@ export const lessons: Record<string, LessonDoc> = {
   "types/unions": unionsDoc,
   "types/unions/declaring": declareUnionDoc,
   "types/unions/matching-a-union": matchUnionDoc,
+  "types/unions/inline-unions": inlineUnionsDoc,
   "types/optionals": optionalsDoc,
   "types/optionals/what-an-optional-is": optionalWhatDoc,
   "types/optionals/reading-one-safely": optionalReadDoc,

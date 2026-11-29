@@ -1,0 +1,16 @@
+fn shout(a: String | Int) -> String {
+    if a is String {
+        a.upper()
+    } else {
+        `{a + 1}`
+    }
+}
+
+fn main() {
+    print(shout("hello"))
+    print(shout(41))
+    const b: String | Int = "kavach"
+    if b is String and b.len() > 3 {
+        print(`{b} is a long word`)
+    }
+}

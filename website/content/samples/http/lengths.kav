@@ -1,0 +1,29 @@
+use std.http
+use std.net
+
+// A server that answers every request with `head` and then `hello`, and closes.
+fn raw(listener: Listener, head: String) ! NetError uses Net {
+    while true {
+        const conn = try listener.accept()
+        const _asked = try conn.read()
+        try conn.write(`HTTP/1.1 200 OK\u{D}\n{head}\u{D}\n\u{D}\nhello`.bytes())
+        conn.close()
+    }
+}
+
+// What `GET` on `listener`'s server gives.
+fn fetch(listener: Listener) -> String uses Net {
+    match http.get(`http://{listener.address()}/`) {
+        ok(page) => `{page.status}, "{page.body.text() ?? ""}"`,
+        err(e) => `{e}`,
+    }
+}
+
+fn main() ! Error {
+    const no_length = try net.listen("127.0.0.1:0")
+    const _a = spawn raw(no_length, "connection: close")
+    print(`no length: {fetch(no_length)}`)
+    const bad_length = try net.listen("127.0.0.1:0")
+    const _b = spawn raw(bad_length, "content-length: abc")
+    print(`bad length: {fetch(bad_length)}`)
+}

@@ -1,0 +1,4 @@
+query type cell:1 src/main.kav
+query type cell:3 src/main.kav
+query type cell:5 src/main.kav
+query type Bool src/main.kav

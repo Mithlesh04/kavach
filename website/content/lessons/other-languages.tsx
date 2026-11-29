@@ -17,6 +17,7 @@ const money = loadProject("interop/sprintf.native", ["src/main.kav"]);
 const loadedUnsafe = loadProject("interop/loaded-unsafe.fails", ["src/main.kav"]);
 const mathlib = loadSample("interop/mathlib.lib");
 const audit = loadProject("agents/audit-cmd", ["src/main.kav"]);
+const auditUnsafe = loadProject("agents/audit-unsafe", ["src/main.kav"]);
 
 /** A native project's main file, with what it printed. */
 function Native({ run }: { run: ReturnType<typeof loadProject> }) {
@@ -256,7 +257,7 @@ export const auditDoc: LessonDoc = {
               ["unsafe code", "every unsafe block: raw memory and C calls, which Kavach can't check"],
               ["revealed secrets", "every reveal(…), where a secret value is let out on purpose"],
               ["audited calls", "every call of an audited fn, which makes a checked value such as a sql\"…\" Query from text known only when the program runs"],
-              ["capability use", "each function and the capabilities it uses: files, network, terminal, AI…"],
+              ["capability use", "each function of the program and its dependencies, and the capabilities it uses: files, network, terminal, AI…"],
             ].map(([s, l]) => (
               <tr key={s} className="border-b border-line align-top">
                 <td className="py-2 pr-4 whitespace-nowrap">{s}</td>
@@ -272,6 +273,23 @@ export const auditDoc: LessonDoc = {
         <Link href="/docs/memory/unsafe/">Unsafe</Link> and{" "}
         <Link href="/docs/tools/tagged-literals/#text-known-only-when-the-program-runs">audited fn</Link>.
       </P>
+      <P>
+        Capability use lists your program&apos;s functions and its dependencies&apos;, not the standard
+        library&apos;s. What the standard library uses shows on the functions that call it: <C>fn main: Console</C>{" "}
+        above is there because <C>main</C> prints.
+      </P>
+      <H2>Failing a build on unsafe code</H2>
+      <P>
+        With <C>--fail-on-unsafe</C>, the audit ends with exit code 1 when it lists any unsafe code, so a CI job can
+        refuse it. Here a package calls C&apos;s <C>cbrt</C>:
+      </P>
+      <CodeBlock code={auditUnsafe.files[0].code} file="src/main.kav" />
+      <Terminal session={auditUnsafe.output ?? ""} />
+      <P>Without unsafe code, the same command lists the rest and ends with exit code 0.</P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · kavach audit" />
+        <SrcRef file="tools/cli/tests/audit.rs" symbol="audit_lists_what_the_program_has_and_can_fail_on_unsafe" line={98} label="tested" />
+      </div>
     </>
   ),
 };

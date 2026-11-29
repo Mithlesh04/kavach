@@ -99,6 +99,7 @@ export const httpCallDoc: LessonDoc = {
         <li><C>BadUrl</C>: not an <C>http://</C> or <C>https://</C> address.</li>
         <li><C>Status(code)</C>: the server answered, but not with success (from the JSON helpers).</li>
         <li><C>BadMessage</C>, <C>BadJson</C>: the answer was broken, or not the JSON you asked for.</li>
+        <li><C>TooLarge(field, limit)</C>: the answer was larger than the client takes (below).</li>
       </ul>
       <Note>
         Every network wait has a time limit, so a server that stops answering can&apos;t hang your program: see{" "}
@@ -116,6 +117,43 @@ export const httpCallDoc: LessonDoc = {
         <li>On a <Link href="/docs/networks/http/sessions/">session</Link>, <C>s.request(method, path, …)</C> does the same on its connection.</li>
       </ul>
       <SrcRef file="tests/conformance/14-standard-library/http-requests-take-any-method-and-headers.kav" label="tested" />
+      <H2>Limits on the answer</H2>
+      <P>
+        A server can be broken or hostile too. One that sends headers or a body without end would make a client read
+        until its memory runs out. So every answer a client reads is held to <C>FetchLimits</C>, whose fields have
+        safe defaults: <C>http.get(url)</C> is already protected.
+      </P>
+      <Syntax code={specBlockWith(HTTP_FILE, "14.11", "pub type FetchLimits")} />
+      <P>
+        <C>http.request</C> and <C>http.open</C> take <C>limits:</C> for a call that needs more, or less.{" "}
+        <C>http.get</C>, <C>http.post</C> and the JSON calls use the defaults:
+      </P>
+      <Ex name="http/fetch-limits" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>An answer past a limit fails with <C>TooLarge</C>, naming the <C>FetchLimits</C> field to raise and its value.</li>
+        <li>It fails as soon as that is known: a <C>content-length</C> that is too large fails before the body is read; a body without one fails once more than the limit has come.</li>
+        <li>A chunked body counts as it comes, chunk sizes included.</li>
+        <li>The connection is closed, so a session&apos;s next request fails.</li>
+        <li>Not yet held: an HTTP/2 answer&apos;s headers (its body is), <C>http.get3</C>, and WebSockets.</li>
+      </ul>
+      <H2>How long a body is</H2>
+      <P>
+        An answer says its body&apos;s length in <C>content-length</C>, or sends it in chunks. One that says neither
+        runs until the server closes the connection, as HTTP/1.1 has it. A <C>content-length</C> that isn&apos;t a
+        number of bytes is <C>BadMessage</C>, never an empty body:
+      </P>
+      <Ex name="http/lengths" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A body cut off before its <C>content-length</C>, or before its last chunk, is <C>BadMessage</C> too.</li>
+        <li>An answer to <C>HEAD</C>, a <C>204</C> and a <C>304</C> have no body, whatever their headers say.</li>
+        <li><C>http.serve</C> answers a request with an unreadable <C>content-length</C> with 400.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={HTTP_SPEC} label="spec 14.11 · a client's limits, lengths" />
+        <SrcRef file="tests/conformance/14-standard-library/http-responses-past-the-fetch-limits-fail.kav" label="limits, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/http-a-response-without-a-length-runs-until-close.kav" label="no length, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/http-an-unreadable-content-length-is-bad-message.kav" label="bad length, tested" />
+      </div>
     </>
   ),
 };

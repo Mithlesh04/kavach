@@ -1,0 +1,11 @@
+$ kavach audit --fail-on-unsafe
+unsafe code:
+  src/main.kav:2  extern c "m" fn cbrt
+  src/main.kav:6  unsafe block
+revealed secrets:
+  nothing
+audited calls:
+  nothing
+capability use:
+  src/main.kav:9  fn main: Console
+error: the program has unsafe code (`--fail-on-unsafe`)

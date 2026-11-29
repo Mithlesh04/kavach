@@ -1,0 +1,30 @@
+interface Shape {
+    fn area(self) -> Float
+}
+
+type Circle: Shape {
+    radius: Float
+    fn area(self) -> Float { 3.14 * self.radius * self.radius }
+}
+
+type Square: Shape {
+    side: Float
+    fn area(self) -> Float { self.side * self.side }
+}
+
+type Status = Paid | Refunded(amount: Int) | Open
+
+fn describe(s: Shape) -> String {
+    if s is Circle {
+        return `a circle of radius {s.radius}`
+    }
+    `a shape of area {s.area()}`
+}
+
+fn main() {
+    print(describe(Circle(radius: 2.0)))
+    print(describe(Square(side: 3.0)))
+    const st = Status.Refunded(amount: 50)
+    print(st is Status.Refunded)
+    print(st is Status.Paid)
+}

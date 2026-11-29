@@ -88,6 +88,14 @@ export const genericsDoc: LessonDoc = {
         <C>both</C> is there for an <C>Int</C> pair and a <C>Bool</C> pair, and not for a <C>Float</C> pair:
       </P>
       <Ex name="types/method-bound-operator" />
+      <H2>Calling itself with growing types</H2>
+      <P>
+        A generic function is compiled once for each type it is called with, so it may call itself only with types
+        that don&apos;t grow. Calling itself with <C>[T]</C> for <C>T</C> would need a new copy each round, without
+        end, so it is a compile error. Types that only change places, or a type written out, as <C>Int</C>, are fine:
+      </P>
+      <Ex name="types/generics-grow.fails" />
+      <SrcRef file="tests/conformance/02-types/a-generic-call-whose-types-grow-is-an-error.kav" label="tested" />
       <H2>Numbers in types</H2>
       <P>
         A generic type may take numbers as well as types: a grid&apos;s width, a buffer&apos;s size. Types are

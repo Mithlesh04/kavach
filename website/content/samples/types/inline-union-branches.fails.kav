@@ -1,0 +1,5 @@
+fn main() {
+    const score = 7
+    const shown = if score > 5 { "high" } else { score }
+    print(shown)
+}

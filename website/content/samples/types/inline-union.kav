@@ -1,0 +1,19 @@
+type Item = String | Int
+
+fn describe(x: Item) -> String {
+    match x {
+        s: String => `text "{s}"`,
+        n: Int => `number {n}, one more is {n + 1}`,
+    }
+}
+
+fn main() {
+    const cells: [String | Int] = ["2", "3", 2]
+    print(cells)
+    for x in cells {
+        print(describe(x))
+    }
+    const settings: {String: String | Int | Bool} = {"name": "shop", "port": 8080, "debug": false}
+    print(settings)
+    print(settings["port"] == 8080)
+}

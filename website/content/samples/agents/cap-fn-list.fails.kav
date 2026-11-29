@@ -1,0 +1,20 @@
+use std.net
+
+fn count() -> Int {
+    2
+}
+
+fn fetch_count() -> Int uses Net {
+    5
+}
+
+// Runs only checks that use nothing at all.
+fn total(checks: [fn() -> Int uses ()]) -> Int {
+    checks.sum(f => f())
+}
+
+fn main() {
+    const any: fn() -> Int = fetch_count
+    print(total([count]))
+    print(total([count, any]))
+}

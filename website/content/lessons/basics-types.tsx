@@ -270,6 +270,24 @@ export const decimalDoc: LessonDoc = {
         it is kept in a fast 128-bit form, and beyond that it keeps every digit, with no change to your code. A
         division that never ends keeps 18 digits after the point.
       </P>
+      <H2>Reading one from text</H2>
+      <P>
+        <C>Decimal(text)</C> reads a number from text, which can fail. Text from outside may be hostile, so the
+        exponent has a limit: a number past <C>10^10_000</C> or below <C>10^-10_000</C> fails. Without it,{" "}
+        <C>1e999999999</C>, 11 characters, would ask for a billion digits:
+      </P>
+      <Ex name="datatypes/decimal-text" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>
+          The same limit holds for every <C>Decimal</C> read from outside: <C>cli.parse</C>, and the text fields{" "}
+          <C>json.decode_texts</C> reads, as for numbers in <Link href="/docs/standard-library/json/">JSON</Link>.
+        </li>
+        <li>A literal in your program is read as you wrote it.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/02-types/01-built-in-types.md" label="spec 2.1 · Decimal" />
+        <SrcRef file="tests/conformance/02-types/decimal-text-past-the-exponent-limit-fails.kav" label="tested" />
+      </div>
     </>
   ),
 };

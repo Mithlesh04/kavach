@@ -1,0 +1,12 @@
+fn show(cell: String | Int) -> String {
+    if cell is String {
+        cell.upper()
+    } else {
+        `{cell + 1}`
+    }
+}
+
+fn main() {
+    print(show("a"))
+    print(show(2))
+}

@@ -1,0 +1,23 @@
+use std.http
+use std.net
+
+fn report(r: Request) -> Response {
+    http.text(200, "x".repeat(5_000))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, report)
+    const url = `http://{listener.address()}/report`
+    const whole = try http.get(url)
+    print(`get: {whole.body.len()} bytes`)
+    const small = FetchLimits(max_body_bytes: 1_000)
+    const capped = http.request("GET", url, limits: small) catch e => match e {
+        HttpError.TooLarge(field, limit) => {
+            print(`too large: raise {field} past {limit}`)
+            return
+        }
+        _ => fail e
+    }
+    print(capped.status)
+}

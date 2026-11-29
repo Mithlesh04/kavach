@@ -13,6 +13,6 @@ $ kavach test --seed 7
 3 passed, 0 failed
 seed 7
 ✓ two_places  200 cases
-1 functions   1 ✓   0 ✗   0 weakly tested
+1 function   1 ✓   0 ✗   0 weakly tested
   not generated: repair: takes values that can't be generated yet
   not generated: trends: takes values that can't be generated yet

@@ -3,6 +3,7 @@ import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
 import { Ex, H2, P, SpecCode } from "./parts";
+import { Limits } from "./limits";
 import { ModuleTable } from "./spec-table";
 
 // ---------- Images ----------
@@ -44,6 +45,20 @@ export const imageDoc: LessonDoc = {
       <H2>When it fails</H2>
       <P>Bytes that aren&apos;t a PNG or JPEG file, or a file that is cut or damaged, give <C>BadImage</C>:</P>
       <Ex name="image/not-an-image" />
+      <H2>A picture too large</H2>
+      <P>
+        A file says its picture&apos;s size in its header, and a JPEG&apos;s missing data is read as zeros. So a
+        hostile file of a few hundred bytes could ask for gigabytes of pixels. <C>image.decode</C> refuses a picture
+        whose pixels would take more than <C>most</C> bytes, from its header, before it decodes anything:
+      </P>
+      <Ex name="image/most" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The file is a few hundred bytes, but its pixels take 40,000, so <C>most: 10_000</C> refuses it with <C>BadImage</C>, naming the size.</li>
+        <li>Without <C>most:</C>, the limit is 64,000,000 bytes: 16,000,000 pixels, 4000 by 4000. A program that reads larger pictures says so: <C>image.decode(bytes, most: 400_000_000)</C>.</li>
+        <li>PNG and JPEG are held to it alike. A negative <C>most</C> is <C>BadImage</C> too.</li>
+      </ul>
+      <Limits id="images" />
+      <SrcRef file="tests/conformance/14-standard-library/a-picture-past-most-is-bad-image.kav" label="tested" />
       <P><C>image.new</C> checks its pixels: <C>width * height * 4</C> numbers, no more and no fewer:</P>
       <Ex name="image/wrong-count.panics" />
       <H2>Every function and method</H2>

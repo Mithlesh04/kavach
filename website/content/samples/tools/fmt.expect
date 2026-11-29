@@ -6,3 +6,5 @@ formatted src/main.kav
 1 file, 1 changed
 $ kavach fmt --check
 1 file, 0 need formatting
+$ kavach fix src
+src/main.kav: Rename `totalPrice` to `total_price`

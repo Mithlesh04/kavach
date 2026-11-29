@@ -183,10 +183,27 @@ export const pureDoc: LessonDoc = {
         to call one:
       </P>
       <Ex name="agents/cap-fn-type-nothing.fails" />
+      <P>
+        The limit holds inside other types too. A <C>[fn() -&gt; Int uses ()]</C> takes only functions that use
+        nothing, so a function whose type sets no limit can&apos;t slip in through a list:
+      </P>
+      <Ex name="agents/cap-fn-list.fails" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>count</C> uses nothing, so <C>[count]</C> fits. <C>any</C> may use anything, so the list that holds it doesn&apos;t.</li>
+        <li>The same holds in a dict and a tuple.</li>
+        <li>A type argument&apos;s limit must be the same, so a <C>Box&lt;fn() uses ()&gt;</C> is not a <C>Box&lt;fn()&gt;</C>.</li>
+        <li>A function type&apos;s parameter is compared the other way: a function that wants only functions that use nothing doesn&apos;t fit a type that passes it any function.</li>
+        <li>An <C>if</C> whose branches give a limited function and an unlimited one gives an unlimited one.</li>
+      </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/08-capabilities-and-agents/01-capabilities.md" label="spec 8.1 · capabilities" />
+        <SrcRef file="docs/spec/03-functions.md" label="spec 3.4 · function types" />
         <SrcRef file="tests/conformance/08-capabilities/function-values-carry-their-makers-rights.kav" label="tested" />
         <SrcRef file="tests/conformance/08-capabilities/function-types-limit-what-functions-use.kav" label="limit tested" />
+        <SrcRef file="tests/conformance/08-capabilities/functions-inside-other-types-keep-their-limits.kav" label="inside other types, tested" />
+        <SrcRef file="tests/conformance/08-capabilities/a-type-argument-keeps-a-functions-limit.kav" label="type argument, tested" />
+        <SrcRef file="tests/conformance/08-capabilities/a-function-parameters-limit-is-compared-the-other-way.kav" label="parameters, tested" />
+        <SrcRef file="docs/architecture/type-rules.md" label="the type rules" />
       </div>
     </>
   ),

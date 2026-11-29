@@ -171,6 +171,7 @@ export const patternsDoc: LessonDoc = {
         <li><C>90..=100</C> matches any number in the range.</li>
         <li><C>(0, y)</C> matches a pair whose first item is 0, and names the second <C>y</C>.</li>
         <li>A union variant matches its own case: <Link href="/docs/types/records/">records and unions</Link> show it.</li>
+        <li><C>s: String</C> matches a member of an <Link href="/docs/types/unions/inline-unions/">inline union</Link> by its type, and <C>_: Int</C> without a name.</li>
       </ul>
       <H2>Variants inside variants</H2>
       <P>

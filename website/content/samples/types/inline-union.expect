@@ -1,0 +1,6 @@
+["2", "3", 2]
+text "2"
+text "3"
+number 2, one more is 3
+{"name": "shop", "port": 8080, "debug": false}
+true

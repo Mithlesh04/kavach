@@ -1,0 +1,13 @@
+fn show(x: String | Int | none) -> String {
+    match x {
+        s: String => `text {s}`,
+        n: Int => `number {n}`,
+        none => "nothing yet",
+    }
+}
+
+fn main() {
+    print(show("Asha"))
+    print(show(31))
+    print(show(none))
+}

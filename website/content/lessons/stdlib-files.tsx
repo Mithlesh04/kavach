@@ -56,7 +56,7 @@ export const filesDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="runtime/core/src/files.rs" line={50} symbol="through_temp" />
         <SrcRef file="runtime/native/src/rt_std.rs" line={197} symbol="FsReadText" />
-        <SrcRef file="runtime/native/src/rt_files.rs" line={118} symbol="pub fn open" />
+        <SrcRef file="runtime/native/src/rt_files.rs" line={176} symbol="pub fn open" />
         <SrcRef file="runtime/native/src/rt_files.rs" line={22} symbol="READ_AHEAD" />
       </div>
     </>

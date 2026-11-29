@@ -25,6 +25,7 @@ export const limitAreas: LimitArea[] = [
       { what: "Float32", value: "32 bits: about 7 significant digits, up to about 3.4e38", source: spec("02-types/01-built-in-types.md") },
       { what: "Decimal", value: "no limit: up to about 38 digits in a fast 128-bit form, more in a bigger one; a division that doesn't end keeps 18 digits after the point", source: spec("02-types/01-built-in-types.md") },
       { what: "BigInt", value: "no limit: as many digits as the number needs", source: spec("02-types/01-built-in-types.md") },
+      { what: "Decimal(text)", value: "fails past 10^10,000 or below 10^-10,000; the same for cli.parse and json.decode_texts", source: spec("02-types/01-built-in-types.md") },
     ],
   },
   {
@@ -65,6 +66,8 @@ export const limitAreas: LimitArea[] = [
       { what: "conn.read()", value: "at most 64 KB at a time", source: spec("14-standard-library/10-net.md") },
       { what: "A UDP datagram", value: "at most 64 KB is read", source: spec("14-standard-library/10-net.md") },
       { what: "An HTTP server's idle connection", value: "closed after 5 seconds without a request", source: spec("14-standard-library/11-http.md") },
+      { what: "An HTTP response's status line and headers", value: "64 KB (65,536 bytes), then TooLarge; FetchLimits(max_header_bytes:) raises it", source: spec("14-standard-library/11-http.md") },
+      { what: "An HTTP response's body", value: "10,000,000 bytes, then TooLarge; FetchLimits(max_body_bytes:) raises it", source: spec("14-standard-library/11-http.md") },
     ],
   },
   {
@@ -101,6 +104,16 @@ export const limitAreas: LimitArea[] = [
       { what: "The model", value: "claude-haiku-5-5, unless the agent (model) or the call (model:) chooses one", source: spec("08-capabilities-and-agents/04-typed-ai-calls.md") },
       { what: "An answer's length", value: "4,096 tokens, reasoning included; a Model's max_tokens changes it", source: spec("08-capabilities-and-agents/04-typed-ai-calls.md") },
       { what: "An answer that doesn't fit the type", value: "asked again 2 times, then InvalidOutput", source: spec("08-capabilities-and-agents/04-typed-ai-calls.md") },
+      { what: "A reply from the model's server", value: "32 MB, then Failed(status: 0, …), not sent again", source: spec("08-capabilities-and-agents/04-typed-ai-calls.md") },
+    ],
+  },
+  {
+    id: "images",
+    title: "Images",
+    page: "standard-library/images",
+    rows: [
+      { what: "image.decode(bytes)", value: "64,000,000 bytes of pixels (4000 x 4000), then BadImage, from the header; most: changes it", source: spec("14-standard-library/29-image.md") },
+      { what: "image.new(width, height, pixels)", value: "width and height from 1 to 65,535", source: spec("14-standard-library/29-image.md") },
     ],
   },
   {

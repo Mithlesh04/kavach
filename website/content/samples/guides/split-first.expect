@@ -10,4 +10,4 @@ seed 7
     2. Forbid it. Add: require …  (a condition that rules this input out)
        Choose this if such a value here is always a bug in the calling code.
   saved to tests/found/main.kavf  (replayed on every run)
-1 functions   0 ✓   1 ✗   0 weakly tested
+1 function   0 ✓   1 ✗   0 weakly tested

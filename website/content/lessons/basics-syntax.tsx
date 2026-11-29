@@ -94,7 +94,7 @@ export const blocksDoc: LessonDoc = {
 
 export const namesDoc: LessonDoc = {
   lead: "Names are made of letters, digits and _, in snake_case for values and PascalCase for types.",
-  simple: <>Names are the labels you put on things in your program, like labels on jars in a kitchen. Kavach asks you to write them in one agreed style, and <C>kavach fmt</C> can fix the style for you.</>,
+  simple: <>Names are the labels you put on things in your program, like labels on jars in a kitchen. Kavach asks you to write them in one agreed style, and <C>kavach fix</C> can fix the style for you.</>,
   minutes: 3,
   body: (
     <>
@@ -107,7 +107,9 @@ export const namesDoc: LessonDoc = {
       <P>The compiler enforces the style, and says exactly what to write:</P>
       <Ex name="syntax/names-style.fails" />
       <Note>
-        You rarely see this error: <C>kavach fmt</C> renames the name and every use of it for you.
+        The error carries its fix: <Link href="/docs/tools/the-kavach-command/fix/">kavach fix</Link>, or the
+        editor&apos;s quick fix, renames the name and every use of it. <C>kavach fmt</C> sets only the layout, and
+        never renames.
       </Note>
     </>
   ),

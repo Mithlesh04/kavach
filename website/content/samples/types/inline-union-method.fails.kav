@@ -1,0 +1,4 @@
+fn main() {
+    const a: String | Int = "hello"
+    print(a.upper())
+}

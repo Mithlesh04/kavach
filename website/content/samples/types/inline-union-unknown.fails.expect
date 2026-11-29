@@ -1,0 +1,1 @@
+error: this value could be `[Int]` or `[String]`: give it its type first, as `const items: [Int] = []`, so its member is known (spec 2.6)

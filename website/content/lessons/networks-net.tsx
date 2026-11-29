@@ -132,6 +132,17 @@ export const timeoutsDoc: LessonDoc = {
         The server here never answers. Without a deadline a program could wait forever for it; with one, the call
         fails with <C>TimedOut</C> and the program decides what to do.
       </P>
+      <H2>A name with several addresses</H2>
+      <P>
+        A host name can have several addresses, such as an IPv6 one and an IPv4 one. <C>net.connect</C> and{" "}
+        <C>net.connect_tls</C> try each in turn, in the order the system gives them, until one answers. Each try
+        gets an equal share of the time left. So a name whose first address your machine can&apos;t reach still
+        connects, and so does an <C>http.get</C> to it. When none answers, the last error is the one you get.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="runtime/net/src/net/connect.rs" line={76} symbol="connect_any" />
+        <SrcRef file="runtime/net/src/net/connect.rs" line={165} symbol="connecting_tries_the_next_address_when_one_fails" label="tested" />
+      </div>
     </>
   ),
 };

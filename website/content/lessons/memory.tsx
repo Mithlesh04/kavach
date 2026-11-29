@@ -349,8 +349,11 @@ export const sharedDoc: LessonDoc = {
       <Terminal session={leak.output ?? ""} />
       <P>
         The report goes to standard error. A built program does the same when run with{" "}
-        <C>KAVACH_CHECK_LEAKS=1</C>, and otherwise pays nothing for it.
+        <C>KAVACH_CHECK_LEAKS=1</C>, and otherwise pays nothing for it. After a task panicked, a built program
+        leaves the report out: what the task&apos;s calls held is never let go of, so a <C>Shared</C> still alive is no
+        sign of a cycle.
       </P>
+      <SrcRef file="docs/spec/06-memory.md" label="spec 6.2 · the cycle report" />
     </>
   ),
 };
@@ -428,7 +431,8 @@ export const unsafeDoc: LessonDoc = {
         <pre className="m-0 w-0 min-w-full overflow-x-auto whitespace-pre font-mono text-[13px] text-ink">{pointers.output}</pre>
       </figure>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>A <C>Ptr&lt;Int32&gt;</C> is a C pointer. <C>alloc</C> and <C>free</C> are C&apos;s, so C can free what Kavach allocated.</li>
+        <li>A <C>Ptr&lt;Int32&gt;</C> is a C pointer. <C>alloc</C> and <C>free</C> are C&apos;s <C>calloc</C> and <C>free</C>, so C can free what Kavach allocated, and the other way round, when both use the same C library.</li>
+        <li>On Linux and macOS a program has one C library. On Windows a library built with the static C runtime (<C>/MT</C>) has a heap of its own, and memory freed in the wrong heap is corrupted with no error at the time. Free memory with the library that allocated it. <SrcRef file="docs/spec/10-modules-and-packages/07-interop.md" label="spec 10.7 · freeing across the line" /></li>
         <li>C&apos;s syntax works inside <C>unsafe</C>: <C>*p</C>, <C>p[1]</C>, <C>p + 2</C>.</li>
         <li>A package uses <C>unsafe</C> only with <C>unsafe = true</C> in its <C>kavach.toml</C>, and <C>kavach audit</C> lists every place.</li>
       </ul>

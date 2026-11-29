@@ -1,0 +1,1 @@
+error: `depth` calls itself with `[T]` for `T`, so each call needs a new copy of it, and the copies never end: give it `T` (spec 2.9)

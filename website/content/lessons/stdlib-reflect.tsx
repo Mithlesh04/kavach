@@ -20,7 +20,7 @@ function CallsTable() {
 }
 
 export const reflectDoc: LessonDoc = {
-  lead: "std.reflect tells a program what a type or a module offers: its members, each a field, method, function, type or constant, with its parameters, what it gives, and where it comes from.",
+  lead: "std.reflect tells a program what a type or a module offers: its members, each a field, method, function, type or constant, with its parameters, what it gives, and where it comes from. reflect.type_of(x) gives any value's type.",
   simple: <>A type&apos;s members are the things you can write after a dot: <C>order.total</C>, <C>name.upper()</C>. Reflection hands a program that list, so a tool, plugin or library can adapt to code it has never seen.</>,
   minutes: 5,
   before: ["types/records", "types/extend"],
@@ -85,6 +85,28 @@ export const reflectDoc: LessonDoc = {
         <C>with_tax</C> isn&apos;t <C>pub</C>, so the module doesn&apos;t offer it:
       </P>
       <Files name="reflect/own-module" first={["src/shop.kav", "src/main.kav"]} />
+      <H2>A value&apos;s type: type_of</H2>
+      <P>
+        <C>reflect.type_of(x)</C> gives <C>x</C>&apos;s type, a <C>Type</C>. Its <C>name</C> is the whole type as
+        code writes it, item types included, and its <C>kind</C> a <C>reflect.Kind</C>, for checks and{" "}
+        <C>match</C>. A <C>Type</C> prints as its name, and compares with a type&apos;s name:
+      </P>
+      <Ex name="reflect/type-of" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>type_of</C> is a function of the module, so it needs <C>use std.reflect</C>; naming <C>Kind</C> needs <C>use std.reflect.{"{Kind}"}</C>.</li>
+        <li>JavaScript&apos;s <C>typeof</C> gives loose text: <C>[]</C> and <C>null</C> are both <C>&quot;object&quot;</C>. A <C>Kind</C> is checked by the compiler, and the name keeps <C>[Int]</C>, which Python and Java lose.</li>
+        <li><C>Kind</C> has one variant per built-in type, one per collection, and <C>Record</C>, <C>Union</C>, <C>Enum</C>, <C>Optional</C>, <C>Function</C>, <C>Interface</C> and a few more for the rest.</li>
+      </ul>
+      <P>
+        Mostly the type is known while compiling. An <Link href="/docs/types/interface-values/">interface value</Link>{" "}
+        or an <Link href="/docs/types/unions/inline-unions/">inline union</Link> gives the type of what it holds when
+        the program runs:
+      </P>
+      <Ex name="reflect/type-of-runtime" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/14-standard-library/type-of-gives-a-kind-and-a-name.kav" label="kind and name, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/type-of-an-inline-union-gives-its-member.kav" label="an inline union, tested" />
+      </div>
       <H2>The types</H2>
       <P>Every call gives these types, declared in <C>stdlib/reflect/reflect.kav</C>:</P>
       <SpecCode file={FILE} number="14.32" text={"pub type Member"} />
