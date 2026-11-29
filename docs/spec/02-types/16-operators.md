@@ -54,7 +54,7 @@ c += a                         // `c = c + a`
 - **`x op= v`** is `x = x op v`, as for numbers (1.8), so `c += a` needs `Add` and a `let`.
 - **Operator methods are pure:** no `uses` (8.1) and no `!` (5). `a + b` never touches the outside world and never fails, except by a panic, as `Int` overflow does. A method with either is a compile error.
 - **`==` and `!=` are not interfaces.** They compare contents for every type (1.8), so `a == b` and `compare` can disagree only if the type's author makes them.
-- **`Comparable` or `Compare`.** `Comparable` gives an order; `Compare` gives each of `< <= > >=` its own method and result, as a tensor's item-by-item comparisons do (`t > 0.5` is a mask, 14.33). A type implements one of the two; both is a compile error, as `<` would have two meanings. `Compare` may be implemented several times, as above.
+- **`Comparable` or `Compare`.** `Comparable` gives an order, so a list of the type sorts with `sort`, and `min`, `max` and the keys of `sort_by`, `min_by` and `max_by` use it too, calling `compare` (1.8); `Compare` gives each of `< <= > >=` its own method and result, as a tensor's item-by-item comparisons do (`t > 0.5` is a mask, 14.33). A type implements one of the two; both is a compile error, as `<` would have two meanings. `Compare` may be implemented several times, as above.
 - Built-in types keep their own operators; `extend Int: Add` is a compile error.
 
 ```kavach
@@ -144,7 +144,7 @@ print(r[::-1].cells)      // [3.0, 2.0, 9.0]
 
 ## Open questions
 
-- `sort()`, `min()` and `max()` of a list of a `Comparable` type, and a `Comparable` type as a dict key's order. Until then, `sort_by(m => m.cents)` sorts by a key.
+- A `Comparable` type as a dict key's order, and inside a tuple or a list, where it has no order yet: `(price, name) < (other, name)` and sorting by such a tuple are compile errors (1.8).
 - Whether the number types meet `Pow`, so generic code may use `**` on a `T: Pow`.
 - `^`, `<<` and `>>` for a program's own types (bit vectors; decision 0041's `BigInt` already has them built in). `&`, `|` and `~` have `BitAnd`, `BitOr` and `BitNot` (above).
 - **For a maintainer's review (2026-11-23):** `x[a:b] = v` calls `index_set` with the slice's key, as `x[k] = v` does, instead of a new interface; and `IndexSet` may be implemented once for each pair of key and value types, so a tensor sets a slice from a number or from a tensor.

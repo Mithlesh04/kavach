@@ -44,7 +44,7 @@ Lists, in addition to 2.2:
 | Method | Gives |
 |---|---|
 | `items.join(sep)` | For `[String]` and `[Char]`: the items with `sep` between them: `["a", "b"].join("-")` is `"a-b"` |
-| `items.sort()` | A sorted copy, for lists of values with an order: every type `<` compares (1.8), which is numbers, text, characters, `Bool`, `Bytes`, and tuples, lists, rings and text views of them. `[[2, 1], [1, 9]].sort()` is `[[1, 9], [2, 1]]`. `NaN` sorts after every number, here and in `sort_by`, `min` and `max`, so a list holding one still sorts |
+| `items.sort()` | A sorted copy, for lists of the types with an order ([1.8](../01-basics.md#18-operators)): what `<` compares, a program's own `Comparable` types among them. `[[2, 1], [1, 9]].sort()` is `[[1, 9], [2, 1]]`. `NaN` sorts after every number, here and in `sort_by`, `min` and `max`, so a list holding one still sorts |
 | `items.sort_by(key)` | A copy sorted by `key(item)`, which must have an order (1.8); equal keys keep their order. A tuple sorts by several keys: `people.sort_by(p => (p.age, p.name))` |
 | `items.find(f)` | The first item where `f` is true, or `none` |
 | `items.find_index(f)`, `items.find_last_index(f)` | The position of the first item where `f` is true, or of the last, or `none` |

@@ -5,5 +5,5 @@
 fn main() {
     const a = Set.of(1, 2)
     const b = Set.of(1, 3)
-    print(a < b)            // error: `<` needs values with an order (numbers, text, characters, `Bool`, `Bytes`, text views, or tuples, lists and rings of them), and `Set<Int>` has none
+    print(a < b)            // error: `<` needs values with an order (numbers, text, characters, `Bool`, `Bytes`, text views, tuples, lists and rings of them, or a type with `Comparable`), and `Set<Int>` has none
 }

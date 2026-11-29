@@ -251,7 +251,7 @@ print({"a": 1, "b": 2} == {"b": 2, "a": 1})   // true: order doesn't count
 print([1, 2] == [2, 1])                // false: lists keep order
 ```
 
-**Order** (`<`, `<=`, `>`, `>=`, and `sort`, `sort_by`, `min`, `max` in 14.2) is defined for numbers, text, characters, `Bool`, and tuples, lists, rings and text views (2.18) of them, and `Bytes`. Other values have no order, and comparing them is a compile error: a set or a dict has none (compare `s.to_list().sort()` instead), nor an optional.
+**Order** (`<`, `<=`, `>`, `>=`) is defined for numbers, text, characters, `Bool`, `Bytes`, and tuples, lists, rings and text views (2.18) of them; for a distinct type of one of these (2.21); and for a program's own type that implements `Comparable` (2.16), by its `compare`. These are the **types with an order**, and they are exactly what can be sorted: `sort`, `min` and `max` of a list, and the key of `sort_by`, `min_by` and `max_by` (14.2), take every one of them and nothing else. Other values have no order, and comparing or sorting them is a compile error: a set or a dict has none (compare `s.to_list().sort()` instead), nor an optional. A type with `Compare` (2.16) has `<` but no order, as its `<` may give something other than a `Bool`, such as a tensor's mask.
 
 - Text compares character by character, by Unicode code point: every capital letter comes before every small one, and letters with accents come after both, so `"Apple" < "apple" < "zebra" < "Éclair"`. It is not dictionary order for any language.
 - `false` comes before `true`.
@@ -264,6 +264,7 @@ print([1, 5] < [2, 3])                 // true: 1 < 2 decides
 print([1, 2] < [1, 2, 3])              // true: the shorter runs out first
 print([[2, 1], [1, 9]].sort())         // [[1, 9], [2, 1]]
 const by_age = people.sort_by(p => (p.age, p.name))
+const cheapest = prices.min()          // a list of `Money`, which is `Comparable` (2.16)
 ```
 
 **Comparisons chain**, as in mathematics and Python: `a op1 b op2 c` means `a op1 b and b op2 c`, for any mix of `== != < <= > >=` and any length ([decision 0040](../decisions/0040-chained-comparisons.md)). Each operand is worked out once, left to right (3.10), and the chain stops at the first link that is false. Only neighbours are compared: `a != b != c` says nothing about `a` and `c`. Parentheses group as usual, and ranges don't chain.

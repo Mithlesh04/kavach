@@ -1,0 +1,28 @@
+// Rule: A key of a type with `Comparable` orders `sort_by`, `min_by` and `max_by` by its `compare`; equal keys keep their order.
+// Spec: 1.8, 14.2
+// expect output: ["b", "d", "a", "c"]
+// expect output: b
+// expect output: a
+
+type Money: Comparable {
+    cents: Int
+
+    fn compare(self, other: Money) -> Int { self.cents - other.cents }
+}
+
+type Item {
+    name: String
+    price: Money
+}
+
+fn main() {
+    const items = [
+        Item(name: "a", price: Money(cents: 5)),
+        Item(name: "b", price: Money(cents: 2)),
+        Item(name: "c", price: Money(cents: 5)),
+        Item(name: "d", price: Money(cents: 2)),
+    ]
+    print(items.sort_by(i => i.price).map(i => i.name))
+    print(items.min_by(i => i.price)?.name ?? "")
+    print(items.max_by(i => i.price)?.name ?? "")
+}

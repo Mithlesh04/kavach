@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Which values have an order (spec 1.8), for `<`, `sort`, `min`, `max`
-//! and `sort_by`'s key; and the waits refused inside `Shared.update`
+//! Which values have an order (spec 1.8), one rule for `<`, `sort`,
+//! `min`, `max` and the key of `sort_by`, `min_by` and `max_by`; and the waits refused inside `Shared.update`
 //! (spec 6.2).
 
 use crate::checker::Checker;
@@ -53,6 +53,22 @@ impl Checker<'_> {
         if let Some(held) = self.distinct_held(&t) {
             return Some(orderable(&held));
         }
+        // A program's own type with `Comparable`, and a `T: Comparable`,
+        // have the order of their `compare` (spec 1.8, 2.16).
+        match &t {
+            Ty::Adt(def, _) if self.operators.contains_key(&(*def, "compare")) => {
+                return Some(true);
+            }
+            Ty::Param(p)
+                if self
+                    .param_ops
+                    .get(p)
+                    .is_some_and(|m| m.contains(&"compare")) =>
+            {
+                return Some(true);
+            }
+            _ => {}
+        }
         let unknown = |t: &Ty| matches!(t, Ty::Var(_) | Ty::Error);
         let open = match &t {
             Ty::Tuple(items) => items.iter().any(unknown),
@@ -60,6 +76,21 @@ impl Checker<'_> {
             other => unknown(other),
         };
         (!open).then(|| orderable(&t))
+    }
+
+    /// Why a list of items without an order has no `sort`, `min` or
+    /// `max` (spec 1.8): for "has no method".
+    pub(crate) fn order_hint(&self, recv: &Ty, name: &str) -> Option<String> {
+        let Ty::List(item) = self.inf.resolve(recv) else {
+            return None;
+        };
+        if !matches!(name, "sort" | "min" | "max") || self.ordered(&item) != Some(false) {
+            return None;
+        }
+        let shown = self.show(&item);
+        Some(format!(
+            "its items need an order, and `{shown}` has none: give it one with `Comparable` (spec 2.16), or use `{name}_by` with a key that has one (spec 1.8)"
+        ))
     }
 
     /// Reports a value without an order where one is needed.
@@ -77,7 +108,7 @@ impl Checker<'_> {
             };
             self.error(
                 span,
-                format!("{what} needs values with an order (numbers, text, characters, `Bool`, `Bytes`, text views, or tuples, lists and rings of them), and `{shown}` has none{hint}"),
+                format!("{what} needs values with an order (numbers, text, characters, `Bool`, `Bytes`, text views, tuples, lists and rings of them, or a type with `Comparable`), and `{shown}` has none{hint}"),
             );
         }
     }

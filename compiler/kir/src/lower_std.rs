@@ -237,6 +237,21 @@ impl<'a> Lowerer<'a> {
         if recv == Type::F64 && name == "bits" {
             return Some(Ok(self.at(K::Rt(RtOp::FloatBits, values), ty, line)));
         }
+        // A program's own type with `Comparable` (spec 1.8, 2.16).
+        if let (Some(Shape::List(item)), "sort" | "min" | "max") = (&shape, name)
+            && let Some(cmp) = self.own_compare(*item)
+        {
+            let op = match name {
+                "sort" => RtOp::ListSortBy,
+                "min" => RtOp::ListMinBy,
+                _ => RtOp::ListMaxBy,
+            };
+            let list = self.new_local(recv);
+            let ordered = self.own_order(op, list, list, cmp, ty, line);
+            let stmts = vec![Stmt::Let(list, values.swap_remove(0))];
+            let value = Some(Box::new(ordered));
+            return Some(Ok(self.at(K::Block(Block { stmts, value }), ty, line)));
+        }
         let op = match (shape, name) {
             (Some(Shape::Str), "replace") => RtOp::StrReplace,
             (Some(Shape::Str), "lines") => RtOp::StrLines,
@@ -296,14 +311,18 @@ impl<'a> Lowerer<'a> {
         let src = self.local_expr(tmp, line);
         let keys = self.list_loop("map", src, f, keys_ty, span)?;
         let held = self.new_local(keys_ty);
-        let mut sorted = self.at(
-            K::Rt(
-                op,
-                vec![self.local_expr(tmp, line), self.local_expr(held, line)],
+        let mut sorted = match self.own_compare(key) {
+            // Keys of a program's own type with `Comparable` (spec 1.8).
+            Some(cmp) => self.own_order(op, tmp, held, cmp, ty, line),
+            None => self.at(
+                K::Rt(
+                    op,
+                    vec![self.local_expr(tmp, line), self.local_expr(held, line)],
+                ),
+                ty,
+                line,
             ),
-            ty,
-            line,
-        );
+        };
         // A key that fails ends the loop early, with fewer keys than
         // items: the call fails then (spec 5.2), and nothing is sorted.
         if let Some(error) = self.pending_error {

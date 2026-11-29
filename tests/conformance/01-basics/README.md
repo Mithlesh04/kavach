@@ -102,6 +102,9 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics.md).
 | 1.3 | [main-takes-no-parameters.kav](main-takes-no-parameters.kav) | `main` takes no parameters: a program reads its arguments with `cli.args()`. | compile error |
 | 1.11 | [text-in-collections-shows-as-written.kav](text-in-collections-shows-as-written.kav) | Text inside a collection shows as written, combining marks too; only quotes, backslashes, line breaks, tabs, and control and invisible characters are escaped. | runs |
 | 1.7 | [a-carriage-return-escape.kav](a-carriage-return-escape.kav) | `\r` in a template is a carriage return, one character, as protocols ending lines with `\r\n` need. | runs |
+| 1.8, 2.16, 14.2 | [a-comparable-type-sorts.kav](a-comparable-type-sorts.kav) | A program's own type with `Comparable` has an order: `sort`, `min` and `max` use its `compare`, as `<` does. | runs |
+| 1.8, 14.2 | [a-comparable-key-sorts-by-its-compare.kav](a-comparable-key-sorts-by-its-compare.kav) | A `Comparable` key orders `sort_by`, `min_by` and `max_by` by its `compare`; equal keys keep their order. | runs |
+| 1.8, 14.2 | [a-type-without-an-order-cannot-be-sorted.kav](a-type-without-an-order-cannot-be-sorted.kav) | A list of a type `<` doesn't compare can't be sorted. | compile error |
 | 1.8 | [sets-and-maps-have-no-order.kav](sets-and-maps-have-no-order.kav) | A set or a map has no order, so comparing two with `<` is a compile error. | compile error |
 | 1.11 | [collections-print-like-literals.kav](collections-print-like-literals.kav) | Collections print as they are written: text items quoted, nested items in their own form, an empty list `[]`, an empty map `[:]`. | runs |
 | 1.11 | [decimals-print-every-digit-they-keep.kav](decimals-print-every-digit-they-keep.kav) | A `Decimal` prints all its digits, keeping its scale, alone, in text and inside collections and records. | runs |

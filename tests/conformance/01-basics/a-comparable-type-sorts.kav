@@ -1,0 +1,20 @@
+// Rule: A program's own type with `Comparable` has an order, so `sort`, `min` and `max` of a list of it use its `compare`, as `<` does.
+// Spec: 1.8, 2.16, 14.2
+// expect output: [Money(cents: 99), Money(cents: 120), Money(cents: 250)]
+// expect output: Money(cents: 99)
+// expect output: Money(cents: 250)
+// expect output: true
+
+type Money: Comparable {
+    cents: Int
+
+    fn compare(self, other: Money) -> Int { self.cents - other.cents }
+}
+
+fn main() {
+    const prices = [Money(cents: 250), Money(cents: 99), Money(cents: 120)]
+    print(prices.sort())
+    print(prices.min() ?? Money(cents: 0))
+    print(prices.max() ?? Money(cents: 0))
+    print(prices[1] < prices[2])
+}

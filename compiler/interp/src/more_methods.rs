@@ -119,6 +119,12 @@ impl<'a> Interp<'a> {
                 let parts: Vec<String> = items.iter().map(|v| v.display()).collect();
                 self.str_value(&parts.join(&arg.display()))
             }
+            // A program's own type sorts by its `compare` (spec 1.8).
+            "sort" if self.own_order(&items.to_vec()) => {
+                let xs = items.to_vec();
+                let at = self.sorted_positions(&xs, span)?;
+                list(at.into_iter().map(|i| xs[i].clone()).collect())
+            }
             "sort" => {
                 let mut xs = items.to_vec();
                 xs.sort_by(order);
@@ -132,15 +138,31 @@ impl<'a> Interp<'a> {
                         x.clone(),
                     ));
                 }
+                let keys: Vec<Value<'a>> = keyed.iter().map(|(k, _)| k.clone()).collect();
+                if self.own_order(&keys) {
+                    let at = self.sorted_positions(&keys, span)?;
+                    return Ok(Some(list(
+                        at.into_iter().map(|i| keyed[i].1.clone()).collect(),
+                    )));
+                }
                 keyed.sort_by(|a, b| order(&a.0, &b.0));
                 list(keyed.into_iter().map(|(_, x)| x).collect())
             }
             // The first item of the smallest key, or of the largest, in
             // the order `sort_by` uses (spec 14.2).
             "min_by" | "max_by" => {
-                let mut best: Option<(Value<'a>, Value<'a>)> = None;
+                let mut keys = Vec::new();
                 for x in items.iter() {
-                    let k = self.call_value(arg.clone(), vec![x.clone()], span)?;
+                    keys.push(self.call_value(arg.clone(), vec![x.clone()], span)?);
+                }
+                if self.own_order(&keys) {
+                    let best = self.best_position(&keys, name == "max_by", span)?;
+                    return Ok(Some(
+                        best.map_or(Value::None, |i| items.to_vec()[i].clone()),
+                    ));
+                }
+                let mut best: Option<(Value<'a>, Value<'a>)> = None;
+                for (x, k) in items.iter().zip(keys) {
                     let better = best.as_ref().is_none_or(|(b, _)| match name {
                         "min_by" => order(&k, b).is_lt(),
                         _ => order(&k, b).is_gt(),
@@ -167,6 +189,11 @@ impl<'a> Interp<'a> {
                 .iter()
                 .position(|x| *x == arg)
                 .map_or(Value::None, int),
+            "min" | "max" if self.own_order(&items.to_vec()) => {
+                let xs = items.to_vec();
+                let best = self.best_position(&xs, name == "max", span)?;
+                best.map_or(Value::None, |i| xs[i].clone())
+            }
             "min" => items
                 .iter()
                 .min_by(|a, b| order(a, b))
