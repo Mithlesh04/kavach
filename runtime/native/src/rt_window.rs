@@ -27,6 +27,13 @@ fn fail(why: &str) -> i64 {
     0
 }
 
+/// The whole numbers in list `p`, which it lets go.
+fn ints(p: i64) -> Vec<i64> {
+    let all = crate::heap::slots(p).iter().map(|s| *s as i64).collect();
+    release(p);
+    all
+}
+
 /// The item type of the list type `code`.
 fn item(code: i64) -> Type {
     match shape(type_of(code)) {
@@ -36,7 +43,7 @@ fn item(code: i64) -> Type {
 }
 
 // `a` is the window's number, or the title (owned) for `WindowOpen`;
-// `b` and `c` are the width and height, a flag, or a title (owned).
+// `b` and `c` are a flag, a title or a list (owned), or a number.
 /// Waits until window `n` has an event or is closed, while other tasks
 /// run (spec 14.22); without tasks, `take` waits alone.
 fn wait_for_events(n: i64, line: i32) {
@@ -59,10 +66,21 @@ fn wait_for_events(n: i64, line: i32) {
 
 crate::rt_data::entry!(kv_rt_window, |op, a, b, c, code, line| {
     match op {
+        // `b` is the list (owned) of the settings (spec 14.22.3).
         RtOp::WindowOpen => {
             let title = str_of(a);
             release(a);
-            win::open(&title, b, c).unwrap_or_else(|why| fail(&why))
+            let settings = ints(b);
+            win::open(&title, &settings).unwrap_or_else(|why| fail(&why))
+        }
+        // `b` says which setting; `c` is the list (owned) of its numbers.
+        RtOp::WindowSet => {
+            win::set(a, b, ints(c));
+            0
+        }
+        RtOp::WindowInfo => {
+            let got = win::info(a, b).into_iter().map(|v| v as u64).collect();
+            alloc_slots(type_of(code), 0, got)
         }
         // Other tasks run while it waits (spec 14.22).
         RtOp::WindowEvents => {

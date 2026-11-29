@@ -51,8 +51,9 @@ A function that only draws needs no `Input`, so it can't read what a person type
 | `MouseEntered` | The pointer came into the window |
 | `MouseLeft` | The pointer left the window |
 | `Composing(text: String, from: Int, to: Int)` | An input method is composing `text`, not yet typed: show it where the caret is, underlined. The part from character `from` to `to` is the one it works on, where its caret is when they are equal; both are -1 when it shows none. An empty `text` ends the composing: the `Text` typed, if any, comes next |
+| `Moved(x: Int, y: Int)` | It moved: its outer top-left corner is here, in pixels on the desktop (14.22.3) |
 
-The events from `Key` on, but `Redraw` and `Woken`, come only after `listen_input()`. Gamepad events come to every window that listens to input.
+The events from `Key` to `Composing`, but `Redraw` and `Woken`, come only after `listen_input()`. Gamepad events come to every window that listens to input.
 
 `Modifiers` is a record of four `Bool`s, each `false` by default: `shift`, `ctrl`, `alt`, and `meta` (the Windows key, or Command on a Mac). It says which were held when the key, button, move or wheel came: a `Key` going down whose `name` is `z` and whose `modifiers.ctrl` is true is Ctrl+Z, on any layout.
 
@@ -88,7 +89,7 @@ win.run(e => match e {
 ```
 
 - The system's event loop runs on a thread of the runtime's own, so a slow frame never freezes a window.
-- `window.open_id`, `events_id`, `texts_id`, `listen_id`, `size_id`, `scale_id`, `set_title_id`, `set_fullscreen_id`, `lock_cursor_id`, `wake_id`, `text_input_id`, `caret_id` and `close_id` are what `open` and the methods are built on, by the window's number.
+- `window.open_id`, `events_id`, `texts_id`, `listen_id`, `size_id`, `scale_id`, `set_title_id`, `set_fullscreen_id`, `lock_cursor_id`, `wake_id`, `text_input_id`, `caret_id`, `set_id`, `info_id` and `close_id` are what `open` and the methods are built on, by the window's number.
 - Generated tests (11.5) skip functions that use `Window` or `Input`: there is no fake screen yet.
 
 ## 14.22.1 Waking and drawing again
@@ -149,9 +150,50 @@ fn edit(box: TextBox, e: Event) -> TextBox {
 - **Clicks.** A press of the same button within 500 ms and 4 pixels of the last press makes `clicks` one more; otherwise it is 1. Its release has the same `clicks`.
 - **Input methods.** Chinese, Japanese, Korean and many other languages are typed through an input method: a person types keys, picks from a list, and only then is text typed. `win.set_text_input(true)` turns them on for the window, when a text box has the focus; `set_text_input(false)` when none has, so a game's keys go to the game. While they compose, `Composing` events say what to show; `Text` gives what was typed in the end. `win.set_caret(x, y, width, height)` says where the caret is, so the input method shows its list beside it, and is said again when the caret moves.
 
+## 14.22.3 Windows for applications
+
+Tools, editors, charts and user interfaces want more say over their windows than a game does: where a window is, how big it may get, its own title bar, the pointer's shape. `window.open` takes these as named arguments, each with a default, and the window's methods change them later. Each needs `Window`.
+
+```kavach
+const win = try window.open("Editor", 1200, 800, position: (x: 100, y: 80), min_size: (width: 640, height: 400))
+win.set_max_size(1920, 1080)
+```
+
+### Size and position
+
+| Named argument of `window.open` | Default | Gives |
+|---|---|---|
+| `resizable: Bool` | `true` | Whether a person can resize the window by its border |
+| `position: (x: Int, y: Int)?` | `none` | Where its outer top-left corner goes, in pixels on the desktop; `none` lets the system choose |
+| `min_size: (width: Int, height: Int)?` | `none` | The smallest inside a person can give it, in pixels |
+| `max_size: (width: Int, height: Int)?` | `none` | The largest |
+| `always_on_top: Bool` | `false` | Whether it stays above other windows |
+
+| Method | Gives |
+|---|---|
+| `win.position() -> (x: Int, y: Int)` | Where its outer top-left corner is, in pixels on the desktop; `(0, 0)` where the system doesn't say, and once `close()` was called |
+| `win.set_position(x, y)` | Moves it there; a `Moved` event follows |
+| `win.set_size(width, height)` | Asks for an inside of this size; the `Resized` event that follows says the size it got |
+| `win.set_min_size(width, height)` | The smallest inside a person can give it; `0` on a side removes that side's limit |
+| `win.set_max_size(width, height)` | The largest; `0` on a side removes that side's limit |
+| `win.set_resizable(on)` | Whether a person can resize it by its border |
+| `win.set_always_on_top(on)` | Whether it stays above other windows |
+
+```kavach
+const win = try window.open("Palette", 300, 500, resizable: false, always_on_top: true)
+const p = win.position()
+win.set_position(p.x + 20, p.y)          // a `Moved` event follows
+```
+
+- Sizes and positions are in pixels, as `size()` is. Divide by `scale()` for points.
+- The desktop's pixels count from the top-left corner of the main monitor. A monitor to its left or above it has negative positions.
+- The system may give another size than `set_size` asks for, to fit the screen or the limits. A program draws at the size `Resized` gives.
+- **Wayland** doesn't let a window know or choose where it is: there, `position()` gives `(0, 0)`, `set_position` and the `position` argument do nothing, and no `Moved` comes. `always_on_top` does nothing there either.
+
 ## Open questions
 
 - macOS shows windows only from a program's first thread. Until the runtime gives that thread to the event loop, `window.open` there fails with `Unavailable`.
 - A pen's tilt and its buttons.
 - For a maintainer's review (14.22.2): the new fields have defaults, so `Event.Key(key: "KeyW", down: true)` still makes a key; momentum scrolling after a touchpad's gesture comes as more `Wheel` events, with no phase of its own; 500 ms and 4 pixels are the systems' usual double-click limits, not each machine's setting.
 - For a maintainer's review (14.22.1): `wake()` gives an event of its own, `Woken`, beside the system's `Redraw`, so a program can tell its own wakes from the system's; a program's own "draw again" (`winit`'s `request_redraw`) is left out, as `wake()` covers it. The 50 ms a resize waits for a frame is three frames at 60 Hz. Drawing into a window is `std.gpu` (14.24).
+- For a maintainer's review (14.22.3): window settings are named arguments of `window.open` with defaults, not a settings record, as `audio.play` takes its own; sizes and positions are in pixels, as `size()` is, not in points; `0` on a side of `set_min_size` or `set_max_size` removes that side's limit; `Moved` comes without `listen_input()`, as `Resized` does.

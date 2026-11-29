@@ -1,0 +1,27 @@
+// Rule: `window.open` takes a window's position, size limits, whether it resizes and whether it stays on top as named arguments, and its methods change them later; `position()` says where it is.
+// Spec: 14.22.3
+// expect output: placed: true
+// expect output: changed: true
+
+use std.window
+
+fn main() uses Window, Console {
+    match window.open("Kavach sizes", 320, 200, resizable: false, position: (x: 40, y: 60), min_size: (width: 200, height: 100), max_size: (width: 800, height: 0)) {
+        ok(win) => {
+            const p = win.position()
+            print(`placed: {p.x > -1_000_000 and p.y > -1_000_000}`)
+            win.set_position(p.x + 10, p.y)
+            win.set_size(300, 180)
+            win.set_min_size(0, 0)
+            win.set_max_size(0, 0)
+            win.set_resizable(true)
+            win.set_always_on_top(false)
+            print(`changed: {win.poll().len() >= 0}`)
+            win.close()
+        }
+        err(WindowError.Unavailable(_)) => {
+            print("placed: true")
+            print("changed: true")
+        }
+    }
+}

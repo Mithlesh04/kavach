@@ -124,7 +124,7 @@ fn the_event_loop_waits_a_little_for_a_frame() {
 fn a_window_opens_or_says_why_not() {
     // A machine with no screen (a server, CI) has no windows: that is
     // an answer too, never a hang or a crash.
-    match open("kavach test", 64, 48) {
+    match open("kavach test", &[64, 48, settings::RESIZABLE]) {
         Ok(n) => {
             assert!(size(n).0 > 0);
             close(n);
@@ -185,4 +185,42 @@ fn text_field_events_carry_what_a_text_box_needs() {
     assert_eq!(p.count(1.0, (12.0, 9.0), ms(700)), 1, "another button");
     assert_eq!(p.count(1.0, (30.0, 9.0), ms(800)), 1, "another place");
     assert_eq!(p.count(1.0, (30.0, 9.0), ms(1400)), 1, "too slow");
+}
+
+#[test]
+fn settings_come_from_numbers_brought_into_range() {
+    use settings::{ON_TOP, PLACED, RESIZABLE, limit};
+    let numbers = [
+        0,
+        99_999,
+        RESIZABLE | PLACED,
+        -5,
+        2_000_000_000,
+        0,
+        0,
+        800,
+        0,
+    ];
+    let s = Settings::from_numbers(&numbers);
+    assert_eq!(s.size, (1, 16_384));
+    assert_eq!(s.position, Some((-5, 1_000_000)));
+    assert_eq!(s.min, None, "0 × 0 is no limit");
+    assert_eq!(
+        s.max,
+        Some(PhysicalSize::new(800, 16_384)),
+        "0 is no limit on a side"
+    );
+    assert!(s.has(RESIZABLE) && !s.has(ON_TOP));
+    let unplaced = Settings::from_numbers(&[10, 10, 0, 7, 7]);
+    assert_eq!(unplaced.position, None, "a position only with its flag");
+    let limits = [
+        ((0, 0), None),
+        ((-3, 0), None),
+        ((200, 0), Some((200, 0))),
+        ((0, 100), Some((0, 100))),
+    ];
+    for ((w, h), want) in limits {
+        let want = want.map(|(a, b)| PhysicalSize::new(a, b));
+        assert_eq!(limit(w, h, 0), want, "{w} × {h}");
+    }
 }

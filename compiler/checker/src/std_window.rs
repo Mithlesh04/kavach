@@ -20,14 +20,19 @@ impl Checker<'_> {
         let (boolean, float) = (Ty::Prim(Prim::Bool), Ty::Prim(Prim::Float));
         let p = |n: &str, t: &Ty| (n.to_string(), t.clone(), false);
         let id = p("id", &int);
+        let ints = Ty::List(Box::new(int.clone()));
         Some(match name {
             "open_id" => {
                 let error = self.builtin_ty("WindowError");
+                // The width, the height, and the other settings (14.22.3).
                 (
-                    vec![p("title", &string), p("width", &int), p("height", &int)],
+                    vec![p("title", &string), p("settings", &ints)],
                     Ty::Result(Box::new(int), Box::new(error)),
                 )
             }
+            // A window setting changed: which, and its numbers (14.22.3).
+            "set_id" => (vec![id, p("which", &int), p("values", &ints)], Ty::Unit),
+            "info_id" => (vec![id, p("which", &int)], ints),
             "events_id" => (vec![id, p("wait", &boolean)], Ty::List(Box::new(float))),
             "texts_id" => (vec![id], Ty::List(Box::new(string))),
             "size_id" => (vec![id], Ty::List(Box::new(int))),

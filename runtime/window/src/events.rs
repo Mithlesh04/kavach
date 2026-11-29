@@ -49,6 +49,9 @@ pub const MOUSE_LEFT: i64 = 18;
 /// Text being composed by an input method; its selected part from
 /// character `a` to `b`, or -1 for both when it shows none.
 pub const COMPOSING: i64 = 19;
+/// The window moved: its outer top-left corner is at `a`, `b` (spec
+/// 14.22.3).
+pub const MOVED: i64 = 20;
 
 /// The bits of the modifiers held, as `std.window` reads them.
 pub const SHIFT: u8 = 1;
@@ -191,6 +194,7 @@ pub(crate) fn translate(event: WindowEvent, inbox: &mut Inbox) -> Vec<Event> {
             vec![plain(SCALED, scale_factor, 0.0)]
         }
         WindowEvent::Focused(on) => vec![plain(FOCUSED, flag(on), 0.0)],
+        WindowEvent::Moved(p) => vec![plain(MOVED, f64::from(p.x), f64::from(p.y))],
         WindowEvent::ModifiersChanged(m) => {
             inbox.modifiers = modifier_bits(&m);
             Vec::new()

@@ -21,12 +21,14 @@ use winit::window::{CursorGrabMode, Fullscreen, Window, WindowId};
 
 mod events;
 mod inbox;
+mod settings;
 pub use events::*;
 use inbox::{Inbox, hub};
 pub use inbox::{
     Waker, deliver_input, frame_shown, listen_input, on_event, ready, scale, size, take,
     take_numbers, texts, wake,
 };
+pub use settings::Settings;
 
 /// How long the event loop waits for a frame after a `Redraw`, while the
 /// system may be in its own loop of a resize (spec 14.22).
@@ -34,8 +36,10 @@ const FRAME_WAIT: Duration = Duration::from_millis(50);
 
 /// What a program asks the event loop to do.
 enum Command {
-    Open(String, u32, u32, mpsc::Sender<Result<i64, String>>),
+    Open(String, Settings, mpsc::Sender<Result<i64, String>>),
     Title(i64, String),
+    /// A change `set_id` makes (spec 14.22.3): which, and its numbers.
+    Set(i64, i64, Vec<i64>),
     Fullscreen(i64, bool),
     LockCursor(i64, bool),
     /// Input methods on or off (spec 14.22.2).
@@ -103,10 +107,8 @@ struct App {
 }
 
 impl App {
-    fn open(&mut self, el: &ActiveEventLoop, title: &str, w: u32, h: u32) -> Result<i64, String> {
-        let attributes = Window::default_attributes()
-            .with_title(title)
-            .with_inner_size(PhysicalSize::new(w.max(1), h.max(1)));
+    fn open(&mut self, el: &ActiveEventLoop, title: &str, s: &Settings) -> Result<i64, String> {
+        let attributes = s.attributes(title);
         let window = Arc::new(el.create_window(attributes).map_err(|e| shown_error(&e))?);
         self.next += 1;
         let n = self.next;
@@ -128,8 +130,13 @@ impl ApplicationHandler<Command> for App {
 
     fn user_event(&mut self, el: &ActiveEventLoop, command: Command) {
         match command {
-            Command::Open(title, w, h, reply) => {
-                let _ = reply.send(self.open(el, &title, w, h));
+            Command::Open(title, settings, reply) => {
+                let _ = reply.send(self.open(el, &title, &settings));
+            }
+            Command::Set(n, which, values) => {
+                if let Some(w) = self.windows.get(&n) {
+                    settings::apply(w, which, &values);
+                }
             }
             Command::Title(n, title) => {
                 if let Some(w) = self.windows.get(&n) {
@@ -231,12 +238,13 @@ pub fn with_window<R: Send + 'static>(
     answer.recv().ok().flatten()
 }
 
-/// Opens a window of `width` × `height` pixels titled `title`: its
-/// number, or why the system shows no windows here.
-pub fn open(title: &str, width: i64, height: i64) -> Result<i64, String> {
+/// Opens a window titled `title` with `settings`, as `std.window` gives
+/// them (spec 14.22.3): its number, or why the system shows no windows
+/// here.
+pub fn open(title: &str, settings: &[i64]) -> Result<i64, String> {
     let (reply, answer) = mpsc::channel();
-    let fit = |n: i64| u32::try_from(n.clamp(1, 16_384)).unwrap_or(1);
-    let command = Command::Open(title.to_string(), fit(width), fit(height), reply);
+    let settings = Settings::from_numbers(settings);
+    let command = Command::Open(title.to_string(), settings, reply);
     proxy()?
         .send_event(command)
         .map_err(|_| "the window event loop has stopped".to_string())?;
@@ -255,6 +263,23 @@ pub fn set_title(n: i64, title: &str) {
 
 pub fn set_fullscreen(n: i64, on: bool) {
     tell(Command::Fullscreen(n, on));
+}
+
+/// Makes change `which` to window `n`, with `values` (spec 14.22.3).
+pub fn set(n: i64, which: i64, values: Vec<i64>) {
+    tell(Command::Set(n, which, values));
+}
+
+/// What `info_id` asks of window `n` (spec 14.22.3): its position
+/// (`which` 0); `(0, 0)` once it is closed.
+pub fn info(n: i64, which: i64) -> Vec<i64> {
+    match which {
+        settings::POSITION => {
+            let (x, y) = with_window(n, |w| settings::position_of(&w)).unwrap_or((0, 0));
+            vec![x, y]
+        }
+        _ => Vec::new(),
+    }
 }
 
 pub fn lock_cursor(n: i64, on: bool) {

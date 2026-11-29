@@ -1,0 +1,134 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! What a program says about its window (spec 14.22.3): the settings
+//! `window.open` gives, as numbers, and the changes `set_id` makes later.
+
+use winit::dpi::{PhysicalPosition, PhysicalSize};
+use winit::window::{Window, WindowAttributes, WindowLevel};
+
+/// The bits of the settings' flags, as `std.window` gives them.
+pub const RESIZABLE: i64 = 1;
+pub const ON_TOP: i64 = 8;
+/// The settings hold a position.
+pub const PLACED: i64 = 16;
+
+/// What `set` changes, as `std.window`'s `set_id` numbers it.
+pub const POSITION: i64 = 0;
+pub const SIZE: i64 = 1;
+pub const MIN_SIZE: i64 = 2;
+pub const MAX_SIZE: i64 = 3;
+pub const SET_RESIZABLE: i64 = 4;
+pub const SET_ON_TOP: i64 = 6;
+
+/// The largest side of a window, in pixels: also a side with no limit.
+const MOST: i64 = 16_384;
+/// The farthest a position may be from the desktop's corner.
+const FAR: i64 = 1_000_000;
+
+/// A window's settings at `open`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Settings {
+    pub size: (u32, u32),
+    pub flags: i64,
+    pub position: Option<(i32, i32)>,
+    pub min: Option<PhysicalSize<u32>>,
+    pub max: Option<PhysicalSize<u32>>,
+}
+
+impl Settings {
+    /// A window of `width` × `height` with every other setting left at
+    /// its default.
+    pub fn plain(width: i64, height: i64) -> Settings {
+        Settings::from_numbers(&[width, height, RESIZABLE])
+    }
+
+    /// The settings from `std.window`'s numbers: the width, the height,
+    /// the flags, the position, the least and the most size. Numbers out
+    /// of range are brought into it.
+    pub fn from_numbers(n: &[i64]) -> Settings {
+        let at = |i: usize| n.get(i).copied().unwrap_or(0);
+        Settings {
+            size: (side(at(0)).max(1), side(at(1)).max(1)),
+            flags: at(2),
+            position: (at(2) & PLACED != 0).then(|| (place(at(3)), place(at(4)))),
+            min: limit(at(5), at(6), 0),
+            max: limit(at(7), at(8), MOST),
+        }
+    }
+
+    pub fn has(&self, flag: i64) -> bool {
+        self.flags & flag != 0
+    }
+
+    /// `winit`'s attributes for a window titled `title`.
+    pub fn attributes(&self, title: &str) -> WindowAttributes {
+        let mut a = Window::default_attributes()
+            .with_title(title)
+            .with_inner_size(PhysicalSize::new(self.size.0, self.size.1))
+            .with_resizable(self.has(RESIZABLE))
+            .with_window_level(level(self.has(ON_TOP)));
+        if let Some((x, y)) = self.position {
+            a = a.with_position(PhysicalPosition::new(x, y));
+        }
+        if let Some(min) = self.min {
+            a = a.with_min_inner_size(min);
+        }
+        if let Some(max) = self.max {
+            a = a.with_max_inner_size(max);
+        }
+        a
+    }
+}
+
+/// A side of a window, from 0 to the largest.
+fn side(n: i64) -> u32 {
+    u32::try_from(n.clamp(0, MOST)).unwrap_or(0)
+}
+
+/// A coordinate on the desktop.
+fn place(n: i64) -> i32 {
+    i32::try_from(n.clamp(-FAR, FAR)).unwrap_or(0)
+}
+
+/// A limit on the size of a window's inside: none when both sides are 0
+/// or less; a side of 0 or less is `open` on its own.
+pub fn limit(width: i64, height: i64, open: i64) -> Option<PhysicalSize<u32>> {
+    let one = |n: i64| side(if n <= 0 { open } else { n });
+    (width > 0 || height > 0).then(|| PhysicalSize::new(one(width), one(height)))
+}
+
+fn level(on_top: bool) -> WindowLevel {
+    if on_top {
+        WindowLevel::AlwaysOnTop
+    } else {
+        WindowLevel::Normal
+    }
+}
+
+/// Makes the change `which` with `values` to window `w`.
+pub(crate) fn apply(w: &Window, which: i64, values: &[i64]) {
+    let at = |i: usize| values.get(i).copied().unwrap_or(0);
+    let on = at(0) != 0;
+    match which {
+        POSITION => w.set_outer_position(PhysicalPosition::new(place(at(0)), place(at(1)))),
+        SIZE => {
+            let size = PhysicalSize::new(side(at(0)).max(1), side(at(1)).max(1));
+            // `Resized` says the size given, whenever it comes.
+            let _ = w.request_inner_size(size);
+        }
+        MIN_SIZE => w.set_min_inner_size(limit(at(0), at(1), 0)),
+        MAX_SIZE => w.set_max_inner_size(limit(at(0), at(1), MOST)),
+        SET_RESIZABLE => w.set_resizable(on),
+        SET_ON_TOP => w.set_window_level(level(on)),
+        _ => {}
+    }
+}
+
+/// Where window `w`'s outer top-left corner is; `(0, 0)` where the
+/// system doesn't say.
+pub(crate) fn position_of(w: &Window) -> (i64, i64) {
+    w.outer_position()
+        .map_or((0, 0), |p| (i64::from(p.x), i64::from(p.y)))
+}

@@ -1,0 +1,12 @@
+// Rule: A size limit given to `window.open` is not negative: its contract fails before any window opens.
+// Spec: 14.22.3
+// expect panic
+
+use std.window
+
+fn main() uses Window, Console {
+    match window.open("Never shown", 320, 200, min_size: (width: -1, height: 100)) {
+        ok(_) => print("opened"),
+        err(_) => print("no windows here"),
+    }
+}

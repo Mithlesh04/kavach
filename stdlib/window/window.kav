@@ -23,9 +23,9 @@ pub type Modifiers {
 }
 
 /// Something that happened to a window, or to a gamepad (spec 14.26).
-/// From `Key` on, but `Redraw` and `Woken`, they come only after
-/// `listen_input()`.
-pub type Event = Closed | Resized(width: Int, height: Int) | Scaled(factor: Float) | Focused(on: Bool) | Key(key: String, down: Bool, name: String = "", repeat: Bool = false, modifiers: Modifiers = Modifiers()) | Text(text: String) | MouseMoved(x: Float, y: Float, modifiers: Modifiers = Modifiers()) | MouseButton(button: Int, down: Bool, clicks: Int = 1, modifiers: Modifiers = Modifiers()) | Wheel(x: Float, y: Float, pixels: Bool = false, phase: String = "Moved", modifiers: Modifiers = Modifiers()) | Motion(x: Float, y: Float) | PadConnected(pad: Int, name: String) | PadGone(pad: Int) | PadButton(pad: Int, button: String, down: Bool) | PadAxis(pad: Int, axis: String, value: Float) | Touch(id: Int, x: Float, y: Float, phase: String, pressure: Float) | Redraw | Woken | MouseEntered | MouseLeft | Composing(text: String, from: Int, to: Int)
+/// From `Key` to `Composing`, but `Redraw` and `Woken`, they come only
+/// after `listen_input()`.
+pub type Event = Closed | Resized(width: Int, height: Int) | Scaled(factor: Float) | Focused(on: Bool) | Key(key: String, down: Bool, name: String = "", repeat: Bool = false, modifiers: Modifiers = Modifiers()) | Text(text: String) | MouseMoved(x: Float, y: Float, modifiers: Modifiers = Modifiers()) | MouseButton(button: Int, down: Bool, clicks: Int = 1, modifiers: Modifiers = Modifiers()) | Wheel(x: Float, y: Float, pixels: Bool = false, phase: String = "Moved", modifiers: Modifiers = Modifiers()) | Motion(x: Float, y: Float) | PadConnected(pad: Int, name: String) | PadGone(pad: Int) | PadButton(pad: Int, button: String, down: Bool) | PadAxis(pad: Int, axis: String, value: Float) | Touch(id: Int, x: Float, y: Float, phase: String, pressure: Float) | Redraw | Woken | MouseEntered | MouseLeft | Composing(text: String, from: Int, to: Int) | Moved(x: Int, y: Int)
 
 /// An open window. It closes when its last holder ends, or at `close()`.
 pub type AppWindow: Drop {
@@ -73,6 +73,50 @@ pub type AppWindow: Drop {
     /// How many pixels make one point on this screen.
     pub fn scale(self) -> Float uses Window {
         window.scale_id(self.id)
+    }
+
+    /// Where its outer top-left corner is, in pixels on the desktop;
+    /// `(0, 0)` where the system doesn't say (spec 14.22.3).
+    pub fn position(self) -> (x: Int, y: Int) uses Window {
+        const p = window.info_id(self.id, 0)
+        (x: p[0], y: p[1])
+    }
+
+    /// Moves it, its outer top-left corner to `x`, `y` on the desktop.
+    pub fn set_position(self, x: Int, y: Int) uses Window {
+        window.set_id(self.id, 0, [x, y])
+    }
+
+    /// Asks for an inside of `width` × `height` pixels; `Resized` says
+    /// the size it got.
+    pub fn set_size(self, width: Int, height: Int) uses Window
+        require width >= 1 and height >= 1
+    {
+        window.set_id(self.id, 1, [width, height])
+    }
+
+    /// The smallest inside a person can give it; 0 on a side is no limit.
+    pub fn set_min_size(self, width: Int, height: Int) uses Window
+        require width >= 0 and height >= 0
+    {
+        window.set_id(self.id, 2, [width, height])
+    }
+
+    /// The largest inside a person can give it; 0 on a side is no limit.
+    pub fn set_max_size(self, width: Int, height: Int) uses Window
+        require width >= 0 and height >= 0
+    {
+        window.set_id(self.id, 3, [width, height])
+    }
+
+    /// Whether a person can resize it by its border.
+    pub fn set_resizable(self, on: Bool) uses Window {
+        window.set_id(self.id, 4, [bit(on, 1)])
+    }
+
+    /// Whether it stays above other windows.
+    pub fn set_always_on_top(self, on: Bool) uses Window {
+        window.set_id(self.id, 6, [bit(on, 1)])
     }
 
     /// Changes the title.
@@ -124,12 +168,28 @@ pub type AppWindow: Drop {
     }
 }
 
-/// A window of `width` × `height` pixels titled `title`, shown at once.
-pub fn open(title: String, width: Int, height: Int) -> AppWindow ! WindowError uses Window
+/// A window of `width` × `height` pixels titled `title`, shown at once;
+/// the named arguments set how it behaves (spec 14.22.3).
+pub fn open(title: String, width: Int, height: Int, resizable: Bool = true, position: (x: Int, y: Int)? = none, min_size: (width: Int, height: Int)? = none, max_size: (width: Int, height: Int)? = none, always_on_top: Bool = false) -> AppWindow ! WindowError uses Window
     require width >= 1 and height >= 1
+    require (min_size?.width ?? 0) >= 0 and (min_size?.height ?? 0) >= 0
+    require (max_size?.width ?? 0) >= 0 and (max_size?.height ?? 0) >= 0
 {
-    const id = try window.open_id(title, width, height)
+    const at = position ?? (x: 0, y: 0)
+    const least = min_size ?? (width: 0, height: 0)
+    const most = max_size ?? (width: 0, height: 0)
+    const placed = if let _ = position { 16 } else { 0 }
+    const flags = bit(resizable, 1) + bit(always_on_top, 8) + placed
+    const id = try window.open_id(title, [width, height, flags, at.x, at.y, least.width, least.height, most.width, most.height])
     AppWindow(id: id)
+}
+
+/// `value` when `on`, else 0: a flag's bit for the runtime.
+fn bit(on: Bool, value: Int) -> Int
+    example bit(true, 8) == 8
+    example bit(false, 8) == 0
+{
+    if on { value } else { 0 }
 }
 
 /// The runtime's events, five numbers each, as `Event`s; texts holds
@@ -188,6 +248,7 @@ fn event_of(kind: Int, a: Float, b: Float, more: [Float], text: String) -> Event
     example event_of(12, 3.0, 1.0, [0.0, 0.0], "South") == Event.PadButton(pad: 3, button: "South", down: true)
     example event_of(16, 0.0, 0.0, [0.0, 0.0], "") == Event.Woken
     example event_of(19, 1.0, 2.0, [0.0, 0.0], "かな") == Event.Composing(text: "かな", from: 1, to: 2)
+    example event_of(20, -1920.0, 40.0, [0.0, 0.0], "") == Event.Moved(x: -1920, y: 40)
 {
     match kind {
         0 => Event.Closed,
@@ -209,6 +270,7 @@ fn event_of(kind: Int, a: Float, b: Float, more: [Float], text: String) -> Event
         17 => Event.MouseEntered,
         18 => Event.MouseLeft,
         19 => Event.Composing(text: text, from: Int(a), to: Int(b)),
+        20 => Event.Moved(x: Int(a), y: Int(b)),
         _ => touch_of(a, b, text),
     }
 }

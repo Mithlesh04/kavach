@@ -1,0 +1,10 @@
+// Rule: `window.open`'s settings are named arguments of set types: a wrong type, or a name it doesn't take, is a compile error.
+// Spec: 14.22.3
+// expect compile error
+
+use std.window
+
+fn main() ! WindowError uses Window {
+    const a = try window.open("A", 320, 200, resizable: "yes")      // error: expected `Bool`, found `String`
+    const b = try window.open("B", 320, 200, borderless: true)      // error: `open` has no argument `borderless`
+}

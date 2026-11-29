@@ -27,9 +27,19 @@ impl<'a> Interp<'a> {
             Some(Value::Str(s)) => s.to_string(),
             _ => String::new(),
         };
+        // A list of whole numbers, as `open_id` and `set_id` take.
+        let ints = |i: usize| match args.get(i) {
+            Some(Value::List(xs)) => (xs.iter())
+                .map(|x| match x {
+                    Value::Int(n, _) => (*n).clamp(i64::MIN as i128, i64::MAX as i128) as i64,
+                    _ => 0,
+                })
+                .collect(),
+            _ => Vec::new(),
+        };
         let n = int(0);
         Ok(match name {
-            "open_id" => match win::open(&text(0), int(1), int(2)) {
+            "open_id" => match win::open(&text(0), &ints(1)) {
                 Ok(id) => Value::Int(i128::from(id), Prim::Int),
                 Err(why) => {
                     let reason = self.str_value(&why);
@@ -58,6 +68,18 @@ impl<'a> Interp<'a> {
                 Value::List(Rc::new(both.to_vec().into()))
             }
             "scale_id" => Value::Float(win::scale(n)),
+            // Window settings changed, and asked about (spec 14.22.3).
+            "set_id" => {
+                win::set(n, int(1), ints(2));
+                Value::Unit
+            }
+            "info_id" => {
+                let got = win::info(n, int(1));
+                let got = got
+                    .into_iter()
+                    .map(|v| Value::Int(i128::from(v), Prim::Int));
+                Value::List(Rc::new(got.collect()))
+            }
             "listen_id" => {
                 win::listen_input(n);
                 Value::Unit
