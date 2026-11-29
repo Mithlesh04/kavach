@@ -1,0 +1,13 @@
+// Rule: `x is T` on an optional is a compile error that names the value and says to compare with `none`.
+// Spec: 2.15
+// expect compile error
+
+fn greet(name: String?) {
+    if name is String {                      // error: `name` is a `String?`: check whether it holds a value with `!= none` or `if let`
+        print(name)
+    }
+}
+
+fn main() {
+    greet("Asha")
+}

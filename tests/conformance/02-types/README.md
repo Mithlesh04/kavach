@@ -469,6 +469,7 @@ The tests are listed in two files, by section:
 | 2.15 | [is-checks-an-interface-value.kav](is-checks-an-interface-value.kav) | `x is T` checks the type an interface value holds, and narrows it. | runs |
 | 2.15 | [is-checks-a-variant.kav](is-checks-a-variant.kav) | `x is Union.Variant` checks a declared union's variant. | runs |
 | 2.15 | [an-is-check-known-while-compiling-warns.kav](an-is-check-known-while-compiling-warns.kav) | A type check the compiler can already answer is a warning. | warning |
+| 2.15 | [is-on-an-optional-names-the-value.kav](is-on-an-optional-names-the-value.kav) | `x is T` on an optional is a compile error that names the value and says to compare with `none`. | compile error |
 | 2.15 | [is-with-a-type-not-a-member-is-an-error.kav](is-with-a-type-not-a-member-is-an-error.kav) | `x is T` with `T` not a member of `x`'s inline union is a compile error. | compile error |
 | 2.15 | [is-does-not-narrow-a-name-the-block-assigns.kav](is-does-not-narrow-a-name-the-block-assigns.kav) | Narrowing holds only for a name the block doesn't assign to. | compile error |
 | 1.6, 2.15 | [is-is-a-name-elsewhere.kav](is-is-a-name-elsewhere.kav) | `is` is a keyword only between a value and a type. | runs |

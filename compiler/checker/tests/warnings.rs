@@ -143,3 +143,31 @@ fn a_repeated_record_arm_is_named_as_a_record() {
         "{messages:?}"
     );
 }
+
+#[test]
+fn an_is_check_known_while_compiling_names_the_value() {
+    // The value's own name, and "an" before a vowel (spec 2.15).
+    let cases = [
+        (
+            "fn main() {\n  const n = 3\n  print(n is Int)\n}",
+            "`n` is an `Int`, so this is always true (spec 2.15)",
+        ),
+        (
+            "fn main() {\n  const s = \"a\"\n  print(s is Int)\n}",
+            "`s` is a `String`, so this is always false (spec 2.15)",
+        ),
+        (
+            "fn two() -> Int {\n  2\n}\n\nfn main() {\n  print(two() is Int)\n}",
+            "the result of `two` is an `Int`, so this is always true (spec 2.15)",
+        ),
+    ];
+    for (src, want) in cases {
+        let parsed = kavach_parser::parse(src);
+        let resolved = kavach_resolver::resolve(&parsed.file);
+        let checked = check(&parsed.file, &resolved, Options::default());
+        let messages: Vec<&str> = (checked.warnings.iter())
+            .map(|w| w.message.as_str())
+            .collect();
+        assert_eq!(messages, [want], "{src}");
+    }
+}

@@ -117,24 +117,43 @@ impl Checker<'_> {
             }
             _ if optional => {
                 let message = format!(
-                    "`{}` is a `{}?`: check whether it holds a value with `!= none` or `if let` (spec 2.7)",
-                    self.describe(x),
-                    self.show(&inner)
+                    "{} is {}: check whether it holds a value with `!= none` or `if let` (spec 2.7)",
+                    self.checked_value(x),
+                    crate::op_impls::a_shown(&format!("{}?", self.show(&inner)))
                 );
                 self.error(span, message);
             }
             _ => {
                 let always = inner == want;
                 let message = format!(
-                    "`{}` is a `{}`, so this is always {always} (spec 2.15)",
-                    self.describe(x),
-                    self.show(&inner)
+                    "{} is {}, so this is always {always} (spec 2.15)",
+                    self.checked_value(x),
+                    crate::op_impls::a_shown(&self.show(&inner))
                 );
                 self.warn(span, &message);
                 self.unions.facts.tests.insert(at, TypeTest::Always(always));
             }
         }
         Ty::Prim(Prim::Bool)
+    }
+
+    /// The value `x is T` checks, for its messages: `` `n` `` for a name
+    /// or a field, "the result of `f`" for a call, else "this value".
+    fn checked_value(&self, x: &Expr) -> String {
+        fn path(e: &Expr) -> Option<String> {
+            match &e.kind {
+                ExprKind::Name(id) => Some(id.name.clone()),
+                ExprKind::Field { base, name, .. } => {
+                    Some(format!("{}.{}", path(base)?, name.name))
+                }
+                _ => None,
+            }
+        }
+        match (path(x), &x.kind) {
+            (Some(p), _) => format!("`{p}`"),
+            (None, ExprKind::Call { .. }) => format!("the result of {}", self.describe(x)),
+            _ => "this value".to_string(),
+        }
     }
 
     /// The variant `t` names, `Shape.Circle`, when `ty` is that union.
