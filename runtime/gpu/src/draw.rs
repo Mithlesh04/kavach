@@ -144,11 +144,7 @@ fn surface(
         // Waits for the screen's refresh (vsync); every GPU has it.
         present_mode: wgpu::PresentMode::Fifo,
         desired_maximum_frame_latency: 2,
-        alpha_mode: caps
-            .alpha_modes
-            .first()
-            .copied()
-            .unwrap_or(wgpu::CompositeAlphaMode::Auto),
+        alpha_mode: alpha_mode(&caps.alpha_modes, number),
         view_formats: Vec::new(),
         color_space: wgpu::SurfaceColorSpace::Auto,
     };
@@ -164,6 +160,21 @@ fn surface(
         multi: None,
         depth: None,
     })
+}
+
+/// How window `number`'s pictures are put together with what is behind
+/// it: as premultiplied when it is transparent (spec 14.22.3) and the GPU
+/// can, else the first way the GPU offers (opaque, on most).
+fn alpha_mode(offered: &[wgpu::CompositeAlphaMode], number: i64) -> wgpu::CompositeAlphaMode {
+    use wgpu::CompositeAlphaMode as M;
+    let wanted: &[M] = if kavach_runtime_window::transparent(number) {
+        &[M::PreMultiplied, M::Inherit]
+    } else {
+        &[]
+    };
+    (wanted.iter().find(|m| offered.contains(m)).copied())
+        .or_else(|| offered.first().copied())
+        .unwrap_or(M::Auto)
 }
 
 /// A canvas `width` × `height` pixels of `samples` a pixel, cleared to
@@ -311,9 +322,9 @@ pub fn frame(n: i64, width: u32, height: u32) -> Result<i64, String> {
     Ok(f)
 }
 
-/// Fills frame `f` with one color, each part from 0 to 1, with every
-/// depth at 1 and an empty mask.
-pub fn clear(f: i64, r: f64, g: f64, b: f64) {
+/// Fills frame `f` with one color, red, green, blue and opacity each
+/// from 0 to 1, with every depth at 1 and an empty mask.
+pub fn clear(f: i64, [r, g, b, a]: [f64; 4]) {
     let mut d = drawing();
     let Drawing { places, frames, .. } = &mut *d;
     let Some(frame) = frames.get_mut(&f) else {
@@ -323,7 +334,7 @@ pub fn clear(f: i64, r: f64, g: f64, b: f64) {
         return;
     };
     (frame.fresh, frame.fresh_mask) = (true, true);
-    let color = wgpu::Color { r, g, b, a: 1.0 };
+    let color = wgpu::Color { r, g, b, a };
     let (view, resolve) = match &place.multi {
         Some((multi, _)) => (multi, Some(&frame.view)),
         None => (&frame.view, None),

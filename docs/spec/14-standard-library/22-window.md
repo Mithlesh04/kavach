@@ -315,6 +315,26 @@ for e in win.events() {
 - No `FileHoverEnded` comes after a drop.
 - **Wayland** gives no dropped files: none of these events come there.
 
+### Transparency
+
+| Named argument of `window.open` | Default | Gives |
+|---|---|---|
+| `transparent: Bool` | `false` | Whether what is behind the window shows through where its picture is not opaque |
+
+A transparent window shows its picture with each pixel's opacity: what `std.gpu` (14.24) clears to with `frame.clear(r, g, b, a)` and draws over it. A rounded panel, a shadow, or an overlay draws on a clear of opacity 0:
+
+```kavach
+const win = try window.open("Overlay", 400, 300, decorated: false, transparent: true)
+const screen = try gpu.screen(win)       // std.gpu (14.24)
+const frame = try screen.frame()
+frame.clear(0.0, 0.0, 0.0, 0.0)             // all of it shows what is behind
+```
+
+- The picture's colors are taken as already multiplied by their opacity, as drawing over a clear of opacity 0 leaves them: a half-transparent red is `(0.5, 0.0, 0.0, 0.5)`.
+- It needs a system that puts windows together: Windows, macOS, Wayland, and X11 with a compositor. Where there is none, or the GPU can't show opacity in a window, the window is opaque.
+- A window with a title bar keeps the title bar opaque.
+- A person's clicks still go to the window where it is transparent.
+
 ## Open questions
 
 - macOS shows windows only from a program's first thread. Until the runtime gives that thread to the event loop, `window.open` there fails with `Unavailable`.
@@ -327,3 +347,4 @@ for e in win.events() {
 - A monitor's work area, the part the task bar and docks leave free, isn't in `Monitor` yet: `winit` 0.30 doesn't give it, and reading it from each system needs `unsafe` Rust, which needs a decision record of its own. Until then a program leaves a margin at the screen's edges.
 - For a maintainer's review (14.22.3): `window.monitors()` is a function of the module, not of a window, so a program can choose a screen before it opens one; it needs `Window`; the main monitor comes first.
 - For a maintainer's review (14.22.3): dropped files come without `listen_input()`, as a person who drops a file gives it to the program; a drop gives paths, not the files' bytes, so reading them still needs `Fs.read`; text or pictures dragged from another program, and the place of the pointer during a drag, are left for later.
+- For a maintainer's review (14.22.3): `transparent` is chosen at `open` only, as some systems choose a window's pixel format when they make it; a transparent window's picture is shown as premultiplied, as drawing over a clear of opacity 0 leaves it; clicks on its transparent parts still go to it (letting them through is left for later).

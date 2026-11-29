@@ -11,6 +11,7 @@ use winit::window::{CursorIcon, ResizeDirection, Window, WindowAttributes, Windo
 /// The bits of the settings' flags, as `std.window` gives them.
 pub const RESIZABLE: i64 = 1;
 pub const DECORATED: i64 = 2;
+pub const TRANSPARENT: i64 = 4;
 pub const ON_TOP: i64 = 8;
 /// The settings hold a position.
 pub const PLACED: i64 = 16;
@@ -77,6 +78,7 @@ impl Settings {
             .with_inner_size(PhysicalSize::new(self.size.0, self.size.1))
             .with_resizable(self.has(RESIZABLE))
             .with_decorations(self.has(DECORATED))
+            .with_transparent(self.has(TRANSPARENT))
             .with_window_level(level(self.has(ON_TOP)));
         if let Some((x, y)) = self.position {
             a = a.with_position(PhysicalPosition::new(x, y));

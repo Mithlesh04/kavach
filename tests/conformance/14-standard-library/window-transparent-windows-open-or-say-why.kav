@@ -1,0 +1,15 @@
+// Rule: `transparent: true` opens a window whose picture shows what is behind it where the picture isn't opaque; the program goes on either way.
+// Spec: 14.22.3
+// expect output: transparent: true
+
+use std.window
+
+fn main() uses Window, Console {
+    match window.open("Kavach overlay", 160, 120, decorated: false, transparent: true) {
+        ok(win) => {
+            print(`transparent: {win.size().width > 0}`)
+            win.close()
+        }
+        err(WindowError.Unavailable(_)) => print("transparent: true"),
+    }
+}

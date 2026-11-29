@@ -212,7 +212,7 @@ pub type AppWindow: Drop {
 
 /// A window of `width` × `height` pixels titled `title`, shown at once;
 /// the named arguments set how it behaves (spec 14.22.3).
-pub fn open(title: String, width: Int, height: Int, resizable: Bool = true, decorated: Bool = true, position: (x: Int, y: Int)? = none, min_size: (width: Int, height: Int)? = none, max_size: (width: Int, height: Int)? = none, always_on_top: Bool = false) -> AppWindow ! WindowError uses Window
+pub fn open(title: String, width: Int, height: Int, resizable: Bool = true, decorated: Bool = true, transparent: Bool = false, position: (x: Int, y: Int)? = none, min_size: (width: Int, height: Int)? = none, max_size: (width: Int, height: Int)? = none, always_on_top: Bool = false) -> AppWindow ! WindowError uses Window
     require width >= 1 and height >= 1
     require (min_size?.width ?? 0) >= 0 and (min_size?.height ?? 0) >= 0
     require (max_size?.width ?? 0) >= 0 and (max_size?.height ?? 0) >= 0
@@ -221,7 +221,7 @@ pub fn open(title: String, width: Int, height: Int, resizable: Bool = true, deco
     const least = min_size ?? (width: 0, height: 0)
     const most = max_size ?? (width: 0, height: 0)
     const placed = if let _ = position { 16 } else { 0 }
-    const flags = bit(resizable, 1) + bit(decorated, 2) + bit(always_on_top, 8) + placed
+    const flags = bit(resizable, 1) + bit(decorated, 2) + bit(transparent, 4) + bit(always_on_top, 8) + placed
     const id = try window.open_id(title, [width, height, flags, at.x, at.y, least.width, least.height, most.width, most.height])
     AppWindow(id: id)
 }

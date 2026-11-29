@@ -99,7 +99,8 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
             let rgb: Vec<f64> = slots(b).iter().map(|s| f64::from_bits(*s)).collect();
             release(b);
             let part = |i: usize| rgb.get(i).copied().unwrap_or(0.0);
-            draw::clear(a, part(0), part(1), part(2));
+            let opacity = rgb.get(3).copied().unwrap_or(1.0);
+            draw::clear(a, [part(0), part(1), part(2), opacity]);
             0
         }
         RtOp::DrawShow => {

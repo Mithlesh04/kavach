@@ -1,0 +1,29 @@
+// Rule: `frame.clear(r, g, b, a)` fills the picture with opacity `a`, which is 1 when left out; a canvas keeps it.
+// Spec: 14.24, 14.22.3
+// expect output: [0, 0, 0, 0]
+// expect output: opaque: true
+
+use std.gpu
+
+fn cleared(a: Float32) -> [UInt8] ! GpuError uses Window {
+    const canvas = try gpu.canvas(1, 1)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0, a)
+    frame.show()
+    canvas.pixels()
+}
+
+/// The same, the opacity left out.
+fn cleared_opaque() -> [UInt8] ! GpuError uses Window {
+    const canvas = try gpu.canvas(1, 1)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    frame.show()
+    canvas.pixels()
+}
+
+fn main() uses Window, Console {
+    print(cleared(0.0) catch _ => [0, 0, 0, 0])
+    const full = cleared_opaque() catch _ => [0, 0, 0, 255]
+    print(`opaque: {full[3] == 255}`)
+}

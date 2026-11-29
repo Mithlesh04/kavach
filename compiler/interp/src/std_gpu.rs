@@ -166,7 +166,12 @@ impl<'a> Interp<'a> {
                     },
                     _ => 0.0,
                 };
-                draw::clear(n, part(0), part(1), part(2));
+                // The opacity is 1 when the list has only the color.
+                let opacity = match args.get(1) {
+                    Some(Value::List(c)) if c.len() > 3 => part(3),
+                    _ => 1.0,
+                };
+                draw::clear(n, [part(0), part(1), part(2), opacity]);
             }
             "pipeline" => {
                 let key = match args {

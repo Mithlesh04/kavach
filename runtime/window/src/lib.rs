@@ -27,7 +27,7 @@ pub use events::*;
 use inbox::{Inbox, hub};
 pub use inbox::{
     Waker, deliver_input, frame_shown, listen_input, on_event, ready, scale, size, take,
-    take_numbers, texts, wake,
+    take_numbers, texts, transparent, wake,
 };
 pub use monitors::Monitor;
 pub use settings::Settings;
@@ -124,6 +124,7 @@ impl App {
         let inbox = Inbox {
             size: (size.width, size.height),
             scale: window.scale_factor(),
+            transparent: s.has(settings::TRANSPARENT),
             ..Inbox::default()
         };
         hub().add(n, inbox);

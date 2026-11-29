@@ -32,6 +32,8 @@ pub(crate) struct Inbox {
     pub(crate) wakers: Vec<Waker>,
     /// How many frames were shown in the window (spec 14.24).
     pub(crate) shown: u64,
+    /// Whether it was opened transparent (spec 14.22.3).
+    pub(crate) transparent: bool,
 }
 
 impl Inbox {
@@ -202,6 +204,12 @@ pub fn size(n: i64) -> (i64, i64) {
     let all = hub().lock();
     all.get(&n)
         .map_or((0, 0), |i| (i64::from(i.size.0), i64::from(i.size.1)))
+}
+
+/// Whether window `n` was opened transparent (spec 14.22.3), so its
+/// pictures keep their opacity.
+pub fn transparent(n: i64) -> bool {
+    hub().lock().get(&n).is_some_and(|i| i.transparent)
 }
 
 /// How many pixels make a point on window `n`'s screen.
