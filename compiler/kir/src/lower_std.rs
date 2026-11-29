@@ -238,9 +238,16 @@ impl<'a> Lowerer<'a> {
             return Some(Ok(self.at(K::Rt(RtOp::FloatBits, values), ty, line)));
         }
         // A program's own type with `Comparable` (spec 1.8, 2.16).
-        if let (Some(Shape::List(item)), "sort" | "min" | "max") = (&shape, name)
-            && let Some(cmp) = self.own_compare(*item)
-        {
+        let own = match (&shape, name) {
+            (Some(Shape::List(item)), "sort" | "min" | "max") => {
+                match self.own_compare(*item, line) {
+                    Ok(cmp) => cmp,
+                    Err(e) => return Some(Err(e)),
+                }
+            }
+            _ => None,
+        };
+        if let Some(cmp) = own {
             let op = match name {
                 "sort" => RtOp::ListSortBy,
                 "min" => RtOp::ListMinBy,
@@ -311,7 +318,7 @@ impl<'a> Lowerer<'a> {
         let src = self.local_expr(tmp, line);
         let keys = self.list_loop("map", src, f, keys_ty, span)?;
         let held = self.new_local(keys_ty);
-        let mut sorted = match self.own_compare(key) {
+        let mut sorted = match self.own_compare(key, line)? {
             // Keys of a program's own type with `Comparable` (spec 1.8).
             Some(cmp) => self.own_order(op, tmp, held, cmp, ty, line),
             None => self.at(

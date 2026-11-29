@@ -104,6 +104,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics.md).
 | 1.7 | [a-carriage-return-escape.kav](a-carriage-return-escape.kav) | `\r` in a template is a carriage return, one character, as protocols ending lines with `\r\n` need. | runs |
 | 1.8, 2.16, 14.2 | [a-comparable-type-sorts.kav](a-comparable-type-sorts.kav) | A program's own type with `Comparable` has an order: `sort`, `min` and `max` use its `compare`, as `<` does. | runs |
 | 1.8, 14.2 | [a-comparable-key-sorts-by-its-compare.kav](a-comparable-key-sorts-by-its-compare.kav) | A `Comparable` key orders `sort_by`, `min_by` and `max_by` by its `compare`; equal keys keep their order. | runs |
+| 1.8, 2.16 | [a-generic-comparable-type-sorts.kav](a-generic-comparable-type-sorts.kav) | A generic type with `Comparable` sorts by its `compare`, made for its type arguments. | runs |
 | 1.8, 14.2 | [a-type-without-an-order-cannot-be-sorted.kav](a-type-without-an-order-cannot-be-sorted.kav) | A list of a type `<` doesn't compare can't be sorted. | compile error |
 | 1.8 | [sets-and-maps-have-no-order.kav](sets-and-maps-have-no-order.kav) | A set or a map has no order, so comparing two with `<` is a compile error. | compile error |
 | 1.11 | [collections-print-like-literals.kav](collections-print-like-literals.kav) | Collections print as they are written: text items quoted, nested items in their own form, an empty list `[]`, an empty map `[:]`. | runs |

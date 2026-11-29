@@ -11,7 +11,7 @@
 //! (`interp/src/own_order.rs`).
 
 use crate::ir::{self, BinOp, Block, ExprKind as K, FuncId, Local, Stmt, Type};
-use crate::lower::{Lowerer, Owner};
+use crate::lower::{Lowered, Lowerer, Owner};
 use crate::rt_op::RtOp;
 
 fn at(kind: K, ty: Type, line: u32) -> ir::Expr {
@@ -76,12 +76,28 @@ impl Order {
 
 impl<'a> Lowerer<'a> {
     /// The `compare` of values of type `t`, when it is a program's own
-    /// type with `Comparable`.
-    pub(crate) fn own_compare(&self, t: Type) -> Option<FuncId> {
-        let def = self.shapes.def_of(t)?;
-        (self.method_ids)
-            .get(&(Owner::Adt(def), "compare".to_string()))
-            .copied()
+    /// type with `Comparable`; for a generic type, the one made for `t`'s
+    /// type arguments. A type with a `compare` never falls back to the
+    /// runtime's sort, which would order its values by their fields:
+    /// when its `compare` can't be made, that is an error.
+    pub(crate) fn own_compare(&mut self, t: Type, line: u32) -> Lowered<Option<FuncId>> {
+        let Some(def) = self.shapes.def_of(t) else {
+            return Ok(None);
+        };
+        let name = "compare".to_string();
+        if let Some(&f) = self.method_ids.get(&(Owner::Adt(def), name.clone())) {
+            return Ok(Some(f));
+        }
+        if !self.generic_methods.contains_key(&(def, name)) {
+            return Ok(None);
+        }
+        match self.generic_method_for(def, t, "compare") {
+            Some(f) => Ok(Some(f)),
+            None => Err(crate::Unsupported {
+                feature: "ordering this generic type by its `compare`".into(),
+                line,
+            }),
+        }
     }
 
     /// `items` ordered by `keys`, two locals of the same length, keys

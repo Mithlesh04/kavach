@@ -1,0 +1,35 @@
+// Rule: A generic type with `Comparable` sorts by its `compare`, made for its type arguments: `sort`, `min`, `max` and the keys of `sort_by`, `min_by` and `max_by`.
+// Spec: 1.8, 2.16
+// expect output: [3, 2, 1]
+// expect output: 3
+// expect output: 1
+// expect output: ["c", "b", "a"]
+// expect output: c
+// expect output: a
+
+type Score<T>: Comparable {
+    points: Int
+    tag: T
+
+    fn compare(self, other: Score<T>) -> Int { other.points - self.points }
+}
+
+type Entry {
+    name: String
+    score: Score<Bool>
+}
+
+fn main() {
+    const xs = [Score(points: 1, tag: "a"), Score(points: 3, tag: "c"), Score(points: 2, tag: "b")]
+    print(xs.sort().map(s => s.points))
+    print(xs.min()?.points ?? 0)
+    print(xs.max()?.points ?? 0)
+    const entries = [
+        Entry(name: "a", score: Score(points: 1, tag: true)),
+        Entry(name: "c", score: Score(points: 3, tag: false)),
+        Entry(name: "b", score: Score(points: 2, tag: true)),
+    ]
+    print(entries.sort_by(e => e.score).map(e => e.name))
+    print(entries.min_by(e => e.score)?.name ?? "")
+    print(entries.max_by(e => e.score)?.name ?? "")
+}
