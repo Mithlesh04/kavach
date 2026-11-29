@@ -79,7 +79,7 @@ fn main() ! Error uses Microphone, Audio {
 | `rec.stop()` | Stops recording; a take after it gives what was left. Letting a `Recording` go stops it too |
 | `audio.record(seconds) -> Sound ! AudioError` | Records for `seconds` (more than 0, at most 3,600), waiting meanwhile, and gives the sound. Needs `Microphone` |
 
-- `AudioError` is `Unavailable(reason: String)`, when nothing can play or record (the machine has no sound device or microphone, as a server, or 256 voices play already), or `BadSound(reason: String)`, when the bytes aren't a sound file Kavach reads.
+- `AudioError` is `Unavailable(reason: String)`, when nothing can play or record (the machine has no sound device or microphone, as a server, or, on Linux, no ALSA library, `libasound.so.2`, which Kavach loads only when a program first plays or records sound; or 256 voices play already), or `BadSound(reason: String)`, when the bytes aren't a sound file Kavach reads.
 - A file of more than two channels keeps its first two. A sound at another rate than the device's is played at the device's rate, blended between its frames.
 - Voices add up. Where they add past 1, the sound is held at 1.
 - Letting a `Voice` go doesn't stop it, so `audio.play(boom)` alone plays the whole sound. Letting a `Sound` go while it plays plays it to its end.

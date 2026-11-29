@@ -119,7 +119,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0111](0111-matrices.md) | Matrices: `Matrix<T>` written in Kavach over a flat list, `a @ b` through a new `MatMul` operator interface, the same bits by default, `fast: true` through the `gemm` crate | Accepted (`Matrix<T>`: replaced by [0136](0136-tensor-the-one-array-type.md)) |
 | [0112](0112-every-detail-of-the-machine.md) | Every detail of the machine in `std.system`, then events, then controls; typed records plus one device list; `System`, and `System.critical.read` and `.write`, which `System` doesn't cover | Accepted |
 | [0113](0113-gamepads-through-gilrs.md) | Gamepads through `gilrs`, in the standard layout, both as window events and as `input.pads()` state, behind `Input`; `libudev` linked only into Linux programs that read pads | Replaced by [0124](0124-gamepads-through-sdl3.md) |
-| [0114](0114-sound-through-cpal.md) | Sound through `cpal`: a runtime mixer first (`audio.play` giving a `Voice`), a checked Kavach callback later; `Audio` to play, `Microphone` to record; WAV and Ogg Vorbis (`lewton`) in std; `libasound` linked only into Linux programs with sound | Accepted |
+| [0114](0114-sound-through-cpal.md) | Sound through `cpal`: a runtime mixer first (`audio.play` giving a `Voice`), a checked Kavach callback later; `Audio` to play, `Microphone` to record; WAV and Ogg Vorbis (`lewton`) in std; `libasound` linked only into Linux programs with sound | Accepted; amended by [0151](0151-alsa-loaded-on-first-use.md) |
 | [0115](0115-generic-math-and-std-vec.md) | Generic math through two built-in bounds, `T: Number` and `T: Floating`, compiled once per type; the number types meet the operator interfaces; vectors in `std.vec`, written in Kavach, as WGSL's own types on the GPU | Accepted |
 | [0116](0116-watching-files-through-notify.md) | Watching files and folders through `notify`: `fs.watch(path)` gives a `Watcher` read by `next()` or `poll()`, behind `Fs.read` | Accepted |
 | [0117](0117-images-png-and-jpeg.md) | Images in `std.image`: PNG and JPEG decoded to RGBA pixels through `png` and `jpeg-decoder`, PNG written, no capability | Accepted |
@@ -156,6 +156,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0148](0148-default-capabilities.md) | `[capabilities] default` in kavach.toml: what every function may use without writing `uses`, `["Console"]` when left out, removable; agents get none | Accepted |
 | [0149](0149-is-checks-a-type.md) | `x is T` checks a value's type and narrows it inside the `if`; replaces 0029's "no cast back" for interface values | Accepted |
 | [0150](0150-zone-data-built-in-on-linux.md) | Linux builds the zone database in too, used only when the system has none; UTC needs no database (amends 0064) | Accepted |
+| [0151](0151-alsa-loaded-on-first-use.md) | On Linux, `runtime/audio` opens `libasound` through `libloading` the first time a program plays or records sound, so `kavach` starts without ALSA; `unsafe` allowed there for those calls (amends 0114) | Accepted |
 
 ## Open decisions
 
