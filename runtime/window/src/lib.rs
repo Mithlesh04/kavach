@@ -302,12 +302,16 @@ pub fn set(n: i64, which: i64, values: Vec<i64>) {
 }
 
 /// What `info_id` asks of window `n` (spec 14.22.3): its position
-/// (`which` 0); `(0, 0)` once it is closed.
+/// (`which` 0), `(0, 0)` once it is closed; or its handle (1), all 0 once
+/// it is closed.
 pub fn info(n: i64, which: i64) -> Vec<i64> {
     match which {
         settings::POSITION => {
             let (x, y) = with_window(n, |w| settings::position_of(&w)).unwrap_or((0, 0));
             vec![x, y]
+        }
+        settings::HANDLE => {
+            with_window(n, |w| settings::handle_of(&w)).unwrap_or_else(|| vec![0, 0, 0])
         }
         _ => Vec::new(),
     }

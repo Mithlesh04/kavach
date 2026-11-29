@@ -197,6 +197,32 @@ pub fn edge(n: i64) -> ResizeDirection {
     }
 }
 
+/// What `info` asks for: a window's handle (spec 14.22.3).
+pub const HANDLE: i64 = 1;
+
+/// Window `w`'s handle: its windowing system (1 Win32, 2 X11, 3 Wayland,
+/// 4 AppKit, 0 another), the window, and the connection to the system,
+/// as `std.window`'s `NativeHandle` holds them.
+pub(crate) fn handle_of(w: &Window) -> Vec<i64> {
+    use winit::raw_window_handle::{HasDisplayHandle, HasWindowHandle};
+    use winit::raw_window_handle::{RawDisplayHandle as D, RawWindowHandle as H};
+    let display = match w.display_handle().map(|d| d.as_raw()) {
+        Ok(D::Xlib(d)) => d.display.map_or(0, |p| p.as_ptr() as i64),
+        Ok(D::Xcb(d)) => d.connection.map_or(0, |p| p.as_ptr() as i64),
+        Ok(D::Wayland(d)) => d.display.as_ptr() as i64,
+        _ => 0,
+    };
+    let (system, window) = match w.window_handle().map(|h| h.as_raw()) {
+        Ok(H::Win32(h)) => (1, h.hwnd.get() as i64),
+        Ok(H::Xlib(h)) => (2, h.window as i64),
+        Ok(H::Xcb(h)) => (2, i64::from(h.window.get())),
+        Ok(H::Wayland(h)) => (3, h.surface.as_ptr() as i64),
+        Ok(H::AppKit(h)) => (4, h.ns_view.as_ptr() as i64),
+        _ => (0, 0),
+    };
+    vec![system, window, display]
+}
+
 /// Where window `w`'s outer top-left corner is; `(0, 0)` where the
 /// system doesn't say.
 pub(crate) fn position_of(w: &Window) -> (i64, i64) {

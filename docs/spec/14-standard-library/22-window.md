@@ -335,6 +335,28 @@ frame.clear(0.0, 0.0, 0.0, 0.0)             // all of it shows what is behind
 - A window with a title bar keeps the title bar opaque.
 - A person's clicks still go to the window where it is transparent.
 
+### The native handle
+
+`win.handle() -> NativeHandle` gives the system's own handle of the window, for native code (10.7) that does what `std.window` doesn't: a web view or a video player inside the window, or a system menu. It needs `Window`.
+
+`NativeHandle` is a record:
+
+| Field | Holds |
+|---|---|
+| `system: String` | Which windowing system: `Win32`, `X11`, `Wayland` or `AppKit`; `""` once the window is closed |
+| `window: Int` | The window: an `HWND` on Win32, the X11 window's id, the `wl_surface` pointer on Wayland, the `NSView` pointer on AppKit |
+| `display: Int` | The connection to the system: the `Display` pointer on X11, the `wl_display` pointer on Wayland; 0 on Win32 and AppKit, which have none |
+
+```kavach
+const h = win.handle()
+if h.system == "Win32" {
+    webview.attach(h.window)           // a C library's function, through native code
+}
+```
+
+- The handle is the window's for as long as it is open. Native code must not use it after `close()`, nor close the window itself.
+- What native code does with the window, `std.window` doesn't know: a program that changes the window behind its back gets the events the system gives.
+
 ## Open questions
 
 - macOS shows windows only from a program's first thread. Until the runtime gives that thread to the event loop, `window.open` there fails with `Unavailable`.
@@ -348,3 +370,4 @@ frame.clear(0.0, 0.0, 0.0, 0.0)             // all of it shows what is behind
 - For a maintainer's review (14.22.3): `window.monitors()` is a function of the module, not of a window, so a program can choose a screen before it opens one; it needs `Window`; the main monitor comes first.
 - For a maintainer's review (14.22.3): dropped files come without `listen_input()`, as a person who drops a file gives it to the program; a drop gives paths, not the files' bytes, so reading them still needs `Fs.read`; text or pictures dragged from another program, and the place of the pointer during a drag, are left for later.
 - For a maintainer's review (14.22.3): `transparent` is chosen at `open` only, as some systems choose a window's pixel format when they make it; a transparent window's picture is shown as premultiplied, as drawing over a clear of opacity 0 leaves it; clicks on its transparent parts still go to it (letting them through is left for later).
+- For a maintainer's review (14.22.3): `handle()` gives a record of numbers, not a type only native code can use, so any interop (10.7) can take it; it names the windowing system, as Linux has two; it needs `Window`, as what native code can do with it goes beyond any capability Kavach checks.

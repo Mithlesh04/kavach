@@ -47,6 +47,15 @@ pub type Monitor {
     pub main: Bool
 }
 
+/// The system's own handle of a window, for native code (spec 14.22.3):
+/// `system` is `Win32`, `X11`, `Wayland` or `AppKit`, or `""` once the
+/// window is closed.
+pub type NativeHandle {
+    pub system: String
+    pub window: Int
+    pub display: Int
+}
+
 /// An open window. It closes when its last holder ends, or at `close()`.
 pub type AppWindow: Drop {
     id: Int
@@ -195,6 +204,12 @@ pub type AppWindow: Drop {
         window.wake_id(self.id)
     }
 
+    /// The system's own handle of the window, for native code.
+    pub fn handle(self) -> NativeHandle uses Window {
+        const h = window.info_id(self.id, 1)
+        NativeHandle(system: system_name(h[0]), window: h[1], display: h[2])
+    }
+
     /// The window's number, which `std.gpu` draws into it by.
     pub fn number(self) -> Int {
         self.id
@@ -245,6 +260,21 @@ fn bit(on: Bool, value: Int) -> Int
     example bit(false, 8) == 0
 {
     if on { value } else { 0 }
+}
+
+/// The name of the windowing system the runtime numbers `n`.
+fn system_name(n: Int) -> String
+    example system_name(1) == "Win32"
+    example system_name(3) == "Wayland"
+    example system_name(0) == ""
+{
+    match n {
+        1 => "Win32",
+        2 => "X11",
+        3 => "Wayland",
+        4 => "AppKit",
+        _ => "",
+    }
 }
 
 /// The runtime's number for `cursor`, in the order of `Cursor`.

@@ -1,0 +1,22 @@
+// Rule: `win.handle()` gives the system's own handle of a window: the windowing system's name, the window and the display as numbers; once the window is closed, the name is empty and both are 0.
+// Spec: 14.22.3
+// expect output: known system: true
+// expect output: closed: true
+
+use std.window
+
+fn main() uses Window, Console {
+    match window.open("Kavach handle", 160, 120) {
+        ok(win) => {
+            const h = win.handle()
+            print(`known system: {["Win32", "X11", "Wayland", "AppKit"].contains(h.system) and h.window != 0}`)
+            win.close()
+            const gone = win.handle()
+            print(`closed: {gone.system == "" and gone.window == 0 and gone.display == 0}`)
+        }
+        err(WindowError.Unavailable(_)) => {
+            print("known system: true")
+            print("closed: true")
+        }
+    }
+}

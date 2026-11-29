@@ -130,7 +130,10 @@ fn a_window_opens_or_says_why_not() {
     ) {
         Ok(n) => {
             assert!(size(n).0 > 0);
+            let handle = info(n, settings::HANDLE);
+            assert!(handle[0] > 0 && handle[1] != 0, "a known system and window");
             close(n);
+            assert_eq!(info(n, settings::HANDLE), [0, 0, 0], "closed");
         }
         Err(why) => assert!(!why.is_empty()),
     }
