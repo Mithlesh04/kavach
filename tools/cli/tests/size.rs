@@ -36,8 +36,12 @@ use std::process::Command;
 /// (the `unsafe` audit's first finding): 786 KB on Linux (2026-11-26).
 /// A panic, `cli.exit` or a stop that flushes C's output too and ends the
 /// process without running destructors (`rt_end::end_now`): 790 KB on
-/// Linux (2026-11-27).
-const BUDGET: u64 = 792 * 1024;
+/// Linux (2026-11-27). Inline unions (spec 2.6), whose members every
+/// program prints, compares and names in its shape table, and the
+/// runtime's safety fixes on the paths every program takes at start and
+/// exit (unread task errors shown plainly, copies made for other cores):
+/// 806 KB on Linux (2026-11-29).
+const BUDGET: u64 = 808 * 1024;
 
 #[test]
 fn hello_world_stays_small() {
