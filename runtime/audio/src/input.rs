@@ -3,15 +3,16 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! The microphone (spec 14.27): the system's default input, opened by each
-//! `listen` on a thread of its own, which keeps the `cpal` stream until
-//! the recording stops. The stream's callback writes into a ring made
-//! before it starts (`Ring`), so it never allocates, locks or waits;
-//! `take` empties the ring on the program's side.
+//! `listen` on a thread of its own until the recording stops. On Linux
+//! that thread reads ALSA a period at a time (`alsa.rs`, decision 0151);
+//! elsewhere it keeps the `cpal` stream, whose callback does the reading.
+//! What is read goes into a ring made before it starts (`Ring`), so the
+//! reader never allocates, locks or waits on the program; `take` empties
+//! the ring on the program's side.
 
-use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-use cpal::{FromSample, SampleFormat, SizedSample, StreamConfig};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
+use std::sync::mpsc::Sender;
 
 /// The most seconds kept between takes; later samples are dropped.
 pub(crate) const KEPT_SECONDS: usize = 60;
@@ -103,6 +104,9 @@ impl Listening {
     }
 }
 
+/// A recording's ring, rate and kept channels, or why it can't start.
+type Ready = Sender<Result<(Arc<Ring>, u32, u16), String>>;
+
 /// Starts recording from the default input, or says why it can't.
 pub(crate) fn listen() -> Result<Listening, String> {
     let (ready, wait) = std::sync::mpsc::channel();
@@ -110,19 +114,7 @@ pub(crate) fn listen() -> Result<Listening, String> {
     let stopped = stop.clone();
     let handle = std::thread::Builder::new()
         .name("kavach-microphone".into())
-        .spawn(move || match start() {
-            Ok((stream, ring, rate, channels)) => {
-                let _ = ready.send(Ok((ring, rate, channels)));
-                // The stream records while this thread keeps it.
-                while !stopped.load(Ordering::Acquire) {
-                    std::thread::park();
-                }
-                drop(stream);
-            }
-            Err(why) => {
-                let _ = ready.send(Err(why));
-            }
-        })
+        .spawn(move || system::record(ready, &stopped))
         .map_err(|e| e.to_string())?;
     let (ring, rate, channels) = wait.recv().map_err(|e| e.to_string())??;
     Ok(Listening {
@@ -134,52 +126,124 @@ pub(crate) fn listen() -> Result<Listening, String> {
     })
 }
 
-/// Opens the default input and starts its stream, keeping at most two
-/// channels and `KEPT_SECONDS` seconds.
-fn start() -> Result<(cpal::Stream, Arc<Ring>, u32, u16), String> {
-    let host = cpal::default_host();
-    let device = host
-        .default_input_device()
-        .ok_or("this machine has no microphone")?;
-    let supported = device.default_input_config().map_err(|e| e.to_string())?;
-    let format = supported.sample_format();
-    let config: StreamConfig = supported.into();
-    let rate = config.sample_rate.clamp(1_000, 384_000);
-    let channels = config.channels.clamp(1, 2);
-    let ring = Arc::new(Ring::new(
+/// A ring for `KEPT_SECONDS` of `channels` (at most two) at `rate`.
+fn ring_for(rate: u32, channels: u16) -> Arc<Ring> {
+    Arc::new(Ring::new(
         rate as usize * usize::from(channels) * KEPT_SECONDS,
-    ));
-    let stream = match format {
-        SampleFormat::F32 => build::<f32>(&device, config, ring.clone()),
-        SampleFormat::I16 => build::<i16>(&device, config, ring.clone()),
-        SampleFormat::U16 => build::<u16>(&device, config, ring.clone()),
-        SampleFormat::I32 => build::<i32>(&device, config, ring.clone()),
-        other => {
-            return Err(format!(
-                "the microphone's samples ({other}) aren't supported"
-            ));
-        }
-    }?;
-    stream.play().map_err(|e| e.to_string())?;
-    Ok((stream, ring, rate, channels))
+    ))
 }
 
-/// A stream of samples of type `T`, kept as floats.
-fn build<T: SizedSample>(
-    device: &cpal::Device,
-    config: StreamConfig,
-    ring: Arc<Ring>,
-) -> Result<cpal::Stream, String>
-where
-    f32: FromSample<T>,
-{
-    let channels = usize::from(config.channels.max(1));
-    let callback = move |data: &[T], _: &cpal::InputCallbackInfo| {
-        ring.write(first_two(data, channels).map(|s| s.to_sample::<f32>()));
-    };
-    device
-        .build_input_stream(config, callback, |_| {}, None)
-        .map_err(|e| e.to_string())
+/// The default input through ALSA, read on this thread a period at a
+/// time until `stopped`.
+#[cfg(target_os = "linux")]
+mod system {
+    use super::{AtomicBool, Ordering, Ready, first_two, ring_for};
+    use crate::alsa::{Format, Pcm, Sample};
+
+    pub(super) fn record(ready: Ready, stopped: &AtomicBool) {
+        let pcm = match Pcm::open(true, 48_000, 2) {
+            Ok(pcm) => pcm,
+            Err(why) => {
+                let _ = ready.send(Err(why));
+                return;
+            }
+        };
+        let rate = pcm.rate.clamp(1_000, 384_000);
+        let channels = pcm.channels;
+        let kept = channels.min(2) as u16;
+        let ring = ring_for(rate, kept);
+        let _ = ready.send(Ok((ring.clone(), rate, kept)));
+        let len = pcm.period * channels;
+        match pcm.format {
+            Format::F32 => read(&pcm, &mut vec![0.0f32; len], &ring, stopped),
+            Format::I16 => read(&pcm, &mut vec![0i16; len], &ring, stopped),
+        }
+    }
+
+    /// Reads into `buffer`, made before, and on into `ring`, until
+    /// `stopped` or the device fails.
+    fn read<T: Sample>(pcm: &Pcm, buffer: &mut [T], ring: &super::Ring, stopped: &AtomicBool) {
+        while !stopped.load(Ordering::Acquire) {
+            let Ok(frames) = pcm.read(buffer) else {
+                // The device is gone: what was heard stays to be taken.
+                return;
+            };
+            let data = &buffer[..frames * pcm.channels];
+            ring.write(first_two(data, pcm.channels).map(T::to_f32));
+        }
+    }
+}
+
+/// The default input through `cpal`, whose stream this thread keeps
+/// until `stopped`.
+#[cfg(not(target_os = "linux"))]
+mod system {
+    use super::{AtomicBool, Ordering, Ready, Ring, first_two, ring_for};
+    use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
+    use cpal::{FromSample, SampleFormat, SizedSample, StreamConfig};
+    use std::sync::Arc;
+
+    pub(super) fn record(ready: Ready, stopped: &AtomicBool) {
+        match start() {
+            Ok((stream, ring, rate, channels)) => {
+                let _ = ready.send(Ok((ring, rate, channels)));
+                // The stream records while this thread keeps it.
+                while !stopped.load(Ordering::Acquire) {
+                    std::thread::park();
+                }
+                drop(stream);
+            }
+            Err(why) => {
+                let _ = ready.send(Err(why));
+            }
+        }
+    }
+
+    /// Opens the default input and starts its stream, keeping at most two
+    /// channels and `KEPT_SECONDS` seconds.
+    fn start() -> Result<(cpal::Stream, Arc<Ring>, u32, u16), String> {
+        let host = cpal::default_host();
+        let device = host
+            .default_input_device()
+            .ok_or("this machine has no microphone")?;
+        let supported = device.default_input_config().map_err(|e| e.to_string())?;
+        let format = supported.sample_format();
+        let config: StreamConfig = supported.into();
+        let rate = config.sample_rate.clamp(1_000, 384_000);
+        let channels = config.channels.clamp(1, 2);
+        let ring = ring_for(rate, channels);
+        let stream = match format {
+            SampleFormat::F32 => build::<f32>(&device, config, ring.clone()),
+            SampleFormat::I16 => build::<i16>(&device, config, ring.clone()),
+            SampleFormat::U16 => build::<u16>(&device, config, ring.clone()),
+            SampleFormat::I32 => build::<i32>(&device, config, ring.clone()),
+            other => {
+                return Err(format!(
+                    "the microphone's samples ({other}) aren't supported"
+                ));
+            }
+        }?;
+        stream.play().map_err(|e| e.to_string())?;
+        Ok((stream, ring, rate, channels))
+    }
+
+    /// A stream of samples of type `T`, kept as floats.
+    fn build<T: SizedSample>(
+        device: &cpal::Device,
+        config: StreamConfig,
+        ring: Arc<Ring>,
+    ) -> Result<cpal::Stream, String>
+    where
+        f32: FromSample<T>,
+    {
+        let channels = usize::from(config.channels.max(1));
+        let callback = move |data: &[T], _: &cpal::InputCallbackInfo| {
+            ring.write(first_two(data, channels).map(|s| s.to_sample::<f32>()));
+        };
+        device
+            .build_input_stream(config, callback, |_| {}, None)
+            .map_err(|e| e.to_string())
+    }
 }
 
 /// The samples of the first two channels of `data`, which has `channels`

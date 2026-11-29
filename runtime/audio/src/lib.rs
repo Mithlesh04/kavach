@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Sound for `std.audio` (spec 14.27, decision 0114), through `cpal`:
+//! Sound for `std.audio` (spec 14.27, decision 0114), through `cpal`, or
+//! on Linux through ALSA loaded on first use (`alsa.rs`, decision 0151):
 //! sounds and voices by number, as the interpreter and native code call
 //! them. The program's side keeps the sounds and each voice's controls;
 //! the mixer (`mixer.rs`) plays on the device's real-time thread
 //! (`device.rs`). Decoding is `decode.rs`, and the microphone `input.rs`.
 
+#[cfg(target_os = "linux")]
+mod alsa;
 mod decode;
 mod device;
 mod input;

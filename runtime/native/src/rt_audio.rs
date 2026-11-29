@@ -5,7 +5,8 @@
 //! `std.audio` in native code (spec 14.27, decision 0114), from
 //! `kavach_runtime_audio`, as the interpreter does: sounds and voices by
 //! number. An entry of its own, so only a program with sound links
-//! `cpal` (decision 0024).
+//! `cpal` (decision 0024), or on Linux the code that loads ALSA on first
+//! use (decision 0151).
 
 use crate::heap::{alloc_slots, release};
 use crate::rt::type_of;

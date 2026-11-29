@@ -45,7 +45,7 @@ kavach/
 │   ├── gpu/                GPU compute for gpu fn, through wgpu
 │   ├── window/             windows and their input for std.window, through winit
 │   ├── input/              gamepads for std.input, through SDL3
-│   ├── audio/              sound for std.audio, through cpal
+│   ├── audio/              sound for std.audio, through cpal (ALSA on Linux)
 │   ├── watch/              watching files for std.fs, through notify
 │   ├── image/              PNG and JPEG for std.image
 │   ├── font/               fonts for std.font, shaped through rustybuzz

@@ -56,14 +56,6 @@ if version="$("$HOME_DIR/bin/kavach" --version 2>&1)"; then
 else
     echo "installed Kavach in $HOME_DIR, but it doesn't start yet:"
     echo "  $version"
-    case "$version" in
-        *libasound*)
-            echo "  kavach needs ALSA's sound library, which desktop Linux has."
-            echo "  Ubuntu 24.04 and Debian 13: sudo apt install libasound2t64"
-            echo "  Older Ubuntu and Debian: sudo apt install libasound2"
-            echo "  Fedora: sudo dnf install alsa-lib"
-            ;;
-    esac
 fi
 
 # New shells find kavach: $BIN_DIR goes into the startup file of each shell
@@ -99,4 +91,11 @@ if ! command -v cc > /dev/null 2>&1; then
     echo "note: building programs needs a C compiler for linking."
     echo "      Debian/Ubuntu: sudo apt install build-essential"
     echo "      Fedora: sudo dnf install gcc    macOS: xcode-select --install"
+fi
+# Sound needs ALSA's library, which Kavach loads only when a program plays
+# or records (decision 0151): kavach starts without it.
+if [ "$os" = linux ] && ! { ldconfig -p 2>/dev/null || /sbin/ldconfig -p 2>/dev/null; } | grep -q libasound.so.2; then
+    echo "note: programs that play or record sound need ALSA's sound library."
+    echo "      Ubuntu 24.04, Debian 13: sudo apt install libasound2t64"
+    echo "      Older Ubuntu and Debian: sudo apt install libasound2    Fedora: sudo dnf install alsa-lib"
 fi

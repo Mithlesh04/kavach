@@ -1,6 +1,6 @@
 [package]
 name = "kavach-runtime-audio"
-description = "Sound for std.audio (spec 14.27), through cpal: a mixer on the real-time thread, WAV and Ogg Vorbis"
+description = "Sound for std.audio (spec 14.27), through cpal or ALSA loaded on first use: a mixer on the real-time thread, WAV and Ogg Vorbis"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,10 +8,17 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-# The speakers and the microphone on Windows, Linux and macOS (decision 0114).
-cpal = "0.18"
 # Ogg Vorbis, in pure Rust (decision 0114).
 lewton = "0.10"
+
+# The speakers and the microphone on Windows and macOS (decision 0114).
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+cpal = "0.18"
+
+# On Linux, ALSA's library opened the first time sound plays or records,
+# so nothing links it (decision 0151); the calls into it are `unsafe`.
+[target.'cfg(target_os = "linux")'.dependencies]
+libloading = "0.8"
 
 [lints]
 workspace = true

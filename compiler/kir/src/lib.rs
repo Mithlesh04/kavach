@@ -184,9 +184,9 @@ pub const CRYPTO: [&str; 18] = [
 
 /// The system libraries a program links for the runtime parts it uses,
 /// beyond those every program links: on Linux, `libudev` for gamepads
-/// (decision 0113) and `libasound` for sound (decision 0114), named so the
-/// linker takes the file every system with them has, not the development
-/// package's `.so`.
+/// (decision 0113), named so the linker takes the file every system with
+/// it has, not the development package's `.so`. Sound links nothing: ALSA
+/// is loaded the first time a program plays or records (decision 0151).
 pub fn system_libraries(program: &Program) -> Vec<String> {
     // Tracy's client is C++ (decision 0123): its standard library, which
     // Windows' linker finds by itself.
@@ -208,9 +208,6 @@ pub fn system_libraries(program: &Program) -> Vec<String> {
     let mut libs: Vec<String> = cxx.into_iter().collect();
     if uses("Input") {
         libs.push(":libudev.so.1".to_string());
-    }
-    if uses("Audio") {
-        libs.push(":libasound.so.2".to_string());
     }
     libs
 }
