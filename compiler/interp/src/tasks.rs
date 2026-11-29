@@ -287,7 +287,7 @@ impl<'a> Interp<'a> {
             invariant_fields: Vec::new(),
             emptying: false,
             held_receiver: None,
-            panic_trail: Vec::new(),
+            panic_trail: Default::default(),
             out: String::new(),
             err: String::new(),
             steps: self.steps,
@@ -379,8 +379,8 @@ impl<'a> Interp<'a> {
                 Err(Flow::Panic(message, at)) => {
                     self.forget_drops(0);
                     let (path, line) = self.c.shown_location(at.start);
-                    self.err
-                        .push_str(&format!("panic: {message}\n  at {path}:{line}\n"));
+                    let shown = self.panic_lines(&message, at);
+                    self.err.push_str(&shown);
                     let quiet = &handle.unread.cancelled;
                     quiet.store(true, std::sync::atomic::Ordering::Relaxed);
                     let why = format!("panicked: {message} at {path}:{line}");

@@ -70,9 +70,9 @@ pub(crate) struct Interp<'a> {
     /// (spec 2.16): the receiver `c[k]`, by its span, is the place's
     /// value, so its keys are worked out once (spec 3.10).
     pub(crate) held_receiver: Option<((u32, u32), Value<'a>)>,
-    /// The functions a panic left, innermost first, each `name
-    /// (file:line)`: for a crash report (spec 14.30).
-    pub(crate) panic_trail: Vec<String>,
+    /// The functions a panic left, for a crash report (spec 14.30), and
+    /// where in the library it happened (5.6).
+    pub(crate) panic_trail: crate::panic_places::PanicTrail,
     pub(crate) out: String,
     pub(crate) err: String,
     /// Loop rounds and calls so far, and the most allowed (generated
@@ -185,7 +185,7 @@ impl<'a> Interp<'a> {
             invariant_fields: Vec::new(),
             emptying: false,
             held_receiver: None,
-            panic_trail: Vec::new(),
+            panic_trail: Default::default(),
             out: String::new(),
             err: String::new(),
             steps: 0,

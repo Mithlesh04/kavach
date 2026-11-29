@@ -230,10 +230,11 @@ fn main_of(i: &mut interp::Interp<'_>, args: &[String], dry_run: bool) -> i32 {
         }
         Err(Flow::Panic(message, span)) => {
             let (path, line) = i.c.shown_location(span.start);
-            let shown = format!("panic: {message}\n  at {path}:{line}\n");
+            let shown = i.panic_lines(&message, span);
             i.err.push_str(&shown);
             // A report too, when the program asked for them (spec 14.30).
-            kavach_runtime_core::app::report(&message, &format!("{path}:{line}"), &i.panic_trail);
+            let calls = &i.panic_trail.calls;
+            kavach_runtime_core::app::report(&message, &format!("{path}:{line}"), calls);
             exit_code = 101;
         }
     }

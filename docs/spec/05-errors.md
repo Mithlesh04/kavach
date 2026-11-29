@@ -153,7 +153,7 @@ A **panic** is a bug, not an expected failure. It stops the current task. Panics
 
 Panics are not caught by normal code. An agent handler that panics is stopped, logged in the audit log, and the agent keeps serving other requests: the send that started it fails with `panicked: <message> at <file>:<line>` (8.8, [decision 0076](../decisions/0076-every-send-to-an-agent-can-fail.md)).
 
-**Where a panic points.** A panic shows `at` the line where it happened. When that line is in the standard library's own code, the panic shows the line of the program's code that called into the library instead: the call that passed the wrong value, which is the line a person can change. A `require` of a library function points at the call the same way, as the caller has the bug (7.1). A crash report (14.30) still lists the library's functions that were running.
+**Where a panic points.** A panic shows `at` the line where it happened. When that line is in the standard library's own code, the panic shows the line of the program's code that called into the library instead: the call that passed the wrong value, which is the line a person can change. The library's own line comes under it, as `  inside <file>:<line>`, for whoever looks into the library. A `require` of a library function points at the call the same way, as the caller has the bug (7.1). A crash report (14.30) still lists the library's functions that were running.
 
 ```kavach
 use std.tensor
@@ -162,7 +162,8 @@ fn main() {
     const a = tensor.of_rows([[1.0, 2.0]])          // shape [1, 2]
     const b = tensor.of_rows([[1.0], [2.0], [3.0]]) // shape [3, 1]
     print(a @ b)    // panic: `@` needs [1, 2]'s last size (2) to match [3, 1]'s …
-}                   //   at main.kav:6, not a line of std/tensor/ops.kav
+}                   //   at main.kav:6
+                    //   inside std/tensor/ops.kav:<the library's line>
 ```
 
 Integer overflow is **always checked**, in debug and release builds alike. A silent wrap-around is a security bug. When wrapping is intended, say so: `a.wrapping_add(b)`. When overflow is possible and should be handled, use `a.checked_add(b)`, which returns `none` on overflow (also `checked_sub`, `checked_mul`, `checked_div`; `checked_div` returns `none` for a division by zero too).
@@ -185,7 +186,7 @@ The error's message becomes `loading settings: <original message>`. The original
 | What happened | Printed to standard error | Exit code |
 |---|---|---|
 | `main` returned an error | `error: <message>` | `1` |
-| A panic in the main task | `panic: <message>`, then `  at <file>:<line>` | `101` |
+| A panic in the main task | `panic: <message>`, then `  at <file>:<line>`, then `  inside <file>:<line>` for a panic in the standard library's code (5.6) | `101` |
 | Ctrl+C (`SIGINT`) | nothing | `130` |
 | The terminal or console closed (`SIGHUP`) | nothing | `129` |
 | `SIGTERM` (how Docker and systemd stop a program; on Windows, logging off or shutting down) | nothing | `143` |
@@ -247,7 +248,7 @@ panic: NaN watch: 0.0 / 0.0 gives NaN
 
 ## Open questions
 
-- Where a panic in the standard library points (5.6, chosen 2026-11-22, for a maintainer's review): at the program's innermost call into the library that is running, as Rust's `#[track_caller]` points at the caller. A package's (10.12) panics still point inside the package, and a library function called through a function value points inside the library in native code. Native code pays for it only on calls of library functions that can panic: two quick calls into the runtime each.
+- Where a panic in the standard library points (5.6): at the program's innermost call into the library that is running, as Rust's `#[track_caller]` points at the caller, with the library's line under it (a maintainer chose this, 2026-11-29). Still open: a package's (10.12) panics still point inside the package, and a library function called through a function value points inside the library in native code. Native code pays for it only on calls of library functions that can panic: two quick calls into the runtime each.
 - The NaN watch (5.9, chosen 2026-11-23, for a maintainer's review): a setting read when the program is compiled, so it costs nothing when off, rather than a check while it runs or the processor's floating-point traps (fast when on, but each system reports them its own way). It watches the program's own code and stops at the first `NaN`, even one that came from outside; not yet the methods of lists (`sum`, `mean`) or the GPU.
 
 Decisions are recorded in [0013](../decisions/0013-core-language-decisions.md).

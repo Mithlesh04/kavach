@@ -137,8 +137,8 @@ impl<'a> Interp<'a> {
             Err(Flow::Panic(message, at)) => {
                 self.forget_drops(queued);
                 let (path, line) = self.c.shown_location(at.start);
-                self.err
-                    .push_str(&format!("panic: {message}\n  at {path}:{line}\n"));
+                let shown = self.panic_lines(&message, at);
+                self.err.push_str(&shown);
                 let why = format!("panicked: {message} at {path}:{line}");
                 kavach_runtime_core::tasks::panic_shown(&why);
                 let _ = agent.guard.borrow().note(&format!("{name} {why}"));

@@ -149,13 +149,20 @@ pub(crate) fn location(line: i32) -> (&'static str, i32) {
 }
 
 /// Where a panic at line `line` shows: a line in the standard library's
-/// code shows as the program's call into it, when one runs (spec 5.6).
-fn panic_location(line: i32) -> (&'static str, i32) {
+/// code shows as the program's call into it, when one runs, with the
+/// library's own line under it (spec 5.6): `  inside std/…:line`.
+fn panic_location(line: i32) -> (&'static str, i32, String) {
     let files = FILES.get().map_or(&[][..], Vec::as_slice);
     let in_std = (files.iter().rev().find(|f| f.0 <= line)).is_some_and(|f| f.2);
     match CALL_LINE.with(std::cell::Cell::get) {
-        call if in_std && call > 0 => location(call),
-        _ => location(line),
+        call if in_std && call > 0 => {
+            let ((path, at), (lib, lib_line)) = (location(call), location(line));
+            (path, at, format!("\n  inside {lib}:{lib_line}"))
+        }
+        _ => {
+            let (path, at) = location(line);
+            (path, at, String::new())
+        }
     }
 }
 
@@ -217,15 +224,15 @@ pub(crate) struct TaskPanic(pub(crate) String);
 pub fn panic_with(message: &str, line: i32) -> ! {
     crate::rt_tasks::turn();
     let _ = std::io::stdout().flush();
-    let (path, line) = panic_location(line);
+    let (path, line, inside) = panic_location(line);
     if crate::rt_task_errors::in_spawned_task() {
-        eprintln!("panic: {message}\n  at {path}:{line}");
+        eprintln!("panic: {message}\n  at {path}:{line}{inside}");
         let why = format!("panicked: {message} at {path}:{line}");
         kavach_runtime_core::tasks::panic_shown(&why);
         std::panic::resume_unwind(Box::new(TaskPanic(why)));
     }
     crate::rt_end::run_at_exit();
-    eprintln!("panic: {message}\n  at {path}:{line}");
+    eprintln!("panic: {message}\n  at {path}:{line}{inside}");
     // A report too, when the program asked for them (spec 14.30).
     let running = kavach_runtime_core::app::running();
     kavach_runtime_core::app::report(message, &format!("{path}:{line}"), &running);
