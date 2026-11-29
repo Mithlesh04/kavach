@@ -157,18 +157,17 @@ pub(crate) fn workspace(args: &[String]) -> Option<ExitCode> {
 }
 
 /// Where `kavach test` saves found cases for `file`: `tests/found/` of its
-/// project, or next to the file without one (spec 11.4).
-pub(crate) fn found_file(file: &Path) -> PathBuf {
+/// project. A file in no project saves none (spec 11.4).
+pub(crate) fn found_file(file: &Path) -> Option<PathBuf> {
     let stem = file
         .file_stem()
         .map_or("main".into(), |s| s.to_string_lossy().to_string());
-    let base = kavach_driver::Config::for_file(file)
-        .ok()
-        .and_then(|c| c.root)
-        .unwrap_or_else(|| file.parent().unwrap_or(Path::new(".")).to_path_buf());
-    base.join("tests")
-        .join("found")
-        .join(format!("{stem}.kavf"))
+    let base = kavach_driver::Config::for_file(file).ok()?.root?;
+    Some(
+        base.join("tests")
+            .join("found")
+            .join(format!("{stem}.kavf")),
+    )
 }
 
 /// `kavach new <name>`.

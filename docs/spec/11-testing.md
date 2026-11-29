@@ -106,10 +106,14 @@ When a run fails, Kavach **shrinks** the input to the smallest one that still fa
 ```
 
 - Failing inputs are saved in `tests/found/`, one file per module (`tests/found/bank.kavf` for `bank.kav`). These files are **generated**: commit them, but never edit them by hand.
-- In a project, `tests/found/` is the project's own (10.3). A file in no project (no `kavach.toml` in its folder or above it) keeps its found cases in `tests/found/` beside it, whatever the file is, a conformance test too:
+- `tests/found/` is the project's own (10.3). A file in no project (no `kavach.toml` in its folder or above it) saves no found cases, so trying out a lone file, or running a conformance test, leaves no files behind: `kavach test` prints each case under its failure instead, ready to paste into an `example`:
 
   ```
-  kavach test tools/fee.kav     # saves tools/tests/found/fee.kavf
+  kavach test tools/fee.kav     # saves nothing
+  ```
+
+  ```
+    found case, not saved (no kavach.toml): fee(9223372036854775807)
   ```
 - Each line is one call, with its arguments written the way Kavach code writes values, so the file is easy to read in a review:
 

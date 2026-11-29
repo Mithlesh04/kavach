@@ -12,6 +12,8 @@ use std::process::Command;
 fn passing_found_cases_become_examples() {
     let dir = std::env::temp_dir().join(format!("kavach-keep-{}", std::process::id()));
     std::fs::create_dir_all(dir.join("tests/found")).unwrap();
+    // Found cases belong to a project (spec 11.4).
+    std::fs::write(dir.join("kavach.toml"), "[package]\nname = \"bank\"\n").unwrap();
     let file = dir.join("bank.kav");
     std::fs::write(
         &file,
@@ -58,10 +60,11 @@ fn passing_found_cases_become_examples() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// A file in no project keeps its found cases in `tests/found/` beside it
-/// (spec 11.4), whatever the file is.
+/// A file in no project saves no found cases: `kavach test` shows each
+/// one instead (spec 11.4), so a lone file or a conformance test leaves
+/// nothing behind.
 #[test]
-fn a_lone_files_found_cases_go_beside_it() {
+fn a_lone_files_found_cases_are_shown_not_saved() {
     let dir = std::env::temp_dir().join(format!("kavach-lone-{}", std::process::id()));
     std::fs::create_dir_all(dir.join("tools")).unwrap();
     std::fs::write(
@@ -76,8 +79,12 @@ fn a_lone_files_found_cases_go_beside_it() {
         .unwrap();
     let text =
         String::from_utf8_lossy(&out.stdout).to_string() + &String::from_utf8_lossy(&out.stderr);
-    let saved = dir.join("tools/tests/found/fee.kavf").is_file();
+    let saved = dir.join("tools/tests").exists() || dir.join("tests").exists();
     let _ = std::fs::remove_dir_all(&dir);
     assert!(!out.status.success(), "{text}");
-    assert!(saved, "{text}");
+    assert!(!saved, "{text}");
+    assert!(
+        text.contains("  found case, not saved (no kavach.toml): fee(9223372036854775807)"),
+        "{text}"
+    );
 }

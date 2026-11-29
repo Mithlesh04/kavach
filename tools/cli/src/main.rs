@@ -382,7 +382,8 @@ fn watchdog(budget_ms: u64) {
 }
 
 /// `kavach test`: examples, `test` blocks and generated tests (spec 11.9).
-/// Found cases go to `tests/found/<file>.kavf` next to the file.
+/// Found cases go to the project's `tests/found/<file>.kavf`; a file in
+/// no project prints them instead.
 fn test(path: &str, flags: &[&str]) -> ExitCode {
     let settings = match config(path) {
         Ok(c) => c.test,
@@ -424,7 +425,7 @@ fn test(path: &str, flags: &[&str]) -> ExitCode {
             }
         }
     }
-    opts.found_file = Some(project::found_file(std::path::Path::new(path)));
+    opts.found_file = project::found_file(std::path::Path::new(path));
     // This process only runs tests: nothing may change the machine.
     kavach_interp::forbid_changes();
     if keep {

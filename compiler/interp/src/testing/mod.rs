@@ -38,7 +38,8 @@ pub struct TestOptions {
     pub step_budget: u64,
     /// Where the entry's found cases are read from and saved; another
     /// module's are beside it, named after the module (`orders.kavf`).
-    /// `None` keeps them only in the report.
+    /// `None`, for a file in no project, saves none: each found case is
+    /// shown in the report instead (spec 11.4).
     pub found_file: Option<PathBuf>,
 }
 
@@ -276,6 +277,13 @@ impl<'a> Interp<'a> {
                 Some((m, at, args)) => {
                     failed += 1;
                     self.report_failure(t, &m, at, &args);
+                    // A file in no project keeps no found cases: the
+                    // case is shown instead (spec 11.4).
+                    if file.is_none() && args.iter().all(can_save) {
+                        let line = write_case(self, &t.name, &args);
+                        let shown = format!("  found case, not saved (no kavach.toml): {line}\n");
+                        self.out.push_str(&shown);
+                    }
                 }
                 // Its examples ran with the hand-written checks above.
                 None if valid == 0 && !t.f.examples.is_empty() => {
