@@ -1,0 +1,9 @@
+// Rule: Branches that give different types are a compile error whose help line says to write the union where the value goes.
+// Spec: 2.6
+// expect compile error
+
+fn main() {
+    const ok = true
+    const v = if ok { "yes" } else { 1 }    // error: help: if either is meant, write the union where the value goes: `const v: String | Int = …`
+    print(v)
+}

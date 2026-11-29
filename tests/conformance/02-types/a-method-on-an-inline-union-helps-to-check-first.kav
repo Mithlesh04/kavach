@@ -1,0 +1,8 @@
+// Rule: Calling a method on an inline union is a compile error whose help line says to check the member first with `is` or `match`.
+// Spec: 2.6
+// expect compile error
+
+fn main() {
+    const x: String | Int = "a"
+    print(x.upper())                        // error: help: check which member it holds first, with `is` or `match`: `if x is String { x.upper() }`
+}

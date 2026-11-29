@@ -402,9 +402,10 @@ impl Checker<'_> {
                 result = lifted;
             } else {
                 let (a, b) = (self.show(&result), self.show(&t));
+                let help = self.branches_help(&a, &b);
                 self.error(
                     e.span,
-                    format!("the branches give different types: `{a}` and `{b}`"),
+                    format!("the branches give different types: `{a}` and `{b}`{help}"),
                 );
                 return Ty::Error;
             }

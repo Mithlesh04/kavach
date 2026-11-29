@@ -462,6 +462,8 @@ The tests are listed in two files, by section:
 | 2.6 | [none-in-an-inline-union-makes-it-optional.kav](none-in-an-inline-union-makes-it-optional.kav) | `none` as a member makes an inline union optional. | runs |
 | 2.6 | [inline-union-values-compare-by-member-and-value.kav](inline-union-values-compare-by-member-and-value.kav) | Two inline union values are equal when they hold the same member with equal values. | runs |
 | 2.6 | [an-inline-union-has-no-methods-of-its-own.kav](an-inline-union-has-no-methods-of-its-own.kav) | No method can be called on an inline union value directly. | compile error |
+| 2.6 | [a-method-on-an-inline-union-helps-to-check-first.kav](a-method-on-an-inline-union-helps-to-check-first.kav) | Calling a method on an inline union is a compile error whose help line says to check the member first. | compile error |
+| 2.6 | [branches-of-different-types-help-to-write-the-union.kav](branches-of-different-types-help-to-write-the-union.kav) | Branches that give different types are a compile error whose help line says to write the union. | compile error |
 | 2.6 | [a-member-written-twice-is-an-error.kav](a-member-written-twice-is-an-error.kav) | Each member of an inline union is written once. | compile error |
 | 2.6 | [inline-unions-write-and-read-json.kav](inline-unions-write-and-read-json.kav) | JSON writes an inline union's value as it is; `json.decode` takes the first member the JSON fits. | runs |
 | 2.6 | [members-alike-in-json-cant-be-decoded.kav](members-alike-in-json-cant-be-decoded.kav) | `json.decode` into an inline union with two members whose JSON looks the same is a compile error. | compile error |

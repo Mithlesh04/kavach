@@ -332,7 +332,11 @@ impl Checker<'_> {
                     }
                     None => match hint {
                         Some(hint) => format!("`{shown}` has no method `{}`: {hint}", name.name),
-                        None => format!("`{shown}` has no method `{}`", name.name),
+                        None => {
+                            format!("`{shown}` has no method `{}`", name.name)
+                                + &(self.union_method_help(&recv, base, &name.name, args.len()))
+                                    .unwrap_or_default()
+                        }
                     },
                 },
             );

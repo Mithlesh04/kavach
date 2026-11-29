@@ -261,3 +261,37 @@ impl Checker<'_> {
         fits
     }
 }
+
+impl Checker<'_> {
+    /// The help line under "`String | Int` has no method `upper`": check
+    /// the member first (spec 2.6), as in `if x is String { x.upper() }`.
+    pub(crate) fn union_method_help(
+        &self,
+        recv: &Ty,
+        base: &kavach_ast::Expr,
+        method: &str,
+        args: usize,
+    ) -> Option<String> {
+        let Ty::Union(members) = self.inf.shallow(recv) else {
+            return None;
+        };
+        let name = match &base.kind {
+            kavach_ast::ExprKind::Name(id) => id.name.clone(),
+            _ => "x".to_string(),
+        };
+        let first = self.show(members.first()?);
+        let given = if args == 0 { "" } else { "…" };
+        Some(format!(
+            "\nhelp: check which member it holds first, with `is` or `match`: `if {name} is {first} {{ {name}.{method}({given}) }}`"
+        ))
+    }
+
+    /// The help line under "the branches give different types": a value
+    /// that may be either needs the inline union written where it goes
+    /// (spec 2.6).
+    pub(crate) fn branches_help(&self, a: &str, b: &str) -> String {
+        format!(
+            "\nhelp: if either is meant, write the union where the value goes: `const v: {a} | {b} = …`"
+        )
+    }
+}
