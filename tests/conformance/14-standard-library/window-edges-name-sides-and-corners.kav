@@ -1,0 +1,26 @@
+// Rule: `Edge` is `North`, `South`, `East`, `West`, `NorthEast`, `NorthWest`, `SouthEast` or `SouthWest`: the side or corner `start_resize` resizes a window from.
+// Spec: 14.22.3
+// expect output: North top
+// expect output: SouthEast bottom-right corner
+// expect output: West left
+
+use std.window
+
+fn said(e: Edge) -> String {
+    match e {
+        Edge.North => "top",
+        Edge.South => "bottom",
+        Edge.East => "right",
+        Edge.West => "left",
+        Edge.NorthEast => "top-right corner",
+        Edge.NorthWest => "top-left corner",
+        Edge.SouthEast => "bottom-right corner",
+        Edge.SouthWest => "bottom-left corner",
+    }
+}
+
+fn main() {
+    for e in [Edge.North, Edge.SouthEast, Edge.West] {
+        print(`{e} {said(e)}`)
+    }
+}

@@ -27,6 +27,9 @@ pub type Modifiers {
 /// after `listen_input()`.
 pub type Event = Closed | Resized(width: Int, height: Int) | Scaled(factor: Float) | Focused(on: Bool) | Key(key: String, down: Bool, name: String = "", repeat: Bool = false, modifiers: Modifiers = Modifiers()) | Text(text: String) | MouseMoved(x: Float, y: Float, modifiers: Modifiers = Modifiers()) | MouseButton(button: Int, down: Bool, clicks: Int = 1, modifiers: Modifiers = Modifiers()) | Wheel(x: Float, y: Float, pixels: Bool = false, phase: String = "Moved", modifiers: Modifiers = Modifiers()) | Motion(x: Float, y: Float) | PadConnected(pad: Int, name: String) | PadGone(pad: Int) | PadButton(pad: Int, button: String, down: Bool) | PadAxis(pad: Int, axis: String, value: Float) | Touch(id: Int, x: Float, y: Float, phase: String, pressure: Float) | Redraw | Woken | MouseEntered | MouseLeft | Composing(text: String, from: Int, to: Int) | Moved(x: Int, y: Int)
 
+/// A side or corner of a window, to resize it from (spec 14.22.3).
+pub type Edge = North | South | East | West | NorthEast | NorthWest | SouthEast | SouthWest
+
 /// An open window. It closes when its last holder ends, or at `close()`.
 pub type AppWindow: Drop {
     id: Int
@@ -114,6 +117,23 @@ pub type AppWindow: Drop {
         window.set_id(self.id, 4, [bit(on, 1)])
     }
 
+    /// Whether the system draws its title bar and border.
+    pub fn set_decorated(self, on: Bool) uses Window {
+        window.set_id(self.id, 5, [bit(on, 1)])
+    }
+
+    /// The system moves the window with the pointer until the left
+    /// button is let go: call it as the button goes down.
+    pub fn start_drag(self) uses Window {
+        window.set_id(self.id, 8, [])
+    }
+
+    /// The system resizes the window from `edge` with the pointer until
+    /// the left button is let go.
+    pub fn start_resize(self, edge: Edge) uses Window {
+        window.set_id(self.id, 9, [edge_number(edge)])
+    }
+
     /// Whether it stays above other windows.
     pub fn set_always_on_top(self, on: Bool) uses Window {
         window.set_id(self.id, 6, [bit(on, 1)])
@@ -170,7 +190,7 @@ pub type AppWindow: Drop {
 
 /// A window of `width` × `height` pixels titled `title`, shown at once;
 /// the named arguments set how it behaves (spec 14.22.3).
-pub fn open(title: String, width: Int, height: Int, resizable: Bool = true, position: (x: Int, y: Int)? = none, min_size: (width: Int, height: Int)? = none, max_size: (width: Int, height: Int)? = none, always_on_top: Bool = false) -> AppWindow ! WindowError uses Window
+pub fn open(title: String, width: Int, height: Int, resizable: Bool = true, decorated: Bool = true, position: (x: Int, y: Int)? = none, min_size: (width: Int, height: Int)? = none, max_size: (width: Int, height: Int)? = none, always_on_top: Bool = false) -> AppWindow ! WindowError uses Window
     require width >= 1 and height >= 1
     require (min_size?.width ?? 0) >= 0 and (min_size?.height ?? 0) >= 0
     require (max_size?.width ?? 0) >= 0 and (max_size?.height ?? 0) >= 0
@@ -179,7 +199,7 @@ pub fn open(title: String, width: Int, height: Int, resizable: Bool = true, posi
     const least = min_size ?? (width: 0, height: 0)
     const most = max_size ?? (width: 0, height: 0)
     const placed = if let _ = position { 16 } else { 0 }
-    const flags = bit(resizable, 1) + bit(always_on_top, 8) + placed
+    const flags = bit(resizable, 1) + bit(decorated, 2) + bit(always_on_top, 8) + placed
     const id = try window.open_id(title, [width, height, flags, at.x, at.y, least.width, least.height, most.width, most.height])
     AppWindow(id: id)
 }
@@ -190,6 +210,23 @@ fn bit(on: Bool, value: Int) -> Int
     example bit(false, 8) == 0
 {
     if on { value } else { 0 }
+}
+
+/// The runtime's number for `edge`.
+fn edge_number(edge: Edge) -> Int
+    example edge_number(Edge.North) == 0
+    example edge_number(Edge.SouthWest) == 7
+{
+    match edge {
+        Edge.North => 0,
+        Edge.South => 1,
+        Edge.East => 2,
+        Edge.West => 3,
+        Edge.NorthEast => 4,
+        Edge.NorthWest => 5,
+        Edge.SouthEast => 6,
+        Edge.SouthWest => 7,
+    }
 }
 
 /// The runtime's events, five numbers each, as `Event`s; texts holds

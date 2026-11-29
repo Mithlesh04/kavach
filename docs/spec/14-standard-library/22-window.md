@@ -190,6 +190,40 @@ win.set_position(p.x + 20, p.y)          // a `Moved` event follows
 - The system may give another size than `set_size` asks for, to fit the screen or the limits. A program draws at the size `Resized` gives.
 - **Wayland** doesn't let a window know or choose where it is: there, `position()` gives `(0, 0)`, `set_position` and the `position` argument do nothing, and no `Moved` comes. `always_on_top` does nothing there either.
 
+### Borderless windows
+
+A program that draws its own title bar opens a window without the system's, and asks the system to move or resize it when a person drags that title bar or an edge.
+
+| Named argument of `window.open` | Default | Gives |
+|---|---|---|
+| `decorated: Bool` | `true` | Whether the system draws the window's title bar and border; `false` makes it borderless |
+
+| Method | Gives |
+|---|---|
+| `win.set_decorated(on)` | Whether the system draws its title bar and border |
+| `win.start_drag()` | The system moves the window with the pointer until the left button is let go |
+| `win.start_resize(edge: Edge)` | The system resizes the window from `edge` with the pointer until the left button is let go |
+
+`Edge` is a union: `North`, `South`, `East`, `West`, `NorthEast`, `NorthWest`, `SouthEast` and `SouthWest`. North is the top.
+
+```kavach
+/// The left button went down at `x`, `y`: in the bottom-right corner
+/// it resizes, in the top 32 pixels it moves the window.
+fn pressed(win: AppWindow, x: Float, y: Float) uses Window {
+    const s = win.size()
+    if x > Float(s.width) - 8.0 and y > Float(s.height) - 8.0 {
+        win.start_resize(Edge.SouthEast)
+    } else if y < 32.0 {
+        win.start_drag()
+    }
+}
+```
+
+- Call them right after the left button's `MouseButton` event comes, while the button is down: the system follows the pointer from there. Called at another time, they may do nothing.
+- While the system moves or resizes the window, `Moved` and `Resized` events come. On Windows, the window's other events wait meanwhile, as in a resize by the border (14.22.1).
+- A window resized this way keeps its `min_size` and `max_size`.
+- **macOS** can't resize a window this way: `start_resize` does nothing there. **Wayland** starts a drag only while the pointer is inside the window.
+
 ## Open questions
 
 - macOS shows windows only from a program's first thread. Until the runtime gives that thread to the event loop, `window.open` there fails with `Unavailable`.
@@ -197,3 +231,4 @@ win.set_position(p.x + 20, p.y)          // a `Moved` event follows
 - For a maintainer's review (14.22.2): the new fields have defaults, so `Event.Key(key: "KeyW", down: true)` still makes a key; momentum scrolling after a touchpad's gesture comes as more `Wheel` events, with no phase of its own; 500 ms and 4 pixels are the systems' usual double-click limits, not each machine's setting.
 - For a maintainer's review (14.22.1): `wake()` gives an event of its own, `Woken`, beside the system's `Redraw`, so a program can tell its own wakes from the system's; a program's own "draw again" (`winit`'s `request_redraw`) is left out, as `wake()` covers it. The 50 ms a resize waits for a frame is three frames at 60 Hz. Drawing into a window is `std.gpu` (14.24).
 - For a maintainer's review (14.22.3): window settings are named arguments of `window.open` with defaults, not a settings record, as `audio.play` takes its own; sizes and positions are in pixels, as `size()` is, not in points; `0` on a side of `set_min_size` or `set_max_size` removes that side's limit; `Moved` comes without `listen_input()`, as `Resized` does.
+- For a maintainer's review (14.22.3): a borderless window is `decorated: false`, as `winit` names it; `start_drag` and `start_resize` hand the move to the system, as each system's own title bar does, rather than the program moving the window at each `MouseMoved`, which lags and can't cross onto another monitor smoothly; `Edge` names the sides by the compass, as `winit` does.

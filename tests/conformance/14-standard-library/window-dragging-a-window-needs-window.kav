@@ -1,0 +1,16 @@
+// Rule: Asking the system to move or resize a window with the pointer needs `Window`; `Input`, which reads the button that starts it, doesn't cover it.
+// Spec: 14.22.3, 8.1
+// expect compile error
+
+use std.window
+
+pub fn title_bar_pressed(win: AppWindow) uses Input {
+    win.start_drag()      // error: `title_bar_pressed` uses Window (through `start_drag`), but its `uses` clause doesn't list it
+}
+
+pub fn corner_pressed(win: AppWindow) uses Input {
+    win.start_resize(Edge.SouthEast)      // error: `corner_pressed` uses Window (through `start_resize`), but its `uses` clause doesn't list it
+}
+
+fn main() {
+}

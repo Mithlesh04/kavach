@@ -6,10 +6,11 @@
 //! `window.open` gives, as numbers, and the changes `set_id` makes later.
 
 use winit::dpi::{PhysicalPosition, PhysicalSize};
-use winit::window::{Window, WindowAttributes, WindowLevel};
+use winit::window::{ResizeDirection, Window, WindowAttributes, WindowLevel};
 
 /// The bits of the settings' flags, as `std.window` gives them.
 pub const RESIZABLE: i64 = 1;
+pub const DECORATED: i64 = 2;
 pub const ON_TOP: i64 = 8;
 /// The settings hold a position.
 pub const PLACED: i64 = 16;
@@ -20,7 +21,12 @@ pub const SIZE: i64 = 1;
 pub const MIN_SIZE: i64 = 2;
 pub const MAX_SIZE: i64 = 3;
 pub const SET_RESIZABLE: i64 = 4;
+pub const SET_DECORATED: i64 = 5;
 pub const SET_ON_TOP: i64 = 6;
+/// The system moves the window, or resizes it from an edge, with the
+/// pointer (spec 14.22.3).
+pub const DRAG: i64 = 8;
+pub const RESIZE: i64 = 9;
 
 /// The largest side of a window, in pixels: also a side with no limit.
 const MOST: i64 = 16_384;
@@ -41,7 +47,7 @@ impl Settings {
     /// A window of `width` × `height` with every other setting left at
     /// its default.
     pub fn plain(width: i64, height: i64) -> Settings {
-        Settings::from_numbers(&[width, height, RESIZABLE])
+        Settings::from_numbers(&[width, height, RESIZABLE | DECORATED])
     }
 
     /// The settings from `std.window`'s numbers: the width, the height,
@@ -68,6 +74,7 @@ impl Settings {
             .with_title(title)
             .with_inner_size(PhysicalSize::new(self.size.0, self.size.1))
             .with_resizable(self.has(RESIZABLE))
+            .with_decorations(self.has(DECORATED))
             .with_window_level(level(self.has(ON_TOP)));
         if let Some((x, y)) = self.position {
             a = a.with_position(PhysicalPosition::new(x, y));
@@ -121,8 +128,33 @@ pub(crate) fn apply(w: &Window, which: i64, values: &[i64]) {
         MIN_SIZE => w.set_min_inner_size(limit(at(0), at(1), 0)),
         MAX_SIZE => w.set_max_inner_size(limit(at(0), at(1), MOST)),
         SET_RESIZABLE => w.set_resizable(on),
+        SET_DECORATED => w.set_decorations(on),
         SET_ON_TOP => w.set_window_level(level(on)),
+        // Called when the left button isn't down, they may fail: as the
+        // spec says, they then do nothing.
+        DRAG => {
+            let _ = w.drag_window();
+        }
+        RESIZE => {
+            let _ = w.drag_resize_window(edge(at(0)));
+        }
         _ => {}
+    }
+}
+
+/// The edge numbered `n`, as `std.window`'s `Edge` numbers them:
+/// North, South, East, West, then the corners NorthEast, NorthWest,
+/// SouthEast and SouthWest. Any other number is the bottom-right corner.
+pub fn edge(n: i64) -> ResizeDirection {
+    match n {
+        0 => ResizeDirection::North,
+        1 => ResizeDirection::South,
+        2 => ResizeDirection::East,
+        3 => ResizeDirection::West,
+        4 => ResizeDirection::NorthEast,
+        5 => ResizeDirection::NorthWest,
+        7 => ResizeDirection::SouthWest,
+        _ => ResizeDirection::SouthEast,
     }
 }
 

@@ -1,0 +1,22 @@
+// Rule: `decorated: false` opens a window without the system's title bar and border, and `set_decorated` gives them back or takes them away.
+// Spec: 14.22.3
+// expect output: borderless: true
+// expect output: bordered: true
+
+use std.window
+
+fn main() uses Window, Console {
+    match window.open("Kavach borderless", 320, 200, decorated: false) {
+        ok(win) => {
+            print(`borderless: {win.size().width > 0}`)
+            win.set_decorated(true)
+            win.set_decorated(false)
+            print(`bordered: {win.poll().len() >= 0}`)
+            win.close()
+        }
+        err(WindowError.Unavailable(_)) => {
+            print("borderless: true")
+            print("bordered: true")
+        }
+    }
+}

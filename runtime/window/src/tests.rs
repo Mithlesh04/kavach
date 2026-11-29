@@ -124,7 +124,10 @@ fn the_event_loop_waits_a_little_for_a_frame() {
 fn a_window_opens_or_says_why_not() {
     // A machine with no screen (a server, CI) has no windows: that is
     // an answer too, never a hang or a crash.
-    match open("kavach test", &[64, 48, settings::RESIZABLE]) {
+    match open(
+        "kavach test",
+        &[64, 48, settings::RESIZABLE | settings::DECORATED],
+    ) {
         Ok(n) => {
             assert!(size(n).0 > 0);
             close(n);
@@ -223,4 +226,23 @@ fn settings_come_from_numbers_brought_into_range() {
         let want = want.map(|(a, b)| PhysicalSize::new(a, b));
         assert_eq!(limit(w, h, 0), want, "{w} × {h}");
     }
+}
+
+#[test]
+fn edges_are_numbered_as_std_window_numbers_them() {
+    use winit::window::ResizeDirection as D;
+    let edges = [
+        D::North,
+        D::South,
+        D::East,
+        D::West,
+        D::NorthEast,
+        D::NorthWest,
+        D::SouthEast,
+        D::SouthWest,
+    ];
+    for (n, want) in edges.into_iter().enumerate() {
+        assert_eq!(settings::edge(n as i64), want, "edge {n}");
+    }
+    assert_eq!(settings::edge(-1), D::SouthEast, "out of range");
 }
