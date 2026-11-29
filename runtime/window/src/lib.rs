@@ -44,6 +44,8 @@ enum Command {
     Set(i64, i64, Vec<i64>),
     /// The screens connected (spec 14.22.3).
     Monitors(mpsc::Sender<Vec<Monitor>>),
+    /// What `info_id` asks of a window: which, and where to answer.
+    Ask(i64, i64, mpsc::Sender<Vec<i64>>),
     Fullscreen(i64, bool),
     LockCursor(i64, bool),
     /// Input methods on or off (spec 14.22.2).
@@ -112,11 +114,25 @@ struct App {
     /// `set_cursor(Cursor.Hidden)` hides (spec 14.22.3).
     locked: HashSet<i64>,
     hidden: HashSet<i64>,
+    /// The windows that have an owner: its number, and whether they are
+    /// modal (spec 14.22.3).
+    owned: HashMap<i64, (i64, bool)>,
 }
 
 impl App {
     fn open(&mut self, el: &ActiveEventLoop, title: &str, s: &Settings) -> Result<i64, String> {
-        let attributes = s.attributes(title);
+        let owner = self.windows.get(&s.owner).cloned();
+        let mut attributes = s.attributes(title);
+        // An owned window's position counts from its owner's inside.
+        if let (Some(o), Some((x, y))) = (&owner, s.position) {
+            let (ox, oy) = settings::origin(o);
+            let at = (i64::from(x) + ox, i64::from(y) + oy);
+            attributes = attributes.with_position(winit::dpi::PhysicalPosition::new(
+                i32::try_from(at.0).unwrap_or(0),
+                i32::try_from(at.1).unwrap_or(0),
+            ));
+        }
+        let attributes = settings::owned(attributes, owner.as_deref(), s);
         let window = Arc::new(el.create_window(attributes).map_err(|e| shown_error(&e))?);
         self.next += 1;
         let n = self.next;
@@ -125,13 +141,49 @@ impl App {
             size: (size.width, size.height),
             scale: window.scale_factor(),
             transparent: s.has(settings::TRANSPARENT),
+            owner: if owner.is_some() { s.owner } else { 0 },
             ..Inbox::default()
         };
+        if let Some(o) = &owner {
+            let modal = s.has(settings::MODAL);
+            if modal {
+                settings::block(o, true);
+            }
+            self.owned.insert(n, (s.owner, modal));
+        }
         hub().add(n, inbox);
         self.numbers.insert(window.id(), n);
         self.windows.insert(n, window);
         Ok(n)
     }
+
+    /// Where the positions of window `n` count from: its owner's inside,
+    /// or the desktop's corner.
+    fn origin_of(&self, n: i64) -> (i64, i64) {
+        (self.owned.get(&n))
+            .and_then(|(o, _)| self.windows.get(o))
+            .map_or((0, 0), |o| settings::origin(o))
+    }
+
+    /// What `info_id` asks of window `n`: its position, or its handle.
+    fn ask(&self, n: i64, which: i64) -> Vec<i64> {
+        let Some(w) = self.windows.get(&n) else {
+            return unknown(which);
+        };
+        match which {
+            settings::POSITION => {
+                let ((x, y), (ox, oy)) = (settings::position_of(w), self.origin_of(n));
+                vec![x - ox, y - oy]
+            }
+            settings::HANDLE => settings::handle_of(w),
+            _ => Vec::new(),
+        }
+    }
+}
+
+/// What `info` gives for a closed window: all 0.
+fn unknown(which: i64) -> Vec<i64> {
+    vec![0; if which == settings::HANDLE { 3 } else { 2 }]
 }
 
 impl ApplicationHandler<Command> for App {
@@ -141,6 +193,9 @@ impl ApplicationHandler<Command> for App {
         match command {
             Command::Open(title, settings, reply) => {
                 let _ = reply.send(self.open(el, &title, &settings));
+            }
+            Command::Ask(n, which, reply) => {
+                let _ = reply.send(self.ask(n, which));
             }
             Command::Monitors(reply) => {
                 let _ = reply.send(monitors::read(el));
@@ -157,7 +212,11 @@ impl ApplicationHandler<Command> for App {
                     w.set_cursor_visible(shape.is_some() && !self.locked.contains(&n));
                 }
             }
-            Command::Set(n, which, values) => {
+            Command::Set(n, which, mut values) => {
+                if which == settings::POSITION && values.len() == 2 {
+                    let (ox, oy) = self.origin_of(n);
+                    values = vec![values[0] + ox, values[1] + oy];
+                }
                 if let Some(w) = self.windows.get(&n) {
                     settings::apply(w, which, &values);
                 }
@@ -211,6 +270,12 @@ impl ApplicationHandler<Command> for App {
                 }
                 self.locked.remove(&n);
                 self.hidden.remove(&n);
+                // A modal window's owner takes input again.
+                if let Some((o, true)) = self.owned.remove(&n)
+                    && let Some(owner) = self.windows.get(&o)
+                {
+                    settings::block(owner, false);
+                }
                 hub().remove(n);
             }
         }
@@ -305,15 +370,12 @@ pub fn set(n: i64, which: i64, values: Vec<i64>) {
 /// (`which` 0), `(0, 0)` once it is closed; or its handle (1), all 0 once
 /// it is closed.
 pub fn info(n: i64, which: i64) -> Vec<i64> {
-    match which {
-        settings::POSITION => {
-            let (x, y) = with_window(n, |w| settings::position_of(&w)).unwrap_or((0, 0));
-            vec![x, y]
-        }
-        settings::HANDLE => {
-            with_window(n, |w| settings::handle_of(&w)).unwrap_or_else(|| vec![0, 0, 0])
-        }
-        _ => Vec::new(),
+    let (reply, answer) = mpsc::channel();
+    let asked = proxy().is_ok_and(|p| p.send_event(Command::Ask(n, which, reply)).is_ok());
+    if asked {
+        answer.recv().unwrap_or_else(|_| unknown(which))
+    } else {
+        unknown(which)
     }
 }
 
@@ -356,8 +418,9 @@ pub fn set_caret(n: i64, area: [f64; 4]) {
 /// once, before the event loop closes it, so `size()` right after is
 /// `(0, 0)` and `poll()` gives nothing, in both modes (spec 14.22).
 pub fn close(n: i64) {
-    hub().remove(n);
-    tell(Command::Close(n));
+    for k in hub().remove_with_owned(n) {
+        tell(Command::Close(k));
+    }
 }
 
 #[cfg(test)]

@@ -1,0 +1,12 @@
+// Rule: A modal window needs an owner: `modal: true` without one is a contract failure, before any window opens.
+// Spec: 14.22.3
+// expect panic
+
+use std.window
+
+fn main() uses Window, Console {
+    match window.open("Save changes?", 400, 160, modal: true) {
+        ok(_) => print("opened"),
+        err(_) => print("no windows here"),
+    }
+}

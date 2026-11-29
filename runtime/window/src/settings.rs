@@ -15,6 +15,9 @@ pub const TRANSPARENT: i64 = 4;
 pub const ON_TOP: i64 = 8;
 /// The settings hold a position.
 pub const PLACED: i64 = 16;
+/// A menu, list or tooltip; a window its owner waits for (spec 14.22.3).
+pub const POPUP: i64 = 32;
+pub const MODAL: i64 = 64;
 
 /// What `set` changes, as `std.window`'s `set_id` numbers it.
 pub const POSITION: i64 = 0;
@@ -44,6 +47,8 @@ pub struct Settings {
     pub position: Option<(i32, i32)>,
     pub min: Option<PhysicalSize<u32>>,
     pub max: Option<PhysicalSize<u32>>,
+    /// The number of the window that owns it; 0 for none.
+    pub owner: i64,
 }
 
 impl Settings {
@@ -54,7 +59,8 @@ impl Settings {
     }
 
     /// The settings from `std.window`'s numbers: the width, the height,
-    /// the flags, the position, the least and the most size. Numbers out
+    /// the flags, the position, the least and the most size, and the
+    /// owner. Numbers out
     /// of range are brought into it.
     pub fn from_numbers(n: &[i64]) -> Settings {
         let at = |i: usize| n.get(i).copied().unwrap_or(0);
@@ -64,6 +70,7 @@ impl Settings {
             position: (at(2) & PLACED != 0).then(|| (place(at(3)), place(at(4)))),
             min: limit(at(5), at(6), 0),
             max: limit(at(7), at(8), MOST),
+            owner: at(9).max(0),
         }
     }
 
@@ -195,6 +202,54 @@ pub fn edge(n: i64) -> ResizeDirection {
         7 => ResizeDirection::SouthWest,
         _ => ResizeDirection::SouthEast,
     }
+}
+
+/// `a` for a window that `owner` owns, or a popup (spec 14.22.3), as
+/// each system offers them: Windows keeps an owned window above its
+/// owner, and X11 shows a popup as a menu, where it is asked.
+#[cfg_attr(not(windows), allow(unused_variables))]
+pub(crate) fn owned(a: WindowAttributes, owner: Option<&Window>, s: &Settings) -> WindowAttributes {
+    let mut a = if s.has(POPUP) {
+        a.with_decorations(false)
+    } else {
+        a
+    };
+    #[cfg(windows)]
+    {
+        use winit::platform::windows::WindowAttributesExtWindows;
+        use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
+        let raw = owner.map(|o| o.window_handle().map(|h| h.as_raw()));
+        if let Some(Ok(RawWindowHandle::Win32(h))) = raw {
+            a = a.with_owner_window(h.hwnd.get());
+        }
+        a = a.with_skip_taskbar(s.has(POPUP));
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    if s.has(POPUP) {
+        use winit::platform::x11::{WindowAttributesExtX11, WindowType};
+        a = a
+            .with_override_redirect(true)
+            .with_x11_window_type(vec![WindowType::PopupMenu]);
+    }
+    a
+}
+
+/// Stops owner `w` taking input while a modal window is open, or lets it
+/// take input again and gives it the keyboard: on Windows, which alone
+/// can (spec 14.22.3).
+pub(crate) fn block(w: &Window, on: bool) {
+    #[cfg(windows)]
+    winit::platform::windows::WindowExtWindows::set_enable(w, !on);
+    if !on {
+        w.focus_window();
+    }
+}
+
+/// Where window `w`'s inside starts on the desktop: what the positions of
+/// the windows it owns count from; `(0, 0)` where the system doesn't say.
+pub(crate) fn origin(w: &Window) -> (i64, i64) {
+    w.inner_position()
+        .map_or((0, 0), |p| (i64::from(p.x), i64::from(p.y)))
 }
 
 /// What `info` asks for: a window's handle (spec 14.22.3).

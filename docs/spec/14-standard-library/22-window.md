@@ -357,6 +357,29 @@ if h.system == "Win32" {
 - The handle is the window's for as long as it is open. Native code must not use it after `close()`, nor close the window itself.
 - What native code does with the window, `std.window` doesn't know: a program that changes the window behind its back gets the events the system gives.
 
+### Owners, popups and modal windows
+
+A dialog, a menu or a list that drops down belongs to another window, its owner.
+
+| Named argument of `window.open` | Default | Gives |
+|---|---|---|
+| `owner: AppWindow?` | `none` | The window this one belongs to: it closes when its owner closes, and stays above it where the system can |
+| `popup: Bool` | `false` | A menu, a list or a tooltip: no title bar or border, and not in the task bar |
+| `modal: Bool` | `false` | Its owner takes no input while it is open, as a dialog that must be answered first. It needs an `owner` |
+
+```kavach
+// A menu just under a button at (x, y) of the editor's window, 24 pixels high.
+const menu = try window.open("Menu", 200, 300, owner: editor, popup: true, position: (x: x, y: y + 24))
+// A dialog the person answers before going back to the editor.
+const ask = try window.open("Save changes?", 400, 160, owner: editor, modal: true, resizable: false)
+```
+
+- **Positions count from the owner.** For a window with an owner, `position`, `position()` and `set_position` count from the top-left corner of the owner's inside, so a menu opens where its button is wherever the owner is.
+- Closing the owner closes the windows it owns, on every system: their `size()` is `(0, 0)` and they have no more events.
+- When a modal window closes, its owner takes input again.
+- `modal: true` without an `owner` is a contract failure.
+- **Windows** keeps an owned window above its owner and hides it while its owner is minimized, and blocks the owner of a modal window. **X11** places a popup where it is asked, above other windows; an owned window that is not a popup is a separate window there, and its owner is not blocked. On **Wayland** and **macOS**, each opens as a separate window, and Wayland places it where it chooses.
+
 ## Open questions
 
 - macOS shows windows only from a program's first thread. Until the runtime gives that thread to the event loop, `window.open` there fails with `Unavailable`.
@@ -371,3 +394,5 @@ if h.system == "Win32" {
 - For a maintainer's review (14.22.3): dropped files come without `listen_input()`, as a person who drops a file gives it to the program; a drop gives paths, not the files' bytes, so reading them still needs `Fs.read`; text or pictures dragged from another program, and the place of the pointer during a drag, are left for later.
 - For a maintainer's review (14.22.3): `transparent` is chosen at `open` only, as some systems choose a window's pixel format when they make it; a transparent window's picture is shown as premultiplied, as drawing over a clear of opacity 0 leaves it; clicks on its transparent parts still go to it (letting them through is left for later).
 - For a maintainer's review (14.22.3): `handle()` gives a record of numbers, not a type only native code can use, so any interop (10.7) can take it; it names the windowing system, as Linux has two; it needs `Window`, as what native code can do with it goes beyond any capability Kavach checks.
+- A child window, drawn inside another as one of its parts, isn't offered: `winit` 0.30 makes one only through `unsafe` code. A program draws such a part into its own window instead.
+- For a maintainer's review (14.22.3): an owned window's positions count from its owner's inside, so a menu is placed by where its button is; closing an owner closes what it owns in `std.window` itself, so it holds on every system; `popup` and `modal` are flags beside `owner`, not kinds of window, as a popup may also have no owner (a tooltip of its own); `modal` without an owner is a contract failure, not ignored.

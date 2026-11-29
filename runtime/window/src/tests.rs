@@ -302,3 +302,36 @@ fn dropped_files_come_without_listening() {
     let ended = translate(WindowEvent::HoveredFileCancelled, &mut inbox);
     assert_eq!(ended, vec![plain(FILE_HOVER_ENDED, 0.0, 0.0)]);
 }
+
+#[test]
+fn an_owner_closes_the_windows_it_owns() {
+    let owned_by = |owner: i64| Inbox {
+        owner,
+        ..Inbox::default()
+    };
+    hub().add(-20, Inbox::default());
+    hub().add(-21, owned_by(-20));
+    hub().add(-22, owned_by(-21));
+    hub().add(-23, Inbox::default());
+    let mut gone = hub().remove_with_owned(-20);
+    assert_eq!(gone.last(), Some(&-20), "the owner last");
+    gone.sort();
+    assert_eq!(gone, [-22, -21, -20]);
+    assert_eq!(size(-22), (0, 0));
+    assert!(hub().remove(-23), "a window it doesn't own stays");
+    let s = Settings::from_numbers(&[
+        10,
+        10,
+        settings::POPUP | settings::MODAL,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+    ]);
+    assert_eq!(s.owner, 7);
+    assert!(s.has(settings::POPUP) && s.has(settings::MODAL));
+    assert_eq!(Settings::plain(10, 10).owner, 0);
+}

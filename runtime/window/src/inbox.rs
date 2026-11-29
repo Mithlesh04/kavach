@@ -34,6 +34,8 @@ pub(crate) struct Inbox {
     pub(crate) shown: u64,
     /// Whether it was opened transparent (spec 14.22.3).
     pub(crate) transparent: bool,
+    /// The window that owns it; 0 for none (spec 14.22.3).
+    pub(crate) owner: i64,
 }
 
 impl Inbox {
@@ -90,6 +92,32 @@ impl Hub {
         for w in wakers {
             w();
         }
+    }
+
+    /// Takes away window `n`'s inbox and those of the windows it owns,
+    /// and theirs, waking whoever waits for them: their numbers, the
+    /// windows owned first (spec 14.22.3).
+    pub(crate) fn remove_with_owned(&self, n: i64) -> Vec<i64> {
+        let mut all = self.lock();
+        let mut gone = vec![n];
+        let mut at = 0;
+        while at < gone.len() {
+            let owner = gone[at];
+            let owned: Vec<i64> = (all.iter())
+                .filter(|(k, i)| i.owner == owner && !gone.contains(k))
+                .map(|(k, _)| *k)
+                .collect();
+            gone.extend(owned);
+            at += 1;
+        }
+        let wakers = (gone.iter())
+            .filter_map(|k| all.remove(k))
+            .flat_map(|mut i| i.woken())
+            .collect();
+        drop(all);
+        self.wake(wakers);
+        gone.reverse();
+        gone
     }
 
     /// Adds window `n`'s inbox.

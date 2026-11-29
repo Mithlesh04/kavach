@@ -104,14 +104,16 @@ pub type AppWindow: Drop {
         window.scale_id(self.id)
     }
 
-    /// Where its outer top-left corner is, in pixels on the desktop;
-    /// `(0, 0)` where the system doesn't say (spec 14.22.3).
+    /// Where its outer top-left corner is, in pixels on the desktop, or
+    /// from its owner's inside; `(0, 0)` where the system doesn't say
+    /// (spec 14.22.3).
     pub fn position(self) -> (x: Int, y: Int) uses Window {
         const p = window.info_id(self.id, 0)
         (x: p[0], y: p[1])
     }
 
-    /// Moves it, its outer top-left corner to `x`, `y` on the desktop.
+    /// Moves it, its outer top-left corner to `x`, `y` on the desktop, or
+    /// from its owner's inside.
     pub fn set_position(self, x: Int, y: Int) uses Window {
         window.set_id(self.id, 0, [x, y])
     }
@@ -227,8 +229,9 @@ pub type AppWindow: Drop {
 
 /// A window of `width` × `height` pixels titled `title`, shown at once;
 /// the named arguments set how it behaves (spec 14.22.3).
-pub fn open(title: String, width: Int, height: Int, resizable: Bool = true, decorated: Bool = true, transparent: Bool = false, position: (x: Int, y: Int)? = none, min_size: (width: Int, height: Int)? = none, max_size: (width: Int, height: Int)? = none, always_on_top: Bool = false) -> AppWindow ! WindowError uses Window
+pub fn open(title: String, width: Int, height: Int, resizable: Bool = true, decorated: Bool = true, transparent: Bool = false, position: (x: Int, y: Int)? = none, min_size: (width: Int, height: Int)? = none, max_size: (width: Int, height: Int)? = none, always_on_top: Bool = false, owner: AppWindow? = none, popup: Bool = false, modal: Bool = false) -> AppWindow ! WindowError uses Window
     require width >= 1 and height >= 1
+    require not modal or (owner?.number() ?? 0) > 0
     require (min_size?.width ?? 0) >= 0 and (min_size?.height ?? 0) >= 0
     require (max_size?.width ?? 0) >= 0 and (max_size?.height ?? 0) >= 0
 {
@@ -236,8 +239,8 @@ pub fn open(title: String, width: Int, height: Int, resizable: Bool = true, deco
     const least = min_size ?? (width: 0, height: 0)
     const most = max_size ?? (width: 0, height: 0)
     const placed = if let _ = position { 16 } else { 0 }
-    const flags = bit(resizable, 1) + bit(decorated, 2) + bit(transparent, 4) + bit(always_on_top, 8) + placed
-    const id = try window.open_id(title, [width, height, flags, at.x, at.y, least.width, least.height, most.width, most.height])
+    const flags = bit(resizable, 1) + bit(decorated, 2) + bit(transparent, 4) + bit(always_on_top, 8) + placed + bit(popup, 32) + bit(modal, 64)
+    const id = try window.open_id(title, [width, height, flags, at.x, at.y, least.width, least.height, most.width, most.height, owner?.number() ?? 0])
     AppWindow(id: id)
 }
 
