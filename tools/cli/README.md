@@ -44,6 +44,8 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `src/approvals.rs` | `kavach approvals`, `approve` and `deny`: the requests a project's agents wait on, and a person's answer (spec 8.3) |
 | `src/proto.rs` | `kavach proto`: the `proto3` file for a program's types (spec 14.14) |
 | `src/keep.rs` | `kavach test --keep`: passing found cases become `example` clauses (spec 11.4) |
+| `src/native_tests.rs` | `kavach test` for the examples and `test` blocks that reach C: built as one native program, each run in a process of its own, its results read back (spec 11.2) |
+| `src/test_source.rs` | That native program's source: the program's files without `main`, and each test as functions in its own module |
 
 **Tests** of the commands themselves:
 
@@ -73,6 +75,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/library.rs` | `kavach build --lib`: a library package becomes a shared library with a C header, called from another language (spec 10.10) |
 | `tests/threads.rs` | A library built with `kavach build --lib` called from several threads at once (decisions 0026 and 0035) |
 | `tests/c_interop.rs` | C functions (spec 10.7) and raw memory (6.4) in native code |
+| `tests/c_tests.rs` | `kavach test` on code that calls C: its examples and `test` blocks pass or fail in native code, in their places in the report; a fake native code lacks, or no linker, lists them as not run (spec 11.2) |
 | `tests/c_libraries.rs` | A library built with `kavach build --lib` loaded by another program while running (`extern c library`), in memory and built with each backend; on Linux, records by value to a C library compiled with `cc` (spec 10.7) |
 | `tests/registers.rs` | Volatile reads and writes through `Ptr` give the right values in native code and stay in LLVM's optimized code; a module from `kavach svd` sets and reads fields on memory of its own (spec 6.5) |
 | `tests/hot.rs` | `kavach run --hot`: a function changed while the program runs is swapped in keeping its values, and a new type runs it again (spec 10.5) |

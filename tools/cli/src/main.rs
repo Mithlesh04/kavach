@@ -14,9 +14,11 @@ mod help;
 mod keep;
 mod library;
 mod native;
+mod native_tests;
 mod pack;
 mod project;
 mod proto;
+mod test_source;
 mod watch;
 
 use help::HELP;
@@ -405,6 +407,11 @@ fn test(path: &str, flags: &[&str]) -> ExitCode {
         // About a million loop rounds or calls per second of budget.
         step_budget: budget_ms * 1_000,
         found_file: None,
+        // Tests that reach C run in native code, each stopped as the
+        // watchdog stops the others (spec 11.2, 11.9).
+        native: Some(native_tests::runner(std::time::Duration::from_millis(
+            budget_ms.saturating_mul(60),
+        ))),
     };
     let mut keep = false;
     let mut flags = flags.iter();

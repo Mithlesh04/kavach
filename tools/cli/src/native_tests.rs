@@ -1,0 +1,348 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! `kavach test` for tests that reach C (spec 11.2): they are built as
+//! one native program, as `kavach build` builds, and each runs in a
+//! process of its own, so a panic or a crash inside C stops only that
+//! test. Native code has no capability fakes yet, so a test that uses a
+//! capability but `Console` isn't run.
+
+use crate::test_source::{self, MARK};
+use kavach_driver::{Compiled, Severity, Source};
+use kavach_interp::{NativeKind, NativeOutcome, NativeRunner, NativeTest};
+use std::path::Path;
+use std::time::{Duration, Instant};
+
+/// Why a test that reaches C isn't run when native code can't be built.
+const NOT_BUILT: &str = "reaches C or raw memory, and native code can't be built here";
+
+/// The runner `kavach test` gives the interpreter: each test stopped
+/// after `limit`.
+pub(crate) fn runner(limit: Duration) -> NativeRunner {
+    NativeRunner(std::sync::Arc::new(
+        move |c: &Compiled, tests: &[NativeTest]| run(c, tests, limit),
+    ))
+}
+
+fn run(c: &Compiled, tests: &[NativeTest], limit: Duration) -> Vec<NativeOutcome> {
+    let mut outcomes: Vec<Option<NativeOutcome>> = vec![None; tests.len()];
+    // A test given a capability with `with` needs that fake.
+    for (o, t) in outcomes.iter_mut().zip(tests) {
+        if let NativeKind::Block { with, .. } = &t.kind
+            && let Some(cap) = with.first()
+        {
+            *o = Some(NativeOutcome::NotRun(no_fake(cap)));
+        }
+    }
+    let sources = test_source::own_sources(c);
+    let options = c.config.options_for(Path::new(&c.files[0].path));
+    let todo = |o: &[Option<NativeOutcome>]| -> Vec<usize> {
+        (0..tests.len()).filter(|i| o[*i].is_none()).collect()
+    };
+    // First the bodies alone: what each uses, and whether it compiles.
+    // An error in a test's own body leaves out that test only.
+    let checked = loop {
+        let texts = test_source::texts(c, &sources, tests, &todo(&outcomes), false);
+        let checked = compile(&sources, texts, options.clone());
+        match first_error(&checked) {
+            None => break checked,
+            // `time.freeze` is the fake clock (14.4), only in a test block.
+            Some((Some(i), why)) if outcomes[i].is_none() && why.contains("`time.freeze`") => {
+                outcomes[i] = Some(NativeOutcome::NotRun(no_fake("Clock")));
+            }
+            Some((Some(i), why)) if outcomes[i].is_none() => {
+                outcomes[i] = Some(NativeOutcome::NotRun(not_built(&why)));
+            }
+            Some((_, why)) => return all_not_run(outcomes, &not_built(&why)),
+        }
+    };
+    for (i, span) in fns_named(&checked, "kavach_native_body_") {
+        let def = (checked.resolution.defs.iter()).position(|d| {
+            d.name == format!("kavach_native_body_{i}")
+                && d.span
+                    .is_some_and(|s| span.start <= s.start && s.end <= span.end)
+        });
+        let uses = def
+            .and_then(|d| checked.uses.get(&d))
+            .cloned()
+            .unwrap_or_default();
+        let cap = uses
+            .iter()
+            .map(|u| u.split('.').next().unwrap_or(u))
+            .find(|u| *u != "Console");
+        // Reading the clock needs no capability, but a test's clock is
+        // fake in the interpreter, and native code has no fake (11.5).
+        let clock = def.is_some_and(|d| checked.reads_clock.contains(&d));
+        if let Some(cap) = cap.or(clock.then_some("Clock")) {
+            outcomes[i] = Some(NativeOutcome::NotRun(no_fake(cap)));
+        }
+    }
+    // Then the whole program: bodies, wrappers and `main`, without the
+    // tests the native compiler can't build yet.
+    let (mut program, todo) = loop {
+        let todo = todo(&outcomes);
+        if todo.is_empty() {
+            return finish(outcomes);
+        }
+        let texts = test_source::texts(c, &sources, tests, &todo, true);
+        let checked = compile(&sources, texts, options.clone());
+        if let Some((_, why)) = first_error(&checked) {
+            return all_not_run(outcomes, &not_built(&why));
+        }
+        let u = match kavach_kir::lower(&checked) {
+            Ok(program) => break (program, todo),
+            Err(u) => u,
+        };
+        let why = format!(
+            "{NOT_BUILT}: the native compiler doesn't support {} yet",
+            u.feature
+        );
+        let line = u.line as usize;
+        let mut mine = fns_named(&checked, "kavach_native_body_").into_iter();
+        let at = |s: &kavach_ast::Span| {
+            checked.line_of(s.start) <= line && line <= checked.line_of(s.end)
+        };
+        match mine.find(|(_, s)| at(s)) {
+            Some((i, _)) if outcomes[i].is_none() => outcomes[i] = Some(NativeOutcome::NotRun(why)),
+            _ => return all_not_run(outcomes, &why),
+        }
+    };
+    kavach_backend_wgsl::attach(&mut program);
+    let folder = kavach_backend_cranelift::build_folder("kavach-test");
+    let exe = folder.join(format!("tests{}", std::env::consts::EXE_SUFFIX));
+    let built = std::fs::create_dir_all(&folder)
+        .map_err(|e| e.to_string())
+        .and_then(|()| {
+            let options = kavach_backend_cranelift::Exe {
+                icon: None,
+                console: true,
+            };
+            crate::native::build_with_best_backend(&program, &exe, options)
+        });
+    if let Err(e) = built {
+        let _ = std::fs::remove_dir_all(&folder);
+        return all_not_run(outcomes, &not_built(&e));
+    }
+    for i in todo {
+        outcomes[i] = Some(run_one(&exe, i, limit));
+    }
+    let _ = std::fs::remove_dir_all(&folder);
+    finish(outcomes)
+}
+
+/// The program's files with these `texts`, checked.
+fn compile(
+    sources: &[(Source, u32)],
+    texts: Vec<String>,
+    options: kavach_driver::Options,
+) -> Compiled {
+    let sources = (sources.iter().zip(texts))
+        .map(|((s, _), text)| Source { text, ..s.clone() })
+        .collect();
+    kavach_driver::compile_sources(sources, options)
+}
+
+/// The first compile error in `c`, and the test whose body it is in.
+fn first_error(c: &Compiled) -> Option<(Option<usize>, String)> {
+    let e = (c.messages.iter()).find(|m| m.severity == Severity::Error)?;
+    let bodies = fns_named(c, "kavach_native_body_");
+    let inside = bodies
+        .iter()
+        .find(|(_, s)| s.start <= e.span.start && e.span.end <= s.end);
+    Some((inside.map(|(i, _)| *i), e.text.clone()))
+}
+
+/// The own functions whose names start with `prefix`, by the number
+/// after it, with their spans.
+fn fns_named(c: &Compiled, prefix: &str) -> Vec<(usize, kavach_ast::Span)> {
+    (c.own_items().iter())
+        .filter_map(|item| match &item.kind {
+            kavach_ast::ItemKind::Fn(f) => {
+                let i = f.name.name.strip_prefix(prefix)?.parse().ok()?;
+                Some((i, item.span))
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+fn no_fake(cap: &str) -> String {
+    format!("needs the {cap} fake, which native code doesn't have yet")
+}
+
+/// Why not, with the first line of `why`, and the line after it when
+/// the first only introduces it (`the linker failed:`).
+fn not_built(why: &str) -> String {
+    let mut lines = why.lines().map(str::trim).filter(|l| !l.is_empty());
+    let first = lines.next().unwrap_or(why);
+    match lines.next() {
+        Some(next) if first.ends_with(':') => format!("{NOT_BUILT}: {first} {next}"),
+        _ => format!("{NOT_BUILT}: {first}"),
+    }
+}
+
+fn all_not_run(outcomes: Vec<Option<NativeOutcome>>, why: &str) -> Vec<NativeOutcome> {
+    (outcomes.into_iter())
+        .map(|o| o.unwrap_or_else(|| NativeOutcome::NotRun(why.to_string())))
+        .collect()
+}
+
+fn finish(outcomes: Vec<Option<NativeOutcome>>) -> Vec<NativeOutcome> {
+    all_not_run(outcomes, NOT_BUILT)
+}
+
+/// Runs test `i` of `exe` in a process of its own, stopped after `limit`.
+fn run_one(exe: &Path, i: usize, limit: Duration) -> NativeOutcome {
+    use std::io::Read;
+    use std::process::{Command, Stdio};
+    let child = Command::new(exe)
+        .arg(i.to_string())
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn();
+    let mut child = match child {
+        Ok(c) => c,
+        Err(e) => return NativeOutcome::NotRun(format!("{NOT_BUILT}: can't start it: {e}")),
+    };
+    // Read as it runs, so a test that prints much doesn't wait on a full pipe.
+    let read = |pipe: Option<Box<dyn Read + Send>>| {
+        std::thread::spawn(move || {
+            let mut bytes = Vec::new();
+            if let Some(mut p) = pipe {
+                let _ = p.read_to_end(&mut bytes);
+            }
+            String::from_utf8_lossy(&bytes).into_owned()
+        })
+    };
+    let out = read(
+        child
+            .stdout
+            .take()
+            .map(|p| Box::new(p) as Box<dyn Read + Send>),
+    );
+    let err = read(
+        child
+            .stderr
+            .take()
+            .map(|p| Box::new(p) as Box<dyn Read + Send>),
+    );
+    let start = Instant::now();
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break Some(status),
+            Ok(None) if start.elapsed() > limit => {
+                let _ = child.kill();
+                let _ = child.wait();
+                break None;
+            }
+            Ok(None) => std::thread::sleep(Duration::from_millis(5)),
+            Err(_) => break None,
+        }
+    };
+    let (stdout, stderr) = (
+        out.join().unwrap_or_default(),
+        err.join().unwrap_or_default(),
+    );
+    match status {
+        Some(status) => outcome(&stdout, &stderr, status.code()),
+        None => NativeOutcome::Failed {
+            output: String::new(),
+            why: Some(format!(
+                "stopped: it ran past the limit of {} s (spec 11.9)",
+                limit.as_secs()
+            )),
+        },
+    }
+}
+
+/// What a native test's output and exit code say about it.
+fn outcome(stdout: &str, stderr: &str, code: Option<i32>) -> NativeOutcome {
+    let (output, said) = match stdout.rfind(MARK) {
+        Some(at) => (&stdout[..at], Some(stdout[at + MARK.len()..].trim_end())),
+        None => (stdout, None),
+    };
+    let output = output.to_string();
+    match said {
+        Some("passed") if code == Some(0) => NativeOutcome::Passed { output },
+        Some("false") if code == Some(0) => NativeOutcome::Failed { output, why: None },
+        Some(said) if code == Some(0) && said.starts_with("error ") => NativeOutcome::Failed {
+            output,
+            why: Some(format!("failed with error {}", &said["error ".len()..])),
+        },
+        _ => {
+            let panic = stderr.lines().find(|l| l.starts_with("panic: "));
+            let why = match (panic, code) {
+                (Some(p), _) => p.to_string(),
+                // A crash on Windows, as its status: `0xC0000005`.
+                (None, Some(code)) if code < 0 => {
+                    format!("ended with exit code {:#010X}", code as u32)
+                }
+                (None, Some(code)) => format!("ended with exit code {code}"),
+                (None, None) => "ended by a signal".to_string(),
+            };
+            NativeOutcome::Failed {
+                output,
+                why: Some(why),
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{MARK, NativeOutcome, outcome};
+
+    /// Each way a native test can end, as the report shows it.
+    #[test]
+    fn outcomes_are_read_from_the_output() {
+        let passed = |o: &str| NativeOutcome::Passed { output: o.into() };
+        let failed = |o: &str, why: Option<&str>| NativeOutcome::Failed {
+            output: o.into(),
+            why: why.map(String::from),
+        };
+        let cases = [
+            (format!("{MARK}passed\n"), "", Some(0), passed("")),
+            (format!("hi\n{MARK}passed\n"), "", Some(0), passed("hi\n")),
+            (format!("{MARK}false\n"), "", Some(0), failed("", None)),
+            (
+                format!("{MARK}error Bad.Thing\n"),
+                "",
+                Some(0),
+                failed("", Some("failed with error Bad.Thing")),
+            ),
+            (
+                "x\n".into(),
+                "panic: index 3 is out of range\n  at a.kav:4\n",
+                Some(101),
+                failed("x\n", Some("panic: index 3 is out of range")),
+            ),
+            (
+                String::new(),
+                "",
+                Some(-1073741819),
+                failed("", Some("ended with exit code 0xC0000005")),
+            ),
+            (
+                String::new(),
+                "",
+                Some(3),
+                failed("", Some("ended with exit code 3")),
+            ),
+            (
+                String::new(),
+                "",
+                None,
+                failed("", Some("ended by a signal")),
+            ),
+        ];
+        for (stdout, stderr, code, want) in cases {
+            assert_eq!(
+                outcome(&stdout, stderr, code),
+                want,
+                "{stdout:?} {stderr:?}"
+            );
+        }
+    }
+}

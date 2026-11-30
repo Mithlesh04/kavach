@@ -1,4 +1,4 @@
-// Rule: An `example` whose call reaches C isn't run by `kavach test`: it is listed as not run, and it doesn't fail the tests.
+// Rule: An `example` whose call reaches C runs in native code; where none can be built, it is listed as not run, and it doesn't fail the tests.
 // Spec: 11.2
 // expect test pass
 
