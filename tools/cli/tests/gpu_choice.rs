@@ -7,6 +7,8 @@
 //! machine, and with Windows' software GPU (WARP) as a real second
 //! device. A map gives the CPU's values wherever it runs; what shows
 //! where it ran is `KAVACH_PAR_LOG`'s note of each device opened.
+//! Drawing on a software GPU (spec 14.24.3): chosen with `software`, or
+//! by itself when no other GPU opens.
 
 use std::process::Command;
 
@@ -78,7 +80,7 @@ fn a_missing_gpu_stops_the_program_at_its_start() {
     // two fake ones aren't.
     // The program, its `kavach.toml`, its settings, and what it says.
     type Case<'a> = (&'a str, Option<&'a str>, &'a [(&'a str, &'a str)], String);
-    let table: [Case; 4] = [
+    let table: [Case; 6] = [
         (SHADE, None, &[], format!("error: this program asks for GPU 2 (`gpu(2) fn shade`), and {has}\n")),
         (
             &SHADE.replace("gpu(2) fn", "gpu fn"),
@@ -96,7 +98,19 @@ fn a_missing_gpu_stops_the_program_at_its_start() {
             &SHADE.replace("gpu(2) fn", "gpu fn"),
             None,
             &[("KAVACH_GPU", "fastest")],
-            "error: KAVACH_GPU=fastest: write cpu, auto, a device's number from 0, or a vendor: nvidia, amd, intel, apple, qualcomm, arm, microsoft (spec 15.6)\n".into(),
+            "error: KAVACH_GPU=fastest: write cpu, auto, software, low-power, a device's number from 0, or a vendor: nvidia, amd, intel, apple, qualcomm, arm, microsoft (spec 15.6)\n".into(),
+        ),
+        (
+            &SHADE.replace("gpu(2) fn", "gpu fn"),
+            Some("[run]\ngpu = \"software\"\n"),
+            &[],
+            format!("error: [run] gpu = \"software\" asks for a software GPU, and {has}\n"),
+        ),
+        (
+            &SHADE.replace("gpu(2) fn", "gpu fn"),
+            None,
+            &[("KAVACH_GPU", "software")],
+            format!("error: KAVACH_GPU=software asks for a software GPU, and {has}\n"),
         ),
     ];
     for (src, toml, env, want) in table {
@@ -198,5 +212,97 @@ fn each_real_gpu_chosen_by_number_gives_the_cpus_values() {
         let env = [("KAVACH_GPU", "on"), ("KAVACH_PAR_LOG", "1")];
         let (out, err, _) = run(PLAIN, Some(&toml), true, &env);
         assert_eq!(out, cpu, "GPU {i}: {err}");
+    }
+}
+
+/// A 4 × 4 canvas, blue, its left half drawn yellow through a pipeline:
+/// its top-left and top-right pixels, or why it can't be drawn.
+const CANVAS: &str = "use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn yellow(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 0.0, 1.0)
+}
+
+fn drawn() -> [UInt8] ! GpuError uses Window {
+    const canvas = try gpu.canvas(4, 4)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 1.0)
+    const left = [Corner(x: -1.0, y: -1.0), Corner(x: 0.0, y: -1.0), Corner(x: 0.0, y: 1.0), Corner(x: -1.0, y: -1.0), Corner(x: 0.0, y: 1.0), Corner(x: -1.0, y: 1.0)]
+    frame.draw(gpu.pipeline(place, yellow), left)
+    frame.show()
+    canvas.pixels()
+}
+
+fn main() uses Window {
+    match drawn() {
+        ok(px) => print(`{px[0:4]} {px[12:16]}`),
+        err(GpuError.Unavailable(why)) => print(`unavailable: {why}`),
+        err(_) => print(\"bad texture\"),
+    }
+}
+";
+
+/// What `CANVAS` prints when it is drawn.
+const DRAWN: &str = "[255, 255, 0, 255] [0, 0, 255, 255]\n";
+
+/// The name of the machine's first software GPU, if it has one.
+fn software_gpu() -> Option<String> {
+    let src = "use std.system\n\nfn main() {\n    for g in system.gpus() {\n        if g.kind == GpuKind.Software {\n            print(g.name)\n        }\n    }\n}\n";
+    let (out, _, _) = run(src, None, false, &[]);
+    out.lines().next().map(String::from)
+}
+
+#[test]
+fn a_canvas_drawn_on_the_software_gpu_reads_back_its_pixels() {
+    let Some(name) = software_gpu() else {
+        eprintln!("skipped: this machine has no software GPU (WARP, llvmpipe or lavapipe)");
+        return;
+    };
+    let env = [("KAVACH_GPU", "software"), ("KAVACH_PAR_LOG", "1")];
+    for native in [false, true] {
+        let (out, err, code) = run(CANVAS, None, native, &env);
+        assert_eq!((out.as_str(), code), (DRAWN, 0), "native: {native}: {err}");
+        assert!(
+            err.contains(&format!("({name}, ")),
+            "native: {native}: {err}"
+        );
+    }
+}
+
+#[test]
+fn drawing_falls_back_to_a_software_gpu_or_says_there_is_none() {
+    // A fake AMD GPU can't be opened: with nothing else, nothing draws.
+    let amd = "AMD Radeon RX 7900:0x1002:discrete:vulkan";
+    let none = "unavailable: this machine has no GPU, not even a software one\n";
+    for native in [false, true] {
+        let (out, err, _) = run(CANVAS, None, native, &[("KAVACH_FAKE_GPUS", amd)]);
+        assert_eq!(out, none, "native: {native}: {err}");
+    }
+    // With Windows' WARP beside it, drawing goes there by itself.
+    if !(cfg!(windows) && real_gpus().iter().any(|g| g.starts_with(WARP))) {
+        eprintln!("skipped: the fall back to WARP is checked on Windows with WARP");
+        return;
+    }
+    let fake = format!("{amd};{WARP}:0x1414:software:dx12");
+    let env = [("KAVACH_FAKE_GPUS", fake.as_str()), ("KAVACH_PAR_LOG", "1")];
+    for native in [false, true] {
+        let (out, err, _) = run(CANVAS, None, native, &env);
+        assert_eq!(out, DRAWN, "native: {native}: {err}");
+        let note =
+            format!("kavach: drawing on GPU 1 ({WARP}), a software GPU: no other GPU opened");
+        assert!(err.contains(&note), "native: {native}: {err}");
     }
 }

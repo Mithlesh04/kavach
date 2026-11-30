@@ -1,0 +1,11 @@
+// Rule: A screen's present mode is a `Present`, not a number or a `Bool`.
+// Spec: 14.24.2
+// expect compile error
+
+use std.window
+use std.gpu
+
+fn main() ! Error uses Window {
+    const win = try window.open("Kavach", 320, 200)
+    const screen = try gpu.screen(win, present: true)   // error: expected `Present`
+}

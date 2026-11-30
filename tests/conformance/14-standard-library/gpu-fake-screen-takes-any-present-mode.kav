@@ -1,0 +1,18 @@
+// Rule: Under `kavach test`, `gpu.screen` on a fake window takes any present mode, and its frames are accepted and dropped, with or without a GPU.
+// Spec: 14.24.2, 11.5
+// expect test pass
+
+use std.gpu
+use std.window
+
+/// Draws a frame on a fake window's screen, made with `mode`.
+fn drawn(mode: Present) -> Int ! WindowError uses Window
+    ensure result == 1
+{
+    const win = try window.open("Kavach", 320, 200)
+    const screen = gpu.screen(win, present: mode) catch _ => panic("a fake window's screen always opens")
+    const frame = screen.frame() catch _ => panic("its frames always come")
+    frame.clear(0.1, 0.2, 0.3)
+    frame.show()
+    1
+}

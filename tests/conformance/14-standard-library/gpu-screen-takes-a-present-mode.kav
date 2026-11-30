@@ -1,0 +1,27 @@
+// Rule: `gpu.screen(win, present: mode)` shows the screen's frames as `Present.Vsync`, `Present.Mailbox` or `Present.Immediate` says, a mode the GPU lacks falling back with no error; or `GpuError.Unavailable` with no GPU or screen.
+// Spec: 14.24.2
+// expect output: Vsync: shown
+// expect output: Mailbox: shown
+// expect output: Immediate: shown
+
+use std.window
+use std.gpu
+
+fn draw(win: AppWindow, mode: Present) ! GpuError uses Window {
+    const screen = try gpu.screen(win, present: mode)
+    for i in 0..3 {
+        const frame = try screen.frame()
+        frame.clear(Float32(i) / 3.0, 0.5, 1.0)
+        frame.show()
+    }
+}
+
+fn main() uses Window, Console {
+    for mode in [Present.Vsync, Present.Mailbox, Present.Immediate] {
+        match window.open("Kavach present mode", 320, 200) {
+            ok(win) => draw(win, mode) catch _ => {},
+            err(WindowError.Unavailable(_)) => {},
+        }
+        print(`{mode}: shown`)
+    }
+}
