@@ -55,6 +55,7 @@ A function that only draws needs no `Input`, so it can't read what a person type
 | `FileHovered(path: String)` | A file being dragged is over the window (14.22.3) |
 | `FileDropped(path: String)` | A file was dropped on the window (14.22.3) |
 | `FileHoverEnded` | The files dragged left the window without a drop (14.22.3) |
+| `PreferencesChanged` | The desktop's preferences changed: dark or light, the accent colour, contrast, motion or text size. Read `window.preferences()` again (14.22.4) |
 
 The events from `Key` to `Composing`, but `Redraw` and `Woken`, come only after `listen_input()`. Gamepad events come to every window that listens to input.
 
@@ -92,7 +93,7 @@ win.run(e => match e {
 ```
 
 - The system's event loop runs on a thread of the runtime's own, so a slow frame never freezes a window.
-- `window.open_id`, `events_id`, `texts_id`, `listen_id`, `size_id`, `scale_id`, `set_title_id`, `set_fullscreen_id`, `lock_cursor_id`, `wake_id`, `text_input_id`, `caret_id`, `set_id`, `info_id`, `monitors_id`, `monitor_names_id` and `close_id` are what `open` and the methods are built on, by the window's number.
+- `window.open_id`, `events_id`, `texts_id`, `listen_id`, `size_id`, `scale_id`, `set_title_id`, `set_fullscreen_id`, `lock_cursor_id`, `wake_id`, `text_input_id`, `caret_id`, `set_id`, `info_id`, `monitors_id`, `monitor_names_id`, `preferences_id` and `close_id` are what `open` and the methods are built on, by the window's number.
 - Under `kavach test`, `Window` and `Input` are faked (11.5): a window lives in memory, shows nothing, and gets generated events that end in `Closed`; a `test` block chooses its own with `with Window = fake(events: [...])` (11.8).
 
 ## 14.22.1 Waking and drawing again
@@ -380,6 +381,48 @@ const ask = try window.open("Save changes?", 400, 160, owner: editor, modal: tru
 - `modal: true` without an `owner` is a contract failure.
 - **Windows** keeps an owned window above its owner and hides it while its owner is minimized, and blocks the owner of a modal window. **X11** places a popup where it is asked, above other windows; an owned window that is not a popup is a separate window there, and its owner is not blocked. On **Wayland** and **macOS**, each opens as a separate window, and Wayland places it where it chooses.
 
+## 14.22.4 Desktop preferences
+
+A person chooses how their desktop looks: dark or light, an accent colour, high contrast, less motion, larger text. `window.preferences() -> Preferences` reads what they chose, so a program draws in the same way. It needs `Window`, as these say something about the person. It is a function of the module, so a program can choose its colours before it opens a window.
+
+`Preferences` is a record:
+
+| Field | Holds |
+|---|---|
+| `theme: Theme` | `Theme.Light` or `Theme.Dark`: the look the person chose for apps |
+| `accent: (r: Float, g: Float, b: Float)` | The accent colour, each part from 0 to 1, as `frame.clear` (14.24) takes it |
+| `high_contrast: Bool` | Whether a high-contrast look is on: draw with few, strong colours |
+| `reduced_motion: Bool` | Whether the person asked for less motion: skip or shorten animations |
+| `text_scale: Float` | How much larger to draw text than usual, 1 or more: `1.5` is half as large again |
+
+```kavach
+use std.window
+
+fn main() ! WindowError uses Window, Console {
+    let p = window.preferences()
+    const win = try window.open("Notes", 800, 600)
+    while true {
+        for e in win.events() {
+            match e {
+                Event.PreferencesChanged => {
+                    p = window.preferences()         // read them again
+                },
+                Event.Closed => return,
+                _ => {}
+            }
+        }
+        const dark = p.theme == Theme.Dark
+        print(`dark: {dark}, text {14.0 * p.text_scale} pt`)
+    }
+}
+```
+
+- **`PreferencesChanged`** comes to every open window when any of them changes, without `listen_input()`. It carries nothing: the program calls `preferences()` again.
+- **When a change is seen.** The runtime looks when the system says its theme changed, and when a window gets the keyboard back, as it does after a person changes a setting in another program. A change made while a window keeps the keyboard is seen at the next of these.
+- **Where a system doesn't say**, a field has its default: `Light`, the accent `(r: 0.0, g: 0.47, b: 0.84)`, no high contrast, no reduced motion, text scale 1. A program with no windows, or on a server, gets these too.
+- **Windows** gives all five. **Linux** gives the theme and reduced motion from GTK's settings (`GTK_THEME` and its `settings.ini`); the desktop portal that GNOME and KDE fill is not read yet. **macOS** gives the defaults for now.
+- Under `kavach test`, the `Window` fake gives preferences of its own, never the machine's (11.5).
+
 ## Open questions
 
 - macOS shows windows only from a program's first thread. Until the runtime gives that thread to the event loop, `window.open` there fails with `Unavailable`.
@@ -396,3 +439,4 @@ const ask = try window.open("Save changes?", 400, 160, owner: editor, modal: tru
 - For a maintainer's review (14.22.3): `handle()` gives a record of numbers, not a type only native code can use, so any interop (10.7) can take it; it names the windowing system, as Linux has two; it needs `Window`, as what native code can do with it goes beyond any capability Kavach checks.
 - A child window, drawn inside another as one of its parts, isn't offered: `winit` 0.30 makes one only through `unsafe` code. A program draws such a part into its own window instead.
 - For a maintainer's review (14.22.3): an owned window's positions count from its owner's inside, so a menu is placed by where its button is; closing an owner closes what it owns in `std.window` itself, so it holds on every system; `popup` and `modal` are flags beside `owner`, not kinds of window, as a popup may also have no owner (a tooltip of its own); `modal` without an owner is a contract failure, not ignored.
+- For a maintainer's review (14.22.4, [decision 0155](../../decisions/0155-desktop-preferences.md)): preferences are in `std.window` and need `Window`; the accent is three numbers, not a colour type, until the standard library has one; `PreferencesChanged` carries no values; a change is seen at a theme change or at focus, not at once; Linux reads only GTK's settings, and macOS nothing yet.
