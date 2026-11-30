@@ -50,13 +50,25 @@ const FOCUS: [&str; 11] = [
     "15-gpu/gpu-fn-uses-math.kav",
 ];
 
-/// What a checker writes when it finds something, besides its exit code.
-const REPORTS: [&str; 6] = [
+/// What a checker writes when it finds a memory or thread error:
+/// AddressSanitizer, ThreadSanitizer, then Valgrind's kinds of error.
+const ERRORS: [&str; 9] = [
     "ERROR: AddressSanitizer",
-    "ERROR: LeakSanitizer",
     "WARNING: ThreadSanitizer",
     "Invalid read",
     "Invalid write",
+    "Invalid free",
+    "Mismatched free",
+    "uninitialised",
+    "Syscall param",
+    "Source and destination overlap",
+];
+
+/// What a checker, or the runtime's own leak check, writes when memory
+/// was never freed.
+const LEAKS: [&str; 3] = [
+    "ERROR: LeakSanitizer",
+    "definitely lost in",
     "were not freed",
 ];
 
@@ -166,10 +178,17 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Option<(String, 
     let _ = fs::remove_file(&exe);
     let secs = start.elapsed().as_secs_f32();
     let mut found = Vec::new();
-    let report = REPORTS.iter().any(|r| stderr.contains(r));
+    let error = ERRORS.iter().any(|r| stderr.contains(r));
+    let leak = LEAKS.iter().any(|r| stderr.contains(r));
+    // What a task's frames held when it panicked is never let go of
+    // (decision 0065), as the runtime's own leak check knows: listed, not
+    // failed.
+    let leak_after_panic = leak && !error && stderr.contains("panic:");
     if late {
         found.push(format!("{name}: still running after {secs:.0} s"));
-    } else if report || code.is_none_or(|c| CHECKER_EXITS.contains(&c)) {
+    } else if (error || leak || code.is_none_or(|c| CHECKER_EXITS.contains(&c)))
+        && !leak_after_panic
+    {
         found.push(format!("{name}: exit {code:?}\n{stderr}"));
     } else {
         let expected = common::interpret(&compiled, path, &src, &args);
@@ -180,7 +199,11 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Option<(String, 
             ));
         }
     }
-    let how = if found.is_empty() { "ok" } else { "FOUND" };
+    let how = match (found.is_empty(), leak_after_panic) {
+        (false, _) => "FOUND",
+        (true, true) => "ok (leak after a panic)",
+        (true, false) => "ok",
+    };
     println!("{how} {name} ({secs:.1} s)");
     Some((name, found))
 }

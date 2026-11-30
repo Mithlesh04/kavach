@@ -98,10 +98,11 @@ EOF
 
 # The runtime library built with `$2` (`RUSTFLAGS`) into /target/$1, and
 # with `memcheck`: every object from the system allocator, so a checker
-# sees each one.
+# sees each one. Frame pointers give whole stacks to the sanitizers' fast
+# unwinder, which reports use when a report names its function.
 runtime_lib() {
     dir=/target/$1
-    flags="$2 -Cdebuginfo=line-tables-only"
+    flags="$2 -Cdebuginfo=line-tables-only -Cforce-frame-pointers=yes"
     if [ "$3" = nightly ]; then
         RUSTFLAGS="$flags" CARGO_TARGET_DIR=$dir cargo +nightly build -Zbuild-std \
             --target $TARGET -p kavach-runtime-native --features memcheck
@@ -113,11 +114,13 @@ runtime_lib() {
 
 # The conformance programs, built against the runtime library of
 # /target/$1 with the linker `$2`, each run under `$3` (or alone); with
-# `$4`, only the programs whose path starts with it.
+# `$4`, only the programs whose path starts with it. `$5` is `KAVACH_GPU`:
+# `off` unless given, as the container has no GPU; empty is the usual
+# search for one.
 programs() {
     KAVACH_RUNTIME_LIB=/target/$1/$TARGET/debug/libkavach_runtime_native.a CC=$2 \
-        KAVACH_MEMCHECK_RUN=$3 KAVACH_MEMCHECK_ONLY=$4 CARGO_TARGET_DIR=/target/stable \
-        cargo test -p kavach-cli --test memcheck -- --ignored --nocapture
+        KAVACH_MEMCHECK_RUN=$3 KAVACH_MEMCHECK_ONLY=$4 KAVACH_GPU=${5-off} \
+        CARGO_TARGET_DIR=/target/stable cargo test -p kavach-cli --test memcheck -- --ignored --nocapture
 }
 
 # The checkers' suppression files, in folder `$1`: noise that is not a
@@ -127,6 +130,13 @@ suppressions() {
     cat > "$1/asan.supp" <<'EOF'
 EOF
     cat > "$1/lsan.supp" <<'EOF'
+# A task sent to another core (tasks on all cores, decision 0049) keeps
+# its body's box on its coroutine's stack until it returns, and a worker
+# with nothing left to do sleeps inside the last task's `end`, so that
+# box lives until the worker's next task. LeakSanitizer doesn't scan
+# coroutine stacks, so at exit it reports the box; it is not lost (a
+# million such tasks keep the same memory, memcheck.md).
+leak:runtime/native/src/rt_workers.rs
 EOF
     cat > "$1/tsan.supp" <<'EOF'
 EOF
@@ -155,9 +165,16 @@ for check in $checks; do
     case $check in
     asan-lib) run asan-lib sanitizer_lib_tests address ;;
     asan)
-        run asan-runtime runtime_lib asan -Zsanitizer=address nightly
+        # Without use-after-scope checks: a panic unwinding a task's
+        # coroutine stack leaves its frames' scope marks behind (ASan
+        # can't clean a stack it doesn't know, google/sanitizers#189),
+        # and the next frames there were reported as using them.
+        run asan-runtime runtime_lib asan "-Zsanitizer=address -Cllvm-args=-asan-use-after-scope=0" nightly
         cc=$(linker asan "-Wl,--whole-archive $SYSROOT_LIB/librustc-nightly_rt.asan.a -Wl,--no-whole-archive -lstdc++ -lrt -lpthread -ldl -lm")
         run asan programs asan "$cc" ""
+        # The GPU programs again, finding no GPU: the GPU runtime starts
+        # and falls back to the CPU.
+        run asan-gpu programs asan "$cc" "" 15-gpu/ ""
         ;;
     valgrind)
         run valgrind-runtime runtime_lib vg "" stable
