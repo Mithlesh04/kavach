@@ -9,7 +9,7 @@ Language-level tests. Unit tests for compiler code live next to that code instea
 
 ## Conformance tests
 
-Tests cover spec chapters 1–7, 8.1, 9.1, 10.1–10.3, 11, 12 and 14, one rule per file. A folder may have its own `kavach.toml`, which the runner reads. The test format and the list of chapters are in [conformance/README.md](conformance/README.md).
+Tests cover the spec chapter by chapter, one rule per file. A folder may have its own `kavach.toml`, which the runner reads. The test format and the list of chapters are in [conformance/README.md](conformance/README.md).
 
 Conformance tests check the **language rules**. Programs written in Kavach need far fewer hand-written tests, because `kavach test` generates them from types and contracts ([spec chapter 11](../docs/spec/11-testing.md)).
 
