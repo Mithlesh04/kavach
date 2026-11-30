@@ -1,0 +1,114 @@
+# 10.17 Shipping an app
+
+A program people start from their desktop needs more than an executable. The system shows its name, version, company and icon, and on Linux and macOS a menu entry or an app folder puts it where people find it. `kavach build` writes all of them from `kavach.toml` ([decision 0156](../../decisions/0156-app-bundles-and-version-information.md)):
+
+```toml
+[package]
+name = "notes"
+version = "1.2.0"
+description = "Write and find notes"
+
+[build]
+icon = "assets/icon.png"        # 10.5
+console = false                 # 10.5
+display_name = "Notes"
+company = "Example Ltd"
+copyright = "Copyright 2026 Example Ltd"
+categories = ["Office", "Utility"]
+identifier = "com.example.notes"
+```
+
+| Setting | What it is | Default |
+|---|---|---|
+| `[package] description` | One line saying what the program does | none |
+| `[build] display_name` | The name people see: in Explorer, a menu, the Applications folder | the package's `name` |
+| `[build] company` | Who makes it | none |
+| `[build] copyright` | The copyright line | none |
+| `[build] categories` | Where a Linux menu lists it: names from the freedesktop menu list, such as `Game`, `Office`, `Utility`, `Development`, `Graphics` | none |
+| `[build] identifier` | The macOS bundle identifier, written as a reversed domain | `local.<name>` |
+
+A program built from one file (10.9) has no `kavach.toml`: its name, and so its display name, is the file's name.
+
+The settings are checked each time `kavach build` runs, on every system, so a project that builds on one system builds on the others:
+
+- `display_name` holds no `/`, `\` or control character, as it names a folder on macOS.
+- Each of `categories` is letters, digits, `-` and `_`.
+- `identifier` is letters, digits, `-` and `.`, and doesn't start or end with `.`.
+- Each number of `version` is at most 65535, which is what Windows keeps (below).
+
+A setting that breaks one of these is an error that names it, and nothing is built.
+
+## Version information on Windows
+
+Every executable `kavach build` writes on Windows carries version information. Explorer shows it under Properties, Details, and Task Manager names the program by its description:
+
+| Explorer shows | From |
+|---|---|
+| File description | `description`, or `display_name` when there is none |
+| Product name | `display_name` |
+| File version, product version | `version` |
+| Company | `company` |
+| Copyright | `copyright` |
+| Original file name | the executable's file name |
+
+- A field whose setting has no value is left out.
+- Windows also keeps a version as four numbers. They are the leading numbers of `version`, split by `.`: `1.2.0-beta` is 1.2.0.0, and the text `1.2.0-beta` is shown as it is. A version with no leading number, or none at all, is 0.0.0.0.
+- Kavach writes the version information in the same resource file as the icon and the manifest (10.5), so no Windows SDK is needed.
+
+## Bundles: `kavach build --bundle`
+
+`kavach build --bundle` writes the program as an app for the system it is built on. Everything goes in one folder: the current folder for one file, `.kavach/bundle/` for a project, or the folder `-o` names.
+
+| System | The folder holds |
+|---|---|
+| Linux | `notes` (the program), `notes.desktop` and `notes.png` (the icon) |
+| macOS | `Notes.app`: `Contents/MacOS/notes` (the program), `Contents/Info.plist` and `Contents/Resources/notes.icns` (the icon) |
+| Windows | `notes.exe`: its icon and version information are inside it |
+
+```
+$ kavach build --bundle
+built .kavach/bundle/Notes.app
+```
+
+- File names come from the package's `name`; the macOS app folder is named after `display_name`.
+- Without `[build] icon`, there is no icon file, and nothing names one.
+- A bundle is for the system it is built on, because the program inside it is: `kavach build` makes executables only for the system it runs on. A Linux or macOS bundle is built on Linux or macOS.
+- `--compress` (10.5) packs the program inside the bundle.
+
+### Linux: a `.desktop` file
+
+The desktop's menus list programs from `.desktop` files. For the settings above, `notes.desktop` is:
+
+```
+[Desktop Entry]
+Type=Application
+Name=Notes
+Comment=Write and find notes
+Exec=notes
+Icon=notes
+Terminal=false
+Categories=Office;Utility;
+```
+
+- `Comment`, `Icon` and `Categories` are left out when there is no description, icon or category.
+- `Terminal` is `true` unless `console = false` (10.5): a console program opens in a terminal.
+- `Exec` and `Icon` name the program and the icon without a folder, as the desktop looks for them where they are installed. To install the app for one user, copy `notes` to a folder on `PATH` (such as `~/.local/bin`), `notes.desktop` to `~/.local/share/applications`, and `notes.png` to `~/.local/share/icons`.
+- Text is written with the escapes a `.desktop` file uses (`\n` for a new line, `\\` for `\`), and a program name with a space or a quote is put in quotes in `Exec`.
+
+### macOS: an `.app` folder
+
+macOS shows a folder whose name ends in `.app` as one app. Its `Info.plist` says what the app is:
+
+| Key | From |
+|---|---|
+| `CFBundleName`, `CFBundleDisplayName` | `display_name` |
+| `CFBundleExecutable` | the package's `name` |
+| `CFBundleIdentifier` | `identifier` |
+| `CFBundleShortVersionString`, `CFBundleVersion` | the first three numbers of `version`: `1.2.0`; left out with no version |
+| `NSHumanReadableCopyright` | `copyright`, left out when there is none |
+| `CFBundleIconFile` | `notes.icns`, with an icon |
+| `CFBundlePackageType`, `CFBundleInfoDictionaryVersion`, `NSHighResolutionCapable` | always `APPL`, `6.0` and true |
+
+- macOS takes an app's icon from an `.icns` file. Kavach writes one that holds the PNG as it is, so for a macOS bundle the icon must be square, with a side of 16, 32, 64, 128 or 256 pixels. Another size is an error when the macOS bundle is built.
+- The default identifier, `local.notes`, can't clash with a real company's, as no one owns the domain `local`. Set your own before you ship.
+- Kavach doesn't sign the app. macOS asks people to confirm before they first open an app that isn't signed.

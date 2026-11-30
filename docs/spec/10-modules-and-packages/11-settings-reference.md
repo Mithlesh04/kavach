@@ -9,11 +9,17 @@ Every setting a program can have, in one place. A key or section that isn't list
 | `[package]` | `name` | text | `""` | 10.4 |
 | `[package]` | `version` | text | `""` | 10.4 |
 | `[package]` | `edition` | text, such as `"2026"` | `""` | 10.8 |
+| `[package]` | `description` | text | `""` | 10.17: the program's description, which Windows and a Linux menu show |
 | `[package]` | `unsafe` | `true`, `false` | `false` | 6.4 |
 | `[capabilities]` | `default` | a list of capability names | `["Console"]` | 8.1: what every function in the package may use without writing `uses`; `[]` makes every effect explicit |
 | `[build]` | `version_flag` | `true`, `false` | `false` | 10.5: the program answers `--version` itself |
-| `[build]` | `icon` | a PNG file's path, relative to `kavach.toml` | none | 10.5: the Windows executable's icon |
+| `[build]` | `icon` | a PNG file's path, relative to `kavach.toml` | none | 10.5: the Windows executable's icon; 10.17: a bundle's icon |
 | `[build]` | `console` | `true`, `false` | `true` | 10.5: `false` makes a Windows program with no console window |
+| `[build]` | `display_name` | text, with no `/`, `\` or control character | the package's `name` | 10.17: the name people see |
+| `[build]` | `company` | text | `""` | 10.17: who makes the program |
+| `[build]` | `copyright` | text | `""` | 10.17: the copyright line |
+| `[build]` | `categories` | a list of freedesktop menu categories, such as `["Game"]` | `[]` | 10.17: where a Linux menu lists the program |
+| `[build]` | `identifier` | a reversed domain, such as `"com.example.notes"` | `"local.<name>"` | 10.17: the macOS bundle identifier |
 | `[limits]` | `file_lines` | a whole number | `500` | 12.1 |
 | `[limits]` | `fn_lines` | a whole number | `80` | 12.1 |
 | `[limits]` | `level` | `"error"`, `"warn"`, `"off"` | `"error"` | 12.1 |

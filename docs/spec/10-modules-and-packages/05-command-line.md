@@ -11,6 +11,7 @@
 | `kavach build --release` | Optimized build |
 | `--env-file <path>`, `--env NAME=value`, `--no-env-file` | On `run`, `test` and `build`: which `.env` file and which single variables the program gets (10.13) |
 | `kavach build --lib` | Compile a library into a shared library with a C header, for other languages (10.10) |
+| `kavach build --bundle` | Write the program as an app for this system, with its menu entry or app folder and its icon (10.17) |
 | `kavach build --compress` / `--compress=max` | Write a smaller executable, packed without losing anything; it unpacks itself when it starts (below) |
 | `kavach run --tracy`, `kavach build --tracy` | Run or build the program with Tracy's client, so the Tracy profiler shows its spans, tasks and GPU work live (14.12) |
 | `kavach run --watch-nan`, `kavach build --watch-nan` | Run or build the program with the NaN watch: the first float operation that gives `NaN` panics, naming it (5.9) |
@@ -83,9 +84,9 @@ A program built from one file (10.9) has the file's name and no version. With `v
 icon = "assets/icon.png"      # a PNG of at most 256 × 256 pixels
 ```
 
-The path is relative to `kavach.toml`. A file that isn't a PNG, or one larger than 256 × 256, is an error that says so. Kavach writes the Windows resources itself, so no Windows SDK is needed ([decision 0120](../../decisions/0120-windows-icon-and-manifest.md)). Other systems give a program its icon outside the executable (a `.desktop` file on Linux, an app bundle on macOS), so there the setting is checked but not used.
+The path is relative to `kavach.toml`. A file that isn't a PNG, or one larger than 256 × 256, is an error that says so. Kavach writes the Windows resources itself, so no Windows SDK is needed ([decision 0120](../../decisions/0120-windows-icon-and-manifest.md)). Other systems give a program its icon outside the executable (a `.desktop` file on Linux, an app bundle on macOS), which `kavach build --bundle` writes (10.17); a plain `kavach build` there checks the setting but doesn't use it. The executable's version information, which Explorer shows beside the icon, is in 10.17.
 
-**No console window on Windows.** A program that shows a window doesn't want a console window beside it. With `console = false` under `[build]`, `kavach build` makes it a Windows window program: it starts with no console window, and what it prints goes nowhere, as nothing shows it. A panic still ends it, and goes to the crash reports of `std.app` when the program asks for them (14.30). The default is `true`. Other systems have no such kind of program, so there the setting is checked but not used.
+**No console window on Windows.** A program that shows a window doesn't want a console window beside it. With `console = false` under `[build]`, `kavach build` makes it a Windows window program: it starts with no console window, and what it prints goes nowhere, as nothing shows it. A panic still ends it, and goes to the crash reports of `std.app` when the program asks for them (14.30). The default is `true`. Other systems have no such kind of program, so there the setting is checked, and used only in a Linux bundle's `.desktop` file (10.17).
 
 ```toml
 [build]

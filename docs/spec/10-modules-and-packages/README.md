@@ -20,8 +20,10 @@ How code is split into modules and packages, how a project is laid out and built
 | 10.14 Workspaces | [14-workspaces.md](14-workspaces.md) |
 | 10.15 Tagged literals | [15-tagged-literals.md](15-tagged-literals.md) |
 | 10.16 Embedded files | [16-embedded-files.md](16-embedded-files.md) |
+| 10.17 Shipping an app | [17-shipping-an-app.md](17-shipping-an-app.md) |
 
 ## Open questions
 
 - Registry name and URL (e.g. `hub.kavach.io`), version numbers and how they are chosen, and package signing.
 - What a built program says about its build (10.5, chosen 2026-11-23, for a maintainer's review): the moment, the system and the options that change the program, with `SOURCE_DATE_EPOCH` for repeatable builds. Not yet: the commit of the program's own source, or a hash of its files.
+- Shipping an app (10.17, chosen 2026-12-01, for a maintainer's review; decision 0156). Not yet: signing and notarizing a macOS app, signing a Windows executable, an icon with several sizes, Linux packages (AppImage, Flatpak, `.deb`), and an installer for Windows.
