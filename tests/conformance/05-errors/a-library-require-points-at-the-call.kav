@@ -3,7 +3,7 @@
 // expect output: 6
 // expect panic: contract failed: require a >= 0
 // expect stderr: panic: contract failed: require a >= 0
-// expect stderr:   at a-library-require-points-at-the-call.kav:13
+// expect stderr:   at a-library-require-points-at-the-call.kav:14
 // expect stderr:   inside std/math.kav:10
 
 use std.math

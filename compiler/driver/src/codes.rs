@@ -197,6 +197,8 @@ const TABLE: &[(&str, &[&str])] = &[
         "type-mismatch",
         &[
             "might be `none`",
+            "check whether it holds a value",
+            "give different types",
             "a bound names an interface",
             "a `where` bound is",
             "can't match",
