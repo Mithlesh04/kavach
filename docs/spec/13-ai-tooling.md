@@ -112,6 +112,7 @@ kavach check --format json
 | `operators`, `variant`, `duplicate`, `no-value`, `wrong-place` | An operator's rules (2.16), a variant written without its type, a name declared twice, a value from a function that gives none, something used where it doesn't go |
 | `unsafe`, `gpu`, `contract`, `agent-setting`, `literal` | The rules of `unsafe` (6.4), `gpu fn` (15), contracts (7), agents' settings (8.4) and literal checkers (10.15) |
 | `unused`, `style`, `too-long` | A name never used (a warning), a name in the wrong style (an error, 1.5), a file or function over its limit (12.1: a file is an error, a function a warning, by default) |
+| `embedded-file` | A file named by `embed`, `embed_text` or `embed_dir` that is missing, outside the package, not written as text, or not UTF-8 (10.16) |
 | `check` | Any other |
 - When the compiler knows the fix (a typo, a missing `-> Int`, `const` that should be `let`, a missing `try`), the message includes it as an edit: the text to replace, what goes there, and whether it is `safe`. `kavach fix` applies every safe fix at once; a typo's closest name may not be the one meant, so that fix isn't safe.
 - The same messages are shown to people in the friendly form (with the caret under the problem).

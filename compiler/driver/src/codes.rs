@@ -145,6 +145,17 @@ const TABLE: &[(&str, &[&str])] = &[
             "is a type parameter, not a value",
         ],
     ),
+    // Files put in the program while compiling (spec 10.16).
+    (
+        "embedded-file",
+        &[
+            "is an absolute path",
+            "the path must be written as text",
+            "leaves the package",
+            "isn't UTF-8 text",
+            "there is no `",
+        ],
+    ),
     ("no-value", &["returns nothing"]),
     ("no-field", &["has no field"]),
     ("no-method", &["has no method"]),
