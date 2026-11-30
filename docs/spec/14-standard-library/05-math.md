@@ -34,11 +34,11 @@
 | `math.mix(a, b, t)` | For `Float32`, as a `gpu fn`: the point `t` of the way from `a` to `b`, `a + (b - a) * t` |
 | `math.fwidth(x)` | For `Float32`, in a `gpu fragment fn` only: how much `x` changes to the next pixel across and down, on the GPU (15.3); 0 on the CPU |
 | `math.abs(x)`, `math.min(a, b)`, `math.max(a, b)`, `math.clamp(x, lo, hi)` | The methods `x.abs()`, `a.min(b)`, `a.max(b)` and `x.clamp(lo, hi)` (14.2) written as functions: for every number type they take, and the same in every way, overflow, `NaN` and contracts too: `math.abs(-3)` is `3`, `math.min(2.5, 1.0)` is `1.0`, `math.clamp(15, 0, 10)` is `10`. A `gpu fn` may call them on its numbers, as it may the methods (15.1) |
-| `math.gcd(a, b)`, `math.lcm(a, b)` | Greatest common divisor and least common multiple of `Int`s |
+| `math.gcd(a, b)`, `math.lcm(a, b)` | Greatest common divisor and least common multiple of `Int`s; `lcm` is an `Int?`, `none` when it doesn't fit in `Int` |
 | `math.is_prime(n)` | Whether `n` is a prime number |
 | `math.factorial(n)` | `n!` for `0 <= n <= 20` (larger values don't fit in `Int`) |
 | `math.isqrt(n)` | For an `Int` not below 0: the whole square root, the largest whole number whose square is at most `n`: `isqrt(17)` is `4`. It is worked out in whole numbers, so it is exact for every `Int`, even past the 53 bits a `Float` holds exactly. A negative `n` breaks its contract: a panic |
-| `math.comb(n, k)`, `math.perm(n, k)` | For `Int`s not below 0: the ways to choose `k` of `n` things, in any order and in order: `comb(5, 2)` is `10`, `perm(5, 2)` is `20`; 0 when `k` is above `n`. A result that doesn't fit in `Int` panics, as `*` does (1.8), and a negative `n` or `k` breaks a contract |
+| `math.comb(n, k)`, `math.perm(n, k)` | For `Int`s not below 0, as an `Int?`: the ways to choose `k` of `n` things, in any order and in order: `comb(5, 2)` is `10`, `perm(5, 2)` is `20`; 0 when `k` is above `n`. A result that doesn't fit in `Int` is `none`, as for `lcm`: `comb(67, 33)` is `none`. A negative `n` or `k` breaks a contract |
 
 The average of a list is a list method, `xs.mean(x => x)` (14.2); `math.mean(xs)` is a compile error that names it ([decision 0135](../../decisions/0135-tables-and-grouping.md)).
 

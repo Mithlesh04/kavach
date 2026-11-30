@@ -1,0 +1,11 @@
+// Rule: `math.comb(n, k)` and `math.perm(n, k)` are `none` when the result doesn't fit in `Int`.
+// Spec: 14.5
+// expect output: 7219428434016265740 none
+// expect output: 2432902008176640000 none
+
+use std.math
+
+fn main() {
+    print(`{math.comb(66, 33) ?? 0} {math.comb(67, 33)}`)
+    print(`{math.perm(20, 20) ?? 0} {math.perm(21, 21)}`)
+}

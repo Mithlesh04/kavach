@@ -8,6 +8,6 @@ use std.math
 
 fn main() {
     print(`{math.isqrt(0)} {math.isqrt(1)} {math.isqrt(16)} {math.isqrt(24)} {math.isqrt(9_223_372_036_854_775_807)}`)
-    print(`{math.comb(5, 2)} {math.comb(5, 6)} {math.comb(7, 0)} {math.comb(66, 33)}`)
-    print(`{math.perm(5, 2)} {math.perm(5, 6)} {math.perm(9, 0)} {math.perm(20, 20)}`)
+    print(`{math.comb(5, 2) ?? 0} {math.comb(5, 6) ?? 0} {math.comb(7, 0) ?? 0} {math.comb(66, 33) ?? 0}`)
+    print(`{math.perm(5, 2) ?? 0} {math.perm(5, 6) ?? 0} {math.perm(9, 0) ?? 0} {math.perm(20, 20) ?? 0}`)
 }

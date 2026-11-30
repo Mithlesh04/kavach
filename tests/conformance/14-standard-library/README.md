@@ -261,7 +261,7 @@ The tests are listed in five files, by area:
 | 14.5 | [math-fma-rounds-once.kav](math-fma-rounds-once.kav) | `math.fma(a, b, c)` is `a * b + c` rounded once, not twice. | runs |
 | 14.5 | [math-degrees-and-radians.kav](math-degrees-and-radians.kav) | `math.to_radians` and `math.to_degrees` turn degrees into radians and back, by one multiplication. | runs |
 | 14.5 | [math-isqrt-comb-and-perm.kav](math-isqrt-comb-and-perm.kav) | `math.isqrt(n)` is the whole square root; `math.comb(n, k)` and `math.perm(n, k)` count the ways to choose `k` of `n` things without and with their order, 0 when `k` is above `n`. | runs |
-| 14.5 | [math-comb-past-int-panics.kav](math-comb-past-int-panics.kav) | `math.comb(n, k)` panics when the result doesn't fit in `Int`, as `*` does. | panic |
+| 14.5 | [math-comb-and-perm-past-int-are-none.kav](math-comb-and-perm-past-int-are-none.kav) | `math.comb(n, k)` and `math.perm(n, k)` are `none` when the result doesn't fit in `Int`. | runs |
 | 14.5 | [math-isqrt-of-a-negative-number-panics.kav](math-isqrt-of-a-negative-number-panics.kav) | `math.isqrt(n)` takes an `n` not below 0: a negative one breaks its contract, a panic. | panic |
 | 14.6 | [cli-parse-reads-options.kav](cli-parse-reads-options.kav) | cli.parse reads options into a record; fields with defaults are optional. | runs |
 | 14.6 | [cli-parse-reports-missing-options.kav](cli-parse-reports-missing-options.kav) | A field with no default is a required option; cli.parse says which is missing, then the usage. | runs |

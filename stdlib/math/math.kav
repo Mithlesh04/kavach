@@ -79,13 +79,14 @@ pub fn isqrt(n: Int) -> Int
 }
 
 /// The ways to choose `k` of `n` things, in any order (spec 14.5): 0 when
-/// `k` is above `n`. A result past `Int` panics, as `*` does.
-pub fn comb(n: Int, k: Int) -> Int
+/// `k` is above `n`, and `none` when the result doesn't fit in `Int`.
+pub fn comb(n: Int, k: Int) -> Int?
     require n >= 0
     require k >= 0
     example comb(5, 2) == 10
     example comb(5, 6) == 0
     example comb(66, 33) == 7_219_428_434_016_265_740
+    example comb(67, 33) == none
 {
     if k > n {
         return 0
@@ -98,26 +99,35 @@ pub fn comb(n: Int, k: Int) -> Int
         // comb(n, i + 1) itself, which grows with `i`: it overflows only
         // when the result doesn't fit.
         const g = gcd(out, i + 1)
-        out = (out / g) * ((n - i) / ((i + 1) / g))
+        if let next = (out / g).checked_mul((n - i) / ((i + 1) / g)) {
+            out = next
+        } else {
+            return none
+        }
     }
     out
 }
 
 /// The ways to choose `k` of `n` things in order (spec 14.5): 0 when `k`
-/// is above `n`. A result past `Int` panics, as `*` does.
-pub fn perm(n: Int, k: Int) -> Int
+/// is above `n`, and `none` when the result doesn't fit in `Int`.
+pub fn perm(n: Int, k: Int) -> Int?
     require n >= 0
     require k >= 0
     example perm(5, 2) == 20
     example perm(5, 6) == 0
     example perm(20, 20) == 2_432_902_008_176_640_000
+    example perm(21, 21) == none
 {
     if k > n {
         return 0
     }
     let out = 1
     for i in 0..k {
-        out *= n - i
+        if let next = out.checked_mul(n - i) {
+            out = next
+        } else {
+            return none
+        }
     }
     out
 }
