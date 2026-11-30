@@ -4,7 +4,7 @@ A development interpreter ([decision 0014](../../docs/decisions/0014-development
 
 It follows the spec's run-time rules: integer overflow and division by zero panic (5.6), contracts are checked (7.4), exact `Decimal` math (2.1), values print like literals (1.11), and exit codes are 1 for an error from `main` and 101 for a panic (5.8).
 
-Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run only in native code; a program that reaches them is told to run with `kavach run --native`.
+Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run only in native code; a program that reaches them is told to run with `kavach run --native`. Under `kavach test`, the examples and `test` blocks that reach them are set aside and run in native code (spec 11.2).
 
 | File | Job |
 |---|---|

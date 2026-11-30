@@ -10,9 +10,11 @@
 mod fixes;
 mod found;
 mod keep;
+pub(crate) mod native;
 mod rng;
 
 pub use keep::Kept;
+pub use native::{NativeKind, NativeOutcome, NativeRunner, NativeTest};
 mod shrink;
 mod targets;
 #[cfg(test)]
@@ -41,6 +43,9 @@ pub struct TestOptions {
     /// `None`, for a file in no project, saves none: each found case is
     /// shown in the report instead (spec 11.4).
     pub found_file: Option<PathBuf>,
+    /// Runs the examples and `test` blocks that reach C as native code
+    /// (spec 11.2); `None` lists them as not run.
+    pub native: Option<NativeRunner>,
 }
 
 impl Default for TestOptions {
@@ -50,6 +55,7 @@ impl Default for TestOptions {
             cases: 200,
             step_budget: 1_000_000,
             found_file: None,
+            native: None,
         }
     }
 }

@@ -106,7 +106,7 @@ pub use run::longest_running;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 pub use std_gpu::give_pipelines;
-pub use testing::{Kept, TestOptions};
+pub use testing::{Kept, NativeKind, NativeOutcome, NativeRunner, NativeTest, TestOptions};
 use value::Flow;
 
 /// What a run printed, and how it ended.
@@ -176,7 +176,7 @@ pub fn test_stoppable(program: &Compiled, opts: &TestOptions, stop: Arc<AtomicBo
         // Tests run on a machine people use: nothing they call may end
         // its programs, change its users or lock it (spec 14.25).
         i.no_changes = true;
-        let failed = i.run_tests(opts.seed) + i.generated_tests(opts);
+        let failed = i.run_tests(opts) + i.generated_tests(opts);
         i32::from(failed != 0)
     })
 }

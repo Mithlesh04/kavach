@@ -173,10 +173,57 @@ fn main() {
     }
 }
 
-/// An `example` whose call reaches C isn't run: the report lists it as
-/// not run, with why, and it fails nothing (spec 11.2).
+/// An `example` or `test` block that reaches C goes to native code; with
+/// no runner for it, the report lists it as not run, with why, and it
+/// fails nothing (spec 11.2).
 #[test]
-fn examples_that_reach_c_are_not_run() {
+fn tests_that_reach_c_are_not_run_without_native_code() {
+    let out = c_report(None);
+    let why = "reaches C or raw memory, which run only in native code (10.7, 6.4)";
+    let line = format!("  not run: error_function: example error_function(0.0) == 0.0: {why}");
+    assert!(out.lines().any(|l| l == line), "{out}");
+    assert!(
+        out.contains(&format!("  not run: test \"odd\": {why}")),
+        "{out}"
+    );
+    // What the test printed before it reached C is dropped.
+    assert!(!out.contains("before"), "{out}");
+    assert!(out.contains("1 passed, 0 failed, 2 not run"), "{out}");
+}
+
+/// The native runner's outcomes join the report where the tests stand,
+/// and its counts (spec 11.2).
+#[test]
+fn native_outcomes_join_the_report_in_place() {
+    use crate::{NativeOutcome, NativeRunner, NativeTest};
+    let runner = |_: &kavach_driver::Compiled, tests: &[NativeTest]| {
+        assert_eq!(tests.len(), 2);
+        vec![
+            NativeOutcome::Passed {
+                output: "said\n".into(),
+            },
+            NativeOutcome::Failed {
+                output: String::new(),
+                why: Some("panic: boom".into()),
+            },
+        ]
+    };
+    let out = c_report(Some(NativeRunner(std::sync::Arc::new(runner))));
+    let want = [
+        "said",
+        "✓ error_function: example error_function(0.0) == 0.0",
+        "✓ twice: example twice(2) == 4",
+        "✗ test \"odd\"",
+        "    panic: boom",
+        "2 passed, 1 failed",
+    ];
+    let got: Vec<&str> = out.lines().take(want.len()).collect();
+    assert_eq!(got, want, "{out}");
+}
+
+/// The report of a file with an example and a `test` block that reach C,
+/// and an example between them that doesn't.
+fn c_report(native: Option<crate::NativeRunner>) -> String {
     let src = "extern c \"m\" {
     fn erf(x: Float) -> Float
 }
@@ -186,6 +233,18 @@ fn error_function(x: Float) -> Float
 {
     unsafe { erf(x) }
 }
+
+fn twice(n: Int) -> Int
+    require n > -1000 and n < 1000
+    example twice(2) == 4
+{
+    n * 2
+}
+
+test \"odd\" {
+    print(\"before\")
+    assert error_function(-1.0) == -error_function(1.0)
+}
 ";
     let options = kavach_driver::Options {
         allow_unsafe: true,
@@ -193,13 +252,14 @@ fn error_function(x: Float) -> Float
     };
     let compiled = kavach_driver::compile(src, "erf.kav", options);
     assert!(!compiled.has_errors(), "{}", compiled.render());
-    let output = super::test(&compiled, &Default::default());
-    let out = &output.stdout;
-    let why = "reaches C or raw memory, which run only in native code (10.7, 6.4)";
-    let line = format!("  not run: error_function: example error_function(0.0) == 0.0: {why}");
-    assert!(out.lines().any(|l| l == line), "{out}");
-    assert!(out.contains("0 passed, 0 failed, 1 not run"), "{out}");
-    assert_eq!(output.exit_code, 0, "{out}");
+    let failing = native.is_some();
+    let opts = crate::TestOptions {
+        native,
+        ..Default::default()
+    };
+    let output = super::test(&compiled, &opts);
+    assert_eq!(output.exit_code, i32::from(failing), "{}", output.stdout);
+    output.stdout
 }
 
 /// The line counting examples and `test` blocks is left out when there

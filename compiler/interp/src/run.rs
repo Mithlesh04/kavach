@@ -6,6 +6,8 @@
 //! its tests (`example` clauses and `test` blocks).
 
 use crate::interp::Interp;
+use crate::testing::native::{Counts, run_and_place};
+use crate::testing::{NativeKind, NativeTest};
 use crate::value::{Flow, Value};
 use kavach_ast::ItemKind;
 
@@ -73,10 +75,11 @@ impl<'a> Interp<'a> {
 
     /// Runs every `example` (spec 7.6) and `test` block (11.8). Returns the
     /// number of failures.
-    pub(crate) fn run_tests(&mut self, seed: u64) -> usize {
-        let mut failed = 0;
-        let mut passed = 0;
-        let mut not_run = 0;
+    pub(crate) fn run_tests(&mut self, opts: &crate::TestOptions) -> usize {
+        let seed = opts.seed;
+        let mut counts = Counts::default();
+        // The tests that reached C, each with its place in the report.
+        let mut native: Vec<(usize, NativeTest)> = Vec::new();
         for item in self.c.own_items() {
             // A function's examples, and its methods' (spec 7.6): in a
             // type's body and in `extend` blocks.
@@ -89,7 +92,7 @@ impl<'a> Interp<'a> {
                 ItemKind::Extend(x) => methods_of(self.text(x.target.span), &x.methods),
                 _ => Vec::new(),
             };
-            let cases: Vec<(String, TestCase<'a>)> = match &item.kind {
+            let cases: Vec<(String, TestCase<'a>, NativeKind)> = match &item.kind {
                 ItemKind::Fn(_) | ItemKind::Type(_) | ItemKind::Extend(_) => fns
                     .into_iter()
                     .flat_map(|(name, f)| f.examples.iter().map(move |x| (name.clone(), x)))
@@ -108,7 +111,11 @@ impl<'a> Interp<'a> {
                                 Ok(_) => Ok(false),
                             },
                         });
-                        (label, run)
+                        let kind = NativeKind::Example {
+                            expr: x.expr.span,
+                            fails: x.fails.as_ref().map(|e| e.span),
+                        };
+                        (label, run, kind)
                     })
                     .collect(),
                 ItemKind::Test(t) => {
@@ -136,11 +143,15 @@ impl<'a> Interp<'a> {
                         i.fake = outer;
                         ran
                     });
-                    vec![(label, run)]
+                    let kind = NativeKind::Block {
+                        body: t.body.span,
+                        with: t.with.iter().map(|(c, _)| c.name.clone()).collect(),
+                    };
+                    vec![(label, run, kind)]
                 }
                 _ => Vec::new(),
             };
-            for (label, run) in cases {
+            for (label, run, kind) in cases {
                 // Each test's own numbers, whatever runs before it.
                 let salt = crate::testing::values::Rng::hash(seed, &label);
                 self.random = Some(crate::testing::values::Rng::new(salt));
@@ -151,27 +162,27 @@ impl<'a> Interp<'a> {
                     .then(|| std::rc::Rc::new(std::cell::Cell::new((crate::fakes::START_MS, 0))));
                 running(Some(label.clone()));
                 self.reached_c = false;
+                let printed = self.out.len();
                 let outcome = run(self);
                 running(None);
-                // An example that reaches C or raw memory runs only in
-                // native code: listed, not failed (spec 11.2).
-                if !label.starts_with("test ") && self.reached_native(&outcome) {
-                    not_run += 1;
-                    let why = crate::testing::NATIVE_ONLY;
-                    self.out.push_str(&format!("  not run: {label}: {why}\n"));
+                // A test that reaches C or raw memory runs in native code,
+                // from its start: what it printed here is dropped (11.2).
+                if self.reached_native(&outcome) {
+                    self.out.truncate(printed);
+                    native.push((printed, NativeTest { label, kind }));
                     continue;
                 }
                 match outcome {
                     Ok(true) => {
-                        passed += 1;
+                        counts.passed += 1;
                         self.out.push_str(&format!("✓ {label}\n"));
                     }
                     Ok(false) => {
-                        failed += 1;
+                        counts.failed += 1;
                         self.out.push_str(&format!("✗ {label}\n"));
                     }
                     Err(flow) => {
-                        failed += 1;
+                        counts.failed += 1;
                         let why = match flow {
                             Flow::Panic(m, _) => format!("panic: {m}"),
                             Flow::Fail(e) => format!("failed with error {}", e.display()),
@@ -182,6 +193,13 @@ impl<'a> Interp<'a> {
                 }
             }
         }
+        let runner = opts.native.as_ref();
+        run_and_place(self.c, runner, native, &mut self.out, &mut counts);
+        let Counts {
+            passed,
+            failed,
+            not_run,
+        } = counts;
         // Nothing written by hand: no line counting it (spec 11.7).
         if passed + failed + not_run == 0 {
             return 0;
