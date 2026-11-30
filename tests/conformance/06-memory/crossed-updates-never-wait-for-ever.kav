@@ -1,0 +1,27 @@
+// Rule: Two tasks whose `update`s each update the other's `Shared` inside never wait for ever: where their waits would close a circle, one panics and the other goes on; without the overlap both end.
+// Spec: 6.2
+// expect output: true
+// expect output: ended
+
+fn cross(first: Shared<Int>, second: Shared<Int>) -> Int {
+    for _ in 0..20000 {
+        first.update(n => {
+            second.update(m => m + 1)
+            n + 1
+        })
+    }
+    1
+}
+
+fn main() {
+    const a = Shared(0)
+    const b = Shared(0)
+    const one = spawn cores cross(a, b)
+    const two = spawn cores cross(b, a)
+    let finished = 0
+    for t in [one, two] {
+        finished += t.wait() catch _ => 0
+    }
+    print(finished >= 1)
+    print("ended")
+}

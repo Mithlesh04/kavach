@@ -336,7 +336,7 @@ pub fn map_or_shared(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> 
                 Shape::Shared(t) => *t,
                 _ => Type::I64,
             };
-            crate::send::shared_value(a, inner) as i64
+            crate::send::shared_value(a, inner, line) as i64
         }
         RtOp::SharedLock | RtOp::SharedUnlock => {
             crate::send::shared_lock(a, op == RtOp::SharedLock, line);
@@ -348,7 +348,7 @@ pub fn map_or_shared(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> 
                 Shape::Shared(t) => *t,
                 _ => Type::I64,
             };
-            let old = crate::send::set_shared(a, b as u64, inner);
+            let old = crate::send::set_shared(a, b as u64, inner, line);
             release_slot(old as i64, inner);
             0
         }

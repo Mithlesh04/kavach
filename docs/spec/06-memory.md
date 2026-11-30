@@ -195,6 +195,19 @@ count.update(n => {
     n + 1
 })
 ```
+- An `update` inside an `update` waits for its value's lock. If two tasks' `update`s would wait for each other, the task whose wait would close the circle panics with "these `update`s wait for each other", and the other goes on ([decision 0153](../decisions/0153-crossed-updates-panic.md)). Whether it happens depends on timing: if the two `update`s don't overlap, both end and nothing panics. Only tasks started with `spawn cores` (9.8) run at the same time; other tasks take turns. So don't update two `Shared` values inside each other in both orders:
+
+```kavach
+fn cross(first: Shared<Int>, second: Shared<Int>) {
+    first.update(n => {
+        second.update(m => m + 1)
+        n + 1
+    })
+}
+
+const one = spawn cores cross(a, b)
+const two = spawn cores cross(b, a)   // if they overlap: one task panics, the other ends both its updates
+```
 - `Weak<T>` points to a `Shared<T>` without keeping it alive. Use it for back-links (child → parent) so no cycle forms. `s.weak()` makes one; `w.shared()` gives the `Shared<T>` back while it lives, and `none` once it was freed:
 
 ```kavach

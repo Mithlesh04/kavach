@@ -158,6 +158,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0150](0150-zone-data-built-in-on-linux.md) | Linux builds the zone database in too, used only when the system has none; UTC needs no database (amends 0064) | Accepted |
 | [0151](0151-alsa-loaded-on-first-use.md) | On Linux, `runtime/audio` opens `libasound` through `libloading` the first time a program plays or records sound, so `kavach` starts without ALSA; `unsafe` allowed there for those calls (amends 0114) | Accepted |
 | [0152](0152-embedded-files.md) | `embed`, `embed_text` and `embed_dir` are prelude functions that read a file of the package when the program is compiled, by a path from the package's root that stays inside it; no `Fs` needed | Accepted |
+| [0153](0153-crossed-updates-panic.md) | When `update`s inside `update`s would wait for each other in a circle, the task whose wait would close it panics and the other goes on; the panic depends on timing (amends 0052) | Accepted |
 
 ## Open decisions
 

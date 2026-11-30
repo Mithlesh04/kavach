@@ -44,31 +44,20 @@ pub struct SharedCell {
 }
 
 impl SharedCell {
-    fn lock(&self) {
+    /// Takes the lock for the running task; `line` is where a wait that
+    /// would never end panics (`crossed.rs`).
+    fn lock(self: &Arc<Self>, line: i32) {
         use std::sync::atomic::Ordering;
         let me = crate::rt_tasks::me() + 1;
         if self.owner.load(Ordering::Acquire) == me {
             self.depth.set(self.depth.get() + 1);
             return;
         }
-        // Taken by another core: wait twice as long after each try, so
-        // many cores wanting one value don't all hammer it at once.
-        let mut backoff = 1u32;
-        while self
-            .owner
-            .compare_exchange_weak(0, me, Ordering::Acquire, Ordering::Relaxed)
+        if (self.owner)
+            .compare_exchange(0, me, Ordering::Acquire, Ordering::Relaxed)
             .is_err()
         {
-            while self.owner.load(Ordering::Relaxed) != 0 {
-                if backoff < 1 << 10 {
-                    for _ in 0..backoff {
-                        std::hint::spin_loop();
-                    }
-                    backoff *= 2;
-                } else {
-                    std::thread::yield_now();
-                }
-            }
+            crossed::wait_for(self, me, line);
         }
         self.depth.set(1);
         kavach_runtime_core::tasks::hold(true);
@@ -196,10 +185,10 @@ pub fn leaked_shared() -> Vec<(i32, usize)> {
 }
 
 /// Runs `f` on the cell of `Shared` object `p` (borrowed), under its lock.
-fn with_cell<R>(p: i64, f: impl FnOnce(&SharedCell) -> R) -> Option<R> {
+fn with_cell<R>(p: i64, line: i32, f: impl FnOnce(&SharedCell) -> R) -> Option<R> {
     match &*data(p).borrow() {
         Data::Shared(c) => {
-            c.lock();
+            c.lock(line);
             let r = f(c);
             c.unlock();
             Some(r)
@@ -210,8 +199,8 @@ fn with_cell<R>(p: i64, f: impl FnOnce(&SharedCell) -> R) -> Option<R> {
 
 /// The value in `Shared` object `p` (borrowed), of type `ty`, as a value
 /// of its own (owned): a copy when tasks run on several cores.
-pub fn shared_value(p: i64, ty: Type) -> u64 {
-    with_cell(p, |c| {
+pub fn shared_value(p: i64, ty: Type, line: i32) -> u64 {
+    with_cell(p, line, |c| {
         let v = c.value.get();
         if kavach_runtime_core::tasks::many_workers() {
             return crossing(v, ty);
@@ -226,18 +215,18 @@ pub fn shared_value(p: i64, ty: Type) -> u64 {
 
 /// Puts `v` (owned), of type `ty`, in `Shared` object `p`; gives the old
 /// value (owned).
-pub fn set_shared(p: i64, v: u64, ty: Type) -> u64 {
+pub fn set_shared(p: i64, v: u64, ty: Type, line: i32) -> u64 {
     let given = crossing(v, ty);
     if given != v {
         release_slot(v as i64, ty);
     }
-    with_cell(p, |c| c.value.replace(given)).unwrap_or(given)
+    with_cell(p, line, |c| c.value.replace(given)).unwrap_or(given)
 }
 
 /// Runs `f` on the value in `Shared` object `p`, borrowed, under its lock:
 /// for printing it, with no copy.
 pub fn with_shared_value<R>(p: i64, f: impl FnOnce(u64) -> R) -> Option<R> {
-    with_cell(p, |c| f(c.value.get()))
+    with_cell(p, 0, |c| f(c.value.get()))
 }
 
 thread_local! {
@@ -272,7 +261,7 @@ fn take_for_update(c: &Arc<SharedCell>, line: i32) {
     if c.mine() && UPDATING.with(|u| u.borrow().iter().any(|x| Arc::ptr_eq(x, c))) {
         crate::rt::panic_with("`update` was called inside its own `update`", line);
     }
-    c.lock();
+    c.lock(line);
     if c.depth.get() == 1 {
         UPDATING.with(|u| u.borrow_mut().push(Arc::clone(c)));
     }
@@ -338,7 +327,7 @@ pub fn with_weak_value<R>(p: i64, f: impl FnOnce(u64) -> R) -> Option<R> {
         Data::Weak(w) => w.upgrade(),
         _ => None,
     }?;
-    cell.lock();
+    cell.lock(0);
     let r = f(cell.value.get());
     cell.unlock();
     Some(r)
@@ -467,6 +456,7 @@ fn copy_held(p: i64, own: Type, tag: u32, words: &mut [u64]) {
     }
 }
 
+mod crossed;
 #[cfg(test)]
 mod lock_tests;
 #[cfg(test)]

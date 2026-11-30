@@ -7,7 +7,7 @@
 //! locks its own task still holds, whatever other cores do meanwhile.
 
 use super::{SharedCell, UPDATING, let_go_after_panic, let_go_for_update, take_for_update};
-use crate::rt_tasks::ME;
+use crate::rt_tasks::{ME, TASK};
 use std::cell::Cell;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -66,4 +66,87 @@ fn updates_on_many_cores_leave_no_cell_on_a_list() {
     let left: Vec<usize> = threads.into_iter().map(|t| t.join().unwrap()).collect();
     assert_eq!(left, vec![0; 8]);
     assert_eq!(c.value.get(), 400_000);
+}
+
+/// Two tasks, each in an `update` of one value, each updating the
+/// other's value inside (spec 6.2): each thread takes its first lock,
+/// waits until the other has taken its own, then reaches for the
+/// other's, the order that used to wait forever. The task whose wait
+/// closes the circle panics and lets go of its lock; the other ends its
+/// two updates.
+#[test]
+fn crossed_updates_on_two_cores_end_with_one_panic() {
+    let (a, b) = (cell(), cell());
+    let both = Arc::new(std::sync::Barrier::new(2));
+    let (done, ended) = std::sync::mpsc::channel();
+    for (i, (first, second)) in [(a.clone(), b.clone()), (b.clone(), a.clone())]
+        .into_iter()
+        .enumerate()
+    {
+        let (both, done) = (Arc::clone(&both), done.clone());
+        std::thread::spawn(move || {
+            ME.set(200 + i);
+            TASK.set(1 + i as i64);
+            take_for_update(&first, 1);
+            both.wait();
+            let inner = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                take_for_update(&second, 1);
+                second.value.set(second.value.get() + 1);
+                let_go_for_update(&second);
+                first.value.set(first.value.get() + 10);
+                let_go_for_update(&first);
+            }));
+            if inner.is_err() {
+                let_go_after_panic();
+            }
+            let _ = done.send(inner.is_ok());
+        });
+    }
+    let limit = std::time::Duration::from_secs(10);
+    let mut finished = Vec::new();
+    for _ in 0..2 {
+        let one = ended.recv_timeout(limit);
+        assert!(one.is_ok(), "the two updates wait for each other");
+        finished.extend(one);
+    }
+    finished.sort();
+    assert_eq!(finished, vec![false, true], "one panics, one finishes");
+    let mut values = [a.value.get(), b.value.get()];
+    values.sort();
+    assert_eq!(values, [1, 10], "the finished task's two updates, no other");
+    assert_eq!(
+        (
+            a.owner.load(Ordering::Acquire),
+            b.owner.load(Ordering::Acquire)
+        ),
+        (0, 0)
+    );
+}
+
+/// A task holding a lock waits for one whose holder waits for nothing:
+/// no circle, so no panic, only a wait.
+#[test]
+fn a_wait_with_no_circle_only_waits() {
+    let (a, b) = (cell(), cell());
+    let taken = Arc::new(std::sync::Barrier::new(2));
+    let holder = {
+        let (b, taken) = (Arc::clone(&b), Arc::clone(&taken));
+        std::thread::spawn(move || {
+            ME.set(300);
+            take_for_update(&b, 1);
+            taken.wait();
+            std::thread::sleep(std::time::Duration::from_millis(50));
+            b.value.set(5);
+            let_go_for_update(&b);
+        })
+    };
+    ME.set(301);
+    take_for_update(&a, 1);
+    taken.wait();
+    take_for_update(&b, 1);
+    assert_eq!(b.value.get(), 5);
+    let_go_for_update(&b);
+    let_go_for_update(&a);
+    holder.join().unwrap();
+    assert_eq!(listed(), 0);
 }
