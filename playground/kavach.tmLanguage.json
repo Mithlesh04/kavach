@@ -325,6 +325,11 @@
           "match": "\\bwhere\\b(?=\\s+[A-Z]\\w*\\s*:)"
         },
         {
+          "comment": "`is` is a keyword only between a value and a type: `x is Circle`, a type check (spec 1.6, 2.15); elsewhere it is an ordinary name",
+          "name": "keyword.operator.kavach",
+          "match": "(?<=[\\w)\\]]\\s)\\bis\\b(?=\\s+(?:[A-Z\\[{(]|fn\\b))"
+        },
+        {
           "comment": "`context` is a keyword only after a `try` expression, before its note text (spec 1.6, 5.7); elsewhere it is an ordinary name",
           "name": "keyword.control.kavach",
           "match": "\\bcontext\\b(?=\\s+r?\")"
