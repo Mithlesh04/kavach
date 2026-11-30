@@ -173,7 +173,8 @@ impl<'a> Interp<'a> {
                     continue;
                 }
                 match outcome {
-                    Ok(true) => {
+                    // `return` ends a test early, passed (spec 11.8).
+                    Ok(true) | Err(Flow::Return(_)) => {
                         counts.passed += 1;
                         self.out.push_str(&format!("✓ {label}\n"));
                     }

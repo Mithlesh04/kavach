@@ -1,0 +1,15 @@
+// Rule: `return` ends a test early, and the test has passed: the asserts before it held, and those after it don't run.
+// Spec: 11.8
+// expect test pass
+
+fn ready() -> Bool {
+    false
+}
+
+test "a test returns where it can't go on" {
+    assert 1 + 1 == 2
+    if not ready() {
+        return
+    }
+    assert 1 == 2
+}

@@ -41,3 +41,4 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing.m
 | 11.8, 14.22 | [scripted-input-needs-listening.kav](scripted-input-needs-listening.kav) | A scripted input event before `listen_input()` is lost, as on a real window. | tests pass |
 | 11.8 | [only-window-fake-takes-arguments.kav](only-window-fake-takes-arguments.kav) | Only `Window`'s fake takes arguments, and only `events:`, a list of `Event`s. | compile error |
 | 11.5, 14.24.1 | [a-test-draws-into-a-canvas.kav](a-test-draws-into-a-canvas.kav) | A test draws into a canvas with a pipeline and reads its pixels back; no window is needed. | tests pass |
+| 11.8 | [a-test-that-returns-has-passed.kav](a-test-that-returns-has-passed.kav) | `return` ends a test early, and the test has passed. | tests pass |
