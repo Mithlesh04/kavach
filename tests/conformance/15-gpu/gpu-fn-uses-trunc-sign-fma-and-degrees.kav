@@ -1,0 +1,14 @@
+// Rule: A `gpu fn` may use `math.trunc`, `sign`, `fma`, `to_radians` and `to_degrees` on `Float32`.
+// Spec: 15.1, 14.5
+// expect output: [(-2.0, -1.0, 7.0, 0.0, 0.0)]
+
+use std.math
+
+gpu fn shape(x: Float32) -> (Float32, Float32, Float32, Float32, Float32) {
+    (math.trunc(x), math.sign(x), math.fma(2.0, 3.0, 1.0), math.to_radians(x - x), math.to_degrees(x - x))
+}
+
+fn main() {
+    const xs: [Float32] = [-2.5]
+    print(xs.map(shape))
+}

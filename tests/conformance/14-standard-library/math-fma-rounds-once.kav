@@ -1,0 +1,11 @@
+// Rule: `math.fma(a, b, c)` is `a * b + c` rounded once, not twice.
+// Spec: 14.5
+// expect output: 5.551115123125783e-17 0.0
+// expect output: 7.0
+
+use std.math
+
+fn main() {
+    print(`{math.fma(0.1, 10.0, -1.0)} {0.1 * 10.0 - 1.0}`)
+    print(math.fma(2.0, 3.0, 1.0))
+}

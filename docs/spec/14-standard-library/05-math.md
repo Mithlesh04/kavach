@@ -3,8 +3,16 @@
 | Name | Gives |
 |---|---|
 | `math.pi`, `math.e` | The constants, as `Float` |
+| `math.tau` | `2 * pi`, a whole turn in radians, as a `Float` |
+| `math.inf`, `math.nan` | Infinity and `NaN`, as `Float`s: `-math.inf` is minus infinity. `NaN` equals nothing, itself too (1.8), so test for it with `x.is_nan()` (14.2) |
 | `math.sqrt(x)`, `math.pow(x, y)` | For `Float` or `Float32`, giving the same type; a `Float32` is worked out as a `Float` and rounded once |
 | `math.floor(x)`, `math.ceil(x)`, `math.round(x)` | The same; `round` rounds halves away from zero |
+| `math.round(x, places)` | For `Float` or `Float32`: `x` rounded to `places` digits after the point, a half away from zero, as `round` rounds: `round(3.14159, 2)` is `3.14`. It rounds the exact value `x` holds, then gives the float nearest the result, rounded once to `x`'s type. A float holds most decimals only nearly: `2.675` is held as a little less, so `round(2.675, 2)` is `2.67`; a `Decimal` and `d.round(places)` (14.2) round amounts as written. `places` below 0 panics, as for a `Decimal` |
+| `math.trunc(x)` | The same: `x` with its digits after the point dropped, toward zero: `trunc(-2.7)` is `-2.0`, where `floor(-2.7)` is `-3.0` |
+| `math.sign(x)` | The same: `-1.0`, `0.0` or `1.0`, as `x` is below, at or above zero, as WGSL's `sign`: both zeros give `0.0`, and `NaN` gives `NaN` |
+| `math.copysign(x, y)` | The same: `x`'s size with `y`'s sign, a zero's sign too: `copysign(3.0, -0.0)` is `-3.0` |
+| `math.fma(a, b, c)` | The same: `a * b + c`, rounded once instead of twice, as the processor's fused multiply-add: `fma(0.1, 10.0, -1.0)` is `5.551115123125783e-17`, where `0.1 * 10.0 - 1.0` is `0.0`. The NaN watch (5.9) doesn't watch it yet |
+| `math.to_radians(x)`, `math.to_degrees(x)` | The same: an angle in degrees as radians, and back, by one multiplication by `pi / 180` or `180 / pi`: `to_degrees(math.pi)` is `180.0` |
 | `math.sin(x)`, `math.cos(x)`, `math.tan(x)` | The same, for an angle `x` in radians: `math.sin(math.pi / 2.0)` is `1.0` |
 | `math.asin(x)`, `math.acos(x)`, `math.atan(x)` | The same: the angle, in radians, whose sine, cosine or tangent is `x`; `asin` and `acos` of a number past -1 to 1 is `NaN` |
 | `math.atan2(y, x)` | The same: the angle, in radians from -π to π, of the point `(x, y)` from the x axis, as `atan(y / x)` in the right quarter |
@@ -32,6 +40,6 @@
 
 The average of a list is a list method, `xs.mean(x => x)` (14.2); `math.mean(xs)` is a compile error that names it ([decision 0135](../../decisions/0135-tables-and-grouping.md)).
 
-`sqrt`, `floor`, `ceil` and `round` are exact. The others (`pow`, `sin` to `atan2`, `exp`, `ln`, `log10` to `lgamma`, `log2` to `gamma`, `sinh` to `atanh`) are Kavach's own code, the same on every system, interpreted or native, so each gives the same bits everywhere (2.1, [decision 0122](../../decisions/0122-floats-give-the-same-bits-everywhere.md)); each is within one unit in the last place of the exact result, `gamma` within a few.
+`sqrt`, `floor`, `ceil`, `round`, `trunc`, `sign`, `copysign`, `fma`, `to_radians` and `to_degrees` are exact: each gives the exact result rounded once (for `to_radians` and `to_degrees`, of their one multiplication), and `round(x, places)` is exact as its row says. The others (`pow`, `sin` to `atan2`, `exp`, `ln`, `log10` to `lgamma`, `log2` to `gamma`, `sinh` to `atanh`) are Kavach's own code, the same on every system, interpreted or native, so each gives the same bits everywhere (2.1, [decision 0122](../../decisions/0122-floats-give-the-same-bits-everywhere.md)); each is within one unit in the last place of the exact result, `gamma` within a few.
 
-**On the GPU.** A `gpu fn` (15.1) may call these on `Float32`, besides `sqrt` to `ln`: `log2`, `exp2`, and `sinh` to `atanh`. As for the others (15.1), the GPU's results may differ from the CPU's in the last bits. `log`, `log1p`, `expm1`, `erf` and `gamma` are for the CPU only: WGSL has no such functions, so a `gpu fn` that calls one is a compile error.
+**On the GPU.** A `gpu fn` (15.1) may call these on `Float32`, besides `sqrt` to `ln`: `log2`, `exp2`, `sinh` to `atanh`, `trunc`, `sign`, `fma`, `to_radians` and `to_degrees`. As for the others (15.1), the GPU's results may differ from the CPU's in the last bits. `log`, `log1p`, `expm1`, `erf`, `gamma`, `copysign` and `round(x, places)` are for the CPU only: WGSL has no such functions, so a `gpu fn` that calls one is a compile error.

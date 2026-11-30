@@ -8,6 +8,9 @@
 //! interpreter, native code and LLVM builds (`kv_math_*`) all use these.
 
 pub mod exact;
+mod places;
+
+pub use places::round_to;
 
 pub fn pow(x: f64, y: f64) -> f64 {
     libm::pow(x, y)
@@ -123,7 +126,7 @@ pub type Function = fn(f64, f64) -> f64;
 /// `std.math`'s functions of floats from `log2` on, by name, in the order
 /// of their ops from `RtOp::MathLog2` (`runtime/native/src/rt_math.rs`):
 /// the interpreter and native code both work them out from this list.
-pub const FUNCTIONS: [(&str, Function); 13] = [
+pub const FUNCTIONS: [(&str, Function); 18] = [
     ("log2", |x, _| log2(x)),
     ("log", log),
     ("log1p", |x, _| log1p(x)),
@@ -137,7 +140,31 @@ pub const FUNCTIONS: [(&str, Function); 13] = [
     ("asinh", |x, _| libm::asinh(x)),
     ("acosh", |x, _| libm::acosh(x)),
     ("atanh", |x, _| libm::atanh(x)),
+    ("trunc", |x, _| x.trunc()),
+    ("sign", |x, _| sign(x)),
+    ("copysign", |x, y| x.copysign(y)),
+    ("to_radians", |x, _| x.to_radians()),
+    ("to_degrees", |x, _| x.to_degrees()),
 ];
+
+/// -1, 0 or 1, as `x` is below, at or above zero, as WGSL's `sign`: both
+/// zeros give `0.0`, and `NaN` gives `NaN`.
+pub fn sign(x: f64) -> f64 {
+    if x > 0.0 {
+        1.0
+    } else if x < 0.0 {
+        -1.0
+    } else if x == 0.0 {
+        0.0
+    } else {
+        x
+    }
+}
+
+/// `a * b + c`, rounded once.
+pub fn fma(a: f64, b: f64, c: f64) -> f64 {
+    libm::fma(a, b, c)
+}
 
 /// Function `name` of `FUNCTIONS` of `x` (and `y`), or `None`.
 pub fn function(name: &str, x: f64, y: f64) -> Option<f64> {

@@ -15,8 +15,33 @@ use kavach_runtime_core::math;
 impl<'a> Interp<'a> {
     /// `math.abs(x)`, `math.min(a, b)`, `math.max(a, b)` and
     /// `math.clamp(x, lo, hi)` (spec 14.5): the number methods of 14.2,
-    /// the first argument their receiver.
+    /// the first argument their receiver. Also `math.fma(a, b, c)` and
+    /// `math.round(x, places)`, of floats and more than two arguments.
     pub(crate) fn math_method(&mut self, name: &str, args: &[Value<'a>], span: Span) -> Eval<'a> {
+        let wide = |i: usize| match args.get(i) {
+            Some(Value::Float(f)) => *f,
+            Some(Value::Float32(f)) => f64::from(*f),
+            _ => 0.0,
+        };
+        let narrow = matches!(args.first(), Some(Value::Float32(_)));
+        let float = |v: f64| match narrow {
+            true => Value::Float32(v as f32),
+            false => Value::Float(v),
+        };
+        match name {
+            "fma" => return Ok(float(math::fma(wide(0), wide(1), wide(2)))),
+            "round" => {
+                let places = match args.get(1) {
+                    Some(Value::Int(n, _)) => i64::try_from(*n).unwrap_or(i64::MAX),
+                    _ => 0,
+                };
+                return match math::round_to(wide(0), places, narrow) {
+                    Ok(v) => Ok(float(v)),
+                    Err(message) => Err(self.panic(message, span)),
+                };
+            }
+            _ => {}
+        }
         let Some((x, rest)) = args.split_first() else {
             return Err(self.panic(format!("`math.{name}` needs a number"), span));
         };

@@ -250,6 +250,12 @@ The tests are listed in five files, by area:
 | 14.5 | [math-logs-and-exponents.kav](math-logs-and-exponents.kav) | `std.math` has `log2`, `exp2`, `log(x, base)`, `log1p`, `expm1`, `erf` and `gamma`, for `Float` and `Float32`; `log` to base 2 or 10 is `log2` or `log10`. | runs |
 | 14.5 | [math-gamma-at-zeros-and-negative-whole-numbers.kav](math-gamma-at-zeros-and-negative-whole-numbers.kav) | `math.gamma` is infinity with the sign of a zero, `NaN` at a negative whole number, and infinity past about 171.6. | runs |
 | 14.5 | [math-hyperbolic-functions.kav](math-hyperbolic-functions.kav) | `std.math` has `sinh`, `cosh`, `tanh` and their inverses `asinh`, `acosh` and `atanh`, for `Float` and `Float32`; `acosh` below 1 and `atanh` past -1 to 1 are `NaN`. | runs |
+| 14.5 | [math-tau-inf-and-nan.kav](math-tau-inf-and-nan.kav) | `math.tau` is `2 * pi`, `math.inf` is infinity and `math.nan` is `NaN`, all `Float`s. | runs |
+| 14.5 | [math-round-to-places.kav](math-round-to-places.kav) | `math.round(x, places)` rounds a float's exact value to `places` digits after the point, a half away from zero, and keeps `Float32`. | runs |
+| 14.5 | [math-round-to-negative-places-panics.kav](math-round-to-negative-places-panics.kav) | `math.round(x, places)` with `places` below 0 panics, as `d.round(places)` does. | panic |
+| 14.5 | [math-trunc-sign-and-copysign.kav](math-trunc-sign-and-copysign.kav) | `math.trunc` drops the digits after the point toward zero; `math.sign` gives -1, 0 or 1 (0 for both zeros, `NaN` for `NaN`); `math.copysign(x, y)` gives `x` with `y`'s sign. | runs |
+| 14.5 | [math-fma-rounds-once.kav](math-fma-rounds-once.kav) | `math.fma(a, b, c)` is `a * b + c` rounded once, not twice. | runs |
+| 14.5 | [math-degrees-and-radians.kav](math-degrees-and-radians.kav) | `math.to_radians` and `math.to_degrees` turn degrees into radians and back, by one multiplication. | runs |
 | 14.6 | [cli-parse-reads-options.kav](cli-parse-reads-options.kav) | cli.parse reads options into a record; fields with defaults are optional. | runs |
 | 14.6 | [cli-parse-reports-missing-options.kav](cli-parse-reports-missing-options.kav) | A field with no default is a required option; cli.parse says which is missing, then the usage. | runs |
 | 14.6 | [cli-parse-reads-a-command.kav](cli-parse-reads-a-command.kav) | cli.parse into a union reads the first argument as the command and the rest as its options. | runs |

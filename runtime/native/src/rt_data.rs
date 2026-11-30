@@ -197,6 +197,7 @@ pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line:
         }
         RtOp::IntPow => crate::rt::int_pow(a, b, result, line),
         op if crate::rt_math::takes(op) => crate::rt_math::float_op(op, a, b),
+        RtOp::MathFma | RtOp::FloatRoundTo => crate::rt_math::more(op, a, b, c, line),
         RtOp::DisplayRegister => crate::rt_display::register(a, b),
         // `inout` values handed back past a call (`kir/src/inout_stash.rs`).
         RtOp::InoutStash => {

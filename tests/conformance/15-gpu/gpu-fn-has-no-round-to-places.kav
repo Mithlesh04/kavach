@@ -1,0 +1,14 @@
+// Rule: `math.round(x, places)` is for the CPU only: a `gpu fn` can't call it, though it may call `math.round(x)`.
+// Spec: 15.1, 14.5
+// expect compile error
+
+use std.math
+
+gpu fn cents(x: Float32) -> Float32 {
+    math.round(x, 2)                    // error: a `gpu fn` can't use `math.round(x, places)`
+}
+
+fn main() {
+    const xs: [Float32] = [1.234]
+    print(xs.map(cents))
+}

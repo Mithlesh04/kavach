@@ -1,0 +1,15 @@
+// Rule: `math.round(x, places)` with `places` below 0 panics, as `d.round(places)` does.
+// Spec: 14.5
+// expect output: 12.3
+// expect panic
+
+use std.math
+
+fn cut(x: Float, places: Int) -> Float {
+    math.round(x, places)
+}
+
+fn main() {
+    print(cut(12.34, 1))
+    print(cut(12.34, -1))
+}

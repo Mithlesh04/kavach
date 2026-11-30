@@ -54,6 +54,9 @@ impl<'a> Interp<'a> {
         match (module, name) {
             ("math", "pi") => Some(Value::Float(std::f64::consts::PI)),
             ("math", "e") => Some(Value::Float(std::f64::consts::E)),
+            ("math", "tau") => Some(Value::Float(std::f64::consts::TAU)),
+            ("math", "inf") => Some(Value::Float(f64::INFINITY)),
+            ("math", "nan") => Some(Value::Float(f64::NAN)),
             _ => None,
         }
     }
@@ -99,7 +102,10 @@ impl<'a> Interp<'a> {
             "fs" if name.starts_with("writer_") => return self.writer_call(name, &args),
             "fs" if name.starts_with("watch_") => return self.watch_call(name, &args),
             "text" if name.starts_with("nf") => return Ok(self.normal_form(name, &text(0))),
-            "math" if matches!(name, "abs" | "min" | "max" | "clamp") => {
+            "math"
+                if matches!(name, "abs" | "min" | "max" | "clamp" | "fma")
+                    || (name == "round" && args.len() == 2) =>
+            {
                 return self.math_method(name, &args, span);
             }
             _ => {}

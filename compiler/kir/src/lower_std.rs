@@ -50,6 +50,9 @@ impl<'a> Lowerer<'a> {
         match (module, name) {
             ("math", "pi") => Ok(self.at(K::Float(std::f64::consts::PI), Type::F64, line)),
             ("math", "e") => Ok(self.at(K::Float(std::f64::consts::E), Type::F64, line)),
+            ("math", "tau") => Ok(self.at(K::Float(std::f64::consts::TAU), Type::F64, line)),
+            ("math", "inf") => Ok(self.at(K::Float(f64::INFINITY), Type::F64, line)),
+            ("math", "nan") => Ok(self.at(K::Float(f64::NAN), Type::F64, line)),
             _ => Err(self.unsupported(format!("`{module}.{name}`"), span)),
         }
     }
@@ -85,6 +88,12 @@ impl<'a> Lowerer<'a> {
                 return self
                     .more_method(name, values, ty, line)
                     .unwrap_or(Err(unsupported));
+            }
+            // `math.round(x, places)`: of the exact value (14.5).
+            ("math", "round") if args.len() == 2 => {
+                let x = self.expr(&args[0].value)?;
+                let places = self.expr(&args[1].value)?;
+                return Ok(self.round_to(x, places, ty, line));
             }
             _ if simple.is_some() => simple.expect("just checked"),
             ("net", "connect_tls" | "listen_tls") => {

@@ -1,0 +1,14 @@
+// Rule: `math.round(x, places)` rounds a float's exact value to `places` digits after the point, a half away from zero, and keeps `Float32`.
+// Spec: 14.5
+// expect output: 3.14 2.57 -2.57 3.0
+// expect output: 2.67 0.13 -0.13 1e300
+// expect output: 2.68 0.1
+
+use std.math
+
+fn main() {
+    print(`{math.round(3.14159, 2)} {math.round(2.567, 2)} {math.round(-2.567, 2)} {math.round(2.5, 0)}`)
+    print(`{math.round(2.675, 2)} {math.round(0.125, 2)} {math.round(-0.125, 2)} {math.round(1e300, 2)}`)
+    const f: Float32 = 2.6789
+    print(`{math.round(f, 2)} {math.round(0.1, 30)}`)
+}

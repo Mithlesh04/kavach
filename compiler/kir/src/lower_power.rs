@@ -55,6 +55,29 @@ impl Lowerer<'_> {
         )
     }
 
+    /// `math.round(x, places)` (spec 14.5): `FloatRoundTo` of `x` as a
+    /// `Float`, the places, and 1 when it gives a `Float32` (`ty`), which
+    /// the runtime rounds to once, from the decimal.
+    pub(crate) fn round_to(
+        &mut self,
+        x: ir::Expr,
+        places: ir::Expr,
+        ty: Type,
+        line: u32,
+    ) -> ir::Expr {
+        let at = |kind, ty| ir::Expr { kind, ty, line };
+        let wide = at(K::Convert(Box::new(x), false), Type::F64);
+        let narrow = at(K::Int(i128::from(ty == Type::F32)), Type::I64);
+        let r = at(
+            K::Rt(RtOp::FloatRoundTo, vec![wide, places, narrow]),
+            Type::F64,
+        );
+        match ty {
+            Type::F32 => at(K::Convert(Box::new(r), false), Type::F32),
+            _ => r,
+        }
+    }
+
     /// `x.is_nan()`, `x.is_finite()` and `x.is_infinite()` (spec 14.2), as
     /// compares with no call: `NaN` is the one value not equal to itself,
     /// and `x - x` is `NaN` exactly when `x` is `NaN` or an infinity.

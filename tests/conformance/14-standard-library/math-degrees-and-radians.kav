@@ -1,0 +1,11 @@
+// Rule: `math.to_radians` and `math.to_degrees` turn degrees into radians and back, by one multiplication.
+// Spec: 14.5
+// expect output: 180.0 3.141592653589793 90.0
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(`{math.to_degrees(math.pi)} {math.to_radians(180.0)} {math.to_degrees(math.pi / 2.0)}`)
+    print(math.sin(math.to_radians(30.0)).near(0.5))
+}

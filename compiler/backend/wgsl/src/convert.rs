@@ -36,6 +36,11 @@ impl<'p> Body<'p> {
                 RtOp::MathAsinh => "asinh",
                 RtOp::MathAcosh => "acosh",
                 RtOp::MathAtanh => "atanh",
+                RtOp::MathTrunc => "trunc",
+                RtOp::MathSign => "sign",
+                RtOp::MathToRadians => "radians",
+                RtOp::MathToDegrees => "degrees",
+                RtOp::MathFma => "fma",
                 _ => return None,
             };
             let mut vals = Vec::new();

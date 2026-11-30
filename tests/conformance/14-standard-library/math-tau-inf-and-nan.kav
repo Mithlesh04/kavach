@@ -1,0 +1,13 @@
+// Rule: `math.tau` is `2 * pi`, `math.inf` is infinity and `math.nan` is `NaN`, all `Float`s.
+// Spec: 14.5
+// expect output: 6.283185307179586 true
+// expect output: inf -inf true
+// expect output: NaN false true
+
+use std.math
+
+fn main() {
+    print(`{math.tau} {math.tau == 2.0 * math.pi}`)
+    print(`{math.inf} {-math.inf} {math.inf > 1.7976931348623157e308}`)
+    print(`{math.nan} {math.nan == math.nan} {math.nan.is_nan()}`)
+}

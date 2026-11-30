@@ -5,7 +5,7 @@
 use std.math
 
 gpu fn grow(x: Float32) -> Float32 {
-    math.log1p(x)                       // error: a `gpu fn` can't use
+    math.log1p(x)                       // error: a `gpu fn` can't use `math.log1p`, which is for the CPU only
 }
 
 fn main() {

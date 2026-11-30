@@ -346,3 +346,27 @@ fn clamp_is_written_for_each_number_type() {
         "{text}"
     );
 }
+
+/// `std.math`'s functions with a WGSL form are written as it (spec 14.5),
+/// so a `map` with them runs on the GPU rather than the CPU.
+#[test]
+fn math_functions_are_written_as_wgsls() {
+    let calls = [
+        ("math.sinh(x)", "sinh("),
+        ("math.atanh(x)", "atanh("),
+        ("math.log2(x)", "log2("),
+        ("math.exp2(x)", "exp2("),
+        ("math.trunc(x)", "trunc("),
+        ("math.sign(x)", "sign("),
+        ("math.fma(x, x, 1.0)", "fma("),
+        ("math.to_radians(x)", "radians("),
+        ("math.to_degrees(x)", "degrees("),
+    ];
+    for (call, wgsl) in calls {
+        let src = format!(
+            "use std.math\n\ngpu fn f(x: Float32) -> Float32 {{\n    {call}\n}}\n\nfn main() {{\n    let xs: [Float32] = []\n    print(xs.map(f))\n}}\n"
+        );
+        let text = kernel_of(&src);
+        assert!(text.contains(wgsl), "{call}: {text}");
+    }
+}

@@ -1,0 +1,16 @@
+// Rule: `math.trunc` drops the digits after the point toward zero; `math.sign` gives -1, 0 or 1 (0 for both zeros, `NaN` for `NaN`); `math.copysign(x, y)` gives `x` with `y`'s sign.
+// Spec: 14.5
+// expect output: -2.0 2.0 -3.0
+// expect output: -1.0 0.0 0.0 1.0 NaN
+// expect output: -3.0 3.0 -0.0
+// expect output: -1.0 2.0
+
+use std.math
+
+fn main() {
+    print(`{math.trunc(-2.7)} {math.trunc(2.7)} {math.floor(-2.7)}`)
+    print(`{math.sign(-5.0)} {math.sign(0.0)} {math.sign(-0.0)} {math.sign(0.25)} {math.sign(math.nan)}`)
+    print(`{math.copysign(3.0, -0.0)} {math.copysign(-3.0, 1.0)} {math.copysign(0.0, -1.0)}`)
+    const x: Float32 = -1.5
+    print(`{math.sign(x)} {math.trunc(Float32(2.9))}`)
+}

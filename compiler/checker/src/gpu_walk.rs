@@ -15,15 +15,6 @@ use std::collections::HashMap;
 /// The methods a `gpu fn` may call on its numbers.
 const METHODS: [&str; 5] = ["abs", "min", "max", "clamp", "fract"];
 
-/// The functions of `std.math` a `gpu fn` may call (spec 15.1). Its
-/// `smoothstep`, `mix` and `fwidth` are `gpu fn`s written in Kavach,
-/// called as any other.
-const MATH: [&str; 26] = [
-    "sqrt", "floor", "ceil", "round", "pow", "sin", "cos", "tan", "asin", "acos", "atan", "atan2",
-    "exp", "ln", "abs", "min", "max", "clamp", "log2", "exp2", "sinh", "cosh", "tanh", "asinh",
-    "acosh", "atanh",
-];
-
 /// The conversions a `gpu fn` may call.
 const CONVERSIONS: [&str; 4] = ["Float32", "Int32", "UInt32", "Bool"];
 
@@ -283,6 +274,17 @@ impl<'t> Walk<'t> {
     }
 
     fn call(&mut self, c: &Checker<'_>, e: &Expr, callee: &Expr, args: &[Arg]) {
+        // WGSL has no rounding to places: it is for the CPU only (14.5).
+        if let ExprKind::Field { base, name, .. } = &callee.kind
+            && is_math(c, base)
+            && name.name == "round"
+            && args.len() > 1
+        {
+            return self.no(
+                e.span,
+                "`math.round(x, places)`, which is for the CPU only (14.5)",
+            );
+        }
         let before = self.errors.len();
         self.callee(c, e, callee);
         // A call that isn't allowed says so once, not again for its arguments.
@@ -330,7 +332,14 @@ impl<'t> Walk<'t> {
                 }
             }
             ExprKind::Field { base, name, .. }
-                if is_math(c, base) && MATH.contains(&name.name.as_str()) => {}
+                if is_math(c, base) && crate::std_math::GPU_MATH.contains(&name.name.as_str()) => {}
+            // A function of floats WGSL has no form of (14.5).
+            ExprKind::Field { base, name, .. }
+                if is_math(c, base) && crate::std_math::CPU_ONLY.contains(&name.name.as_str()) =>
+            {
+                let why = format!("`math.{}`, which is for the CPU only (14.5)", name.name);
+                self.no(e.span, &why);
+            }
             ExprKind::Field { base, name, .. } if METHODS.contains(&name.name.as_str()) => {
                 self.expr(c, base)
             }

@@ -152,3 +152,16 @@ MathTanh,
 MathAsinh,
 MathAcosh,
 MathAtanh,
+/// `math.trunc`, `sign`, `copysign`, `to_radians` and `to_degrees` (spec
+/// 14.5), on `Float`s, after the functions above in `FUNCTIONS`;
+/// `copysign` takes `x`, then the number whose sign it gets.
+MathTrunc,
+MathSign,
+MathCopysign,
+MathToRadians,
+MathToDegrees,
+/// `math.fma(a, b, c)` (spec 14.5) on `Float`s: `a * b + c` rounded once.
+MathFma,
+/// `math.round(x, places)` (spec 14.5): `x` as a `Float`, the places, and
+/// 1 when the result is a `Float32`. Places below 0 panic.
+FloatRoundTo,
