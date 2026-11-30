@@ -39,6 +39,8 @@ pub(crate) struct World {
     /// The capabilities faked: all of them in a generated test, only
     /// those a `test` block names with `with Fs = fake` there (11.8).
     pub(crate) only: Option<Vec<String>>,
+    /// The case's windows and gamepads (`fake_window.rs`).
+    pub(crate) windows: crate::fake_window::Windows,
 }
 
 /// `./a/b/` and `a/b` are the same path.
@@ -80,6 +82,7 @@ impl World {
             now_ms: START_MS,
             clipboard: None,
             only: None,
+            windows: crate::fake_window::Windows::generated(seed),
         }
     }
 

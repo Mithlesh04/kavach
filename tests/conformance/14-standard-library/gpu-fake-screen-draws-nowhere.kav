@@ -1,0 +1,29 @@
+// Rule: Under `kavach test`, `gpu.screen` on a fake window gives a screen whose frames are accepted and dropped, with or without a GPU.
+// Spec: 14.24, 11.5
+// expect test pass
+
+use std.gpu
+use std.window
+
+/// Draws frames until the window closes; a fake window's screen always
+/// opens.
+fn frames(title: String) -> Int ! WindowError uses Window
+    ensure result >= 1
+{
+    const win = try window.open(title, 320, 200)
+    const screen = gpu.screen(win) catch _ => panic("a fake window's screen always opens")
+    let drawn = 0
+    let open = true
+    while open {
+        for e in win.poll() {
+            if e == Event.Closed {
+                open = false
+            }
+        }
+        const frame = screen.frame() catch _ => panic("its frames always come")
+        frame.clear(0.1, 0.2, 0.3)
+        frame.show()
+        drawn += 1
+    }
+    drawn
+}

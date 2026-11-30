@@ -1,0 +1,21 @@
+// Rule: In a generated test, `window.open` shows nothing: the window is in memory, has no native handle (`system` is `""`), and sits on one fake monitor.
+// Spec: 11.5, 14.22.3
+// expect test pass
+
+use std.window
+
+/// A real window would have a system's handle, or fail to open with no
+/// screen; a fake one always opens, and has none.
+fn system_of(title: String) -> String uses Window
+    ensure result == ""
+{
+    const win = window.open(title, 320, 200) catch _ => panic("a fake window always opens")
+    win.handle().system
+}
+
+/// The one fake monitor.
+fn monitor_names() -> [String] uses Window
+    ensure result == ["Fake"]
+{
+    window.monitors().map(m => m.name)
+}

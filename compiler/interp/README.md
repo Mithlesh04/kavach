@@ -41,6 +41,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/generics.rs` | The type arguments of a generic function's call, for what needs the type at run time (`json.decode<T>`) |
 | `src/sizes.rs` | Numbers in types (spec 2.9) while running: limits from a type, `try List<Int, max: 2>(xs)`'s `SizeError`, number parameters' values |
 | `src/fake_net.rs` | The fake network of generated tests (spec 11.5): connections that fail, or reach a fake server answering HTTP with HTTP |
+| `src/fake_window.rs` | The fake windows of `kavach test` (spec 11.5, 11.8): windows in memory, their settings read back, generated or scripted events that end, and generated gamepads |
 | `src/files.rs` | Files read as a `for` loop goes: `fs.lines`, `fs.chunks` (spec 14.3), from disk or from a generated test's memory |
 | `src/tasks.rs` | Tasks (spec 9): each on its own thread, taking turns through the scheduler in `runtime/core` |
 | `src/baton.rs` | How values cross between task threads (spec 9, decision 0146): only the task holding the turn touches a value |

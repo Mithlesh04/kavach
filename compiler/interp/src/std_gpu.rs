@@ -4,7 +4,8 @@
 
 //! `std.gpu`'s drawing in the interpreter (spec 14.24), from
 //! `kavach_runtime_gpu::draw`, as native code does: screens and frames by
-//! number, on windows from `kavach_runtime_window`.
+//! number, on windows from `kavach_runtime_window`. A screen on a fake
+//! window of `kavach test` (spec 11.5) draws nowhere.
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
@@ -114,6 +115,12 @@ impl<'a> Interp<'a> {
             }
         };
         let n = int(0);
+        // Under `kavach test`, a fake window's screen draws nowhere (11.5).
+        if self.faking("Window")
+            && let Some(done) = self.fake_gpu(name, n, args, span)
+        {
+            return done;
+        }
         match name {
             // Each device's name, vendor, kind and interface (spec 15.6).
             "devices_id" => {
@@ -263,5 +270,52 @@ impl<'a> Interp<'a> {
             _ => draw::close(n),
         }
         Ok(Value::Unit)
+    }
+}
+
+impl<'a> Interp<'a> {
+    /// A `std.gpu` call on a fake window's screen or frame (spec 11.5):
+    /// accepted and dropped, though a draw's indices are still checked;
+    /// `None` for what is real, as canvases are.
+    fn fake_gpu(&mut self, name: &str, n: i64, args: &[Value<'a>], span: Span) -> Option<Eval<'a>> {
+        let world = self.fake.clone()?;
+        let fake = n >= crate::fake_window::FAKE_BASE;
+        let made = || {
+            let n = world.borrow_mut().windows.made();
+            Ok(Value::Int(i128::from(n), Prim::Int))
+        };
+        Some(match name {
+            "screen_id" if world.borrow().windows.is_open(n) => made(),
+            "screen_id" => {
+                let reason = self.str_value("the window is closed");
+                Err(Flow::Fail(self.builtin_variant(
+                    "GpuError",
+                    "Unavailable",
+                    vec![("reason", reason)],
+                )))
+            }
+            "frame_id" if fake => made(),
+            "draw_id" if fake => {
+                let count = match args.get(2) {
+                    Some(Value::List(v)) => v.len(),
+                    _ => 0,
+                };
+                let mut indices = Vec::new();
+                if let Some(ix @ Value::List(_)) = args.get(6) {
+                    words(ix, &mut indices);
+                }
+                match indices.into_iter().find(|i| *i as usize >= count) {
+                    Some(past) => {
+                        let why = format!("index {past} is past the last of the {count} vertices");
+                        Err(self.panic(why, span))
+                    }
+                    None => Ok(Value::Unit),
+                }
+            }
+            "clear_id" | "state_id" | "show_id" | "drop_frame_id" | "close_id" if fake => {
+                Ok(Value::Unit)
+            }
+            _ => return None,
+        })
     }
 }

@@ -25,6 +25,7 @@ mod drops;
 mod enums;
 mod eval;
 mod fake_net;
+mod fake_window;
 mod fakes;
 mod files;
 mod frozen;

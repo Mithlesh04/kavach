@@ -1,0 +1,16 @@
+// Rule: Under `kavach test`, with `Window` faked, a dialog shows nothing and the person cancels: `none`, or `false` for `confirm`.
+// Spec: 14.30, 11.5
+// expect test pass
+
+use std.app
+
+/// What the person chose, if anything: under test, nothing.
+fn chosen(title: String) -> String? uses Window
+    ensure result == none
+{
+    app.message(title, "Choose a level")
+    if app.confirm(title, "Load a saved level?") {
+        return "saved"
+    }
+    app.open_file(title) ?? app.save_file(title, "level.txt") ?? app.pick_folder(title)
+}

@@ -34,8 +34,8 @@ impl<'a> Interp<'a> {
             let typed = f.params.iter().filter_map(|p| p.ty.as_ref());
             let gens: Option<Vec<Gen>> = typed.map(|t| i.gen_of(t)).collect();
             // Capabilities are faked (11.5): printing is hidden, declared
-            // capabilities and `ask` give generated answers. Files and the
-            // network have no fake yet.
+            // capabilities and `ask` give generated answers, and the
+            // built-in ones have fakes of their own (`faked`).
             let def = i.decl.get(&f.name.span.start);
             let uses = def
                 .and_then(|d| i.c.uses.get(d))
@@ -108,7 +108,8 @@ impl<'a> Interp<'a> {
 
     /// Whether generated tests have a fake for capability `c` (11.5): the
     /// console (its output is hidden), `Ai`, files, the network, the
-    /// clock and the environment (`fakes.rs`), `Random` and `System`
+    /// clock and the environment (`fakes.rs`), windows and input
+    /// (`fake_window.rs`), `Random` and `System`
     /// (nothing to fake: they only read), and the program's own. Never
     /// `System.critical` or its parts (spec 14.25): a generated call would
     /// end real programs, lock the session or change users on the machine
@@ -121,7 +122,17 @@ impl<'a> Interp<'a> {
         let name = c.split(['.', '(']).next().unwrap_or(c).trim();
         matches!(
             name,
-            "Console" | "Ai" | "Fs" | "Net" | "Clock" | "Random" | "Clipboard" | "Env" | "System"
+            "Console"
+                | "Ai"
+                | "Fs"
+                | "Net"
+                | "Clock"
+                | "Random"
+                | "Clipboard"
+                | "Env"
+                | "System"
+                | "Window"
+                | "Input"
         ) || self
             .c
             .resolution

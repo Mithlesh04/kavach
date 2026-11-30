@@ -32,3 +32,10 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing.m
 | 11.3, 2.1 | [generated-bits-numbers-reach-their-largest.kav](generated-bits-numbers-reach-their-largest.kav) | A `bits` number's generated values include its largest, so a sum that doesn't fit is found. | tests fail |
 | 11.3, 2.1 | [generated-range-numbers-stay-in-their-range.kav](generated-range-numbers-stay-in-their-range.kav) | A range number's generated values are always in its range. | tests pass |
 | 11.3, 2.1 | [generated-wide-numbers-reach-their-largest.kav](generated-wide-numbers-reach-their-largest.kav) | A `bits` type wider than 64 bits gets generated values too, its largest among them. | tests fail |
+| 11.5, 14.22 | [window-fake-loops-end.kav](window-fake-loops-end.kav) | In a generated test, `Window` and `Input` are faked: a window's generated events end in `Closed`, so a loop over them ends, and each `Resized` is the size `size()` reads. | tests pass |
+| 11.5, 14.22.3 | [window-fake-shows-nothing.kav](window-fake-shows-nothing.kav) | In a generated test, `window.open` shows nothing: the window has no native handle and sits on one fake monitor. | tests pass |
+| 11.5, 11.8 | [window-fake-reads-back-settings.kav](window-fake-reads-back-settings.kav) | On the fake window, what a setter sets, a getter reads back, and a `Resized` or `Moved` event follows each change. | tests pass |
+| 11.8, 14.22 | [a-test-may-script-window-events.kav](a-test-may-script-window-events.kav) | `with Window = fake(events: [...])` gives the first window those events, one at each `events()`; then `[]`. | tests pass |
+| 11.8, 14.22 | [scripted-input-needs-listening.kav](scripted-input-needs-listening.kav) | A scripted input event before `listen_input()` is lost, as on a real window. | tests pass |
+| 11.8 | [only-window-fake-takes-arguments.kav](only-window-fake-takes-arguments.kav) | Only `Window`'s fake takes arguments, and only `events:`, a list of `Event`s. | compile error |
+| 11.5, 14.24.1 | [a-test-draws-into-a-canvas.kav](a-test-draws-into-a-canvas.kav) | A test draws into a canvas with a pipeline and reads its pixels back; no window is needed. | tests pass |

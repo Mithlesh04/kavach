@@ -1,18 +1,15 @@
-// Rule: Generated tests skip functions that use `Window` or `Input`, as there is no fake screen.
-// Spec: 14.22, 14.30, 11.5
-// expect test pass
+// Rule: Generated tests call functions that use `Window` or `Input`, on the fakes: a broken promise of such a function is found.
+// Spec: 14.22, 14.26, 11.5
+// expect test fail
 
-/// Its promise never holds, so a generated test that ran it would fail;
-/// it opens no window either way.
-fn title_length(title: String) -> Int uses Window
+use std.window
+
+/// Its promise never holds, so the generated test that calls it fails;
+/// the window it opens is in memory.
+fn title_length(title: String) -> Int ! WindowError uses Window
     ensure result < 0
 {
+    const win = try window.open(title, 320, 200)
+    win.set_title(title)
     title.len()
-}
-
-/// The same for `Input`.
-fn key_length(key: String) -> Int uses Input
-    ensure result < 0
-{
-    key.len()
 }

@@ -293,7 +293,8 @@ impl<'a> Interp<'a> {
 
     /// Whether `g` can make any value: a record whose fields all can, a
     /// union with a variant that can, or a type with its own `sample`.
-    /// A record holding a `Shared` can't (its field has no generator).
+    /// A record holding a `Shared` can't (its field has no generator), nor
+    /// a standard library type that holds something open.
     pub(crate) fn generable(&self, g: &Gen, seen: &mut Vec<DefId>) -> bool {
         let def = match g {
             Gen::List(x) | Gen::Optional(x) => return self.generable(x, seen),
@@ -306,8 +307,18 @@ impl<'a> Interp<'a> {
         if seen.contains(&def) || self.sampler(def).is_some() {
             return true;
         }
-        seen.push(def);
         let decl = self.records.get(&def).or_else(|| self.unions.get(&def));
+        // A standard library type that holds something open (it implements
+        // `Drop`: a window, a frame, a file being written) is made only by
+        // its module's functions; a made-up one would name nothing (11.2).
+        let holds = |d: &&kavach_ast::TypeDecl| {
+            !self.c.is_own(d.name.span.start)
+                && d.implements.iter().any(|t| matches!(&t.kind, TypeKind::Named { path, .. } if path.segments.last().is_some_and(|s| s.name == "Drop")))
+        };
+        if decl.is_some_and(holds) {
+            return false;
+        }
+        seen.push(def);
         let fields_can = |i: &Self, fields: &[kavach_ast::Field], seen: &mut Vec<DefId>| {
             fields
                 .iter()

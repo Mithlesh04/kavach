@@ -199,12 +199,21 @@ pub(crate) fn native(path: &str, args: &[&str]) -> ExitCode {
 
 /// Gives the interpreter the shaders of the program's pipelines (spec
 /// 15.3), which only the WGSL backend can write. Only a program the
-/// checker found a `gpu.pipeline` call in pays for lowering it.
-pub(crate) fn give_shaders(c: &kavach_driver::Compiled) {
+/// checker found a `gpu.pipeline` call in pays for lowering it. Under
+/// `kavach test` (`every_fn`), the pipelines of every top-level function
+/// are written, as tests call them with no `main` (spec 11.5).
+pub(crate) fn give_shaders(c: &kavach_driver::Compiled, every_fn: bool) {
     if c.gpu_pipelines.is_empty() {
         return;
     }
-    let Ok(program) = kavach_kir::lower(c) else {
+    let names: Vec<&str> = (c.own_items().iter())
+        .filter(|_| every_fn)
+        .filter_map(|i| match &i.kind {
+            kavach_ast::ItemKind::Fn(f) if f.name.name != "main" => Some(f.name.name.as_str()),
+            _ => None,
+        })
+        .collect();
+    let Ok(program) = kavach_kir::lower_with(c, &names) else {
         return;
     };
     let mut shaders = std::collections::HashMap::new();

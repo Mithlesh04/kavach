@@ -26,6 +26,11 @@ impl<'a> Interp<'a> {
             let reason = me.str_value(&why);
             Flow::Fail(me.builtin_variant("AppError", "Unavailable", vec![("reason", reason)]))
         };
+        // Under `kavach test` with `Window` faked, a dialog shows nothing:
+        // the person cancels (spec 14.30, 11.5).
+        if name == "dialog_id" && self.faking("Window") {
+            return Ok(self.str_value(""));
+        }
         // Under `kavach test` the files are fake (11.5): no real folder is
         // made, and no report would be written.
         if self.faking("Fs") && name != "dialog_id" {

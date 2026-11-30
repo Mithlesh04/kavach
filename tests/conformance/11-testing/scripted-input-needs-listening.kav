@@ -1,0 +1,13 @@
+// Rule: A scripted key, or other input event, that comes before `listen_input()` is lost, as on a real window; other events still come.
+// Spec: 11.8, 14.22
+// expect test pass
+
+use std.window
+
+test "a key before listening is lost" uses Window, Input with Window = fake(events: [Event.Key(key: "KeyA", down: true), Event.Redraw, Event.Key(key: "KeyB", down: true)]) {
+    const win = try window.open("Game", 320, 200)
+    assert win.events() == [Event.Redraw]
+    win.listen_input()
+    assert win.events() == [Event.Key(key: "KeyB", down: true)]
+    assert win.events().is_empty()
+}

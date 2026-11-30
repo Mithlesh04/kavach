@@ -1,0 +1,34 @@
+// Rule: `with Window = fake(events: [...])` gives the first window the test opens those events, in order, one at each `events()`; after the last, `events()` gives `[]`.
+// Spec: 11.8, 14.22
+// expect test pass
+
+use std.window
+
+/// The text typed until Enter, or until the window has no more events.
+fn typed(win: AppWindow) -> String uses Window, Input {
+    win.listen_input()
+    let text = ""
+    let done = false
+    while not done {
+        const got = win.events()
+        done = got.is_empty()
+        for e in got {
+            match e {
+                Event.Text(t) => {
+                    text += t
+                },
+                Event.Key(_, true, "Enter", _, _) => {
+                    done = true
+                },
+                _ => {}
+            }
+        }
+    }
+    text
+}
+
+test "typed text comes from the script" uses Window, Input with Window = fake(events: [Event.Text(text: "hi"), Event.Text(text: " there"), Event.Key(key: "Enter", down: true, name: "Enter")]) {
+    const win = try window.open("Editor", 800, 600)
+    assert typed(win) == "hi there"
+    assert win.events().is_empty()
+}

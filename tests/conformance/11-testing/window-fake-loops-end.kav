@@ -1,0 +1,54 @@
+// Rule: In a generated test, `Window` and `Input` are faked: a window's generated events end in `Closed`, so a loop over them ends, and each `Resized` is the size `size()` reads.
+// Spec: 11.5, 14.22
+// expect test pass
+
+use std.window
+
+/// Counts the keys pressed until a person closes the window.
+fn keys_until_closed(title: String) -> Int ! WindowError uses Window, Input
+    ensure result >= 0
+{
+    const win = try window.open(title, 640, 480)
+    win.listen_input()
+    let keys = 0
+    let size = win.size()
+    let open = true
+    while open {
+        for e in win.events() {
+            match e {
+                Event.Key(_, true, _, _, _) => {
+                    keys += 1
+                },
+                Event.Resized(w, h) => {
+                    size = (width: w, height: h)
+                },
+                Event.Closed => {
+                    open = false
+                },
+                _ => {}
+            }
+        }
+        if win.size() != size {
+            panic("the size read isn't the size the last `Resized` gave")
+        }
+    }
+    keys
+}
+
+/// A game's loop: it reads the events once a frame, without waiting.
+fn frames_until_closed(title: String) -> Int ! WindowError uses Window
+    ensure result >= 1
+{
+    const win = try window.open(title, 320, 200)
+    let frames = 0
+    let open = true
+    while open {
+        frames += 1
+        for e in win.poll() {
+            if e == Event.Closed {
+                open = false
+            }
+        }
+    }
+    frames
+}

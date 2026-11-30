@@ -130,7 +130,7 @@ fn cli() -> ExitCode {
             let rest = rest.strip_prefix(&["--"]).unwrap_or(rest);
             let args: Vec<String> = rest.iter().map(|a| a.to_string()).collect();
             command(path, |c| {
-                native::give_shaders(c);
+                native::give_shaders(c, false);
                 kavach_interp::run_live_with_args(c, &args)
             })
         }
@@ -432,7 +432,11 @@ fn test(path: &str, flags: &[&str]) -> ExitCode {
         return keep::keep(path, &opts);
     }
     watchdog(budget_ms);
-    command(path, |c| kavach_interp::test(c, &opts))
+    command(path, |c| {
+        // Pipelines draw into canvases in tests too (spec 11.5, 14.24.1).
+        native::give_shaders(c, true);
+        kavach_interp::test(c, &opts)
+    })
 }
 
 fn fail(message: &str) -> ExitCode {

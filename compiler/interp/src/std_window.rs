@@ -5,6 +5,7 @@
 //! `std.window` in the interpreter (spec 14.22), from
 //! `kavach_runtime_window`, as native code does: windows by number; and
 //! `std.input`'s gamepads (spec 14.26), from `kavach_runtime_input`.
+//! Under `kavach test`, from the fakes of `fake_window.rs` (spec 11.5).
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
@@ -38,6 +39,10 @@ impl<'a> Interp<'a> {
             _ => Vec::new(),
         };
         let n = int(0);
+        // Under `kavach test`, windows live in memory (spec 11.5).
+        if self.faking("Window") {
+            return Ok(self.fake_window_call(name, (n, int(1)), &ints, &flag));
+        }
         Ok(match name {
             "open_id" => match win::open(&text(0), &ints(1)) {
                 Ok(id) => Value::Int(i128::from(id), Prim::Int),
@@ -156,6 +161,10 @@ impl<'a> Interp<'a> {
     /// `input.pads_id`, `names_id`, `rumble_id` and `start_id`.
     pub(crate) fn input_call(&mut self, name: &str, args: &[Value<'a>]) -> Eval<'a> {
         use kavach_runtime_input as input;
+        // Under `kavach test`, no real pad is read (spec 11.5).
+        if self.faking("Input") {
+            return Ok(self.fake_input_call(name));
+        }
         Ok(match name {
             "pads_id" => {
                 let numbers = input::pad_numbers();
@@ -190,4 +199,196 @@ impl<'a> Interp<'a> {
             }
         })
     }
+}
+
+impl<'a> Interp<'a> {
+    /// A `std.window` call on the case's fake windows (spec 11.5).
+    fn fake_window_call(
+        &mut self,
+        name: &str,
+        (n, second): (i64, i64),
+        ints: &dyn Fn(usize) -> Vec<i64>,
+        flag: &dyn Fn(usize) -> bool,
+    ) -> Value<'a> {
+        let Some(world) = self.fake.clone() else {
+            return Value::Unit;
+        };
+        let mut world = world.borrow_mut();
+        let w = &mut world.windows;
+        let whole = |v: Vec<i64>| {
+            let items = v.into_iter().map(|x| Value::Int(i128::from(x), Prim::Int));
+            Value::List(Rc::new(items.collect()))
+        };
+        match name {
+            "open_id" => Value::Int(i128::from(w.open(&ints(1))), Prim::Int),
+            "events_id" => {
+                let numbers = w.events(n, flag(1)).into_iter().flat_map(|e| e.numbers);
+                Value::List(Rc::new(numbers.map(Value::Float).collect()))
+            }
+            "texts_id" => {
+                let texts = w.texts(n);
+                drop(world);
+                Value::List(Rc::new(texts.iter().map(|t| self.str_value(t)).collect()))
+            }
+            "size_id" => {
+                let (x, y) = w.size(n);
+                whole(vec![x, y])
+            }
+            "scale_id" => Value::Float(1.0),
+            "set_id" => {
+                w.set(n, second, &ints(2));
+                Value::Unit
+            }
+            "monitors_id" => Value::List(Rc::new(
+                crate::fake_window::MONITOR
+                    .map(Value::Float)
+                    .to_vec()
+                    .into(),
+            )),
+            "monitor_names_id" => {
+                drop(world);
+                Value::List(Rc::new(vec![self.str_value("Fake")].into()))
+            }
+            "info_id" => whole(w.info(n, second)),
+            "listen_id" => {
+                w.listen(n);
+                Value::Unit
+            }
+            "set_fullscreen_id" => {
+                w.set_fullscreen(n, flag(1));
+                Value::Unit
+            }
+            "wake_id" => {
+                w.wake(n);
+                Value::Unit
+            }
+            "close_id" => {
+                w.close(n);
+                Value::Unit
+            }
+            // The title, the caret, the input method and the locked
+            // pointer show nothing here.
+            _ => Value::Unit,
+        }
+    }
+
+    /// A `std.input` call with no real pad (spec 11.5): the case's
+    /// generated pads, which rumble at nothing.
+    fn fake_input_call(&mut self, name: &str) -> Value<'a> {
+        let pads = match &self.fake {
+            Some(world) if matches!(name, "pads_id" | "names_id") => {
+                world.borrow_mut().windows.pads()
+            }
+            _ => return Value::Unit,
+        };
+        match name {
+            "pads_id" => Value::List(Rc::new(pads.0.into_iter().map(Value::Float).collect())),
+            _ => Value::List(Rc::new(pads.1.iter().map(|t| self.str_value(t)).collect())),
+        }
+    }
+}
+
+/// The capabilities a `test` block fakes (spec 11.8), `with Fs = fake`
+/// or `with Window = fake(events: [...])`, and those events.
+pub(crate) fn test_fakes(
+    with: &[(kavach_ast::Ident, kavach_ast::Expr)],
+) -> (Vec<String>, Option<&kavach_ast::Expr>) {
+    use kavach_ast::ExprKind;
+    let is_fake = |e: &kavach_ast::Expr| matches!(&e.kind, ExprKind::Name(n) if n.name == "fake");
+    let mut fakes = Vec::new();
+    let mut events = None;
+    for (capability, value) in with {
+        match &value.kind {
+            _ if is_fake(value) => fakes.push(capability.name.clone()),
+            ExprKind::Call { callee, args, .. } if is_fake(callee) => {
+                fakes.push(capability.name.clone());
+                let named =
+                    |a: &&kavach_ast::Arg| a.name.as_ref().is_some_and(|n| n.name == "events");
+                events = events.or(args.iter().find(named).map(|a| &a.value));
+            }
+            _ => {}
+        }
+    }
+    (fakes, events)
+}
+
+impl<'a> Interp<'a> {
+    /// A list of `Event`s, as the runtime numbers them (spec 11.8).
+    pub(crate) fn script_of(&self, events: &Value<'a>) -> Vec<crate::fake_window::Raw> {
+        let Value::List(items) = events else {
+            return Vec::new();
+        };
+        items.iter().filter_map(raw_event).collect()
+    }
+}
+
+/// One `Event` as the runtime numbers it: the inverse of `event_of` in
+/// `std.window`.
+fn raw_event(e: &Value<'_>) -> Option<crate::fake_window::Raw> {
+    let Value::Variant { name, fields, .. } = e else {
+        return None;
+    };
+    let get = |n: &str| fields.iter().find(|f| &*f.name == n).map(|f| &f.value);
+    let num = |n: &str| match get(n) {
+        Some(Value::Int(v, _)) => *v as f64,
+        Some(Value::Float(f)) => *f,
+        Some(Value::Bool(b)) => f64::from(u8::from(*b)),
+        _ => 0.0,
+    };
+    let text = |n: &str| match get(n) {
+        Some(Value::Str(s)) => s.to_string(),
+        _ => String::new(),
+    };
+    // Shift 1, Ctrl 2, Alt 4, the Windows or Command key 8.
+    let mods = match get("modifiers") {
+        Some(Value::Record { fields, .. }) => {
+            [("shift", 1.0), ("ctrl", 2.0), ("alt", 4.0), ("meta", 8.0)]
+                .iter()
+                .filter(|(k, _)| {
+                    (fields.iter()).any(|f| &*f.name == *k && f.value == Value::Bool(true))
+                })
+                .map(|(_, bit)| bit)
+                .sum()
+        }
+        _ => 0.0,
+    };
+    let (kind, a, b, more, t) = match &**name {
+        "Closed" => (0, 0.0, 0.0, [0.0, 0.0], String::new()),
+        "Resized" => (1, num("width"), num("height"), [0.0, 0.0], String::new()),
+        "Scaled" => (2, num("factor"), 0.0, [0.0, 0.0], String::new()),
+        "Focused" => (3, num("on"), 0.0, [0.0, 0.0], String::new()),
+        "Key" => {
+            let t = format!("{}\t{}", text("key"), text("name"));
+            (4, num("down"), num("repeat"), [mods, 0.0], t)
+        }
+        "Text" => (5, 0.0, 0.0, [0.0, 0.0], text("text")),
+        "MouseMoved" => (6, num("x"), num("y"), [mods, 0.0], String::new()),
+        "MouseButton" => (
+            7,
+            num("button"),
+            num("down"),
+            [num("clicks"), mods],
+            String::new(),
+        ),
+        "Wheel" => (8, num("x"), num("y"), [num("pixels"), mods], text("phase")),
+        "Motion" => (9, num("x"), num("y"), [0.0, 0.0], String::new()),
+        "PadConnected" => (10, num("pad"), 0.0, [0.0, 0.0], text("name")),
+        "PadGone" => (11, num("pad"), 0.0, [0.0, 0.0], String::new()),
+        "PadButton" => (12, num("pad"), num("down"), [0.0, 0.0], text("button")),
+        "PadAxis" => (13, num("pad"), num("value"), [0.0, 0.0], text("axis")),
+        "Touch" => {
+            let t = format!("{} {} {}", text("phase"), num("id"), num("pressure"));
+            (14, num("x"), num("y"), [0.0, 0.0], t)
+        }
+        "Redraw" => (15, 0.0, 0.0, [0.0, 0.0], String::new()),
+        "Woken" => (16, 0.0, 0.0, [0.0, 0.0], String::new()),
+        "MouseEntered" => (17, 0.0, 0.0, [0.0, 0.0], String::new()),
+        "MouseLeft" => (18, 0.0, 0.0, [0.0, 0.0], String::new()),
+        "Composing" => (19, num("from"), num("to"), [0.0, 0.0], text("text")),
+        "Moved" => (20, num("x"), num("y"), [0.0, 0.0], String::new()),
+        "FileHovered" => (21, 0.0, 0.0, [0.0, 0.0], text("path")),
+        "FileDropped" => (22, 0.0, 0.0, [0.0, 0.0], text("path")),
+        _ => (23, 0.0, 0.0, [0.0, 0.0], String::new()),
+    };
+    Some(crate::fake_window::Raw::new(kind, a, b, more, &t))
 }

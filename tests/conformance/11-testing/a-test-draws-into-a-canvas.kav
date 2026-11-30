@@ -1,0 +1,40 @@
+// Rule: A test draws into a canvas with a pipeline and reads its pixels back, as `kavach run` does: no window is needed. A machine with no GPU has no canvas.
+// Spec: 11.5, 14.24.1
+// expect test pass
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn white(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+/// A red picture, white in its left column.
+fn paint(frame: Frame) uses Window {
+    frame.clear(1.0, 0.0, 0.0)
+    frame.set_clip(0, 0, 1, 2)
+    const square = [Corner(x: -1.0, y: -1.0), Corner(x: 1.0, y: -1.0), Corner(x: 1.0, y: 1.0), Corner(x: -1.0, y: -1.0), Corner(x: 1.0, y: 1.0), Corner(x: -1.0, y: 1.0)]
+    frame.draw(gpu.pipeline(place, white), square)
+}
+
+test "the left column is white, the right red" uses Window {
+    const canvas = gpu.canvas(2, 2) catch _ => return
+    const frame = try canvas.frame()
+    paint(frame)
+    frame.show()
+    const px = canvas.pixels()
+    assert px[0:4] == [255, 255, 255, 255]
+    assert px[4:8] == [255, 0, 0, 255]
+}
