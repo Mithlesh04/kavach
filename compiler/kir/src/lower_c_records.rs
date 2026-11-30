@@ -31,25 +31,28 @@ impl<'a> Lowerer<'a> {
     ) -> Lowered<Result<ir::Expr, Vec<ir::Expr>>> {
         let layouts: Vec<_> = values.iter().map(|v| self.c_layout(v.ty)).collect();
         let result = self.c_layout(ty);
+        // C's rules look at the numbers inside, through records and unions.
+        let flat: Vec<_> = values.iter().map(|v| self.c_scalars(v.ty)).collect();
+        let flat_result = self.c_scalars(ty);
         if result.is_none() && layouts.iter().all(Option::is_none) {
             return Ok(Err(values));
         }
         let Some(rules) = Rules::here() else {
             return Err(self.unsupported("a record by value to C on this machine", span));
         };
-        let returned = (result.as_ref()).map(|(size, fields)| {
+        let returned = (result.as_ref()).map(|(size, _)| {
             c_abi::returned(
                 rules,
                 &Layout {
                     size: *size,
-                    fields,
+                    fields: &flat_result,
                 },
             )
         });
         let hidden = matches!(returned, Some(Returned::Hidden));
-        let kinds: Vec<Result<Layout, Type>> = (layouts.iter().zip(&values))
-            .map(|(l, v)| match l {
-                Some((size, fields)) => Ok(Layout {
+        let kinds: Vec<Result<Layout, Type>> = (layouts.iter().zip(&values).zip(&flat))
+            .map(|((l, v), fields)| match l {
+                Some((size, _)) => Ok(Layout {
                     size: *size,
                     fields,
                 }),

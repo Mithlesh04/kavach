@@ -208,6 +208,16 @@ impl<'a> Interp<'a> {
         let Some(decl) = decl.copied() else {
             return Ok(Value::Unit);
         };
+        // A C union's bytes are native code's (spec 10.7).
+        if let (TypeBody::Record(r), None) = (&decl.body, variant)
+            && r.c_union
+        {
+            self.reached_c = true;
+            return Err(self.panic(
+                format!("`{}` is a C union: it runs in native code, so run the program with `kavach run --native` or `kavach build` (spec 10.7)", decl.name.name),
+                span,
+            ));
+        }
         // A distinct type's value is what it holds (spec 2.21).
         if variant.is_none() && self.distinct_def(def) && args.len() == 1 {
             return Ok(args.swap_remove(0).1);

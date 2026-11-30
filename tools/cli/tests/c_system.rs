@@ -4,7 +4,7 @@
 
 //! C's forms for system APIs (spec 10.7, decision 0154), through the C
 //! library's own functions: UTF-16 text, calls through a function's
-//! address, and C variables. Each program runs in memory and as
+//! address, C variables, state for callbacks and C unions. Each program runs in memory and as
 //! executables built by LLVM and by Cranelift.
 
 use std::process::Command;
@@ -278,4 +278,49 @@ fn callbacks_get_their_state_back() {
         .replace("COMPARED", compared)
         .replace("COMPARING", comparing);
     native("state", &program, "0 1 2 3\ntrue\n100\n200\n");
+}
+
+/// C unions (spec 10.7): made from one field and read as another, inside
+/// a record (laid out as C lays out a struct inside a struct) copied by
+/// C's `memcpy`, and by value: a union of 8 bytes goes to `llabs` and
+/// comes back as C's `long long` does.
+const UNIONS: &str = "type Pair {
+    low: UInt32
+    high: Int32
+}
+
+extern c \"c\" {
+    union Wide {
+        whole: Int
+        parts: Pair
+        real: Float
+    }
+    fn memcpy(to: Ptr<Tagged>, from: Ptr<Tagged>, n: UInt64) -> Ptr<Tagged>
+    fn llabs(n: Wide) -> Wide
+}
+
+type Tagged {
+    kind: UInt8
+    value: Wide
+}
+
+fn main() {
+    unsafe {
+        const w = Wide(whole: 4294967298)
+        print(`{w.parts.low} {w.parts.high}`)
+        print(Wide(real: 1.5).whole)
+        const ts: Ptr<Tagged> = alloc(2)
+        ts[0] = Tagged(kind: 7, value: Wide(parts: Pair(low: 5, high: -1)))
+        const _ = memcpy(ts + 1, ts, 16)
+        print(`{ts[1].kind} {ts[1].value.whole}`)
+        free(ts)
+        print(llabs(Wide(whole: -42)).whole)
+    }
+}
+";
+
+#[test]
+fn c_unions_share_their_bytes() {
+    let expected = "2 1\n4609434218613702656\n7 -4294967291\n42\n";
+    native("unions", UNIONS, expected);
 }

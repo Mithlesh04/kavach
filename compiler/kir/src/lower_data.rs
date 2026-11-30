@@ -67,6 +67,17 @@ impl<'a> Lowerer<'a> {
                 None => Err(self.unsupported("this constructor", span)),
             };
         }
+        // A C union, from the one field given (spec 10.7).
+        if let (TypeBody::Record(r), None) = (&decl.body, variant)
+            && r.c_union
+        {
+            for (i, f) in r.fields.iter().enumerate() {
+                if let Some((v, _)) = given(self, i, &f.name.name)? {
+                    return self.c_union_value(ty, i, v, line);
+                }
+            }
+            return Err(self.unsupported("this C union", span));
+        }
         let (index, fields): (u32, &'a [ast::Field]) = match (&decl.body, variant) {
             (TypeBody::Record(r), None) => (0, &r.fields),
             (TypeBody::Union(vs), Some(v)) => match vs.iter().position(|x| x.name.name == v) {

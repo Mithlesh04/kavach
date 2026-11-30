@@ -194,6 +194,50 @@ fn count(array: Ptr<UInt8>) -> UInt64 {
 }
 ```
 
+**C unions.** `union Name { … }` in an `extern c` block declares C's `union`: a type whose fields all start at the same place, so it holds one of them at a time. Its fields are C's types: numbers, `Bool`, `Ptr`s, records of those and unions. Its size is its largest field's, rounded up to a multiple of its largest alignment. `Name(field: value)` makes one from one field; bytes the other fields cover past it are zero. Reading a field reads the union's bytes as that field's type, so `u.field` goes inside `unsafe`. A union isn't changed in place or copied `with` a new field: make a new one. A union goes wherever a C record goes: inside a record, through a `Ptr`, and by value, passed by C's rules for the numbers inside it. A record for C may hold records and unions, laid out as C lays out a `struct` inside a `struct` (6.4).
+
+```kavach
+type KeyInput {
+    key: UInt16
+    scan: UInt16
+    flags: UInt32
+    time: UInt32
+    extra: Ptr<UInt8>
+}
+
+type MouseInput {
+    dx: Int32
+    dy: Int32
+    data: UInt32
+    flags: UInt32
+    time: UInt32
+    extra: Ptr<UInt8>
+}
+
+extern c "user32" {
+    union InputData {
+        mouse: MouseInput
+        key: KeyInput
+    }
+    fn SendInput(count: UInt32, inputs: Ptr<Input>, size: Int32) -> UInt32
+}
+
+type Input {
+    kind: UInt32                                      // 1: a key
+    data: InputData
+}
+
+fn press(key: UInt16) {
+    unsafe {
+        const down = KeyInput(key: key, scan: 0, flags: 0, time: 0, extra: Ptr.from_int(0))
+        const inputs: Ptr<Input> = alloc(1)
+        inputs[0] = Input(kind: 1, data: InputData(key: down))
+        const _ = SendInput(1, inputs, 40)            // C's sizeof(INPUT) on 64-bit Windows
+        free(inputs)
+    }
+}
+```
+
 ### Python and JavaScript (Phase 3)
 
 ```kavach

@@ -93,6 +93,14 @@ impl Checker<'_> {
             }
             return instance;
         }
+        // A C union is made from one of its fields (spec 10.7).
+        let fields = match self.c_unions.contains(&def) {
+            true => match self.c_union_field(&fields, args, span, name) {
+                Some(f) => vec![f],
+                None => return instance,
+            },
+            false => fields,
+        };
         let params: Vec<_> = fields
             .iter()
             .map(|f| (f.name.clone(), self.inf.subst(&f.ty, &subst), f.has_default))

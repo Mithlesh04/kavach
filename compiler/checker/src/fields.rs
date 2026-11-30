@@ -103,6 +103,7 @@ impl Checker<'_> {
                     let found = fields.iter().find(|f| f.name == name.name).cloned();
                     if let Some(f) = &found {
                         self.check_field_access(*def, f, name);
+                        self.c_union_read(*def, name);
                     }
                     found.map(|f| {
                         let subst = self.subst_of(*def, args);
@@ -213,6 +214,10 @@ impl Checker<'_> {
             return Ty::Error;
         };
         let subst = self.subst_of(def, &args);
+        if self.c_unions.contains(&def) {
+            let name = self.def_name(def).to_string();
+            self.c_union_changed(base.span, &name);
+        }
         for (name, value) in fields {
             match infos.iter().find(|f| f.name == name.name) {
                 Some(f) => {

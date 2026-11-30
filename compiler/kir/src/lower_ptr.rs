@@ -22,18 +22,6 @@ fn at(kind: K, ty: Type, line: u32) -> ir::Expr {
 /// A record's fields, each with its offset, as C lays them out.
 pub(crate) type Fields = Option<Vec<(Type, i128)>>;
 
-/// The bytes a value of `t` takes in memory, as C has it.
-fn size_of(t: Type) -> Option<i128> {
-    Some(match t {
-        Type::I8 | Type::U8 | Type::Bool => 1,
-        Type::I16 | Type::U16 => 2,
-        Type::I32 | Type::U32 => 4,
-        Type::I64 | Type::U64 | Type::F64 => 8,
-        Type::F32 => 4,
-        _ => return None,
-    })
-}
-
 impl<'a> Lowerer<'a> {
     /// The type `Ptr<T>` points to, for the expression at `span`, with its
     /// size and, for a record, each field's type and offset.
@@ -46,7 +34,7 @@ impl<'a> Lowerer<'a> {
             return Err(self.unsupported("this pointer", span));
         };
         let t = self.kir_type(&args[0], span)?;
-        if let Some(size) = size_of(t) {
+        if let Some(size) = crate::lower_c_layout::size_of(t) {
             return Ok((t, size, None));
         }
         let Some(Shape::Record { .. }) = self.shapes.shape(t) else {
@@ -56,25 +44,6 @@ impl<'a> Lowerer<'a> {
             Some((size, fields)) => Ok((t, size, Some(fields))),
             None => Err(self.unsupported("a `Ptr` to a record with this field", span)),
         }
-    }
-
-    /// Record type `t` laid out as C lays out a struct (spec 6.4): each
-    /// field aligned to its size, the whole to its largest field; its size
-    /// and each field's type and offset. `None` when `t` isn't a record
-    /// of C's types.
-    pub(crate) fn c_layout(&self, t: Type) -> Option<(i128, Vec<(Type, i128)>)> {
-        let Some(Shape::Record { fields, .. }) = self.shapes.shape(t) else {
-            return None;
-        };
-        let (mut offset, mut align, mut out) = (0, 1, Vec::new());
-        for f in fields {
-            let size = size_of(f.ty)?;
-            offset = (offset + size - 1) / size * size;
-            out.push((f.ty, offset));
-            offset += size;
-            align = align.max(size);
-        }
-        Some(((offset + align - 1) / align * align, out))
     }
 
     pub(crate) fn type_at(&self, span: ast::Span) -> Option<Ty> {
@@ -245,17 +214,24 @@ impl<'a> Lowerer<'a> {
         };
         let a = self.new_local(Type::I64);
         let mut stmts = vec![Stmt::Let(a, addr)];
-        let field_at = |l: &Self, offset: i128| {
+        let field_at = |l: &Self, offset: i128| -> ir::Expr {
             let offset = Box::new(at(K::Int(offset), Type::I64, line));
             let base = Box::new(l.local_expr(a, line));
             at(K::Fast(FastOp::Add, base, offset), Type::I64, line)
         };
         match write {
             None => {
-                let values = fields
-                    .iter()
-                    .map(|(ft, offset)| at(K::Rt(read, vec![field_at(self, *offset)]), *ft, line))
-                    .collect();
+                let mut values = Vec::new();
+                for (ft, offset) in fields {
+                    let place = field_at(self, *offset);
+                    values.push(match self.c_layout(*ft) {
+                        // A record or C union inside, read where it is.
+                        Some((_, inner)) => {
+                            self.record_access_with(*ft, &inner, place, None, line, volatile)?
+                        }
+                        None => at(K::Rt(read, vec![place]), *ft, line),
+                    });
+                }
                 let record = at(
                     K::Record {
                         variant: 0,
@@ -273,8 +249,19 @@ impl<'a> Lowerer<'a> {
                 for (k, (ft, offset)) in fields.iter().enumerate() {
                     let base = Box::new(self.local_expr(r, line));
                     let field = at(K::GetField(base, k as u32), *ft, line);
-                    let store = K::Rt(store, vec![field_at(self, *offset), field]);
-                    stmts.push(Stmt::Expr(at(store, Type::Unit, line)));
+                    let place = field_at(self, *offset);
+                    let write = match self.c_layout(*ft) {
+                        Some((_, inner)) => self.record_access_with(
+                            *ft,
+                            &inner,
+                            place,
+                            Some(field),
+                            line,
+                            volatile,
+                        )?,
+                        None => at(K::Rt(store, vec![place, field]), Type::Unit, line),
+                    };
+                    stmts.push(Stmt::Expr(write));
                 }
                 Ok(at(K::Block(Block { stmts, value: None }), Type::Unit, line))
             }

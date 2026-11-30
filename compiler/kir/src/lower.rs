@@ -86,6 +86,8 @@ pub(crate) struct Lowerer<'a> {
     /// For each callback C calls taking a `Shared`, the function made for
     /// C to call (`lower_c.rs`).
     pub(crate) c_entries: HashMap<FuncId, FuncId>,
+    /// The C unions' types (spec 10.7, `lower_c_layout.rs`).
+    pub(crate) c_unions: std::collections::HashSet<crate::ir::TypeId>,
     /// Methods of generic records and unions, by type and name.
     pub(crate) generic_methods: HashMap<(DefId, String), &'a ast::FnDecl>,
     /// Methods added to lists, maps, sets and rings (`lower_ext.rs`).
@@ -187,6 +189,7 @@ pub fn lower_with(c: &Compiled, exports: &[&str]) -> Result<Program, Unsupported
         generic_fns: HashMap::new(),
         c_variables: HashMap::new(),
         c_entries: HashMap::new(),
+        c_unions: Default::default(),
         generic_methods: HashMap::new(),
         ext: Default::default(),
         consts: Default::default(),

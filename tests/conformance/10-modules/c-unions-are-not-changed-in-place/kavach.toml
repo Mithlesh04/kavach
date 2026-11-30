@@ -1,0 +1,3 @@
+[package]
+name = "c-unions-are-not-changed-in-place"
+unsafe = true

@@ -202,6 +202,9 @@ pub struct RecordBody {
     /// `type NetId = distinct Int` (spec 2.21): a record whose one field,
     /// `value`, is what it holds, made as that value alone.
     pub distinct: bool,
+    /// `union Name { … }` in `extern c` (spec 10.7): C's union, whose
+    /// fields all start at the same place.
+    pub c_union: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]

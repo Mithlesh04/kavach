@@ -1,4 +1,4 @@
-// Rule: A `Ptr` going to C points to a number, a `Bool`, a `Ptr`, or a record of only those, laid out as a C struct; a record with other fields is a compile error.
+// Rule: A `Ptr` going to C points to a number, a `Bool`, a `Ptr`, or a record of only those (and of records and C unions of them), laid out as a C struct; a record with other fields is a compile error.
 // Spec: 10.7
 // expect compile error
 

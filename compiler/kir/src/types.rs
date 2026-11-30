@@ -315,6 +315,11 @@ impl Lowerer<'_> {
         let id = self.shapes.list.len() as TypeId;
         self.shapes.list.push(Shape::Str);
         self.shapes.adts.insert((def, args.clone()), id);
+        if let TypeBody::Record(r) = &decl.body
+            && r.c_union
+        {
+            self.c_unions.insert(id);
+        }
         // Field types see the type's parameters as its arguments.
         let outer = self.subst.clone();
         for (g, t) in decl.generics.iter().zip(&args) {

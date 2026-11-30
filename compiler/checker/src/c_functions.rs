@@ -264,6 +264,12 @@ impl Checker<'_> {
     }
 
     fn c_pointee(&self, t: &Ty) -> bool {
+        self.c_laid_out(t, 0)
+    }
+
+    /// `c_pointee`, `depth` records deep: a record may hold records and
+    /// C unions, as a C `struct` does (spec 6.4).
+    fn c_laid_out(&self, t: &Ty, depth: u32) -> bool {
         match t {
             Ty::Builtin("Ptr", _) => true,
             // A C function, called through the pointer (spec 10.7).
@@ -274,9 +280,10 @@ impl Checker<'_> {
             }
             Ty::Adt(def, args) if args.is_empty() => match self.types.get(def) {
                 Some(info) => match &info.shape {
-                    Shape::Record(fields) => fields
-                        .iter()
-                        .all(|f| number(&f.ty) || matches!(f.ty, Ty::Builtin("Ptr", _))),
+                    Shape::Record(fields) => fields.iter().all(|f| match &f.ty {
+                        Ty::Adt(..) => depth < 16 && self.c_laid_out(&f.ty, depth + 1),
+                        t => number(t) || matches!(t, Ty::Builtin("Ptr", _)),
+                    }),
                     _ => false,
                 },
                 // Declared further down: the native compiler checks it.
@@ -296,4 +303,56 @@ fn shared(t: &Ty) -> bool {
 /// A number or a `Bool`: what C passes as it is.
 fn number(t: &Ty) -> bool {
     matches!(t, Ty::Prim(p) if p.is_numeric() && *p != Prim::Decimal || *p == Prim::Bool)
+}
+
+impl Checker<'_> {
+    /// The one field a C union is made from (spec 10.7): `Name(field:
+    /// value)`. `None`, with an error, for any other arguments.
+    pub(crate) fn c_union_field(
+        &mut self,
+        fields: &[crate::checker::FieldInfo],
+        args: &[Arg],
+        span: kavach_ast::Span,
+        name: &str,
+    ) -> Option<crate::checker::FieldInfo> {
+        let named = match args {
+            [a] => a.name.as_ref(),
+            _ => None,
+        };
+        let found = named.and_then(|n| fields.iter().find(|f| f.name == n.name));
+        if found.is_none() {
+            let first = fields.first().map_or("field", |f| f.name.as_str());
+            self.error(
+                span,
+                format!("a C union is made from one of its fields: write `{name}({first}: …)` (spec 10.7)"),
+            );
+            for a in args {
+                self.value(&a.value, None);
+            }
+        }
+        found.cloned()
+    }
+
+    /// A C union isn't changed in place: its fields share their bytes, so
+    /// a new one is made from one field (spec 10.7).
+    pub(crate) fn c_union_changed(&mut self, span: kavach_ast::Span, what: &str) {
+        self.error(
+            span,
+            format!("`{what}` is a C union, or a field of one: it isn't changed in place or copied `with` a new field; make a new one from one field (spec 10.7)"),
+        );
+    }
+
+    /// Reading a C union's field reads its bytes as that field's type, so
+    /// it is done inside `unsafe` (spec 10.7).
+    pub(crate) fn c_union_read(&mut self, def: DefId, field: &kavach_ast::Ident) {
+        if self.c_unions.contains(&def) {
+            self.c_union_fields.insert(field.span.start);
+        }
+        if self.c_unions.contains(&def) && self.in_unsafe == 0 {
+            self.error(
+                field.span,
+                format!("`{}` is a field of a C union: reading it reads the union's bytes as its type, so read it inside `unsafe {{ … }}` (spec 10.7)", field.name),
+            );
+        }
+    }
 }

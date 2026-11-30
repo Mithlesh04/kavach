@@ -99,6 +99,10 @@ pub(crate) struct Checker<'a> {
     pub(crate) c_through: bool,
     /// C variables (`const name: Ptr<T>` in `extern c`, spec 10.7).
     pub(crate) c_vars: std::collections::HashSet<DefId>,
+    /// C unions (`union Name { … }` in `extern c`, spec 10.7).
+    pub(crate) c_unions: std::collections::HashSet<DefId>,
+    /// Where a C union's field is named, read or changed.
+    pub(crate) c_union_fields: std::collections::HashSet<u32>,
     /// How many `unsafe` blocks the code being checked is inside.
     pub(crate) in_unsafe: u32,
     pub(crate) types: HashMap<DefId, TypeInfo>,
@@ -337,6 +341,8 @@ impl<'a> Checker<'a> {
             c_fns: Default::default(),
             c_through: false,
             c_vars: Default::default(),
+            c_unions: Default::default(),
+            c_union_fields: Default::default(),
             in_unsafe: 0,
             types: HashMap::new(),
             aliases: HashMap::new(),

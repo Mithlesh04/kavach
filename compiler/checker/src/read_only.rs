@@ -28,6 +28,9 @@ impl Checker<'_> {
 
     /// `name`, a field named outside its type's module, changes (`how`).
     pub(crate) fn check_read_only_name(&mut self, name: &Ident, how: &str) {
+        if self.c_union_fields.contains(&name.span.start) && how != "set with `with`" {
+            self.c_union_changed(name.span, &name.name);
+        }
         if self.read_only_uses.contains(&name.span.start) {
             self.error(
                 name.span,

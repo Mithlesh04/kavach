@@ -281,6 +281,9 @@ impl Checker<'_> {
                 {
                     self.note_distinct(def, t, &f.ty.clone());
                 }
+                if r.c_union {
+                    self.c_unions.insert(def);
+                }
                 let sigs = self.method_sigs(&r.methods, Some(&self_ty));
                 self.note_private(&r.methods);
                 self.methods.entry(def).or_default().extend(sigs);

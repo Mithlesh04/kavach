@@ -40,7 +40,8 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_fn_errors.rs` | Function values that can fail (spec 3.4, 5.2, decision 0085): closures that return a value and an error |
 | `src/lower_methods.rs` | Method calls: user methods, through interface values (2.15), and fields holding functions (3.4) |
 | `src/lower_value_methods.rs` | Built-in methods that are one run-time operation each: text, lists, dicts, `Bytes`, sockets, channels, optionals, whole numbers |
-| `src/lower_c.rs` | C functions (`extern c`, spec 10.7): a function with no body, called as the C symbol of its name |
+| `src/lower_c.rs` | C functions (`extern c`, spec 10.7): a function with no body, called as the C symbol of its name; calls through a `Ptr` to a function, C variables' addresses, and the function C calls for a callback taking a `Shared` |
+| `src/lower_c_layout.rs` | Records and C unions laid out as C lays them out (spec 6.4, 10.7), records and unions inside too; a union made from one field |
 | `src/lower_ptr.rs` | Raw memory (`Ptr<T>`, spec 6.4): `alloc`, `free`, the address of a `read` or `write`, records laid out as C structs, `p.text()`; text copied for a C call, and callbacks as bare addresses (10.7) |
 | `src/lower_ptr_syntax.rs` | C's pointer syntax on `Ptr<T>` (spec 6.4): `*p`, `p[i]` and `p + n`, the loads and stores of `lower_ptr.rs` |
 | `src/lower_c_records.rs` | Records to C and back by value (spec 10.7): copied into C memory and passed as `c_abi.rs` says, through `RtOp::CallC` |

@@ -1,0 +1,3 @@
+[package]
+name = "c-union-fields-are-read-inside-unsafe"
+unsafe = true

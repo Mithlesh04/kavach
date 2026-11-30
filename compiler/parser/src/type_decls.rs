@@ -52,6 +52,7 @@ impl Parser<'_> {
                     methods: Vec::new(),
                     invariants: Vec::new(),
                     distinct: true,
+                    c_union: false,
                 };
                 return TypeDecl {
                     name,
@@ -286,12 +287,13 @@ impl Parser<'_> {
         }
     }
 
-    fn record_body(&mut self) -> RecordBody {
+    pub(crate) fn record_body(&mut self) -> RecordBody {
         let mut body = RecordBody {
             fields: Vec::new(),
             methods: Vec::new(),
             invariants: Vec::new(),
             distinct: false,
+            c_union: false,
         };
         self.members(|p| {
             let start = p.span();

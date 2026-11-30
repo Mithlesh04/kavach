@@ -1,4 +1,4 @@
-# 0154. C for system APIs: UTF-16 text, calls through pointers, state for callbacks, C variables
+# 0154. C for system APIs: UTF-16 text, calls through pointers, state for callbacks, C variables, unions
 
 - **Status:** Accepted (chosen while a maintainer was away, 2026-11-30; for review)
 - **Date:** 2026-11-30
@@ -91,10 +91,39 @@ extern c "c" {
 - Any symbol works, a function's too: `objc_msgSend`'s address, then called with each method's own types.
 - On Windows the address is read from the symbol's import slot (`__imp_name`): a DLL's variable has no other address a program can link to, and Microsoft's linker makes the slot for a static library's symbol too. `kavach run --native` makes the slot itself.
 
+### C unions
+
+`union Name { … }` in an `extern c` block is C's `union`; records for C may hold records and unions.
+
+```kavach
+extern c "user32" {
+    union InputData {
+        mouse: MouseInput
+        key: KeyInput
+    }
+}
+
+type Input {
+    kind: UInt32
+    data: InputData
+}
+```
+
+- In the `extern c` block, where every name is C's: `union` is a word only there, so it adds no keyword, and Kavach's own unions (`type Shape = Circle | Square`, which know their variant) keep the name.
+- Made from one field, `InputData(key: k)`; reading a field is a reinterpretation of bytes, so it is `unsafe`. It is never changed in place, so every field always reads the same bytes.
+- In native code a union is a record of all its fields, each the union's bytes read as its type: a union read from memory reads them all, one written writes them all, and they agree. Making one writes the given field into zeroed memory and reads the union back. Passing one by value follows C's rules for the numbers inside it.
+- Records for C may now hold records and unions, as C structs do: without that a union can't be where C puts it (`INPUT`, `VARIANT`, `XEvent`).
+
+### Not done here
+
+- **C calls in the interpreter.** `kavach test` already runs the tests that reach C in native code (spec 11.2), so the interpreter still stops at the first C call, C variable or C union, and says to run natively.
+- **Unix sockets with descriptor passing** (ask 18, for D-Bus) belong to `std.net`, not to C interop.
+
 ## Consequences
 
 - Windows' own functions can be called with Kavach text directly.
 - COM objects and Objective-C's run time can be called from Kavach, through records of function pointers and `objc_msgSend`.
+- C's structures with unions and structures inside (`INPUT`, `VARIANT`) are declared as they are in C.
 - C libraries that call back with `user_data` (GTK's signals, `EnumWindows`, `qsort_s`) can reach the program's state, typed.
 - Each new form is checked only as far as the declaration goes: a wrong type in a declaration is undefined behaviour, as any `unsafe` mistake is.
 
@@ -107,4 +136,6 @@ extern c "c" {
 - **A function type that is itself a C function pointer** (`release: fn(Ptr<UInt8>) -> UInt32` in a record). A Kavach function value is a closure; one type with two layouts would make every call through a function value ask which it is.
 - **`keep(value)` giving a `Ptr<UInt8>`, and `value_at<T>(p)` taking it back.** Works for any value, but the type is lost on the way and stated again at the end; a wrong `T` would read memory as the wrong type with no `unsafe` declaration to blame.
 - **Closures as callbacks, with the compiler passing the closure as `user_data`.** Needs a rule for which parameter is the `user_data`, which C states only in documentation.
+- **A C union as a Kavach type with a word after its name** (`type Value union { … }`) or `type Value = c union { … }`. Usable outside `extern c`, but "union" already names Kavach's tagged unions, and a C union has no use outside C.
+- **No union type: several `Ptr` types at one address** (`Ptr.from_int(p.address())`). Works for a union met only through pointers, but can't put one inside a record, give its size, or pass it by value.
 - **`extern c "c" { static environ: … }`**, a new word, or the variable's own type (`const environ: Ptr<Ptr<UInt8>>` meaning the value, read with `environ.get()`). The first adds a keyword; the second hides that every read goes to C's memory.

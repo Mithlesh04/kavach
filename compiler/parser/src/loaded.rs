@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! The members of `extern c "name" { … }` (spec 10.7): C functions and
-//! C variables. And `extern c library Name { fn … }`: the functions of a C
+//! The members of `extern c "name" { … }` (spec 10.7): C functions, C
+//! variables and C unions. And `extern c library Name { fn … }`: the functions of a C
 //! library the program loads while running. The block becomes the type
 //! `Name`: a record holding each function's address (a field no program
 //! can name), with `Name.open(path)` and one method per function.
@@ -35,8 +35,23 @@ impl Parser<'_> {
                 }
                 f.c_variable = true;
                 ItemKind::Fn(f)
+            } else if p.at_word("union") && *p.nth(1) == TokenKind::Ident {
+                // `union Name { … }`: C's union (spec 10.7).
+                p.bump();
+                let name = p.ident("the union's name");
+                let mut body = p.record_body();
+                body.c_union = true;
+                for f in &mut body.fields {
+                    f.is_pub = is_pub;
+                }
+                ItemKind::Type(TypeDecl {
+                    name,
+                    generics: Vec::new(),
+                    implements: Vec::new(),
+                    body: TypeBody::Record(body),
+                })
             } else {
-                p.error_here("expected `fn`, or `const` for a C variable");
+                p.error_here("expected `fn`, `const` for a C variable, or `union`");
                 p.recover_line();
                 return;
             };
@@ -144,6 +159,7 @@ impl Parser<'_> {
             methods,
             invariants: Vec::new(),
             distinct: false,
+            c_union: false,
         };
         Item {
             kind: ItemKind::Type(TypeDecl {

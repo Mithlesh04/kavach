@@ -266,7 +266,7 @@ unsafe {
 
 Inside `unsafe` you can use `Ptr<T>`, `alloc`, `free`, raw pointer arithmetic and calls to C.
 
-A `Ptr<T>` is the address of `T` values in memory Kavach doesn't manage, as C has it. `T` is a number, a `Bool` or a `Ptr`, the types C passes as they are (10.7), or a record of only those. A `Ptr` to a function type is the address of a C function, called with `p.call(…)` ([10.7](10-modules-and-packages/07-interop.md#system-apis-from-c)). Such a record is laid out as C lays out a `struct` with the same fields in the same order: each field at the next offset that is a multiple of its size, and the whole padded to a multiple of its largest field. A record read through a `Ptr` is checked against its `invariant`s, as a new record is (7.3).
+A `Ptr<T>` is the address of `T` values in memory Kavach doesn't manage, as C has it. `T` is a number, a `Bool` or a `Ptr`, the types C passes as they are (10.7), or a record of only those, which may also hold such records and C unions ([10.7](10-modules-and-packages/07-interop.md#system-apis-from-c)). Such a record is laid out as C lays out a `struct` with the same fields in the same order: each field at the next offset that is a multiple of its alignment (a number's size, or the largest alignment inside a record), and the whole padded to a multiple of its largest alignment; a record inside is laid out in its place as it is alone. A record read through a `Ptr` is checked against its `invariant`s, as a new record is (7.3). A `Ptr` to a function type is the address of a C function, called with `p.call(…)` (10.7).
 
 ```kavach
 type Point {
