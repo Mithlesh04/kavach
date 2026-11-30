@@ -31,7 +31,7 @@ fn main() ! Error uses Window {
 | `gpu.screen(win) -> Screen ! GpuError` | What draws into the window `win`, using the program's GPU |
 | `gpu.screen(win, samples: 4) -> Screen ! GpuError` | The same, each pixel drawn from 4 samples, so edges are smooth (14.24.1) |
 | `screen.frame() -> Frame ! GpuError` | The next picture to draw, as big as the window is now. It waits for the screen's next refresh when the last picture isn't shown yet (vsync), so a loop of frames runs at the screen's rate |
-| `frame.clear(r, g, b)` | Fills the picture with one color; each part is a `Float32` from 0 to 1 |
+| `frame.clear(r, g, b)` | Fills the picture with one color; each part is a `Float32` from 0 to 1, and a part outside that is a contract failure |
 | `frame.clear(r, g, b, a)` | The same with opacity `a`, from 0 to 1; 1 when left out. Below 1, what is behind shows through a transparent window (14.22.3), and a canvas keeps it: `frame.clear(0.0, 0.0, 0.0, 0.0)` |
 | `frame.draw(pipeline, vertices)` | Draws `vertices` through `pipeline` (15.3) |
 | `frame.draw(pipeline, vertices, instances: items)` | The same once for each item of `items`, which the vertex fn gets as its second parameter |

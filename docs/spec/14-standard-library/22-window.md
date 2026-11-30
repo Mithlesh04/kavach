@@ -169,17 +169,17 @@ win.set_max_size(1920, 1080)
 |---|---|---|
 | `resizable: Bool` | `true` | Whether a person can resize the window by its border |
 | `position: (x: Int, y: Int)?` | `none` | Where its outer top-left corner goes, in pixels on the desktop; `none` lets the system choose |
-| `min_size: (width: Int, height: Int)?` | `none` | The smallest inside a person can give it, in pixels |
-| `max_size: (width: Int, height: Int)?` | `none` | The largest |
+| `min_size: (width: Int, height: Int)?` | `none` | The smallest inside a person can give it, in pixels; a negative side is a contract failure |
+| `max_size: (width: Int, height: Int)?` | `none` | The largest; a negative side is a contract failure |
 | `always_on_top: Bool` | `false` | Whether it stays above other windows |
 
 | Method | Gives |
 |---|---|
 | `win.position() -> (x: Int, y: Int)` | Where its outer top-left corner is, in pixels on the desktop; `(0, 0)` where the system doesn't say, and once `close()` was called |
 | `win.set_position(x, y)` | Moves it there; a `Moved` event follows |
-| `win.set_size(width, height)` | Asks for an inside of this size; the `Resized` event that follows says the size it got |
-| `win.set_min_size(width, height)` | The smallest inside a person can give it; `0` on a side removes that side's limit |
-| `win.set_max_size(width, height)` | The largest; `0` on a side removes that side's limit |
+| `win.set_size(width, height)` | Asks for an inside of this size, each side at least 1 (less is a contract failure); the `Resized` event that follows says the size it got |
+| `win.set_min_size(width, height)` | The smallest inside a person can give it; `0` on a side removes that side's limit, and a negative side is a contract failure |
+| `win.set_max_size(width, height)` | The largest; `0` on a side removes that side's limit, and a negative side is a contract failure |
 | `win.set_resizable(on)` | Whether a person can resize it by its border |
 | `win.set_always_on_top(on)` | Whether it stays above other windows |
 
@@ -365,8 +365,8 @@ A dialog, a menu or a list that drops down belongs to another window, its owner.
 | Named argument of `window.open` | Default | Gives |
 |---|---|---|
 | `owner: AppWindow?` | `none` | The window this one belongs to: it closes when its owner closes, and stays above it where the system can |
-| `popup: Bool` | `false` | A menu, a list or a tooltip: no title bar or border, and not in the task bar |
-| `modal: Bool` | `false` | Its owner takes no input while it is open, as a dialog that must be answered first. It needs an `owner` |
+| `popup: Bool` | `false` | A menu, a list or a tooltip: no title bar or border; on Windows also not in the task bar (the systems differ, below) |
+| `modal: Bool` | `false` | A dialog that must be answered first: on Windows its owner takes no input while it is open (the systems differ, below). It needs an `owner` |
 
 ```kavach
 // A menu just under a button at (x, y) of the editor's window, 24 pixels high.
@@ -377,7 +377,7 @@ const ask = try window.open("Save changes?", 400, 160, owner: editor, modal: tru
 
 - **Positions count from the owner.** For a window with an owner, `position`, `position()` and `set_position` count from the top-left corner of the owner's inside, so a menu opens where its button is wherever the owner is.
 - Closing the owner closes the windows it owns, on every system: their `size()` is `(0, 0)` and they have no more events.
-- When a modal window closes, its owner takes input again.
+- When a modal window closes, its owner takes input again (on Windows, the one system that blocks it).
 - `modal: true` without an `owner` is a contract failure.
 - **Windows** keeps an owned window above its owner and hides it while its owner is minimized, and blocks the owner of a modal window. **X11** places a popup where it is asked, above other windows; an owned window that is not a popup is a separate window there, and its owner is not blocked. On **Wayland** and **macOS**, each opens as a separate window, and Wayland places it where it chooses.
 
