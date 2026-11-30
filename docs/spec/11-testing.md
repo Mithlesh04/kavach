@@ -49,13 +49,39 @@ Some functions get no generated arguments. The report lists each as **not genera
 - a generic function, or a method of a generic type;
 - a parameter whose values can't be generated, such as a record holding a `Shared`, unless its type has a `Sample` (11.3), or a standard library type that holds something open, such as an `AppWindow`, a `Frame` or a `FileWriter`: only its module's functions make one, so a made-up one would name nothing;
 - a capability with no fake yet (11.5);
-- a C function (10.7), or a function a generated case found reaching C or raw memory (`alloc`, `*p`, 6.4): they run only in native code.
+- a C function (10.7), or a function a generated case found reaching C or raw memory (`alloc`, `*p`, 6.4): they run only in native code, and generated values are made in the interpreter. Such a function is checked by its examples and `test` blocks, which run in native code.
 
-An `example` whose call reaches C or raw memory isn't run either, for the same reason: the report lists it as **not run**, with that reason, and it doesn't fail `kavach test`. So a function wrapping a C library can carry examples as documentation; they are checked once tests can run in native code. The report shows it as:
+**Tests that reach C run in native code.** An `example` or a `test` block that reaches C or raw memory, directly or through the functions it calls, can't run in the interpreter. `kavach test` finds them as it runs them: each stops at its first C call. It then builds all of them as one native program, as `kavach build` builds (10.9), and runs each test in a process of its own, so a panic, or a crash inside C, stops only that test. Their results join the report in their places, with the same lines and the same counts:
+
+```kavach
+extern c "m" {
+    fn erf(x: Float) -> Float
+}
+
+fn error_function(x: Float) -> Float
+    example error_function(0.0) == 0.0     // checked in native code
+{
+    unsafe { erf(x) }
+}
+
+test "erf is odd" {
+    assert error_function(-1.0) == -error_function(1.0)
+}
+```
 
 ```
-  not run: error_function: example error_function(0.0) == 0.0: reaches C or raw memory, which run only in native code (10.7, 6.4)
+✓ error_function: example error_function(0.0) == 0.0
+✓ test "erf is odd"
+2 passed, 0 failed
 ```
+
+- Native code has none of the fakes of 11.5 yet. Its output is captured, as the interpreter's is, but nothing else real may be reached. So a test that reaches C and uses any capability but `Console`, directly or through calls (the clock and random numbers too), or that is given one with `with`, isn't run. The report lists it as **not run**, with the reason, and it doesn't fail `kavach test`: `needs the Fs fake, which native code doesn't have yet`.
+- When native code can't be built here, because there is no linker or C compiler (10.9) or the native compiler doesn't support something the program uses yet, each of these tests is listed as **not run**, with why:
+
+  ```
+    not run: error_function: example error_function(0.0) == 0.0: reaches C or raw memory, and native code can't be built here: can't find the linker `cc`, …
+  ```
+- A native test that runs past sixty times `time_budget` is stopped, and fails (11.9).
 
 When no generated input meets a function's `require`, its `example`s are what checks it. The report says "checked by its examples only", or warns when it has none.
 
@@ -405,4 +431,5 @@ If a crash still reaches production, it stays contained: a panic stops only the 
 - Default `cases` per function: is 200 the right balance between speed and confidence?
 - For a maintainer's review (11.5, 11.8, chosen 2026-11-30): the `Window` and `Input` fakes. A fake window's generated events end with `Closed` after 0 to 24 events, and none come after it, so window loops end; a program that ignores `Closed` loops until its time budget. Frames drawn to a fake window are dropped, not kept: pictures are checked by drawing into a canvas, which stays the real GPU's, as it shows nothing. A `test` block gets the real windows unless it says `with Window = fake`, as for `Fs`. Scripted events go to the first window opened, one a call; input events before `listen_input()` are lost, as on a real window. Dialogs under the fake are cancelled. `win.title()` and `win.cursor()` getters, to check what was set, are left for later. Values of a standard library type that holds something open (it implements `Drop`) are not generated (11.2), so a function taking a `Frame` or an `AppWindow` is checked by examples and `test` blocks.
 - Under `kavach test`, a pipeline made only in a `test` block or a method, not in a top-level function, gets no shaders yet: make it in a function the test calls.
+- For a maintainer's review (11.2, built 2026-11-30): tests that reach C are found by running them. Each stops at its first C call in the interpreter, then runs again from its start in native code, so a test that reaches C only on some paths is found only when it takes one. Each native test is a process of its own: a crash inside C can't be caught inside the program, and a process keeps it to its test. The program is built as `kavach build` builds, with the same backend. Native code has no fakes yet, so any capability but `Console` keeps a test from running there, the clock and random numbers too. Generated cases for a function that reaches C are still not made: generated values live in the interpreter, and shrinking would build the program again for each try.
 - Found cases of a file in no project (11.4, chosen 2026-11-22, for a maintainer's review): saved beside the file, as Rust's proptest saves its regressions beside the source, rather than not saved at all. Conformance tests are no exception; their runner checks them in memory and saves nothing.
