@@ -42,6 +42,12 @@ impl<'a> Lowerer<'a> {
                 return Some(self.at(K::Unary(UnOp::BitNot, Box::new(x)), ty, line));
             }
             "compare" => return self.compare(values, line),
+            // A whole number's `x.pow(n)` is `x ** n` (14.2).
+            "pow" if values[0].ty.is_int() => {
+                let r = values.pop()?;
+                let l = values.pop()?;
+                return Some(self.power(l, r, line));
+            }
             _ => return None,
         };
         let r = values.pop()?;

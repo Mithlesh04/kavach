@@ -234,6 +234,9 @@ impl Checker<'_> {
                     "checked_add" | "checked_sub" | "checked_mul" | "checked_div" => {
                         sig(vec![t.clone()], opt(t))
                     }
+                    "checked_pow" if crate::more_methods::sized_int(&t) => {
+                        sig(vec![t.clone()], opt(t))
+                    }
                     _ => None,
                 }
             }

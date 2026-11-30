@@ -161,6 +161,22 @@ pub fn sign(x: f64) -> f64 {
     }
 }
 
+/// `count_ones` (`which` 0), `leading_zeros` (1) or `trailing_zeros` (2)
+/// of the low `width` bits of `x`, a whole number of that width (spec
+/// 14.2), in two's complement: the width for 0.
+pub fn bit_count(x: u64, width: u32, which: i64) -> i64 {
+    let x = if width >= 64 {
+        x
+    } else {
+        x & ((1 << width) - 1)
+    };
+    i64::from(match which {
+        0 => x.count_ones(),
+        1 => x.leading_zeros() - (64 - width.min(64)),
+        _ => x.trailing_zeros().min(width),
+    })
+}
+
 /// `a * b + c`, rounded once.
 pub fn fma(a: f64, b: f64, c: f64) -> f64 {
     libm::fma(a, b, c)

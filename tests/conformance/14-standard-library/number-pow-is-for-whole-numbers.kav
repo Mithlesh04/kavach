@@ -1,0 +1,8 @@
+// Rule: `x.pow(n)` is a method of whole numbers; a float has `math.pow(x, y)` and `**` instead.
+// Spec: 14.2
+// expect compile error
+
+fn main() {
+    const x = 2.5
+    print(x.pow(2.0))        // error: `Float` has no method `pow`
+}

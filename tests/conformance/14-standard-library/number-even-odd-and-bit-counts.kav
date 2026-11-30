@@ -1,0 +1,20 @@
+// Rule: Whole numbers have `is_even`, `is_odd`, `count_ones`, `leading_zeros` and `trailing_zeros`, the counts over the type's width in two's complement, the width for 0.
+// Spec: 14.2
+// expect output: true false true true false
+// expect output: 2 4 2
+// expect output: 64 0 64 64
+// expect output: 8 0 8 3 29 32
+// expect output: 1 0 63
+
+fn main() {
+    print(`{4.is_even()} {4.is_odd()} {(-3).is_odd()} {0.is_even()} {(-8).is_odd()}`)
+    const b: UInt8 = 12
+    print(`{b.count_ones()} {b.leading_zeros()} {b.trailing_zeros()}`)
+    print(`{(-1).count_ones()} {(-1).leading_zeros()} {0.leading_zeros()} {0.trailing_zeros()}`)
+    const m: Int8 = -1
+    const z: Int8 = 0
+    const u: UInt32 = 7
+    print(`{m.count_ones()} {m.leading_zeros()} {z.trailing_zeros()} {u.count_ones()} {u.leading_zeros()} {UInt32(0).trailing_zeros()}`)
+    const top: UInt64 = 9_223_372_036_854_775_808
+    print(`{top.count_ones()} {top.leading_zeros()} {top.trailing_zeros()}`)
+}

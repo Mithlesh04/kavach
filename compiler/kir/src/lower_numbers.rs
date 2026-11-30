@@ -209,4 +209,50 @@ impl Lowerer<'_> {
         };
         self.at(kind, t, line)
     }
+
+    /// `x.is_even()`, `x.is_odd()` (a test of the lowest bit), and
+    /// `x.count_ones()`, `leading_zeros()` and `trailing_zeros()` (the
+    /// runtime's `IntBitCount`, given the width), for whole numbers
+    /// (spec 14.2); `None` for any other method.
+    pub(crate) fn whole_bits(
+        &self,
+        name: &str,
+        values: &[ir::Expr],
+        line: u32,
+    ) -> Option<ir::Expr> {
+        let x = values.first()?.clone();
+        let t = x.ty;
+        let which = match name {
+            "is_even" | "is_odd" => {
+                let one = self.at(K::Int(1), t, line);
+                let low = self.at(
+                    K::Binary(BinOp::BitAnd, Box::new(x), Box::new(one)),
+                    t,
+                    line,
+                );
+                let op = if name == "is_odd" {
+                    BinOp::Ne
+                } else {
+                    BinOp::Eq
+                };
+                let zero = self.at(K::Int(0), t, line);
+                return Some(self.at(
+                    K::Binary(op, Box::new(low), Box::new(zero)),
+                    Type::Bool,
+                    line,
+                ));
+            }
+            "count_ones" => 0,
+            "leading_zeros" => 1,
+            "trailing_zeros" => 2,
+            _ => return None,
+        };
+        let int = |n: i128| self.at(K::Int(n), Type::I64, line);
+        let args = vec![x, int(i128::from(t.bits())), int(which)];
+        Some(self.at(
+            K::Rt(crate::rt_op::RtOp::IntBitCount, args),
+            Type::I64,
+            line,
+        ))
+    }
 }

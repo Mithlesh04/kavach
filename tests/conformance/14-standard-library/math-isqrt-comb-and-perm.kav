@@ -1,0 +1,13 @@
+// Rule: `math.isqrt(n)` is the whole square root; `math.comb(n, k)` and `math.perm(n, k)` count the ways to choose `k` of `n` things without and with their order, 0 when `k` is above `n`.
+// Spec: 14.5
+// expect output: 0 1 4 4 3037000499
+// expect output: 10 0 1 7219428434016265740
+// expect output: 20 0 1 2432902008176640000
+
+use std.math
+
+fn main() {
+    print(`{math.isqrt(0)} {math.isqrt(1)} {math.isqrt(16)} {math.isqrt(24)} {math.isqrt(9_223_372_036_854_775_807)}`)
+    print(`{math.comb(5, 2)} {math.comb(5, 6)} {math.comb(7, 0)} {math.comb(66, 33)}`)
+    print(`{math.perm(5, 2)} {math.perm(5, 6)} {math.perm(9, 0)} {math.perm(20, 20)}`)
+}

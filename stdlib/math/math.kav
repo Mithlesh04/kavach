@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-// std.math (spec 14.5): the parts written in Kavach. `sqrt`, `pow` and
-// the rounding functions, and `pi` and `e`, come from the runtime.
+// std.math (spec 14.5): the parts written in Kavach. The functions of
+// floats, `abs`, `min`, `max` and `clamp`, and the constants come from
+// the runtime.
 
 /// The greatest common divisor of two numbers that are not negative.
 pub fn gcd(a: Int, b: Int) -> Int
@@ -50,6 +51,73 @@ pub fn factorial(n: Int) -> Int
     let out = 1
     for i in 2..=n {
         out *= i
+    }
+    out
+}
+
+/// The whole square root of `n`: the largest whole number whose square
+/// is at most `n` (spec 14.5). Newton's steps, in whole numbers only,
+/// from above: each is smaller, until the next one isn't.
+pub fn isqrt(n: Int) -> Int
+    require n >= 0
+    ensure result >= 0
+    example isqrt(0) == 0
+    example isqrt(17) == 4
+    example isqrt(16) == 4
+    example isqrt(9_223_372_036_854_775_807) == 3_037_000_499
+{
+    if n < 2 {
+        return n
+    }
+    let x = n / 2 + 1
+    let y = (x + n / x) / 2
+    while y < x {
+        x = y
+        y = (x + n / x) / 2
+    }
+    x
+}
+
+/// The ways to choose `k` of `n` things, in any order (spec 14.5): 0 when
+/// `k` is above `n`. A result past `Int` panics, as `*` does.
+pub fn comb(n: Int, k: Int) -> Int
+    require n >= 0
+    require k >= 0
+    example comb(5, 2) == 10
+    example comb(5, 6) == 0
+    example comb(66, 33) == 7_219_428_434_016_265_740
+{
+    if k > n {
+        return 0
+    }
+    const j = k.min(n - k)
+    let out = 1
+    for i in 0..j {
+        // `out` is comb(n, i), and `i + 1` divides `out * (n - i)`. What
+        // it shares with `out` comes out first, so the product is
+        // comb(n, i + 1) itself, which grows with `i`: it overflows only
+        // when the result doesn't fit.
+        const g = gcd(out, i + 1)
+        out = (out / g) * ((n - i) / ((i + 1) / g))
+    }
+    out
+}
+
+/// The ways to choose `k` of `n` things in order (spec 14.5): 0 when `k`
+/// is above `n`. A result past `Int` panics, as `*` does.
+pub fn perm(n: Int, k: Int) -> Int
+    require n >= 0
+    require k >= 0
+    example perm(5, 2) == 20
+    example perm(5, 6) == 0
+    example perm(20, 20) == 2_432_902_008_176_640_000
+{
+    if k > n {
+        return 0
+    }
+    let out = 1
+    for i in 0..k {
+        out *= n - i
     }
     out
 }

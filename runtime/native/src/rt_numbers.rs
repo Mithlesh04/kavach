@@ -36,6 +36,8 @@ pub fn int_method(op: RtOp, a: i64, b: i64, code: i64) -> i64 {
         RtOp::WrappingAdd | RtOp::CheckedAdd => n.checked_add(m),
         RtOp::WrappingSub | RtOp::CheckedSub => n.checked_sub(m),
         RtOp::WrappingMul | RtOp::CheckedMul => n.checked_mul(m),
+        RtOp::CheckedPow if m < 0 => None,
+        RtOp::CheckedPow => kavach_runtime_core::int_pow(n, m),
         _ if m == 0 => None,
         _ => n.checked_div(m),
     };

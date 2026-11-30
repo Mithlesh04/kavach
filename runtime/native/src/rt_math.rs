@@ -30,10 +30,12 @@ pub(crate) fn float_op(op: RtOp, a: i64, b: i64) -> i64 {
 }
 
 /// `math.fma(a, b, c)` and `math.round(x, places)` (`c` 1 for a
-/// `Float32`), as bits; places below 0 panic.
+/// `Float32`), as bits; places below 0 panic. And a whole number's
+/// `count_ones` and the others (`IntBitCount`).
 pub(crate) fn more(op: RtOp, a: i64, b: i64, c: i64, line: i32) -> i64 {
     let float = |slot: i64| f64::from_bits(slot as u64);
     let got = match op {
+        RtOp::IntBitCount => return math::bit_count(a as u64, b as u32, c),
         RtOp::MathFma => math::fma(float(a), float(b), float(c)),
         _ => math::round_to(float(a), b, c == 1)
             .unwrap_or_else(|message| crate::rt::panic_with(&message, line)),

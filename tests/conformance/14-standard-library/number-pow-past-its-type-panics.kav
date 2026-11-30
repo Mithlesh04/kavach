@@ -1,0 +1,13 @@
+// Rule: `x.pow(n)` panics when the result doesn't fit `x`'s type, as `x ** n` does.
+// Spec: 14.2
+// expect output: 64
+// expect panic
+
+fn power(x: Int8, n: Int8) -> Int8 {
+    x.pow(n)
+}
+
+fn main() {
+    print(power(2, 6))
+    print(power(2, 7))
+}

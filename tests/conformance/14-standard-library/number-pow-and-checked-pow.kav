@@ -1,0 +1,13 @@
+// Rule: A whole number's `x.pow(n)` is `x ** n`; `x.checked_pow(n)` is `none` where `x ** n` would panic: a result past the type, or a negative `n`.
+// Spec: 14.2
+// expect output: 1024 64 -27
+// expect output: none 64 none 1
+// expect output: 4294967296
+
+fn main() {
+    const two: Int8 = 2
+    print(`{2.pow(10)} {two.pow(6)} {(-3).pow(3)}`)
+    print(`{two.checked_pow(7)} {two.checked_pow(6) ?? 0} {2.checked_pow(-1)} {5.checked_pow(0) ?? 0}`)
+    const big: UInt64 = 65536
+    print(big.pow(2))
+}

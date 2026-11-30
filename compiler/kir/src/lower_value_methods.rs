@@ -171,6 +171,7 @@ impl<'a> Lowerer<'a> {
             (None, "checked_sub") if is_int => RtOp::CheckedSub,
             (None, "checked_mul") if is_int => RtOp::CheckedMul,
             (None, "checked_div") if is_int => RtOp::CheckedDiv,
+            (None, "checked_pow") if is_int => RtOp::CheckedPow,
             (Some(Shape::Optional(_)), "unwrap") => {
                 return Ok(ir::Expr {
                     kind: K::Unwrap(Box::new(values.remove(0))),

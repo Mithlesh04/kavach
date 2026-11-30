@@ -170,6 +170,13 @@ impl Checker<'_> {
                     sig(vec![t.clone()], t.clone())
                 }
                 "bit_not" if matches!(t, Ty::Prim(p) if p.is_int()) => sig(vec![], t.clone()),
+                // Whole numbers of a fixed size (spec 14.2): `x ** n`, and
+                // what their bits hold.
+                "pow" if sized_int(t) => sig(vec![t.clone()], t.clone()),
+                "is_even" | "is_odd" if sized_int(t) => sig(vec![], boolean.clone()),
+                "count_ones" | "leading_zeros" | "trailing_zeros" if sized_int(t) => {
+                    sig(vec![], int.clone())
+                }
                 _ => None,
             },
             // `Bool` meets `BitAnd`, `BitOr` and `BitNot` (spec 2.16).
@@ -251,4 +258,9 @@ impl Checker<'_> {
             _ => None,
         }
     }
+}
+
+/// `Int`, `Int8` … `UInt64`: a whole number of 8, 16, 32 or 64 bits.
+pub(crate) fn sized_int(t: &Ty) -> bool {
+    matches!(t, Ty::Prim(p) if p.is_int() && !matches!(p, Prim::Bits(..) | Prim::Ranged(..)))
 }

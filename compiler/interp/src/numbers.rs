@@ -41,6 +41,8 @@ impl<'a> Interp<'a> {
             "mul" => Some(BinaryOp::Mul),
             "div" => Some(BinaryOp::Div),
             "rem" => Some(BinaryOp::Rem),
+            // For whole numbers, `x.pow(n)` is `x ** n` (14.2).
+            "pow" => Some(BinaryOp::Pow),
             "bit_and" => Some(BinaryOp::BitAnd),
             "bit_or" => Some(BinaryOp::BitOr),
             _ => None,
@@ -81,6 +83,26 @@ impl<'a> Interp<'a> {
                 }
             }
             (Value::Float(f), "abs") => Value::Float(f.abs()),
+            (Value::Int(n, _), "is_even" | "is_odd") => {
+                Value::Bool((n % 2 != 0) == (name == "is_odd"))
+            }
+            (Value::Int(n, p), "count_ones" | "leading_zeros" | "trailing_zeros") => {
+                let which = ["count_ones", "leading_zeros"]
+                    .iter()
+                    .position(|w| *w == name);
+                let width = match p {
+                    Prim::Int8 | Prim::UInt8 => 8,
+                    Prim::Int16 | Prim::UInt16 => 16,
+                    Prim::Int32 | Prim::UInt32 => 32,
+                    _ => 64,
+                };
+                let count = kavach_runtime_core::math::bit_count(
+                    *n as u64,
+                    width,
+                    which.unwrap_or(2) as i64,
+                );
+                Value::Int(i128::from(count), Prim::Int)
+            }
             // `x - floor(x)`, as WGSL's `fract` (spec 14.2).
             (Value::Float(f), "fract") => Value::Float(f - f.floor()),
             (Value::Float32(f), "fract") => Value::Float32(f - f.floor()),

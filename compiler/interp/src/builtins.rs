@@ -263,6 +263,8 @@ impl<'a> Interp<'a> {
                     "wrapping_mul" | "checked_mul" => n.checked_mul(m),
                     "checked_div" if m == 0 => None,
                     "checked_div" => n.checked_div(m),
+                    "checked_pow" if m < 0 => None,
+                    "checked_pow" => kavach_runtime_core::int_pow(n, m),
                     _ => {
                         return Err(
                             self.panic(format!("{} has no method `{name}`", p.name()), span)

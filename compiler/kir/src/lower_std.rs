@@ -237,6 +237,11 @@ impl<'a> Lowerer<'a> {
             wide.push(self.at(K::Int(i128::from(recv == Type::F32)), Type::I64, line));
             return Some(Ok(self.at(K::Rt(RtOp::FloatNear, wide), ty, line)));
         }
+        if recv.is_int()
+            && let Some(e) = self.whole_bits(name, &values, line)
+        {
+            return Some(Ok(e));
+        }
         if recv.is_int() && matches!(name, "div_floor" | "mod") {
             return Some(Ok(self.floor_method(name, values, line)));
         }

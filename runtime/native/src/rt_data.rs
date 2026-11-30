@@ -197,7 +197,9 @@ pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line:
         }
         RtOp::IntPow => crate::rt::int_pow(a, b, result, line),
         op if crate::rt_math::takes(op) => crate::rt_math::float_op(op, a, b),
-        RtOp::MathFma | RtOp::FloatRoundTo => crate::rt_math::more(op, a, b, c, line),
+        RtOp::MathFma | RtOp::FloatRoundTo | RtOp::IntBitCount => {
+            crate::rt_math::more(op, a, b, c, line)
+        }
         RtOp::DisplayRegister => crate::rt_display::register(a, b),
         // `inout` values handed back past a call (`kir/src/inout_stash.rs`).
         RtOp::InoutStash => {
@@ -292,7 +294,8 @@ pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line:
         | RtOp::CheckedAdd
         | RtOp::CheckedSub
         | RtOp::CheckedMul
-        | RtOp::CheckedDiv => crate::rt_numbers::int_method(op, a, b, code),
+        | RtOp::CheckedDiv
+        | RtOp::CheckedPow => crate::rt_numbers::int_method(op, a, b, code),
         RtOp::CheckedFits => i64::from(crate::rt_numbers::fits(a, b, c)),
         RtOp::ListSet => crate::rt_maps::list_set(a, b, c, line),
         RtOp::ListSwap => crate::lists::swap_checked(a, b, c, line),

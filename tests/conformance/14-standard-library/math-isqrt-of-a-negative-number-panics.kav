@@ -1,0 +1,15 @@
+// Rule: `math.isqrt(n)` takes an `n` not below 0: a negative one breaks its contract, a panic.
+// Spec: 14.5
+// expect output: 3
+// expect panic
+
+use std.math
+
+fn root(n: Int) -> Int {
+    math.isqrt(n)
+}
+
+fn main() {
+    print(root(9))
+    print(root(-9))
+}

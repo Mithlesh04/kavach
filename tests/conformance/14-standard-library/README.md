@@ -127,6 +127,10 @@ The tests are listed in five files, by area:
 | 14.2 | [list-sort-orders-chars-decimals-and-sized-numbers.kav](list-sort-orders-chars-decimals-and-sized-numbers.kav) | `sort` orders characters by code point and numbers by value, for negatives, infinities, sized whole numbers and `Decimal` too. | runs |
 | 14.2 | [number-abs-of-the-smallest-int8-panics.kav](number-abs-of-the-smallest-int8-panics.kav) | `abs` of a sized whole number's smallest value doesn't fit in its type, so it panics, as for `Int`. | panic |
 | 14.2 | [number-abs-on-every-number-type.kav](number-abs-on-every-number-type.kav) | `abs` gives the absolute value for every number type: sized whole numbers, `Float32` and `Decimal`, keeping the type. | runs |
+| 14.2 | [number-pow-and-checked-pow.kav](number-pow-and-checked-pow.kav) | A whole number's `x.pow(n)` is `x ** n`; `x.checked_pow(n)` is `none` where `x ** n` would panic: a result past the type, or a negative `n`. | runs |
+| 14.2 | [number-pow-past-its-type-panics.kav](number-pow-past-its-type-panics.kav) | `x.pow(n)` panics when the result doesn't fit `x`'s type, as `x ** n` does. | panic |
+| 14.2 | [number-pow-is-for-whole-numbers.kav](number-pow-is-for-whole-numbers.kav) | `x.pow(n)` is a method of whole numbers; a float has `math.pow(x, y)` and `**` instead. | compile error |
+| 14.2 | [number-even-odd-and-bit-counts.kav](number-even-odd-and-bit-counts.kav) | Whole numbers have `is_even`, `is_odd`, `count_ones`, `leading_zeros` and `trailing_zeros`, the counts over the type's width in two's complement, the width for 0. | runs |
 | 14.2 | [number-clamp-keeps-both-ends.kav](number-clamp-keeps-both-ends.kav) | `x.clamp(lo, hi)` limits `x` to `lo..=hi`, both ends included, for sized whole numbers and `Decimal` too. | runs |
 | 14.2 | [number-div-floor-and-mod-fit-together.kav](number-div-floor-and-mod-fit-together.kav) | For whole numbers, `x.div_floor(n) * n + x.mod(n)` is `x`, and `x.mod(n)` is 0 or has the sign of `n` and is smaller than `n`, sized types included. | runs |
 | 14.2 | [number-div-floor-is-only-for-whole-numbers.kav](number-div-floor-is-only-for-whole-numbers.kav) | `div_floor` is for whole numbers; on a `Float` it is a compile error. | compile error |
@@ -256,6 +260,9 @@ The tests are listed in five files, by area:
 | 14.5 | [math-trunc-sign-and-copysign.kav](math-trunc-sign-and-copysign.kav) | `math.trunc` drops the digits after the point toward zero; `math.sign` gives -1, 0 or 1 (0 for both zeros, `NaN` for `NaN`); `math.copysign(x, y)` gives `x` with `y`'s sign. | runs |
 | 14.5 | [math-fma-rounds-once.kav](math-fma-rounds-once.kav) | `math.fma(a, b, c)` is `a * b + c` rounded once, not twice. | runs |
 | 14.5 | [math-degrees-and-radians.kav](math-degrees-and-radians.kav) | `math.to_radians` and `math.to_degrees` turn degrees into radians and back, by one multiplication. | runs |
+| 14.5 | [math-isqrt-comb-and-perm.kav](math-isqrt-comb-and-perm.kav) | `math.isqrt(n)` is the whole square root; `math.comb(n, k)` and `math.perm(n, k)` count the ways to choose `k` of `n` things without and with their order, 0 when `k` is above `n`. | runs |
+| 14.5 | [math-comb-past-int-panics.kav](math-comb-past-int-panics.kav) | `math.comb(n, k)` panics when the result doesn't fit in `Int`, as `*` does. | panic |
+| 14.5 | [math-isqrt-of-a-negative-number-panics.kav](math-isqrt-of-a-negative-number-panics.kav) | `math.isqrt(n)` takes an `n` not below 0: a negative one breaks its contract, a panic. | panic |
 | 14.6 | [cli-parse-reads-options.kav](cli-parse-reads-options.kav) | cli.parse reads options into a record; fields with defaults are optional. | runs |
 | 14.6 | [cli-parse-reports-missing-options.kav](cli-parse-reports-missing-options.kav) | A field with no default is a required option; cli.parse says which is missing, then the usage. | runs |
 | 14.6 | [cli-parse-reads-a-command.kav](cli-parse-reads-a-command.kav) | cli.parse into a union reads the first argument as the command and the rest as its options. | runs |
