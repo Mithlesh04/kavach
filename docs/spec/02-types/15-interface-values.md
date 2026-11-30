@@ -40,6 +40,14 @@ print(shape is Shape.Circle)                                 // a declared union
 ```
 
 - Narrowing holds for a name the block doesn't assign to. For an inline union, `else` narrows to the members left.
+- A generic type's arguments are part of the check: a `Slot<String>` is not a `Slot<Int>`. Inside a generic function, `s is Slot<T>` checks the call's `T`:
+
+```kavach
+const hooks: [Hook] = [Slot(value: "a"), Slot(value: 7)]
+for h in hooks {
+    if h is Slot<Int> { print(h.value + 1) }   // 8: only the `Slot<Int>` passes
+}
+```
 - A check the compiler can already answer is a warning: `b is Name` where `b` is a `Name` is always true. The warning names the value checked: `` `n` is an `Int`, so this is always true ``.
 - `is` is a keyword only between a value and a type (1.6).
 - On an optional that is not an inline union's, `x is T` is a compile error that says to compare with `none` (2.7), as the check could mean either (for a maintainer's review).

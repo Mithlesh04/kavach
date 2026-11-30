@@ -1,0 +1,82 @@
+// Rule: `x is T` checks a generic type's arguments too: a `Slot<String>` is not a `Slot<Int>`, inside a generic function as well.
+// Spec: 2.15
+// expect output: 7
+// expect output: 2
+// expect output: 1
+// expect output: 0
+// expect output: [3]
+// expect output: 1
+// expect output: 5
+
+interface Hook {
+    fn name(self) -> String
+}
+
+type Slot<T>: Hook {
+    value: T
+
+    fn name(self) -> String { "slot" }
+}
+
+type Maybe<T> = Got(value: T) | Nothing
+
+extend<T> Maybe<T>: Hook {
+    fn name(self) -> String { "maybe" }
+}
+
+fn first_int(hooks: [Hook]) -> Int? {
+    for h in hooks {
+        if h is Slot<Int> {
+            return h.value
+        }
+    }
+    return none
+}
+
+fn count_of<T>(hooks: [Hook]) -> Int {
+    let n = 0
+    for h in hooks {
+        if h is Slot<T> {
+            n += 1
+        }
+    }
+    n
+}
+
+fn main() {
+    const hooks: [Hook] = [Slot(value: "a"), Slot(value: 7), Slot(value: 9)]
+    print(first_int(hooks) ?? -1)
+    print(count_of<Int>(hooks))
+    print(count_of<String>(hooks))
+    print(count_of<Bool>(hooks))
+
+    // Through nested generic types.
+    const lists: [Hook] = [Slot(value: ["x"]), Slot(value: [3])]
+    for h in lists {
+        if h is Slot<[Int]> {
+            print(h.value)
+        }
+    }
+
+    // A generic union's value.
+    const maybes: [Hook] = [Maybe.Got(value: "b"), Maybe.Got(value: 5)]
+    print(count_maybe_ints(maybes))
+    for h in maybes {
+        if h is Maybe<Int> {
+            match h {
+                Maybe.Got(value) => print(value)
+                Maybe.Nothing => print(0)
+            }
+        }
+    }
+}
+
+fn count_maybe_ints(hooks: [Hook]) -> Int {
+    let n = 0
+    for h in hooks {
+        if h is Maybe<Int> {
+            n += 1
+        }
+    }
+    n
+}

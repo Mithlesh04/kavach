@@ -97,12 +97,102 @@ impl<'a> Interp<'a> {
         };
         Ok(Value::Bool(match test {
             TypeTest::Member(tag) => matches!(&v, Value::Member(t, _) if t == tag),
-            TypeTest::Type(ty) => holds(&v, ty),
+            TypeTest::Type(ty) => {
+                // `s is Slot<T>` in a generic function: the call's `T`.
+                let ty = self.concrete(ty);
+                holds(&v, &ty) && self.args_fit(&v, &ty)
+            }
             TypeTest::Variant(name) => {
                 matches!(&v, Value::Variant { name: n, .. } if **n == **name)
             }
             TypeTest::Always(b) => *b,
         }))
+    }
+}
+
+impl<'a> Interp<'a> {
+    /// Whether record or union value `v`, of generic type `ty`'s
+    /// definition, has `ty`'s type arguments: a `Slot<String>` is not a
+    /// `Slot<Int>` (spec 2.15). Values carry no type arguments here, so
+    /// each field whose type has a parameter is checked against the type
+    /// put in for it, as native code checks the type itself.
+    pub(crate) fn args_fit(&self, v: &Value<'a>, ty: &Ty) -> bool {
+        let Ty::Adt(d, args) = ty else {
+            return true;
+        };
+        if args.is_empty() {
+            return true;
+        }
+        let params = self.type_params(*d, args);
+        let (owner, fields) = match v {
+            Value::Record { def, fields, .. } => (*def, fields),
+            Value::Variant { name, fields, .. } => {
+                let decl = self.unions.get(d).map(|u| &u.body);
+                let Some(kavach_ast::TypeBody::Union(variants)) = decl else {
+                    return true;
+                };
+                let found = variants.iter().find(|x| *x.name.name == **name);
+                let owner = found.and_then(|x| self.decl.get(&x.name.span.start));
+                match owner {
+                    Some(&owner) => (owner, fields),
+                    None => return true,
+                }
+            }
+            _ => return true,
+        };
+        fields.iter().all(|f| match self.field_ty(owner, &f.name) {
+            Some(t) => self.fits(&f.value, &crate::generics::subst(&t, &params)),
+            None => true,
+        })
+    }
+
+    /// Whether `v`, inside a generic value, fits type `ty`. Only what a
+    /// value shows is checked: an empty list fits a list of any type.
+    fn fits(&self, v: &Value<'a>, ty: &Ty) -> bool {
+        match (v, ty) {
+            (_, Ty::Sized(t, ..) | Ty::Frozen(t, ..)) => self.fits(v, t),
+            (Value::None, Ty::Optional(_)) => true,
+            (_, Ty::Optional(t)) => self.fits(v, t),
+            (_, Ty::Adt(d, _)) if self.records.contains_key(d) => {
+                matches!(v, Value::Record { def, .. } if def == d) && self.args_fit(v, ty)
+            }
+            (_, Ty::Adt(d, _)) if self.unions.contains_key(d) => {
+                matches!(v, Value::Variant { union, .. } if union == d) && self.args_fit(v, ty)
+            }
+            (Value::List(items), Ty::List(t)) => items.iter().all(|x| self.fits(x, t)),
+            (Value::Set(m), Ty::Set(t)) => m.entries.iter().all(|(k, _)| self.fits(k, t)),
+            (Value::Map(m), Ty::Map(kt, vt)) => {
+                (m.entries.iter()).all(|(k, x)| self.fits(k, kt) && self.fits(x, vt))
+            }
+            (Value::Tuple(vs), Ty::Tuple(ts)) => {
+                vs.len() == ts.len() && vs.iter().zip(ts).all(|(x, t)| self.fits(x, t))
+            }
+            // An anonymous record (spec 2.14): its fields by name.
+            (Value::Record { def, fields, .. }, Ty::Anon(ts)) if *def == usize::MAX => {
+                fields.len() == ts.len()
+                    && fields.iter().all(|f| {
+                        (ts.iter().find(|(n, _)| **n == *f.name))
+                            .is_some_and(|(_, t)| self.fits(&f.value, t))
+                    })
+            }
+            (Value::Member(tag, _), Ty::Union(members)) => {
+                members.contains(&self.c.unions.members[*tag as usize])
+            }
+            // A value of another kind than the type's.
+            (
+                _,
+                Ty::Prim(_)
+                | Ty::List(_)
+                | Ty::Set(_)
+                | Ty::Map(..)
+                | Ty::Tuple(_)
+                | Ty::Anon(_)
+                | Ty::Union(_),
+            ) => holds(v, ty),
+            // Functions, interface values, `Shared` and the like: their
+            // types aren't seen in the value.
+            _ => true,
+        }
     }
 }
 
@@ -117,7 +207,7 @@ pub(crate) fn holds(v: &Value<'_>, ty: &Ty) -> bool {
     match (v, ty) {
         (Value::Record { def, .. }, Ty::Adt(d, _)) => def == d,
         (Value::Variant { union, .. }, Ty::Adt(d, _)) => union == d,
-        (Value::Int(_, p), Ty::Prim(q)) => p == q,
+        (Value::Int(_, p) | Value::Wide(_, p), Ty::Prim(q)) => p == q,
         (Value::Float(_), Ty::Prim(p)) => *p == Prim::Float,
         (Value::Float32(_), Ty::Prim(p)) => *p == Prim::Float32,
         (Value::Decimal(_) | Value::BigDecimal(_), Ty::Prim(p)) => *p == Prim::Decimal,

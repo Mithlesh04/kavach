@@ -470,6 +470,7 @@ The tests are listed in two files, by section:
 | 2.15 | [is-narrows-an-inline-union.kav](is-narrows-an-inline-union.kav) | `x is T` narrows `x` inside `if` and after `and`; `else` has the members left. | runs |
 | 2.15 | [is-checks-an-interface-value.kav](is-checks-an-interface-value.kav) | `x is T` checks the type an interface value holds, and narrows it. | runs |
 | 2.15 | [is-checks-a-variant.kav](is-checks-a-variant.kav) | `x is Union.Variant` checks a declared union's variant. | runs |
+| 2.15 | [is-checks-a-generic-types-arguments.kav](is-checks-a-generic-types-arguments.kav) | `x is T` checks a generic type's arguments too: a `Slot<String>` is not a `Slot<Int>`, inside a generic function as well. | runs |
 | 2.15 | [an-is-check-known-while-compiling-warns.kav](an-is-check-known-while-compiling-warns.kav) | A type check the compiler can already answer is a warning. | warning |
 | 2.15 | [is-on-an-optional-names-the-value.kav](is-on-an-optional-names-the-value.kav) | `x is T` on an optional is a compile error that names the value and says to compare with `none`. | compile error |
 | 2.15 | [is-with-a-type-not-a-member-is-an-error.kav](is-with-a-type-not-a-member-is-an-error.kav) | `x is T` with `T` not a member of `x`'s inline union is a compile error. | compile error |

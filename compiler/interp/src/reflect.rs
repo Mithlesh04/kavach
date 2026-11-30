@@ -52,7 +52,9 @@ impl<'a> Interp<'a> {
                 let member = &self.c.unions.members[*tag as usize];
                 held.iter().find(|t| t.ty == *member)
             }
-            v => held.iter().find(|t| crate::members::holds(v, &t.ty)),
+            v => held
+                .iter()
+                .find(|t| crate::members::holds(v, &t.ty) && self.args_fit(v, &t.ty)),
         };
         match found {
             Some(t) => self.type_value(&t.kind, &t.name, e.span),
