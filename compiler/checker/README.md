@@ -57,7 +57,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/items.rs` | Declarations, function bodies, blocks, statements, unused values |
 | `src/exprs.rs` | Expressions: names, operators, lambdas |
 | `src/names.rs` | The type of a name used as a value: a local, a function, a type through which a variant is reached, a field inside an `invariant` |
-| `src/operators.rs` | Rules of single operators beyond "both sides the same number type" (spec 1.8): `**` and compound assignment |
+| `src/operators.rs` | Rules of single operators beyond "both sides the same number type" (spec 1.8): `**`, compound assignment, and no `==` on functions or values that hold one |
 | `src/lambdas.rs` | Lambdas (spec 3.3): their parameter types from where they are used, and those settled after the rest of the function |
 | `src/conversions.rs` | `T(value)` between built-in types (spec 2.1); a literal is read now, so `Int("abc")` is a compile error |
 | `src/destructure.rs` | Destructuring in `const` and `let` (spec 1.12, decision 0037): lists, maps, records, nested patterns, and parts that may be missing |

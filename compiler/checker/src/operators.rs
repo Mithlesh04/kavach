@@ -3,12 +3,14 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Rules of single operators beyond "both sides the same number type"
-//! (spec 1.8): `**` and compound assignment.
+//! (spec 1.8): `**`, compound assignment, and no `==` on functions.
 
-use crate::checker::Checker;
+use crate::checker::{Checker, Shape};
 use crate::infer::VarKind;
 use crate::ty::{Prim, Ty};
 use kavach_ast::*;
+use kavach_resolver::DefId;
+use std::collections::HashSet;
 
 impl Checker<'_> {
     /// `a ?? b` (spec 2.7): `a` is a `T?`, and `b` a `T`, giving a `T`, or
@@ -103,7 +105,11 @@ impl Checker<'_> {
     /// Comparisons that work but rarely mean what they say (spec 1.8):
     /// `==` on computed floats, and `x % 2 == 1` on signed numbers.
     pub(crate) fn check_compare(&mut self, op: BinaryOp, l: &Expr, r: &Expr, t: &Ty) {
-        if !matches!(op, BinaryOp::Eq | BinaryOp::NotEq) || self.in_example {
+        if !matches!(op, BinaryOp::Eq | BinaryOp::NotEq) {
+            return;
+        }
+        self.no_fn_compare(op, l, r, t);
+        if self.in_example {
             return;
         }
         // A literal's type not settled yet is the one it defaults to.
@@ -150,6 +156,61 @@ impl Checker<'_> {
                 l.span,
                 &format!("`x % 2 {o} 1` is wrong for a negative odd `x`, since `-3 % 2` is `-1`: write `{fix}`"),
             );
+        }
+    }
+
+    /// `f == g` on functions, or on values that hold one, is a compile
+    /// error (spec 1.8): two functions can't be told equal reliably.
+    /// Comparing with `none` stays: it asks whether a value is there.
+    fn no_fn_compare(&mut self, op: BinaryOp, l: &Expr, r: &Expr, t: &Ty) {
+        let none = |e: &Expr| matches!(e.kind, ExprKind::None);
+        if none(l) || none(r) {
+            return;
+        }
+        let ty = self.inf.resolve(t);
+        if !self.holds_fn(&ty, &mut HashSet::new()) {
+            return;
+        }
+        let o = op.as_str();
+        let what = match ty {
+            Ty::Fn(..) => format!("functions can't be compared with `{o}`"),
+            _ => format!(
+                "`{}` holds a function, and functions can't be compared with `{o}`",
+                self.show(&ty)
+            ),
+        };
+        self.error(
+            l.span,
+            format!("{what}\nhelp: compare a key or a name that stands for each function instead"),
+        );
+    }
+
+    /// Whether a value of type `t` is, or holds, a function.
+    fn holds_fn(&self, t: &Ty, seen: &mut HashSet<DefId>) -> bool {
+        match self.inf.shallow(t) {
+            Ty::Fn(..) => true,
+            Ty::Adt(def, args) => {
+                if args.iter().any(|a| self.holds_fn(a, seen)) {
+                    return true;
+                }
+                if !seen.insert(def) {
+                    return false;
+                }
+                match self.types.get(&def).map(|t| &t.shape) {
+                    Some(Shape::Record(fields)) => {
+                        fields.iter().any(|f| self.holds_fn(&f.ty, seen))
+                    }
+                    Some(Shape::Union(variants)) => (variants.iter())
+                        .any(|v| v.fields.iter().any(|f| self.holds_fn(&f.ty, seen))),
+                    _ => false,
+                }
+            }
+            Ty::List(t) | Ty::Optional(t) | Ty::Set(t) => self.holds_fn(&t, seen),
+            Ty::Sized(t, ..) | Ty::Frozen(t, ..) => self.holds_fn(&t, seen),
+            Ty::Map(k, v) => self.holds_fn(&k, seen) || self.holds_fn(&v, seen),
+            Ty::Tuple(ts) | Ty::Union(ts) => ts.iter().any(|t| self.holds_fn(t, seen)),
+            Ty::Anon(fields) => fields.iter().any(|(_, t)| self.holds_fn(t, seen)),
+            _ => false,
         }
     }
 }

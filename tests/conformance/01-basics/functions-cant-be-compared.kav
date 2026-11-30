@@ -1,0 +1,14 @@
+// Rule: `==` and `!=` on two functions, named or lambdas, are a compile error.
+// Spec: 1.8
+// expect compile error
+
+fn add(a: Int) -> Int { a + 1 }
+fn sub(a: Int) -> Int { a - 1 }
+
+fn main() {
+    const f = add
+    const double = (x: Int) => x * 2
+    print(f == add)               // error: functions can't be compared with `==`
+    print(f != sub)               // error: functions can't be compared with `!=`
+    print(double == double)       // error: functions can't be compared with `==`
+}

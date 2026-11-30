@@ -54,6 +54,9 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics.md).
 | 1.8 | [remainders-of-a-loop-counter.kav](remainders-of-a-loop-counter.kav) | `i % n` of a counted loop's counter is its remainder in every round, from any start, with `continue`, `break` and nested loops. | runs |
 | 1.8 | [operator-precedence.kav](operator-precedence.kav) | Operators follow the precedence table: * before +, not before and, ?? lowest. | runs |
 | 1.8 | [equality-compares-contents.kav](equality-compares-contents.kav) | `==` compares contents at every depth; maps and sets ignore order, lists keep it. | runs |
+| 1.8 | [functions-cant-be-compared.kav](functions-cant-be-compared.kav) | `==` and `!=` on two functions, named or lambdas, are a compile error. | compile error |
+| 1.8 | [values-holding-functions-cant-be-compared.kav](values-holding-functions-cant-be-compared.kav) | `==` and `!=` on values that hold a function (records, unions, lists, dicts, tuples, optionals) are a compile error. | compile error |
+| 1.8 | [a-function-may-be-compared-with-none.kav](a-function-may-be-compared-with-none.kav) | An optional function may be compared with `none`: that asks whether a value is there, not which function it is. | runs |
 | 1.8 | [comparisons-chain.kav](comparisons-chain.kav) | `a < b < c` is `a < b and b < c`, each operand once, stopping at the first false pair. | runs |
 | 1.8, 14.2 | [values-with-an-order.kav](values-with-an-order.kav) | Numbers, text, characters, `Bool` and tuples have an order: text by code point, `false` before `true`, tuples item by item; `sort_by` takes such a key. | runs |
 | 1.8 | [records-have-no-order.kav](records-have-no-order.kav) | A record has no order: `<` on two records is a compile error. | compile error |

@@ -62,6 +62,7 @@ const TABLE: &[(&str, &[&str])] = &[
             "gives an operator",
             "give it one by implementing",
             "would have two meanings",
+            "functions can't be compared",
         ],
     ),
     // Before `capability`: "nothing in this package uses it" is about a

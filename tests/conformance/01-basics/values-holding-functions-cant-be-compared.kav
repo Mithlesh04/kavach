@@ -1,0 +1,27 @@
+// Rule: `==` and `!=` on values that hold a function (records, unions, lists, dicts, tuples, optionals) are a compile error.
+// Spec: 1.8
+// expect compile error
+
+type Button {
+    id: String
+    on_click: fn() -> Int
+}
+
+type Step = Run(action: fn(Int) -> Int) | Stop
+
+fn one() -> Int { 1 }
+
+fn main() {
+    const a = Button(id: "a", on_click: one)
+    const b = Button(id: "b", on_click: one)
+    const handlers = [one]
+    const maybe = handlers.get(0)
+    const step = Step.Run(action: (n: Int) => n)
+    print(a == b)                       // error: `Button` holds a function
+    print(handlers != [one])            // error: holds a function
+    print({"k": one} == {"k": one})     // error: holds a function
+    print((1, one) == (1, one))         // error: holds a function
+    print(maybe == maybe)               // error: holds a function
+    print(step == Step.Stop)            // error: `Step` holds a function
+    print(a.id == b.id)
+}

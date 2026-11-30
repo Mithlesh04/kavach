@@ -251,6 +251,14 @@ print({"a": 1, "b": 2} == {"b": 2, "a": 1})   // true: order doesn't count
 print([1, 2] == [2, 1])                // false: lists keep order
 ```
 
+**Functions can't be compared.** `==` and `!=` on two functions, named or lambdas, are a compile error, as no answer would be reliable: the same lambda written twice is two functions, and the compiler may merge or copy functions. So is comparing two values that hold a function: records, unions, lists, dicts, sets, tuples and optionals with a function inside. Comparing with `none` stays: `on_click != none` asks whether a value is there. Compare a key or a name that stands for each function instead:
+
+```kavach
+print(add == sub)                      // error: functions can't be compared with `==`
+print(button_a == button_b)            // error: `Button` holds a function, its `on_click`
+print(button_a.id == button_b.id)      // compare what names them
+```
+
 **Order** (`<`, `<=`, `>`, `>=`) is defined for numbers, text, characters, `Bool`, `Bytes`, and tuples, lists, rings and text views (2.18) of them; for a distinct type of one of these (2.21); and for a program's own type that implements `Comparable` (2.16), by its `compare`. These are the **types with an order**, and they are exactly what can be sorted: `sort`, `min` and `max` of a list, and the key of `sort_by`, `min_by` and `max_by` (14.2), take every one of them and nothing else. Other values have no order, and comparing or sorting them is a compile error: a set or a dict has none (compare `s.to_list().sort()` instead), nor an optional. A type with `Compare` (2.16) has `<` but no order, as its `<` may give something other than a `Bool`, such as a tensor's mask.
 
 - Text compares character by character, by Unicode code point: every capital letter comes before every small one, and letters with accents come after both, so `"Apple" < "apple" < "zebra" < "Éclair"`. It is not dictionary order for any language.

@@ -1,0 +1,14 @@
+// Rule: An optional function may be compared with `none`: that asks whether a value is there, not which function it is.
+// Spec: 1.8
+// expect output: true
+// expect output: false
+
+fn one() -> Int { 1 }
+
+fn main() {
+    const handlers = [one]
+    const given = handlers.get(0)
+    const missing = handlers.get(5)
+    print(given != none)
+    print(none != missing)
+}
