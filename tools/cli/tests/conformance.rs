@@ -107,7 +107,22 @@ fn check_file(path: &Path) -> Option<String> {
         return Some(wrong);
     }
     if let Some(pass) = e.test {
-        let out = kavach_interp::test(&compiled, &Default::default());
+        // Only `kavach test` gives the interpreter a GPU pipeline's
+        // shaders (spec 15.3), as only `kavach run` does for `interpret`.
+        let out = if compiled.gpu_pipelines.is_empty() {
+            kavach_interp::test(&compiled, &Default::default())
+        } else {
+            let out = std::process::Command::new(env!("CARGO_BIN_EXE_kavach"))
+                .arg("test")
+                .arg(path)
+                .output()
+                .unwrap();
+            kavach_interp::Output {
+                stdout: String::from_utf8_lossy(&out.stdout).into(),
+                stderr: String::from_utf8_lossy(&out.stderr).into(),
+                exit_code: out.status.code().unwrap_or(-1),
+            }
+        };
         let ok = (out.exit_code == 0) == pass;
         return (!ok).then(|| {
             format!(

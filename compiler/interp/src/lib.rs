@@ -117,8 +117,11 @@ pub struct Output {
     pub exit_code: i32,
 }
 
-/// Interpreted code recurses on the native stack, so it gets a large one.
-pub(crate) const STACK_SIZE: usize = 512 * 1024 * 1024;
+/// Interpreted code recurses on the native stack, so it gets a large one:
+/// a debug build uses about 150 KB of it for each Kavach call, and spec
+/// 3.8 promises a few thousand calls deep in every build. It is address
+/// space only; memory is used only as deep as a program goes.
+pub(crate) const STACK_SIZE: usize = 1024 * 1024 * 1024;
 
 /// Runs `main` (or the top-level statements) of a program that has no
 /// compile errors. Exit codes follow spec 5.8: 1 when `main` returns an

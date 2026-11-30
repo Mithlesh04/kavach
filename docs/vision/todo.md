@@ -230,6 +230,7 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 
 ## Noted for later
 
+- **The interpreter's stack use per call** (2026-11-30): a debug build uses about 130–150 KB of the native stack for each Kavach call (`depth(n)` reached 4,253 calls in 512 MB, then 3,625 after item 20's type arguments), so the stack was raised to 1 GB (`compiler/interp/src/lib.rs`). Find the large frames on the call path (`eval`, the call functions) and shrink them, so release and debug both go deep on less.
 - **Tests that reach C, the rest** (2026-11-30, from item 14): native fakes for `Fs`, `Net`, `Env`, `Clock` and `Random`; generated cases for functions that reach C; a native runner in the conformance harness (the folder `examples-reaching-c-are-not-run` keeps its name); the `CC` path and C crashes not tried on Linux or macOS.
 - **Type arguments and crossed updates, the rest** (2026-11-30, from item 20): a value queued for its `drop`, and built-in or CLI-parsed generic values, carry no type arguments in the interpreter, so `is` falls back to checking fields; the crossed-update panic depends on timing and the interpreter can't show it; a crossed wait reached while printing a `Shared` reports line 0.
 - **Embedded files, rough edges** (2026-11-30): `--hot` says "the program's types changed" when only an embedded file did; `--watch` shows its full path; the VS Code grammar test for the new names wasn't run.
