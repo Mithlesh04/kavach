@@ -1,0 +1,9 @@
+use std.window
+
+fn main() ! WindowError uses Window, Console {
+    const win = try window.open("Player", 640, 360)
+    const h = win.handle()
+    print(`{h.system}: window {h.window}, display {h.display}`)
+    win.close()
+    print(`after close: "{win.handle().system}"`)
+}

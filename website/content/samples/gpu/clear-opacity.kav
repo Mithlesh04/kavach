@@ -1,0 +1,15 @@
+use std.gpu
+
+fn main() uses Window, Console {
+    const canvas = gpu.canvas(1, 1) catch e => {
+        print(`no GPU here: {e}`)
+        return
+    }
+    const frame = canvas.frame() catch e => {
+        print(e)
+        return
+    }
+    frame.clear(0.5, 0.0, 0.0, 0.5)      // red at half opacity, already multiplied by it
+    frame.show()
+    print(canvas.pixels())
+}

@@ -1,0 +1,4 @@
+highlight: notes.txt is over the window
+open notes.txt
+highlight: photo.png is over the window
+no highlight: the files left

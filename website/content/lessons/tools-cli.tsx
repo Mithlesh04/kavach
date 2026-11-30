@@ -34,7 +34,7 @@ const today: [cmd: string, does: string][] = [
   ["kavach check [file.kav]", "only check for errors; --format json for tools"],
   ["kavach fmt [files or folders] [--check]", "set the layout of the files given, or of the project's src/ and tests/; --check only lists the ones not formatted"],
   ["kavach fix <files or folders>", "apply the fixes that have one right answer and add no error, renames of names in the wrong style among them"],
-  ["kavach audit [--fail-on-unsafe]", "list unsafe code, revealed secrets, audited calls and the program's capability use; --fail-on-unsafe fails when there is unsafe code"],
+  ["kavach audit [--fail-on-unsafe]", "list unsafe code, revealed secrets, audited calls, the program's capability use and each package's default capabilities; --fail-on-unsafe fails when there is unsafe code"],
   ["kavach approvals", "list the agents' requests that wait for a person"],
   ["kavach approve <id> --as <name>", "approve a waiting request; kavach deny <id> --as <name> [--reason …] refuses it"],
   ["kavach proto file.kav", "print the .proto file for the program's types"],

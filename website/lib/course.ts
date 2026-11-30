@@ -134,7 +134,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["Cryptography", "14.19"],
     ["Base64", "14.20"],
     ["Compression", "14.21"],
-    ["Windows", "14.22"],
+    ["Windows", "14.22", ["Windows for applications"]],
     ["Running Programs", "14.23"],
     ["GPU Screens", "14.24", ["Drawing for user interfaces"]],
     ["The Machine", "14.25"],

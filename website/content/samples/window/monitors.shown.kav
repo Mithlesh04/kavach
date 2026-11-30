@@ -1,0 +1,16 @@
+use std.window
+
+fn main() ! WindowError uses Window, Console {
+    const screens = window.monitors()
+    for m in screens {
+        print(`{m.name}: {m.width} × {m.height} at ({m.x}, {m.y}), scale {m.scale}, main: {m.main}`)
+    }
+    // The main screen comes first: open the window in its middle.
+    if let m = screens.first() {
+        const win = try window.open("Centered", 800, 600, position: (x: m.x + (m.width - 800) / 2, y: m.y + (m.height - 600) / 2))
+        win.run(e => match e {
+            Event.Closed => false,
+            _ => true,
+        })
+    }
+}

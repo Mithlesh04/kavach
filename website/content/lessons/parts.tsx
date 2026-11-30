@@ -21,8 +21,13 @@ export function Ex({ name, notes }: { name: string; notes?: HoverNote[] }) {
       : name.endsWith(".warns")
         ? "warned"
         : "output";
-  // A `.native` sample runs compiled: the window shows the command that printed its output.
-  const run = name.endsWith(".native") ? `kavach run --native ${s.file}` : undefined;
+  // A `.native` sample runs compiled, and a `.shown` one is only checked, never run:
+  // the window shows the command that printed its output.
+  const run = name.endsWith(".native")
+    ? `kavach run --native ${s.file}`
+    : name.endsWith(".shown")
+      ? `kavach check ${s.file}`
+      : undefined;
   return <CodeBlock code={s.code} file={s.file} output={s.output} outcome={outcome} notes={notes} run={run} />;
 }
 

@@ -1,0 +1,12 @@
+type Money: Comparable {
+    cents: Int
+
+    fn compare(self, other: Money) -> Int { self.cents - other.cents }
+}
+
+fn main() {
+    const prices = [Money(cents: 250), Money(cents: 99), Money(cents: 120)]
+    print(prices.sort())
+    print(prices.min() ?? Money(cents: 0))
+    print(prices.max() ?? Money(cents: 0))
+}

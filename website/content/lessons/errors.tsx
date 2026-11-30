@@ -223,7 +223,8 @@ export const panicsDoc: LessonDoc = {
         A panic shows <C>at</C> the line where it happened. When that line is inside the standard library, it shows
         the line of your code that called into the library instead: the call that passed the wrong value, which is the
         line you can change. Here the shapes don&apos;t fit, and the panic points at <C>a @ b</C> in{" "}
-        <C>product</C>, not at a line of <C>std.tensor</C>:
+        <C>product</C>, not at a line of <C>std.tensor</C>. The library&apos;s own line comes under it, as{" "}
+        <C>inside &lt;file&gt;:&lt;line&gt;</C>, for whoever looks into the library:
       </P>
       <CodeBlock code={libraryPanic.code} file="main.kav" output={libraryPanic.output} outcome="panic" />
       <P>A library function&apos;s <C>require</C> points at your call the same way, as the caller has the bug:</P>
@@ -260,6 +261,7 @@ export const panicsDoc: LessonDoc = {
         <SrcRef file="tests/conformance/09-concurrency/a-panic-stops-only-its-task.kav" label="a panic in a task, tested" />
         <SrcRef file={LIBRARY_PANIC} label="where a library panic points, tested" />
         <SrcRef file={LIBRARY_REQUIRE} label="a library require, tested" />
+        <SrcRef file="tests/conformance/05-errors/a-panic-in-the-library-shows-the-librarys-line.kav" label="the library's line, tested" />
       </div>
     </>
   ),

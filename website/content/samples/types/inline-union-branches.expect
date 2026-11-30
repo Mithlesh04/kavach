@@ -1,0 +1,7 @@
+$ kavach check
+error: the branches give different types: `String` and `Int`
+ --> src/main.kav:3:19
+  |
+3 |     const shown = if score > 5 { "high" } else { score }
+  |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: if either is meant, write the union where the value goes: `const v: String | Int = …`

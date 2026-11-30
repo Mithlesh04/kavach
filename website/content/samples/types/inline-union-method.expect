@@ -1,0 +1,7 @@
+$ kavach check
+error: `String | Int` has no method `upper`
+ --> src/main.kav:3:13
+  |
+3 |     print(a.upper())
+  |             ^^^^^
+help: check which member it holds first, with `is` or `match`: `if a is String { a.upper() }`

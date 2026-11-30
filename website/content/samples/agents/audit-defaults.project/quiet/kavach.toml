@@ -1,0 +1,6 @@
+[package]
+name = "quiet"
+version = "0.1.0"
+
+[capabilities]
+default = []

@@ -1,0 +1,24 @@
+use std.window
+
+/// What a drop zone does for each event of a drag.
+fn react(e: Event) -> String {
+    match e {
+        Event.FileHovered(path) => `highlight: {path} is over the window`,
+        Event.FileHoverEnded => "no highlight: the files left",
+        Event.FileDropped(path) => `open {path}`,
+        _ => "",
+    }
+}
+
+fn main() {
+    // Events as a window gives them, made here by hand: no window opens.
+    const events = [
+        Event.FileHovered(path: "notes.txt"),
+        Event.FileDropped(path: "notes.txt"),
+        Event.FileHovered(path: "photo.png"),
+        Event.FileHoverEnded,
+    ]
+    for e in events {
+        print(react(e))
+    }
+}

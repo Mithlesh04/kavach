@@ -16,13 +16,14 @@ const orders: [type: string, order: string, page: string][] = [
   ["Char", "by Unicode code point", "text"],
   ["Bool", "false before true", "by-a-key"],
   ["Tuples", "item by item: by the first item, then the second when the first are equal, and so on", "two-keys"],
-  ["Records, unions", "no order of their own: use sort_by with a key", "by-a-key"],
+  ["Records, unions", "no order of their own: use sort_by with a key, or give the type Comparable", "by-a-key"],
+  ["Your own types with Comparable", "by the type's compare method", "by-a-key"],
 ];
 
 // ---------- Sorting ----------
 
 export const sortingDoc: LessonDoc = {
-  lead: "list.sort() gives a sorted copy of a list of anything < compares: numbers, text, characters, Bools, and tuples, lists and Bytes of them. sort_by(key) sorts anything else, by a key you choose.",
+  lead: "list.sort() gives a sorted copy of a list of anything < compares: numbers, text, characters, Bools, tuples, lists and Bytes of them, and your own types with Comparable. sort_by(key) sorts anything else, by a key you choose.",
   simple: <>Sorting puts things in order, like lining children up by height or books by title. Numbers and text already have an order; for anything else, you say what to order by.</>,
   minutes: 6,
   before: ["collections/lists"],
@@ -192,6 +193,33 @@ export const sortKeyDoc: LessonDoc = {
       <P>A record has no single natural order, so neither <C>sort()</C> nor a record key is allowed; the compiler asks for a key it can order:</P>
       <Ex name="sort/records.fails" />
       <Ex name="sort/record-key.fails" />
+      <H2>Your own types with Comparable</H2>
+      <P>
+        A type that implements <C>Comparable</C> has an order: its <C>compare</C> method says which of two comes
+        first (see <Link href="/docs/types/operators-for-your-types/">Operators for Your Types</Link>). Then{" "}
+        <C>sort()</C>, <C>min</C> and <C>max</C> work on a list of it, as <C>&lt;</C> does:
+      </P>
+      <Ex name="sort/comparable" />
+      <P>
+        It works as a key too. <C>sort_by</C>, <C>min_by</C> and <C>max_by</C> call <C>compare</C> on the keys, and
+        equal keys keep their order: <C>pen</C> stays before <C>cup</C>. On a tie, <C>min_by</C> and <C>max_by</C>{" "}
+        give the first one: <C>tea</C>, not <C>map</C>:
+      </P>
+      <Ex name="sort/comparable-key" />
+      <P>
+        Inside a tuple or a list, such a type has no order yet, so it can&apos;t be one part of a tuple key. Sort by
+        its field instead, as <C>(i.price.cents, i.name)</C>:
+      </P>
+      <Ex name="sort/comparable-tuple.fails" />
+      <P>
+        A <Link href="/docs/types/distinct-types/">distinct type</Link> sorts as the value it holds does.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/01-basics.md" label="spec 1.8 · the types with an order" />
+        <SrcRef file="tests/conformance/01-basics/a-comparable-type-sorts.kav" label="sort, min, max, tested" />
+        <SrcRef file="tests/conformance/01-basics/a-comparable-key-sorts-by-its-compare.kav" label="as a key, tested" />
+        <SrcRef file="tests/conformance/01-basics/a-type-without-an-order-cannot-be-sorted.kav" label="no order, tested" />
+      </div>
     </>
   ),
 };

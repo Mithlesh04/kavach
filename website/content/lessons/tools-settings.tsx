@@ -79,6 +79,12 @@ export const settingsDoc: LessonDoc = {
     <>
       <P>For work on the compiler itself: these print what a pass did, or turn one off.</P>
       <Table {...envTable(1)} />
+      <P>
+        A test keeps the passes honest: it builds the conformance programs, examples and benchmarks with{" "}
+        <C>KAVACH_PASSES=none</C> and checks that each behaves as with every pass. By default it runs a part of
+        them; <C>KAVACH_PASSES_OFF_ALL=1</C> runs all.
+      </P>
+      <SrcRef file="tools/cli/tests/passes_off.rs" label="the passes-off test" />
     </>
   ),
 };

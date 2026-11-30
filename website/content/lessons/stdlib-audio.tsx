@@ -89,6 +89,17 @@ export const soundDoc: LessonDoc = {
         <C>Unavailable(reason)</C>: nothing can play, as on a server with no sound device, or with 256 voices playing
         already.
       </P>
+      <P>
+        On Linux, Kavach opens ALSA&apos;s library, <C>libasound.so.2</C>, only when a program first plays or records
+        sound. So <C>kavach</C> and every program without sound start on a machine without it, and on such a machine
+        the first sound call fails with <C>Unavailable</C>, its reason saying ALSA&apos;s sound library can&apos;t be loaded. Desktop Linux has it;
+        PulseAudio and PipeWire play through it as before.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/decisions/0151-alsa-loaded-on-first-use.md" label="decision 0151 · ALSA loaded on first use" />
+        <SrcRef file="runtime/audio/src/alsa.rs" line={117} symbol="can't be loaded" label="where ALSA is opened" />
+        <SrcRef file="runtime/audio/Cargo.toml" label="ALSA on Linux, cpal elsewhere" />
+      </div>
       <Ex name="audio/not-a-sound" />
       <H2>Playing needs Audio</H2>
       <P>

@@ -143,9 +143,20 @@ export const defaultCapsDoc: LessonDoc = {
         <C>uses</C>, so a reader always sees them:
       </P>
       <Files name="agents/cap-default-foreign.fails" first={["kavach.toml", "src/main.kav"]} outcome="refused" />
+      <H2>Seeing the defaults: kavach audit</H2>
+      <P>
+        Defaults are written once, in <C>kavach.toml</C>, not on each function. So{" "}
+        <Link href="/docs/tools/the-kavach-command/"><C>kavach audit</C></Link> lists each package&apos;s defaults,
+        the program&apos;s and every dependency&apos;s, with the functions that use each one. A default nothing uses
+        says <C>unused</C>, and a package with <C>default = []</C> says <C>none</C>:
+      </P>
+      <Files name="agents/audit-defaults" first={["kavach.toml", "src/main.kav", "quiet/kavach.toml"]} />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/decisions/0148-default-capabilities.md" label="decision 0148 · default capabilities" />
         <SrcRef file={`docs/spec/${SPEC}`} label="spec 8.1 · rule 7" />
+        <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · kavach audit" />
+        <SrcRef file="tools/cli/src/audit.rs" label="where audit lists them" />
+        <SrcRef file="tools/cli/tests/audit.rs" line={155} symbol="audit_lists_each_packages_default_capabilities" label="audit's defaults, tested" />
       </div>
     </>
   ),

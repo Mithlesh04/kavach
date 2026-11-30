@@ -1,0 +1,22 @@
+type Money: Comparable {
+    cents: Int
+
+    fn compare(self, other: Money) -> Int { self.cents - other.cents }
+}
+
+type Item {
+    name: String
+    price: Money
+}
+
+fn main() {
+    const items = [
+        Item(name: "tea", price: Money(cents: 500)),
+        Item(name: "pen", price: Money(cents: 200)),
+        Item(name: "map", price: Money(cents: 500)),
+        Item(name: "cup", price: Money(cents: 200)),
+    ]
+    print(items.sort_by(i => i.price).map(i => i.name))
+    print(items.min_by(i => i.price)?.name ?? "")
+    print(items.max_by(i => i.price)?.name ?? "")
+}

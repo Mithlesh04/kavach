@@ -1,1 +1,1 @@
-error: `[Player]` has no method `sort`
+error: `[Player]` has no method `sort`: its items need an order, and `Player` has none: give it one with `Comparable` (spec 2.16), or use `sort_by` with a key that has one (spec 1.8)

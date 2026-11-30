@@ -262,13 +262,15 @@ export const testingDoc: LessonDoc = {
       <Ex name="testing/sub-stats.test" />
       <P>
         It tried many lists, found the smallest one that crashes, <C>[]</C>, and suggests three fixes, each with
-        when to choose it. The failing case is saved and replayed on every later run.
+        when to choose it. In a project, the failing case is saved and replayed on every later run. This file is in
+        no project, so the case is printed instead, ready to paste into an <C>example</C>.
       </P>
       <H2>A found case becomes an example</H2>
       <P>
-        Found cases are saved in <C>tests/found/</C>, one file per module, each line one call: the project&apos;s own
-        folder in a project, and beside the file for a file in no project, so <C>kavach test tools/fee.kav</C> saves{" "}
-        <C>tools/tests/found/fee.kavf</C>. The files are
+        In a project (a folder with a <C>kavach.toml</C>), found cases are saved in the project&apos;s{" "}
+        <C>tests/found/</C>, one file per module, each line one call. A file in no project saves nothing, so trying
+        out a lone file leaves no files behind: <C>kavach test tools/fee.kav</C> prints{" "}
+        <C>found case, not saved (no kavach.toml): …</C> under each failure instead. The files are
         generated: commit them, but never edit them. Once the bug is fixed, <C>kavach test --keep</C> turns each
         found case that now passes into an <C>example</C> on its function, so it becomes documentation:
       </P>
@@ -279,7 +281,12 @@ export const testingDoc: LessonDoc = {
         <li><C>--keep</C> wrote <C>example average([]) == 0</C> into <C>stats.kav</C>, and the case left <C>tests/found/</C>.</li>
         <li>A case that still fails stays found, and <C>--keep</C> says why.</li>
       </ul>
-      <SrcRef file="tools/cli/tests/keep.rs" label="--keep, tested" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/11-testing.md" label="spec 11.4 · found cases" />
+        <SrcRef file="tools/cli/tests/keep.rs" label="--keep, tested" />
+        <SrcRef file="tools/cli/tests/keep.rs" line={67} symbol="a_lone_files_found_cases_are_shown_not_saved" label="a lone file saves nothing, tested" />
+        <SrcRef file="compiler/interp/src/testing/mod.rs" line={284} symbol="not saved (no kavach.toml)" label="where the case is printed" />
+      </div>
       <H2>A case that can&apos;t happen any more</H2>
       <P>
         Add an <C>invariant</C> to a type after a case was saved, and the case may hold a value no program can build

@@ -9,7 +9,7 @@ seed 7
        Choose this if such a value here is always a bug in the calling code.
     3. Use a default. Add: if xs.len() == 0 { return … }
        Choose this if a default is a correct answer.
-  saved to tests/found/stats.kavf  (replayed on every run)
+  found case, not saved (no kavach.toml): average([])
 1 function   0 ✓   1 ✗   0 weakly tested
 nothing checked by hand (no example, ensure, invariant or test) in:
   stats.kav

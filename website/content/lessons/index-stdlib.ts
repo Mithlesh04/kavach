@@ -6,6 +6,7 @@ import type { LessonDoc } from "@/lib/chapter";
 import { base64Doc, cryptoDoc } from "./stdlib-crypto";
 import { compressDoc } from "./stdlib-compress";
 import { windowDoc } from "./stdlib-window";
+import { windowAppsDoc } from "./stdlib-window-apps";
 import { processDoc } from "./stdlib-process";
 import { systemDoc } from "./stdlib-system";
 import { gamepadDoc } from "./stdlib-input";
@@ -62,6 +63,7 @@ export const stdlibLessons: Record<string, LessonDoc> = {
   "standard-library/base64": base64Doc,
   "standard-library/compression": compressDoc,
   "standard-library/windows": windowDoc,
+  "standard-library/windows/windows-for-applications": windowAppsDoc,
   "standard-library/running-programs": processDoc,
   "standard-library/gpu-screens": gpuScreenDoc,
   "standard-library/gpu-screens/drawing-for-user-interfaces": gpuUiDoc,

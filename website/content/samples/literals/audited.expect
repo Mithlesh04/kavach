@@ -10,3 +10,6 @@ audited calls:
   src/main.kav:7  unchecked(…)
 capability use:
   src/main.kav:3  fn main: Console
+default capabilities:
+  shop: Console (used by main)
+  pg: Console (unused)

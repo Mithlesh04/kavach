@@ -1,0 +1,1 @@
+error: `sort_by`'s key needs values with an order (numbers, text, characters, `Bool`, `Bytes`, text views, tuples, lists and rings of them, or a type with `Comparable`), and `(Money, String)` has none

@@ -92,13 +92,13 @@ const requirements: [string, React.ReactNode][] = [
   ],
   [
     "…and a C compiler",
-    <>Rust needs one too. On Windows, the Visual Studio Build Tools with <strong className="text-ink">Desktop development with C++</strong>. On Linux, <C>build-essential</C> (or <C>gcc</C>), <C>pkg-config</C>, and the sound library&apos;s headers: <C>libasound2-dev</C> on Debian and Ubuntu.</>,
+    <>Rust needs one too. On Windows, the Visual Studio Build Tools with <strong className="text-ink">Desktop development with C++</strong>. On Linux, <C>build-essential</C> (or <C>gcc</C>) and <C>pkg-config</C>.</>,
   ],
   ["kavach run, test, check", <>Nothing more.</>],
   ["kavach build", <>A linker: the same C compiler tools. Kavach says so if they are missing.</>],
   [
     "Run a built program",
-    <>No Kavach: its runtime is inside the executable. On Windows it loads only Windows&apos; own libraries. On Linux, a program that plays sound loads <C>libasound.so.2</C>, which every desktop Linux has.</>,
+    <>No Kavach: its runtime is inside the executable. On Windows it loads only Windows&apos; own libraries. On Linux, a program loads <C>libasound.so.2</C> the first time it plays or records sound. Every desktop Linux has it; without it, that call fails with <C>AudioError.Unavailable</C>.</>,
   ],
   [
     "Use a GPU, windows, sound",
@@ -133,7 +133,7 @@ export const installDoc: LessonDoc = {
         <li>Pick the file for your system, unpack it anywhere, and add the folder that holds <C>kavach</C> to your PATH.</li>
         <li>To check the file, compare its hash with the <C>.sha256</C> file: <C>Get-FileHash</C> in PowerShell, <C>sha256sum</C> on Linux.</li>
         <li>The Linux file is for x86-64 with glibc 2.34 or newer. It is checked on Ubuntu 22.04 and 24.04.</li>
-        <li>On Linux, <C>kavach</C> needs the sound library <C>libasound.so.2</C> to start. Desktop Linux has it; a server or a container may not: <C>sudo apt install libasound2t64</C> on Ubuntu 24.04 and Debian 13, <C>sudo apt install libasound2</C> on older ones, <C>sudo dnf install alsa-lib</C> on Fedora.</li>
+        <li>On Linux, <C>kavach</C> starts without the sound library; only a program that plays or records sound needs <C>libasound.so.2</C>. Desktop Linux has it; a server or a container may not: <C>sudo apt install libasound2t64</C> on Ubuntu 24.04 and Debian 13, <C>sudo apt install libasound2</C> on older ones, <C>sudo dnf install alsa-lib</C> on Fedora.</li>
         <li>No file for your system? Build Kavach from source, <Link href="#build-it">below</Link>. On macOS that is the way today.</li>
       </ul>
       <Terminal commands session={"kavach --version   # says which Kavach you have"} />

@@ -1,0 +1,6 @@
+fn main() {
+    const name: String? = "Asha"
+    if name is String {
+        print("hello")
+    }
+}

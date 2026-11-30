@@ -9,7 +9,8 @@ import { ModuleTable } from "./spec-table";
 // ---------- GPU Screens ----------
 //
 // Its programs open windows and draw with the GPU, so this site shows
-// them from the spec and doesn't run them. Drawing triangles with
+// them from the spec and doesn't run them; the opacity sample draws into
+// a canvas, which opens no window, so it runs. Drawing triangles with
 // pipelines (spec 15.3) has its own page under GPU.
 
 const FILE = "14-standard-library/24-gpu.md";
@@ -26,6 +27,7 @@ export const gpuScreenDoc: LessonDoc = {
         <li><C>gpu.screen(win)</C> gives what draws into the window, using the program&apos;s GPU.</li>
         <li><C>screen.frame()</C> gives the next picture, as big as the window is now. It waits for the screen&apos;s next refresh when the last picture isn&apos;t shown yet (vsync), so the loop runs at the screen&apos;s rate.</li>
         <li><C>frame.clear(r, g, b)</C> fills it with one color, each part from 0 to 1, and <C>frame.show()</C> puts it on the screen. A frame never shown is thrown away.</li>
+        <li><C>frame.clear(r, g, b, a)</C> also gives the opacity <C>a</C>, from 0 to 1. Left out, it is 1: fully opaque.</li>
         <li>Drawing changes the program&apos;s own windows, so it needs <C>Window</C>.</li>
         <li>Where there is no GPU, or the window can&apos;t be drawn into, it fails with <C>GpuError.Unavailable(reason)</C>. So does a frame of a minimized window; the next <C>frame()</C> tries again. A KTX2 file that can&apos;t be read is <C>GpuError.BadTexture(reason)</C>.</li>
       </ul>
@@ -36,6 +38,25 @@ export const gpuScreenDoc: LessonDoc = {
       <Ex name="gpu/screen-needs-window.fails" />
       <H2>Every function and method</H2>
       <ModuleTable file="24-gpu.md" number="14.24" first="Function or method" />
+      <H2>Clearing with an opacity</H2>
+      <P>
+        Below 1, what is behind shows through a{" "}
+        <Link href="/docs/standard-library/windows/windows-for-applications/#transparency">transparent window</Link>, and a
+        canvas keeps the opacity in its pixels. Colors are taken as already multiplied by their opacity, so a
+        half-transparent red is <C>(0.5, 0.0, 0.0, 0.5)</C>. A canvas opens no window, so this one runs on the GPU of the
+        machine that builds this site, and reads its one pixel back:
+      </P>
+      <Ex name="gpu/clear-opacity" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The four bytes are red, green, blue and opacity, from 0 to 255. Opacity 0.5 is 127. The colors are in sRGB, as <C>canvas.pixels()</C> always gives them, so red&apos;s 0.5 reads as 188, not 127: sRGB spends more of its numbers on dark shades, where eyes tell more apart.</li>
+        <li>A part below 0 or above 1 is a contract failure.</li>
+        <li>A clear of opacity 0, <C>frame.clear(0.0, 0.0, 0.0, 0.0)</C>, leaves every pixel see-through: a rounded panel or a shadow is drawn over it.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/gpu/gpu.kav" line={84} symbol="clear" />
+        <SrcRef file="runtime/gpu/src/draw.rs" line={327} symbol="clear" />
+        <SrcRef file="tests/conformance/14-standard-library/gpu-clear-takes-an-opacity.kav" label="opacity, tested" />
+      </div>
       <H2>Drawing triangles</H2>
       <P>
         Triangles are drawn by two kinds of <C>gpu fn</C>: a <C>gpu vertex fn</C> works out where each corner goes on

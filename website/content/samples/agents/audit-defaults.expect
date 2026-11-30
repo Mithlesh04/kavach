@@ -1,0 +1,13 @@
+$ kavach audit
+unsafe code:
+  nothing
+revealed secrets:
+  nothing
+audited calls:
+  nothing
+capability use:
+  src/main.kav:4  fn notes: Fs.read
+  src/main.kav:8  fn main: Console, Fs.read
+default capabilities:
+  shop: Console (used by main), Fs.read (used by notes, main), Random (unused)
+  quiet: none

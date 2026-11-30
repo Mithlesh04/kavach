@@ -94,6 +94,13 @@ export const windowDoc: LessonDoc = {
       </ul>
       <P>Turning on an input method reads what a person types, so it needs <C>Input</C>:</P>
       <Ex name="window/text-input.fails" />
+      <H2>Windows for applications</H2>
+      <P>
+        Tools, editors and user interfaces want more say over their windows: where a window is, its size limits, its own
+        title bar, the pointer&apos;s shape, the screens, dropped files, see-through windows, and menus and dialogs. They
+        are named settings of <C>window.open</C>, each with a default, and methods that change them later. See{" "}
+        <Link href="/docs/standard-library/windows/windows-for-applications/">Windows for applications</Link>.
+      </P>
       <H2>Not yet</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A pen&apos;s tilt and its buttons. Drawing into a window is done with the GPU: see <Link href="/docs/standard-library/gpu-screens/">GPU Screens</Link>.</li>
@@ -106,8 +113,8 @@ export const windowDoc: LessonDoc = {
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.22.2 · text input" />
         <SrcRef file="tests/conformance/14-standard-library/windows-open-or-say-why.kav" label="open, tested" />
         <SrcRef file="tests/conformance/14-standard-library/window-input-needs-input.kav" label="Input, tested" />
-        <SrcRef file="stdlib/window/window.kav" line={90} symbol="set_text_input" />
-        <SrcRef file="stdlib/window/window.kav" line={108} symbol="wake" />
+        <SrcRef file="stdlib/window/window.kav" line={187} symbol="set_text_input" />
+        <SrcRef file="stdlib/window/window.kav" line={205} symbol="wake" />
         <SrcRef file="docs/decisions/0104-windows-through-winit.md" label="decision 0104" />
       </div>
     </>

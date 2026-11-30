@@ -8,3 +8,5 @@ audited calls:
   nothing
 capability use:
   src/main.kav:10  fn main: Console
+default capabilities:
+  shop: Console (used by main)

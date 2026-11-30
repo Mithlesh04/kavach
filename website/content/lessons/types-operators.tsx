@@ -75,6 +75,14 @@ export const ownOperatorsDoc: LessonDoc = {
         <C>compare</C>: below 0 when <C>self</C> comes first, 0 when neither does, above 0 when the other does:
       </P>
       <Ex name="types/operators-comparable" />
+      <P>
+        An order is also what sorting needs, so a list of the type sorts with <C>sort()</C>, and <C>min</C>,{" "}
+        <C>max</C> and the keys of <C>sort_by</C>, <C>min_by</C> and <C>max_by</C> use <C>compare</C> too (see{" "}
+        <Link href="/docs/collections/sorting/by-a-key/#your-own-types-with-comparable">Sorting by a key</Link>). A
+        generic type sorts the same way, whatever its type arguments are:
+      </P>
+      <Ex name="types/comparable-generic" />
+      <SrcRef file="tests/conformance/01-basics/a-generic-comparable-type-sorts.kav" label="a generic type sorts, tested" />
       <H2>compare gives a sign, not a distance</H2>
       <P>
         <C>a.compare(b)</C> answers one question: which comes first? Only the sign of the answer counts, not its size:

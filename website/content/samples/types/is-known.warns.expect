@@ -1,0 +1,2 @@
+warning: `n` is an `Int`, so this is always true (spec 2.15)
+true

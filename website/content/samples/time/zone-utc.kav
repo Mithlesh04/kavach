@@ -1,0 +1,9 @@
+use std.time
+
+fn main() ! Error {
+    const call = 1_782_907_200_000      // 2026-07-01, 12:00 UTC
+    const utc = try time.zone("UTC")
+    print(utc.iso(0))
+    print(utc.iso(call))
+    print(time.zone_offset("Etc/UTC", call) ?? -1)
+}

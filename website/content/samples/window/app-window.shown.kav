@@ -1,0 +1,20 @@
+use std.window
+
+fn main() ! WindowError uses Window, Console {
+    const win = try window.open("Editor", 1200, 800, position: (x: 100, y: 80), min_size: (width: 640, height: 400))
+    win.set_max_size(1920, 1080)
+    const p = win.position()
+    print(`opened at {p.x}, {p.y}`)
+    win.set_position(p.x + 20, p.y)          // a `Moved` event follows
+    let running = true
+    while running {
+        for e in win.events() {
+            match e {
+                Event.Closed => { running = false },
+                Event.Moved(x, y) => print(`moved to {x}, {y}`),
+                Event.Resized(w, h) => print(`now {w} × {h}`),
+                _ => {}
+            }
+        }
+    }
+}

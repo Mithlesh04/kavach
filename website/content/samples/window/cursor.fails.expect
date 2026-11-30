@@ -1,0 +1,1 @@
+error: `over_text` uses Window (through `set_cursor`), but its `uses` clause doesn't list it: add `Window` to `uses` (spec 8.1)

@@ -8,4 +8,6 @@ audited calls:
   nothing
 capability use:
   src/main.kav:9  fn main: Console
+default capabilities:
+  geometry: Console (used by main)
 error: the program has unsafe code (`--fail-on-unsafe`)

@@ -3,8 +3,8 @@ import { C } from "@/components/inline-code";
 import type { LessonDoc } from "@/lib/chapter";
 import { Ex, H2, Note, P, SpecCode } from "./parts";
 import { Limits } from "./limits";
-import { ModuleTable } from "./spec-table";
-import { fileFigure } from "@/lib/spec-tables";
+import { ModuleTable, Table } from "./spec-table";
+import { fileFigure, specTables } from "@/lib/spec-tables";
 import { SrcRef } from "@/components/src-ref";
 
 // ---------- The Terminal ----------
@@ -66,6 +66,13 @@ export const promptsDoc: LessonDoc = {
 // ---------- Time ----------
 
 const CONFORMANCE_14 = "tests/conformance/14-standard-library";
+/** The spec's table of where each system's zone rules come from. */
+const zoneSources = () => {
+  const t = specTables("14-standard-library/04-time.md", "14.4").find((x) => x.header[0] === "System");
+  if (!t) throw new Error("spec 14.4: no table of where the zone rules come from");
+  return t;
+};
+
 /** How far from 1970 a zone's `at` and `iso` take a moment, as their contract says. */
 const zoneRange = () => fileFigure("stdlib/time/time.kav", /pub fn iso\(self, ms: Int\) -> String\s+require ms >= -([\d_]+) and/);
 
@@ -182,10 +189,27 @@ export const timeDoc: LessonDoc = {
           <strong className="text-ink">Kavach never reads the machine&apos;s own time zone.</strong> A program names
           the zone it means, so it runs the same on every machine.
         </li>
-        <li>The zone rules come from the operating system on Linux and macOS, and from a copy built into the program on Windows.</li>
         <li>An unknown name fails with <C>UnknownZone</C>, and <C>time.zone_offset</C> gives <C>none</C>:</li>
       </ul>
       <Ex name="time/zone-unknown" />
+      <H2>Where the zone rules come from</H2>
+      <P>
+        A named zone&apos;s rules come from the IANA time zone database, found once, when the program first needs a
+        zone:
+      </P>
+      <Table header={zoneSources().header} rows={zoneSources().rows} />
+      <P>
+        When the system has a database, every zone comes from it, and a name it lacks is unknown. <C>UTC</C> and{" "}
+        <C>Etc/UTC</C> need no database at all: they are offset zero everywhere, so they work on every machine:
+      </P>
+      <Ex name="time/zone-utc" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/decisions/0064-time-zones-through-jiff.md" label="decision 0064 · zones through jiff" />
+        <SrcRef file="docs/decisions/0150-zone-data-built-in-on-linux.md" label="decision 0150 · built in on Linux" />
+        <SrcRef file="runtime/core/src/zones.rs" line={25} symbol="fn offset_in" label="where zones are looked up" />
+        <SrcRef file="runtime/core/Cargo.toml" label="the database per system" />
+        <SrcRef file={`${CONFORMANCE_14}/zones-utc-needs-no-database.kav`} label="UTC, tested" />
+      </div>
       <H2>A fixed offset</H2>
       <P>
         A <C>Zone</C> can also be a fixed offset from UTC, such as <C>+05:30</C>, which never changes.{" "}

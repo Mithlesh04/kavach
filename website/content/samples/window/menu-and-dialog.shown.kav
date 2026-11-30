@@ -1,0 +1,39 @@
+use std.window
+
+/// A menu just under a button at `left`, `top` of the editor's inside,
+/// 24 pixels high: an owned window's position counts from its owner.
+fn open_menu(editor: AppWindow, left: Int, top: Int) -> AppWindow ! WindowError uses Window {
+    try window.open("Menu", 200, 300, owner: editor, popup: true, position: (x: left, y: top + 24))
+}
+
+/// A dialog the person answers before going back to the editor.
+fn ask_to_save(editor: AppWindow) -> AppWindow ! WindowError uses Window {
+    try window.open("Save changes?", 400, 160, owner: editor, modal: true, resizable: false)
+}
+
+/// Waits until `menu` loses the keyboard, as a menu closes when a
+/// person clicks somewhere else.
+fn until_left(menu: AppWindow) uses Window {
+    menu.run(e => match e {
+        Event.Focused(on) => on,
+        Event.Closed => false,
+        _ => true,
+    })
+}
+
+/// Waits until the person asks to close `win`.
+fn until_closed(win: AppWindow) uses Window {
+    win.run(e => match e {
+        Event.Closed => false,
+        _ => true,
+    })
+}
+
+fn main() ! WindowError uses Window {
+    const editor = try window.open("Editor", 1200, 800)
+    const menu = try open_menu(editor, 16, 8)
+    until_left(menu)
+    menu.close()
+    const ask = try ask_to_save(editor)      // on Windows, the editor takes no input until it closes
+    until_closed(ask)
+}

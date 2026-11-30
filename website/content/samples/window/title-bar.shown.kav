@@ -1,0 +1,51 @@
+use std.window
+
+/// Whether `x`, `y` is in the bottom-right corner of a window this size.
+fn in_corner(size: (width: Int, height: Int), x: Float, y: Float) -> Bool {
+    x > Float(size.width) - 8.0 and y > Float(size.height) - 8.0
+}
+
+/// The pointer's shape at `x`, `y`: arrows in the corner that resizes,
+/// an I-beam over the text below the 32-pixel title bar.
+fn cursor_at(size: (width: Int, height: Int), x: Float, y: Float) -> Cursor {
+    if in_corner(size, x, y) {
+        Cursor.NwseResize
+    } else if y < 32.0 {
+        Cursor.Default
+    } else {
+        Cursor.Text
+    }
+}
+
+/// The left button went down at `x`, `y`: the corner resizes the
+/// window, the title bar moves it.
+fn pressed(win: AppWindow, x: Float, y: Float) uses Window {
+    if in_corner(win.size(), x, y) {
+        win.start_resize(Edge.SouthEast)
+    } else if y < 32.0 {
+        win.start_drag()
+    }
+}
+
+fn main() ! WindowError uses Window, Input {
+    const win = try window.open("Notes", 800, 600, decorated: false, min_size: (width: 320, height: 200))
+    win.listen_input()
+    let x = 0.0
+    let y = 0.0
+    let running = true
+    while running {
+        for e in win.events() {
+            match e {
+                Event.Closed => { running = false },
+                Event.Key("Escape", true, _, _, _) => { running = false },
+                Event.MouseMoved(px, py, _) => {
+                    x = px
+                    y = py
+                    win.set_cursor(cursor_at(win.size(), x, y))
+                },
+                Event.MouseButton(0, true, _, _) => pressed(win, x, y),
+                _ => {}
+            }
+        }
+    }
+}

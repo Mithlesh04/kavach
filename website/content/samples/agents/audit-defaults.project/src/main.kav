@@ -1,0 +1,11 @@
+use std.fs
+use quiet
+
+fn notes() -> String ! Error {
+    try fs.read_text("notes.txt")
+}
+
+fn main() ! Error {
+    print(quiet.double(2))
+    print(try notes())
+}

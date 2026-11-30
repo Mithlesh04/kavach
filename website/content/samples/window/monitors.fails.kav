@@ -1,0 +1,11 @@
+use std.window
+
+/// Prints the name of each screen: listing them needs `Window`.
+pub fn list_screens() uses Console {
+    for m in window.monitors() {
+        print(m.name)
+    }
+}
+
+fn main() {
+}

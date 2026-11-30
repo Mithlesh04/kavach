@@ -1,0 +1,19 @@
+use std.window
+use std.gpu
+
+fn main() ! Error uses Window {
+    const win = try window.open("Overlay", 400, 300, decorated: false, transparent: true, always_on_top: true)
+    const screen = try gpu.screen(win)
+    let running = true
+    while running {
+        for e in win.poll() {
+            match e {
+                Event.Closed => { running = false },
+                _ => {}
+            }
+        }
+        const frame = try screen.frame()
+        frame.clear(0.0, 0.0, 0.0, 0.5)      // black, half opaque: what is behind shows through, darker
+        frame.show()
+    }
+}

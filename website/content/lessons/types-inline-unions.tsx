@@ -2,7 +2,7 @@ import Link from "next/link";
 import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
-import { Ex, H2, Note, P } from "./parts";
+import { Ex, Files, H2, Note, P } from "./parts";
 
 // ---------- Unions › Inline unions ----------
 //
@@ -50,6 +50,17 @@ export const inlineUnionsDoc: LessonDoc = {
         <C>is</C> works on <Link href="/docs/types/interface-values/">interface values</Link> and on a declared
         union&apos;s variants too.
       </P>
+      <P>
+        A check the compiler can already answer is a warning, as it is always true. The warning names the value
+        checked:
+      </P>
+      <Ex name="types/is-known.warns" />
+      <P>
+        On an optional, <C>is</C> is refused: <C>name is String</C> could mean &quot;holds a value&quot; or &quot;holds
+        text&quot;. Compare with <C>none</C>, or use <C>if let</C> (see{" "}
+        <Link href="/docs/types/optionals/">Optionals</Link>):
+      </P>
+      <Ex name="types/is-optional.fails" />
       <H2>JSON</H2>
       <P>
         JSON writes the value as it is, <C>none</C> as <C>null</C>. <C>json.decode</C> reads each value as the
@@ -63,8 +74,11 @@ export const inlineUnionsDoc: LessonDoc = {
       <H2>What is refused</H2>
       <P>A <C>match</C> must cover every member:</P>
       <Ex name="types/inline-union-cover.fails" />
-      <P>An inline union has no methods of its own. Check the member first, with <C>is</C> or <C>match</C>:</P>
-      <Ex name="types/inline-union-method.fails" />
+      <P>
+        An inline union has no methods of its own. The error&apos;s help line shows how to check the member first,
+        with <C>is</C> or <C>match</C>:
+      </P>
+      <Files name="types/inline-union-method" first={["src/main.kav"]} />
       <P>
         Each value&apos;s member is fixed where it is made, so a <C>match</C> never has to guess. A value that could
         be either member needs its type first:
@@ -76,10 +90,10 @@ export const inlineUnionsDoc: LessonDoc = {
       </P>
       <Ex name="types/inline-union-list.fails" />
       <P>
-        Branches that give different members need the union written where the value goes, as{" "}
-        <C>const shown: String | Int = if …</C>:
+        Branches that give different types are an error. If either type is meant, the help line says to write the
+        union where the value goes, as <C>const shown: String | Int = if …</C>:
       </P>
-      <Ex name="types/inline-union-branches.fails" />
+      <Files name="types/inline-union-branches" first={["src/main.kav"]} />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/02-types/06-unions.md" label="spec 2.6 · inline unions" />
         <SrcRef file="docs/spec/02-types/15-interface-values.md" label="spec 2.15 · is" />
@@ -87,6 +101,10 @@ export const inlineUnionsDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/an-inline-union-holds-any-of-its-members.kav`} label="any member, tested" />
         <SrcRef file={`${TESTS}/none-in-an-inline-union-makes-it-optional.kav`} label="none, tested" />
         <SrcRef file={`${TESTS}/is-narrows-an-inline-union.kav`} label="is, tested" />
+        <SrcRef file={`${TESTS}/an-is-check-known-while-compiling-warns.kav`} label="always true, tested" />
+        <SrcRef file={`${TESTS}/is-on-an-optional-names-the-value.kav`} label="is on an optional, tested" />
+        <SrcRef file={`${TESTS}/a-method-on-an-inline-union-helps-to-check-first.kav`} label="method help, tested" />
+        <SrcRef file={`${TESTS}/branches-of-different-types-help-to-write-the-union.kav`} label="branches help, tested" />
         <SrcRef file={`${TESTS}/inline-unions-write-and-read-json.kav`} label="JSON, tested" />
         <SrcRef file={`${TESTS}/a-match-on-an-inline-union-covers-every-member.kav`} label="covers every member, tested" />
         <SrcRef file={`${TESTS}/an-inline-union-member-must-be-known.kav`} label="member known, tested" />

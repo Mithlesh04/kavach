@@ -18,6 +18,8 @@ audited calls:
   nothing
 capability use:
   src/main.kav:27  fn main: Console
+default capabilities:
+  grades: Console (used by main)
 $ kavach test --seed 7
   not run: below: example below(0.0) == 0.5: reaches C or raw memory, which run only in native code (10.7, 6.4)
 ✓ percent: example percent(0.84134) == 84.1
