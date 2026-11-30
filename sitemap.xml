@@ -889,6 +889,10 @@
 <priority>0.8</priority>
 </url>
 <url>
+<loc>https://kavachlang.com/docs/standard-library/windows/windows-for-applications/</loc>
+<priority>0.6</priority>
+</url>
+<url>
 <loc>https://kavachlang.com/docs/standard-library/running-programs/</loc>
 <priority>0.8</priority>
 </url>
