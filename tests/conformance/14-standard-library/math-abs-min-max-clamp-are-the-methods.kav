@@ -1,0 +1,27 @@
+// Rule: `math.abs(x)`, `math.min(a, b)`, `math.max(a, b)` and `math.clamp(x, lo, hi)` are the methods `x.abs()`, `a.min(b)`, `a.max(b)` and `x.clamp(lo, hi)`, for every number type, keeping the type.
+// Spec: 14.5, 14.2
+// expect output: 3 300 1.5 3.25
+// expect output: 1.0 7 -2 9.5
+// expect output: 10 0 2.5 0.25
+// expect output: NaN NaN
+// expect output: true
+
+use std.math
+
+fn main() {
+    const i16: Int16 = -300
+    const f: Float32 = -1.5
+    const d: Decimal = -3.25
+    print(`{math.abs(-3)} {math.abs(i16)} {math.abs(f)} {math.abs(d)}`)
+    const small: UInt8 = 7
+    const big: UInt8 = 200
+    print(`{math.min(2.5, 1.0)} {math.min(small, big)} {math.max(-2, -5)} {math.max(9.5, 3.0)}`)
+    const q: Decimal = 0.25
+    const lo: Decimal = 0.0
+    const hi: Decimal = 1.0
+    print(`{math.clamp(15, 0, 10)} {math.clamp(-4, 0, 10)} {math.clamp(2.5, 0.0, 5.0)} {math.clamp(q, lo, hi)}`)
+    const nan = 0.0 / 0.0
+    print(`{math.min(nan, 1.0)} {math.clamp(nan, 0.0, 1.0)}`)
+    const xs = [4, -9, 2]
+    print(xs.map(x => math.abs(x)) == xs.map(x => x.abs()))
+}

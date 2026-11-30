@@ -77,6 +77,15 @@ impl<'a> Lowerer<'a> {
             ("ai", "count") if let Some(prompt) = prompt => {
                 return self.count_call(span, &prompt.value, line);
             }
+            // `math.abs(x)` and the others are the number's methods (14.5).
+            ("math", "abs" | "min" | "max" | "clamp") => {
+                let values = args.iter().map(|a| self.expr(&a.value));
+                let values = values.collect::<Lowered<Vec<_>>>()?;
+                let unsupported = self.unsupported(format!("`math.{name}`"), span);
+                return self
+                    .more_method(name, values, ty, line)
+                    .unwrap_or(Err(unsupported));
+            }
             _ if simple.is_some() => simple.expect("just checked"),
             ("net", "connect_tls" | "listen_tls") => {
                 return self.tls_call(name, args, ty, line, span);

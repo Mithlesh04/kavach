@@ -1,0 +1,15 @@
+// Rule: `math.clamp(x, lo, hi)` keeps the contract of `x.clamp(lo, hi)`: `lo` above `hi` panics.
+// Spec: 14.5, 14.2
+// expect output: 5
+// expect panic
+
+use std.math
+
+fn limit(x: Int, lo: Int, hi: Int) -> Int {
+    math.clamp(x, lo, hi)
+}
+
+fn main() {
+    print(limit(5, 0, 9))
+    print(limit(5, 9, 0))
+}

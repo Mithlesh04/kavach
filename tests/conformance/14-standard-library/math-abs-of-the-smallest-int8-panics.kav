@@ -1,0 +1,17 @@
+// Rule: `math.abs(x)` overflows as `x.abs()` does: the smallest `Int8` has no positive value in its type, so it panics.
+// Spec: 14.5, 14.2
+// expect output: 127
+// expect panic
+
+use std.math
+
+fn size(n: Int8) -> Int8 {
+    math.abs(n)
+}
+
+fn main() {
+    const near: Int8 = -127
+    print(size(near))
+    const small: Int8 = -128
+    print(size(small))
+}

@@ -7,7 +7,25 @@
 //! The inexact ones are `kavach_runtime_core::math`'s, the same bits on
 //! every system (decision 0122).
 
+use crate::interp::Interp;
+use crate::value::{Eval, Value};
+use kavach_ast::Span;
 use kavach_runtime_core::math;
+
+impl<'a> Interp<'a> {
+    /// `math.abs(x)`, `math.min(a, b)`, `math.max(a, b)` and
+    /// `math.clamp(x, lo, hi)` (spec 14.5): the number methods of 14.2,
+    /// the first argument their receiver.
+    pub(crate) fn math_method(&mut self, name: &str, args: &[Value<'a>], span: Span) -> Eval<'a> {
+        let Some((x, rest)) = args.split_first() else {
+            return Err(self.panic(format!("`math.{name}` needs a number"), span));
+        };
+        match self.number_method(x, name, rest, span)? {
+            Some(v) => Ok(v),
+            None => Err(self.panic(format!("`math.{name}` takes numbers"), span)),
+        }
+    }
+}
 
 /// `math.name(x)` (or `(x, y)` for `pow`, `atan2`, `hypot` and `remainder`) of `Float`s, or
 /// `None` when `name` isn't one of these.

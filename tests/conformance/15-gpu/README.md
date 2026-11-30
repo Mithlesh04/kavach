@@ -42,6 +42,7 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu.md). Form
 | 15.1 | [gpu-fn-record-fields-are-32-bit.kav](gpu-fn-record-fields-are-32-bit.kav) | The records a `gpu fn` takes have fields only of `Float32`, `Int32`, `UInt32` and `Bool`. | compile error |
 | 15.1 | [gpu-fn-records-have-at-most-8-fields.kav](gpu-fn-records-have-at-most-8-fields.kav) | A record a `gpu fn` takes or gives has 1 to 8 fields. | compile error |
 | 15.1, 14.5 | [gpu-fn-uses-angles-exp-and-ln.kav](gpu-fn-uses-angles-exp-and-ln.kav) | A `gpu fn` may use `math.sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp` and `ln` on `Float32`; they give a `Float32`. | runs |
+| 15.1, 14.5 | [gpu-fn-uses-math-abs-min-max-and-clamp.kav](gpu-fn-uses-math-abs-min-max-and-clamp.kav) | A `gpu fn` may call `math.abs`, `math.min`, `math.max` and `math.clamp`, as it may the methods. | runs |
 | 15.1 | [gpu-fn-uses-no-maps.kav](gpu-fn-uses-no-maps.kav) | A `gpu fn` uses no maps. | compile error |
 | 15.1 | [gpu-fn-uses-no-text.kav](gpu-fn-uses-no-text.kav) | A `gpu fn` uses no text. | compile error |
 | 15.1 | [gpu-fn-uses-while-if-and-return.kav](gpu-fn-uses-while-if-and-return.kav) | A `gpu fn` may use `let`, assignment, `if` and `else`, `while`, `for` over a range and `return`. | runs |

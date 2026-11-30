@@ -117,6 +117,11 @@ impl Checker<'_> {
         if module == "ai" {
             return Some(self.ai_call(name, generics, args, span));
         }
+        if module == "math"
+            && let Some(t) = self.math_method(name, args, span)
+        {
+            return Some(t);
+        }
         if self.needs_a_block(&module, name, span) {
             return Some(Ty::Error);
         }
@@ -333,13 +338,7 @@ impl Checker<'_> {
                 vec![p("d", &self.builtin_ty("Duration"))],
                 Ty::Builtin("Ticker", Vec::new()),
             ),
-            ("math", "sqrt" | "floor" | "ceil" | "round")
-            | ("math", "sin" | "cos" | "tan" | "asin" | "acos" | "atan" | "exp" | "ln")
-            | ("math", "log10" | "cbrt" | "erfc" | "lgamma") => (vec![p("x", &real)], real.clone()),
-            ("math", "atan2") => (vec![p("y", &real), p("x", &real)], real.clone()),
-            ("math", "pow" | "hypot" | "remainder") => {
-                (vec![p("x", &real), p("y", &real)], real.clone())
-            }
+            ("math", n) if let Some(s) = self.math_signature(n, &real) => s,
             ("io", "read_line") => (vec![], Ty::Optional(Box::new(string.clone()))),
             ("io", "read_hidden") => (vec![], Ty::Optional(Box::new(string.clone()))),
             ("io", "is_terminal") => (vec![], Ty::Prim(Prim::Bool)),

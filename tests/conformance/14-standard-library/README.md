@@ -243,6 +243,10 @@ The tests are listed in five files, by area:
 | 14.5 | [math-round-floor-and-ceil-of-negatives.kav](math-round-floor-and-ceil-of-negatives.kav) | `floor` rounds down, `ceil` up, and `round` to the nearest, a half away from zero; all three are exact. | runs |
 | 14.5 | [math-smoothstep-and-mix.kav](math-smoothstep-and-mix.kav) | `math.smoothstep` steps smoothly from 0 to 1 between two edges, `math.mix` gives a point of the way, both for `Float32`; `math.fwidth` is 0 on the CPU. | runs |
 | 14.5 | [math-sqrt-and-pow-keep-float32.kav](math-sqrt-and-pow-keep-float32.kav) | `math.sqrt` and `math.pow` of a `Float32` give a `Float32`, worked out as a `Float` and rounded once. | runs |
+| 14.5, 14.2 | [math-abs-min-max-clamp-are-the-methods.kav](math-abs-min-max-clamp-are-the-methods.kav) | `math.abs(x)`, `math.min(a, b)`, `math.max(a, b)` and `math.clamp(x, lo, hi)` are the methods `x.abs()`, `a.min(b)`, `a.max(b)` and `x.clamp(lo, hi)`, for every number type, keeping the type. | runs |
+| 14.5, 14.2 | [math-abs-of-the-smallest-int8-panics.kav](math-abs-of-the-smallest-int8-panics.kav) | `math.abs(x)` overflows as `x.abs()` does: the smallest `Int8` has no positive value in its type, so it panics. | panic |
+| 14.5, 14.2 | [math-clamp-with-lo-above-hi-panics.kav](math-clamp-with-lo-above-hi-panics.kav) | `math.clamp(x, lo, hi)` keeps the contract of `x.clamp(lo, hi)`: `lo` above `hi` panics. | panic |
+| 14.5 | [math-min-takes-numbers.kav](math-min-takes-numbers.kav) | `math.min` and the other functions that are number methods take numbers only. | compile error |
 | 14.6 | [cli-parse-reads-options.kav](cli-parse-reads-options.kav) | cli.parse reads options into a record; fields with defaults are optional. | runs |
 | 14.6 | [cli-parse-reports-missing-options.kav](cli-parse-reports-missing-options.kav) | A field with no default is a required option; cli.parse says which is missing, then the usage. | runs |
 | 14.6 | [cli-parse-reads-a-command.kav](cli-parse-reads-a-command.kav) | cli.parse into a union reads the first argument as the command and the rest as its options. | runs |
