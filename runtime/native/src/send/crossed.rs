@@ -36,6 +36,15 @@ pub(super) fn wait_for(cell: &Arc<SharedCell>, me: usize, line: i32) {
     if noted && closes_a_circle(cell, me) {
         crate::rt::panic_with(CROSSED, line);
     }
+    spin(cell, me);
+    if noted {
+        waiting().retain(|(t, _)| *t != me);
+    }
+}
+
+/// Waits for `cell`'s lock and takes it for task `me`: twice as long
+/// after each try, so many cores wanting one value don't all hammer it.
+pub(super) fn spin(cell: &SharedCell, me: usize) {
     let mut backoff = 1u32;
     while cell
         .owner
@@ -52,9 +61,6 @@ pub(super) fn wait_for(cell: &Arc<SharedCell>, me: usize, line: i32) {
                 std::thread::yield_now();
             }
         }
-    }
-    if noted {
-        waiting().retain(|(t, _)| *t != me);
     }
 }
 

@@ -63,6 +63,21 @@ impl SharedCell {
         kavach_runtime_core::tasks::hold(true);
     }
 
+    /// Takes the lock to print the value: waits with no look for a circle
+    /// of `update`s, so a program that only prints doesn't carry a panic's
+    /// code, and its crash reports, into every executable (decision 0024).
+    fn lock_to_read(&self) {
+        use std::sync::atomic::Ordering;
+        let me = crate::rt_tasks::me() + 1;
+        if self.owner.load(Ordering::Acquire) == me {
+            self.depth.set(self.depth.get() + 1);
+            return;
+        }
+        crossed::spin(self, me);
+        self.depth.set(1);
+        kavach_runtime_core::tasks::hold(true);
+    }
+
     /// Lets go once, and gives how many times its owner still holds it,
     /// worked out before the lock is free: from then on another core may
     /// take it and write `depth`, so the caller never reads it again.
@@ -226,7 +241,15 @@ pub fn set_shared(p: i64, v: u64, ty: Type, line: i32) -> u64 {
 /// Runs `f` on the value in `Shared` object `p`, borrowed, under its lock:
 /// for printing it, with no copy.
 pub fn with_shared_value<R>(p: i64, f: impl FnOnce(u64) -> R) -> Option<R> {
-    with_cell(p, 0, |c| f(c.value.get()))
+    match &*data(p).borrow() {
+        Data::Shared(c) => {
+            c.lock_to_read();
+            let r = f(c.value.get());
+            c.unlock();
+            Some(r)
+        }
+        _ => None,
+    }
 }
 
 thread_local! {
@@ -327,7 +350,7 @@ pub fn with_weak_value<R>(p: i64, f: impl FnOnce(u64) -> R) -> Option<R> {
         Data::Weak(w) => w.upgrade(),
         _ => None,
     }?;
-    cell.lock(0);
+    cell.lock_to_read();
     let r = f(cell.value.get());
     cell.unlock();
     Some(r)
