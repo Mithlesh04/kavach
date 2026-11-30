@@ -16,7 +16,10 @@
 //! built by `kavach build`), each thread has its own pool. A thread that
 //! ends leaves its free objects and the rest of its block to the threads
 //! after it: an `on threads` loop starts a thread a round (spec 4.9), and
-//! a block kept by each would hold 4 MB a round.
+//! a block kept by each would hold 4 MB a round. A thread that frees far
+//! more than it takes passes objects on while it runs, as `small_blocks.rs`
+//! does: with tasks on all cores, one thread makes the copies a task on
+//! another core frees, and that core's lists grew without end.
 
 use std::alloc::Layout;
 use std::cell::UnsafeCell;
@@ -32,6 +35,10 @@ pub const MAX_SLOTS: usize = 16;
 const BLOCK: usize = 4 << 20;
 const BLOCK_ALIGN: usize = 2 << 20;
 
+/// A thread's own pool passes objects on once it holds this many bytes
+/// of free objects of one size, and passes half of them.
+const MOST_HELD: usize = 1 << 20;
+
 #[repr(C)]
 pub struct Pool {
     /// For each slot count, the first free object; each free object holds
@@ -40,6 +47,9 @@ pub struct Pool {
     /// The unused part of the current block.
     next: *mut u8,
     end: *mut u8,
+    /// How many objects each list holds: counted in a thread's own pool
+    /// (`LOCAL`) only, as generated code takes from the global one.
+    held: [u32; MAX_SLOTS + 1],
 }
 
 pub struct Global(UnsafeCell<Pool>);
@@ -72,6 +82,7 @@ pub static kv_pool: Global = Global(UnsafeCell::new(Pool {
     free: [null_mut(); MAX_SLOTS + 1],
     next: null_mut(),
     end: null_mut(),
+    held: [0; MAX_SLOTS + 1],
 }));
 
 thread_local! {
@@ -80,6 +91,7 @@ thread_local! {
             free: [null_mut(); MAX_SLOTS + 1],
             next: null_mut(),
             end: null_mut(),
+            held: [0; MAX_SLOTS + 1],
         })
     };
     static LEAVING: Leaving = const { Leaving };
@@ -100,8 +112,9 @@ impl Drop for Leaving {
             let mut left = left();
             for n in 1..=MAX_SLOTS {
                 if !pool.free[n].is_null() {
-                    left.free[n].push(pool.free[n] as usize);
+                    left.free[n].push((pool.free[n] as usize, pool.held[n]));
                     pool.free[n] = null_mut();
+                    pool.held[n] = 0;
                 }
             }
             if pool.next < pool.end {
@@ -113,10 +126,10 @@ impl Drop for Leaving {
     }
 }
 
-/// What ended threads left: per slot count, lists of free objects (by
-/// their first), and the unused parts of blocks.
+/// What threads left or passed on: per slot count, lists of free objects
+/// (their first, and how many), and the unused parts of blocks.
 struct Left {
-    free: [Vec<usize>; MAX_SLOTS + 1],
+    free: [Vec<(usize, u32)>; MAX_SLOTS + 1],
     blocks: Vec<(usize, usize)>,
 }
 
@@ -159,6 +172,7 @@ fn take_from(pool: &mut Pool, n: usize, size: usize, own: bool) -> *mut u8 {
     if !first.is_null() {
         // SAFETY: a free object's first word holds the next free object.
         pool.free[n] = unsafe { *(first as *mut *mut u8) };
+        pool.held[n] = pool.held[n].saturating_sub(1);
         return first;
     }
     if (pool.end as usize) - (pool.next as usize) < size {
@@ -191,11 +205,12 @@ fn take_from(pool: &mut Pool, n: usize, size: usize, own: bool) -> *mut u8 {
 fn from_left(pool: &mut Pool, n: usize, size: usize) -> Option<*mut u8> {
     let _ = LEAVING.try_with(|_| {});
     let mut left = left();
-    if let Some(first) = left.free[n].pop() {
+    if let Some((first, count)) = left.free[n].pop() {
         let first = first as *mut u8;
         // SAFETY: a free object's first word holds the next free object;
         // this thread's list for `n` is empty (`take` came here).
         pool.free[n] = unsafe { *(first as *mut *mut u8) };
+        pool.held[n] = count.saturating_sub(1);
         return Some(first);
     }
     while let Some((next, end)) = left.blocks.pop() {
@@ -230,6 +245,33 @@ fn give_to(pool: &mut Pool, p: *mut u8, n: usize, own: bool) {
     // SAFETY: `p` is at least 8 bytes and no longer used.
     unsafe { *(p as *mut *mut u8) = pool.free[n] };
     pool.free[n] = p;
+    if own {
+        pool.held[n] += 1;
+        if pool.held[n] as usize * (crate::heap::FIELDS as usize + 8 * n) > MOST_HELD {
+            pass_on(pool, n);
+        }
+    }
+}
+
+/// Half of this thread's list `n` goes to `LEFT`, for threads whose
+/// blocks run out.
+#[allow(unsafe_code)]
+#[cold]
+fn pass_on(pool: &mut Pool, n: usize) {
+    let keep = pool.held[n] / 2;
+    let mut last = pool.free[n];
+    // SAFETY: `held` counts the objects on this thread's list, all free,
+    // each holding the next's address in its first word.
+    let passed = unsafe {
+        for _ in 1..keep {
+            last = *(last as *mut *mut u8);
+        }
+        let passed = *(last as *mut *mut u8);
+        *(last as *mut *mut u8) = null_mut();
+        passed
+    };
+    left().free[n].push((passed as usize, pool.held[n] - keep));
+    pool.held[n] = keep;
 }
 
 /// With the `memcheck` feature, every object comes from the system
@@ -309,5 +351,46 @@ mod tests {
         .join()
         .expect("the thread ends");
         assert_eq!(taken, object, "the object the first thread freed");
+    }
+
+    /// A thread that frees far more than it takes passes objects on while
+    /// it runs: another thread whose block runs out gets them. A task on
+    /// another core frees the copies the spawning thread made for it, and
+    /// that core's lists grew without end (`docs/architecture/memcheck.md`).
+    #[test]
+    #[allow(unsafe_code)]
+    fn a_thread_that_frees_much_passes_objects_on() {
+        // A slot count no other test uses, with objects from memory no
+        // pool knows.
+        const N: usize = 9;
+        let size = crate::heap::FIELDS as usize + 8 * N;
+        let count = 2 * MOST_HELD / size + 2;
+        let objects: Vec<usize> = (0..count)
+            .map(|_| Box::leak(vec![0u64; size / 8].into_boxed_slice()).as_mut_ptr() as usize)
+            .collect();
+        let given = objects.clone();
+        let (done, freed) = std::sync::mpsc::channel();
+        let (go, ending) = std::sync::mpsc::channel::<()>();
+        // The freeing thread stays alive, so nothing is left by its end.
+        let freer = std::thread::spawn(move || {
+            LOCAL.with(|p| {
+                for o in given {
+                    // SAFETY: this thread's own pool, used only here.
+                    give_to(unsafe { &mut *p.get() }, o as *mut u8, N, true);
+                }
+            });
+            done.send(()).expect("the test waits");
+            ending.recv().expect("the test says when");
+        });
+        freed.recv().expect("the thread freed them");
+        let taken = std::thread::spawn(move || {
+            // SAFETY: this thread's own pool, used only here.
+            LOCAL.with(|p| take_from(unsafe { &mut *p.get() }, N, size, true) as usize)
+        })
+        .join()
+        .expect("the thread ends");
+        go.send(()).expect("the thread waits");
+        freer.join().expect("the thread ends");
+        assert!(objects.contains(&taken), "{taken:#x} is a new object");
     }
 }
