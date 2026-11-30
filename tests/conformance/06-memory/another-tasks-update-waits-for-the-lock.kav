@@ -1,0 +1,29 @@
+// Rule: A task's `update` of a `Shared` that another task is updating waits until that `update` ends: it is not inside its own `update`, so it doesn't panic, and no change is lost.
+// Spec: 6.2
+// expect output: 5000
+// expect output: 1000
+
+fn main() {
+    const count = Shared(0)
+    const rounds = Shared(0)
+    let tasks: [Task<Int>] = []
+    for i in 0..4 {
+        tasks.push(spawn {
+            for _ in 0..1000 {
+                count.update(n => n + 1)
+            }
+            i
+        })
+    }
+    for _ in 0..1000 {
+        count.update(n => {
+            rounds.update(r => r + 1)
+            n + 1
+        })
+    }
+    for t in tasks {
+        const _i = t.wait() catch _ => 0
+    }
+    print(count.get())
+    print(rounds.get())
+}

@@ -34,6 +34,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/items.rs` | A list's items, and the most it may hold when made with `List.capacity(n)` (spec 2.2) |
 | `src/panic_places.rs` | Where a panic is shown: one from the standard library's code, leaving it for the program's, points at the program's call (spec 5.6); the functions a crash report lists (14.30) |
 | `src/builtins.rs` | Prelude functions and methods of built-in types |
+| `src/shared_update.rs` | `update` and `update_with` on a `Shared` (spec 6.2): the function runs held, and an `update` inside its own `update` panics |
 | `src/shown.rs` | Values as `print` shows them, `Display` too (spec 1.11); `print` and `debug` with several values, `sep:` and `end:` (1.10) |
 | `src/bytes.rs` | `Bytes` (spec 2.13) |
 | `src/net.rs` | `std.net` (spec 14.10): TCP, with the code in `runtime/core` |

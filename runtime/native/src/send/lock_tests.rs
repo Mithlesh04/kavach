@@ -35,7 +35,7 @@ fn a_panic_lets_go_only_of_the_locks_its_task_holds() {
     theirs.depth.set(1);
     UPDATING.with(|u| u.borrow_mut().push(Arc::clone(&theirs)));
     let mine = cell();
-    take_for_update(&mine);
+    take_for_update(&mine, 1);
     let_go_after_panic();
     assert_eq!(theirs.owner.load(Ordering::Acquire), 10, "theirs let go");
     assert_eq!(theirs.depth.get(), 1);
@@ -55,7 +55,7 @@ fn updates_on_many_cores_leave_no_cell_on_a_list() {
             std::thread::spawn(move || {
                 ME.set(100 + i);
                 for _ in 0..50_000 {
-                    take_for_update(&c);
+                    take_for_update(&c, 1);
                     c.value.set(c.value.get() + 1);
                     let_go_for_update(&c);
                 }

@@ -1,0 +1,12 @@
+// Rule: An `update` of a `Shared` inside its own `update` panics, as the outer one would store its value over the inner one's change.
+// Spec: 6.2
+// expect panic: `update` was called inside its own `update`
+
+fn main() {
+    const count = Shared(1)
+    count.update(n => {
+        count.update(m => m + 10)
+        n + 1
+    })
+    print(count.get())
+}

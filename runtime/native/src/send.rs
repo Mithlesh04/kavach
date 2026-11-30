@@ -253,10 +253,10 @@ thread_local! {
 
 /// `update` takes (`true`) or lets go of `Shared` object `p`'s lock: it
 /// holds it while its function runs (decision 0052).
-pub fn shared_lock(p: i64, taken: bool) {
+pub fn shared_lock(p: i64, taken: bool, line: i32) {
     if let Data::Shared(c) = &*data(p).borrow() {
         if taken {
-            take_for_update(c);
+            take_for_update(c, line);
         } else {
             let_go_for_update(c);
         }
@@ -265,7 +265,13 @@ pub fn shared_lock(p: i64, taken: bool) {
 
 /// `update` takes `c`'s lock; at the first take, `c` joins this thread's
 /// list. `depth` is read under the lock, where only its owner writes it.
-fn take_for_update(c: &Arc<SharedCell>) {
+/// An `update` of `c` inside its own `update` panics (spec 6.2): its
+/// change would be lost when the outer one stores its value. Another
+/// task's `update` of `c` waits for the lock instead.
+fn take_for_update(c: &Arc<SharedCell>, line: i32) {
+    if c.mine() && UPDATING.with(|u| u.borrow().iter().any(|x| Arc::ptr_eq(x, c))) {
+        crate::rt::panic_with("`update` was called inside its own `update`", line);
+    }
     c.lock();
     if c.depth.get() == 1 {
         UPDATING.with(|u| u.borrow_mut().push(Arc::clone(c)));

@@ -183,6 +183,18 @@ const next_id = Shared(1)
 const id = next_id.update_with(n => (n + 1, n))     // 1, and next_id is 2
 const total = counter.update(n => n + 1)            // the count now
 ```
+- An `update` of a `Shared` inside its own `update` panics with "`update` was called inside its own `update`": the outer one would store its value over the inner one's change. Inside the function, `get` gives the value from before the `update`, and another `Shared` may be updated. Another task's `update` of the same value waits until this one ends:
+
+```kavach
+const count = Shared(1)
+const other = Shared(0)
+count.update(n => {
+    other.update(m => m + n)      // fine: another `Shared`
+    print(count.get())            // 1: the value before this `update`
+    count.update(m => m + 10)     // panic: `update` was called inside its own `update`
+    n + 1
+})
+```
 - `Weak<T>` points to a `Shared<T>` without keeping it alive. Use it for back-links (child → parent) so no cycle forms. `s.weak()` makes one; `w.shared()` gives the `Shared<T>` back while it lives, and `none` once it was freed:
 
 ```kavach

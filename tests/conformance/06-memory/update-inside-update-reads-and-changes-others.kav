@@ -1,0 +1,20 @@
+// Rule: Inside an `update`'s function, `get` gives the value from before the `update`, and another `Shared` may be updated.
+// Spec: 6.2
+// expect output: 1
+// expect output: 2
+// expect output: 1
+// expect output: 11
+
+fn main() {
+    const count = Shared(1)
+    const other = Shared(10)
+    count.update(n => {
+        print(count.get())
+        other.update(m => m + n)
+        n + 1
+    })
+    print(count.get())
+    const seen = count.update_with(n => (n, other.get() - 10))
+    print(seen)
+    print(other.get())
+}

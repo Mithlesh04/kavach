@@ -339,7 +339,7 @@ pub fn map_or_shared(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> 
             crate::send::shared_value(a, inner) as i64
         }
         RtOp::SharedLock | RtOp::SharedUnlock => {
-            crate::send::shared_lock(a, op == RtOp::SharedLock);
+            crate::send::shared_lock(a, op == RtOp::SharedLock, line);
             0
         }
         _ => {
