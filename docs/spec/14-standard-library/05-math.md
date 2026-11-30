@@ -15,6 +15,11 @@
 | `math.remainder(x, y)` | The same: IEEE's remainder, `x - n * y` with `n` the whole number nearest `x / y` (an even one at a tie), so it lies between `-y / 2` and `y / 2`; unlike `%`, which keeps `x`'s sign |
 | `math.erfc(x)` | The same: the complementary error function, `1 - erf(x)`, exact even where `erf(x)` is near 1 |
 | `math.lgamma(x)` | The same: the natural logarithm of the absolute value of the gamma function, so `lgamma(n + 1.0)` is `ln(n!)` without `n!` overflowing |
+| `math.log2(x)`, `math.exp2(x)` | The same: the logarithm to base 2, and 2 to the power `x`: `log2(8.0)` is `3.0`, `exp2(10.0)` is `1024.0` |
+| `math.log(x, base)` | The same: the logarithm to base `base`. Base 2 and base 10 give `log2(x)` and `log10(x)`; any other base is `ln(x) / ln(base)`, two roundings, so it may be one unit in the last place off: `log(1024.0, 2.0)` is `10.0`, `log(243.0, 3.0)` is `5.0` |
+| `math.log1p(x)`, `math.expm1(x)` | The same: `ln(1 + x)` and `exp(x) - 1`, exact for an `x` near 0, where `1 + x` would lose its digits: `log1p(1e-20)` is `1e-20`, where `ln(1.0 + 1e-20)` is `0.0` |
+| `math.erf(x)` | The same: the error function, `1 - erfc(x)`, from -1 to 1: `erf(0.0)` is `0.0` |
+| `math.gamma(x)` | The same: the gamma function, `(x - 1)!` for a whole `x`: `gamma(5.0)` is `24.0`. At a zero it is infinity with the zero's sign, at a negative whole number `NaN`, and above about 171.6 infinity |
 | `math.smoothstep(edge0, edge1, x)` | For `Float32`, as a `gpu fn` (15.1): 0 at `edge0` and below, 1 at `edge1` and above, and a smooth step between, `t * t * (3 - 2 * t)` for `t` the part of the way from `edge0` to `edge1`, kept from 0 to 1: `smoothstep(0.0, 1.0, 0.5)` is `0.5` |
 | `math.mix(a, b, t)` | For `Float32`, as a `gpu fn`: the point `t` of the way from `a` to `b`, `a + (b - a) * t` |
 | `math.fwidth(x)` | For `Float32`, in a `gpu fragment fn` only: how much `x` changes to the next pixel across and down, on the GPU (15.3); 0 on the CPU |
@@ -25,4 +30,6 @@
 
 The average of a list is a list method, `xs.mean(x => x)` (14.2); `math.mean(xs)` is a compile error that names it ([decision 0135](../../decisions/0135-tables-and-grouping.md)).
 
-`sqrt`, `floor`, `ceil` and `round` are exact. The others (`pow`, `sin` to `atan2`, `exp`, `ln`, `log10` to `lgamma`) are Kavach's own code, the same on every system, interpreted or native, so each gives the same bits everywhere (2.1, [decision 0122](../../decisions/0122-floats-give-the-same-bits-everywhere.md)); each is within one unit in the last place of the exact result.
+`sqrt`, `floor`, `ceil` and `round` are exact. The others (`pow`, `sin` to `atan2`, `exp`, `ln`, `log10` to `lgamma`, `log2` to `gamma`) are Kavach's own code, the same on every system, interpreted or native, so each gives the same bits everywhere (2.1, [decision 0122](../../decisions/0122-floats-give-the-same-bits-everywhere.md)); each is within one unit in the last place of the exact result, `gamma` within a few.
+
+**On the GPU.** A `gpu fn` (15.1) may call these on `Float32`, besides `sqrt` to `ln`: `log2` and `exp2`. As for the others (15.1), the GPU's results may differ from the CPU's in the last bits. `log`, `log1p`, `expm1`, `erf` and `gamma` are for the CPU only: WGSL has no such functions, so a `gpu fn` that calls one is a compile error.

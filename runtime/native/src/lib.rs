@@ -79,6 +79,7 @@ mod rt_log;
 mod rt_machine;
 mod rt_map;
 pub mod rt_maps;
+mod rt_math;
 mod rt_matrix;
 mod rt_memory;
 mod rt_nan;

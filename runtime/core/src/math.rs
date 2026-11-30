@@ -75,6 +75,70 @@ pub fn lgamma(x: f64) -> f64 {
     libm::lgamma(x)
 }
 
+/// The logarithm to base 2.
+pub fn log2(x: f64) -> f64 {
+    libm::log2(x)
+}
+
+/// The logarithm to `base`: base 2 and 10 exactly as `log2` and `log10`,
+/// any other as `ln(x) / ln(base)`.
+pub fn log(x: f64, base: f64) -> f64 {
+    if base == 2.0 {
+        libm::log2(x)
+    } else if base == 10.0 {
+        libm::log10(x)
+    } else {
+        libm::log(x) / libm::log(base)
+    }
+}
+
+/// `ln(1 + x)`, exact for an `x` near 0.
+pub fn log1p(x: f64) -> f64 {
+    libm::log1p(x)
+}
+
+/// `exp(x) - 1`, exact for an `x` near 0.
+pub fn expm1(x: f64) -> f64 {
+    libm::expm1(x)
+}
+
+/// 2 to the power `x`.
+pub fn exp2(x: f64) -> f64 {
+    libm::exp2(x)
+}
+
+/// The error function.
+pub fn erf(x: f64) -> f64 {
+    libm::erf(x)
+}
+
+/// The gamma function: `(x - 1)!` for a whole `x`.
+pub fn gamma(x: f64) -> f64 {
+    libm::tgamma(x)
+}
+
+/// A function of one float (the second is not used) or of two.
+pub type Function = fn(f64, f64) -> f64;
+
+/// `std.math`'s functions of floats from `log2` on, by name, in the order
+/// of their ops from `RtOp::MathLog2` (`runtime/native/src/rt_math.rs`):
+/// the interpreter and native code both work them out from this list.
+pub const FUNCTIONS: [(&str, Function); 7] = [
+    ("log2", |x, _| log2(x)),
+    ("log", log),
+    ("log1p", |x, _| log1p(x)),
+    ("expm1", |x, _| expm1(x)),
+    ("exp2", |x, _| exp2(x)),
+    ("erf", |x, _| erf(x)),
+    ("gamma", |x, _| gamma(x)),
+];
+
+/// Function `name` of `FUNCTIONS` of `x` (and `y`), or `None`.
+pub fn function(name: &str, x: f64, y: f64) -> Option<f64> {
+    let (_, f) = FUNCTIONS.iter().find(|(n, _)| *n == name)?;
+    Some(f(x, y))
+}
+
 /// The NaN watch's panic for an operator of `Float`s, or of `Float32`s
 /// when `narrow` (spec 5.9): `NaN watch: 0.0 / 0.0 gives NaN`.
 pub fn nan_watch_op(x: f64, op: &str, y: f64, narrow: bool) -> String {
@@ -94,7 +158,7 @@ pub fn nan_watch_call(name: &str, x: f64, y: f64) -> String {
     let show = crate::format_float;
     match name {
         "pow" => nan_watch_op(x, "**", y, false),
-        "atan2" | "hypot" | "remainder" => {
+        "atan2" | "hypot" | "remainder" | "log" | "copysign" => {
             format!("NaN watch: math.{name}({}, {}) gives NaN", show(x), show(y))
         }
         _ => format!("NaN watch: math.{name}({}) gives NaN", show(x)),

@@ -134,3 +134,13 @@ StrSliceRange,
 /// was; and set back to `a`.
 CallLineSwap,
 CallLineSet,
+/// `std.math`'s functions of floats from `log2` on (spec 14.5), on
+/// `Float`s, in the order of `kavach_runtime_core::math::FUNCTIONS`;
+/// `log` takes `x`, then the base.
+MathLog2,
+MathLog,
+MathLog1p,
+MathExpm1,
+MathExp2,
+MathErf,
+MathGamma,

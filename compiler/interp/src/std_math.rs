@@ -51,6 +51,6 @@ pub(crate) fn float_fn(name: &str, x: f64, y: f64) -> Option<f64> {
         "remainder" => math::remainder(x, y),
         "erfc" => math::erfc(x),
         "lgamma" => math::lgamma(x),
-        _ => return None,
+        _ => return math::function(name, x, y),
     })
 }

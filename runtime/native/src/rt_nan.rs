@@ -21,7 +21,7 @@ fn watched(a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         let op = RtOp::ALL[c as usize];
         let got = crate::rt_std::std_op(op, a, b, code, line);
         if f64::from_bits(got as u64).is_nan() {
-            let name = format!("{op:?}")["Math".len()..].to_lowercase();
+            let name = math_name(op);
             let message = math::nan_watch_call(&name, float(a), float(b));
             panic_with(&message, line);
         }
@@ -58,6 +58,19 @@ fn watched(a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     } else {
         got.to_bits() as i64
     }
+}
+
+/// The name in `std.math` of a `Math…` op: `MathToRadians` is
+/// `to_radians`, `MathLog1p` is `log1p`.
+pub(crate) fn math_name(op: RtOp) -> String {
+    let mut name = String::new();
+    for (i, c) in format!("{op:?}")["Math".len()..].chars().enumerate() {
+        if c.is_ascii_uppercase() && i > 0 {
+            name.push('_');
+        }
+        name.push(c.to_ascii_lowercase());
+    }
+    name
 }
 
 fn float(slot: i64) -> f64 {

@@ -1,0 +1,14 @@
+// Rule: `math.log1p`, like `log`, `expm1`, `erf` and `gamma`, is for the CPU only: a `gpu fn` can't call it.
+// Spec: 15.1, 14.5
+// expect compile error
+
+use std.math
+
+gpu fn grow(x: Float32) -> Float32 {
+    math.log1p(x)                       // error: a `gpu fn` can't use
+}
+
+fn main() {
+    const xs: [Float32] = [1.0]
+    print(xs.map(grow))
+}

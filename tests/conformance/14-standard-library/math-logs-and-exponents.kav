@@ -1,0 +1,16 @@
+// Rule: `std.math` has `log2`, `exp2`, `log(x, base)`, `log1p`, `expm1`, `erf` and `gamma`, for `Float` and `Float32`; `log` to base 2 or 10 is `log2` or `log10`.
+// Spec: 14.5
+// expect output: 3.0 1024.0 10.0 3.0
+// expect output: 1e-20 1e-20 0.0
+// expect output: 0.0 0.8427007929497149 24.0
+// expect output: 3.0 32.0
+
+use std.math
+
+fn main() {
+    print(`{math.log2(8.0)} {math.exp2(10.0)} {math.log(1024.0, 2.0)} {math.log(1000.0, 10.0)}`)
+    print(`{math.log1p(1e-20)} {math.expm1(1e-20)} {math.ln(1.0 + 1e-20)}`)
+    print(`{math.erf(0.0)} {math.erf(1.0)} {math.gamma(5.0)}`)
+    const x: Float32 = 8.0
+    print(`{math.log2(x)} {math.exp2(Float32(5.0))}`)
+}

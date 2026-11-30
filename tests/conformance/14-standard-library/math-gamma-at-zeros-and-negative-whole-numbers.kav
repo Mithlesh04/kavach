@@ -1,0 +1,11 @@
+// Rule: `math.gamma` is infinity with the sign of a zero, `NaN` at a negative whole number, and infinity past about 171.6.
+// Spec: 14.5
+// expect output: inf -inf NaN inf
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(`{math.gamma(0.0)} {math.gamma(-0.0)} {math.gamma(-2.0)} {math.gamma(172.0)}`)
+    print(math.gamma(171.0) > 7.2e306)
+}

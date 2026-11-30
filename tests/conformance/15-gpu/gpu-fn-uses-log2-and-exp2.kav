@@ -1,0 +1,14 @@
+// Rule: A `gpu fn` may use `math.log2` and `math.exp2` on `Float32`.
+// Spec: 15.1, 14.5
+// expect output: [(3.0, 256.0)]
+
+use std.math
+
+gpu fn twos(x: Float32) -> (Float32, Float32) {
+    (math.log2(x), math.exp2(x))
+}
+
+fn main() {
+    const xs: [Float32] = [8.0]
+    print(xs.map(twos))
+}

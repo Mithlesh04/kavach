@@ -28,6 +28,8 @@ impl<'p> Body<'p> {
                 RtOp::MathAtan2 => "atan2",
                 RtOp::MathExp => "exp",
                 RtOp::MathLn => "log",
+                RtOp::MathLog2 => "log2",
+                RtOp::MathExp2 => "exp2",
                 _ => return None,
             };
             let mut vals = Vec::new();

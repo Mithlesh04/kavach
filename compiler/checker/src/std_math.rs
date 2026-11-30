@@ -22,6 +22,8 @@ impl Checker<'_> {
             "sqrt" | "floor" | "ceil" | "round" => vec![p("x")],
             "sin" | "cos" | "tan" | "asin" | "acos" | "atan" | "exp" | "ln" => vec![p("x")],
             "log10" | "cbrt" | "erfc" | "lgamma" => vec![p("x")],
+            "log2" | "log1p" | "expm1" | "exp2" | "erf" | "gamma" => vec![p("x")],
+            "log" => vec![p("x"), p("base")],
             "atan2" => vec![p("y"), p("x")],
             "pow" | "hypot" | "remainder" => vec![p("x"), p("y")],
             _ => return None,
