@@ -33,6 +33,7 @@ use kavach_kir::{Shape, Type};
 use kavach_runtime_core::Decimal;
 use std::alloc::Layout;
 use std::cell::RefCell;
+use std::mem::ManuallyDrop;
 
 /// Byte offsets of the fields generated code uses.
 pub const RC: i32 = 0;
@@ -364,15 +365,24 @@ pub(crate) fn list_ref<'a>(p: i64) -> &'a ListObj {
 }
 
 thread_local! {
-    /// What `data` gives for an object that has only slots.
-    static NO_DATA: &'static RefCell<Data> = Box::leak(Box::new(RefCell::new(Data::Slots)));
+    /// What `data` gives for an object that has only slots: one per
+    /// thread, as a `RefCell` can't be shared. Never dropped, so it has
+    /// no destructor and takes no memory of its own: a box leaked per
+    /// thread lost 40 bytes for each thread that ended (LeakSanitizer,
+    /// `docs/architecture/memcheck.md`).
+    static NO_DATA: ManuallyDrop<RefCell<Data>> =
+        const { ManuallyDrop::new(RefCell::new(Data::Slots)) };
 }
 
 /// The contents of an object (`Data::Slots` when it has only slots).
 #[allow(unsafe_code)]
 pub fn data<'a>(p: i64) -> &'a RefCell<Data> {
     if obj(p).kind != DATA {
-        return NO_DATA.with(|d| *d);
+        // SAFETY: the cell lives as long as this thread, and is never
+        // dropped, so `with` reaches it even while the thread's
+        // destructors run. A `&RefCell` can't go to another thread
+        // (`RefCell` isn't `Sync`), so the reference ends before the cell.
+        return NO_DATA.with(|d| unsafe { &*(&**d as *const RefCell<Data>) });
     }
     // SAFETY: objects of kind DATA are made as a `WithData` (`new_obj`).
     unsafe { &(*(p as *const WithData)).data }
@@ -449,4 +459,25 @@ pub(crate) fn list_len_items(p: i64) -> usize {
 /// `list_len_items`, for the other runtime modules.
 pub fn list_len_items_pub(p: i64) -> usize {
     list_len_items(p)
+}
+
+#[cfg(test)]
+mod tests {
+    /// Reading the data of an object with only slots takes no memory:
+    /// each thread used to leak a box for it, lost when the thread ended.
+    #[test]
+    fn the_data_of_slots_takes_no_memory() {
+        crate::send::tests::set_shapes();
+        std::thread::spawn(|| {
+            // The test types' `Pair`, a record of two words.
+            let p = super::alloc_fixed(kavach_kir::Type::Ref(6), 0, 2);
+            let (_, held) = crate::rt_memory::watch::watch(|| {
+                assert!(matches!(*super::data(p).borrow(), super::Data::Slots));
+            });
+            super::release(p);
+            assert_eq!(held, 0, "a block taken and kept");
+        })
+        .join()
+        .expect("the thread ends");
+    }
 }
