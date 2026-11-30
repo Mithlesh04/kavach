@@ -292,6 +292,7 @@ impl<'a> Interp<'a> {
                     secret: false,
                 })
                 .collect(),
+            args: None,
             life: None,
         }
     }

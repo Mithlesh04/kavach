@@ -91,7 +91,11 @@ impl<'a> Interp<'a> {
                 c
             }
             Value::Record {
-                def, name, fields, ..
+                def,
+                name,
+                fields,
+                args,
+                ..
             } => {
                 let mut c = Vec::new();
                 for i in 0..fields.len() {
@@ -102,6 +106,7 @@ impl<'a> Interp<'a> {
                             def: *def,
                             name: name.clone(),
                             fields: changed,
+                            args: args.clone(),
                             life: None,
                         };
                         if self.check_invariants(&value, Span::new(0, 0)).is_ok() {
@@ -115,6 +120,7 @@ impl<'a> Interp<'a> {
                 union,
                 name,
                 fields,
+                args,
                 ..
             } => {
                 // A variant without fields is the smallest value of a union.
@@ -126,6 +132,7 @@ impl<'a> Interp<'a> {
                             union: *union,
                             name: Rc::from(v.name.name.as_str()),
                             fields: Vec::new(),
+                            args: args.clone(),
                             life: None,
                         })
                         .collect(),
@@ -139,6 +146,7 @@ impl<'a> Interp<'a> {
                             union: *union,
                             name: name.clone(),
                             fields: changed,
+                            args: args.clone(),
                             life: None,
                         });
                     }

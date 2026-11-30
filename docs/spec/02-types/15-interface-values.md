@@ -40,7 +40,7 @@ print(shape is Shape.Circle)                                 // a declared union
 ```
 
 - Narrowing holds for a name the block doesn't assign to. For an inline union, `else` narrows to the members left.
-- A generic type's arguments are part of the check: a `Slot<String>` is not a `Slot<Int>`. Inside a generic function, `s is Slot<T>` checks the call's `T`:
+- A generic type's arguments are part of the check: a `Slot<String>` is not a `Slot<Int>`, even when its fields don't show their types (an empty list, `none`, a function or an interface value): the arguments are the ones the value was made with. Inside a generic function, `s is Slot<T>` checks the call's `T`:
 
 ```kavach
 const hooks: [Hook] = [Slot(value: "a"), Slot(value: 7)]

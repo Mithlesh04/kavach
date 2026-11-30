@@ -228,6 +228,7 @@ impl<'s> Reader<'s> {
                         def: *def,
                         name: Rc::from(written),
                         fields: values,
+                        args: None,
                         life: None,
                     },
                     TypeBody::Alias(_) => return None,
@@ -235,6 +236,7 @@ impl<'s> Reader<'s> {
                         union: *def,
                         name: Rc::from(written),
                         fields: values,
+                        args: None,
                         life: None,
                     },
                 }

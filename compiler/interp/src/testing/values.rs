@@ -368,6 +368,7 @@ impl<'a> Interp<'a> {
                         def,
                         name: name.clone(),
                         fields,
+                        args: None,
                         life: None,
                     };
                     if self.check_invariants(&value, Span::new(0, 0)).is_ok() {
@@ -392,6 +393,7 @@ impl<'a> Interp<'a> {
                     union: def,
                     name: Rc::from(v.name.name.as_str()),
                     fields,
+                    args: None,
                     life: None,
                 })
             }
@@ -438,6 +440,7 @@ impl<'a> Interp<'a> {
                 def: gen_def,
                 name: Rc::from("Gen"),
                 fields: Vec::new(),
+                args: None,
                 life: None,
             };
             let made = self.call_fn(sample, None, vec![(None, choices)], sample.name.span);

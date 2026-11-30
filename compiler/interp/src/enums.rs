@@ -80,6 +80,7 @@ impl<'a> Interp<'a> {
                 union: def,
                 name,
                 fields: Vec::new(),
+                args: None,
                 life,
             }
         };

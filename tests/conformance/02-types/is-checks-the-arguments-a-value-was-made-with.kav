@@ -1,0 +1,92 @@
+// Rule: `x is T` checks the type arguments a generic value was made with, even when its fields don't show them: an empty list, `none`, a function or an interface value.
+// Spec: 2.15
+// expect output: false true false false
+// expect output: false true false false
+// expect output: false false true false
+// expect output: false false true false
+// expect output: false false true false
+// expect output: false false false true
+// expect output: true false
+// expect output: false true
+// expect output: false true false false
+// expect output: false true false false
+// expect output: false false true false
+// expect output: false false false true
+
+use std.json
+
+interface Hook {
+    fn name(self) -> String
+}
+
+type Pair<A, B>: Hook {
+    a: A
+    b: B
+
+    fn name(self) -> String { "pair" }
+}
+
+type Box<T>: Hook {
+    value: T
+
+    fn name(self) -> String { "box" }
+}
+
+type Maybe<T> = Got(value: T) | Nothing
+
+extend<T> Maybe<T>: Hook {
+    fn name(self) -> String { "maybe" }
+}
+
+fn wrap<T>(x: T) -> Box<T> {
+    Box(value: x)
+}
+
+type Counted<T>: Hook {
+    items: [T]
+    count: Int
+
+    invariant count >= 0
+
+    fn name(self) -> String { "counted" }
+}
+
+fn nothing_of<T>(_x: T) -> Maybe<T> {
+    Maybe.Nothing
+}
+
+fn one() -> Int {
+    1
+}
+
+fn main() {
+    const missing: Int? = none
+    const words: [String] = []
+    const numbers: [Int] = []
+    const nothing: Maybe<String> = Maybe.Nothing
+    const hook: Hook = Pair(a: 1, b: 2)
+    const boxes: [Hook] = [
+        Pair(a: 1, b: missing),
+        Box(value: numbers),
+        Box(value: words),
+        wrap(words),
+        Box(value: hook),
+        nothing,
+    ]
+    for h in boxes {
+        print(`{h is Pair<Int, Int>} {h is Pair<Int, Int?> or h is Box<[Int]>} {h is Box<[String]> or h is Box<Hook>} {h is Maybe<String>}`)
+    }
+    const calls: [Hook] = [Box(value: one), Maybe.Got(value: words)]
+    for h in calls {
+        print(`{h is Box<fn() -> Int>} {h is Maybe<[String]>}`)
+    }
+
+    // Made by `json.decode`, by a type with an `invariant`, and in a
+    // generic function.
+    const decoded = json.decode<Box<[String]>>(`\{"value": []}`) catch _ => Box(value: ["x"])
+    const counted = Counted<String>(items: [], count: 0) catch _ => Counted(items: ["y"], count: 1)
+    const made: [Hook] = [decoded, counted, nothing_of("s"), nothing_of(3)]
+    for h in made {
+        print(`{h is Box<[Int]>} {h is Box<[String]> or h is Counted<String>} {h is Maybe<String>} {h is Counted<Int> or h is Maybe<Int>}`)
+    }
+}

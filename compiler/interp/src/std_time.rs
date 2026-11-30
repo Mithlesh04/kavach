@@ -182,6 +182,7 @@ impl<'a> Interp<'a> {
         };
         Ok(Value::Record {
             def,
+            args: None,
             life: None,
             name: "Duration".into(),
             fields: vec![crate::value::Field {

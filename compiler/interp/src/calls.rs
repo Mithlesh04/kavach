@@ -245,6 +245,7 @@ impl<'a> Interp<'a> {
                     union: def,
                     name,
                     fields,
+                    args: self.type_args_at(span),
                     life,
                 }
             }
@@ -255,6 +256,7 @@ impl<'a> Interp<'a> {
                     def,
                     name,
                     fields,
+                    args: self.type_args_at(span),
                     life,
                 }
             }

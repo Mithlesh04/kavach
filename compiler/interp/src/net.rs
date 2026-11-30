@@ -288,6 +288,7 @@ impl<'a> Interp<'a> {
                     };
                     Value::Record {
                         def,
+                        args: None,
                         life: None,
                         name: "ClientCert".into(),
                         fields: vec![
@@ -314,6 +315,7 @@ impl<'a> Interp<'a> {
                 };
                 Value::Record {
                     def,
+                    args: None,
                     life: None,
                     name: "Datagram".into(),
                     fields: vec![

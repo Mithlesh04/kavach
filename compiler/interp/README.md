@@ -18,6 +18,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/module_consts.rs` | Module constants (spec 1.13): each worked out on first read and kept, all before `main` |
 | `src/reflect.rs` | `std.reflect`'s answers (spec 14.32), given as the compiler worked them out, and `reflect.type_of` |
 | `src/members.rs` | Inline unions (spec 2.6): values made members with their tag, `s: String` arms, `x is T` (2.15), and JSON decoded into a member |
+| `src/type_args.rs` | A generic record's or union's type arguments, kept in the value where it is made, so `x is Slot<Int>` and `reflect.type_of` (spec 2.15, 14.32) agree with native code |
 | `src/text_views.rs` | Text views and builders (spec 2.18): a view is its text, a builder text changed in place |
 | `src/stmts.rs` | Statements, assignment into fields and lists, pattern matching |
 | `src/drops.rs` | `Drop` (spec 6.1): the identity copies share, and running `drop` at statement boundaries |
@@ -65,6 +66,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/numbers.rs` | Methods of numbers: `abs`, `near`, `min`, `max`, `clamp`, `div_floor`, `mod`, `round`, `round_even` (spec 14.2) |
 | `src/std_time.rs` | `std.time` (spec 14.4): clocks, sleeping, intervals, `time.after` |
 | `src/json_decode.rs` | `json.decode<T>`: JSON into typed values, with defaults and exact error paths |
+| `src/json_dates.rs` | `std.time`'s `Date`, `Time` and `DateTime` read by `json.decode` from their ISO 8601 text (spec 2.12) |
 | `src/json.rs` | `Json` and `std.json` (spec 2.12): parsing, writing, encoding, literals, `j["key"]`, printing |
 | `src/json_encode.rs` | Values as JSON (spec 2.12, decision 0132): `secret` fields hidden by `json.of`, whole values kept for the journal and other processes |
 | `src/json_texts.rs` | `json.decode_texts<T>` and `json.encode_texts` (spec 2.12): a record read from, and written as, one text for each field |

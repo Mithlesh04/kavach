@@ -73,6 +73,8 @@ pub enum Value<'a> {
         def: DefId,
         name: Rc<str>,
         fields: Vec<Field<'a>>,
+        /// A generic type's arguments (`type_args.rs`).
+        args: crate::type_args::TypeArgs,
         /// For a type that implements `Drop`: the value's identity, which
         /// its copies share (`drops.rs`).
         life: Option<Rc<Life<'a>>>,
@@ -81,6 +83,7 @@ pub enum Value<'a> {
         union: DefId,
         name: Rc<str>,
         fields: Vec<Field<'a>>,
+        args: crate::type_args::TypeArgs,
         /// For a union that implements `Drop`: as a record's (`drops.rs`).
         /// Only held, so its `drop` runs when the last copy goes.
         #[allow(dead_code)]
@@ -129,12 +132,14 @@ impl Drop for Life<'_> {
                 union: self.def,
                 name,
                 fields,
+                args: None,
                 life: None,
             },
             false => Value::Record {
                 def: self.def,
                 name,
                 fields,
+                args: None,
                 life: None,
             },
         };

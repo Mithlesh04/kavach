@@ -137,6 +137,7 @@ impl<'a> Interp<'a> {
                     def: usize::MAX,
                     name: Rc::from(""),
                     fields,
+                    args: None,
                     life: None,
                 })
             }
@@ -156,7 +157,7 @@ impl<'a> Interp<'a> {
                 name,
                 optional,
             } => {
-                if let Some(v) = self.static_variant(base, name) {
+                if let Some(v) = self.static_variant(base, name, e.span) {
                     return Ok(v);
                 }
                 if let Some(d) = self.duration(base, name, e.span) {
@@ -400,6 +401,7 @@ impl<'a> Interp<'a> {
                     union: of,
                     name,
                     fields: Vec::new(),
+                    args: self.type_args_at(span),
                     life,
                 })
             }
@@ -408,7 +410,7 @@ impl<'a> Interp<'a> {
     }
 
     /// `Door.Open`: a variant named through its union.
-    fn static_variant(&self, base: &Expr, name: &Ident) -> Option<Value<'a>> {
+    fn static_variant(&self, base: &Expr, name: &Ident, at: Span) -> Option<Value<'a>> {
         let ExprKind::Name(id) = &base.kind else {
             return None;
         };
@@ -423,6 +425,7 @@ impl<'a> Interp<'a> {
                 union: def,
                 name,
                 fields: Vec::new(),
+                args: self.type_args_at(at),
                 life,
             }
         })

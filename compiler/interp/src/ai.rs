@@ -263,6 +263,7 @@ impl<'a> Interp<'a> {
                 field("cost", cost),
                 field("model", model),
             ],
+            args: None,
             life: None,
         })
     }

@@ -39,6 +39,7 @@ mod interp;
 mod items;
 mod journal;
 mod json;
+mod json_dates;
 mod json_decode;
 mod json_encode;
 mod json_texts;
@@ -95,6 +96,7 @@ mod testing;
 mod text_methods;
 mod text_views;
 mod timeouts;
+mod type_args;
 mod value;
 mod wide;
 
