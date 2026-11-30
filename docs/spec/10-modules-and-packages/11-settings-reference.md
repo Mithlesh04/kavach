@@ -28,7 +28,7 @@ Every setting a program can have, in one place. A key or section that isn't list
 | `[limits.files]` | a file's path | a whole number: that file's own limit | none | 12.1 |
 | `[run]` | `cores` | a whole number, 1 or more | all the machine gives the program | 4.9: the most cores the program uses; `KAVACH_CORES` wins |
 | `[run]` | `threads` | a whole number, 1 or more | `256` | 4.9: the most `on threads` rounds running at once in the whole program |
-| `[run]` | `gpu` | `"cpu"` (or `"off"`), `"auto"`, a vendor's name (`"amd"`), a device's number (`"1"`), in any case | `"auto"` | 15.2, 15.6: `"cpu"` keeps every `map` with a `gpu fn` on the CPU; a name or number chooses the device; `KAVACH_GPU` wins |
+| `[run]` | `gpu` | `"cpu"` (or `"off"`), `"auto"`, a vendor's name (`"amd"`), a device's number (`"1"`), `"software"` or `"low-power"`, in any case | `"auto"` | 15.2, 15.6: `"cpu"` keeps every `map` with a `gpu fn` on the CPU; a name, number or kind chooses the device (14.24.3); `KAVACH_GPU` wins |
 | `[run]` | `watch_nan` | `true`, `false` | `false` | 5.9: a float operation of the program's code that gives `NaN` panics, naming it; `--watch-nan` turns it on for one run or build |
 | `[test]` | `cases` | a whole number | `200` | 11.9 |
 | `[test]` | `deep_cases` | a whole number | `10000` | 11.9 |
@@ -56,7 +56,7 @@ For running programs:
 
 | Variable | Values | What it does | Spec |
 |---|---|---|---|
-| `KAVACH_GPU` | `off` (or `cpu`), `on`, `check`, a vendor or a number (15.6), in any case | Where `map` with a `gpu fn` runs | 15.2 |
+| `KAVACH_GPU` | `off` (or `cpu`), `on`, `check`, a vendor, a number, `software` or `low-power` (15.6), in any case | Where `map` with a `gpu fn` runs | 15.2 |
 | `KAVACH_GPU_WORDS` | a whole number, 1 or more | For tests: one pass of the GPU holds at most this many 32-bit words, so a small `map` runs in several passes | 15.2 |
 | `KAVACH_GPU_SPLIT` | `on` or `off`, in any case | For tests and comparisons: `on` splits every `map` that may split across the GPUs, at any size; `off` never splits | 15.6 |
 | `KAVACH_FAKE_GPUS` | entries `name:vendor:kind:backend` split by `;`, the vendor a PCI ID (`0x1002`) | For tests: `system.gpus()` lists these instead of the machine's GPUs; an entry that doesn't read so is left out | 14.25 |

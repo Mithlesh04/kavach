@@ -30,7 +30,8 @@ fn main() ! Error uses Window {
 |---|---|
 | `gpu.screen(win) -> Screen ! GpuError` | What draws into the window `win`, using the program's GPU |
 | `gpu.screen(win, samples: 4) -> Screen ! GpuError` | The same, each pixel drawn from 4 samples, so edges are smooth (14.24.1) |
-| `screen.frame() -> Frame ! GpuError` | The next picture to draw, as big as the window is now. It waits for the screen's next refresh when the last picture isn't shown yet (vsync), so a loop of frames runs at the screen's rate |
+| `gpu.screen(win, present: Present.Mailbox) -> Screen ! GpuError` | The same, showing its frames as `present` says: `Vsync`, the default, `Mailbox` or `Immediate` (14.24.2) |
+| `screen.frame() -> Frame ! GpuError` | The next picture to draw, as big as the window is now. With `Present.Vsync`, the default, it waits for the screen's next refresh when the last picture isn't shown yet, so a loop of frames runs at the screen's rate (14.24.2) |
 | `frame.clear(r, g, b)` | Fills the picture with one color; each part is a `Float32` from 0 to 1, and a part outside that is a contract failure |
 | `frame.clear(r, g, b, a)` | The same with opacity `a`, from 0 to 1; 1 when left out. Below 1, what is behind shows through a transparent window (14.22.3), and a canvas keeps it: `frame.clear(0.0, 0.0, 0.0, 0.0)` |
 | `frame.draw(pipeline, vertices)` | Draws `vertices` through `pipeline` (15.3) |
@@ -51,7 +52,7 @@ fn main() ! Error uses Window {
 | `gpu.devices() -> [GpuDevice]` | Each GPU the program could use, the best first, as `system.gpus()` lists them (14.25): `GpuDevice(index:, name:, vendor:, kind:, backend:)`, `index` its number from 0, the rest as `GpuInfo`'s. Needs `Gpu` |
 | `gpu.on(device) { … }` | The block, with its GPU work on `device` (15.6): a block given to a call (4.8). Needs `Gpu` |
 
-- `GpuError` is `Unavailable(reason: String)`: there is no GPU, or the window can't be drawn into, as on a server with no screen; or `BadTexture(reason: String)`: a KTX2 file that can't be read. A frame that can't be had (the window is minimized, or its surface was lost) is `Unavailable` too; the next `frame()` tries again.
+- `GpuError` is `Unavailable(reason: String)`: there is no GPU, not even a software one (14.24.3), or the window can't be drawn into, as on a server with no screen; or `BadTexture(reason: String)`: a KTX2 file that can't be read. A frame that can't be had (the window is minimized, or its surface was lost) is `Unavailable` too; the next `frame()` tries again.
 - A frame not shown before its last holder ends is thrown away: nothing reaches the screen.
 - The vertices are a list of a record type; without `indices:`, each three make a triangle. An index past the last vertex is a panic, before anything is drawn. A draw draws over what the frame already holds, blending by opacity.
 - A list that a GPU `map` made, and that is still in GPU memory (15.2), is drawn from there with nothing copied, as vertices or as instances: a particle swarm moved by a `map` each frame is drawn where it is, and never comes back to the CPU.
@@ -124,6 +125,62 @@ if atlas.image.height > letters.height {
 }
 ```
 
+## 14.24.2 Present modes
+
+By default a screen shows its frames at the screen's rate: `frame()` waits while the last picture isn't shown yet. So a loop of frames runs at 60 a second on a 60 Hz screen, and never draws a picture nobody sees. A game that measures its own speed, or a tool that wants its newest picture shown at once, chooses another mode where the screen is made:
+
+```kavach
+const screen = try gpu.screen(win, present: Present.Mailbox)
+```
+
+| `Present` | `frame()` and `show()` | Tearing | Where the GPU lacks it |
+|---|---|---|---|
+| `Present.Vsync` (the default) | `frame()` waits for the screen's refresh when the last picture isn't shown yet; every picture is shown, in order | None | Every GPU has it |
+| `Present.Mailbox` | `frame()` doesn't wait: a picture shown replaces one still waiting for the refresh, which is never shown | None | `Vsync` |
+| `Present.Immediate` | `frame()` doesn't wait: a picture shown goes to the screen at once, even in the middle of a refresh | One refresh may show the top of one picture and the bottom of the next | `Mailbox`, then `Vsync` |
+
+- A mode the GPU lacks falls back as the table says, with no error. Which modes there are depends on the GPU, its driver and the window system, so a program asking for `Mailbox` runs everywhere, at the screen's rate where it must.
+- A loop that doesn't wait draws as fast as the GPU can, and uses its power for pictures nobody sees. A user interface that draws only when something changed (`Redraw`, 14.22.1) keeps `Vsync`.
+- A canvas has no present mode: its frames never wait (14.24.1).
+- Under `kavach test`, a screen on a fake window (11.5) takes any mode and draws nowhere, as before.
+
+## 14.24.3 Drawing without a usable GPU
+
+Some machines have no GPU a program can draw with: a server or a CI machine, a virtual machine with no GPU passed to it, a remote desktop, a GPU whose driver fails. Most of them still have a **software GPU**: one that draws on the processor, reached through the same interfaces as a real one. Windows 10 and later have WARP, through DirectX 12. Linux has Mesa's llvmpipe (OpenGL) or lavapipe (Vulkan) where they are installed. macOS has none. `system.gpus()` lists it with the kind `GpuKind.Software` (14.25).
+
+**Drawing falls back to it by itself.** When no other GPU opens, screens, canvases, textures and pipelines use a software GPU:
+
+```kavach
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    // On a machine with no GPU but WARP, this draws on the processor.
+    const canvas = try gpu.canvas(64, 64)
+    const frame = try canvas.frame()
+    frame.clear(1.0, 0.0, 0.0)
+    frame.show()
+    print(canvas.pixels()[0])   // 255
+}
+```
+
+- It draws by the same rules as any GPU (15.3). As between two hardware GPUs, a part of a colour drawn where triangles blend may differ by one step.
+- It is slower: the processor draws every pixel. That suits a user interface or a test, and is too slow for most games.
+- A screen on it shows in its window as any screen does, through the window system, so a remote desktop shows it too.
+- GPU `map`s don't go to it: they run on the CPU, which runs Kavach's own code faster (15.6).
+- With no software GPU either, drawing is `Unavailable`, saying `this machine has no GPU, not even a software one`.
+- `KAVACH_PAR_LOG=1` notes the fall back: `kavach: drawing on GPU 2 (Microsoft Basic Render Driver), a software GPU: no other GPU opened`.
+
+**Choosing it.** `KAVACH_GPU=software`, or `[run] gpu = "software"` in `kavach.toml` (15.6), makes the first software GPU the program's GPU even where a hardware one is there. Use it to see how a program runs on a machine without a GPU, or to draw the same pixels on every test machine. GPU `map`s go to it too, as to any device a setting names. On a machine with no software GPU, the program stops at its start, as for any device a setting names that isn't there.
+
+**The low-power GPU.** Many laptops have two GPUs: the processor's own (integrated), which uses less power, and a discrete one, which is faster. Drawing uses the best by default (15.6): the discrete one. An app that doesn't need its speed, such as an editor or a chat program, saves the battery by asking for the other one:
+
+```toml
+[run]
+gpu = "low-power"
+```
+
+`low-power` (or `KAVACH_GPU=low-power` for one run) makes the best integrated GPU the program's GPU, or leaves the system's choice on a machine with none. It is a setting of the program, not an argument of `gpu.screen`: a program's screens, canvases, textures and pipelines all live on one GPU, and a texture made on one GPU can't be drawn on another.
+
 ## Open questions
 
 - For a maintainer's review (14.24.1): a frame's clip, blending and mask are state the draws after them follow, not arguments of each draw, so `frame.draw` keeps its shape. The mask is one mark a pixel, not nested masks. A canvas needs `Window`, as `gpu.texture` does, though it opens no window. Pipelines' other forms are compiled at their first draw, not ahead.
@@ -132,4 +189,6 @@ if atlas.image.height > letters.height {
 - Supercompressed KTX2 files (Basis Universal, Zstandard), which a GPU of any kind can read once they are turned into its blocks.
 - Reading image files into textures: left to packages, which give `gpu.texture` the pixels.
 - Lines and points as well as triangles, and blending other than drawing over, plain or premultiplied.
-- Choosing the present mode (vsync off, mailbox) and the color format.
+- Choosing a screen's colour format, and reading back which present mode a screen got (14.24.2).
+- **For a maintainer's review** ([decision 0157](../../decisions/0157-drawing-without-a-usable-gpu.md)): `present:` on `gpu.screen` with `Vsync`, `Mailbox` and `Immediate`, falling back with no error; drawing falling back to a software GPU by itself, while `map`s go to the CPU; `software` and `low-power` as values of `KAVACH_GPU` and `[run] gpu`, `low-power` never missing; low power as a setting of the program, not of a screen.
+- Showing a buffer of pixels in a window with no GPU at all (`win.present(pixels, width, height)`, asked for user interfaces): waiting for a maintainer's choice of how (decision 0157).
