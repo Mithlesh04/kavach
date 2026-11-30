@@ -132,6 +132,38 @@ impl FnGen<'_, '_> {
         self.b.inst_results(inst).first().copied()
     }
 
+    /// A C variable's address (`RtOp::CVariable`, spec 10.7). On Windows
+    /// it is read from its import slot, `__imp_` and its name, which the
+    /// linker makes for a DLL's variable and for a static library's alike
+    /// (and `kavach run --native` too, `lib.rs`).
+    pub(crate) fn c_variable(&mut self, args: &[kavach_kir::Expr]) -> Value {
+        use cranelift_codegen::ir::MemFlags;
+        use cranelift_module::FuncOrDataId;
+        let kavach_kir::ExprKind::Str(name) = &args[0].kind else {
+            unreachable!("a C variable's name is a text constant")
+        };
+        let windows = self.module.isa().default_call_conv() == CallConv::WindowsFastcall;
+        let symbol = match windows {
+            true => format!("{}{name}", crate::IMPORT_SLOT),
+            false => name.clone(),
+        };
+        // A symbol declared as a C function already gives its address so.
+        if let Some(FuncOrDataId::Func(f)) = self.module.get_name(&symbol) {
+            let fref = self.module.declare_func_in_func(f, self.b.func);
+            return self.b.ins().func_addr(types::I64, fref);
+        }
+        let id = self
+            .module
+            .declare_data(&symbol, Linkage::Import, true, false)
+            .expect("a C variable's symbol is declared once, as data");
+        let gv = self.module.declare_data_in_func(id, self.b.func);
+        let at = self.b.ins().symbol_value(types::I64, gv);
+        match windows {
+            true => self.b.ins().load(types::I64, MemFlags::trusted(), at, 0),
+            false => at,
+        }
+    }
+
     /// A call into C with records by value (`RtOp::CallC`): `args[0]`
     /// says how each operand goes (`kavach_kir::c_abi::descriptor`),
     /// `args[1]` is the function's address. Result parts are stored where

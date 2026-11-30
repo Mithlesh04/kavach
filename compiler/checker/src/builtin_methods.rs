@@ -280,6 +280,15 @@ impl Checker<'_> {
             // Raw memory (spec 6.4).
             Ty::Builtin("Ptr", args) => {
                 let t = args.first().cloned().unwrap_or(Ty::Error);
+                // A C function's address, called with its stated types
+                // (spec 10.7).
+                if let Ty::Fn(params, ret, _) = &t {
+                    return match name {
+                        "call" => sig(params.clone(), (**ret).clone()),
+                        "address" => sig(vec![], int),
+                        _ => None,
+                    };
+                }
                 match name {
                     "read" => sig(vec![int], t),
                     "write" => sig(vec![int, t.clone()], Ty::Unit),
@@ -287,7 +296,10 @@ impl Checker<'_> {
                     "read_volatile" => sig(vec![], t),
                     "write_volatile" => sig(vec![t], Ty::Unit),
                     "address" => sig(vec![], int),
-                    "text" if t == Ty::Prim(Prim::UInt8) => sig(vec![], opt(string)),
+                    // UTF-8 text, or UTF-16 for Windows (spec 6.4, 10.7).
+                    "text" if matches!(t, Ty::Prim(Prim::UInt8 | Prim::UInt16)) => {
+                        sig(vec![], opt(string))
+                    }
                     // `n` bytes copied out (spec 6.4).
                     "bytes" if t == Ty::Prim(Prim::UInt8) => sig(vec![int], Ty::Prim(Prim::Bytes)),
                     _ => None,

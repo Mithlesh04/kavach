@@ -9,7 +9,7 @@
 //! backends load or store there in one instruction; `p.read_volatile()`
 //! and `p.write_volatile(v)` (6.5) at `p`, with volatile ones.
 
-use crate::ir::{self, Block, ExprKind as K, FastOp, FuncId, Shape, Stmt, Type};
+use crate::ir::{self, Block, ExprKind as K, FastOp, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use crate::rt_op::RtOp;
 use kavach_ast as ast;
@@ -113,8 +113,15 @@ impl<'a> Lowerer<'a> {
         span: ast::Span,
     ) -> Option<Lowered<ir::Expr>> {
         let ptr = self.type_at(base.span);
-        if !matches!(ptr, Some(Ty::Builtin("Ptr", _))) {
+        let Some(Ty::Builtin("Ptr", pointee)) = &ptr else {
             return None;
+        };
+        // A C function's address (spec 10.7).
+        if let Some(Ty::Fn(params, ret, _)) = pointee.first() {
+            return Some(match (name, args) {
+                ("address", []) => self.expr(base).map(|e| ir::Expr { ty: Type::I64, ..e }),
+                _ => self.c_call_through((params, ret), base, args, line, span),
+            });
         }
         Some(self.ptr_access(ptr, base, name, args, line, span))
     }
@@ -132,11 +139,12 @@ impl<'a> Lowerer<'a> {
         if let ("text", []) = (name, args) {
             let text = self.str_type();
             let ty = self.optional_type(text);
-            return Ok(at(
-                K::Rt(RtOp::PtrReadText, vec![self.expr(base)?]),
-                ty,
-                line,
-            ));
+            // UTF-16 for a `Ptr<UInt16>` (spec 6.4).
+            let op = match t {
+                Type::U16 => RtOp::PtrReadText16,
+                _ => RtOp::PtrReadText,
+            };
+            return Ok(at(K::Rt(op, vec![self.expr(base)?]), ty, line));
         }
         // `p.address()`, and the volatile reads and writes at `p` itself
         // (spec 6.5).
@@ -271,116 +279,5 @@ impl<'a> Lowerer<'a> {
                 Ok(at(K::Block(Block { stmts, value: None }), Type::Unit, line))
             }
         }
-    }
-
-    /// A call of C function `fid` (spec 10.7): each text argument goes as
-    /// a copy with a zero byte after it, freed when the call returns, and
-    /// each callback as the address of the Kavach function, which C calls
-    /// directly (an `env` of `Unit`: no closure object).
-    pub(crate) fn c_call(
-        &mut self,
-        fid: FuncId,
-        args: &'a [ast::Arg],
-        ty: Type,
-        line: u32,
-    ) -> Lowered<ir::Expr> {
-        let decl = self.decl_of(fid);
-        let mut values = Vec::new();
-        for (p, a) in decl.params.iter().zip(args) {
-            let callback =
-                p.ty.as_ref()
-                    .is_some_and(|t| matches!(t.kind, ast::TypeKind::Fn { .. }));
-            let named = match &a.value.kind {
-                ast::ExprKind::Name(id) => self.c.resolution.uses.get(&id.span.start),
-                _ => None,
-            };
-            match (callback, named.and_then(|d| self.fn_ids.get(d))) {
-                (true, Some(&func)) => {
-                    let captures = Vec::new();
-                    let address = K::Closure {
-                        func,
-                        env: Type::Unit,
-                        captures,
-                    };
-                    values.push(at(address, Type::I64, line));
-                }
-                (true, None) => return Err(self.unsupported("this callback", a.value.span)),
-                (false, _) => values.push(self.expr(&a.value)?),
-            }
-        }
-        // After `...`, as C promotes them: small whole numbers to an `int`,
-        // a `Float32` to a `double` (spec 10.7).
-        for a in args.iter().skip(decl.params.len()) {
-            let v = self.expr(&a.value)?;
-            let wide = match v.ty {
-                Type::I8 | Type::I16 | Type::U8 | Type::U16 => Type::I32,
-                Type::F32 => Type::F64,
-                _ => {
-                    values.push(v);
-                    continue;
-                }
-            };
-            values.push(at(K::Convert(Box::new(v), false), wide, line));
-        }
-        let target = K::Closure {
-            func: fid,
-            env: Type::Unit,
-            captures: Vec::new(),
-        };
-        let span = decl.name.span;
-        let values =
-            match self.c_record_call(at(target, Type::I64, line), values, ty, line, span)? {
-                Ok(_) if decl.c_variadic => {
-                    return Err(
-                        self.unsupported("a record by value to a C function with `...`", span)
-                    );
-                }
-                Ok(call) => return Ok(call),
-                Err(values) => values,
-            };
-        Ok(self.c_copied_call(values, ty, line, |args| K::Call(fid, args)))
-    }
-
-    /// A call into C of `values`, made by `call` from them: text and
-    /// `Bytes` go as copies, freed after the call (spec 10.7).
-    pub(crate) fn c_copied_call(
-        &mut self,
-        values: Vec<ir::Expr>,
-        ty: Type,
-        line: u32,
-        call: impl FnOnce(Vec<ir::Expr>) -> K,
-    ) -> ir::Expr {
-        let text = self.str_type();
-        let copied = |l: &Self, t: Type| {
-            if t == text {
-                Some(RtOp::PtrText)
-            } else if matches!(l.shapes.shape(t), Some(crate::ir::Shape::Bytes)) {
-                Some(RtOp::PtrBytes)
-            } else {
-                None
-            }
-        };
-        if values.iter().all(|v| copied(self, v.ty).is_none()) {
-            return at(call(values), ty, line);
-        }
-        let (mut stmts, mut copies, mut args) = (Vec::new(), Vec::new(), Vec::new());
-        for v in values {
-            let Some(op) = copied(self, v.ty) else {
-                args.push(v);
-                continue;
-            };
-            let copy = self.new_local(Type::I64);
-            stmts.push(Stmt::Let(copy, at(K::Rt(op, vec![v]), Type::I64, line)));
-            args.push(self.local_expr(copy, line));
-            copies.push(copy);
-        }
-        let result = self.new_local(ty);
-        stmts.push(Stmt::Let(result, at(call(args), ty, line)));
-        for c in copies {
-            let free = K::Rt(RtOp::PtrFree, vec![self.local_expr(c, line)]);
-            stmts.push(Stmt::Expr(at(free, Type::Unit, line)));
-        }
-        let value = (ty != Type::Unit).then(|| Box::new(self.local_expr(result, line)));
-        at(K::Block(Block { stmts, value }), ty, line)
     }
 }

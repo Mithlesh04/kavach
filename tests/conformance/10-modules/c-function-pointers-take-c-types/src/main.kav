@@ -1,0 +1,10 @@
+// Rule: A `Ptr` to a function type is a C function's address, so its parameters and result are C's types.
+// Spec: 10.7
+// expect compile error
+
+fn run(f: Ptr<fn([Int]) -> Int>) -> Int {        // error: points at memory C lays out
+    unsafe { f.call([1, 2]) }
+}
+
+fn main() {
+}

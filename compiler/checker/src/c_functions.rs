@@ -6,6 +6,7 @@
 //! use, and the Kavach functions C may call back.
 
 use crate::checker::{Checker, FnSig, Shape};
+use crate::frozen::Callee;
 use crate::ty::{Prim, Ty};
 use kavach_ast::{Arg, ExprKind};
 use kavach_resolver::{DefId, DefKind};
@@ -15,24 +16,8 @@ impl Checker<'_> {
     /// way (numbers, booleans, pointers; text and callbacks going in), and
     /// has no clauses Kavach can't keep.
     pub(crate) fn check_c_signature(&mut self, f: &kavach_ast::FnDecl, sig: &FnSig) {
-        let plain = |c: &Self, t: &Ty| match t {
-            Ty::Unit => true,
-            Ty::Builtin("Ptr", args) => args.first().is_some_and(|p| c.c_pointee(p)),
-            t => number(t),
-        };
-        // A callback: a C function pointer, with C types only.
-        let callback = |c: &Self, t: &Ty| match t {
-            Ty::Fn(params, ret, _) => {
-                params.iter().all(|p| *p != Ty::Unit && plain(c, p)) && plain(c, ret)
-            }
-            _ => false,
-        };
-        // A record of those goes by value, as a C `struct` does.
-        let record = |c: &Self, t: &Ty| matches!(t, Ty::Adt(..)) && c.c_pointee(t);
         for (p, info) in f.params.iter().zip(&sig.params) {
-            let text = matches!(info.ty, Ty::Prim(Prim::String | Prim::Bytes));
-            let fits = plain(self, &info.ty) || record(self, &info.ty);
-            if !fits && !text && !callback(self, &info.ty) {
+            if !self.c_param(&info.ty) {
                 let shown = self.show(&info.ty);
                 self.error(
                     p.name.span,
@@ -40,7 +25,7 @@ impl Checker<'_> {
                 );
             }
         }
-        if !plain(self, &sig.ret) && !record(self, &sig.ret) {
+        if !self.c_result(&sig.ret) {
             let shown = self.show(&sig.ret);
             self.error(
                 f.name.span,
@@ -51,6 +36,44 @@ impl Checker<'_> {
             self.error(
                 f.name.span,
                 "a C function has no `!`, `uses` or type parameters: C has none of them (spec 10.7)",
+            );
+        }
+    }
+
+    /// `const name: Ptr<T>` in `extern c` (spec 10.7): the C variable's
+    /// address, so its type is a `Ptr`.
+    pub(crate) fn check_c_variable(&mut self, f: &kavach_ast::FnDecl, sig: &FnSig) {
+        if !matches!(sig.ret, Ty::Builtin("Ptr", _) | Ty::Error) {
+            let shown = self.show(&sig.ret);
+            self.error(
+                f.name.span,
+                format!("a C variable's name is its address: write a `Ptr` to its type, as in `const {}: Ptr<Int32>`, not `{shown}` (spec 10.7)", f.name.name),
+            );
+        }
+    }
+
+    /// `name(…)` for a C variable `name`: it is no function (spec 10.7).
+    pub(crate) fn c_variable_called(&mut self, id: &kavach_ast::Ident, args: &[Arg]) -> Ty {
+        self.error(
+            id.span,
+            format!(
+                "`{}` is a C variable, not a function: `{}` is its address, a `Ptr` (spec 10.7)",
+                id.name, id.name
+            ),
+        );
+        for a in args {
+            self.value(&a.value, None);
+        }
+        Ty::Error
+    }
+
+    /// A C variable's address is used inside `unsafe`, as C is (spec
+    /// 10.7).
+    pub(crate) fn c_variable_needs_unsafe(&mut self, name: &str, span: kavach_ast::Span) {
+        if self.in_unsafe == 0 {
+            self.error(
+                span,
+                format!("`{name}` is a C variable: use it inside `unsafe {{ … }}`, in a safe function around it (spec 10.7)"),
             );
         }
     }
@@ -138,8 +161,15 @@ impl Checker<'_> {
         let Some(sig) = self.fns.get(&c_fn).cloned() else {
             return;
         };
-        for (param, arg) in sig.params.iter().zip(args) {
-            if !matches!(param.ty, Ty::Fn(..)) {
+        let params: Vec<Ty> = sig.params.into_iter().map(|p| p.ty).collect();
+        self.check_callback_args(&params, args);
+    }
+
+    /// `check_callbacks` for a C function of parameters `params`, also
+    /// one called through a `Ptr` (spec 10.7).
+    pub(crate) fn check_callback_args(&mut self, params: &[Ty], args: &[Arg]) {
+        for (param, arg) in params.iter().zip(args) {
+            if !matches!(param, Ty::Fn(..)) {
                 continue;
             }
             let named = match &arg.value.kind {
@@ -160,6 +190,18 @@ impl Checker<'_> {
         }
     }
 
+    /// A `String` given for a `Ptr<UInt16>` parameter of a C function
+    /// goes as UTF-16 text (spec 10.7): Windows' `W` functions take it.
+    pub(crate) fn c_utf16(&mut self, callee: Callee, actual: &Ty, want: &Ty) -> bool {
+        let to_c = match callee {
+            Callee::Fn(d) => self.c_fns.contains_key(&d) && self.res.defs[d].kind == DefKind::Fn,
+            _ => self.c_through,
+        };
+        let units = Ty::Builtin("Ptr", vec![Ty::Prim(Prim::UInt16)]);
+        to_c && self.inf.shallow(actual) == Ty::Prim(Prim::String)
+            && self.inf.shallow(want) == units
+    }
+
     /// What a `Ptr` may point to (spec 6.4): a number, a `Bool`, a `Ptr`,
     /// or a record of only those, laid out as a C struct.
     /// Each `Ptr<T>` written names a type C lays out (spec 6.4).
@@ -171,15 +213,60 @@ impl Checker<'_> {
                 let shown = self.show(&t);
                 self.error(
                     span,
-                    format!("a `Ptr` points at memory C lays out: numbers, `Bool`, `Ptr`s or a record of those, not `{shown}` (spec 6.4)"),
+                    format!("a `Ptr` points at memory C lays out: numbers, `Bool`, `Ptr`s or a record of those, or at a C function of C's types, not `{shown}` (spec 6.4)"),
                 );
             }
+        }
+    }
+
+    /// What C takes as an argument (spec 10.7): what it passes as it is,
+    /// a record of those by value, text and `Bytes` (copied) and
+    /// callbacks.
+    pub(crate) fn c_param(&self, t: &Ty) -> bool {
+        self.c_plain(t)
+            || self.c_record(t)
+            || matches!(t, Ty::Prim(Prim::String | Prim::Bytes))
+            || self.c_callback(t)
+    }
+
+    /// What C gives back: what it passes as it is, or a record of those.
+    fn c_result(&self, t: &Ty) -> bool {
+        self.c_plain(t) || self.c_record(t)
+    }
+
+    /// Nothing, a number, a boolean, or a `Ptr` to what C lays out.
+    fn c_plain(&self, t: &Ty) -> bool {
+        match t {
+            Ty::Unit => true,
+            Ty::Builtin("Ptr", args) => args.first().is_some_and(|p| self.c_pointee(p)),
+            t => number(t),
+        }
+    }
+
+    /// A record of C's types, which goes by value as a C `struct` does.
+    fn c_record(&self, t: &Ty) -> bool {
+        matches!(t, Ty::Adt(..)) && self.c_pointee(t)
+    }
+
+    /// A callback: a C function pointer, with C types only.
+    fn c_callback(&self, t: &Ty) -> bool {
+        match t {
+            Ty::Fn(params, ret, _) => {
+                params.iter().all(|p| *p != Ty::Unit && self.c_plain(p)) && self.c_plain(ret)
+            }
+            _ => false,
         }
     }
 
     fn c_pointee(&self, t: &Ty) -> bool {
         match t {
             Ty::Builtin("Ptr", _) => true,
+            // A C function, called through the pointer (spec 10.7).
+            Ty::Fn(params, ret, uses) => {
+                uses.as_ref().is_none_or(Vec::is_empty)
+                    && params.iter().all(|p| *p != Ty::Unit && self.c_param(p))
+                    && self.c_result(ret)
+            }
             Ty::Adt(def, args) if args.is_empty() => match self.types.get(def) {
                 Some(info) => match &info.shape {
                     Shape::Record(fields) => fields

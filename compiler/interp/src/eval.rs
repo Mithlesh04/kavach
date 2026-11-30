@@ -350,6 +350,14 @@ impl<'a> Interp<'a> {
                 .last()
                 .and_then(|fs| fs.iter().find(|f| *f.name == *id.name))
                 .map_or(Value::Unit, |f| f.value.clone())),
+            // A C variable's address (spec 10.7) is native code's.
+            DefKind::Fn if self.fns.get(&def).is_some_and(|f| f.c_variable) => {
+                self.reached_c = true;
+                Err(self.panic(
+                    format!("`{}` is a C variable: it runs in native code, so run the program with `kavach run --native` or `kavach build` (spec 10.7)", id.name),
+                    span,
+                ))
+            }
             DefKind::Fn => Ok(Value::Func(def)),
             // A number parameter: the number its call was given (2.9).
             DefKind::GenericParam if self.c.numbers.params.contains(&def) => self

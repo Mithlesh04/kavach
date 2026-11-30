@@ -1,0 +1,3 @@
+[package]
+name = "c-strings-go-as-utf16-only-to-uint16-pointers"
+unsafe = true

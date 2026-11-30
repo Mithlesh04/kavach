@@ -94,6 +94,11 @@ pub(crate) struct Checker<'a> {
     /// Functions of C libraries (`extern c`, spec 10.7), called only
     /// inside `unsafe`; for one ending in `...`, its own parameters' count.
     pub(crate) c_fns: HashMap<DefId, Option<usize>>,
+    /// Checking the arguments of a C function called through a `Ptr`
+    /// (`p.call(…)`, spec 10.7).
+    pub(crate) c_through: bool,
+    /// C variables (`const name: Ptr<T>` in `extern c`, spec 10.7).
+    pub(crate) c_vars: std::collections::HashSet<DefId>,
     /// How many `unsafe` blocks the code being checked is inside.
     pub(crate) in_unsafe: u32,
     pub(crate) types: HashMap<DefId, TypeInfo>,
@@ -330,6 +335,8 @@ impl<'a> Checker<'a> {
             decl,
             fns: HashMap::new(),
             c_fns: Default::default(),
+            c_through: false,
+            c_vars: Default::default(),
             in_unsafe: 0,
             types: HashMap::new(),
             aliases: HashMap::new(),

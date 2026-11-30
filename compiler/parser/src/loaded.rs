@@ -2,19 +2,55 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `extern c library Name { fn … }` (spec 10.7): the functions of a C
+//! The members of `extern c "name" { … }` (spec 10.7): C functions and
+//! C variables. And `extern c library Name { fn … }`: the functions of a C
 //! library the program loads while running. The block becomes the type
 //! `Name`: a record holding each function's address (a field no program
 //! can name), with `Name.open(path)` and one method per function.
 
 use crate::parser::Parser;
 use kavach_ast::*;
+use kavach_lexer::{Keyword, TokenKind};
 
 /// The field of a loaded library holding its functions' addresses; the
 /// `-` keeps programs from naming it, and fits the runtime's shape table.
 pub const ADDRESSES: &str = "c-functions";
 
 impl Parser<'_> {
+    /// The members of `extern c "name" { … }`: C functions, and
+    /// `const name: Ptr<T>`, a C variable's address (spec 10.7).
+    pub(crate) fn c_members(&mut self) -> Vec<Item> {
+        let mut items = Vec::new();
+        self.members(|p| {
+            let start = p.span();
+            let docs = p.docs();
+            let is_pub = p.eat_kw(Keyword::Pub);
+            let kind = if p.at_kw(Keyword::Fn) {
+                ItemKind::Fn(p.fn_decl(false))
+            } else if p.eat_kw(Keyword::Const) {
+                let name = p.ident("the C variable's name");
+                let mut f = p.bare_fn(name);
+                if p.expect(&TokenKind::Colon, "`:` and a `Ptr` to the variable's type") {
+                    f.ret = Some(p.type_expr());
+                }
+                f.c_variable = true;
+                ItemKind::Fn(f)
+            } else {
+                p.error_here("expected `fn`, or `const` for a C variable");
+                p.recover_line();
+                return;
+            };
+            items.push(Item {
+                kind,
+                docs,
+                is_pub,
+                is_out: false,
+                span: p.span_from(start),
+            });
+        });
+        items
+    }
+
     /// The type of `extern c library Name { … }`; `word` is where
     /// `library` is written.
     pub(crate) fn loaded_library(

@@ -100,6 +100,10 @@ pub struct FnDecl {
     /// `...` after a C function's parameters: it takes more, as C's
     /// `printf` does (spec 10.7).
     pub c_variadic: bool,
+    /// `const name: Ptr<T>` in `extern c "name" { … }` (spec 10.7): not
+    /// a function but the address of the C variable `name`, of type
+    /// `ret`.
+    pub c_variable: bool,
     /// A function of `extern c library Name { … }` (spec 10.7), which
     /// the program loads while running: `Name.open`, or the block's
     /// function of this number, a method of the loaded library.

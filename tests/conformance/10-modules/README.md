@@ -37,6 +37,13 @@ Conformance tests for spec chapter [10. Modules and packages](../../../docs/spec
 | 10.7 | [loaded-library-calls-need-unsafe/](loaded-library-calls-need-unsafe/src/main.kav) | A library loaded while running is opened and called inside `unsafe`. | compile error |
 | 10.7 | [c-records-hold-c-types/](c-records-hold-c-types/src/main.kav) | A `Ptr` going to C points to a number, a `Bool`, a `Ptr`, or a record of only those. | compile error |
 | 10.7 | [c-callbacks-are-named-functions/](c-callbacks-are-named-functions/src/main.kav) | A C callback is the name of a Kavach function that can't fail; a lambda or closure is a compile error. | compile error |
+| 10.7 | [c-functions-keep-their-c-names/](c-functions-keep-their-c-names/src/main.kav) | A C function or variable is declared by its C name, even one that isn't snake_case. | runs |
+| 10.7 | [c-strings-go-as-utf16-only-to-uint16-pointers/](c-strings-go-as-utf16-only-to-uint16-pointers/src/main.kav) | A `String` goes to a C function's `Ptr<UInt16>` parameter as UTF-16 text; a `Ptr` to another type takes no `String`. | compile error |
+| 10.7 | [c-pointer-calls-need-unsafe/](c-pointer-calls-need-unsafe/src/main.kav) | A C function is called through its address only inside `unsafe`. | compile error |
+| 10.7 | [c-function-pointers-take-c-types/](c-function-pointers-take-c-types/src/main.kav) | A `Ptr` to a function type is a C function's address, so its parameters and result are C's types. | compile error |
+| 10.7 | [c-variables-are-pointers/](c-variables-are-pointers/src/main.kav) | A C variable's name is its address, so `const name` in `extern c` has a `Ptr` type. | compile error |
+| 10.7 | [c-variables-are-not-called/](c-variables-are-not-called/src/main.kav) | A C variable is not a function: calling it is a compile error. | compile error |
+| 10.7 | [c-variables-need-unsafe/](c-variables-need-unsafe/src/main.kav) | A C variable's address is used only inside `unsafe`. | compile error |
 | 10.15 | [tagged-literals-make-their-type.kav](tagged-literals-make-their-type.kav) | `literal sql: Query check f` declares a tag; `sql"…"` is a `Query` holding its raw text; `` sql`…` `` over lines holds its lines. | runs |
 | 10.15 | [triple-quoted-tagged-literals-are-not-kavach.kav](triple-quoted-tagged-literals-are-not-kavach.kav) | `sql"""…"""` is a compile error that says to write `` sql`…` ``. | compile error |
 | 10.15 | [a-tagged-template-over-lines.kav](a-tagged-template-over-lines.kav) | A tagged template over lines loses its common indentation, and its checker and value get the text with the placeholders in. | runs |

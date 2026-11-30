@@ -46,6 +46,28 @@ use kavach_kir::Program;
 use kavach_runtime_native as runtime;
 use std::collections::HashMap;
 
+/// What a C variable's import slot is called on Windows: `__imp_` and its
+/// name (spec 10.7).
+pub(crate) const IMPORT_SLOT: &str = "__imp_";
+
+/// The first C variable the program reads (spec 10.7) that no library
+/// loaded here has, which `kavach run --native` can't find.
+fn missing_c_variable(program: &Program) -> Option<String> {
+    let mut missing = None;
+    for f in &program.functions {
+        kavach_kir::walk::any_in_block(&f.body, &mut |e| {
+            if let kavach_kir::ExprKind::Rt(kavach_kir::RtOp::CVariable, args) = &e.kind
+                && let Some(kavach_kir::ExprKind::Str(name)) = args.first().map(|a| &a.kind)
+                && runtime::system_symbol(name).is_none()
+            {
+                missing = Some(name.clone());
+            }
+            missing.is_some()
+        });
+    }
+    missing
+}
+
 pub use library::build_library;
 pub use link::{Exe, build_folder, link};
 pub mod resources;
@@ -94,11 +116,22 @@ fn run_here(program: &Program) -> Result<i32, String> {
             ));
         }
     }
+    if let Some(name) = missing_c_variable(program) {
+        return Err(format!(
+            "the C variable `{name}` isn't in any library `kavach run --native` has loaded; `kavach build` links its library (spec 10.7)"
+        ));
+    }
     let mut builder = JITBuilder::with_isa(isa, default_libcall_names());
     for (name, ptr, _, _) in runtime_functions() {
         builder.symbol(name, ptr);
     }
     builder.symbol_lookup_fn(Box::new(|name| {
+        // A C variable's import slot on Windows (`c_calls.rs`): a word
+        // holding its address, kept while the program runs.
+        if let Some(variable) = name.strip_prefix(IMPORT_SLOT) {
+            let at = kavach_runtime_native::system_symbol(variable)?;
+            return Some(Box::leak(Box::new(at)) as *const usize as *const u8);
+        }
         kavach_runtime_native::system_symbol(name).map(|at| at as *const u8)
     }));
     builder.symbol(

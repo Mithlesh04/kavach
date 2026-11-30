@@ -21,8 +21,8 @@ unsafe extern "C" {
 }
 
 /// `alloc(a)` of items of `b` bytes; `free(a)`; the text `a` (owned)
-/// copied for C, with a zero byte after it; C's text at `a`, as an
-/// optional text of type `code`.
+/// copied for C, with a zero byte after it, or as UTF-16; C's text at
+/// `a`, UTF-8 or UTF-16, as an optional text of type `code`.
 pub fn ptr_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
     match op {
         RtOp::PtrReadText => {
@@ -64,6 +64,21 @@ pub fn ptr_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
             0
         }
         RtOp::PtrBytes => c_bytes(a, line),
+        RtOp::PtrText16 => c_copy16(a, line),
+        RtOp::PtrReadText16 => {
+            if a == 0 {
+                return 0;
+            }
+            let units = c_units(a);
+            let Ok(text) = String::from_utf16(&units) else {
+                panic_with("text from C that isn't UTF-16 (spec 6.4)", line);
+            };
+            let ty = match crate::shapes::shape(crate::rt::type_of(code)) {
+                kavach_kir::Shape::Optional(t) => *t,
+                _ => crate::rt::type_of(code),
+            };
+            crate::shapes::new_text(&text, ty)
+        }
         RtOp::PtrReadBytes => {
             let n = usize::try_from(b).unwrap_or(0);
             let data = if a == 0 || n == 0 {
@@ -110,6 +125,43 @@ fn c_copy(a: i64, line: i32) -> i64 {
             panic_with("out of memory: text passed to C", line);
         }
         std::ptr::copy_nonoverlapping(text.as_ptr(), p, text.len());
+        p as i64
+    }
+}
+
+/// The UTF-16 units at `a`, up to the first zero unit.
+fn c_units(a: i64) -> Vec<u16> {
+    let p = a as *const u16;
+    let mut n = 0;
+    // SAFETY: none possible: the program promised, inside `unsafe`, that
+    // `a` points to UTF-16 text ending in a zero unit (spec 6.4).
+    unsafe {
+        while p.add(n).read_unaligned() != 0 {
+            n += 1;
+        }
+        (0..n).map(|i| p.add(i).read_unaligned()).collect()
+    }
+}
+
+/// The text `a` (owned) copied for C as UTF-16, with a zero unit after
+/// it (spec 10.7).
+fn c_copy16(a: i64, line: i32) -> i64 {
+    let units: Vec<u16> = with_str(a, |s| s.encode_utf16().collect());
+    release(a);
+    if units.contains(&0) {
+        panic_with(
+            "text passed to C has a zero character in it (spec 10.7)",
+            line,
+        );
+    }
+    // SAFETY: `calloc` gives `len + 1` zeroed units or null; the copy
+    // fills all but the last, which stays the zero C needs.
+    unsafe {
+        let p = calloc(units.len() + 1, 2).cast::<u16>();
+        if p.is_null() {
+            panic_with("out of memory: text passed to C", line);
+        }
+        std::ptr::copy_nonoverlapping(units.as_ptr(), p, units.len());
         p as i64
     }
 }

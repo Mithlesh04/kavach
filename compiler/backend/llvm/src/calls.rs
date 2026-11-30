@@ -130,6 +130,23 @@ impl FnEmit<'_> {
         }
     }
 
+    /// A C variable's address (`RtOp::CVariable`, spec 10.7); on Windows
+    /// read from its import slot, `__imp_` and its name, as the Cranelift
+    /// backend does.
+    pub(crate) fn c_variable(&mut self, args: &[Expr]) -> String {
+        let ExprKind::Str(name) = &args[0].kind else {
+            unreachable!("a C variable's name is a text constant")
+        };
+        if cfg!(windows) {
+            let slot = format!("__imp_{name}");
+            self.m.declare_c_variable(&slot);
+            let at = self.val(format!("load ptr, ptr @{slot}, align 8"));
+            return self.val(format!("ptrtoint ptr {at} to i64"));
+        }
+        self.m.declare_c_variable(name);
+        self.val(format!("ptrtoint ptr @{name} to i64"))
+    }
+
     /// A call into C with records by value (`RtOp::CallC`), as
     /// `args[0]` says (`kavach_kir::c_abi::descriptor`): `args[1]` is the
     /// function's address; result parts are stored where `m` points.

@@ -81,6 +81,8 @@ pub(crate) struct Lowerer<'a> {
     /// Generic functions, compiled once per set of type arguments
     /// (`lower_generic.rs`).
     pub(crate) generic_fns: HashMap<DefId, &'a ast::FnDecl>,
+    /// C variables (spec 10.7): each its declaration, read as its address.
+    pub(crate) c_variables: HashMap<DefId, &'a ast::FnDecl>,
     /// Methods of generic records and unions, by type and name.
     pub(crate) generic_methods: HashMap<(DefId, String), &'a ast::FnDecl>,
     /// Methods added to lists, maps, sets and rings (`lower_ext.rs`).
@@ -180,6 +182,7 @@ pub fn lower_with(c: &Compiled, exports: &[&str]) -> Result<Program, Unsupported
         pending_error: None,
         checked_ctor: None,
         generic_fns: HashMap::new(),
+        c_variables: HashMap::new(),
         generic_methods: HashMap::new(),
         ext: Default::default(),
         consts: Default::default(),
@@ -205,7 +208,9 @@ pub fn lower_with(c: &Compiled, exports: &[&str]) -> Result<Program, Unsupported
             ItemKind::Literal(_) => {}
             ItemKind::Fn(f) => {
                 if let Some(&def) = l.decl.get(&f.name.span.start) {
-                    if f.generics.is_empty() {
+                    if f.c_variable {
+                        l.c_variables.insert(def, f);
+                    } else if f.generics.is_empty() {
                         l.fn_ids.insert(def, l.fns.len() as FuncId);
                         l.fns.push((Some(f), None));
                     } else {

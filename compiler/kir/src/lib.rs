@@ -197,7 +197,10 @@ pub fn system_libraries(program: &Program) -> Vec<String> {
         _ => Some("stdc++".to_string()),
     };
     if !cfg!(target_os = "linux") {
-        return cxx.into_iter().collect();
+        return cxx
+            .into_iter()
+            .chain(c_variable_libraries(program))
+            .collect();
     }
     let uses = |prefix: &str| {
         (program.functions.iter()).any(|f| {
@@ -207,8 +210,26 @@ pub fn system_libraries(program: &Program) -> Vec<String> {
         })
     };
     let mut libs: Vec<String> = cxx.into_iter().collect();
+    libs.extend(c_variable_libraries(program));
     if uses("Input") {
         libs.push(":libudev.so.1".to_string());
+    }
+    libs
+}
+
+/// The libraries of the C variables the program reads (spec 10.7),
+/// linked as its C functions' are.
+fn c_variable_libraries(program: &Program) -> Vec<String> {
+    let mut libs = Vec::new();
+    for f in &program.functions {
+        walk::any_in_block(&f.body, &mut |e| {
+            if let ExprKind::Rt(RtOp::CVariable, args) = &e.kind
+                && let Some(ExprKind::Str(lib)) = args.get(1).map(|a| &a.kind)
+            {
+                libs.push(lib.clone());
+            }
+            false
+        });
     }
     libs
 }

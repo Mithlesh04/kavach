@@ -174,3 +174,8 @@ ExactEnd,
 /// blob's index in the program's read-only data (`Program::blobs`), from
 /// which native code makes a new `Bytes` (`kv_bytes_data`).
 BytesData,
+/// UTF-16 text for C (spec 10.7): the text `a` (owned) copied as UTF-16
+/// with a zero unit after it, freed after the call; and UTF-16 text at
+/// address `a`, copied (`none` for a null pointer).
+PtrText16,
+PtrReadText16,

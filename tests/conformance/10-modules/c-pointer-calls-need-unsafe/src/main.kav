@@ -1,0 +1,10 @@
+// Rule: A C function is called through its address only inside `unsafe { … }`.
+// Spec: 10.7
+// expect compile error
+
+fn run(f: Ptr<fn(Int32) -> Int32>) -> Int32 {
+    f.call(5)                   // error: works on raw memory
+}
+
+fn main() {
+}

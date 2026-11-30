@@ -1,0 +1,3 @@
+[package]
+name = "c-function-pointers-take-c-types"
+unsafe = true

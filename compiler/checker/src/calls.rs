@@ -27,6 +27,9 @@ impl Checker<'_> {
             ExprKind::Name(id) => {
                 if let Some(&def) = self.res.uses.get(&id.span.start) {
                     match self.res.defs[def].kind {
+                        DefKind::Fn if self.c_vars.contains(&def) => {
+                            return self.c_variable_called(id, args);
+                        }
                         DefKind::Fn => {
                             let args = match self.c_fns.contains_key(&def) {
                                 true => self.c_arguments(def, args),
@@ -328,7 +331,8 @@ impl Checker<'_> {
             self.frozen.at = Some((callee, index, a.value.span));
             self.frozen.at_name = crate::frozen::shown(&a.value);
             let fits = self.fits(&actual, want, crate::fits::Flow::Value(&a.value))
-                || self.number_as_tensor(&a.value, &actual, want);
+                || self.number_as_tensor(&a.value, &actual, want)
+                || self.c_utf16(callee, &actual, want);
             self.frozen.at = None;
             if !fits {
                 self.mismatch(&a.value, want, &actual);

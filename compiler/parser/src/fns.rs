@@ -60,6 +60,7 @@ impl Parser<'_> {
             body: None,
             c_library: None,
             c_variadic: false,
+            c_variable: false,
             c_loaded: None,
             is_gpu: false,
             gpu_stage: GpuStage::Compute,

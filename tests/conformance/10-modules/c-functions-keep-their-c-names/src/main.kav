@@ -1,0 +1,19 @@
+// Rule: A C function or variable is declared by its C name, even one that isn't snake_case.
+// Spec: 10.7
+// expect output: declared
+
+extern c "kernel32" {
+    fn GetLastError() -> UInt32
+    const SomeTable: Ptr<UInt16>
+}
+
+fn main() {
+    const now = false
+    if now {
+        unsafe {
+            print(GetLastError())
+            print(SomeTable.read(0))
+        }
+    }
+    print("declared")
+}

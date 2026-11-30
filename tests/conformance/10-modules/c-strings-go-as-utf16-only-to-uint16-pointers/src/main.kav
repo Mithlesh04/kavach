@@ -1,0 +1,15 @@
+// Rule: A `String` goes to a C function's `Ptr<UInt16>` parameter as UTF-16 text; a `Ptr` to another type takes no `String`.
+// Spec: 10.7
+// expect compile error
+
+extern c "c" {
+    fn wcslen(s: Ptr<UInt16>) -> UInt64
+    fn memset(p: Ptr<UInt8>, value: Int32, n: UInt64) -> Ptr<UInt8>
+}
+
+fn main() {
+    unsafe {
+        print(wcslen("fine"))
+        const _ = memset("not memory", 0, 1)        // error: expected `Ptr<UInt8>`, found `String`
+    }
+}

@@ -1,0 +1,3 @@
+[package]
+name = "c-variables-need-unsafe"
+unsafe = true

@@ -19,6 +19,10 @@ impl<'a> Lowerer<'a> {
         if let Some(n) = def.and_then(|d| self.number_param(d, line)) {
             return Ok(n);
         }
+        // A C variable's address (spec 10.7).
+        if let Some(&f) = def.and_then(|d| self.c_variables.get(&d)) {
+            return Ok(self.c_variable(f, line));
+        }
         match def.map(|d| self.c.resolution.defs[d].kind) {
             Some(DefKind::Variant { .. }) => {
                 self.variant_value(ty, &id.name, Vec::new(), line, id.span)

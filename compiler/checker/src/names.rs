@@ -48,6 +48,11 @@ impl Checker<'_> {
             }
             DefKind::Result => self.ctx.as_ref().map_or(Ty::Error, |c| c.ret.clone()),
             DefKind::Field => self.record_field(&id.name).unwrap_or(Ty::Error),
+            // A C variable: its address, a `Ptr` (spec 10.7).
+            DefKind::Fn if self.c_vars.contains(&def) => {
+                self.c_variable_needs_unsafe(&id.name, id.span);
+                self.fns.get(&def).map_or(Ty::Error, |sig| sig.ret.clone())
+            }
             DefKind::Fn => match self.fns.get(&def).cloned() {
                 Some(sig) if sig.params.iter().any(|p| p.inout) => {
                     self.error(

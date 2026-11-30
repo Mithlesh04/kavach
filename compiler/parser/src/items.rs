@@ -391,7 +391,7 @@ impl Parser<'_> {
                 ),
             );
         }
-        let mut functions = self.methods(false);
+        let mut functions = self.c_members();
         for item in &mut functions {
             item.is_pub = item.is_pub || is_pub;
             if item.docs.is_empty() {

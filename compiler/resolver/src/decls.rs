@@ -17,7 +17,10 @@ impl Resolver {
         for item in items {
             match &item.kind {
                 ItemKind::Fn(f) => {
-                    self.check_snake(&f.name, "functions");
+                    // A C function or variable keeps its C name (spec 10.7).
+                    if f.c_library.is_none() {
+                        self.check_snake(&f.name, "functions");
+                    }
                     self.define(&f.name, DefKind::Fn);
                 }
                 ItemKind::Literal(l) => {

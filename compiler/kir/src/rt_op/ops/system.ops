@@ -310,3 +310,7 @@ WindowInfo,
 /// and the names of those last read (`runtime/native/src/rt_window.rs`).
 WindowMonitors,
 WindowMonitorNames,
+/// A C variable's address (spec 10.7): `a` is the symbol's name and `b`
+/// its library, both text constants, which the backends read; the
+/// library is linked as a C function's is.
+CVariable,

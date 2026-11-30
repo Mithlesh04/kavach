@@ -83,6 +83,14 @@ impl Module {
             .or_insert_with(|| format!("declare {ret} @{name}({}){attrs}", params.join(", ")));
     }
 
+    /// A C variable (spec 10.7), declared once; a symbol declared as a C
+    /// function already is used as it is.
+    pub(crate) fn declare_c_variable(&mut self, name: &str) {
+        self.decls
+            .entry(name.to_string())
+            .or_insert_with(|| format!("@{name} = external global i8"));
+    }
+
     /// A text constant: an operand giving its address as an `i64`, and its
     /// length in bytes. A zero byte follows it, so even "" has an address.
     pub(crate) fn text(&mut self, text: &str) -> (String, usize) {

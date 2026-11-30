@@ -205,7 +205,10 @@ impl Checker<'_> {
                 ItemKind::Fn(f) => {
                     if let Some(&def) = self.decl.get(&f.name.span.start) {
                         let sig = self.sig_of(f, None);
-                        if f.c_library.is_some() {
+                        if f.c_variable {
+                            self.check_c_variable(f, &sig);
+                            self.c_vars.insert(def);
+                        } else if f.c_library.is_some() {
                             self.check_c_signature(f, &sig);
                             let own = f.c_variadic.then_some(f.params.len());
                             self.c_fns.insert(def, own);

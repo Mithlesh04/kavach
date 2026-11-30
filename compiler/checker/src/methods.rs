@@ -251,12 +251,22 @@ impl Checker<'_> {
                 .map(|(i, p)| tls && (p.0 == "key" || (name.name == "accept_tls" && i == 1)))
                 .collect();
             let reads = !changes_in_place(&recv, &name.name);
+            // A C function called through a `Ptr` (spec 10.7).
+            let through = match (&recv, name.name.as_str()) {
+                (Ty::Builtin("Ptr", p), "call") => p.first().cloned(),
+                _ => None,
+            };
+            self.c_through = through.is_some();
             let ret = self.passing_errors_on(m.ret, e.span, |c| {
                 if reads {
                     c.frozen.callee = crate::frozen::Callee::Reads;
                 }
                 c.args_with(args, &params, &secret, e.span, &label, "argument");
             });
+            self.c_through = false;
+            if let Some(Ty::Fn(ps, _, _)) = through {
+                self.check_callback_args(&ps, args);
+            }
             self.updating -= u32::from(update);
             if name.name == "sum" && matches!(recv, Ty::List(_) | Ty::Set(_)) {
                 self.sum_gives_a_number(&ret, e.span);

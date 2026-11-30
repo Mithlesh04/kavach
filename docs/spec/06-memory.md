@@ -266,7 +266,7 @@ unsafe {
 
 Inside `unsafe` you can use `Ptr<T>`, `alloc`, `free`, raw pointer arithmetic and calls to C.
 
-A `Ptr<T>` is the address of `T` values in memory Kavach doesn't manage, as C has it. `T` is a number, a `Bool` or a `Ptr`, the types C passes as they are (10.7), or a record of only those. Such a record is laid out as C lays out a `struct` with the same fields in the same order: each field at the next offset that is a multiple of its size, and the whole padded to a multiple of its largest field. A record read through a `Ptr` is checked against its `invariant`s, as a new record is (7.3).
+A `Ptr<T>` is the address of `T` values in memory Kavach doesn't manage, as C has it. `T` is a number, a `Bool` or a `Ptr`, the types C passes as they are (10.7), or a record of only those. A `Ptr` to a function type is the address of a C function, called with `p.call(…)` ([10.7](10-modules-and-packages/07-interop.md#system-apis-from-c)). Such a record is laid out as C lays out a `struct` with the same fields in the same order: each field at the next offset that is a multiple of its size, and the whole padded to a multiple of its largest field. A record read through a `Ptr` is checked against its `invariant`s, as a new record is (7.3).
 
 ```kavach
 type Point {
@@ -288,9 +288,10 @@ unsafe {
 | `free(p)` | Gives the memory back (C's `free`), so C code may free what Kavach allocated and the other way round, when both use the same C library ([10.7](10-modules-and-packages/07-interop.md#c-phase-2)) |
 | `p.read(i)` | The `i`th value (from 0) |
 | `p.write(i, v)` | Sets the `i`th value to `v` |
-| `p.text()` | For a `Ptr<UInt8>`: a copy of the text there, up to the first zero byte, as C keeps text; `none` for a null pointer; bytes that aren't UTF-8 panic |
+| `p.text()` | For a `Ptr<UInt8>`: a copy of the text there, up to the first zero byte, as C keeps text; `none` for a null pointer; bytes that aren't UTF-8 panic. For a `Ptr<UInt16>`: the same for UTF-16 text, up to the first zero unit, as Windows keeps it ([10.7](10-modules-and-packages/07-interop.md#system-apis-from-c)) |
 | `p.bytes(n)` | For a `Ptr<UInt8>`: a copy of the `n` bytes there, as `Bytes`; `.text()` on them gives `none` for bytes that aren't UTF-8, where `p.text()` panics |
 | `Ptr.from_int(n)` | The address `n`, for values C defines as numbers cast to pointers (SQLite's `SQLITE_TRANSIENT` is `-1`) |
+| `p.call(a, b)` | For a `Ptr<fn(A, B) -> R>`: calls the C function at `p` with those types ([10.7](10-modules-and-packages/07-interop.md#system-apis-from-c)) |
 
 C's pointer syntax works too, inside `unsafe`, for the same operations:
 

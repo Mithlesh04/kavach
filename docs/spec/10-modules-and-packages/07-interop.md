@@ -103,6 +103,74 @@ fn main() ! LibraryError {
 
 **Freeing memory across the line.** `alloc` and `free` (6.4) are the program's C library's `calloc` and `free`. So C code may free what Kavach allocated, and Kavach what C allocated, only when both use that one C library. On Linux and macOS a program has one. On Windows each library can bring its own: a C library built with the static C runtime (`/MT`) has a heap of its own, and memory freed in the wrong heap corrupts it, with no error at the time. Free memory with the library that allocated it: call the C library's own free function for what it gives, and give it only memory it may free, as its documentation says.
 
+### System APIs from C
+
+A system's own interfaces (Windows' functions, COM, Objective-C's run time, GTK) use a few more of C's forms. Each works as the rules above say, inside `unsafe`, in native code ([decision 0154](../../decisions/0154-c-for-system-apis.md)).
+
+**UTF-16 text.** Windows' own functions take text as UTF-16, a `const wchar_t*` (the `W` functions). A `Ptr<UInt16>` parameter of a C function also takes a `String`: C gets a copy of the text in UTF-16, ending in a zero unit, valid only during the call; a text with a zero character in it panics. `p.text()` on a `Ptr<UInt16>` copies UTF-16 text back, up to the first zero unit (6.4). A `Ptr<UInt16>` parameter still takes a `Ptr<UInt16>` too, for memory the program keeps.
+
+```kavach
+extern c "user32" {
+    fn MessageBoxW(owner: Ptr<UInt8>, text: Ptr<UInt16>, caption: Ptr<UInt16>, kind: UInt32) -> Int32
+    fn GetWindowTextW(window: Ptr<UInt8>, out: Ptr<UInt16>, most: Int32) -> Int32
+}
+
+fn tell(text: String) {
+    const _ = unsafe { MessageBoxW(Ptr.from_int(0), text, "Kavach", 0) }
+}
+
+fn title(window: Ptr<UInt8>) -> String {
+    unsafe {
+        const out: Ptr<UInt16> = alloc(256)
+        const _ = GetWindowTextW(window, out, 256)
+        const text = out.text() ?? ""
+        free(out)
+        text
+    }
+}
+```
+
+**Calls through a pointer.** `Ptr<fn(A, B) -> R>` is the address of a C function of those types, which are the types a C function may take and give. `p.call(a, b)` calls it, inside `unsafe`, as a C function declared with those types is called: text is copied, records go by value, callbacks are named functions. Such a `Ptr` is read from memory like any other, as a record's field or with `p.read(i)`, or made from an address with `Ptr.from_int(n)` and the type where it goes; `p.address()` gives the address. This is how a COM object is called, through its table of functions, and how Objective-C's `objc_msgSend` is called with each method's own types. Nothing checks that the function there has the stated types: as with `extern c`, the program says so.
+
+```kavach
+// The first three functions in the table of every COM object.
+type Unknown {
+    query: Ptr<UInt8>
+    add_ref: Ptr<fn(Ptr<Ptr<Unknown>>) -> UInt32>
+    release: Ptr<fn(Ptr<Ptr<Unknown>>) -> UInt32>
+}
+
+// A COM object's first field points at its table.
+fn release(object: Ptr<Ptr<Unknown>>) -> UInt32 {
+    unsafe { object.read(0).read(0).release.call(object) }
+}
+```
+
+**C variables.** `const name: Ptr<T>` in an `extern c` block names a variable of the library: `name` is its address, a `Ptr<T>`, read and written as any `Ptr` is (6.4), inside `unsafe`. It is no function: `name()` is a compile error. Any symbol of the library works, a function's too, which gives its address. On Windows the address is read from the symbol's import slot (`__imp_name`), which the linker makes for a DLL's variable and for a static library's alike.
+
+```kavach
+extern c "c" {
+    const environ: Ptr<Ptr<Ptr<UInt8>>>          // C's `char** environ` (Linux, macOS)
+}
+
+fn first_variable() -> String? {
+    unsafe { environ.read(0).read(0).text() }
+}
+
+extern c "objc" {
+    const objc_msgSend: Ptr<UInt8>
+    fn sel_registerName(name: String) -> Ptr<UInt8>
+}
+
+// `objc_msgSend` is called with each method's own types.
+fn count(array: Ptr<UInt8>) -> UInt64 {
+    unsafe {
+        const send: Ptr<fn(Ptr<UInt8>, Ptr<UInt8>) -> UInt64> = Ptr.from_int(objc_msgSend.address())
+        send.call(array, sel_registerName("count"))
+    }
+}
+```
+
 ### Python and JavaScript (Phase 3)
 
 ```kavach
