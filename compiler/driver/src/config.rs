@@ -90,6 +90,8 @@ pub struct Package {
     pub name: String,
     pub version: String,
     pub edition: String,
+    /// One line on what the program does (spec 10.17).
+    pub description: String,
     #[serde(rename = "unsafe")]
     pub allow_unsafe: bool,
     /// Read only to say where it went: each `spawn` chooses (spec 9.8,
@@ -255,6 +257,16 @@ pub struct BuildConfig {
     pub icon: Option<String>,
     /// `false`: a Windows program with no console window (spec 10.5).
     pub console: bool,
+    /// The name people see; `None`: the package's `name` (spec 10.17).
+    pub display_name: Option<String>,
+    /// Who makes the program (spec 10.17).
+    pub company: String,
+    /// The copyright line (spec 10.17).
+    pub copyright: String,
+    /// Where a Linux menu lists the program (spec 10.17).
+    pub categories: Vec<String>,
+    /// The macOS bundle identifier; `None`: `local.<name>` (spec 10.17).
+    pub identifier: Option<String>,
     /// `[build.release]` (chapter 7): accepted, not read yet.
     pub release: Option<toml::Value>,
 }
@@ -265,6 +277,11 @@ impl Default for BuildConfig {
             version_flag: false,
             icon: None,
             console: true,
+            display_name: None,
+            company: String::new(),
+            copyright: String::new(),
+            categories: Vec::new(),
+            identifier: None,
             release: None,
         }
     }

@@ -70,7 +70,10 @@ fn missing_c_variable(program: &Program) -> Option<String> {
 
 pub use library::build_library;
 pub use link::{Exe, build_folder, link};
+pub mod app_info;
 pub mod resources;
+pub use app_info::AppInfo;
+pub mod bundle;
 pub use object::build;
 
 /// Compiles `program` to machine code and runs it. Returns the exit code:

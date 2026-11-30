@@ -64,6 +64,7 @@ fn every_key_of_the_code_is_in_the_list() {
     let rows = rows();
     for (section, before) in [
         ("[package]", ""),
+        ("[build]", ""),
         ("[limits]", ""),
         ("[test]", ""),
         ("[ai]", ""),
@@ -79,6 +80,10 @@ fn every_key_of_the_code_is_in_the_list() {
         // And each `spawn` chooses how its task runs (decision 0069).
         if section == "[package]" {
             code_keys.retain(|k| k != "tasks");
+        }
+        // `[build.release]` is accepted, not read yet (spec 10.11's note).
+        if section == "[build]" {
+            code_keys.retain(|k| k != "release");
         }
         let inside = format!("{}.", &section[..section.len() - 1]);
         let mut listed = BTreeSet::new();
@@ -114,6 +119,14 @@ fn every_default_is_the_listed_one() {
         ("[package]", "version", format!("{:?}", c.package.version)),
         ("[package]", "edition", format!("{:?}", c.package.edition)),
         ("[package]", "unsafe", c.package.allow_unsafe.to_string()),
+        (
+            "[package]",
+            "description",
+            format!("{:?}", c.package.description),
+        ),
+        ("[build]", "company", format!("{:?}", c.build.company)),
+        ("[build]", "copyright", format!("{:?}", c.build.copyright)),
+        ("[build]", "categories", format!("{:?}", c.build.categories)),
         ("[limits]", "file_lines", c.limits.file_lines.to_string()),
         ("[limits]", "fn_lines", c.limits.fn_lines.to_string()),
         ("[limits]", "level", lower(&c.limits.level)),

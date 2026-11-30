@@ -2,14 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! The resources of a Windows executable (spec 10.5, decision 0120): a
-//! manifest always, and the program's icon when `kavach.toml` names one,
-//! written as a `.res` file for `link.exe`, with no Windows SDK.
+//! The resources of a Windows executable (spec 10.5, 10.17, decisions
+//! 0120 and 0156): a manifest always, the program's icon when
+//! `kavach.toml` names one, and its version information, written as a
+//! `.res` file for `link.exe`, with no Windows SDK.
 
 /// The resource types this writes (`RT_ICON`, `RT_GROUP_ICON`,
-/// `RT_MANIFEST`).
+/// `RT_VERSION`, `RT_MANIFEST`).
 const ICON: u16 = 3;
 const GROUP_ICON: u16 = 14;
+const VERSION: u16 = 16;
 const MANIFEST: u16 = 24;
 
 /// US English, the language the resources are filed under.
@@ -59,9 +61,10 @@ pub fn check_icon(bytes: &[u8]) -> Result<(u32, u32), String> {
     Ok((width, height))
 }
 
-/// The `.res` file: the manifest, and the icon `icon` (a PNG that
-/// `check_icon` passed) when there is one.
-pub fn resource_file(icon: Option<&[u8]>) -> Vec<u8> {
+/// The `.res` file: the manifest, the icon `icon` (a PNG that
+/// `check_icon` passed) and the version information `version`
+/// (`app_info::version_resource`) when there are.
+pub fn resource_file(icon: Option<&[u8]>, version: Option<&[u8]>) -> Vec<u8> {
     let mut out = Vec::new();
     // A `.res` file starts with an empty resource.
     entry(&mut out, 0, 0, 0, 0, &[]);
@@ -80,6 +83,9 @@ pub fn resource_file(icon: Option<&[u8]>) -> Vec<u8> {
         group.extend_from_slice(&(png.len() as u32).to_le_bytes());
         group.extend_from_slice(&1u16.to_le_bytes());
         entry(&mut out, GROUP_ICON, 1, 0x1030, LANGUAGE, &group);
+    }
+    if let Some(data) = version {
+        entry(&mut out, VERSION, 1, 0x0030, LANGUAGE, data);
     }
     entry(
         &mut out,
@@ -139,9 +145,9 @@ mod tests {
     }
 
     #[test]
-    fn a_resource_file_holds_the_icon_its_group_and_the_manifest() {
+    fn a_resource_file_holds_the_icon_its_group_the_version_and_the_manifest() {
         let icon = png(256, 256);
-        let res = resource_file(Some(&icon));
+        let res = resource_file(Some(&icon), Some(&[1, 2, 3, 4, 5, 6]));
         // The empty first resource, then each one's size and type.
         assert_eq!(&res[..8], &[0, 0, 0, 0, 32, 0, 0, 0]);
         assert_eq!(res.len() % 4, 0);
@@ -161,7 +167,7 @@ mod tests {
             }
             at += (32 + size).next_multiple_of(4);
         }
-        assert_eq!(kinds, vec![ICON, GROUP_ICON, MANIFEST]);
-        assert_eq!(resource_file(None).len() % 4, 0);
+        assert_eq!(kinds, vec![ICON, GROUP_ICON, VERSION, MANIFEST]);
+        assert_eq!(resource_file(None, None).len() % 4, 0);
     }
 }

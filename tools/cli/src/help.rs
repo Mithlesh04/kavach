@@ -25,6 +25,8 @@ usage:
                             which .env file and which variables the program gets;
                             `test` and `build` take them too (spec 10.13)
   kavach build [--compress[=max]] <file.kav> [-o <out>]   write an executable (named after the file), packed smaller if asked
+  kavach build --bundle <file.kav> [-o <dir>]   write it as an app for this system:
+                            a .desktop file on Linux, an .app folder on macOS (spec 10.17)
   kavach build --lib <lib.kav> [-o <dir>]   write a shared library and a C header
                             for other languages (spec 10.10)
   kavach test <file.kav> [--seed N] [--deep]

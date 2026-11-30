@@ -1,0 +1,7 @@
+// Rule: `[package] description` and the app settings of `[build]` (`display_name`, `company`, `copyright`, `categories`, `identifier`) are keys of `kavach.toml`.
+// Spec: 10.17
+// expect output: notes
+
+fn main() {
+    print("notes")
+}

@@ -87,11 +87,13 @@ fn take_own(mut args: Vec<String>, flag: &str) -> (Vec<String>, bool) {
 }
 
 /// `kavach build`: an executable file, named after the source file and
-/// written to the current folder unless `-o` says otherwise (spec 10.9).
+/// written to the current folder unless `-o` says otherwise (spec 10.9);
+/// with `bundle`, an app for this system in that folder (spec 10.17).
 pub(crate) fn build(
     path: &str,
     out: Option<&str>,
     compress: Option<kavach_runtime_unpack::Method>,
+    bundle: bool,
 ) -> ExitCode {
     // What the program will say built it (spec 10.5).
     let tracy = TRACY.load(std::sync::atomic::Ordering::Relaxed);
@@ -116,42 +118,25 @@ pub(crate) fn build(
         Err(code) => return code,
     };
     program.tracy = tracy;
-    let out = match out {
-        Some(o) => std::path::PathBuf::from(o),
-        None => {
-            let stem = std::path::Path::new(path)
-                .file_stem()
-                .map_or("program".into(), |s| s.to_string_lossy().to_string());
-            std::path::PathBuf::from(format!("{stem}{}", std::env::consts::EXE_SUFFIX))
-        }
-    };
-    // The Windows icon `[build]` names, checked on every system (10.5).
-    let icon = kavach_driver::program_icon(std::path::Path::new(path)).and_then(|icon| {
-        if let Some(png) = &icon {
-            kavach_backend_cranelift::resources::check_icon(png)?;
-        }
-        Ok(icon)
+    // The app's settings, checked on every system (spec 10.5, 10.17).
+    let app = crate::bundle::app_info(std::path::Path::new(path));
+    let placed = app.and_then(|app| {
+        let (out, shown) = crate::bundle::place(&app, path, out, bundle)?;
+        Ok((app, out, shown))
     });
-    let icon = match icon {
-        Ok(icon) => icon,
+    let (app, out, shown) = match placed {
+        Ok(placed) => placed,
         Err(e) => {
             eprintln!("error: {e}");
             return ExitCode::from(2);
         }
     };
-    let exe = kavach_backend_cranelift::Exe {
-        icon: icon.as_deref(),
-        // A program with no `kavach.toml` is a console program.
-        console: match kavach_driver::Config::for_file(std::path::Path::new(path)) {
-            Ok(config) => config.build.console,
-            Err(_) => true,
-        },
-    };
+    let exe = kavach_backend_cranelift::Exe { app: Some(&app) };
     let built = build_with_best_backend(&program, &out, exe).and_then(|()| env::write_beside(&out));
     let packed = built.and_then(|()| compress.map(|m| pack::pack(&out, m)).transpose());
     match packed {
         Ok(sizes) => {
-            eprintln!("built {}", kavach_driver::relative_path(&out));
+            eprintln!("built {}", kavach_driver::relative_path(&shown));
             if let Some(sizes) = sizes {
                 eprintln!("{sizes}");
             }

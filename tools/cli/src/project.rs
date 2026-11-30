@@ -50,6 +50,7 @@ pub(crate) fn expand(args: Vec<String>) -> Vec<String> {
         "run" => &["--native", "--dry-run", "--tracy", "--hot", "--watch-nan"],
         "build" => &[
             "--lib",
+            "--bundle",
             "--compress",
             "--compress=max",
             "--tracy",
@@ -64,6 +65,7 @@ pub(crate) fn expand(args: Vec<String>) -> Vec<String> {
         flags.push(rest.remove(0));
     }
     let lib = flags.iter().any(|f| f == "--lib");
+    let bundle = flags.iter().any(|f| f == "--bundle");
     if rest.first().is_some_and(|a| a.ends_with(".kav")) {
         return args;
     }
@@ -90,6 +92,10 @@ pub(crate) fn expand(args: Vec<String>) -> Vec<String> {
     out.push(main);
     if lib && !rest.iter().any(|a| a == "-o") {
         let target = root.join(".kavach").join("lib");
+        out.extend(["-o".to_string(), target.to_string_lossy().to_string()]);
+    } else if command == "build" && !rest.iter().any(|a| a == "-o") && bundle {
+        // A bundle goes in a folder of its own (spec 10.17).
+        let target = root.join(".kavach").join("bundle");
         out.extend(["-o".to_string(), target.to_string_lossy().to_string()]);
     } else if command == "build" && !rest.iter().any(|a| a == "-o") {
         let exe = format!("{}{}", package_name(&root), std::env::consts::EXE_SUFFIX);

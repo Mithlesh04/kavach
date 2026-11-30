@@ -1,0 +1,13 @@
+[package]
+name = "app-settings-are-kavach-toml-keys"
+version = "1.2.0"
+edition = "2026"
+description = "Write and find notes"
+
+[build]
+console = false
+display_name = "Notes"
+company = "Example Ltd"
+copyright = "Copyright 2026 Example Ltd"
+categories = ["Office", "Utility"]
+identifier = "com.example.notes"

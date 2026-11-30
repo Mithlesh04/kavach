@@ -92,38 +92,37 @@ fn remove_old(dir: &Path, prefix: &str, age: std::time::Duration) {
     }
 }
 
-/// What `[build]` asks of an executable on Windows (spec 10.5): its icon
-/// (a PNG), if any, and whether it is a console program.
-#[derive(Clone, Copy, Debug)]
+/// What `kavach.toml` asks of an executable (spec 10.5, 10.17): the
+/// app's settings, or none for a program built only to be run (tests),
+/// which is a console program with no icon or version information.
+#[derive(Clone, Copy, Debug, Default)]
 pub struct Exe<'a> {
-    pub icon: Option<&'a [u8]>,
-    pub console: bool,
-}
-
-impl Default for Exe<'_> {
-    fn default() -> Self {
-        Exe {
-            icon: None,
-            console: true,
-        }
-    }
+    pub app: Option<&'a crate::AppInfo>,
 }
 
 /// Links `object` with the runtime into the executable `out`. On
-/// Windows it also gets its resources: a manifest, and the icon when
-/// given (spec 10.5, `resources.rs`); with `console` false, it is a
-/// window program, which starts with no console window.
+/// Windows it also gets its resources: a manifest, and the app's icon
+/// and version information (spec 10.5, 10.17, `resources.rs`); with
+/// `console` false, it is a window program, which starts with no console
+/// window.
 pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), String> {
     let libs: Vec<&String> = libs.iter().filter(|l| *l != "c" && *l != "m").collect();
     let lib = runtime_lib()?;
     let mut cmd = linker()?;
     if cfg!(windows) {
         let res = object.with_extension("res");
-        std::fs::write(&res, crate::resources::resource_file(exe.icon))
-            .map_err(|e| e.to_string())?;
+        let file = out.file_name().map(|f| f.to_string_lossy().into_owned());
+        let version = (exe.app)
+            .map(|app| crate::app_info::version_resource(app, file.as_deref().unwrap_or("")));
+        let icon = exe.app.and_then(|app| app.icon.as_deref());
+        std::fs::write(
+            &res,
+            crate::resources::resource_file(icon, version.as_deref()),
+        )
+        .map_err(|e| e.to_string())?;
         cmd.arg("/NOLOGO");
         // A window program still starts at the C runtime's `main`.
-        match exe.console {
+        match exe.app.is_none_or(|app| app.console) {
             true => cmd.arg("/SUBSYSTEM:CONSOLE"),
             false => cmd.args(["/SUBSYSTEM:WINDOWS", "/ENTRY:mainCRTStartup"]),
         };

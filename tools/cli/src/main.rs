@@ -6,6 +6,7 @@
 
 mod approvals;
 mod audit;
+mod bundle;
 mod context;
 mod deps;
 mod env;
@@ -76,6 +77,11 @@ fn cli() -> ExitCode {
     }
     let args = project::expand(args);
     let (args, compress) = pack::take_flag(args);
+    // `--bundle`: an app for this system (spec 10.17).
+    let (args, bundle) = bundle::take_flag(args);
+    if bundle && args.iter().any(|a| a == "--lib") {
+        return fail("`--bundle` makes an app of a program; a library (`--lib`) has none");
+    }
     // `--tracy`: live in the Tracy profiler (spec 14.12, decision 0123).
     let args = native::take_tracy(args);
     // `--watch-nan`: the NaN watch (spec 5.9).
@@ -125,8 +131,8 @@ fn cli() -> ExitCode {
         }
         ["build", "--lib", path] => library::build_lib(path, None),
         ["build", "--lib", path, "-o", dir] => library::build_lib(path, Some(dir)),
-        ["build", path] => native::build(path, None, compress),
-        ["build", path, "-o", out] => native::build(path, Some(out), compress),
+        ["build", path] => native::build(path, None, compress, bundle),
+        ["build", path, "-o", out] => native::build(path, Some(out), compress, bundle),
         ["run", path, rest @ ..] if !path.starts_with("--") => {
             // `kavach run app.kav -- a b` and `kavach run app.kav a b` are the same.
             let rest = rest.strip_prefix(&["--"]).unwrap_or(rest);

@@ -79,3 +79,4 @@ Conformance tests for spec chapter [10. Modules and packages](../../../docs/spec
 | 10.16 | [embedded-paths-stay-inside-the-package.kav](embedded-paths-stay-inside-the-package.kav) | An embedded file's path may not leave the package with `..`. | compile error |
 | 10.16 | [embedded-paths-are-not-absolute.kav](embedded-paths-are-not-absolute.kav) | An embedded file's path is written from the package's root, never as an absolute path. | compile error |
 | 10.16 | [embedded-paths-are-written-as-text.kav](embedded-paths-are-written-as-text.kav) | An embedded file's path must be written as text, so it is known when the program is compiled. | compile error |
+| 10.17 | [app-settings-are-kavach-toml-keys/](app-settings-are-kavach-toml-keys/src/main.kav) | `[package] description` and the app settings of `[build]` (`display_name`, `company`, `copyright`, `categories`, `identifier`) are keys of `kavach.toml`. | runs |
