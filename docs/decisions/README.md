@@ -57,7 +57,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0049](0049-tasks-on-all-cores-keep-the-programs-order.md) | Tasks on all cores keep the order the program gives | Accepted |
 | [0050](0050-match-on-an-error-names-its-type.md) | A `match` on an `Error` names the error's type | Accepted |
 | [0051](0051-number-and-text-defaults-keep-their-speed.md) | Number and text defaults keep their speed | Accepted |
-| [0052](0052-shared-update-holds-its-lock-and-never-waits.md) | `Shared.update` holds its lock, and never waits | Accepted |
+| [0052](0052-shared-update-holds-its-lock-and-never-waits.md) | `Shared.update` holds its lock, and never waits | Accepted; amended by [0153](0153-crossed-updates-panic.md) |
 | [0053](0053-terminal-questions-are-prompt.md) | Terminal questions are `prompt`, not `ask` | Accepted |
 | [0054](0054-loops-can-have-labels.md) | Loops can have labels | Accepted |
 | [0055](0055-gpu-results-stay-until-read.md) | GPU results stay on the GPU until the CPU reads them | Accepted |
