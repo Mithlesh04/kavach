@@ -87,45 +87,31 @@ pub fn definition(c: &Compiled, path: &str, text: &str, at: &Value) -> Option<(S
 }
 
 /// A type as people write it: `[Int]`, `Order?`, `Receipt ! PaymentError`.
+/// The checker's display, so messages, hovers and `kavach query type`
+/// show a type alike; a call that can fail shows its error too.
 pub fn show(c: &Compiled, ty: &Ty) -> String {
-    let list = |ts: &[Ty]| ts.iter().map(|t| show(c, t)).collect::<Vec<_>>().join(", ");
-    let args = |ts: &[Ty]| {
-        if ts.is_empty() {
-            String::new()
-        } else {
-            format!("<{}>", list(ts))
-        }
-    };
-    let name = |d: usize| c.resolution.defs[d].name.clone();
     match ty {
-        Ty::Prim(p) => p.name().to_string(),
-        Ty::Unit => "nothing".to_string(),
-        Ty::Never => "never".to_string(),
-        Ty::Error => "?".to_string(),
-        Ty::List(t) => format!("[{}]", show(c, t)),
-        Ty::Set(t) => format!("Set<{}>", show(c, t)),
-        Ty::Map(k, v) => format!("{{{}: {}}}", show(c, k), show(c, v)),
-        Ty::Optional(t) if matches!(**t, Ty::Union(_)) => format!("{} | none", show(c, t)),
-        Ty::Optional(t) => format!("{}?", show(c, t)),
-        Ty::Union(ts) => ts
-            .iter()
-            .map(|t| show(c, t))
-            .collect::<Vec<_>>()
-            .join(" | "),
-        Ty::Range(t) => format!("Range<{}>", show(c, t)),
-        Ty::Tuple(ts) => format!("({})", list(ts)),
-        Ty::Fn(ps, r, limit) => {
-            let uses = match limit.as_deref() {
-                None => String::new(),
-                Some([one]) => format!(" uses {one}"),
-                Some(caps) => format!(" uses ({})", caps.join(", ")),
-            };
-            format!("fn({}) -> {}{uses}", list(ps), show(c, r))
-        }
-        Ty::Adt(d, ts) => format!("{}{}", name(*d), args(ts)),
-        Ty::Builtin(n, ts) => format!("{n}{}", args(ts)),
-        Ty::Param(d) => name(*d),
         Ty::Result(ok, err) => format!("{} ! {}", show(c, ok), show(c, err)),
-        _ => "_".to_string(),
+        _ => kavach_driver::show_type(ty, &c.resolution),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    /// A hover shows a type as the checker's messages do: an optional
+    /// function type in parentheses, the way code writes it.
+    #[test]
+    fn a_hover_shows_an_optional_function_as_code_writes_it() {
+        let text = "fn one() -> Int {\n    1\n}\n\nfn main() {\n    const f: (fn() -> Int)? = one\n    if let g = f {\n        print(g())\n    }\n}\n";
+        let c = kavach_driver::compile(text, "hover.kav", Default::default());
+        // `f` in `if let g = f`.
+        let at = json!({"line": 6, "character": 15});
+        let hover = super::hover(&c, "hover.kav", text, &at);
+        assert_eq!(
+            hover["contents"]["value"],
+            "```kavach\nf: (fn() -> Int)?\n```"
+        );
     }
 }

@@ -1,0 +1,13 @@
+// Rule: A message shows an optional function type in parentheses, `(fn() -> Int)?`, the way code writes it; `fn() -> Int?` is a function that gives an `Int?`.
+// Spec: 2.7
+// expect compile error
+
+fn maybe() -> Int? {
+    none
+}
+
+fn main() {
+    const f: (fn() -> Int)? = 5           // error: expected `(fn() -> Int)?`
+    const g: fn() -> Int? = maybe
+    const h: (fn() -> Int)? = g           // error: expected `(fn() -> Int)?`, found `fn() -> Int?`
+}

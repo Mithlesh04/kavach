@@ -10,6 +10,15 @@ use crate::infer::VarKind;
 use crate::ty::Ty;
 
 impl Checker<'_> {
+    /// A type as a part of `?` or `|`: a function type in parentheses,
+    /// as code must write it there (2.7).
+    fn show_part(&self, ty: &Ty) -> String {
+        match self.inf.resolve_keep(ty) {
+            Ty::Fn(..) => format!("({})", self.show(ty)),
+            _ => self.show(ty),
+        }
+    }
+
     /// A type as people write it, for messages.
     pub(crate) fn show(&self, ty: &Ty) -> String {
         let list = |ts: &[Ty]| {
@@ -37,9 +46,10 @@ impl Checker<'_> {
             Ty::Optional(t) if matches!(self.inf.resolve(&t), Ty::Union(_)) => {
                 format!("{} | none", self.show(&t))
             }
-            Ty::Optional(t) => format!("{}?", self.show(&t)),
+            // `(fn() -> Int)?`: `fn() -> Int?` gives an optional.
+            Ty::Optional(t) => format!("{}?", self.show_part(&t)),
             Ty::Union(ts) => (ts.iter())
-                .map(|t| self.show(t))
+                .map(|t| self.show_part(t))
                 .collect::<Vec<_>>()
                 .join(" | "),
             Ty::Range(t) => format!("Range<{}>", self.show(&t)),

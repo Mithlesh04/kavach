@@ -119,7 +119,7 @@ impl Checker<'_> {
                 let message = format!(
                     "{} is {}: check whether it holds a value with `!= none` or `if let` (spec 2.7)",
                     self.checked_value(x),
-                    crate::op_impls::a_shown(&format!("{}?", self.show(&inner)))
+                    crate::op_impls::a_shown(&self.show(&Ty::Optional(Box::new(inner.clone()))))
                 );
                 self.error(span, message);
             }
