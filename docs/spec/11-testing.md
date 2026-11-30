@@ -47,7 +47,7 @@ A function with no contract and no example is still checked: it must not panic f
 Some functions get no generated arguments. The report lists each as **not generated**, with the reason:
 
 - a generic function, or a method of a generic type;
-- a parameter whose values can't be generated, such as a record holding a `Shared`, unless its type has a `Sample` (11.3);
+- a parameter whose values can't be generated, such as a record holding a `Shared`, unless its type has a `Sample` (11.3), or a standard library type that holds something open, such as an `AppWindow`, a `Frame` or a `FileWriter`: only its module's functions make one, so a made-up one would name nothing;
 - a capability with no fake yet (11.5);
 - a C function (10.7), or a function a generated case found reaching C or raw memory (`alloc`, `*p`, 6.4): they run only in native code.
 
@@ -139,6 +139,8 @@ All side effects go through capabilities (chapter 8). Because of that, `kavach t
 | `Random` | Seeded, so every run can be repeated |
 | `Console` | Captured output |
 | `Ai` | `ask<T>` returns generated values of `T` (11.6); no model is called |
+| `Window` | Windows in memory, with generated events that end in `Closed`; no window is shown |
+| `Input` | No real keyboard, mouse or gamepad: their events come from the fake window, and pads are generated |
 
 The built-in fakes in detail:
 
@@ -147,6 +149,10 @@ The built-in fakes in detail:
 - `Env`: `env(name)` reads no real variable. Each name is decided the first time the case reads it: not set (the call fails), or set to generated text: empty, a word, a number, a URL or `true`. It stays that way for the rest of the case, and is a secret as a real one is (10.13).
 - `Clock`: every case starts at 2026-01-01 00:00 UTC, and `sleep` moves the clock forward at once instead of waiting. A `test` block chooses its own moment with `time.freeze` ([14.4](14-standard-library/04-time.md#the-clock-in-tests)).
 - `Random`: each `test` block and `example` draws from a seed made from the run's seed and its name, and each generated case from its arguments, so adding a test doesn't change another's numbers ([14.15](14-standard-library/15-random.md)).
+- `Window`: `window.open` shows nothing. It gives a window in memory of the size asked, at scale 1, on one fake monitor: `window.monitors()` gives `Monitor(name: "Fake", x: 0, y: 0, width: 1920, height: 1080, scale: 1.0, main: true)`. What a setter sets, a getter reads back: `set_size` (kept within the window's smallest and largest size, as a system keeps it), `set_position` and `set_fullscreen` (the monitor's size, then the size before). A `Resized` or `Moved` event follows each change, as on a real system, and `wake()` gives a `Woken`. `handle()` gives `system: ""`: there is no window for native code. The system's dialogs (14.30) show nothing: the person cancels, so they give `none`, or `false` for `confirm`.
+- The fake window's events are generated from the case: resizes (when it is resizable), focus, `Redraw`, moves and dropped files, and after `listen_input()` keys, text, mouse moves, buttons, the wheel, touches and gamepad buttons. Each `events()` gives at least one, and `poll()` may give none. After 0 to 24 of them, decided from the case, `Closed` comes; after it, `events()` and `poll()` give `[]`, as a closed window's do. So a loop that ends on `Closed`, or on no events, always ends.
+- Drawing (14.24): `gpu.screen(win)` on a fake window gives a screen whose frames go nowhere: `clear`, `draw` and `show` are accepted and dropped, though an index past the last vertex is still a panic. Canvases, textures and pipelines show nothing on the screen, so they are the real ones: a test draws into a canvas and reads its pixels back. `kavach test` writes the shaders of the pipelines the program's functions make, as `kavach run` does. A machine with no GPU has no canvas: `gpu.canvas` fails with `Unavailable`.
+- `Input`: no real keyboard, mouse or gamepad is read. Keys and the mouse come from the fake window. `input.pads()` gives no pad, or one generated pad, decided from the case; `rumble` does nothing.
 
 What a case finds (files, errors) is decided from its arguments, so the same case finds the same world again when it is shrunk or replayed (11.4).
 
@@ -160,6 +166,49 @@ fn save(note: String) -> String ! FsError uses Fs
 ```
 
 So **error paths get tested without you writing them.** If `refund` declares `! PaymentError`, every caller is run once where it returns `Declined` and once where it returns `Unavailable`.
+
+A window's loop is tried the same way. Generated tests call `run_editor` with many event streams, and each ends:
+
+```kavach
+fn run_editor(title: String) -> Int ! WindowError uses Window, Input
+    ensure result >= 0
+{
+    const win = try window.open(title, 800, 600)   // in memory, in a test
+    win.listen_input()
+    let keys = 0
+    let open = true
+    while open {
+        for e in win.events() {
+            match e {
+                Event.Key(_, true) => {
+                    keys += 1
+                },
+                Event.Closed => {
+                    open = false
+                },
+                _ => {}
+            }
+        }
+    }
+    keys
+}
+```
+
+To check what is drawn, draw into a canvas, which needs no window, and read it back. A function that takes a `Frame` draws into a window's frame and a canvas's alike:
+
+```kavach
+fn paint(frame: Frame) uses Window {
+    frame.clear(1.0, 0.0, 0.0)
+}
+
+test "the background is red" uses Window {
+    const canvas = try gpu.canvas(2, 2)
+    const frame = try canvas.frame()
+    paint(frame)
+    frame.show()
+    assert canvas.pixels()[0:4] == [255, 0, 0, 255]
+}
+```
 
 To use a hand-written fake instead, provide it in a `test` block (11.8).
 
@@ -239,12 +288,17 @@ src/
 - `assert` shows both sides of a failed comparison (`==`, `!=`, `<`, `>`, `<=`, `>=`), each worked out once: `assertion failed: total == 10 (left: 9, right: 10)`. Other conditions show their text.
 - Tests run with no capabilities unless given some: `test "fetch" uses Net { … }`. Reaching a capability without it, directly or through a function, is a compile error. The console, the clock and random numbers are always there: a test run captures the output, can freeze the clock (14.4) and seeds the numbers.
 - A test can provide its own capability implementations: `test "refund flow" with Payments = FakePayments() { … }`.
-- A test given `Fs`, `Net`, `Env` or `Clock` reaches the real one. To get the automatic fake of 11.5 instead, write `with Fs = fake`: an empty file system in memory, never full, so nothing the test writes reaches the disk; `with Net = fake`, `with Env = fake` and `with Clock = fake` likewise.
+- A test given `Fs`, `Net`, `Env`, `Clock`, `Window` or `Input` reaches the real one. To get the automatic fake of 11.5 instead, write `with Fs = fake`: an empty file system in memory, never full, so nothing the test writes reaches the disk; `with Net = fake`, `with Env = fake` and `with Clock = fake` likewise. `with Window = fake` gives windows in memory that get no events: `events()` gives `[]`. `with Input = fake` gives no pads.
+- A test chooses its window's events with `with Window = fake(events: [...])`, a list of `Event`s. The first window the test opens gets them in order, one at each `events()` or `poll()`, after the events the window's own changes give (`Resized` after `set_size`). Keys, the mouse and the other input events come only after `listen_input()`, as on a real window: one the script reaches before it is lost. After the last, `events()` gives `[]`. Only `Window`'s fake takes arguments.
 
 ```kavach
 test "reports go to an in-memory disk" uses Fs with Fs = fake {
     try fs.write_text("out/report.txt", "total 3")
     assert (try fs.read_text("out/report.txt")) == "total 3"
+}
+
+test "the editor counts keys pressed" uses Window, Input with Window = fake(events: [Event.Key(key: "KeyA", down: true), Event.Key(key: "KeyA", down: false), Event.Closed]) {
+    assert (try run_editor("Editor")) == 1      // `run_editor` of 11.5
 }
 ```
 
@@ -349,4 +403,6 @@ If a crash still reaches production, it stays contained: a panic stops only the 
 - Should `kavach test` also mutate function bodies to find contracts that are too weak to catch bugs (mutation testing)?
 - How a `test` block scripts specific AI answers and approval decisions, e.g. `with ask<RefundDecision> = [...]`.
 - Default `cases` per function: is 200 the right balance between speed and confidence?
+- For a maintainer's review (11.5, 11.8, chosen 2026-11-30): the `Window` and `Input` fakes. A fake window's generated events end with `Closed` after 0 to 24 events, and none come after it, so window loops end; a program that ignores `Closed` loops until its time budget. Frames drawn to a fake window are dropped, not kept: pictures are checked by drawing into a canvas, which stays the real GPU's, as it shows nothing. A `test` block gets the real windows unless it says `with Window = fake`, as for `Fs`. Scripted events go to the first window opened, one a call; input events before `listen_input()` are lost, as on a real window. Dialogs under the fake are cancelled. `win.title()` and `win.cursor()` getters, to check what was set, are left for later. Values of a standard library type that holds something open (it implements `Drop`) are not generated (11.2), so a function taking a `Frame` or an `AppWindow` is checked by examples and `test` blocks.
+- Under `kavach test`, a pipeline made only in a `test` block or a method, not in a top-level function, gets no shaders yet: make it in a function the test calls.
 - Found cases of a file in no project (11.4, chosen 2026-11-22, for a maintainer's review): saved beside the file, as Rust's proptest saves its regressions beside the source, rather than not saved at all. Conformance tests are no exception; their runner checks them in memory and saves nothing.

@@ -93,7 +93,7 @@ win.run(e => match e {
 
 - The system's event loop runs on a thread of the runtime's own, so a slow frame never freezes a window.
 - `window.open_id`, `events_id`, `texts_id`, `listen_id`, `size_id`, `scale_id`, `set_title_id`, `set_fullscreen_id`, `lock_cursor_id`, `wake_id`, `text_input_id`, `caret_id`, `set_id`, `info_id`, `monitors_id`, `monitor_names_id` and `close_id` are what `open` and the methods are built on, by the window's number.
-- Generated tests (11.5) skip functions that use `Window` or `Input`: there is no fake screen yet.
+- Under `kavach test`, `Window` and `Input` are faked (11.5): a window lives in memory, shows nothing, and gets generated events that end in `Closed`; a `test` block chooses its own with `with Window = fake(events: [...])` (11.8).
 
 ## 14.22.1 Waking and drawing again
 

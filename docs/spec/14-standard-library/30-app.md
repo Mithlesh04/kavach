@@ -60,7 +60,7 @@ A built program finds them by walking its stack with the system's unwinder and a
 - A dialog gives a path the person chose; reading or writing it still needs `Fs` (8.1).
 - On a machine with no screen a dialog gives `none`, or `false` for `confirm`.
 - Under `kavach test`, files are fake (11.5): a folder is the path `/fake/data/name` (or `config`, `cache`) and none is made, and `crash_reports` writes nothing.
-- Generated tests (11.5) skip functions that use `Window`, dialogs among them.
+- Under `kavach test`, with `Window` faked (11.5), a dialog shows nothing and the person cancels: `none`, or `false` for `confirm`.
 
 ## Open questions
 

@@ -59,7 +59,7 @@ fn main() ! Error uses Window {
 - A texture's width and height are each 1 to 8192 pixels.
 - Choosing a GPU (15.6) needs `Gpu`, not `Window`: `gpu.devices()` and `gpu.on` draw nothing. `GpuKind` is `std.system`'s.
 - `gpu.screen_id`, `frame_id`, `clear_id`, `show_id`, `state_id`, `canvas_id`, `canvas_pixels_id`, `canvas_texture_id`, `texture_id`, `update_id` and `close_id` are what these are built on, by number.
-- Generated tests (11.5) skip functions that use `Window`: there is no fake screen yet.
+- Under `kavach test`, a screen on a fake window (11.5) draws nowhere: its frames are accepted and dropped. Canvases are the real ones, so a test reads back what it drew (14.24.1).
 
 ## 14.24.1 Drawing for user interfaces
 
