@@ -12,6 +12,13 @@ publish = false
 # into executables (`kavach build`).
 crate-type = ["rlib", "staticlib"]
 
+[features]
+# For memory checkers only (`scripts/memcheck.sh`): every allocation goes
+# straight to the system allocator, with no small blocks, kept big blocks
+# or object pool, so a checker sees each object made and freed. Slower;
+# release builds and `kavach` itself never turn it on.
+memcheck = []
+
 [dependencies]
 kavach-runtime-core = { path = "../core" }
 kavach-runtime-net = { path = "../net" }

@@ -142,6 +142,9 @@ fn pool() -> *mut Pool {
 /// aligned to 8 bytes. Its contents are undefined.
 #[allow(unsafe_code)]
 pub fn take(n: usize, size: usize) -> *mut u8 {
+    if cfg!(feature = "memcheck") {
+        return checked::take(n);
+    }
     // SAFETY: the pool is this thread's, or the global one while only one
     // thread runs (see above); no reference to it lives past this call.
     let pool = unsafe { &mut *pool() };
@@ -208,6 +211,9 @@ fn from_left(pool: &mut Pool, n: usize, size: usize) -> Option<*mut u8> {
 /// Gives back an object taken with `take(n, …)`.
 #[allow(unsafe_code)]
 pub fn give(p: *mut u8, n: usize) {
+    if cfg!(feature = "memcheck") {
+        return checked::give(p, n);
+    }
     let own = crate::rt::parallel();
     // SAFETY: as in `take`.
     let pool = unsafe { &mut *pool() };
@@ -224,6 +230,37 @@ fn give_to(pool: &mut Pool, p: *mut u8, n: usize, own: bool) {
     // SAFETY: `p` is at least 8 bytes and no longer used.
     unsafe { *(p as *mut *mut u8) = pool.free[n] };
     pool.free[n] = p;
+}
+
+/// With the `memcheck` feature, every object comes from the system
+/// allocator and goes back to it, so a memory checker sees each one
+/// (`scripts/memcheck.sh`). The pool's lists and block stay empty, so
+/// generated code always calls the runtime for an object, which comes
+/// here.
+mod checked {
+    use std::alloc::Layout;
+
+    /// An object with `n` slots: its header and slots, as `take` is asked.
+    fn layout(n: usize) -> Layout {
+        Layout::from_size_align(crate::heap::FIELDS as usize + 8 * n, 8).expect("an object")
+    }
+
+    #[allow(unsafe_code)]
+    pub(super) fn take(n: usize) -> *mut u8 {
+        // SAFETY: the layout's size is not zero (the header).
+        let p = unsafe { std::alloc::alloc(layout(n)) };
+        if p.is_null() {
+            std::alloc::handle_alloc_error(layout(n));
+        }
+        p
+    }
+
+    #[allow(unsafe_code)]
+    pub(super) fn give(p: *mut u8, n: usize) {
+        // SAFETY: `take(n)` made `p` with this layout, and it is no
+        // longer used.
+        unsafe { std::alloc::dealloc(p, layout(n)) }
+    }
 }
 
 #[cfg(test)]

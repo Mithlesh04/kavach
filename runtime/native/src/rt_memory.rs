@@ -123,6 +123,21 @@ fn free_all(blocks: &[Kept]) {
     }
 }
 
+/// Whether a block of this layout comes from `small_blocks`: never with
+/// the `memcheck` feature, which gives a memory checker every block
+/// straight from the system (`scripts/memcheck.sh`).
+#[inline]
+fn small_block(layout: Layout) -> bool {
+    !cfg!(feature = "memcheck") && small_blocks::serves(layout)
+}
+
+/// Whether a freed block of `size` bytes is kept for the next of its
+/// size: never with the `memcheck` feature, as above.
+#[inline]
+fn kept_size(size: usize) -> bool {
+    !cfg!(feature = "memcheck") && (BIG..=BIGGEST).contains(&size)
+}
+
 struct Allocator;
 
 #[global_allocator]
@@ -166,7 +181,7 @@ fn out_of_memory(size: usize) -> ! {
 // through this allocator from many threads at once.
 unsafe impl GlobalAlloc for Allocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        if small_blocks::serves(layout) {
+        if small_block(layout) {
             // SAFETY: `dealloc` gives it back with the same layout.
             let mut p = unsafe { small_blocks::take(layout.size()) };
             if p.is_null() && give_back() {
@@ -180,7 +195,7 @@ unsafe impl GlobalAlloc for Allocator {
             watch::took(p, layout.size());
             return p;
         }
-        if (BIG..=BIGGEST).contains(&layout.size())
+        if kept_size(layout.size())
             && let Some(p) = take_kept(layout)
         {
             #[cfg(test)]
@@ -202,7 +217,7 @@ unsafe impl GlobalAlloc for Allocator {
     }
 
     unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
-        if small_blocks::serves(layout) {
+        if small_block(layout) {
             // SAFETY: as above, and `alloc` gave `size` bytes to write.
             unsafe {
                 let p = self.alloc(layout);
@@ -219,7 +234,7 @@ unsafe impl GlobalAlloc for Allocator {
         if p.is_null() {
             out_of_memory(layout.size());
         }
-        if (BIG..=BIGGEST).contains(&layout.size()) {
+        if kept_size(layout.size()) {
             note_zeroed(p);
         }
         #[cfg(test)]
@@ -230,12 +245,12 @@ unsafe impl GlobalAlloc for Allocator {
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
         #[cfg(test)]
         watch::gave(ptr, layout.size());
-        if small_blocks::serves(layout) {
+        if small_block(layout) {
             // SAFETY: `alloc` took it there, with this size.
             unsafe { small_blocks::give(ptr, layout.size()) };
             return;
         }
-        if (BIG..=BIGGEST).contains(&layout.size()) && !was_zeroed(ptr) {
+        if kept_size(layout.size()) && !was_zeroed(ptr) {
             let gone = keep(Kept {
                 at: ptr as usize,
                 size: layout.size(),
@@ -251,7 +266,7 @@ unsafe impl GlobalAlloc for Allocator {
     unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
         // SAFETY: the caller promises a valid size for this alignment.
         let new = unsafe { Layout::from_size_align_unchecked(new_size, layout.align()) };
-        let (small, new_small) = (small_blocks::serves(layout), small_blocks::serves(new));
+        let (small, new_small) = (small_block(layout), small_block(new));
         if small && new_small {
             let same =
                 small_blocks::size_index(layout.size()) == small_blocks::size_index(new_size);

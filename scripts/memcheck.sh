@@ -1,0 +1,181 @@
+#!/bin/sh
+# Copyright (c) 2026 Mithlesh and the Kavach contributors
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+# Runs the native runtime under memory, leak and thread checkers in a
+# Linux container (docs/architecture/memcheck.md): AddressSanitizer,
+# Valgrind, ThreadSanitizer and Miri, on runtime/native's own tests and
+# on conformance programs built with `kavach build`.
+# Usage: sh scripts/memcheck.sh [check...]     Twin: scripts/memcheck.ps1
+#   checks: asan-lib asan valgrind tsan-lib tsan miri (default: all, in that order)
+#   MEMCHECK_OUT    host folder for the log (default .kavach/memcheck)
+#   MEMCHECK_SAMPLE one in this many of the other programs (default 8)
+# Needs Docker and the `kavach-linux-gate` image. The build stays in the
+# volume `kavach-memcheck-target`; `docker volume rm kavach-memcheck-target`
+# frees it.
+
+IMAGE=kavach-memcheck
+NAME=kavach-memcheck
+VOLUME=kavach-memcheck-target
+CHECKS_ALL="asan-lib asan valgrind tsan-lib tsan miri"
+# The test modules Miri runs: pure Rust, no foreign calls.
+MIRI_TESTS="lists:: pool:: radix:: rt_memory:: small_blocks:: send:: table:: text:: text_items:: rt_maps:: rt_whole:: rt_numbers:: rt_json"
+
+# The image: the Linux gate's, plus Valgrind and a nightly Rust with its
+# source (sanitizers rebuild the standard library) and Miri. The .ps1
+# twin reads this Dockerfile from here, between the markers.
+dockerfile() {
+    cat <<'DOCKERFILE'
+FROM kavach-linux-gate
+USER root
+RUN apt-get update -qq && apt-get install -y -qq valgrind > /dev/null && rm -rf /var/lib/apt/lists/*
+USER kv
+RUN rustup toolchain install nightly --profile minimal --component rust-src,miri --allow-downgrade > /dev/null \
+    && cargo +nightly miri setup > /dev/null 2>&1
+DOCKERFILE
+}
+
+# On the host: build the image and run this script inside the container.
+if [ "$1" != "--inside" ]; then
+    cd "$(dirname "$0")/.." || exit 2
+    repo=$(pwd)
+    out=${MEMCHECK_OUT:-$repo/.kavach/memcheck}
+    mkdir -p "$out" || exit 2
+    dockerfile | docker build -q -t "$IMAGE" - || exit 2
+    exec docker run --rm --name "$NAME" --cpus 4 --memory=8g --memory-swap=8g \
+        -e MEMCHECK_SAMPLE -v "$repo:/src:ro" -v "$VOLUME:/target" -v "$out:/out" \
+        "$IMAGE" sh /src/scripts/memcheck.sh --inside "$@"
+fi
+shift
+
+# Inside the container, as user `kv`: a copy of the source (the mount is
+# read-only, and programs write files where they run).
+checks=${*:-$CHECKS_ALL}
+src=$HOME/src
+rm -rf "$src" && mkdir -p "$src" || exit 2
+tar -C /src --exclude=./.git --exclude=./target --exclude=./website \
+    --exclude=./.kavach --exclude=node_modules -cf - . | tar -C "$src" -xf - || exit 2
+cd "$src" || exit 2
+log=/out/memcheck.log
+: > "$log"
+say() { echo "$*" | tee -a "$log"; }
+
+export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-3} RUST_TEST_THREADS=2 KAVACH_TEST_WORKERS=${KAVACH_TEST_WORKERS:-3}
+export KAVACH_GPU=off KAVACH_MEMCHECK_SAMPLE=${MEMCHECK_SAMPLE:-8}
+TARGET=x86_64-unknown-linux-gnu
+SYSROOT_LIB=$(rustc +nightly --print sysroot)/lib/rustlib/$TARGET/lib
+say "memcheck $(date -u +%Y-%m-%dT%H:%MZ) $(rustc +nightly --version); $(valgrind --version)"
+failed=""
+
+# Runs a command, its output into the log; notes the check when it fails.
+run() {
+    name=$1
+    shift
+    say "== $name: $*"
+    start=$(date +%s)
+    "$@" < /dev/null >> "$log" 2>&1
+    code=$?
+    say "== $name: exit $code in $(( $(date +%s) - start )) s"
+    [ "$code" = 0 ] || failed="$failed $name"
+}
+
+# A linker for `kavach build` (it runs `$CC`): the usual link, with the
+# symbols kept (`-s` dropped, so reports name functions) and `$2` added.
+# A sanitizer's module constructors keep every object of the runtime, so
+# Tracy's C++ stays in and needs `-lstdc++`.
+linker() {
+    mkdir -p "$HOME/bin"
+    cat > "$HOME/bin/cc-$1" <<EOF
+#!/bin/bash
+args=()
+for a in "\$@"; do [ "\$a" = -s ] || args+=("\$a"); done
+exec cc "\${args[@]}" $2
+EOF
+    chmod +x "$HOME/bin/cc-$1"
+    echo "$HOME/bin/cc-$1"
+}
+
+# The runtime library built with `$2` (`RUSTFLAGS`) into /target/$1, and
+# with `memcheck`: every object from the system allocator, so a checker
+# sees each one.
+runtime_lib() {
+    dir=/target/$1
+    flags="$2 -Cdebuginfo=line-tables-only"
+    if [ "$3" = nightly ]; then
+        RUSTFLAGS="$flags" CARGO_TARGET_DIR=$dir cargo +nightly build -Zbuild-std \
+            --target $TARGET -p kavach-runtime-native --features memcheck
+    else
+        RUSTFLAGS="$flags" CARGO_TARGET_DIR=$dir cargo build \
+            --target $TARGET -p kavach-runtime-native --features memcheck
+    fi
+}
+
+# The conformance programs, built against the runtime library of
+# /target/$1 with the linker `$2`, each run under `$3` (or alone); with
+# `$4`, only the programs whose path starts with it.
+programs() {
+    KAVACH_RUNTIME_LIB=/target/$1/$TARGET/debug/libkavach_runtime_native.a CC=$2 \
+        KAVACH_MEMCHECK_RUN=$3 KAVACH_MEMCHECK_ONLY=$4 CARGO_TARGET_DIR=/target/stable \
+        cargo test -p kavach-cli --test memcheck -- --ignored --nocapture
+}
+
+# The checkers' suppression files, in folder `$1`: noise that is not a
+# bug in Kavach, each entry with its reason.
+suppressions() {
+    mkdir -p "$1"
+    cat > "$1/asan.supp" <<'EOF'
+EOF
+    cat > "$1/lsan.supp" <<'EOF'
+EOF
+    cat > "$1/tsan.supp" <<'EOF'
+EOF
+    cat > "$1/valgrind.supp" <<'EOF'
+EOF
+}
+
+sanitizer_lib_tests() {
+    RUSTFLAGS="-Zsanitizer=$1 -Cdebuginfo=line-tables-only" CARGO_TARGET_DIR=/target/$1-tests \
+        cargo +nightly test -Zbuild-std --target $TARGET -p kavach-runtime-native --lib
+}
+
+supp=$HOME/supp
+suppressions "$supp"
+# Reports name functions and lines through binutils' addr2line (the
+# image has no llvm-symbolizer).
+SYMBOLIZE=external_symbolizer_path=/usr/bin/addr2line
+# No ODR check: Rust can't break C++'s one-definition rule, and the
+# only C inside, SDL3 (`runtime/input`), has constant arrays the linker
+# merges into one, which the check reports as two definitions.
+ASAN="$SYMBOLIZE:detect_leaks=1:exitcode=86:detect_odr_violation=0:detect_stack_use_after_return=0:suppressions=$supp/asan.supp"
+export ASAN_OPTIONS=$ASAN LSAN_OPTIONS="exitcode=86:suppressions=$supp/lsan.supp"
+export TSAN_OPTIONS="$SYMBOLIZE:exitcode=66:halt_on_error=0:report_signal_unsafe=0:suppressions=$supp/tsan.supp"
+run build-kavach env CARGO_TARGET_DIR=/target/stable cargo build -p kavach-cli
+for check in $checks; do
+    case $check in
+    asan-lib) run asan-lib sanitizer_lib_tests address ;;
+    asan)
+        run asan-runtime runtime_lib asan -Zsanitizer=address nightly
+        cc=$(linker asan "-Wl,--whole-archive $SYSROOT_LIB/librustc-nightly_rt.asan.a -Wl,--no-whole-archive -lstdc++ -lrt -lpthread -ldl -lm")
+        run asan programs asan "$cc" ""
+        ;;
+    valgrind)
+        run valgrind-runtime runtime_lib vg "" stable
+        run valgrind programs vg "$(linker vg "")" "valgrind -q --leak-check=full --show-leak-kinds=definite --errors-for-leak-kinds=definite --error-exitcode=99 --suppressions=$supp/valgrind.supp"
+        ;;
+    tsan-lib) run tsan-lib sanitizer_lib_tests thread ;;
+    tsan)
+        run tsan-runtime runtime_lib tsan -Zsanitizer=thread nightly
+        cc=$(linker tsan "-Wl,--whole-archive $SYSROOT_LIB/librustc-nightly_rt.tsan.a -Wl,--no-whole-archive -lstdc++ -lrt -lpthread -ldl -lm")
+        run tsan programs tsan "$cc" "" 09-concurrency/
+        ;;
+    miri)
+        # Only `MIRI_TESTS`: Miri can't run foreign (C or system) code.
+        run miri env CARGO_TARGET_DIR=/target/miri MIRIFLAGS=-Zmiri-disable-isolation \
+            cargo +nightly miri test -p kavach-runtime-native --lib -- $MIRI_TESTS
+        ;;
+    *) say "unknown check: $check"; failed="$failed $check" ;;
+    esac
+done
+say "memcheck end $(date -u +%H:%MZ); failed:${failed:- none}"
+[ -z "$failed" ]
