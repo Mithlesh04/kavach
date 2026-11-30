@@ -249,6 +249,9 @@ pub struct Program {
     /// Built with `--tracy`: `main` starts Tracy's client first (spec
     /// 14.12, decision 0123).
     pub tracy: bool,
+    /// The bytes of the embedded files (spec 10.16), which native code
+    /// puts in read-only data: `RtOp::BytesData`'s operand is an index.
+    pub blobs: Vec<std::sync::Arc<[u8]>>,
 }
 
 pub struct Function {

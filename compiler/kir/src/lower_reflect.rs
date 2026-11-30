@@ -17,6 +17,9 @@ impl<'a> Lowerer<'a> {
     pub(crate) fn reflected(&mut self, e: &'a ast::Expr, ty: Type) -> Option<Lowered<ir::Expr>> {
         let at = (e.span.start, e.span.end);
         let line = self.line(e.span);
+        if let Some(data) = self.c.embedded.get(&at) {
+            return Some(Ok(self.embedded(data, ty, line)));
+        }
         if let Some(answer) = self.c.unions.type_ofs.get(&at) {
             return Some(self.type_of(e, answer, ty));
         }

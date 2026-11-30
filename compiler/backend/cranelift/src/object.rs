@@ -6,7 +6,7 @@
 //! then links it with the runtime library into an executable
 //! (decision 0016).
 
-use crate::codegen::place_text;
+use crate::blobs::place_text;
 use crate::{compile, link, new_isa};
 use cranelift_codegen::ir::{AbiParam, InstBuilder, types};
 use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};

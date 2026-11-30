@@ -6,10 +6,11 @@
 //! and length from two runtime functions that only read, which LLVM may
 //! move out of a loop, then a bounds check and one load. A byte scan reads
 //! as a list loop does, with no call and no reference count per byte
-//! (Sakshi's S5: 591 ms through `BytesAt` for 56 MB).
+//! (Sakshi's S5: 591 ms through `BytesAt` for 56 MB). An embedded file's
+//! `Bytes` (spec 10.16) reads its constant in place.
 
 use crate::func::FnEmit;
-use kavach_kir::Expr;
+use kavach_kir::{Expr, ExprKind, Type};
 
 impl FnEmit<'_> {
     pub(crate) fn bytes_at(&mut self, b: &Expr, i: &Expr, line: u32) -> Option<String> {
@@ -48,6 +49,20 @@ impl FnEmit<'_> {
             self.release(&bytes);
         }
         Some(len)
+    }
+
+    /// `RtOp::BytesData`: a new `Bytes` of type `ty` over blob `index`.
+    pub(crate) fn embedded_bytes(&mut self, index: &Expr, ty: Type) -> Option<String> {
+        let ExprKind::Int(i) = index.kind else {
+            unreachable!("an embedded file's blob is named by a number")
+        };
+        let (ptr, len) = self.m.blob(i as usize);
+        let args = [
+            ("i64", ptr),
+            ("i64", len.to_string()),
+            ("i64", Self::code(ty)),
+        ];
+        Some(self.call_rt("kv_bytes_embedded", "i64", &args, false))
     }
 }
 

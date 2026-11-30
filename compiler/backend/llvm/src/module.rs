@@ -43,6 +43,8 @@ pub(crate) struct Module {
     decls: BTreeMap<String, String>,
     /// Text constants, in the order they were made.
     texts: Vec<Vec<u8>>,
+    /// Each embedded file's text constant and length (spec 10.16).
+    blobs: Vec<(usize, usize)>,
     /// Whether each program function can fail.
     pub(crate) fails: Vec<bool>,
     /// The C name of each program function that is a C function (spec
@@ -89,6 +91,22 @@ impl Module {
         let n = self.texts.len();
         self.texts.push(bytes);
         (format!("ptrtoint (ptr @.text{n} to i64)"), text.len())
+    }
+
+    /// Puts each embedded file's bytes in the module's constants, once.
+    pub(crate) fn place_blobs(&mut self, blobs: &[std::sync::Arc<[u8]>]) {
+        for b in blobs {
+            let mut bytes = b.to_vec();
+            bytes.push(0);
+            self.blobs.push((self.texts.len(), b.len()));
+            self.texts.push(bytes);
+        }
+    }
+
+    /// Embedded file `i`'s address and length.
+    pub(crate) fn blob(&self, i: usize) -> (String, usize) {
+        let (n, len) = self.blobs[i];
+        (format!("ptrtoint (ptr @.text{n} to i64)"), len)
     }
 
     /// The metadata for a loop LLVM must not vectorize: plain x86-64 has

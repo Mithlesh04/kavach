@@ -75,6 +75,7 @@ impl FnEmit<'_> {
                 self.view_is_empty(&args[0])
             }
             ExprKind::Rt(kavach_kir::RtOp::BytesLen, args) => self.bytes_len(&args[0]),
+            ExprKind::Rt(kavach_kir::RtOp::BytesData, args) => self.embedded_bytes(&args[0], e.ty),
             ExprKind::Rt(kavach_kir::RtOp::BytesAt, args) => {
                 self.bytes_at(&args[0], &args[1], e.line)
             }

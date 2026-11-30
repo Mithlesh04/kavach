@@ -120,17 +120,20 @@ pub const CAPABILITIES: &[&str] = &[
     "Gpu",
 ];
 
-/// Prelude functions (spec 10.2), `reveal` (8.7), the `unsafe` memory
-/// functions (6.4), and `log_write`, `test_random`, `random_bits` and
-/// `random_ints`, which only the standard library's `std.log` (14.12),
-/// `std.test` (14.7), `std.random` (14.15) and `std.tensor` (14.33) may
-/// call.
+/// Prelude functions (spec 10.2), the embedded files (10.16), `reveal`
+/// (8.7), the `unsafe` memory functions (6.4), and `log_write`,
+/// `test_random`, `random_bits` and `random_ints`, which only the standard
+/// library's `std.log` (14.12), `std.test` (14.7), `std.random` (14.15)
+/// and `std.tensor` (14.33) may call.
 pub(crate) const FUNCTIONS: &[&str] = &[
     "print",
     "debug",
     "ask",
     "panic",
     "env",
+    "embed",
+    "embed_text",
+    "embed_dir",
     "reveal",
     "alloc",
     "free",

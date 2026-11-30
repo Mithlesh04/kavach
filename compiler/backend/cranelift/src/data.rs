@@ -248,6 +248,7 @@ impl FnGen<'_, '_> {
                 self.text_len(addr)
             }
             ExprKind::Rt(RtOp::BytesAt, args) => self.bytes_at(&args[0], &args[1], e.line)?,
+            ExprKind::Rt(RtOp::BytesData, args) => self.embedded_bytes(&args[0], e.ty)?,
             ExprKind::Rt(RtOp::StrLen, args) => {
                 let (text, owned) = self.borrow(&args[0], true)?;
                 let n = self.call_rt("kv_str_len", &[text])[0];

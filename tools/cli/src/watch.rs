@@ -3,10 +3,11 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! `kavach run --watch` (spec 10.5): runs the program, and each time a
-//! `.kav` file or `kavach.toml` of the project changes, stops it and runs
-//! it again. The files are looked at a few times a second, so no outside
-//! library is needed to watch them.
+//! `.kav` file or `kavach.toml` of the project, or a file it embeds
+//! (10.16), changes, stops it and runs it again. The files are looked at
+//! a few times a second, so no outside library is needed to watch them.
 
+use kavach_driver::Compiled;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitCode};
@@ -26,7 +27,7 @@ pub(crate) fn watch(args: &[String]) -> Option<ExitCode> {
     let mut once = args.to_vec();
     once.remove(at);
     let me = std::env::current_exe().ok()?;
-    let looked_at = folders(&once);
+    let mut looked_at = watched(&once);
     let mut seen = times(&looked_at);
     let mut child = start(&me, &once);
     loop {
@@ -40,7 +41,9 @@ pub(crate) fn watch(args: &[String]) -> Option<ExitCode> {
             .filter(|(p, t)| seen.get(*p) != Some(t))
             .map(|(p, _)| p.to_string_lossy().replace('\\', "/"))
             .collect();
-        seen = now;
+        // The program may embed other files now.
+        looked_at = watched(&once);
+        seen = times(&looked_at);
         if let Some(c) = child.as_mut() {
             let _ = c.kill();
             let _ = c.wait();
@@ -70,6 +73,23 @@ fn folders(args: &[String]) -> Vec<PathBuf> {
         Some(root) => vec![root.join("src"), root.join("kavach.toml")],
         None => vec![PathBuf::from(".")],
     }
+}
+
+/// The folders to watch, and the files the program embeds (spec 10.16)
+/// as it is now; none of those when it can't be read.
+fn watched(args: &[String]) -> Vec<PathBuf> {
+    let mut out = folders(args);
+    let entry = match args.iter().find(|a| a.ends_with(".kav")) {
+        Some(file) => PathBuf::from(file),
+        None => match crate::project::root() {
+            Some(root) => root.join("src").join("main.kav"),
+            None => return out,
+        },
+    };
+    if let Ok(c) = crate::read(&entry.to_string_lossy()) {
+        out.extend(c.embedded_files);
+    }
+    out
 }
 
 /// When each watched file last changed.
@@ -113,10 +133,13 @@ pub(crate) fn hot(path: &str, rest: &[&str]) -> ExitCode {
     let looked_at = folders(&[path.to_string()]);
     let files = Arc::new(Mutex::new(String::new()));
     loop {
-        let program = match crate::load(path) {
-            Ok(c) => &*Box::leak(Box::new(c)),
+        let program: &Compiled = match crate::load(path) {
+            Ok(c) => Box::leak(Box::new(c)),
             Err(code) => return code,
         };
+        // And the files it embeds (spec 10.16): a change runs it again.
+        let mut looked_at = looked_at.clone();
+        looked_at.extend(program.embedded_files.iter().cloned());
         let (changed, restart, done) = (
             Arc::<AtomicBool>::default(),
             Arc::<AtomicBool>::default(),

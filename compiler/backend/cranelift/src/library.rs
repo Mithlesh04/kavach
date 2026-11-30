@@ -12,7 +12,7 @@
 //! is linked into a shared library.
 
 use crate::abi::signature;
-use crate::codegen::place_text;
+use crate::blobs::place_text;
 use crate::{compile, link, new_isa};
 use cranelift_codegen::ir::{AbiParam, InstBuilder, MemFlags, types};
 use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};

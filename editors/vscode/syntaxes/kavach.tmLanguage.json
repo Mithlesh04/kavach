@@ -404,7 +404,7 @@
     },
     "builtin-functions": {
       "name": "support.function.builtin.kavach",
-      "match": "\\b(print|debug|panic|ask|reveal|env)\\b(?=\\s*[(<])"
+      "match": "\\b(print|debug|panic|ask|reveal|env|embed|embed_text|embed_dir)\\b(?=\\s*[(<])"
     },
     "types": {
       "name": "entity.name.type.kavach",

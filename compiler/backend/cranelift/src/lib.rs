@@ -10,6 +10,7 @@
 
 mod abi;
 mod alloc;
+mod blobs;
 mod bytes;
 mod c_calls;
 mod calls;
@@ -195,6 +196,7 @@ pub(crate) fn compile(
         .collect();
     let closures = kavach_kir::borrows::closure_functions(&program.functions);
     let mut texts = HashMap::new();
+    let blobs = blobs::place_blobs(module, &program.blobs);
     // The runtime's stack limit. Native code runs on one thread for now;
     // the task scheduler will make it per thread.
     let stack_limit = module
@@ -232,6 +234,7 @@ pub(crate) fn compile(
             b,
             module,
             texts: &mut texts,
+            blobs: &blobs,
             stack_limit,
             pool,
             live,

@@ -60,6 +60,7 @@ mod lower_display;
 mod lower_draw;
 mod lower_drops;
 mod lower_durable;
+mod lower_embeds;
 mod lower_enums;
 mod lower_errors;
 mod lower_events;

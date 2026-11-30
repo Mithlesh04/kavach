@@ -90,6 +90,7 @@ pub(crate) fn emit_body(program: &Program) -> (module::Module, String) {
         .map(|f| f.external.as_ref().map(|_| f.name.clone()))
         .collect();
     m.c_variadic = vec![None; program.functions.len()];
+    m.place_blobs(&program.blobs);
     let mut body = String::new();
     for (i, f) in program.functions.iter().enumerate() {
         if f.external.is_some() {

@@ -107,6 +107,8 @@ pub(crate) struct Lowerer<'a> {
     /// Names brought in by `use std.<module>`, and the module (spec 14).
     pub(crate) std_modules: HashMap<DefId, String>,
     pub(crate) agents: crate::lower_agents::Agents<'a>,
+    /// The embedded files' bytes, each once (`lower_embeds.rs`).
+    pub(crate) blobs: Vec<std::sync::Arc<[u8]>>,
     /// Names a nested pattern on a part that may be missing gives values
     /// to in either branch (`lower_destructure.rs`): their locals.
     pub(crate) dest_finals: HashMap<DefId, Local>,
@@ -150,6 +152,7 @@ pub fn lower_with(c: &Compiled, exports: &[&str]) -> Result<Program, Unsupported
     let mut l = Lowerer {
         c,
         decl,
+        blobs: Vec::new(),
         fn_ids: HashMap::new(),
         on_cores: std::collections::HashSet::new(),
         process_entries: Vec::new(),
@@ -339,6 +342,7 @@ pub fn lower_with(c: &Compiled, exports: &[&str]) -> Result<Program, Unsupported
         shapes: l.shapes.list,
         notes: notes.into_iter().map(|(l, n)| (l, n.to_string())).collect(),
         tracy: false,
+        blobs: std::mem::take(&mut l.blobs),
     })
 }
 

@@ -11,9 +11,10 @@
 //! when it returns; a value nobody uses is released at once.
 
 use crate::abi::{Runtime, cl_type};
+use crate::blobs::place_text;
 use cranelift_codegen::ir::{Block as CBlock, InstBuilder, TrapCode, Value, types};
 use cranelift_frontend::{FunctionBuilder, Variable};
-use cranelift_module::{DataDescription, DataId, FuncId as CFuncId, Module};
+use cranelift_module::{DataId, FuncId as CFuncId, Module};
 use kavach_kir::{Block, Expr, ExprKind, Local, PrintPart, Stmt, Type};
 use kavach_runtime_native::rt::type_code;
 use std::collections::HashMap;
@@ -23,6 +24,8 @@ pub(crate) struct FnGen<'a, 'b> {
     pub(crate) module: &'a mut dyn Module,
     /// Text constants already placed in the module's data.
     pub(crate) texts: &'a mut HashMap<String, DataId>,
+    /// Each embedded file's bytes in the module's data, and how many.
+    pub(crate) blobs: &'a [(DataId, usize)],
     /// The runtime's stack limit (`kv_stack_limit`).
     pub(crate) stack_limit: DataId,
     /// The runtime's object pool (`kv_pool`) and live-object counter.
@@ -481,18 +484,4 @@ impl FnGen<'_, '_> {
         self.b.switch_to_block(merge);
         self.b.block_params(merge)[0]
     }
-}
-
-/// Puts `text` in the module's read-only data. A zero byte follows it, so
-/// even empty text has an address.
-pub(crate) fn place_text(module: &mut dyn Module, text: &str) -> DataId {
-    let id = module
-        .declare_anonymous_data(false, false)
-        .expect("declare text data");
-    let mut data = DataDescription::new();
-    let mut bytes = text.as_bytes().to_vec();
-    bytes.push(0);
-    data.define(bytes.into_boxed_slice());
-    module.define_data(id, &data).expect("define text data");
-    id
 }

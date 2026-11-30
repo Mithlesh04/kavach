@@ -123,6 +123,8 @@ pub(crate) struct Checker<'a> {
     /// methods `extend` added.
     pub(crate) reflect_texts: HashMap<(u32, u32), String>,
     pub(crate) reflect_bools: HashMap<(u32, u32), bool>,
+    /// Each `embed`, `embed_text` and `embed_dir` call (spec 10.16).
+    pub(crate) embeds: Vec<crate::embeds::EmbedUse>,
     pub(crate) extended_methods: HashSet<DefId>,
     pub(crate) implements: HashMap<DefId, HashSet<DefId>>,
     /// The record types that implement `Drop` (`drops.rs`).
@@ -340,6 +342,7 @@ impl<'a> Checker<'a> {
             script_consts: HashSet::new(),
             reflect_texts: HashMap::new(),
             reflect_bools: HashMap::new(),
+            embeds: Vec::new(),
             extended_methods: HashSet::new(),
             implements: HashMap::new(),
             drop_types: HashSet::new(),

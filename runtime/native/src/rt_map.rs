@@ -15,6 +15,9 @@ use std::sync::Arc;
 pub struct Mapping {
     at: *const u8,
     len: usize,
+    /// The program's own read-only data (an embedded file, spec 10.16),
+    /// never unmapped.
+    fixed: bool,
 }
 
 // SAFETY: the pages are read only and nobody in the program writes them;
@@ -60,15 +63,35 @@ pub fn map(path: &str) -> std::io::Result<Arc<Mapping>> {
         return Ok(Arc::new(Mapping {
             at: std::ptr::null(),
             len: 0,
+            fixed: false,
         }));
     }
     let at = sys::map(&file, len)?;
-    Ok(Arc::new(Mapping { at, len }))
+    Ok(Arc::new(Mapping {
+        at,
+        len,
+        fixed: false,
+    }))
+}
+
+impl Mapping {
+    /// The program's own `len` bytes at `at`, read in place.
+    ///
+    /// # Safety
+    /// `at` points to `len` bytes that live as long as the program and
+    /// never change: an embedded file the code generator wrote.
+    pub unsafe fn fixed(at: *const u8, len: usize) -> Mapping {
+        Mapping {
+            at,
+            len,
+            fixed: true,
+        }
+    }
 }
 
 impl Drop for Mapping {
     fn drop(&mut self) {
-        if self.len != 0 {
+        if self.len != 0 && !self.fixed {
             sys::unmap(self.at, self.len);
         }
     }

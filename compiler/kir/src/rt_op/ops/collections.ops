@@ -170,3 +170,7 @@ ExactNew,
 ExactAdd,
 ExactAddList,
 ExactEnd,
+/// An embedded file's bytes (spec 10.16): `a`, an `Int` constant, is a
+/// blob's index in the program's read-only data (`Program::blobs`), from
+/// which native code makes a new `Bytes` (`kv_bytes_data`).
+BytesData,

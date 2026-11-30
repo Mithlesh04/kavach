@@ -138,6 +138,9 @@ print(self.name)
 // <----- support.function.builtin.kavach
 //    ^^^^ variable.language.self.kavach
 
+const help = embed_text("assets/help.txt")
+//           ^^^^^^^^^^ support.function.builtin.kavach
+
     flags <<= 2 ** n
 //        ^^^ keyword.operator.assignment.kavach
 //              ^^ keyword.operator.kavach

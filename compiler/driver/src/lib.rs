@@ -11,6 +11,7 @@ pub mod codes;
 mod config;
 mod default_caps;
 pub mod deps;
+mod embeds;
 mod fetch_checks;
 mod frozen;
 mod git_fetch;
@@ -38,6 +39,7 @@ pub use agent_config::{AiPriceKey, DEFAULT_MAX_TOKENS, DEFAULT_MODEL, model_sett
 pub use config::{
     AgentConfig, AgentMode, AiConfig, Config, Level, Limits, TestConfig, relative_path,
 };
+pub use embeds::{Embedded, LARGE};
 use kavach_ast::{File, Item, Span};
 pub use kavach_checker::{AiModel, Prim, Ty, show_type, type_member_lines};
 use kavach_resolver::Resolution;
@@ -99,6 +101,10 @@ pub struct Compiled {
     /// span (spec 14.32).
     pub reflect_texts: HashMap<(u32, u32), String>,
     pub reflect_bools: HashMap<(u32, u32), bool>,
+    /// Each embedded file's data, by call span, and every file read
+    /// (spec 10.16).
+    pub embedded: HashMap<(u32, u32), Embedded>,
+    pub embedded_files: Vec<std::path::PathBuf>,
     /// The capabilities each function uses, written or inferred (spec 8.1).
     pub uses: HashMap<kavach_resolver::DefId, Vec<String>>,
     /// The type of each field, by record or variant and field name.
@@ -348,6 +354,17 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         ));
     }
     messages.extend(checked.errors.iter().map(|e| error(&e.message, e.span)));
+    // Embedded files, read now, from each file's package (spec 10.16).
+    let file_of = |at: u32| {
+        let i = files.partition_point(|f| f.start <= at).saturating_sub(1);
+        files[i].path.as_str()
+    };
+    let embeds = embeds::read(&checked.embeds, file_of);
+    messages.extend(embeds.errors.iter().map(|(span, why)| error(why, *span)));
+    messages.extend(embeds.warnings.iter().map(|(span, why)| Message {
+        severity: Severity::Warning,
+        ..error(why, *span)
+    }));
     for s in checked.agent_settings.values() {
         if s.audit.as_ref().is_some_and(|a| a.otlp) && !options.log_otlp {
             messages.push(error(
@@ -428,6 +445,8 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         expr_types: checked.expr_types,
         reflect_texts: checked.reflect_texts,
         reflect_bools: checked.reflect_bools,
+        embedded: embeds.embedded,
+        embedded_files: embeds.files,
         uses: checked.uses,
         field_types: checked.field_types,
         drop_types: checked.drop_types.clone(),

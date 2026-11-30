@@ -50,6 +50,20 @@ pub fn new_mapped(m: std::sync::Arc<crate::rt_map::Mapping>, ty: Type) -> i64 {
     alloc(ty, Data::Mapped(m))
 }
 
+/// A new `Bytes` of type `code` over an embedded file's bytes (spec
+/// 10.16), read in place in the program's read-only data: no copy.
+///
+/// # Safety
+/// `ptr` points to `len` bytes that live as long as the program and never
+/// change: a blob the code generator wrote.
+#[unsafe(no_mangle)]
+#[allow(unsafe_code)]
+pub unsafe extern "C-unwind" fn kv_bytes_embedded(ptr: *const u8, len: usize, code: i64) -> i64 {
+    // SAFETY: the caller's promise above.
+    let data = unsafe { crate::rt_map::Mapping::fixed(ptr, len) };
+    new_mapped(std::sync::Arc::new(data), type_of(code))
+}
+
 /// A new `Bytes` object of type `ty` holding `len` bytes in `words`.
 pub fn new_words(words: Vec<u64>, len: usize, ty: Type) -> i64 {
     alloc(ty, Data::Words(Box::new((words, len))))

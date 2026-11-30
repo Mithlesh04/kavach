@@ -39,6 +39,7 @@ mod deprecated;
 mod destructure;
 mod distinct;
 mod drops;
+mod embeds;
 mod enums;
 mod exprs;
 mod failures;
@@ -129,6 +130,7 @@ mod written;
 pub use agent_settings::{AgentSetup, AuditSetup};
 pub use ai_models::{AiModel, AiModels};
 pub use always_panics::widened;
+pub use embeds::{EmbedKind, EmbedUse};
 pub use frozen::{FrozenCall, WRONG_KEY};
 pub use grouped_sums::{GroupedSum, grouped_sum};
 pub use inline_unions::{TypeTest, UnionFacts};
@@ -176,6 +178,8 @@ pub struct Checked {
     /// span (spec 14.32).
     pub reflect_texts: HashMap<(u32, u32), String>,
     pub reflect_bools: HashMap<(u32, u32), bool>,
+    /// Each embedded file's call, for the driver to read (spec 10.16).
+    pub embeds: Vec<EmbedUse>,
     /// A script's top-level constants that stay its statements (spec 1.13).
     pub script_consts: HashSet<DefId>,
     pub errors: Vec<Diagnostic>,
@@ -416,6 +420,7 @@ pub fn check(file: &File, resolution: &Resolution, options: Options) -> Checked 
         script_consts: std::mem::take(&mut checker.script_consts),
         reflect_texts: std::mem::take(&mut checker.reflect_texts),
         reflect_bools: std::mem::take(&mut checker.reflect_bools),
+        embeds: std::mem::take(&mut checker.embeds),
         errors,
         warnings: checker.warnings,
         literal_types,

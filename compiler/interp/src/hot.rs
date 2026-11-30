@@ -150,7 +150,9 @@ impl<'a> Interp<'a> {
             return Ok(());
         };
         let newest = hot.gens.last().map_or(self.c, |g| g.0);
-        if shape(newest) != shape(new) {
+        // An embedded file that changed may have made values that are
+        // kept, as a module's `const` (spec 10.16): run again.
+        if shape(newest) != shape(new) || newest.embedded != new.embedded {
             hot.reloader.restart.store(true, Ordering::Release);
             return Err(Flow::Exit(0));
         }

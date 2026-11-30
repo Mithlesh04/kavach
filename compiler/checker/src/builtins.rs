@@ -77,6 +77,8 @@ impl Checker<'_> {
                 Ty::Result(Box::new(string), Box::new(self.error_ty()))
             }
             "reveal" => one(self, None),
+            // Files read when the program is compiled (spec 10.16).
+            "embed" | "embed_text" | "embed_dir" => self.embed_call(name, args, span),
             // `const s: Shared<Node?> = Shared(node)`: the wanted type's.
             "Shared" => {
                 let want = match expected.map(|t| self.inf.shallow(t)) {

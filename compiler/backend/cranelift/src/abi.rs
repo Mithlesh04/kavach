@@ -141,6 +141,12 @@ pub(crate) fn runtime_functions() -> Vec<RuntimeFn> {
             &[I64],
         ),
         (
+            "kv_bytes_embedded",
+            rt_bytes::kv_bytes_embedded as *const u8,
+            &[I64, I64, I64],
+            &[I64],
+        ),
+        (
             "kv_bytes_count",
             rt_bytes::kv_bytes_count as *const u8,
             &[I64],

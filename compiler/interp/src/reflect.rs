@@ -4,18 +4,23 @@
 
 //! `std.reflect` (spec 14.32): the compiler worked each answer out while
 //! compiling. `x.has_member(name)` is its `Bool`; `T.members()` and
-//! `m.members()` read its JSON with `std.reflect`'s `members_from`.
+//! `m.members()` read its JSON with `std.reflect`'s `members_from`. An
+//! embedded file (spec 10.16) was read while compiling too.
 
 use crate::interp::Interp;
 use crate::value::{Eval, Value};
 use kavach_ast::{Expr, ExprKind, Span};
 use kavach_checker::TypeOf;
+use kavach_driver::Embedded;
 use std::rc::Rc;
 
 impl<'a> Interp<'a> {
     /// The answer to reflection call `e`, if it is one.
     pub(crate) fn reflected(&mut self, e: &'a Expr) -> Option<Eval<'a>> {
         let at = (e.span.start, e.span.end);
+        if let Some(data) = self.c.embedded.get(&at) {
+            return Some(Ok(embedded_value(data)));
+        }
         if let Some(answer) = self.c.unions.type_ofs.get(&at) {
             return Some(self.type_of(e, answer));
         }
@@ -67,5 +72,20 @@ impl<'a> Interp<'a> {
         };
         let text = |t: &str| (None, Value::Str(Rc::new(t.to_string())));
         self.call_fn(f, None, vec![text(kind), text(name)], span)
+    }
+}
+
+/// An embedded file's value (spec 10.16), made anew at each call.
+fn embedded_value<'a>(data: &Embedded) -> Value<'a> {
+    match data {
+        Embedded::Bytes(b) => Value::Bytes(b[..].into()),
+        Embedded::Text(t) => Value::Str(Rc::new(t.to_string())),
+        Embedded::Dir(files) => {
+            let mut map = crate::map::MapValue::default();
+            for (key, b) in files {
+                map.insert(Value::Str(Rc::new(key.clone())), Value::Bytes(b[..].into()));
+            }
+            Value::Map(Rc::new(map))
+        }
     }
 }
