@@ -89,6 +89,10 @@ impl<'a> Interp<'a> {
                     .collect();
                 Value::List(Rc::new(names))
             }
+            "preferences_id" => {
+                let numbers = win::preference_numbers().into_iter().map(Value::Float);
+                Value::List(Rc::new(numbers.collect()))
+            }
             "info_id" => {
                 let got = win::info(n, int(1));
                 let got = got
@@ -249,6 +253,11 @@ impl<'a> Interp<'a> {
                 drop(world);
                 Value::List(Rc::new(vec![self.str_value("Fake")].into()))
             }
+            // Never the machine's (spec 11.5).
+            "preferences_id" => {
+                let numbers = w.preferences().into_iter().map(Value::Float);
+                Value::List(Rc::new(numbers.collect()))
+            }
             "info_id" => whole(w.info(n, second)),
             "listen_id" => {
                 w.listen(n);
@@ -388,6 +397,7 @@ fn raw_event(e: &Value<'_>) -> Option<crate::fake_window::Raw> {
         "Moved" => (20, num("x"), num("y"), [0.0, 0.0], String::new()),
         "FileHovered" => (21, 0.0, 0.0, [0.0, 0.0], text("path")),
         "FileDropped" => (22, 0.0, 0.0, [0.0, 0.0], text("path")),
+        "PreferencesChanged" => (24, 0.0, 0.0, [0.0, 0.0], String::new()),
         _ => (23, 0.0, 0.0, [0.0, 0.0], String::new()),
     };
     Some(crate::fake_window::Raw::new(kind, a, b, more, &t))

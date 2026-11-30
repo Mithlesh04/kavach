@@ -57,6 +57,8 @@ pub const MOVED: i64 = 20;
 pub const FILE_HOVERED: i64 = 21;
 pub const FILE_DROPPED: i64 = 22;
 pub const FILE_HOVER_ENDED: i64 = 23;
+/// The desktop's preferences changed (spec 14.22.4).
+pub const PREFERENCES_CHANGED: i64 = 24;
 
 /// The bits of the modifiers held, as `std.window` reads them.
 pub const SHIFT: u8 = 1;

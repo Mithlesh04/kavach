@@ -36,6 +36,8 @@ impl Checker<'_> {
             // Six numbers a screen, and their names (14.22.3).
             "monitors_id" => (vec![], Ty::List(Box::new(float.clone()))),
             "monitor_names_id" => (vec![], Ty::List(Box::new(string.clone()))),
+            // The desktop's preferences, seven numbers (14.22.4).
+            "preferences_id" => (vec![], Ty::List(Box::new(float.clone()))),
             "events_id" => (vec![id, p("wait", &boolean)], Ty::List(Box::new(float))),
             "texts_id" => (vec![id], Ty::List(Box::new(string))),
             "size_id" => (vec![id], Ty::List(Box::new(int))),

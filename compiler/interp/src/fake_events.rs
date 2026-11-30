@@ -29,7 +29,7 @@ impl Windows {
             let w = &self.windows[&n];
             (w.size, w.resizable, w.listening)
         };
-        let mut kinds = vec![FOCUSED, REDRAW, MOVED, DROPPED];
+        let mut kinds = vec![FOCUSED, REDRAW, MOVED, DROPPED, PREFERENCES_CHANGED];
         if resizable {
             kinds.push(RESIZED);
         }
@@ -101,8 +101,39 @@ impl Windows {
                 let button = self.pick_of(&["South", "Start", "DPadUp"]);
                 Raw::new(PAD_BUTTON, 0.0, bit(self), [0.0, 0.0], button)
             }
+            PREFERENCES_CHANGED => {
+                self.preferences = Some(self.chosen_preferences());
+                Raw::of(PREFERENCES_CHANGED)
+            }
             kind => Raw::of(kind),
         }
+    }
+
+    /// The case's desktop preferences, as seven numbers (spec 11.5): the
+    /// same at every look, until a generated `PreferencesChanged`.
+    pub(crate) fn preferences(&mut self) -> [f64; 7] {
+        if let Some(p) = self.preferences {
+            return p;
+        }
+        let p = self.chosen_preferences();
+        self.preferences = Some(p);
+        p
+    }
+
+    /// Preferences chosen from the case: either theme, one of four
+    /// accents, each flag, and a text scale from 1 to 2.
+    fn chosen_preferences(&mut self) -> [f64; 7] {
+        let accents = [
+            [0.0, 0.47, 0.84],
+            [0.91, 0.07, 0.14],
+            [0.0, 0.6, 0.32],
+            [1.0, 1.0, 1.0],
+        ];
+        let [r, g, b] = self.pick_of(&accents);
+        let (dark, contrast, still) = (self.pick(2), self.pick(2), self.pick(2));
+        let scale = self.pick_of(&[1.0, 1.25, 1.5, 2.0]);
+        let [dark, contrast, still] = [dark, contrast, still].map(|v| v as f64);
+        [dark, r, g, b, contrast, still, scale]
     }
 
     /// The case's gamepads: none, or one with generated state; the same

@@ -22,6 +22,7 @@ use winit::window::{CursorGrabMode, Fullscreen, Window, WindowId};
 mod events;
 mod inbox;
 mod monitors;
+mod preferences;
 mod settings;
 pub use events::*;
 use inbox::{Inbox, hub};
@@ -30,6 +31,7 @@ pub use inbox::{
     take_numbers, texts, transparent, wake,
 };
 pub use monitors::Monitor;
+pub use preferences::preference_numbers;
 pub use settings::Settings;
 
 /// How long the event loop waits for a frame after a `Redraw`, while the
@@ -154,6 +156,7 @@ impl App {
         hub().add(n, inbox);
         self.numbers.insert(window.id(), n);
         self.windows.insert(n, window);
+        preferences::look(self.windows.keys().copied());
         Ok(n)
     }
 
@@ -287,6 +290,13 @@ impl ApplicationHandler<Command> for App {
         };
         if let WindowEvent::Focused(on) = event {
             self.focused = on.then_some(n);
+        }
+        // The desktop's preferences may have changed (spec 14.22.4).
+        if matches!(
+            event,
+            WindowEvent::ThemeChanged(_) | WindowEvent::Focused(true)
+        ) {
+            preferences::look(self.windows.keys().copied());
         }
         let redraw = matches!(event, WindowEvent::RedrawRequested);
         let seen = inbox::shown(n);

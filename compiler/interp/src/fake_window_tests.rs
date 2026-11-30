@@ -204,3 +204,30 @@ fn fake_screens_are_apart_from_real_ones() {
     assert!(w.made() > FAKE_BASE);
     assert_ne!(w.made(), w.made());
 }
+
+#[test]
+fn preferences_are_the_case_s_until_they_change() {
+    assert_eq!(Windows::scripted(Vec::new()).preferences(), PREFERENCES);
+    let (mut dark, mut changes) = (false, 0);
+    for seed in 0..40 {
+        let mut w = Windows::generated(seed);
+        let first = w.preferences();
+        assert_eq!(first, w.preferences(), "the same at every look");
+        dark |= first[0] == 1.0;
+        let n = open(&mut w, 640, 480);
+        let events = all_events(&mut w, n);
+        changes += events
+            .iter()
+            .filter(|e| e.kind() == PREFERENCES_CHANGED)
+            .count();
+        // A change may choose new ones; they stay until the next.
+        let now = w.preferences();
+        assert_eq!(now, w.preferences());
+        for p in [first, now] {
+            assert!(p[..6].iter().all(|v| (0.0..=1.0).contains(v)));
+            assert!([1.0, 1.25, 1.5, 2.0].contains(&p[6]));
+        }
+    }
+    assert!(dark, "some cases are dark");
+    assert!(changes > 0, "some cases change them");
+}

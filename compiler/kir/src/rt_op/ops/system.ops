@@ -314,3 +314,6 @@ WindowMonitorNames,
 /// its library, both text constants, which the backends read; the
 /// library is linked as a C function's is.
 CVariable,
+/// `window.preferences()` (spec 14.22.4): the desktop's preferences as
+/// seven numbers (`runtime/native/src/rt_window.rs`).
+WindowPreferences,

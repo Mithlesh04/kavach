@@ -89,6 +89,13 @@ crate::rt_data::entry!(kv_rt_window, |op, a, b, c, code, line| {
                 .collect();
             alloc_slots(type_of(code), 0, names)
         }
+        // The desktop's preferences, only read (spec 14.22.4).
+        RtOp::WindowPreferences => {
+            let numbers = (win::preference_numbers().iter())
+                .map(|f| f.to_bits())
+                .collect();
+            alloc_slots(type_of(code), 0, numbers)
+        }
         RtOp::WindowInfo => {
             let got = win::info(a, b).into_iter().map(|v| v as u64).collect();
             alloc_slots(type_of(code), 0, got)

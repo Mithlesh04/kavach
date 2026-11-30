@@ -19,6 +19,11 @@ pub(crate) const FAKE_BASE: i64 = 1 << 40;
 /// is the main one.
 pub(crate) const MONITOR: [f64; 6] = [0.0, 0.0, 1920.0, 1080.0, 1.0, 1.0];
 
+/// The preferences a `test` block's fake gives (spec 11.5): light,
+/// Windows' default blue, no high contrast, no reduced motion, text at
+/// scale 1, as `kavach_runtime_process::desktop` numbers them.
+pub(crate) const PREFERENCES: [f64; 7] = [0.0, 0.0, 0.47, 0.84, 0.0, 0.0, 1.0];
+
 /// At most this many generated events come before `Closed`.
 const MOST_EVENTS: u64 = 24;
 
@@ -69,6 +74,7 @@ const LEFT: u8 = 18;
 const COMPOSING: u8 = 19;
 const MOVED: u8 = 20;
 const DROPPED: u8 = 22;
+const PREFERENCES_CHANGED: u8 = 24;
 
 #[derive(Debug, Default)]
 struct FakeWindow {
@@ -139,6 +145,9 @@ pub(crate) struct Windows {
     /// The case's gamepads, decided at the first look: twelve numbers and
     /// a name each.
     pads: Option<(Vec<f64>, Vec<String>)>,
+    /// The case's desktop preferences, decided at the first look and
+    /// again at each generated `PreferencesChanged` (spec 14.22.4).
+    preferences: Option<[f64; 7]>,
 }
 
 impl Windows {
@@ -151,6 +160,7 @@ impl Windows {
             scripted: None,
             made: 0,
             pads: None,
+            preferences: None,
         }
     }
 
@@ -159,6 +169,7 @@ impl Windows {
         Windows {
             script: Some(events.into()),
             pads: Some((Vec::new(), Vec::new())),
+            preferences: Some(PREFERENCES),
             ..Windows::generated(1)
         }
     }
