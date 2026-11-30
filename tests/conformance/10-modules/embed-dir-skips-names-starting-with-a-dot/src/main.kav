@@ -1,0 +1,7 @@
+// Rule: `embed_dir` skips files and folders whose name starts with `.`.
+// Spec: 10.16
+// expect output: ["shown.txt"]
+
+fn main() {
+    print(embed_dir("assets").keys())
+}

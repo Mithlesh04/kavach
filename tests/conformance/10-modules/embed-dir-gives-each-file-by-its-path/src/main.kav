@@ -1,0 +1,10 @@
+// Rule: `embed_dir(path)` gives every file in the folder and its folders, by its path inside the folder with `/`, in order.
+// Spec: 10.16
+// expect output: ["close.txt", "menu/open.txt", "menu/z.txt"]
+// expect output: open
+
+fn main() {
+    const icons = embed_dir("assets/icons")
+    print(icons.keys())
+    print(icons["menu/open.txt"]?.text() ?? "?")
+}

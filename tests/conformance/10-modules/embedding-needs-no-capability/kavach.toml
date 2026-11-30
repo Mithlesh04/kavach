@@ -1,0 +1,4 @@
+[package]
+name = "embedding-needs-no-capability"
+version = "0.1.0"
+edition = "2026"

@@ -1,0 +1,7 @@
+// Rule: An embedded file's path may not leave the package with `..`.
+// Spec: 10.16
+// expect compile error
+
+fn main() {
+    print(embed_text("../secrets.txt"))    // error: leaves the package
+}

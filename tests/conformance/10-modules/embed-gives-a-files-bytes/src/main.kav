@@ -1,0 +1,11 @@
+// Rule: `embed(path)` gives a file's contents as `Bytes`, read when the program is compiled.
+// Spec: 10.16
+// expect output: Bytes(00ff41)
+// expect output: 3
+
+const data = embed("assets/data.bin")
+
+fn main() {
+    print(data)
+    print(data.len())
+}

@@ -1,0 +1,11 @@
+// Rule: `embed_text(path)` gives a file's contents as a `String`, its line ends kept.
+// Spec: 10.16
+// expect output: Hello from a file.
+// expect output: 2 lines
+
+fn main() {
+    const text = embed_text("assets/greeting.txt")
+    const lines = text.split(`\n`)
+    print(lines[0])
+    print(`{lines.len() - 1} lines`)
+}

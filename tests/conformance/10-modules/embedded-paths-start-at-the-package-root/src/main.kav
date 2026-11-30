@@ -1,0 +1,11 @@
+// Rule: an embedded file's path starts at the package's root, the folder with `kavach.toml`, from every file of the package.
+// Spec: 10.16
+// expect output: Shop
+// expect output: Shop
+
+use ui.header.{title}
+
+fn main() {
+    print(embed_text("assets/name.txt"))
+    print(title())
+}

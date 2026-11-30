@@ -1,0 +1,4 @@
+[package]
+name = "embed-dir-skips-names-starting-with-a-dot"
+version = "0.1.0"
+edition = "2026"

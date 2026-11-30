@@ -1,0 +1,8 @@
+// Rule: an embedded file's path must be written as text, so it is known when the program is compiled.
+// Spec: 10.16
+// expect compile error
+
+fn main() {
+    const name = "assets/logo.png"
+    print(embed(name))    // error: the path must be written as text
+}

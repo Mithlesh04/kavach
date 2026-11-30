@@ -1,0 +1,7 @@
+// Rule: A file `embed` can't find is a compile error that names its path.
+// Spec: 10.16
+// expect compile error
+
+fn main() {
+    print(embed("assets/no-such-file.png"))    // error: there is no `assets/no-such-file.png`
+}

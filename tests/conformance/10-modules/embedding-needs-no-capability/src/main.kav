@@ -1,0 +1,11 @@
+// Rule: an embedded file is read when the program is compiled, so the call needs no `Fs`: a pure function may use it.
+// Spec: 10.16
+// expect output: 2 bytes
+
+fn size() -> Int {
+    embed("assets/two.bin").len()
+}
+
+fn main() uses Console {
+    print(`{size()} bytes`)
+}

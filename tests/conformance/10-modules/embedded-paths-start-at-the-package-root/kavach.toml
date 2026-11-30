@@ -1,0 +1,4 @@
+[package]
+name = "embedded-paths-start-at-the-package-root"
+version = "0.1.0"
+edition = "2026"
