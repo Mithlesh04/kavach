@@ -72,7 +72,7 @@ fn main() ! WindowError uses Window, Input, Console {
     while running {
         for e in win.events() {
             match e {
-                Event.Closed => running = false,
+                Event.Closed => { running = false },
                 Event.Key(key, down) => if down and key == "Escape" { running = false },
                 Event.Resized(w, h) => print(`now {w} × {h}`),
                 _ => {}
@@ -299,8 +299,8 @@ A person can drag files from a file manager onto a window. Three events tell the
 ```kavach
 for e in win.events() {
     match e {
-        Event.FileHovered(_) => highlight = true,
-        Event.FileHoverEnded => highlight = false,
+        Event.FileHovered(_) => { highlight = true },
+        Event.FileHoverEnded => { highlight = false },
         Event.FileDropped(path) => {
             highlight = false
             open_file(path)            // reading it needs `Fs.read`
