@@ -144,9 +144,16 @@ impl Resolver {
                 }
                 for (capability, value) in &t.with {
                     self.use_type(capability);
-                    // `with Fs = fake`: the built-in fake (spec 11.8).
-                    if !matches!(&value.kind, ExprKind::Name(n) if n.name == "fake") {
-                        self.expr(value);
+                    // `with Fs = fake`: the built-in fake (spec 11.8), and
+                    // `fake(events: [...])`, whose arguments are code.
+                    let is_fake =
+                        |e: &Expr| matches!(&e.kind, ExprKind::Name(n) if n.name == "fake");
+                    match &value.kind {
+                        _ if is_fake(value) => {}
+                        ExprKind::Call { callee, args, .. } if is_fake(callee) => {
+                            args.iter().for_each(|a| self.expr(&a.value));
+                        }
+                        _ => self.expr(value),
                     }
                 }
                 self.block(&t.body);

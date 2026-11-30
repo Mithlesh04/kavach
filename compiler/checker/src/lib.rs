@@ -114,6 +114,7 @@ mod std_writers;
 mod stdlib;
 mod table_methods;
 mod tagged_templates;
+mod test_fakes;
 mod text_views;
 mod tuple_assign;
 mod ty;

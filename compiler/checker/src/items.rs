@@ -55,6 +55,7 @@ impl Checker<'_> {
                     });
                     self.current_test = Some(self.test_needs.len() - 1);
                     self.with_ctx("a test block", Ty::Unit, Some(error_ty()), None, |c| {
+                        c.check_test_fakes(&t.with);
                         c.block_stmt(&t.body, None)
                     });
                     self.current_test = None;

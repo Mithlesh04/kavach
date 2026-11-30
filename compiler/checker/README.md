@@ -147,6 +147,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/cli_parse.rs` | `cli.parse<T>()` (spec 14.6): a record of options, or a union of commands |
 | `src/literals.rs` | Tagged literals (spec 10.15): a `literal` declaration's type and checker, and each literal kept, with its text, for its checker |
 | `src/tagged_templates.rs` | A tagged template's `{…}` parameters (spec 10.15, decision 0142), each converted to the tag's `P` |
+| `src/test_fakes.rs` | A `test` block's `with Window = fake(events: [...])` (spec 11.8): only `Window`'s fake takes arguments, and its events are `Event`s |
 | `tests/types.rs` | Valid programs pass; each mistake gets its message on the right line |
 | `tests/int_types.rs` | `Int<bits: n>`, `UInt<bits: n>` and `Int<range: a..=b>` (spec 2.1): right code passes, and each mistake gets its message |
 | `tests/std_messages.rs` | Messages in programs that use the standard library, compiled with it as the driver adds it |
