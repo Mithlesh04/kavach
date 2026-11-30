@@ -5,7 +5,7 @@
 | `kavach new my-app` | Create a project |
 | `kavach run` | Compile quickly and run (a project, or one file: 10.9) |
 | `kavach run --dry-run` | Run without executing capability calls |
-| `kavach run --watch` | Run, and run again each time a `.kav` file or `kavach.toml` of the project changes: the running program is stopped first |
+| `kavach run --watch` | Run, and run again each time a `.kav` file, `kavach.toml`, an embedded file or a file the program read changes: the running program is stopped first (below) |
 | `kavach run --hot` | Run, and swap in each function changed in a `.kav` file while the program goes on, keeping its values (below) |
 | `kavach build` | Compile to an executable file (a project, or one file: 10.9) |
 | `kavach build --release` | Optimized build |
@@ -61,19 +61,64 @@ built 2026-11-23T09:41:07Z for x86_64-linux with --tracy
 - With `SOURCE_DATE_EPOCH` set to a whole number of seconds since 1970, as tools for repeatable builds set it, the moment is that one instead of the clock's, so building the same source again doesn't change the text.
 - `kavach run` keeps no executable, so a program run that way has the first two lines only.
 
-`kavach run --watch` looks at the project's `src/` folder (or the folder of the one file given), its `kavach.toml` and the files the program embeds (10.16) a few times a second. When one changes, it stops the running program, printing `-- changed: src/orders.kav, running again`, and starts it again; a program that ended waits for the next change. It stops when you press Ctrl+C. It is for working on a program, not for running one in production.
+`kavach run --watch` looks at the project's `src/` folder (or the folder of the one file given), its `kavach.toml`, the files the program embeds (10.16) and the files it reads while it runs (below), a few times a second. When one changes, it stops the running program, says why, and starts it again; a program that ended waits for the next change. It stops when you press Ctrl+C. It is for working on a program, not for running one in production.
+
+```
+$ kavach run --watch
+-- running again: src/orders.kav changed
+-- running again: assets/prices.json changed
+```
 
 `kavach run --hot` runs the program in the interpreter, and when a `.kav` file changes, checks the program again and swaps in its new functions without stopping it, keeping every value it has: a game keeps its level, its player and its window while you change how it moves. Each call made after the change runs the new code; code already running goes on as it was, so a loop in `main` that calls `update(state)` each frame runs the new `update` from the next frame on.
 
 ```
 $ kavach run --hot game.kav
--- changed: game.kav, functions swapped
+-- functions swapped: game.kav changed
+-- running again: game.kav changed the type `Player`
 ```
 
-- Only function bodies may change. When a type, a function's parameters or result, an agent, a capability, a `use` or the standard modules the program uses change, the values can't be kept: the program stops and runs again from its start, as `--watch` does, printing `-- changed: game.kav, the program's types changed: running again`.
-- A change with errors is shown, and the program goes on with the code it had.
+- Only function bodies may change. When a type, a function's parameters or result, an agent, a capability, a `use` or the standard modules the program uses change, the values can't be kept: the program stops and runs again from its start, as `--watch` does, and the message names the first thing that changed: changed the type `Player`, added the function `jump`, changed the signature of `update`, removed `use std.fs`; with "and 2 more" when there are more.
+- A change to a file the program embeds or reads runs it again from its start too, as values made from the old contents may be kept: `-- running again: assets/logo.png changed`.
+- A change with errors is shown, and the program goes on with the code it had: `-- game.kav changed and has errors: the program goes on as it was`.
 - Tasks already running go on with their code; tasks started later run the new code.
 - It is for working on a program, and runs it in the interpreter only.
+
+**Files a program reads.** An app reads its images, fonts and styles when it runs, so `--watch` and `--hot` watch them too, with nothing to set up: each file the program reads with `std.fs` (`fs.read_text`, `fs.read_bytes`, `fs.map`, `fs.lines`, `fs.chunks`, 14.3) is watched from the moment it is read, and a change runs the program again.
+
+```kavach
+use std.fs
+use std.image
+
+fn main() ! Error uses Fs {
+    const logo = try image.decode(try fs.read_bytes("assets/logo.png"))
+    print(`{logo.width} × {logo.height}`)
+}
+```
+
+```
+$ kavach run --watch
+200 × 80
+-- running again: assets/logo.png changed
+400 × 160
+```
+
+- **Only files inside the project:** under the folder with its `kavach.toml`, or the one file's folder. A system font or a file in the user's home folder isn't watched.
+- **Not a file the program writes.** A file it writes, appends to, moves, copies onto or removes while it runs (with `std.fs`, or a `FileWriter`) is its own, and isn't watched, before or after the write: an app that saves its settings doesn't run itself again.
+- **Not a file in a folder the program watches itself** with `fs.watch` (14.3): its changes are the program's to handle. So a program running hot keeps its values while an asset changes by reading it again itself:
+
+  ```kavach
+  const changes = try fs.watch("assets")
+  let sprite = try fs.read_bytes("assets/player.png")
+  loop {
+      if changes.poll().any(c => c.path == "assets/player.png") {
+          sprite = try fs.read_bytes("assets/player.png")   // the game goes on
+      }
+      draw(sprite)
+  }
+  ```
+- **In the interpreter only.** With `kavach run --watch --native`, the files the program reads aren't followed; its source, `kavach.toml` and embedded files are.
+
+**Each run says why.** Every message names the files that changed, from the project's root (or the one file's folder), with `/` on every system: `src/orders.kav`, `assets/logo.png`. Several files changed at once are listed together: `-- running again: src/a.kav and assets/b.png changed`. The choices are in [decision 0158](../../decisions/0158-watching-the-files-a-program-reads.md).
 
 A program built from one file (10.9) has the file's name and no version. With `version_flag = true` under `[build]` in `kavach.toml`, the program answers `--version` itself: run with that one argument, it prints the same lines and ends with exit code 0, before `main` runs. This holds however it runs: `kavach run -- --version`, `run --native` and the built executable. Without the setting, `--version` is an argument like any other, for the program to read.
 

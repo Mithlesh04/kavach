@@ -26,4 +26,5 @@ How code is split into modules and packages, how a project is laid out and built
 
 - Registry name and URL (e.g. `hub.kavach.io`), version numbers and how they are chosen, and package signing.
 - What a built program says about its build (10.5, chosen 2026-11-23, for a maintainer's review): the moment, the system and the options that change the program, with `SOURCE_DATE_EPOCH` for repeatable builds. Not yet: the commit of the program's own source, or a hash of its files.
+- Watching the files a program reads (10.5, chosen 2026-12-01, for a maintainer's review; decision 0158). Not yet: native code (`--watch --native`) noting its reads, a `[run] watch` setting for files read outside `std.fs` (through C, or by another program), and an event a program running hot could handle instead of running again.
 - Shipping an app (10.17, chosen 2026-12-01, for a maintainer's review; decision 0156). Not yet: signing and notarizing a macOS app, signing a Windows executable, an icon with several sizes, Linux packages (AppImage, Flatpak, `.deb`), and an installer for Windows.

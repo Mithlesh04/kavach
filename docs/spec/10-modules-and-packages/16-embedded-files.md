@@ -61,7 +61,7 @@ fn main() uses Console {
       embed_text("assets/greeting.txt")
   }
   ```
-- **The files are part of the build.** `kavach run --watch` and `kavach run --hot` (10.5) watch the files a program embeds too; a change runs the program again from its start.
+- **The files are part of the build.** `kavach run --watch` and `kavach run --hot` (10.5) watch the files a program embeds too; a change runs the program again from its start, saying which file changed: `-- running again: assets/logo.png changed`.
 
 ## Open questions
 
