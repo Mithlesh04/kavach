@@ -37,6 +37,7 @@ Conformance tests for spec chapter [10. Modules and packages](../../../docs/spec
 | 10.7 | [loaded-library-calls-need-unsafe/](loaded-library-calls-need-unsafe/src/main.kav) | A library loaded while running is opened and called inside `unsafe`. | compile error |
 | 10.7 | [c-records-hold-c-types/](c-records-hold-c-types/src/main.kav) | A `Ptr` going to C points to a number, a `Bool`, a `Ptr`, or a record of only those (and of records and C unions of them). | compile error |
 | 10.7 | [c-callbacks-are-named-functions/](c-callbacks-are-named-functions/src/main.kav) | A C callback is the name of a Kavach function that can't fail; a lambda or closure is a compile error. | compile error |
+| 10.7 | [c-callbacks-give-back-plain-values/](c-callbacks-give-back-plain-values/src/main.kav) | A callback takes C's types, records by value too, but gives back only a number, a boolean, a `Ptr` or nothing. | compile error |
 | 10.7 | [c-functions-keep-their-c-names/](c-functions-keep-their-c-names/src/main.kav) | A C function or variable is declared by its C name, even one that isn't snake_case. | runs |
 | 10.7 | [c-strings-go-as-utf16-only-to-uint16-pointers/](c-strings-go-as-utf16-only-to-uint16-pointers/src/main.kav) | A `String` goes to a C function's `Ptr<UInt16>` parameter as UTF-16 text; a `Ptr` to another type takes no `String`. | compile error |
 | 10.7 | [c-pointer-calls-need-unsafe/](c-pointer-calls-need-unsafe/src/main.kav) | A C function is called through its address only inside `unsafe`. | compile error |

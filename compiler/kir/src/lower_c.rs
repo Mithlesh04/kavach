@@ -191,7 +191,7 @@ impl<'a> Lowerer<'a> {
     }
 
     /// Whether `t` is a `Shared` (`Shape::Shared`).
-    fn is_shared(&self, t: Type) -> bool {
+    pub(crate) fn is_shared(&self, t: Type) -> bool {
         matches!(self.shapes.shape(t), Some(crate::ir::Shape::Shared(_)))
     }
 
@@ -310,59 +310,5 @@ impl<'a> Lowerer<'a> {
         }
         let value = (ty != Type::Unit).then(|| Box::new(self.local_expr(result, line)));
         at(K::Block(Block { stmts, value }), ty, line)
-    }
-
-    /// What C calls for callback `func` (spec 10.7): `func` itself, or,
-    /// when it takes a `Shared`, a function made here that takes each as
-    /// an address and gives `func` a count of its own, as a Kavach
-    /// function owns what it is given and C gave none.
-    fn c_entry(&mut self, func: FuncId, ty: Option<Ty>, span: ast::Span) -> Lowered<FuncId> {
-        if let Some(&made) = self.c_entries.get(&func) {
-            return Ok(made);
-        }
-        let Some(Ty::Fn(params, ret, _)) = ty else {
-            return Ok(func);
-        };
-        let mut types = Vec::new();
-        for p in &params {
-            types.push(self.kir_type(p, span)?);
-        }
-        if !types.iter().any(|t| self.is_shared(*t)) {
-            return Ok(func);
-        }
-        let ret = self.kir_type(&ret, span)?;
-        let line = self.line(span);
-        let locals: Vec<Type> = (types.iter())
-            .map(|t| if self.is_shared(*t) { Type::I64 } else { *t })
-            .collect();
-        let params: Vec<ir::Local> = (0..types.len() as ir::Local).collect();
-        let args = (params.iter().zip(&types))
-            .map(|(l, t)| at(K::Local(*l), *t, line))
-            .collect();
-        let call = at(K::Call(func, args), ret, line);
-        let body = match ret {
-            Type::Unit => Block {
-                stmts: vec![Stmt::Expr(call)],
-                value: None,
-            },
-            _ => Block {
-                stmts: Vec::new(),
-                value: Some(Box::new(call)),
-            },
-        };
-        let name = format!("{} (called by C)", self.decl_of(func).name.name);
-        let made = self.add_function(ir::Function {
-            name,
-            params,
-            ret,
-            locals,
-            body,
-            line,
-            fails: false,
-            external: None,
-            variadic: false,
-        });
-        self.c_entries.insert(func, made);
-        Ok(made)
     }
 }

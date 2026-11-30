@@ -1,0 +1,3 @@
+[package]
+name = "c-callbacks-give-back-plain-values"
+unsafe = true

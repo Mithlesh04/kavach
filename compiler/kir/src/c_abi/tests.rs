@@ -75,3 +75,66 @@ fn windows_passes_only_whole_number_sizes_in_a_register() {
     assert_eq!(returned(Rules::Win64, &s), Returned::Parts(vec![Part::Int]));
     assert_eq!(returned(Rules::Win64, &c), Returned::Hidden);
 }
+
+#[test]
+fn arm64_puts_small_records_and_floats_alone_in_registers() {
+    let point = [(Type::I32, 0), (Type::I32, 4)];
+    let complex = [(Type::F64, 0), (Type::F64, 8)];
+    let four = [
+        (Type::F64, 0),
+        (Type::F64, 8),
+        (Type::F64, 16),
+        (Type::F64, 24),
+    ];
+    let mixed = [(Type::I64, 0), (Type::F64, 8)];
+    let big = [(Type::I64, 0), (Type::I64, 8), (Type::I64, 16)];
+    let (p, c, f, m, b) = (
+        layout(&point, 8),
+        layout(&complex, 16),
+        layout(&four, 32),
+        layout(&mixed, 16),
+        layout(&big, 24),
+    );
+    let got = passed(
+        Rules::Aapcs64,
+        &[Ok(&p), Ok(&c), Ok(&f), Ok(&m), Ok(&b)],
+        false,
+    );
+    use Part::{Float as F, Int as I};
+    assert_eq!(
+        got,
+        vec![
+            Some(Passed::Parts(vec![I])),
+            Some(Passed::Parts(vec![F, F])),
+            Some(Passed::Parts(vec![F, F, F, F])),
+            Some(Passed::Parts(vec![I, I])),
+            Some(Passed::Copy),
+        ]
+    );
+    assert_eq!(returned(Rules::Aapcs64, &f), Returned::Parts(vec![F; 4]));
+    assert_eq!(returned(Rules::Aapcs64, &m), Returned::Parts(vec![I, I]));
+    assert_eq!(returned(Rules::Aapcs64, &b), Returned::Hidden);
+}
+
+#[test]
+fn arm64_puts_a_record_on_the_stack_when_registers_run_out() {
+    let complex = [(Type::F64, 0), (Type::F64, 8)];
+    let c = layout(&complex, 16);
+    // Seven floats first: one float register left, and the record needs
+    // two; a float after it goes on the stack too.
+    let mut args: Vec<Result<&Layout, Type>> = vec![Err(Type::F64); 7];
+    args.push(Ok(&c));
+    args.push(Ok(&c));
+    let got = passed(Rules::Aapcs64, &args, false);
+    assert_eq!(got[7], Some(Passed::Stack));
+    assert_eq!(got[8], Some(Passed::Stack));
+}
+
+#[test]
+fn arm64_floats_of_32_bits_alone_are_not_taken_yet() {
+    let pair = [(Type::F32, 0), (Type::F32, 4)];
+    let mixed = [(Type::F32, 0), (Type::I32, 4)];
+    assert!(!Rules::Aapcs64.takes(&layout(&pair, 8)));
+    assert!(Rules::Aapcs64.takes(&layout(&mixed, 8)));
+    assert!(Rules::SysV64.takes(&layout(&pair, 8)));
+}

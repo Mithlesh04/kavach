@@ -256,7 +256,7 @@ impl Checker<'_> {
             Ty::Fn(params, ret, _) => {
                 params
                     .iter()
-                    .all(|p| *p != Ty::Unit && (self.c_plain(p) || shared(p)))
+                    .all(|p| *p != Ty::Unit && (self.c_plain(p) || shared(p) || self.c_record(p)))
                     && self.c_plain(ret)
             }
             _ => false,

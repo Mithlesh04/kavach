@@ -1,0 +1,16 @@
+// Rule: A callback takes C's types, records by value too, but gives back only a number, a boolean, a `Ptr` or nothing.
+// Spec: 10.7
+// expect compile error
+
+type Point {
+    x: Int32
+    y: Int32
+}
+
+extern c "c" {
+    fn each(visit: fn(Point) -> Int32)
+    fn moved(change: fn(Point) -> Point)        // error: a C function takes numbers
+}
+
+fn main() {
+}

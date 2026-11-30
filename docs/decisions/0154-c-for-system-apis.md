@@ -1,4 +1,4 @@
-# 0154. C for system APIs: UTF-16 text, calls through pointers, state for callbacks, C variables, unions
+# 0154. C for system APIs: UTF-16 text, calls through pointers, state for callbacks, C variables, unions, records to callbacks and on Arm64
 
 - **Status:** Accepted (chosen while a maintainer was away, 2026-11-30; for review)
 - **Date:** 2026-11-30
@@ -114,8 +114,15 @@ type Input {
 - In native code a union is a record of all its fields, each the union's bytes read as its type: a union read from memory reads them all, one written writes them all, and they agree. Making one writes the given field into zeroed memory and reads the union back. Passing one by value follows C's rules for the numbers inside it.
 - Records for C may now hold records and unions, as C structs do: without that a union can't be where C puts it (`INPUT`, `VARIANT`, `XEvent`).
 
+### Records given to callbacks, and Arm64
+
+A callback may take records by value. C calls a function the compiler makes, which takes each record as C passes it (its parts in registers, or the address of C's copy), reads it into a Kavach record and calls the callback. A callback still gives back only C's plain types, and a record C would pass on the stack (over 16 bytes on System V, or once registers run out) is a compile error for now: a Kavach function can't name the stack place C uses.
+
+Records by value follow Arm's rules (AAPCS64) on Arm64: up to 16 bytes in one or two whole-number registers; up to four `Float`s alone, each in a float register; larger ones as the address of a copy, and given back through `x8`. A record of `Float32`s alone, which Arm passes in one register per number, is a compile error for now. Kavach builds no Arm64 code on an x86-64 machine yet (no `--target`, and the LLVM backend writes x86-64 only), so these rules are checked by unit tests of `c_abi.rs` and not run.
+
 ### Not done here
 
+- **Records given back by callbacks**, and records C passes to them on the stack.
 - **C calls in the interpreter.** `kavach test` already runs the tests that reach C in native code (spec 11.2), so the interpreter still stops at the first C call, C variable or C union, and says to run natively.
 - **Unix sockets with descriptor passing** (ask 18, for D-Bus) belong to `std.net`, not to C interop.
 

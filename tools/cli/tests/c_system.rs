@@ -4,8 +4,9 @@
 
 //! C's forms for system APIs (spec 10.7, decision 0154), through the C
 //! library's own functions: UTF-16 text, calls through a function's
-//! address, C variables, state for callbacks and C unions. Each program runs in memory and as
-//! executables built by LLVM and by Cranelift.
+//! address, C variables, state for callbacks, C unions and records given
+//! to callbacks. Each program runs in memory and as executables built by
+//! LLVM and by Cranelift.
 
 use std::process::Command;
 
@@ -323,4 +324,40 @@ fn main() {
 fn c_unions_share_their_bytes() {
     let expected = "2 1\n4609434218613702656\n7 -4294967291\n42\n";
     native("unions", UNIONS, expected);
+}
+
+/// Records by value given to a callback (spec 10.7): C calls the
+/// function made for it as C passes records, here through the callback's
+/// own address (which `memcpy` of 0 bytes gives back) with records by
+/// value: one in a register, one of 16 bytes in two registers (System V)
+/// or as the address of a copy (Windows).
+const RECORDS_BACK: &str = "type Point {
+    x: Int32
+    y: Int32
+}
+
+type Weighed {
+    at: Point
+    weight: Float
+}
+
+extern c \"c\" {
+    fn memcpy(to: fn(Point, Weighed) -> Int, from: fn(Point, Weighed) -> Int, n: UInt64) -> Ptr<fn(Point, Weighed) -> Int>
+}
+
+fn measure(p: Point, w: Weighed) -> Int {
+    Int(p.x) * 1000 + Int(p.y) * 100 + Int(w.at.x) * 10 + Int(w.weight)
+}
+
+fn main() {
+    unsafe {
+        const f = memcpy(measure, measure, 0)
+        print(f.call(Point(x: 3, y: 4), Weighed(at: Point(x: 1, y: 7), weight: 2.0)))
+    }
+}
+";
+
+#[test]
+fn callbacks_take_records_by_value() {
+    native("byval-back", RECORDS_BACK, "3412\n");
 }

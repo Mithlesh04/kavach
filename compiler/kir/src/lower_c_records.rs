@@ -49,6 +49,20 @@ impl<'a> Lowerer<'a> {
                 },
             )
         });
+        let taken = |size: i128, fields: &[(Type, i128)]| rules.takes(&Layout { size, fields });
+        let refused = (result.iter().map(|(s, _)| (*s, &flat_result)))
+            .chain(
+                layouts
+                    .iter()
+                    .zip(&flat)
+                    .filter_map(|(l, f)| l.as_ref().map(|(s, _)| (*s, f))),
+            )
+            .any(|(size, fields)| !taken(size, fields));
+        if refused {
+            return Err(
+                self.unsupported("a record of `Float32`s alone by value to C on Arm64", span)
+            );
+        }
         let hidden = matches!(returned, Some(Returned::Hidden));
         let kinds: Vec<Result<Layout, Type>> = (layouts.iter().zip(&values).zip(&flat))
             .map(|((l, v), fields)| match l {
