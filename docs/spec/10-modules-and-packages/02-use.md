@@ -11,7 +11,7 @@ use std.collections.Set as HashSet  // rename
 
 Resolution order: local modules (from `src/`), then `std`, then dependencies. A local module with the same name as a dependency is a compile error. Rename one of them.
 
-The **prelude** is always available without `use`: built-in types, `print`, `debug`, `ask`, `panic`, `env`, `Shared`, `Channel`.
+The **prelude** is always available without `use`: built-in types, `print`, `debug`, `ask`, `panic`, `env`, `embed`, `embed_text`, `embed_dir` (10.16), `Shared`, `Channel`.
 
 **Re-exports.** `pub use` in a module makes the names it brings in part of that module too, for the package's other modules; `pub(out) use` offers them to other packages as well, so a package can declare each public type in a file of its own and show them all from its root ([decision 0101](../../decisions/0101-re-exports.md)):
 

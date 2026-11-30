@@ -157,6 +157,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0149](0149-is-checks-a-type.md) | `x is T` checks a value's type and narrows it inside the `if`; replaces 0029's "no cast back" for interface values | Accepted |
 | [0150](0150-zone-data-built-in-on-linux.md) | Linux builds the zone database in too, used only when the system has none; UTC needs no database (amends 0064) | Accepted |
 | [0151](0151-alsa-loaded-on-first-use.md) | On Linux, `runtime/audio` opens `libasound` through `libloading` the first time a program plays or records sound, so `kavach` starts without ALSA; `unsafe` allowed there for those calls (amends 0114) | Accepted |
+| [0152](0152-embedded-files.md) | `embed`, `embed_text` and `embed_dir` are prelude functions that read a file of the package when the program is compiled, by a path from the package's root that stays inside it; no `Fs` needed | Accepted |
 
 ## Open decisions
 
