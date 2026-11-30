@@ -24,6 +24,7 @@ impl Checker<'_> {
             "log10" | "cbrt" | "erfc" | "lgamma" => vec![p("x")],
             "log2" | "log1p" | "expm1" | "exp2" | "erf" | "gamma" => vec![p("x")],
             "log" => vec![p("x"), p("base")],
+            "sinh" | "cosh" | "tanh" | "asinh" | "acosh" | "atanh" => vec![p("x")],
             "atan2" => vec![p("y"), p("x")],
             "pow" | "hypot" | "remainder" => vec![p("x"), p("y")],
             _ => return None,

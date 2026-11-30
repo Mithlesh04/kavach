@@ -1,0 +1,14 @@
+// Rule: A `gpu fn` may use `math.sinh`, `cosh`, `tanh`, `asinh`, `acosh` and `atanh` on `Float32`.
+// Spec: 15.1, 14.5
+// expect output: [(0.0, 1.0, 0.0, 0.0, 0.0)]
+
+use std.math
+
+gpu fn curves(x: Float32) -> (Float32, Float32, Float32, Float32, Float32) {
+    (math.sinh(x), math.cosh(x), math.tanh(x), math.asinh(x), math.atanh(x) + math.acosh(x + 1.0))
+}
+
+fn main() {
+    const xs: [Float32] = [0.0]
+    print(xs.map(curves))
+}

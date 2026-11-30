@@ -30,6 +30,12 @@ impl<'p> Body<'p> {
                 RtOp::MathLn => "log",
                 RtOp::MathLog2 => "log2",
                 RtOp::MathExp2 => "exp2",
+                RtOp::MathSinh => "sinh",
+                RtOp::MathCosh => "cosh",
+                RtOp::MathTanh => "tanh",
+                RtOp::MathAsinh => "asinh",
+                RtOp::MathAcosh => "acosh",
+                RtOp::MathAtanh => "atanh",
                 _ => return None,
             };
             let mut vals = Vec::new();

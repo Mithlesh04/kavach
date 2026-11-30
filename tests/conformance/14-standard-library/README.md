@@ -249,6 +249,7 @@ The tests are listed in five files, by area:
 | 14.5 | [math-min-takes-numbers.kav](math-min-takes-numbers.kav) | `math.min` and the other functions that are number methods take numbers only. | compile error |
 | 14.5 | [math-logs-and-exponents.kav](math-logs-and-exponents.kav) | `std.math` has `log2`, `exp2`, `log(x, base)`, `log1p`, `expm1`, `erf` and `gamma`, for `Float` and `Float32`; `log` to base 2 or 10 is `log2` or `log10`. | runs |
 | 14.5 | [math-gamma-at-zeros-and-negative-whole-numbers.kav](math-gamma-at-zeros-and-negative-whole-numbers.kav) | `math.gamma` is infinity with the sign of a zero, `NaN` at a negative whole number, and infinity past about 171.6. | runs |
+| 14.5 | [math-hyperbolic-functions.kav](math-hyperbolic-functions.kav) | `std.math` has `sinh`, `cosh`, `tanh` and their inverses `asinh`, `acosh` and `atanh`, for `Float` and `Float32`; `acosh` below 1 and `atanh` past -1 to 1 are `NaN`. | runs |
 | 14.6 | [cli-parse-reads-options.kav](cli-parse-reads-options.kav) | cli.parse reads options into a record; fields with defaults are optional. | runs |
 | 14.6 | [cli-parse-reports-missing-options.kav](cli-parse-reports-missing-options.kav) | A field with no default is a required option; cli.parse says which is missing, then the usage. | runs |
 | 14.6 | [cli-parse-reads-a-command.kav](cli-parse-reads-a-command.kav) | cli.parse into a union reads the first argument as the command and the rest as its options. | runs |

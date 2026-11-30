@@ -1,0 +1,17 @@
+// Rule: `std.math` has `sinh`, `cosh`, `tanh` and their inverses `asinh`, `acosh` and `atanh`, for `Float` and `Float32`; `acosh` below 1 and `atanh` past -1 to 1 are `NaN`.
+// Spec: 14.5
+// expect output: 0.0 1.0 0.0 1.0 -1.0
+// expect output: 1.1752011936438014 1.543080634815244 0.7615941559557649
+// expect output: 1.0 0.0 0.5493061443340548
+// expect output: NaN NaN inf
+// expect output: 0.7615942
+
+use std.math
+
+fn main() {
+    print(`{math.sinh(0.0)} {math.cosh(0.0)} {math.tanh(0.0)} {math.tanh(50.0)} {math.tanh(-50.0)}`)
+    print(`{math.sinh(1.0)} {math.cosh(1.0)} {math.tanh(1.0)}`)
+    print(`{math.asinh(math.sinh(1.0))} {math.acosh(1.0)} {math.atanh(0.5)}`)
+    print(`{math.acosh(0.5)} {math.atanh(2.0)} {math.atanh(1.0)}`)
+    print(math.tanh(Float32(1.0)))
+}

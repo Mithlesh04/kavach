@@ -123,7 +123,7 @@ pub type Function = fn(f64, f64) -> f64;
 /// `std.math`'s functions of floats from `log2` on, by name, in the order
 /// of their ops from `RtOp::MathLog2` (`runtime/native/src/rt_math.rs`):
 /// the interpreter and native code both work them out from this list.
-pub const FUNCTIONS: [(&str, Function); 7] = [
+pub const FUNCTIONS: [(&str, Function); 13] = [
     ("log2", |x, _| log2(x)),
     ("log", log),
     ("log1p", |x, _| log1p(x)),
@@ -131,6 +131,12 @@ pub const FUNCTIONS: [(&str, Function); 7] = [
     ("exp2", |x, _| exp2(x)),
     ("erf", |x, _| erf(x)),
     ("gamma", |x, _| gamma(x)),
+    ("sinh", |x, _| libm::sinh(x)),
+    ("cosh", |x, _| libm::cosh(x)),
+    ("tanh", |x, _| libm::tanh(x)),
+    ("asinh", |x, _| libm::asinh(x)),
+    ("acosh", |x, _| libm::acosh(x)),
+    ("atanh", |x, _| libm::atanh(x)),
 ];
 
 /// Function `name` of `FUNCTIONS` of `x` (and `y`), or `None`.

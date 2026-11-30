@@ -18,9 +18,10 @@ const METHODS: [&str; 5] = ["abs", "min", "max", "clamp", "fract"];
 /// The functions of `std.math` a `gpu fn` may call (spec 15.1). Its
 /// `smoothstep`, `mix` and `fwidth` are `gpu fn`s written in Kavach,
 /// called as any other.
-const MATH: [&str; 20] = [
+const MATH: [&str; 26] = [
     "sqrt", "floor", "ceil", "round", "pow", "sin", "cos", "tan", "asin", "acos", "atan", "atan2",
-    "exp", "ln", "abs", "min", "max", "clamp", "log2", "exp2",
+    "exp", "ln", "abs", "min", "max", "clamp", "log2", "exp2", "sinh", "cosh", "tanh", "asinh",
+    "acosh", "atanh",
 ];
 
 /// The conversions a `gpu fn` may call.
