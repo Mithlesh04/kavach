@@ -107,7 +107,16 @@ impl Parser<'_> {
                 self.expect(&TokenKind::RParen, "`)`");
                 TypeKind::AnonRecord(fields)
             }
-            TokenKind::LParen => TypeKind::Tuple(self.type_list()),
+            // `(fn() -> Int)?`: one type in parentheses is that type, so
+            // an optional function type can be written (spec 2.7).
+            TokenKind::LParen => {
+                let ends_in_comma = self.list_ends_in_comma();
+                let mut types = self.type_list();
+                match (types.len(), ends_in_comma) {
+                    (1, false) => types.remove(0).kind,
+                    _ => TypeKind::Tuple(types),
+                }
+            }
             TokenKind::Keyword(Keyword::Fn) => {
                 self.bump();
                 let params = if self.at(&TokenKind::LParen) {
@@ -176,6 +185,26 @@ impl Parser<'_> {
         }
         self.expect(&TokenKind::RParen, "`)` after the capabilities");
         caps
+    }
+
+    /// Whether the parenthesized list starting here has a `,` just
+    /// before its closing `)`: `(Int,)`.
+    fn list_ends_in_comma(&self) -> bool {
+        let mut depth = 0usize;
+        for i in 0.. {
+            match self.nth(i) {
+                TokenKind::LParen | TokenKind::LBracket | TokenKind::LBrace => depth += 1,
+                TokenKind::RParen | TokenKind::RBracket | TokenKind::RBrace => {
+                    depth = depth.saturating_sub(1);
+                    if depth == 0 {
+                        return i > 0 && *self.nth(i - 1) == TokenKind::Comma;
+                    }
+                }
+                TokenKind::Eof => return false,
+                _ => {}
+            }
+        }
+        false
     }
 
     /// `(A, B)`

@@ -69,6 +69,7 @@ pub fn ty(t: &TypeExpr) -> String {
         TypeKind::Named { path: p, args } => format!("{}<{}>", path(p), list(args, ty)),
         TypeKind::List(i) => format!("[{}]", ty(i)),
         TypeKind::Map(k, v) => format!("{{{}: {}}}", ty(k), ty(v)),
+        TypeKind::Optional(i) if matches!(i.kind, TypeKind::Fn { .. }) => format!("({})?", ty(i)),
         TypeKind::Optional(i) => format!("{}?", ty(i)),
         TypeKind::Tuple(ts) => format!("({})", list(ts, ty)),
         TypeKind::AnonRecord(fs) => format!(

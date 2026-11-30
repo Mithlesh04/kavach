@@ -140,6 +140,12 @@ fn types() {
             "type Account {\n  owner: String\n  balance: Decimal = 0\n  secret pin: String\n\n  invariant balance >= 0\n\n  fn empty(self) -> Bool { self.balance == 0 }\n}",
             "(type Account {owner:String balance:Decimal=0 secret pin:String (invariant (>= balance 0)) (fn empty (self) -> Bool {(== (. self balance) 0)})})",
         ),
+        // One type in parentheses is that type; a `,` makes a tuple
+        // (spec 2.7).
+        (
+            "type Button {\n  on_press: (fn() -> Int)?\n  late: fn() -> Int?\n  one: (Int,)\n  same: (Int)\n}",
+            "(type Button {on_press:(fn() -> Int)? late:fn() -> Int? one:(Int) same:Int})",
+        ),
         (
             "type Pair<A, B> {\n  left: A\n  right: B\n}",
             "(type Pair {left:A right:B})",

@@ -14,6 +14,15 @@ if let u = find_user(7) {
 ```
 
 - A `T` can be used wherever a `T?` is expected.
+- An optional function type goes in parentheses: `(fn() -> Int)?`. Without them, `fn() -> Int?` is a function that gives an `Int?`. One type in parentheses is that type. A named function, a lambda or `none` fits it, and messages show it the same way:
+
+```kavach
+fn call(f: (fn() -> Int)?) -> Int {
+    if let g = f { g() } else { 0 }
+}
+print(call(() => 7))     // 7
+print(call(none))        // 0
+```
 - `none` is the missing value.
 - Optionals don't nest: a `T??` is a `T?`. So `e?.time`, where the field is `time: Int?`, is an `Int?`, `none` when `e` is `none` or its `time` is.
 - `?.` calls a method too: `x?.m(a)` is `none` when `x` is, else `x`'s value's `m(a)`, as an optional. It is `if let v = x { v.m(a) } else { none }`, so the arguments aren't worked out when `x` is `none`. A chain reads into nested dicts:

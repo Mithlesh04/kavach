@@ -1,0 +1,45 @@
+// Rule: A function fits an optional function type, written in parentheses: `(fn() -> Int)?` takes a named function, a lambda or `none`.
+// Spec: 2.7
+// expect output: 1
+// expect output: 5
+// expect output: 7
+// expect output: 0
+// expect output: 3
+// expect output: 1
+// expect output: 0
+
+type Button {
+    on_press: (fn() -> Int)?
+}
+
+fn one() -> Int {
+    1
+}
+
+fn call(f: (fn() -> Int)?) -> Int {
+    if let g = f {
+        return g()
+    }
+    0
+}
+
+fn pick(named: Bool) -> (fn() -> Int)? {
+    if named { one } else { none }
+}
+
+fn main() {
+    const f: (fn() -> Int)? = one
+    const add: (fn(Int) -> Int)? = x => x + 1
+    if let g = f {
+        print(g())
+    }
+    if let h = add {
+        print(h(4))
+    }
+    print(call(() => 7))
+    print(call(none))
+    const b = Button(on_press: () => 3)
+    print(call(b.on_press))
+    print(call(pick(true)))
+    print(call(pick(false)))
+}
