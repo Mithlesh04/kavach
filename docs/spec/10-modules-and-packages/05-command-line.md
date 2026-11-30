@@ -60,7 +60,7 @@ built 2026-11-23T09:41:07Z for x86_64-linux with --tracy
 - With `SOURCE_DATE_EPOCH` set to a whole number of seconds since 1970, as tools for repeatable builds set it, the moment is that one instead of the clock's, so building the same source again doesn't change the text.
 - `kavach run` keeps no executable, so a program run that way has the first two lines only.
 
-`kavach run --watch` looks at the project's `src/` folder (or the folder of the one file given) and its `kavach.toml` a few times a second. When one changes, it stops the running program, printing `-- changed: src/orders.kav, running again`, and starts it again; a program that ended waits for the next change. It stops when you press Ctrl+C. It is for working on a program, not for running one in production.
+`kavach run --watch` looks at the project's `src/` folder (or the folder of the one file given), its `kavach.toml` and the files the program embeds (10.16) a few times a second. When one changes, it stops the running program, printing `-- changed: src/orders.kav, running again`, and starts it again; a program that ended waits for the next change. It stops when you press Ctrl+C. It is for working on a program, not for running one in production.
 
 `kavach run --hot` runs the program in the interpreter, and when a `.kav` file changes, checks the program again and swaps in its new functions without stopping it, keeping every value it has: a game keeps its level, its player and its window while you change how it moves. Each call made after the change runs the new code; code already running goes on as it was, so a loop in `main` that calls `update(state)` each frame runs the new `update` from the next frame on.
 

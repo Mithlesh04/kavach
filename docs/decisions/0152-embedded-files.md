@@ -32,7 +32,7 @@ fn main() uses Console {
 - **`embed_text` needs UTF-8.** A file that isn't valid UTF-8 is a compile error naming the path and the first wrong byte's place. The text is the file as it is: line ends and a byte-order mark are kept.
 - **A warning past 16 MiB.** One call that reads more than 16 MiB is warned about, as a large executable is slow to copy, load and start; it still builds. There is no limit of Kavach's own beyond that.
 - **The files are part of the build.** `kavach run --watch` and `kavach run --hot` also watch the files a program embeds, and a change runs the program again from its start (values made from the old data may be kept). `kavach build` has no build cache today: each build reads the files again. The language server reports a missing file like any other compile error.
-- **Read once, when the program is checked.** The interpreter gets the data from the checked program, so `kavach run` reads each file when it compiles the program, not when the call runs. Native code puts the bytes in the executable's read-only data, once per distinct file. Making the value copies them into a new `Bytes` or `String` each time the expression runs, as a text literal does; nothing is copied when the program starts. A module's `const` makes it once.
+- **Read once, when the program is checked.** The interpreter gets the data from the checked program, so `kavach run` reads each file when it compiles the program, not when the call runs. Native code puts the bytes in the executable's read-only data, once per distinct file, and nothing is copied when the program starts. A `Bytes` from `embed` or `embed_dir` reads them there, with no copy, the way a `Bytes` reads a mapped file (`fs.map`, 14.3); `embed_text` makes a new `String` each time the expression runs, as a text literal does.
 - **No capability.** Reading happens while compiling, so the call needs no `Fs` when the program runs: a pure function and a contract may call it.
 
 ## Consequences
@@ -40,7 +40,6 @@ fn main() uses Console {
 - An app is one file: its assets can't go missing, and it needs no `Fs` to read them.
 - The compiler reads files outside `src/`, so a build depends on them. Only files inside the package are read, so a dependency can't read the program's files or a user's home folder.
 - An executable grows by the size of what it embeds. The warning past 16 MiB says so.
-- `Bytes` always owns its memory, so a large file embedded and used many times is copied each time its expression runs. A `const` avoids that.
 
 ## Alternatives considered
 
@@ -49,4 +48,4 @@ fn main() uses Console {
 - **Paths relative to the file, as Go and Rust do.** Moving a module would break its paths, and assets beside `src/` would need `../`.
 - **`embed_dir` with only the folder's own files**, as Go does without a pattern. A UI's assets come in folders (`icons/`, `fonts/`), and a second call per folder is busywork.
 - **A hard size limit.** A model's weights or a game's data may be large on purpose; a warning says what it costs without refusing.
-- **Bytes that point into the executable without a copy.** Every `Bytes` operation in the runtime would need a second kind of storage. Left for later (open question in 10.16).
+- **A new copy of the bytes each time the expression runs**, as text is made. Simpler, but a large file used often would be copied each time, and `Bytes` can already read memory it doesn't own.

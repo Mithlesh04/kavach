@@ -53,7 +53,7 @@ fn main() uses Console {
   print(icons.keys())                    // ["close.png", "menu/open.png"]
   ```
 - **A large file is warned about.** A call that reads more than 16 MiB gets a warning, as a large executable is slow to copy and start. It still builds.
-- **Read when the program is compiled.** `kavach run` reads each file while it checks the program; a built executable holds the bytes in its read-only data and never opens the file. Making the value copies the bytes into a new `Bytes` or `String` each time the expression runs, as a text literal does; a module's `const` makes it once.
+- **Read when the program is compiled.** `kavach run` reads each file while it checks the program; a built executable holds the bytes in its read-only data and never opens the file. Its `Bytes` read them there, with no copy; `embed_text` makes a new `String` each time the expression runs, as a text literal does.
 - **No capability.** The call reads nothing when the program runs, so it needs no `Fs`: a pure function and a contract may use it.
 
   ```kavach
@@ -65,7 +65,6 @@ fn main() uses Console {
 
 ## Open questions
 
-- `Bytes` that point into the executable's read-only data, so a large file used many times is never copied.
 - A way to say a large file is large on purpose, so its warning goes away.
 - Patterns for `embed_dir`, such as `*.png`, and a way to take names that start with `.`.
 - Whether `kavach audit` lists the files a program embeds.
