@@ -21,7 +21,7 @@ impl Checker<'_> {
                 let shown = self.show(&info.ty);
                 self.error(
                     p.name.span,
-                    format!("a C function takes numbers, booleans, `Ptr`s, records of those, `String`s, `Bytes` and callbacks (for now), not `{shown}` (spec 10.7)"),
+                    format!("a C function takes numbers, booleans, `Ptr`s, records of those, `String`s, `Bytes`, `Shared`s and callbacks (for now), not `{shown}` (spec 10.7)"),
                 );
             }
         }
@@ -29,7 +29,7 @@ impl Checker<'_> {
             let shown = self.show(&sig.ret);
             self.error(
                 f.name.span,
-                format!("a C function gives a number, a boolean, a `Ptr`, a record of those or nothing (for now), not `{shown}` (spec 10.7)"),
+                format!("a C function gives a number, a boolean, a `Ptr`, a record of those, a `Shared` it was given (as `Shared<T>?`) or nothing (for now), not `{shown}` (spec 10.7)"),
             );
         }
         if f.errors.is_some() || !f.uses.is_empty() || !f.generics.is_empty() {
@@ -224,14 +224,16 @@ impl Checker<'_> {
     /// callbacks.
     pub(crate) fn c_param(&self, t: &Ty) -> bool {
         self.c_plain(t)
+            || shared(t)
             || self.c_record(t)
             || matches!(t, Ty::Prim(Prim::String | Prim::Bytes))
             || self.c_callback(t)
     }
 
-    /// What C gives back: what it passes as it is, or a record of those.
+    /// What C gives back: what it passes as it is, a record of those, or
+    /// a `Shared` it was given (`none` for a null pointer).
     fn c_result(&self, t: &Ty) -> bool {
-        self.c_plain(t) || self.c_record(t)
+        self.c_plain(t) || self.c_record(t) || matches!(t, Ty::Optional(s) if shared(s))
     }
 
     /// Nothing, a number, a boolean, or a `Ptr` to what C lays out.
@@ -252,7 +254,10 @@ impl Checker<'_> {
     fn c_callback(&self, t: &Ty) -> bool {
         match t {
             Ty::Fn(params, ret, _) => {
-                params.iter().all(|p| *p != Ty::Unit && self.c_plain(p)) && self.c_plain(ret)
+                params
+                    .iter()
+                    .all(|p| *p != Ty::Unit && (self.c_plain(p) || shared(p)))
+                    && self.c_plain(ret)
             }
             _ => false,
         }
@@ -280,6 +285,12 @@ impl Checker<'_> {
             t => number(t),
         }
     }
+}
+
+/// A `Shared<T>`: C's `void* user_data`, given back to a callback (spec
+/// 10.7).
+fn shared(t: &Ty) -> bool {
+    matches!(t, Ty::Builtin("Shared", _))
 }
 
 /// A number or a `Bool`: what C passes as it is.

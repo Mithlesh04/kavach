@@ -159,7 +159,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0151](0151-alsa-loaded-on-first-use.md) | On Linux, `runtime/audio` opens `libasound` through `libloading` the first time a program plays or records sound, so `kavach` starts without ALSA; `unsafe` allowed there for those calls (amends 0114) | Accepted |
 | [0152](0152-embedded-files.md) | `embed`, `embed_text` and `embed_dir` are prelude functions that read a file of the package when the program is compiled, by a path from the package's root that stays inside it; no `Fs` needed | Accepted |
 | [0153](0153-crossed-updates-panic.md) | When `update`s inside `update`s would wait for each other in a circle, the task whose wait would close it panics and the other goes on; the panic depends on timing (amends 0052) | Accepted |
-| [0154](0154-c-for-system-apis.md) | C for system APIs: a `Ptr<UInt16>` parameter takes a `String` as UTF-16; `Ptr<fn(…)>` with `.call`; `const name: Ptr<T>` is a C variable's address | Accepted (chosen while a maintainer was away, 2026-11-30; for review) |
+| [0154](0154-c-for-system-apis.md) | C for system APIs: a `Ptr<UInt16>` parameter takes a `String` as UTF-16; `Ptr<fn(…)>` with `.call`; a `Shared<T>` is C's `user_data`; `const name: Ptr<T>` is a C variable's address | Accepted (chosen while a maintainer was away, 2026-11-30; for review) |
 
 ## Open decisions
 

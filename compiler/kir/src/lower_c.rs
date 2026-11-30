@@ -69,6 +69,7 @@ impl<'a> Lowerer<'a> {
         let decl = self.decl_of(fid);
         let mut values = Vec::new();
         let text = self.str_type();
+        let mut held = Vec::new();
         for (p, a) in decl.params.iter().zip(args) {
             let callback =
                 p.ty.as_ref()
@@ -82,7 +83,8 @@ impl<'a> Lowerer<'a> {
                 Some(t) if v.ty == text => self.written_type(t)? != text,
                 _ => false,
             };
-            values.push(self.c_text16(v, utf16));
+            let v = self.c_text16(v, utf16);
+            values.push(self.c_shared(v, &mut held));
         }
         // After `...`, as C promotes them: small whole numbers to an `int`,
         // a `Float32` to a `double` (spec 10.7).
@@ -104,6 +106,7 @@ impl<'a> Lowerer<'a> {
             captures: Vec::new(),
         };
         let span = decl.name.span;
+        let (given, ty) = (ty, self.c_shared_back(ty));
         let values =
             match self.c_record_call(at(target, Type::I64, line), values, ty, line, span)? {
                 Ok(_) if decl.c_variadic => {
@@ -111,10 +114,12 @@ impl<'a> Lowerer<'a> {
                         self.unsupported("a record by value to a C function with `...`", span)
                     );
                 }
-                Ok(call) => return Ok(call),
+                Ok(call) => return Ok(self.c_let_go(call, held)),
                 Err(values) => values,
             };
-        Ok(self.c_copied_call(values, ty, line, |args| K::Call(fid, args)))
+        let call = self.c_copied_call(values, ty, line, |args| K::Call(fid, args));
+        let call = self.c_shared_given(call, given);
+        Ok(self.c_let_go(call, held))
     }
 
     /// A C variable's address (spec 10.7): the backends find the symbol
@@ -139,6 +144,7 @@ impl<'a> Lowerer<'a> {
         let Some(&func) = named.and_then(|d| self.fn_ids.get(d)) else {
             return Err(self.unsupported("this callback", a.value.span));
         };
+        let func = self.c_entry(func, self.type_at(a.value.span), a.value.span)?;
         let address = K::Closure {
             func,
             env: Type::Unit,
@@ -162,7 +168,7 @@ impl<'a> Lowerer<'a> {
         let ty = self.kir_type(ret, span)?;
         let units = Ty::Builtin("Ptr", vec![Ty::Prim(kavach_checker::Prim::UInt16)]);
         let text = self.str_type();
-        let mut values = Vec::new();
+        let (mut values, mut held) = (Vec::new(), Vec::new());
         for (p, a) in params.iter().zip(args) {
             if matches!(p, Ty::Fn(..)) {
                 values.push(self.c_callback(a, line)?);
@@ -170,14 +176,78 @@ impl<'a> Lowerer<'a> {
             }
             let v = self.expr(&a.value)?;
             let utf16 = v.ty == text && *p == units;
-            values.push(self.c_text16(v, utf16));
+            let v = self.c_text16(v, utf16);
+            values.push(self.c_shared(v, &mut held));
         }
+        let (given, ty) = (ty, self.c_shared_back(ty));
         let values = match self.c_record_call(address.clone(), values, ty, line, span)? {
-            Ok(call) => return Ok(call),
+            Ok(call) => return Ok(self.c_let_go(call, held)),
             Err(values) => values,
         };
         let values = std::iter::once(address).chain(values).collect();
-        Ok(self.c_copied_call(values, ty, line, |args| K::Rt(RtOp::CallAddress, args)))
+        let call = self.c_copied_call(values, ty, line, |args| K::Rt(RtOp::CallAddress, args));
+        let call = self.c_shared_given(call, given);
+        Ok(self.c_let_go(call, held))
+    }
+
+    /// Whether `t` is a `Shared` (`Shape::Shared`).
+    fn is_shared(&self, t: Type) -> bool {
+        matches!(self.shapes.shape(t), Some(crate::ir::Shape::Shared(_)))
+    }
+
+    /// `v`, a `Shared` given to C as its address (spec 10.7): held in a
+    /// new local, added to `held`, which keeps the count, and passed as
+    /// an `I64`, which takes none. Any other `v` as it is.
+    fn c_shared(&mut self, v: ir::Expr, held: &mut Vec<ir::Local>) -> ir::Expr {
+        if !self.is_shared(v.ty) {
+            return v;
+        }
+        let (line, local) = (v.line, self.new_local(v.ty));
+        held.push(local);
+        let value = Some(Box::new(at(K::Local(local), Type::I64, line)));
+        let stmts = vec![Stmt::Let(local, v)];
+        at(K::Block(Block { stmts, value }), Type::I64, line)
+    }
+
+    /// `call`, then each `Shared` it gave C (`c_shared`) let go: its last
+    /// read, as a whole value nothing keeps, gives back its count.
+    fn c_let_go(&mut self, call: ir::Expr, held: Vec<ir::Local>) -> ir::Expr {
+        if held.is_empty() {
+            return call;
+        }
+        let (line, ty) = (call.line, call.ty);
+        let result = (ty != Type::Unit).then(|| self.new_local(ty));
+        let mut stmts = vec![match result {
+            Some(r) => Stmt::Let(r, call),
+            None => Stmt::Expr(call),
+        }];
+        for h in held {
+            let t = self.locals[h as usize];
+            stmts.push(Stmt::Expr(at(K::Local(h), t, line)));
+        }
+        let value = result.map(|r| Box::new(self.local_expr(r, line)));
+        at(K::Block(Block { stmts, value }), ty, line)
+    }
+
+    /// The type a C call gives: an `I64` for a `Shared<T>?`, which C gives
+    /// with no count of its own (`c_shared_given`).
+    fn c_shared_back(&self, ty: Type) -> Type {
+        match self.shapes.shape(ty) {
+            Some(crate::ir::Shape::Optional(t)) if self.is_shared(*t) => Type::I64,
+            _ => ty,
+        }
+    }
+
+    /// `call`, made with the type `c_shared_back` gives, as a value of
+    /// type `ty`: a `Shared` C gave takes a count of its own when read.
+    fn c_shared_given(&mut self, call: ir::Expr, ty: Type) -> ir::Expr {
+        if call.ty == ty {
+            return call;
+        }
+        let (line, got) = (call.line, self.new_local(Type::I64));
+        let value = Some(Box::new(at(K::Local(got), ty, line)));
+        let stmts = vec![Stmt::Let(got, call)];
+        at(K::Block(Block { stmts, value }), ty, line)
     }
 
     /// `v` given for a `Ptr<UInt16>` parameter: a `String` goes as a
@@ -240,5 +310,59 @@ impl<'a> Lowerer<'a> {
         }
         let value = (ty != Type::Unit).then(|| Box::new(self.local_expr(result, line)));
         at(K::Block(Block { stmts, value }), ty, line)
+    }
+
+    /// What C calls for callback `func` (spec 10.7): `func` itself, or,
+    /// when it takes a `Shared`, a function made here that takes each as
+    /// an address and gives `func` a count of its own, as a Kavach
+    /// function owns what it is given and C gave none.
+    fn c_entry(&mut self, func: FuncId, ty: Option<Ty>, span: ast::Span) -> Lowered<FuncId> {
+        if let Some(&made) = self.c_entries.get(&func) {
+            return Ok(made);
+        }
+        let Some(Ty::Fn(params, ret, _)) = ty else {
+            return Ok(func);
+        };
+        let mut types = Vec::new();
+        for p in &params {
+            types.push(self.kir_type(p, span)?);
+        }
+        if !types.iter().any(|t| self.is_shared(*t)) {
+            return Ok(func);
+        }
+        let ret = self.kir_type(&ret, span)?;
+        let line = self.line(span);
+        let locals: Vec<Type> = (types.iter())
+            .map(|t| if self.is_shared(*t) { Type::I64 } else { *t })
+            .collect();
+        let params: Vec<ir::Local> = (0..types.len() as ir::Local).collect();
+        let args = (params.iter().zip(&types))
+            .map(|(l, t)| at(K::Local(*l), *t, line))
+            .collect();
+        let call = at(K::Call(func, args), ret, line);
+        let body = match ret {
+            Type::Unit => Block {
+                stmts: vec![Stmt::Expr(call)],
+                value: None,
+            },
+            _ => Block {
+                stmts: Vec::new(),
+                value: Some(Box::new(call)),
+            },
+        };
+        let name = format!("{} (called by C)", self.decl_of(func).name.name);
+        let made = self.add_function(ir::Function {
+            name,
+            params,
+            ret,
+            locals,
+            body,
+            line,
+            fails: false,
+            external: None,
+            variadic: false,
+        });
+        self.c_entries.insert(func, made);
+        Ok(made)
     }
 }

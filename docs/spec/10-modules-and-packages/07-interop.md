@@ -146,6 +146,29 @@ fn release(object: Ptr<Ptr<Unknown>>) -> UInt32 {
 }
 ```
 
+**State for a callback.** A C function that takes a callback usually takes a `void* user_data` too, and gives it to each call of the callback. A `Shared<T>` (6.2) goes there: as a parameter of a C function, of a function called through a pointer, or of a callback, a `Shared<T>` is a `void*`. C gets the shared value's address; the callback, declared with a `Shared<T>` parameter, gets the same `Shared` back, typed, and reads and changes it as any `Shared`. C holds no count of it: the program keeps the `Shared` alive, in a variable that lives on, as long as C may call back with it. A C function may also give one back, as `-> Shared<T>?`: `none` for a null pointer (Windows keeps a window's state so, with `SetWindowLongPtrW` and `GetWindowLongPtrW`). Nothing checks that C gives back the `Shared` it was given: as with `extern c`, the program says so.
+
+```kavach
+type Seen {
+    windows: Int
+}
+
+extern c "user32" {
+    fn EnumWindows(each: fn(Ptr<UInt8>, Shared<Seen>) -> Int32, seen: Shared<Seen>) -> Int32
+}
+
+fn one_window(window: Ptr<UInt8>, seen: Shared<Seen>) -> Int32 {
+    seen.update(s => Seen(windows: s.windows + 1))
+    1                                                 // go on
+}
+
+fn count_windows() -> Int {
+    const seen = Shared(Seen(windows: 0))
+    const _ = unsafe { EnumWindows(one_window, seen) }
+    seen.get().windows
+}
+```
+
 **C variables.** `const name: Ptr<T>` in an `extern c` block names a variable of the library: `name` is its address, a `Ptr<T>`, read and written as any `Ptr` is (6.4), inside `unsafe`. It is no function: `name()` is a compile error. Any symbol of the library works, a function's too, which gives its address. On Windows the address is read from the symbol's import slot (`__imp_name`), which the linker makes for a DLL's variable and for a static library's alike.
 
 ```kavach

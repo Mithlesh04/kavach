@@ -1,0 +1,15 @@
+// Rule: A C function gives back a `Shared` only as `Shared<T>?`, which is `none` for a null pointer.
+// Spec: 10.7
+// expect compile error
+
+type Seen {
+    windows: Int
+}
+
+extern c "user32" {
+    fn SetWindowLongPtrW(window: Ptr<UInt8>, index: Int32, seen: Shared<Seen>) -> Int
+    fn GetWindowLongPtrW(window: Ptr<UInt8>, index: Int32) -> Shared<Seen>       // error: a `Shared` it was given (as `Shared<T>?`)
+}
+
+fn main() {
+}

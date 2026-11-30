@@ -56,6 +56,26 @@ fn release(object: Ptr<Ptr<Unknown>>) -> UInt32 {
 - `.call` is a method, not `p(args)`: a call through raw memory stands out, as `.read` and `.write` do.
 - A function's address from another `Ptr` is `Ptr.from_int(q.address())`, typed by where it goes, as for any `Ptr`.
 
+### State for a callback
+
+A `Shared<T>` is a C `void*`, as a parameter of a C function, of a function called through a pointer, or of a callback; a C function may give back `Shared<T>?`.
+
+```kavach
+extern c "user32" {
+    fn EnumWindows(each: fn(Ptr<UInt8>, Shared<Seen>) -> Int32, seen: Shared<Seen>) -> Int32
+}
+
+fn one_window(window: Ptr<UInt8>, seen: Shared<Seen>) -> Int32 {
+    seen.update(s => Seen(windows: s.windows + 1))
+    1
+}
+```
+
+- Typed both ways: the callback gets a `Shared<Seen>`, not a pointer it must cast. The declaration states that C gives back what it was given, as declarations state everything else about C.
+- `Shared` is already Kavach's one kind of value that many holders change, so state C keeps and a callback changes is a `Shared` with no new idea. It is reference-counted, so its address is stable while it lives.
+- Passing one to C adds no count, so nothing leaks; the program keeps the `Shared` alive while C may call back. In native code, a callback with a `Shared` parameter is called through a small function the compiler makes, which takes a count for the call, since a Kavach function owns what it is given.
+- A closure is still not a callback: C has no place for what it captures except `user_data`, and pairing the two would need the compiler to know which parameter is which.
+
 ### C variables
 
 `const name: Ptr<T>` in an `extern c` block: `name` is the address of the library's symbol `name`, a `Ptr<T>`.

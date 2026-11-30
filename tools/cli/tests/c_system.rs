@@ -15,7 +15,7 @@ fn kavach() -> Command {
 
 /// Runs `program` (in a package that allows `unsafe`) in memory, and as
 /// executables built with each backend: each must print `expected`,
-/// with no leaks.
+/// and nothing on standard error, where leaks would be reported.
 fn native(name: &str, program: &str, expected: &str) {
     run_in_memory(name, program, expected);
     run_built(name, program, expected);
@@ -49,6 +49,7 @@ fn run_in_memory(name: &str, program: &str, expected: &str) {
         expected,
         "jit: {said}"
     );
+    assert!(said.trim().is_empty(), "jit: {said}");
     let _ = std::fs::remove_dir_all(file.parent().unwrap().parent().unwrap());
 }
 
@@ -76,6 +77,7 @@ fn run_built(name: &str, program: &str, expected: &str) {
         let said = String::from_utf8_lossy(&ran.stderr);
         let out = String::from_utf8_lossy(&ran.stdout);
         assert_eq!(out, expected, "{backend}: {said}");
+        assert!(said.trim().is_empty(), "{backend}: {said}");
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -213,3 +215,67 @@ fn main() {
     }
 }
 ";
+
+/// State for a callback (`user_data`): a `Shared` goes to C as its
+/// address and comes back to the callback typed, and a C function gives
+/// one back as `Shared<T>?`. `qsort_s` (Windows) and `qsort_r` (Linux)
+/// take the state with the callback; `memcpy` and `memmove` of 0 bytes
+/// give back their first argument. Leaks would be reported.
+const STATE: &str = "type Count {
+    calls: Int
+}
+
+extern c \"c\" {
+    fn SORT(items: Ptr<Int32>, count: UInt64, size: UInt64, compare: fn(COMPARED) -> Int32, state: Shared<Count>)
+    fn memcpy(to: Shared<Count>, from: Shared<Count>, n: UInt64) -> Shared<Count>?
+    const memmove: Ptr<fn(Shared<Count>, Shared<Count>, UInt64) -> Shared<Count>?>
+}
+
+fn by_value(COMPARING) -> Int32 {
+    seen.update(c => Count(calls: c.calls + 1))
+    unsafe { a.read(0) - b.read(0) }
+}
+
+fn main() {
+    const seen = Shared(Count(calls: 0))
+    unsafe {
+        const xs: Ptr<Int32> = alloc(4)
+        xs[0] = 3
+        xs[1] = 1
+        xs[2] = 2
+        xs[3] = 0
+        SORT(xs, 4, 4, by_value, seen)
+        print(`{xs[0]} {xs[1]} {xs[2]} {xs[3]}`)
+        free(xs)
+        print(seen.get().calls > 0)
+        const back = memcpy(seen, seen, 0) ?? Shared(Count(calls: -1))
+        back.update(c => Count(calls: 100))
+        print(seen.get().calls)
+        const again = memmove.call(seen, seen, 0) ?? Shared(Count(calls: -1))
+        again.update(c => Count(calls: c.calls * 2))
+        print(seen.get().calls)
+    }
+}
+";
+
+#[test]
+fn callbacks_get_their_state_back() {
+    let (sort, compared, comparing) = if cfg!(windows) {
+        (
+            "qsort_s",
+            "Shared<Count>, Ptr<Int32>, Ptr<Int32>",
+            "seen: Shared<Count>, a: Ptr<Int32>, b: Ptr<Int32>",
+        )
+    } else {
+        (
+            "qsort_r",
+            "Ptr<Int32>, Ptr<Int32>, Shared<Count>",
+            "a: Ptr<Int32>, b: Ptr<Int32>, seen: Shared<Count>",
+        )
+    };
+    let program = STATE
+        .replace("SORT", sort)
+        .replace("COMPARED", compared)
+        .replace("COMPARING", comparing);
+    native("state", &program, "0 1 2 3\ntrue\n100\n200\n");
+}

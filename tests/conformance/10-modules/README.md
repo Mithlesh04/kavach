@@ -44,6 +44,7 @@ Conformance tests for spec chapter [10. Modules and packages](../../../docs/spec
 | 10.7 | [c-variables-are-pointers/](c-variables-are-pointers/src/main.kav) | A C variable's name is its address, so `const name` in `extern c` has a `Ptr` type. | compile error |
 | 10.7 | [c-variables-are-not-called/](c-variables-are-not-called/src/main.kav) | A C variable is not a function: calling it is a compile error. | compile error |
 | 10.7 | [c-variables-need-unsafe/](c-variables-need-unsafe/src/main.kav) | A C variable's address is used only inside `unsafe`. | compile error |
+| 10.7 | [c-functions-give-back-state-as-optional/](c-functions-give-back-state-as-optional/src/main.kav) | A C function gives back a `Shared` only as `Shared<T>?`, `none` for a null pointer. | compile error |
 | 10.15 | [tagged-literals-make-their-type.kav](tagged-literals-make-their-type.kav) | `literal sql: Query check f` declares a tag; `sql"…"` is a `Query` holding its raw text; `` sql`…` `` over lines holds its lines. | runs |
 | 10.15 | [triple-quoted-tagged-literals-are-not-kavach.kav](triple-quoted-tagged-literals-are-not-kavach.kav) | `sql"""…"""` is a compile error that says to write `` sql`…` ``. | compile error |
 | 10.15 | [a-tagged-template-over-lines.kav](a-tagged-template-over-lines.kav) | A tagged template over lines loses its common indentation, and its checker and value get the text with the placeholders in. | runs |
