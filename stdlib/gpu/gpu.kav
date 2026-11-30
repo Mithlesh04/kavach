@@ -22,8 +22,9 @@ pub type Screen: Drop {
     id: Int
     window: Int
 
-    /// The next picture to draw, as big as the window is now; it waits for
-    /// the screen's next refresh when the last picture isn't shown yet.
+    /// The next picture to draw, as big as the window is now; with
+    /// `Present.Vsync`, it waits for the screen's next refresh when the
+    /// last picture isn't shown yet.
     pub fn frame(self) -> Frame ! GpuError uses Window {
         const f = try gpu.frame_id(self.id, self.window)
         Frame(id: f)
@@ -107,14 +108,34 @@ pub type Frame: Drop {
     }
 }
 
+/// How a screen shows its frames (spec 14.24.2): at the screen's
+/// refresh, waiting for it; the newest picture at the refresh, not
+/// waiting; or each picture at once, which may tear. A mode the GPU
+/// lacks falls back to the one before it.
+pub type Present = Vsync | Mailbox | Immediate
+
 /// What draws into the window `win`, using the program's GPU, with
-/// `samples` samples a pixel: 1, or 4 for smooth edges.
-pub fn screen(win: AppWindow, samples: Int = 1) -> Screen ! GpuError uses Window
+/// `samples` samples a pixel (1, or 4 for smooth edges), showing its
+/// frames as `present` says.
+pub fn screen(win: AppWindow, samples: Int = 1, present: Present = Present.Vsync) -> Screen ! GpuError uses Window
     require samples == 1 or samples == 4
 {
     const n = win.number()
-    const id = try gpu.screen_id(n, samples)
+    const id = try gpu.screen_id(n, samples + 8 * present_number(present))
     Screen(id: id, window: n)
+}
+
+/// The runtime's number for `present`, in the order of `Present`.
+fn present_number(present: Present) -> Int
+    example present_number(Present.Vsync) == 0
+    example present_number(Present.Mailbox) == 1
+    example present_number(Present.Immediate) == 2
+{
+    match present {
+        Present.Vsync => 0,
+        Present.Mailbox => 1,
+        Present.Immediate => 2,
+    }
 }
 
 /// A picture off the screen to draw into, and to read back or sample as

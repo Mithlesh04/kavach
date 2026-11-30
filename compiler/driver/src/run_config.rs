@@ -72,7 +72,13 @@ impl RunConfig {
             Some(t)
                 if matches!(
                     gpu_setting::read(t),
-                    Some(GpuSetting::Cpu | GpuSetting::Number(_) | GpuSetting::Vendor(_))
+                    Some(
+                        GpuSetting::Cpu
+                            | GpuSetting::Number(_)
+                            | GpuSetting::Vendor(_)
+                            | GpuSetting::Software
+                            | GpuSetting::LowPower
+                    )
                 ) =>
             {
                 None
@@ -97,7 +103,7 @@ mod tests {
             assert!(run(cpu).on_cpu(), "{cpu}");
             assert_eq!(run(cpu).wrong(), None, "{cpu}");
         }
-        for other in ["auto", "AUTO", "Nvidia", "1"] {
+        for other in ["auto", "AUTO", "Nvidia", "1", "software", "Low-Power"] {
             assert!(!run(other).on_cpu(), "{other}");
             assert_eq!(run(other).wrong(), None, "{other}");
         }

@@ -8,14 +8,14 @@
 //! on a device that is lost meanwhile moves on to the next.
 
 use crate::{Gpu, ITEMS};
-use crate::{GpuError, Items, Kept, Resident, devices, gpu, split};
+use crate::{GpuError, Items, Kept, Resident, devices, split};
 use std::ops::Range;
 use std::sync::Arc;
 
 /// Opens the GPU and compiles `wgsl`, so a later `map` with it starts
 /// at once.
 pub fn prepare(wgsl: &str) {
-    if let Some(gpu) = gpu() {
+    if let Some(gpu) = devices::compute_gpu() {
         gpu.pipeline(wgsl, false);
     }
 }

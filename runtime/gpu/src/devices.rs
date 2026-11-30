@@ -84,6 +84,7 @@ fn seen() -> Vec<Seen> {
             Seen {
                 vendor: listing::vendor(d.listed.vendor),
                 software: d.listed.kind == Kind::Software,
+                integrated: d.listed.kind == Kind::Integrated,
                 failed: d.failed.load(Ordering::Relaxed) || open.is_some_and(Gpu::is_lost),
                 open: open.is_some(),
                 busy: open.map_or(0, |g| g.busy.load(Ordering::Relaxed)),
@@ -257,9 +258,10 @@ pub(crate) fn measured(i: usize, work: u64, ns: u128) {
     speed.store(now.to_bits(), Ordering::Relaxed);
 }
 
-/// The program's GPU, for drawing and for compiling kernels ahead: the
-/// device `KAVACH_GPU` or `[run] gpu` names, or else the best.
-pub(crate) fn gpu() -> Option<&'static Gpu> {
+/// The program's GPU, for compiling kernels ahead: the device
+/// `KAVACH_GPU` or `[run] gpu` names, or else the best that isn't
+/// software.
+pub(crate) fn compute_gpu() -> Option<&'static Gpu> {
     let seen = seen();
     match setting() {
         Some(n) => first_open(choice::from(n, &seen)),
@@ -267,9 +269,28 @@ pub(crate) fn gpu() -> Option<&'static Gpu> {
     }
 }
 
+/// The program's GPU for drawing (spec 14.24.3): as `compute_gpu`, or
+/// else a software GPU, which drawing needs more than the CPU does.
+pub(crate) fn gpu() -> Option<&'static Gpu> {
+    compute_gpu().or_else(|| {
+        let seen = seen();
+        let software = (0..seen.len()).filter(|&i| seen[i].software && !seen[i].failed);
+        let g = first_open(software.collect())?;
+        static NOTED: AtomicBool = AtomicBool::new(false);
+        if std::env::var_os("KAVACH_PAR_LOG").is_some() && !NOTED.swap(true, Ordering::Relaxed) {
+            let name = &table()[g.index].listed.name;
+            eprintln!(
+                "kavach: drawing on GPU {} ({name}), a software GPU: no other GPU opened",
+                g.index
+            );
+        }
+        Some(g)
+    })
+}
+
 /// Whether this machine has a GPU `map` can use.
 pub fn available() -> bool {
-    gpu().is_some()
+    compute_gpu().is_some()
 }
 
 /// Whether the program's GPU is open and ready now, without waiting.

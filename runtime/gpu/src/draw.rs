@@ -12,6 +12,7 @@
 //! and `show` sends it.
 
 use crate::devices::gpu;
+use crate::present::{Present, present_mode, screen_options};
 use crate::render::{Mask, State};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
@@ -80,6 +81,9 @@ fn drawing() -> MutexGuard<'static, Drawing> {
         .unwrap_or_else(|e| e.into_inner())
 }
 
+/// Why nothing can be drawn (spec 14.24.3).
+const NO_GPU: &str = "this machine has no GPU, not even a software one";
+
 /// The samples a pixel a place may have: 1 or 4, which every GPU has.
 fn samples_ok(samples: u32) -> Result<u32, String> {
     match samples {
@@ -103,29 +107,31 @@ fn add(place: Place) -> i64 {
 }
 
 /// A screen on window number `n` of `kavach_runtime_window`, now `size`
-/// pixels, of `samples` a pixel: its number, or why it can't be drawn
-/// into. The surface is made on the window's own thread, where every
-/// system gives its handle; the device opens before, so the window's
-/// events don't wait for it.
-pub fn screen_on(n: i64, size: (u32, u32), samples: u32) -> Result<i64, String> {
+/// pixels, with `options` (`screen_options`): its number, or why it
+/// can't be drawn into. The surface is made on the window's own thread,
+/// where every system gives its handle; the device opens before, so the
+/// window's events don't wait for it.
+pub fn screen_on(n: i64, size: (u32, u32), options: i64) -> Result<i64, String> {
+    let (samples, present) = screen_options(options);
     let samples = samples_ok(samples)?;
     if gpu().is_none() {
-        return Err("this machine has no GPU".into());
+        return Err(NO_GPU.into());
     }
     let window = n;
-    let place = kavach_runtime_window::with_window(n, move |w| surface(w, window, size))
+    let place = kavach_runtime_window::with_window(n, move |w| surface(w, window, size, present))
         .unwrap_or_else(|| Err("the window is closed".into()))?;
     Ok(add(Place { samples, ..place }))
 }
 
-/// A place on `window`, number `number`, now `size` pixels; or why it
-/// can't be drawn into.
+/// A place on `window`, number `number`, now `size` pixels, showing its
+/// frames as `present` asks; or why it can't be drawn into.
 fn surface(
     window: impl Into<wgpu::SurfaceTarget<'static>>,
     number: i64,
     size: (u32, u32),
+    present: Present,
 ) -> Result<Place, String> {
-    let g = gpu().ok_or("this machine has no GPU")?;
+    let g = gpu().ok_or(NO_GPU)?;
     let surface = g
         .instance
         .create_surface(window)
@@ -141,8 +147,7 @@ fn surface(
         format,
         width: size.0.max(1),
         height: size.1.max(1),
-        // Waits for the screen's refresh (vsync); every GPU has it.
-        present_mode: wgpu::PresentMode::Fifo,
+        present_mode: present_mode(present, &caps.present_modes),
         desired_maximum_frame_latency: 2,
         alpha_mode: alpha_mode(&caps.alpha_modes, number),
         view_formats: Vec::new(),
@@ -187,7 +192,7 @@ pub fn canvas(width: u32, height: u32, samples: u32) -> Result<i64, String> {
             "a canvas is 1 to {most} pixels wide and high, not {width} × {height}"
         ));
     }
-    let g = gpu().ok_or("this machine has no GPU")?;
+    let g = gpu().ok_or(NO_GPU)?;
     let format = wgpu::TextureFormat::Rgba8UnormSrgb;
     let texture = g.device.create_texture(&wgpu::TextureDescriptor {
         label: Some("kavach canvas"),

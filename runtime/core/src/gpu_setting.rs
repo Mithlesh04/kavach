@@ -3,8 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! What `KAVACH_GPU` and `[run] gpu` ask for (spec 15.2, 15.6): the
-//! system's choice, the CPU, a device's number, or the best device of a
-//! vendor. Read here once, for the compiler's check of `kavach.toml` and
+//! system's choice, the CPU, a device's number, the best device of a
+//! vendor, a software GPU, or the low-power one (14.24.3). Read here once, for the compiler's check of `kavach.toml` and
 //! for the runtime alike.
 
 /// What a GPU setting asks for.
@@ -19,6 +19,10 @@ pub enum GpuSetting {
     Number(usize),
     /// The best device of this vendor, named as `system.gpus()` names it.
     Vendor(&'static str),
+    /// The first software GPU, which draws on the processor (14.24.3).
+    Software,
+    /// The best integrated GPU, or the system's choice with none.
+    LowPower,
 }
 
 /// The vendors a setting may name, as `system.gpus()` writes them.
@@ -38,6 +42,8 @@ pub fn read(text: &str) -> Option<GpuSetting> {
     match text.to_ascii_lowercase().as_str() {
         "" | "auto" | "on" | "check" => Some(GpuSetting::System),
         "cpu" | "off" => Some(GpuSetting::Cpu),
+        "software" => Some(GpuSetting::Software),
+        "low-power" => Some(GpuSetting::LowPower),
         _ => match text.parse::<usize>() {
             Ok(n) => Some(GpuSetting::Number(n)),
             Err(_) => (VENDORS.iter())
@@ -51,7 +57,7 @@ pub fn read(text: &str) -> Option<GpuSetting> {
 /// was written): the values it takes.
 pub fn takes(said: &str) -> String {
     format!(
-        "{said}: write cpu, auto, a device's number from 0, or a vendor: {} (spec 15.6)",
+        "{said}: write cpu, auto, software, low-power, a device's number from 0, or a vendor: {} (spec 15.6)",
         VENDORS.join(", ").to_lowercase()
     )
 }
@@ -78,6 +84,12 @@ mod tests {
             ("qualcomm", Some(GpuSetting::Vendor("Qualcomm"))),
             ("Arm", Some(GpuSetting::Vendor("ARM"))),
             ("microsoft", Some(GpuSetting::Vendor("Microsoft"))),
+            ("software", Some(GpuSetting::Software)),
+            (" Software ", Some(GpuSetting::Software)),
+            ("low-power", Some(GpuSetting::LowPower)),
+            ("LOW-POWER", Some(GpuSetting::LowPower)),
+            ("lowpower", None),
+            ("integrated", None),
             ("-1", None),
             ("radeon", None),
             ("gpu1", None),

@@ -128,10 +128,8 @@ impl<'a> Interp<'a> {
                 let texts = texts.map(|t| self.str_value(&t)).collect();
                 return Ok(Value::List(std::rc::Rc::new(texts)));
             }
-            "screen_id" => {
-                let samples = u32::try_from(int(1)).unwrap_or(1);
-                return number(draw::screen_on(n, size(n), samples), self);
-            }
+            // The samples and the present mode in one number (14.24.2).
+            "screen_id" => return number(draw::screen_on(n, size(n), int(1)), self),
             "canvas_id" => {
                 let s = ints(args.first());
                 let fit = |k: usize| u32::try_from(s.get(k).copied().unwrap_or(0)).unwrap_or(0);

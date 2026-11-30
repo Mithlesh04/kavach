@@ -23,8 +23,9 @@ impl Checker<'_> {
             Ty::Result(Box::new(int.clone()), Box::new(error))
         };
         Some(match name {
-            // The window's number, and the samples a pixel.
-            "screen_id" => (vec![p("window", &int), p("samples", &int)], failing(self)),
+            // The window's number, and the samples a pixel plus 8 times
+            // the present mode (spec 14.24.2).
+            "screen_id" => (vec![p("window", &int), p("options", &int)], failing(self)),
             // A canvas's width, height and samples a pixel (spec 14.24.1).
             "canvas_id" => (
                 vec![p("sizes", &Ty::List(Box::new(int.clone())))],

@@ -13,8 +13,11 @@ use kavach_runtime_core::gpu_setting::{self, GpuSetting};
 pub(crate) struct Seen {
     /// Its maker, as `system.gpus()` names it.
     pub(crate) vendor: &'static str,
-    /// It draws on the processor: used only when chosen.
+    /// It draws on the processor: used only when chosen, or for drawing
+    /// when nothing else opens (spec 14.24.3).
     pub(crate) software: bool,
+    /// It is the processor's own GPU, which uses less power.
+    pub(crate) integrated: bool,
     /// It can't be opened, or was lost.
     pub(crate) failed: bool,
     pub(crate) open: bool,
@@ -78,7 +81,12 @@ pub(crate) fn setting_text(
     let names = |t: &str| {
         matches!(
             gpu_setting::read(t),
-            Some(GpuSetting::Number(_) | GpuSetting::Vendor(_))
+            Some(
+                GpuSetting::Number(_)
+                    | GpuSetting::Vendor(_)
+                    | GpuSetting::Software
+                    | GpuSetting::LowPower
+            )
         )
     };
     match (env, file) {
@@ -89,7 +97,8 @@ pub(crate) fn setting_text(
 }
 
 /// The device `text` names among `seen`: `None` when it names none
-/// (`cpu`, `auto`), `Err` when it can't be read or isn't there.
+/// (`cpu`, `auto`, or `low-power` on a machine with no integrated GPU),
+/// `Err` when it can't be read or isn't there.
 pub(crate) fn number_of(text: &str, seen: &[Seen]) -> Result<Option<usize>, Missing> {
     match gpu_setting::read(text) {
         None => Err(Missing::Unread),
@@ -98,6 +107,10 @@ pub(crate) fn number_of(text: &str, seen: &[Seen]) -> Result<Option<usize>, Miss
         Some(GpuSetting::Vendor(v)) => (seen.iter().position(|s| s.vendor == v))
             .map(Some)
             .ok_or(Missing::Vendor(v)),
+        Some(GpuSetting::Software) => (seen.iter().position(|s| s.software))
+            .map(Some)
+            .ok_or(Missing::Software),
+        Some(GpuSetting::LowPower) => Ok(seen.iter().position(|s| s.integrated)),
         Some(_) => Ok(None),
     }
 }
@@ -108,6 +121,7 @@ pub(crate) enum Missing {
     Unread,
     Number(usize),
     Vendor(&'static str),
+    Software,
 }
 
 /// What the machine has, for a message: `names` are the devices'.
@@ -158,6 +172,9 @@ pub(crate) fn check_start(
             Err(Missing::Vendor(v)) => {
                 return Err(format!("{said} asks for a GPU made by {v}, and {has}"));
             }
+            Err(Missing::Software) => {
+                return Err(format!("{said} asks for a software GPU, and {has}"));
+            }
         }
     }
     Ok(())
@@ -173,6 +190,7 @@ mod tests {
         Seen {
             vendor,
             software: flags.contains('s'),
+            integrated: flags.contains('i'),
             failed: flags.contains('f'),
             open: flags.contains('o'),
             busy,
@@ -283,6 +301,8 @@ mod tests {
             (None, Some("cpu"), None),
             (None, Some("auto"), None),
             (Some("2"), None, some("KAVACH_GPU", "2")),
+            (Some("software"), Some("1"), some("KAVACH_GPU", "software")),
+            (None, Some("low-power"), some("[run] gpu", "low-power")),
             (None, None, None),
         ];
         for (env, file, want) in table {
@@ -294,7 +314,7 @@ mod tests {
     fn a_setting_names_a_device_by_number_or_vendor() {
         let seen = [
             dev("NVIDIA", "", 0),
-            dev("Intel", "", 0),
+            dev("Intel", "i", 0),
             dev("Microsoft", "s", 0),
         ];
         let table = [
@@ -307,10 +327,16 @@ mod tests {
             ("cpu", Ok(None)),
             ("auto", Ok(None)),
             ("fastest", Err(Missing::Unread)),
+            ("software", Ok(Some(2))),
+            ("low-power", Ok(Some(1))),
         ];
         for (text, want) in table {
             assert_eq!(number_of(text, &seen), want, "{text}");
         }
+        // No software GPU: missing. No integrated one: the system's choice.
+        let discrete = [dev("NVIDIA", "", 0), dev("AMD", "", 0)];
+        assert_eq!(number_of("software", &discrete), Err(Missing::Software));
+        assert_eq!(number_of("low-power", &discrete), Ok(None));
     }
 
     #[test]
@@ -377,6 +403,15 @@ mod tests {
                 None,
                 Err(gpu_setting::takes("KAVACH_GPU=fast")),
             ),
+            (
+                None,
+                None,
+                Some("software"),
+                Err(format!(
+                    "[run] gpu = \"software\" asks for a software GPU, and {has}"
+                )),
+            ),
+            (None, Some("low-power"), None, Ok(())),
         ];
         for (highest, env, file, want) in table {
             assert_eq!(check_start(highest, place, env, file, &seen, &names), want);
