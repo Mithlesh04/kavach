@@ -214,6 +214,9 @@ pub struct Checked {
     pub expr_types: HashMap<(u32, u32), Ty>,
     /// The capabilities each function uses, written or inferred (spec 8.1).
     pub uses: HashMap<DefId, Vec<String>>,
+    /// The functions that read the clock, directly or through calls: no
+    /// capability (spec 14.4), but a native test can't fake it (11.2).
+    pub reads_clock: HashSet<DefId>,
     /// The type of each field of every record and union variant, by the
     /// record's or variant's definition and the field's name: for
     /// decoding JSON (spec 2.12).
@@ -432,6 +435,7 @@ pub fn check(file: &File, resolution: &Resolution, options: Options) -> Checked 
         spawn_parts: std::mem::take(&mut checker.spawns.parts),
         expr_types,
         uses: checker.fn_uses,
+        reads_clock: std::mem::take(&mut checker.reads_clock),
         field_types,
         local_types,
         drop_types,

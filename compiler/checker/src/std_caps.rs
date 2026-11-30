@@ -29,6 +29,9 @@ impl Checker<'_> {
                 "`time.freeze` is only for tests: call it directly in a `test` block (spec 14.4)",
             );
         }
+        if let (true, Some(f)) = (reads_clock, self.current_fn) {
+            self.reads_clock.insert(f);
+        }
         if reads_clock && self.in_contract {
             self.error(span, format!("a contract can't call `time.{name}`: it reads the clock, and contracts must give the same answer every time (spec 7.5)"));
         }

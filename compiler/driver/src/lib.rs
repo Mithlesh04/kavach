@@ -107,6 +107,8 @@ pub struct Compiled {
     pub embedded_files: Vec<std::path::PathBuf>,
     /// The capabilities each function uses, written or inferred (spec 8.1).
     pub uses: HashMap<kavach_resolver::DefId, Vec<String>>,
+    /// The functions that read the clock, directly or through calls.
+    pub reads_clock: std::collections::HashSet<kavach_resolver::DefId>,
     /// The type of each field, by record or variant and field name.
     pub field_types: HashMap<(kavach_resolver::DefId, String), Ty>,
     /// The type of every local variable, by its definition.
@@ -448,6 +450,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         embedded: embeds.embedded,
         embedded_files: embeds.files,
         uses: checked.uses,
+        reads_clock: checked.reads_clock,
         field_types: checked.field_types,
         drop_types: checked.drop_types.clone(),
         display_types: checked.display_types.clone(),

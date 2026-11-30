@@ -276,6 +276,20 @@ impl Checker<'_> {
                 effective.insert(*d, n);
             }
         }
+        // Who reads the clock, through the functions it calls too.
+        loop {
+            let before = self.reads_clock.len();
+            for (f, ns) in &needs {
+                let calls =
+                    |n: &NeedAt| matches!(n.need, Need::Fn(g) if self.reads_clock.contains(&g));
+                if !self.reads_clock.contains(f) && ns.iter().any(calls) {
+                    self.reads_clock.insert(*f);
+                }
+            }
+            if self.reads_clock.len() == before {
+                break;
+            }
+        }
         self.fn_uses = effective
             .iter()
             .map(|(d, caps)| (*d, caps.iter().cloned().collect()))
