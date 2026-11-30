@@ -40,8 +40,11 @@ use std::process::Command;
 /// program prints, compares and names in its shape table, and the
 /// runtime's safety fixes on the paths every program takes at start and
 /// exit (unread task errors shown plainly, copies made for other cores):
-/// 806 KB on Linux (2026-11-29).
-const BUDGET: u64 = 808 * 1024;
+/// 806 KB on Linux (2026-11-29). A panic in the standard library
+/// showing the library's own line under the caller's (spec 5.6), among
+/// the round's other changes to the paths every program takes: 814 KB on
+/// Linux (2026-11-30).
+const BUDGET: u64 = 816 * 1024;
 
 #[test]
 fn hello_world_stays_small() {
