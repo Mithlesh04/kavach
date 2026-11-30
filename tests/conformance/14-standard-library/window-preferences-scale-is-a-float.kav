@@ -1,0 +1,12 @@
+// Rule: The text scale is a `Float`, not an `Int`: text may be drawn half as large again.
+// Spec: 14.22.4
+// expect compile error
+
+use std.window
+
+fn points(p: Preferences) -> Int {
+    p.text_scale      // error: there are no implicit number conversions
+}
+
+fn main() {
+}

@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.window.desktop (spec 14.22.4, decision 0155): what the person
+// chose for their desktop. The runtime only reads it
+// (`runtime/process/src/desktop.rs`); `std.window` gives
+// `window.preferences()` from here, and a `PreferencesChanged` event
+// when it changes.
+
+use std.window
+
+/// The look a person chose for apps.
+pub type Theme = Light | Dark
+
+/// What the person chose for their desktop: dark or light, the accent
+/// colour (each part from 0 to 1), high contrast, less motion, and how
+/// much larger to draw text.
+pub type Preferences {
+    pub theme: Theme
+    pub accent: (r: Float, g: Float, b: Float)
+    pub high_contrast: Bool
+    pub reduced_motion: Bool
+    pub text_scale: Float
+}
+
+/// The desktop's preferences now; the defaults where the system doesn't
+/// say.
+pub fn preferences() -> Preferences uses Window
+    ensure result.text_scale >= 1.0
+    ensure result.accent.r >= 0.0 and result.accent.r <= 1.0
+{
+    preferences_of(window.preferences_id())
+}
+
+/// Preferences from the runtime's seven numbers: 1 for dark, the
+/// accent's three parts, 1 for high contrast, 1 for reduced motion, and
+/// the text scale. Too few numbers give the defaults.
+fn preferences_of(n: [Float]) -> Preferences
+    example preferences_of([1.0, 0.25, 0.5, 0.75, 0.0, 1.0, 1.5]) == Preferences(theme: Theme.Dark, accent: (r: 0.25, g: 0.5, b: 0.75), high_contrast: false, reduced_motion: true, text_scale: 1.5)
+    example preferences_of([]) == Preferences(theme: Theme.Light, accent: (r: 0.0, g: 0.47, b: 0.84), high_contrast: false, reduced_motion: false, text_scale: 1.0)
+    example preferences_of([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5]).text_scale == 1.0
+{
+    const v = if n.len() >= 7 { n } else { [0.0, 0.0, 0.47, 0.84, 0.0, 0.0, 1.0] }
+    const theme = if v[0] > 0.0 { Theme.Dark } else { Theme.Light }
+    const scale = if v[6] >= 1.0 { v[6] } else { 1.0 }
+    Preferences(theme: theme, accent: (r: v[1], g: v[2], b: v[3]), high_contrast: v[4] > 0.0, reduced_motion: v[5] > 0.0, text_scale: scale)
+}

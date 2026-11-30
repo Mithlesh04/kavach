@@ -1,0 +1,12 @@
+// Rule: Reading the desktop's preferences needs `Window`.
+// Spec: 14.22.4, 8.1
+// expect compile error
+
+use std.window
+
+pub fn is_dark() -> Bool uses Console {
+    window.preferences().theme == Theme.Dark      // error: `is_dark` uses Window (through `preferences`), but its `uses` clause doesn't list it
+}
+
+fn main() {
+}

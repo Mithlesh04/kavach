@@ -1,0 +1,15 @@
+// Rule: `window.preferences()` reads what the person chose for the desktop: the theme is `Light` or `Dark`, each part of the accent is from 0 to 1, and the text scale is 1 or more. It reads without a window open.
+// Spec: 14.22.4
+// expect output: theme: true
+// expect output: accent: true
+// expect output: text scale: true
+
+use std.window
+
+fn main() uses Window, Console {
+    const p = window.preferences()
+    print(`theme: {p.theme == Theme.Light or p.theme == Theme.Dark}`)
+    const parts = [p.accent.r, p.accent.g, p.accent.b]
+    print(`accent: {parts.all(c => c >= 0.0 and c <= 1.0)}`)
+    print(`text scale: {p.text_scale >= 1.0}`)
+}

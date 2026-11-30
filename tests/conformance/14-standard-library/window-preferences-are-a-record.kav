@@ -1,0 +1,24 @@
+// Rule: `Preferences` is a record of the theme (`Theme.Light | Theme.Dark`), the accent as red, green and blue from 0 to 1, `high_contrast`, `reduced_motion` and `text_scale`.
+// Spec: 14.22.4
+// expect output: dark, 0.5 0.25 1.0, contrast true, still false, 21.0
+
+use std.window
+
+/// The text size for a body of `base` points, as the person chose.
+fn body_size(p: Preferences, base: Float) -> Float {
+    base * p.text_scale
+}
+
+fn describe(p: Preferences) -> String {
+    const look = match p.theme {
+        Theme.Light => "light",
+        Theme.Dark => "dark",
+    }
+    const a = p.accent
+    `{look}, {a.r} {a.g} {a.b}, contrast {p.high_contrast}, still {p.reduced_motion}, {body_size(p, 14.0)}`
+}
+
+fn main() {
+    const p = Preferences(theme: Theme.Dark, accent: (r: 0.5, g: 0.25, b: 1.0), high_contrast: true, reduced_motion: false, text_scale: 1.5)
+    print(describe(p))
+}

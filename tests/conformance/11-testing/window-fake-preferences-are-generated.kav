@@ -1,0 +1,22 @@
+// Rule: In a generated case, the fake `window.preferences()` gives preferences chosen from the case, never the machine's: each in its range, the same until a generated `PreferencesChanged`.
+// Spec: 11.5, 14.22.4
+// expect test pass
+
+use std.window
+
+/// The size to draw text of `base` points, as the person chose: never
+/// smaller than `base`.
+fn text_size(base: Float) -> Float uses Window
+    require base > 0.0 and base < 1000.0
+    ensure result >= base
+{
+    base * window.preferences().text_scale
+}
+
+/// Whether the preferences read twice are the same.
+fn the_same_twice() -> Bool uses Window
+    ensure result
+{
+    const first = window.preferences()
+    first == window.preferences()
+}
