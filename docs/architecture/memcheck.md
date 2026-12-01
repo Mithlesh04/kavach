@@ -69,7 +69,7 @@ The last full run, on 2026-12-01 (`scripts/memcheck.sh` with every check, nightl
 | `valgrind` | 376 programs: the same, but the 10 that are skipped under it | no error; 16 leaks after a panic | 4 min to build the runtime, 24 min to run |
 | `tsan-lib` | `runtime/native`'s 53 tests | no race | 3 min (5 s to run) |
 | `tsan` | the 67 `09-concurrency` programs that run natively | no race | 3 min to build the runtime, 3 min to run |
-| `miri` | 37 of `runtime/native`'s tests (the plain-Rust modules) | no undefined behaviour | 18 min |
+| `miri` | 37 of `runtime/native`'s tests (the plain-Rust modules) | no undefined behaviour | 17 min |
 
 All of it took about 90 minutes with the builds already in the volume (cargo's own caches); from an empty volume, the builds add about an hour: `kavach` 9 minutes, and each checked runtime and standard library 5 to 10.
 

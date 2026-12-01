@@ -211,8 +211,11 @@ for check in $checks; do
         # Only `MIRI_TESTS`: Miri can't run foreign (C or system) code.
         # Its standard library is built in the volume: in the image's own
         # file system, the build fails as "a concurrent sysroot build".
+        # Leaks are not counted: the object pool's blocks and the table of
+        # types live as long as the program, by design, and Miri can't see
+        # the addresses the pool keeps as numbers.
         run miri env CARGO_TARGET_DIR=/target/miri XDG_CACHE_HOME=/target/miri-cache \
-            MIRIFLAGS=-Zmiri-disable-isolation \
+            MIRIFLAGS="-Zmiri-disable-isolation -Zmiri-ignore-leaks" \
             cargo +nightly miri test -p kavach-runtime-native --lib -- $MIRI_TESTS
         ;;
     *) say "unknown check: $check"; failed="$failed $check" ;;
