@@ -165,6 +165,32 @@ fn show(panel: Panel) -> View {
 }
 ```
 
+**What a panic frees.** A panic that stops a spawned task (9.1) or an agent's handler unwinds the calls it stops, as Rust's does: each call lets go of what its variables held. Their `drop`s (6.1) run after the panic is printed and before the task ends, so `.wait()` gives the error after them: the innermost call's values first, and in each call the last made first. A `drop` that panics then ends the program with code 101. A panic in the main task ends the program at once, freeing and dropping nothing (5.8) ([decision 0160](../decisions/0160-a-panic-frees-what-its-task-held.md)).
+
+```kavach
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn work(at: Int) -> Int {
+    const g = Guard(name: "work")
+    const xs = [1]
+    xs[at] + g.name.len()       // panic: index 3 is out of range
+}
+
+fn main() {
+    const t = spawn work(3)
+    const n = t.wait() catch _ => 0   // "released work" is printed first
+    print(n)                          // 0
+}
+```
+
+Not freed yet: a value made for an argument when a later argument panics, and a collection a panic stops in the middle of changing (`list[i] = v` out of range). Code built with Cranelift (`kavach run --native`, and `kavach build` without LLVM's tools) frees nothing on a panic and runs no `drop`.
+
 **Where a panic points.** A panic shows `at` the line where it happened. When that line is in the standard library's own code, the panic shows the line of the program's code that called into the library instead: the call that passed the wrong value, which is the line a person can change. The library's own line comes under it, as `  inside <file>:<line>`, for whoever looks into the library. A `require` of a library function points at the call the same way, as the caller has the bug (7.1). A crash report (14.30) still lists the library's functions that were running.
 
 ```kavach

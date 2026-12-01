@@ -142,7 +142,7 @@ fn work() uses Console {
 - A lambda that uses a `Drop` value holds a copy (3.3), and so does an interface value made from one (2.15): each lives, like any holder, to the end of the block that holds it.
 - An `inout` parameter is a copy too (3.9): while the call runs, the caller's variable still holds the old value. When the function gives the parameter a new value, the old one drops when the call returns.
 - After `drop` returns, the value's fields are freed. `drop` runs once per value, in every way of running a program (`kavach run`, `run --native`, `kavach build`).
-- A panic runs no `drop`. In the main task it ends the program (5.8); in another task, or in an agent's handler, it stops just that, and what it held is never dropped ([decision 0065](../decisions/0065-a-panic-stops-only-its-task.md)).
+- A panic in another task, or in an agent's handler, runs the `drop`s of what the calls it stops held, before the task ends; a panic in the main task ends the program and runs none (5.6). Code built with Cranelift runs none yet ([decision 0160](../decisions/0160-a-panic-frees-what-its-task-held.md)).
 
 Other values are still freed the moment their last use ends: nothing can tell. (A `Shared` lives to the end of its block too, since a `Weak` can tell, 6.2; and so do a channel's ends, since a sender can tell when every receiver is gone, 9.4.)
 

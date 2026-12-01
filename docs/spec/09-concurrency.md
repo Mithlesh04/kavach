@@ -192,7 +192,7 @@ A cancel always wins: no code can put it off. Nothing is left half-done all the 
 - An agent's event that is cut short stays unfinished in its journal and runs again after a restart (8.5).
 - A durable write (`fs.write_durable`, 14.3) is all there or not at all, as after a crash.
 
-**Cleanup that must run however a task ends** (cancelled, failed or done) is a value whose type implements `Drop` (6.1). There is no `defer` or `on_cancel` block: one way covers every exit. A panic is the exception: it runs no `drop`, as 6.1 says ([decision 0065](../decisions/0065-a-panic-stops-only-its-task.md)). A pool gives each borrower a guard, and the guard gives the slot back:
+**Cleanup that must run however a task ends** (cancelled, failed or done) is a value whose type implements `Drop` (6.1). There is no `defer` or `on_cancel` block: one way covers every exit. A panic runs them too, as it stops the task (5.6). A pool gives each borrower a guard, and the guard gives the slot back:
 
 ```kavach
 type Slot: Drop {
