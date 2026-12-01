@@ -188,6 +188,13 @@ audited fn unchecked(text: String) -> Query {
     Query(text: text)
 }
 
+hook fn use_id() -> Int {
+// <---- storage.modifier.kavach
+//   ^^ storage.type.function.kavach
+    site_id()
+//  ^^^^^^^ support.function.builtin.kavach
+}
+
 fn tags() {
     const q = sql"select '{raw}' from c where p = 'C:\tmp'"
 //            ^^^ entity.name.function.tag.kavach

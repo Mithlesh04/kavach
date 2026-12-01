@@ -67,6 +67,15 @@ impl Parser<'_> {
                 f.is_audited = true;
                 ItemKind::Fn(f)
             }
+            // `hook fn` (spec 3.11): a word only before `fn`.
+            TokenKind::Ident
+                if self.at_word("hook") && *self.nth(1) == TokenKind::Keyword(Keyword::Fn) =>
+            {
+                self.bump();
+                let mut f = self.fn_decl(true);
+                f.is_hook = true;
+                ItemKind::Fn(f)
+            }
             // `literal sql: Query check check_sql` (spec 10.15).
             TokenKind::Ident
                 if self.at_word("literal")

@@ -11,7 +11,10 @@ use kavach_ast::*;
 pub fn item(item: &Item) -> String {
     let p = if item.is_pub { "pub " } else { "" };
     match &item.kind {
-        ItemKind::Fn(f) => format!("({p}{})", function("fn", f)),
+        ItemKind::Fn(f) => {
+            let kw = if f.is_hook { "hook fn" } else { "fn" };
+            format!("({p}{})", function(kw, f))
+        }
         ItemKind::Literal(l) => format!(
             "({p}literal {} {} check {}{}{})",
             l.name.name,

@@ -81,6 +81,9 @@ pub struct FnDecl {
     pub ret_secret: bool,
     /// `audited fn`: `kavach audit` lists its calls (spec 10.15).
     pub is_audited: bool,
+    /// `hook fn`: each call gets an id; called only in straight-line
+    /// code (spec 3.11).
+    pub is_hook: bool,
     /// `! ErrorType` (spec 5.1).
     pub errors: Option<TypeExpr>,
     /// `uses Net, Payments.refund` (spec 8.1).

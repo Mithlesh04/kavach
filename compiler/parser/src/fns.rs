@@ -50,6 +50,7 @@ impl Parser<'_> {
             ret: None,
             ret_secret: false,
             is_audited: false,
+            is_hook: false,
             errors: None,
             uses: Vec::new(),
             fs_scope: None,

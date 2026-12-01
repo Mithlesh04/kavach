@@ -113,6 +113,12 @@ fn functions_and_signatures() {
             "fn main() ! Error {\n  print(1)\n}",
             "(fn main () ! Error {(call print 1)})",
         ),
+        // `hook` is a keyword only before `fn` (spec 3.11).
+        (
+            "pub hook fn use_count(start: Int) -> Int {\n  start\n}",
+            "(pub hook fn use_count (start:Int) -> Int {start})",
+        ),
+        ("const hook = 1", "(const hook 1)"),
     ]);
 }
 
