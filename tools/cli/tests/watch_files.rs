@@ -86,7 +86,10 @@ fn a_file_the_program_read_runs_it_again_and_says_so() {
     // `settings.txt` was written by the program itself: no run again.
     let more = rx.recv_timeout(Duration::from_millis(2000));
     let said = stop(child, &dir);
-    assert!(more.is_err(), "ran again for its own write: {more:?}\n{said}");
+    assert!(
+        more.is_err(),
+        "ran again for its own write: {more:?}\n{said}"
+    );
     assert!(
         said.contains("-- running again: assets/level.txt changed"),
         "{said}"

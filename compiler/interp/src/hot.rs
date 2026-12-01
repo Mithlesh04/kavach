@@ -11,9 +11,9 @@
 //! a function by its definition, which stays the same while only bodies
 //! change; a change of anything else restarts the program.
 
+use crate::hot_changes::{shape, what_changed};
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
-use crate::hot_changes::{shape, what_changed};
 use kavach_ast::{FnDecl, ItemKind, Span, TypeBody};
 use kavach_driver::Compiled;
 use kavach_resolver::DefId;
@@ -66,7 +66,11 @@ impl<'a> Hot<'a> {
 
     /// Ends the program to run it again from its start, saying `why`.
     fn restart<'v>(&self, why: String) -> Flow<'v> {
-        *self.reloader.restart.lock().unwrap_or_else(|e| e.into_inner()) = Some(why);
+        *self
+            .reloader
+            .restart
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = Some(why);
         Flow::Exit(0)
     }
 

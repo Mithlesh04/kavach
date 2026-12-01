@@ -105,7 +105,11 @@ fn declarations(c: &Compiled) -> Vec<(String, String, String)> {
             let n = seen.entry(key.clone()).or_default();
             *n += 1;
             let (start, end) = (item.span.start as usize, item.span.end as usize);
-            (format!("{key} #{n}"), called, emptied(c, &bodies, start, end))
+            (
+                format!("{key} #{n}"),
+                called,
+                emptied(c, &bodies, start, end),
+            )
         })
         .collect()
 }

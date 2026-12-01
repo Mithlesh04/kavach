@@ -85,13 +85,17 @@ fn a_changed_function_is_swapped_in_keeping_values() {
     assert!(again, "it ran again from its start");
     let said = String::from_utf8_lossy(&output.stderr);
     assert!(
-        said.contains("-- functions swapped: main.kav changed
-"),
+        said.contains(
+            "-- functions swapped: main.kav changed
+"
+        ),
         "{said}"
     );
     assert!(
-        said.contains("-- running again: main.kav added the type `Extra`
-"),
+        said.contains(
+            "-- running again: main.kav added the type `Extra`
+"
+        ),
         "{said}"
     );
 }

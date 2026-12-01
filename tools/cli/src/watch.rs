@@ -34,7 +34,10 @@ pub(crate) fn watch(args: &[String]) -> Option<ExitCode> {
     once.remove(at);
     let me = std::env::current_exe().ok()?;
     let log = std::env::temp_dir().join(format!("kavach-watch-{}.txt", std::process::id()));
-    let file = once.iter().find(|a| a.ends_with(".kav")).map(String::as_str);
+    let file = once
+        .iter()
+        .find(|a| a.ends_with(".kav"))
+        .map(String::as_str);
     let mut looker = Looker::new(home(file), watched(&once), Some(log.clone()));
     let mut child = start(&me, &once, &log);
     loop {

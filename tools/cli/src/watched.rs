@@ -101,7 +101,11 @@ impl Looker {
                 changed.push(p);
             }
         }
-        changed.extend(self.seen_build.keys().filter(|p| !now_build.contains_key(*p)));
+        changed.extend(
+            self.seen_build
+                .keys()
+                .filter(|p| !now_build.contains_key(*p)),
+        );
         let built = changed.len();
         for (p, t) in &self.seen_read {
             let still = reads.contains(p) && !now_build.contains_key(p);
@@ -126,9 +130,9 @@ impl Looker {
     /// The files inside the project the program read and kept for itself.
     fn reads(&self) -> Vec<PathBuf> {
         let all = match &self.log {
-            Some(log) => kavach_interp::reads::from_log(
-                &std::fs::read_to_string(log).unwrap_or_default(),
-            ),
+            Some(log) => {
+                kavach_interp::reads::from_log(&std::fs::read_to_string(log).unwrap_or_default())
+            }
             None => kavach_interp::reads::watched(),
         };
         let inside = |p: &PathBuf| from_home(p, &self.home).is_some();
