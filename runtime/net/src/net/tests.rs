@@ -28,3 +28,71 @@ fn a_listener_queues_many_connections_before_accepting() {
         "took {took:?}: some tried again"
     );
 }
+
+/// Reads one piece from `c`, waiting alone between tries, as the model
+/// call's helper threads do: `None` if it took past `deadline`.
+fn read_alone(c: &super::Shared, deadline: Instant) -> Option<Vec<u8>> {
+    use super::poller::{Ready, wait_alone};
+    loop {
+        let seen = c.events_for(c.wants_read());
+        match c.read() {
+            super::Try::Done(got) => return got,
+            super::Try::Fail(_) => return None,
+            super::Try::Wait if Instant::now() >= deadline => return None,
+            super::Try::Wait => wait_alone(c, c.wants_read(), seen, Some(deadline)),
+        }
+    }
+}
+
+/// Threads that wait alone on one queue each wake for their own socket,
+/// even when another thread waiting on the queue takes its event: none
+/// sleeps on until its deadline.
+#[test]
+fn threads_waiting_alone_on_one_queue_each_wake() {
+    use super::poller::{Ready, wait_alone};
+    use std::io::Write;
+    const N: usize = 16;
+    let server = std::net::TcpListener::bind("127.0.0.1:0").expect("listens");
+    let to = server.local_addr().expect("an address").to_string();
+    let answering = std::thread::spawn(move || {
+        let held: Vec<TcpStream> = (0..N)
+            .map(|_| server.accept().expect("a client").0)
+            .collect();
+        // One at a time, so each answer comes while others wait.
+        for mut s in held {
+            std::thread::sleep(Duration::from_millis(20));
+            s.write_all(b"x").expect("sent");
+        }
+        std::thread::sleep(Duration::from_secs(1));
+    });
+    let started = Instant::now();
+    let waiting: Vec<_> = (0..N)
+        .map(|_| {
+            let to = to.clone();
+            std::thread::spawn(move || {
+                let deadline = Instant::now() + Duration::from_secs(20);
+                let connecting = super::connect(&to);
+                let c = loop {
+                    let seen = connecting.events();
+                    match connecting.poll() {
+                        super::Try::Done(c) => break c,
+                        super::Try::Fail(_) => panic!("connects"),
+                        super::Try::Wait => {
+                            wait_alone(&connecting, super::poller::Want::Any, seen, Some(deadline))
+                        }
+                    }
+                };
+                read_alone(&c, deadline)
+            })
+        })
+        .collect();
+    for w in waiting {
+        assert_eq!(w.join().expect("a reader").as_deref(), Some(&b"x"[..]));
+    }
+    let took = started.elapsed();
+    answering.join().expect("the server");
+    assert!(
+        took < Duration::from_secs(5),
+        "took {took:?}: a thread slept on"
+    );
+}

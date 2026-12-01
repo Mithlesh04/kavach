@@ -233,6 +233,13 @@ pub fn idle(timeout: Option<Duration>) {
 
 /// `idle` on worker `w`'s queue.
 fn idle_on(w: usize, timeout: Option<Duration>) {
+    idle_unless(w, timeout, None);
+}
+
+/// `idle_on`, which doesn't wait once `done` is set. It is checked when
+/// the queue is this thread's: another thread may have waited on it
+/// meanwhile, and taken the event this one waits for.
+fn idle_unless(w: usize, timeout: Option<Duration>, done: Option<&AtomicBool>) {
     let Some(p) = poller_on(w) else {
         return;
     };
@@ -241,6 +248,9 @@ fn idle_on(w: usize, timeout: Option<Duration>) {
     let mut woken: Vec<Waker> = Vec::new();
     {
         let mut queue = p.queue.lock().unwrap_or_else(|e| e.into_inner());
+        if done.is_some_and(|d| d.load(Ordering::Acquire)) {
+            return;
+        }
         let (queue, seen, looks) = &mut *queue;
         // A reply often comes within the look, and going to sleep and
         // waking cost more than the look does.
@@ -417,9 +427,20 @@ fn interrupt_on(w: usize) {
 pub fn wait_alone(r: &dyn Ready, want: Want, seen: u64, at: Option<Instant>) {
     let ready = Arc::new(AtomicBool::new(false));
     let (flag, thread) = (Arc::clone(&ready), std::thread::current());
+    // Several threads may wait alone on one queue (the model call's
+    // helpers). The one on the queue may take another's event: then it
+    // ends the other's wait on the queue too, and the other sees `ready`
+    // once the queue is its own (`idle_unless`).
+    let (queue, on_queue) = (
+        kavach_runtime_core::tasks::this_worker(),
+        r.waits() == Waits::OnQueue,
+    );
     let wake = Box::new(move || {
         flag.store(true, Ordering::Release);
         thread.unpark();
+        if on_queue {
+            interrupt_on(queue);
+        }
     });
     if !r.on_event_for(seen, want, wake) {
         return;
@@ -428,7 +449,7 @@ pub fn wait_alone(r: &dyn Ready, want: Want, seen: u64, at: Option<Instant>) {
         let left = at.map(|at| at.saturating_duration_since(Instant::now()));
         match (left, r.waits()) {
             (Some(Duration::ZERO), _) => return,
-            (_, Waits::OnQueue) => idle(left),
+            (_, Waits::OnQueue) => idle_unless(queue, left, Some(&ready)),
             (Some(left), _) => std::thread::park_timeout(left),
             (None, _) => std::thread::park(),
         }
