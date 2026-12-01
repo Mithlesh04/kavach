@@ -13,21 +13,32 @@
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
+use crate::hot_changes::{shape, what_changed};
 use kavach_ast::{FnDecl, ItemKind, Span, TypeBody};
 use kavach_driver::Compiled;
 use kavach_resolver::DefId;
 use std::collections::HashMap;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 
 /// What `kavach run --hot` gives the interpreter: a flag set when a file
-/// changed, how to check the program again, with the files that changed
-/// (`None` when it has errors, which the loader shows), and a flag the
-/// interpreter sets when the change needs a restart.
+/// changed, how to check the program again, and where the interpreter
+/// says why, when the change needs the program run again from its start.
 pub struct Reloader {
     pub changed: Arc<AtomicBool>,
-    pub load: Box<dyn FnMut() -> Option<(&'static Compiled, String)> + Send>,
-    pub restart: Arc<AtomicBool>,
+    pub load: Box<dyn FnMut() -> Reload + Send>,
+    pub restart: Arc<Mutex<Option<String>>>,
+}
+
+/// What a change gives, as `Reloader::load` finds it.
+pub enum Reload {
+    /// The program checked again, and the files that changed, as shown.
+    Checked(&'static Compiled, String),
+    /// Run again from the start, for this reason: a file the program read
+    /// while it ran changed (spec 10.5).
+    Restart(String),
+    /// The program has errors, which the loader showed: it goes on.
+    Keep,
 }
 
 /// The generations of a program running hot.
@@ -53,6 +64,12 @@ impl<'a> Hot<'a> {
         hot
     }
 
+    /// Ends the program to run it again from its start, saying `why`.
+    fn restart<'v>(&self, why: String) -> Flow<'v> {
+        *self.reloader.restart.lock().unwrap_or_else(|e| e.into_inner()) = Some(why);
+        Flow::Exit(0)
+    }
+
     /// Notes every function of `c`, methods too, as generation `g`'s.
     fn own(&mut self, c: &'a Compiled, g: usize) {
         for item in &c.file.items {
@@ -75,48 +92,6 @@ impl<'a> Hot<'a> {
             }
         }
     }
-}
-
-/// `c`'s source with every function body emptied: two generations whose
-/// shapes are equal differ only in their bodies, so their definitions
-/// and values match.
-fn shape(c: &Compiled) -> String {
-    let mut bodies: Vec<Span> = Vec::new();
-    let mut add = |f: &FnDecl| {
-        if let Some(b) = &f.body {
-            bodies.push(b.span);
-        }
-    };
-    for item in &c.file.items {
-        match &item.kind {
-            ItemKind::Fn(f) => add(f),
-            ItemKind::Type(t) => {
-                if let TypeBody::Record(r) = &t.body {
-                    r.methods.iter().for_each(|m| {
-                        if let ItemKind::Fn(f) = &m.kind {
-                            add(f);
-                        }
-                    });
-                }
-            }
-            ItemKind::Extend(e) => e.methods.iter().for_each(|m| {
-                if let ItemKind::Fn(f) = &m.kind {
-                    add(f);
-                }
-            }),
-            _ => {}
-        }
-    }
-    bodies.sort_by_key(|s| s.start);
-    let (mut out, mut at) = (String::new(), 0usize);
-    for b in bodies {
-        let (start, end) = (b.start as usize, b.end as usize);
-        out.push_str(c.src.get(at..start).unwrap_or(""));
-        out.push_str("{}");
-        at = end;
-    }
-    out.push_str(c.src.get(at..).unwrap_or(""));
-    out
 }
 
 impl<'a> Interp<'a> {
@@ -146,15 +121,20 @@ impl<'a> Interp<'a> {
         if !hot.reloader.changed.swap(false, Ordering::AcqRel) {
             return Ok(());
         }
-        let Some((new, files)) = (hot.reloader.load)() else {
-            return Ok(());
+        let (new, files) = match (hot.reloader.load)() {
+            Reload::Checked(new, files) => (new, files),
+            Reload::Restart(why) => return Err(hot.restart(why)),
+            Reload::Keep => return Ok(()),
         };
         let newest = hot.gens.last().map_or(self.c, |g| g.0);
+        if shape(newest) != shape(new) {
+            let why = format!("{files} {}", what_changed(newest, new));
+            return Err(hot.restart(why));
+        }
         // An embedded file that changed may have made values that are
         // kept, as a module's `const` (spec 10.16): run again.
-        if shape(newest) != shape(new) || newest.embedded != new.embedded {
-            hot.reloader.restart.store(true, Ordering::Release);
-            return Err(Flow::Exit(0));
+        if newest.embedded != new.embedded {
+            return Err(hot.restart(format!("{files} changed")));
         }
         let g = hot.gens.len();
         let decl = (new.resolution.defs.iter().enumerate())
@@ -168,7 +148,7 @@ impl<'a> Interp<'a> {
         self.collect();
         self.collect_std_modules();
         self.switch(before);
-        eprintln!("-- changed: {files}, functions swapped");
+        eprintln!("-- functions swapped: {files} changed");
         Ok(())
     }
 

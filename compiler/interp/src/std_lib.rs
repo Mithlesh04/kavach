@@ -165,6 +165,10 @@ impl<'a> Interp<'a> {
         if module == "fs" && self.faking("Fs") {
             return self.fake_fs(name, &args);
         }
+        // Followed for `kavach run --watch` and `--hot` (spec 10.5).
+        if module == "fs" {
+            crate::reads::note(name, &path, &text(1));
+        }
         if module == "fs" && crate::std_fs::DETAILS.contains(&name) {
             return self.fs_details_call(name, &args);
         }

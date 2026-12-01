@@ -46,6 +46,7 @@ impl<'a> Interp<'a> {
                     let e = std::io::Error::from(std::io::ErrorKind::PermissionDenied);
                     return Err(self.fs_error(&path, e));
                 }
+                crate::reads::noted(&path, true);
                 let n = writers::open(&path).map_err(|e| self.fs_error(&path, e))?;
                 Value::Int(i128::from(n), Prim::Int)
             }

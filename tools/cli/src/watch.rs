@@ -3,15 +3,21 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! `kavach run --watch` (spec 10.5): runs the program, and each time a
-//! `.kav` file or `kavach.toml` of the project, or a file it embeds
-//! (10.16), changes, stops it and runs it again. The files are looked at
-//! a few times a second, so no outside library is needed to watch them.
+//! file it is built from or read while it ran changes (`watched.rs`),
+//! stops it and runs it again, saying why. The files are looked at a few
+//! times a second, so no outside library is needed to watch them.
 
+use crate::watched::{Changes, Looker, home};
 use kavach_driver::Compiled;
-use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitCode};
-use std::time::{Duration, SystemTime};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+/// The variable naming the file a program run by `--watch` notes the
+/// files it reads in (`kavach_interp::reads`).
+pub(crate) const READS: &str = "KAVACH_WATCH_READS";
 
 /// `kavach run --watch …`; `None` for any other command.
 pub(crate) fn watch(args: &[String]) -> Option<ExitCode> {
@@ -27,34 +33,28 @@ pub(crate) fn watch(args: &[String]) -> Option<ExitCode> {
     let mut once = args.to_vec();
     once.remove(at);
     let me = std::env::current_exe().ok()?;
-    let mut looked_at = watched(&once);
-    let mut seen = times(&looked_at);
-    let mut child = start(&me, &once);
+    let log = std::env::temp_dir().join(format!("kavach-watch-{}.txt", std::process::id()));
+    let file = once.iter().find(|a| a.ends_with(".kav")).map(String::as_str);
+    let mut looker = Looker::new(home(file), watched(&once), Some(log.clone()));
+    let mut child = start(&me, &once, &log);
     loop {
         std::thread::sleep(Duration::from_millis(300));
-        let now = times(&looked_at);
-        if now == seen {
+        let Some(changes) = looker.poll() else {
             continue;
-        }
-        let changed: Vec<String> = now
-            .iter()
-            .filter(|(p, t)| seen.get(*p) != Some(t))
-            .map(|(p, _)| p.to_string_lossy().replace('\\', "/"))
-            .collect();
-        // The program may embed other files now.
-        looked_at = watched(&once);
-        seen = times(&looked_at);
+        };
         if let Some(c) = child.as_mut() {
             let _ = c.kill();
             let _ = c.wait();
         }
-        eprintln!("-- changed: {}, running again", changed.join(", "));
-        child = start(&me, &once);
+        // The program may embed other files now, and reads them again.
+        looker.restart(watched(&once));
+        eprintln!("-- running again: {} changed", changes.shown());
+        child = start(&me, &once, &log);
     }
 }
 
-fn start(me: &Path, args: &[String]) -> Option<Child> {
-    Command::new(me).args(args).spawn().ok()
+fn start(me: &Path, args: &[String], log: &Path) -> Option<Child> {
+    Command::new(me).args(args).env(READS, log).spawn().ok()
 }
 
 /// What to watch: the folder of the file given, or the project's `src/`
@@ -92,100 +92,41 @@ fn watched(args: &[String]) -> Vec<PathBuf> {
     out
 }
 
-/// When each watched file last changed.
-fn times(paths: &[PathBuf]) -> BTreeMap<PathBuf, SystemTime> {
-    let mut out = BTreeMap::new();
-    for p in paths {
-        add(p, &mut out);
-    }
-    out
-}
-
-fn add(p: &Path, out: &mut BTreeMap<PathBuf, SystemTime>) {
-    if p.is_dir() {
-        let Ok(entries) = std::fs::read_dir(p) else {
-            return;
-        };
-        for e in entries.flatten() {
-            let path = e.path();
-            let name = e.file_name().to_string_lossy().to_string();
-            let folder = path.is_dir() && !name.starts_with('.');
-            if folder || name.ends_with(".kav") || name == "kavach.toml" {
-                add(&path, out);
-            }
-        }
-        return;
-    }
-    if let Ok(t) = std::fs::metadata(p).and_then(|m| m.modified()) {
-        out.insert(p.to_path_buf(), t);
-    }
-}
-
 /// `kavach run --hot file.kav [args…]` (spec 10.5): runs the program in
 /// the interpreter, and each time a file changes, has it swap in its
 /// changed functions; a change of more than function bodies runs it again
 /// from its start.
 pub(crate) fn hot(path: &str, rest: &[&str]) -> ExitCode {
-    use std::sync::atomic::{AtomicBool, Ordering};
-    use std::sync::{Arc, Mutex};
     let rest = rest.strip_prefix(&["--"]).unwrap_or(rest);
     let args: Vec<String> = rest.iter().map(|a| a.to_string()).collect();
-    let looked_at = folders(&[path.to_string()]);
-    let files = Arc::new(Mutex::new(String::new()));
+    kavach_interp::reads::start(None);
+    let sources = folders(&[path.to_string()]);
+    let home = home(Some(path));
     loop {
         let program: &Compiled = match crate::load(path) {
             Ok(c) => Box::leak(Box::new(c)),
             Err(code) => return code,
         };
-        // And the files it embeds (spec 10.16): a change runs it again.
-        let mut looked_at = looked_at.clone();
-        looked_at.extend(program.embedded_files.iter().cloned());
-        let (changed, restart, done) = (
-            Arc::<AtomicBool>::default(),
-            Arc::<AtomicBool>::default(),
-            Arc::<AtomicBool>::default(),
-        );
-        let watched = (
-            changed.clone(),
-            done.clone(),
-            files.clone(),
-            looked_at.clone(),
-        );
+        // And the files it embeds (spec 10.16), and those it reads.
+        let mut build = sources.clone();
+        build.extend(program.embedded_files.iter().cloned());
+        let mut looker = Looker::new(home.clone(), build, None);
+        let changed = Arc::<AtomicBool>::default();
+        let done = Arc::<AtomicBool>::default();
+        let waiting = Arc::new(Mutex::new(Changes::default()));
+        let (seen, ended, noted) = (changed.clone(), done.clone(), waiting.clone());
         std::thread::spawn(move || {
-            let (changed, done, files, looked_at): (
-                Arc<AtomicBool>,
-                Arc<AtomicBool>,
-                Arc<Mutex<String>>,
-                Vec<PathBuf>,
-            ) = watched;
-            let mut seen = times(&looked_at);
-            while !done.load(Ordering::Acquire) {
+            while !ended.load(Ordering::Acquire) {
                 std::thread::sleep(Duration::from_millis(300));
-                let now = times(&looked_at);
-                if now != seen {
-                    let names: Vec<String> = (now.iter())
-                        .filter(|(p, t)| seen.get(*p) != Some(t))
-                        .map(|(p, _)| p.to_string_lossy().replace('\\', "/"))
-                        .collect();
-                    *files.lock().unwrap_or_else(|e| e.into_inner()) = names.join(", ");
-                    seen = now;
-                    changed.store(true, Ordering::Release);
+                if let Some(c) = looker.poll() {
+                    noted.lock().unwrap_or_else(|e| e.into_inner()).add(c);
+                    seen.store(true, Ordering::Release);
                 }
             }
         });
-        let (source, named) = (path.to_string(), files.clone());
-        let load = Box::new(move || {
-            let names = named.lock().unwrap_or_else(|e| e.into_inner()).clone();
-            match crate::load(&source) {
-                Ok(c) => Some((&*Box::leak(Box::new(c)), names)),
-                Err(_) => {
-                    eprintln!(
-                        "-- changed: {names}, which has errors: the program goes on as it was"
-                    );
-                    None
-                }
-            }
-        });
+        let (source, taken) = (path.to_string(), waiting.clone());
+        let load = Box::new(move || reload(&source, &taken));
+        let restart = Arc::new(Mutex::new(None));
         let reloader = kavach_interp::Reloader {
             changed,
             load,
@@ -193,10 +134,28 @@ pub(crate) fn hot(path: &str, rest: &[&str]) -> ExitCode {
         };
         let output = kavach_interp::run_hot(program, &args, reloader);
         done.store(true, Ordering::Release);
-        if !restart.load(Ordering::Acquire) {
-            return ExitCode::from(u8::try_from(output.exit_code).unwrap_or(1));
+        let why = restart.lock().unwrap_or_else(|e| e.into_inner()).take();
+        match why {
+            Some(why) => eprintln!("-- running again: {why}"),
+            None => return ExitCode::from(u8::try_from(output.exit_code).unwrap_or(1)),
         }
-        let names = files.lock().unwrap_or_else(|e| e.into_inner()).clone();
-        eprintln!("-- changed: {names}, the program's types changed: running again");
+    }
+}
+
+/// What a change gives a program running hot: a file it read changed,
+/// so it runs again; or it checked again, to swap in its functions.
+fn reload(source: &str, waiting: &Mutex<Changes>) -> kavach_interp::Reload {
+    use kavach_interp::Reload;
+    let changes = std::mem::take(&mut *waiting.lock().unwrap_or_else(|e| e.into_inner()));
+    let names = changes.shown();
+    if changes.read {
+        return Reload::Restart(format!("{names} changed"));
+    }
+    match crate::load(source) {
+        Ok(c) => Reload::Checked(Box::leak(Box::new(c)), names),
+        Err(_) => {
+            eprintln!("-- {names} changed and has errors: the program goes on as it was");
+            Reload::Keep
+        }
     }
 }

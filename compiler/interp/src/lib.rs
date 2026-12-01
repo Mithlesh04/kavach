@@ -34,6 +34,7 @@ mod gpu_choice;
 mod grouped_sums;
 mod guard;
 mod hot;
+mod hot_changes;
 mod inout;
 mod interp;
 mod items;
@@ -57,6 +58,7 @@ mod panic_places;
 mod parallel_map;
 mod places;
 mod processes;
+pub mod reads;
 mod receivers;
 mod reflect;
 mod run;
@@ -144,7 +146,7 @@ pub fn run_live_with_args(program: &Compiled, args: &[String]) -> Output {
 
 /// `kavach run --hot` (spec 10.5): as [`run_live_with_args`], swapping
 /// in changed functions as `reloader` gives them. A change that needs a
-/// restart ends the run with `reloader.restart` set.
+/// restart ends the run with `reloader.restart` saying why.
 pub fn run_hot(program: &'static Compiled, args: &[String], reloader: Reloader) -> Output {
     let hot = std::sync::Mutex::new(Some(reloader));
     on_big_stack(program, true, Arc::default(), move |i| {
@@ -155,7 +157,7 @@ pub fn run_hot(program: &'static Compiled, args: &[String], reloader: Reloader) 
     })
 }
 
-pub use hot::Reloader;
+pub use hot::{Reload, Reloader};
 
 /// `kavach run --dry-run` (spec 8.5): capability calls are checked and
 /// logged, but answered with generated values instead of running.

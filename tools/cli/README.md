@@ -31,7 +31,8 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 |---|---|
 | `src/main.rs` | Commands |
 | `src/help.rs` | The command list, each command's own lines for `kavach <command> --help`, and the message for a command or arguments it doesn't take (spec 10.5) |
-| `src/watch.rs` | `kavach run --watch`: the program run again on each change of the project's files; and `kavach run --hot`, which has the interpreter swap in changed functions, running again only when more than bodies changed |
+| `src/watch.rs` | `kavach run --watch`: the program run again on each change of its files; and `kavach run --hot`, which has the interpreter swap in changed functions, running again only when more than bodies changed or a file it read or embeds changed |
+| `src/watched.rs` | What `--watch` and `--hot` look at: the files a program is built from, and those inside the project it read while it ran; what changed, shown from the project's root |
 | `src/native.rs` | `kavach build` and `kavach run --native`: native code with LLVM or Cranelift; `--tracy` and `--watch-nan` |
 | `src/pack.rs` | `kavach build --compress` and `--compress=max`: the executable packed behind the starter of `runtime/unpack` (decision 0081) |
 | `src/library.rs` | `kavach build --lib`: a shared library and its C header (spec 10.10) |
@@ -79,8 +80,9 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/c_tests.rs` | `kavach test` on code that calls C: its examples and `test` blocks pass or fail in native code, in their places in the report; a fake native code lacks, or no linker, lists them as not run (spec 11.2) |
 | `tests/c_libraries.rs` | A library built with `kavach build --lib` loaded by another program while running (`extern c library`), in memory and built with each backend; on Linux, records by value to a C library compiled with `cc` (spec 10.7) |
 | `tests/registers.rs` | Volatile reads and writes through `Ptr` give the right values in native code and stay in LLVM's optimized code; a module from `kavach svd` sets and reads fields on memory of its own (spec 6.5) |
-| `tests/hot.rs` | `kavach run --hot`: a function changed while the program runs is swapped in keeping its values, and a new type runs it again (spec 10.5) |
+| `tests/hot.rs` | `kavach run --hot`: a function changed while the program runs is swapped in keeping its values, and a new type runs it again, naming the type (spec 10.5) |
 | `tests/watch.rs` | `fs.watch` tells of a file written into a watched folder, interpreted and natively (spec 14.3) |
+| `tests/watch_files.rs` | `kavach run --watch` runs again when a file the program read changes, not one it wrote; `--hot` runs again when an embedded file changes; each saying which file (spec 10.5) |
 | `tests/fs_map.rs` | `fs.map` in native code maps the file instead of reading it (spec 14.3) |
 | `tests/app.rs` | `std.app`: a program's folders, and a crash report naming the functions that were running (spec 14.30) |
 | `tests/log.rs` | `std.log` with a `[log]` section: the level, a file instead of the console, and files set aside when full (spec 14.12) |
