@@ -19,9 +19,9 @@ IMAGE=kavach-memcheck
 NAME=kavach-memcheck
 VOLUME=kavach-memcheck-target
 CHECKS_ALL="asan-lib asan valgrind tsan-lib tsan miri"
-# The test modules Miri runs: pure Rust, no foreign calls; not the sort of
-# 200,000 numbers, which would take Miri hours.
-MIRI_TESTS="lists:: pool:: radix:: rt_memory:: small_blocks:: send:: table:: text:: text_items:: rt_maps:: rt_whole:: rt_numbers:: rt_json --skip radix::tests::sorts_like_the_standard_sort"
+# The test modules Miri runs: pure Rust, no foreign calls; not the two
+# that loop 200,000 times, which would take Miri hours.
+MIRI_TESTS="lists:: pool:: radix:: rt_memory:: small_blocks:: send:: table:: text:: text_items:: rt_maps:: rt_whole:: rt_numbers:: rt_json --skip radix::tests::sorts_like_the_standard_sort --skip rt_numbers::tests::plain_decimals_read_as_the_full_reader_does"
 
 # The image: the Linux gate's, plus Valgrind and a nightly Rust with its
 # source (sanitizers rebuild the standard library) and Miri. The .ps1
@@ -178,7 +178,23 @@ for check in $checks; do
         ;;
     valgrind)
         run valgrind-runtime runtime_lib vg "" stable
+        # Valgrind runs a program 20 to 50 times slower, one thread at a
+        # time. Not run under it: programs whose output depends on timing
+        # (a sleep, a limit, a timeout), a stack overflow (hours), many
+        # clients on every core (past 10 minutes), and 300 tasks of 512 MB
+        # stacks each, more than Valgrind can map.
+        export KAVACH_MEMCHECK_SKIP="08-capabilities/held-counts-calls-under-way.kav
+            09-concurrency/each-spawn-chooses-how-it-runs.kav
+            09-concurrency/parallel-map-keeps-order-and-limit.kav
+            09-concurrency/sleeping-tasks-overlap.kav
+            09-concurrency/timeouts-end-a-wait.kav
+            14-standard-library/http-idle-connections-are-closed.kav
+            14-standard-library/http2-answers-come-as-they-are-ready.kav
+            09-concurrency/a-stack-overflow-stops-only-its-task.kav
+            14-standard-library/http-serves-many-clients-on-every-core.kav
+            09-concurrency/ended-tasks-are-let-go.kav"
         run valgrind programs vg "$(linker vg "")" "valgrind -q --leak-check=full --show-leak-kinds=definite --errors-for-leak-kinds=definite --error-exitcode=99 --suppressions=$supp/valgrind.supp"
+        unset KAVACH_MEMCHECK_SKIP
         ;;
     tsan-lib) run tsan-lib sanitizer_lib_tests thread ;;
     tsan)

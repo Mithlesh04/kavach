@@ -14,7 +14,8 @@
 //! The programs: the chapters and files in `FOCUS` in full, and one in
 //! `KAVACH_MEMCHECK_SAMPLE` (default 8) of the others, chosen by a hash
 //! of the path so the choice stays put; with `KAVACH_MEMCHECK_ONLY`, only
-//! those whose path from `tests/conformance/` starts with it.
+//! those whose path from `tests/conformance/` starts with it; never those
+//! `KAVACH_MEMCHECK_SKIP` names (paths, separated by spaces).
 //!
 //! Ignored by default, as it needs a checker: `scripts/memcheck.sh` runs
 //! it in a Linux container.
@@ -77,6 +78,10 @@ const LEAKS: [&str; 3] = [
 const CHECKER_EXITS: [i32; 3] = [86, 66, 99];
 
 fn chosen(name: &str) -> bool {
+    let skip = std::env::var("KAVACH_MEMCHECK_SKIP").unwrap_or_default();
+    if skip.split_whitespace().any(|s| s == name) {
+        return false;
+    }
     if let Ok(only) = std::env::var("KAVACH_MEMCHECK_ONLY")
         && !only.is_empty()
     {
