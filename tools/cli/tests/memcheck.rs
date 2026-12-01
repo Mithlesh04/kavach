@@ -192,7 +192,11 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Option<(String, 
         found.push(format!("{name}: exit {code:?}\n{stderr}"));
     } else {
         let expected = common::interpret(&compiled, path, &src, &args);
-        if stdout != expected.stdout || code != Some(expected.exit_code) {
+        // A checker that reports a leak ends the program with its own
+        // exit code in place of the panic's.
+        let same_exit = code == Some(expected.exit_code)
+            || (leak_after_panic && code.is_some_and(|c| CHECKER_EXITS.contains(&c)));
+        if stdout != expected.stdout || !same_exit {
             found.push(format!(
                 "{name}: differs from the interpreter\n  interpreter: exit {} stdout {:?}\n  checked:     exit {code:?} stdout {stdout:?} stderr {stderr:?}",
                 expected.exit_code, expected.stdout

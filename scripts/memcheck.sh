@@ -19,8 +19,9 @@ IMAGE=kavach-memcheck
 NAME=kavach-memcheck
 VOLUME=kavach-memcheck-target
 CHECKS_ALL="asan-lib asan valgrind tsan-lib tsan miri"
-# The test modules Miri runs: pure Rust, no foreign calls.
-MIRI_TESTS="lists:: pool:: radix:: rt_memory:: small_blocks:: send:: table:: text:: text_items:: rt_maps:: rt_whole:: rt_numbers:: rt_json"
+# The test modules Miri runs: pure Rust, no foreign calls; not the sort of
+# 200,000 numbers, which would take Miri hours.
+MIRI_TESTS="lists:: pool:: radix:: rt_memory:: small_blocks:: send:: table:: text:: text_items:: rt_maps:: rt_whole:: rt_numbers:: rt_json --skip radix::tests::sorts_like_the_standard_sort"
 
 # The image: the Linux gate's, plus Valgrind and a nightly Rust with its
 # source (sanitizers rebuild the standard library) and Miri. The .ps1
@@ -164,11 +165,11 @@ for check in $checks; do
     case $check in
     asan-lib) run asan-lib sanitizer_lib_tests address ;;
     asan)
-        # Without use-after-scope checks: a panic unwinding a task's
-        # coroutine stack leaves its frames' scope marks behind (ASan
-        # can't clean a stack it doesn't know, google/sanitizers#189),
-        # and the next frames there were reported as using them.
-        run asan-runtime runtime_lib asan "-Zsanitizer=address -Cllvm-args=-asan-use-after-scope=0" nightly
+        # Heap only, no stack checks: a panic unwinding a task's coroutine
+        # stack leaves its frames' marks behind (ASan can't clean a stack
+        # it doesn't know, google/sanitizers#189), and the next frames
+        # there were reported as overflowing them.
+        run asan-runtime runtime_lib asan "-Zsanitizer=address -Cllvm-args=-asan-stack=0" nightly
         cc=$(linker asan "-Wl,--whole-archive $SYSROOT_LIB/librustc-nightly_rt.asan.a -Wl,--no-whole-archive -lstdc++ -lrt -lpthread -ldl -lm")
         run asan programs asan "$cc" ""
         # The GPU programs again, finding no GPU: the GPU runtime starts
