@@ -1,0 +1,36 @@
+// Rule: A panic in a spawned task stops only that task: `.wait()` gives it as an `Error`, so running a part in a task contains its bug and the rest goes on.
+// Spec: 5.6, 9.1
+// expect output: chart failed: panicked: the chart data is missing at a-task-contains-a-panic.kav:19
+// expect output: This part couldn't be shown.
+// expect output: list drawn
+// expect stderr: panic: the chart data is missing
+// expect stderr:   at a-task-contains-a-panic.kav:19
+
+type View {
+    text: String
+}
+
+type Panel {
+    name: String
+    broken: Bool
+
+    fn render(self) -> View {
+        if self.broken {
+            panic("the chart data is missing")
+        }
+        View(text: `{self.name} drawn`)
+    }
+}
+
+fn show(panel: Panel) -> View {
+    const drawing = spawn panel.render()
+    drawing.wait() catch e => {
+        print(`{panel.name} failed: {e}`)
+        View(text: "This part couldn't be shown.")
+    }
+}
+
+fn main() {
+    print(show(Panel(name: "chart", broken: true)).text)
+    print(show(Panel(name: "list", broken: false)).text)
+}

@@ -47,3 +47,4 @@ Conformance tests for spec chapter [5. Errors](../../../docs/spec/05-errors.md).
 | 5.9, 10.11 | [watch-nan-names-the-operator/](watch-nan-names-the-operator/src/main.kav) | With `[run] watch_nan = true`, a float operator of the program that gives `NaN` panics, naming the operation and its operands. | panic |
 | 5.9 | [watch-nan-names-the-math-function/](watch-nan-names-the-math-function/src/main.kav) | With `[run] watch_nan = true`, a `std.math` function of floats that gives `NaN` panics, naming the function and its argument. | panic |
 | 5.9 | [nan-goes-on-without-the-watch.kav](nan-goes-on-without-the-watch.kav) | Without the NaN watch, a float operation with no answer gives `NaN` and the program goes on. | runs |
+| 5.6, 9.1 | [a-task-contains-a-panic.kav](a-task-contains-a-panic.kav) | A panic in a spawned task stops only that task: `.wait()` gives it as an `Error`, so the rest goes on. | runs |

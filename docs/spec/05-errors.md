@@ -153,6 +153,18 @@ A **panic** is a bug, not an expected failure. It stops the current task. Panics
 
 Panics are not caught by normal code. An agent handler that panics is stopped, logged in the audit log, and the agent keeps serving other requests: the send that started it fails with `panicked: <message> at <file>:<line>` (8.8, [decision 0076](../decisions/0076-every-send-to-an-agent-can-fail.md)).
 
+**Containing a panic.** To keep one part's bug from stopping the rest (a window's component, a plugin, one request's work), run that part in a task. Its panic stops only that task, and `.wait()` gives it as an `Error` (9.1, [decision 0065](../decisions/0065-a-panic-stops-only-its-task.md)). There is no other way to catch a panic, on purpose: a maintainer chose this over a new block (2026-12-02):
+
+```kavach
+fn show(panel: Panel) -> View {
+    const drawing = spawn panel.render()
+    drawing.wait() catch e => {
+        print(`{panel.name} failed: {e}`)
+        View(text: "This part couldn't be shown.")
+    }
+}
+```
+
 **Where a panic points.** A panic shows `at` the line where it happened. When that line is in the standard library's own code, the panic shows the line of the program's code that called into the library instead: the call that passed the wrong value, which is the line a person can change. The library's own line comes under it, as `  inside <file>:<line>`, for whoever looks into the library. A `require` of a library function points at the call the same way, as the caller has the bug (7.1). A crash report (14.30) still lists the library's functions that were running.
 
 ```kavach
