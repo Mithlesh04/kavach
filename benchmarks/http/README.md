@@ -82,6 +82,45 @@ Measured 2026-12-01 on Windows. *Before* is Kavach at commit f35c8cb, *now* at 6
 
 The 11–26 ms p99 at 5,000/s first reported ([to-do](../../docs/vision/todo.md), step 2) was measured while other builds ran on the same machine. On a quiet machine the same commit gave 0.64–0.70 ms (all cores, k6 unpinned, 2026-12-01); the busy machine's numbers came from the CPU the server and k6 had to share, made worse by Kavach's own CPU use, which the changes below cut by two-thirds.
 
+### Completion-based reads and writes on Windows (2026-12-02)
+
+Kavach now reads and writes sockets on Windows the way Go does: an overlapped call into a buffer of the runtime's, finished when its completion comes off the port, in place of `mio`'s readiness ([decision 0159](../../docs/decisions/0159-iocp-reads-and-writes-on-windows.md)). Measured 2026-12-02 on a quiet machine (5.7–5.9 GB free, 8–19% CPU load before each run), with the same method, at 5,000 and 10,000 requests a second. *Before* is the binary measured above as *now* (67d6ddd). *Now* is built from 3d4427ec3, the completion-based code; fcf1d3c8e, landed after it, changes only threads that wait without tasks, which `http.serve` doesn't use. No run dropped a request. The failures at 10,000/s are again connections Windows refused at the start, as often for Go.
+
+#### One core each
+
+| Server | Rate /s | p95 | p99 | p99.9 | max | failed | CPU s |
+|---|---|---|---|---|---|---|---|
+| Go | 5,000 | <0.5 | 1.30–1.59 | 5.7–6.4 | 9–16 | 0 | 4.9–5.4 |
+| Kavach before | 5,000 | <0.5 | 0.63–0.99 | 3.4–4.5 | 8–11 | 0 | 6.8–8.0 |
+| Kavach now | 5,000 | <0.5 | 0.55–1.00 | 4.2–7.1 | 8–15 | 0 | 6.8–7.2 |
+| Go | 10,000 | <0.5–0.52 | 2.07–2.67 | 15.5–29.6 | 38–102 | 0.13–0.34% | 7.7–8.5 |
+| Kavach before | 10,000 | <0.5–0.50 | 4.57–5.45 | 41.7–43.5 | 46–88 | 0.14–0.31% | 12.1–13.0 |
+| Kavach now | 10,000 | <0.5–0.51 | 4.04–4.62 | 27.7–40.5 | 34–121 | 0.12–0.48% | 11.6–11.8 |
+
+#### Eight CPUs each (4 fast cores)
+
+| Server | Rate /s | p95 | p99 | p99.9 | max | failed | CPU s |
+|---|---|---|---|---|---|---|---|
+| Go | 5,000 | <0.5 | 0.51–0.52 | 2.0–7.0 | 13–15 | 0 | 10.7–11.1 |
+| Kavach before | 5,000 | <0.5 | 0.53–0.59 | 1.6–2.3 | 11–15 | 0 | 13.4–13.7 |
+| Kavach now | 5,000 | <0.5 | 0.54–0.60 | 2.5–6.0 | 8–15 | 0 | 11.4–12.7 |
+| Go | 10,000 | <0.5 | 0.75–0.80 | 11.6–58.7 | 35–80 | 0.10–0.39% | 19.4–19.9 |
+| Kavach before | 10,000 | <0.5 | 0.88–1.00 | 6.1–29.6 | 66–91 | 0.13–0.23% | 28.8–30.2 |
+| Kavach now | 10,000 | <0.5 | 0.81–1.00 | 9.8–18.0 | 41–55 | 0.12–0.17% | 27.6–28.0 |
+
+#### All 24 CPUs each (nothing pinned)
+
+| Server | Rate /s | p95 | p99 | p99.9 | max | failed | CPU s |
+|---|---|---|---|---|---|---|---|
+| Go | 5,000 | <0.5 | 0.51–0.52 | 3.5–6.9 | 8–12 | 0 | 13.6–14.1 |
+| Kavach before | 5,000 | <0.5 | 0.51 | 1.6–2.9 | 8–14 | 0 | 13.0–14.3 |
+| Kavach now | 5,000 | <0.5 | <0.5 | 1.5–2.2 | 6–11 | 0 | 11.4–12.2 |
+| Go | 10,000 | <0.5 | 0.83–1.34 | 24.5–37.6 | 49–76 | 0.21–0.32% | 27.6–28.7 |
+| Kavach before | 10,000 | <0.5 | 0.56–0.67 | 4.1–22.7 | 46–105 | 0.12–0.22% | 31.3–33.2 |
+| Kavach now | 10,000 | <0.5 | 0.68–0.78 | 10.6–28.4 | 34–44 | 0.11–0.19% | 26.6–29.9 |
+
+**What the numbers say.** Completions took a little CPU off, but not the gap to Go. One core at 10,000/s: 11.6–11.8 s against 12.1–13.0, about 39 µs a request against 40–43, and Go's 26–28. On eight CPUs, 4–15% less; on all 24, 10–15% less. The one-core p99 at 10,000/s moved from 4.6–5.5 to 4.0–4.6 ms, against Go's 2.1–2.7; the other tails are level within the spread of the runs. So the system calls of each wait were not most of the gap: what is left is in the runtime and the server's own work per request.
+
 ### What made the tail, and what changed
 
 Each change was measured on its own, against the build before it ([commits](#commits)):
@@ -95,8 +134,8 @@ Looked at and not the cause: Nagle's delay (`TCP_NODELAY` is set on every connec
 
 ### What is left
 
-- **CPU per request.** About 40 µs on one core against Go's 29, most of it outside Kavach code: each wait on Windows is a read that finds nothing, `mio`'s re-arming of the socket (one more system call), the completion queue, then the read. Completion-based reads on IOCP, as Go does, would cut a call or two a request (step 2 of the to-do already lists it).
-- **The one-core tail at 10,000/s**: 4–5 ms against 1.5–4, which follows from the CPU above.
+- **CPU per request.** About 39 µs on one core against Go's 26–28 (2026-12-02). Completion-based reads and writes, as Go does them, cut a read that waits from four system calls to two, but saved only 1–4 µs a request ([above](#completion-based-reads-and-writes-on-windows-2026-12-02)). The rest needs a profile of the runtime's path per request: the scheduler's turn and wait, the task per request, and the server's parsing and encoding.
+- **The one-core tail at 10,000/s**: 4.0–4.6 ms against 2.1–2.7, which follows from the CPU above.
 - **A busy machine.** Each connection stays on the worker that first ran it; when the system takes that worker's core for another program, its connections wait, while Go moves goroutines to any free thread. Not measured here, as the other team's work has priority on this machine.
 - **Linux** was not measured (no WSL on this machine for now). Change 2 applies there too: on Linux a socket also reports writable after the peer acknowledges data.
 
@@ -108,3 +147,4 @@ Looked at and not the cause: Nagle's delay (`TCP_NODELAY` is set on every connec
 | 5c1878c | End a socket look only on events a task waits for |
 | e34635a | Skip the watch for handlers that answer at once |
 | 67d6ddd | Parse a request without a body once |
+| 3d4427ec3 | Read and write sockets through IOCP completions on Windows (decision 0159) |

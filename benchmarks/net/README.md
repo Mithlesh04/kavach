@@ -10,12 +10,16 @@ How fast a task waiting for the network wakes ([spec 14.10](../../docs/spec/14-s
 | [kavach/clients.kav](kavach/clients.kav) | An echo server with 100 clients at once, 100 round trips each: a task per connection |
 | [cpp/clients.cpp](cpp/clients.cpp) | The same with a thread per connection on both sides, blocking sockets |
 | [python/clients.py](python/clients.py) | The same with Python threads |
+| [go/pingpong/main.go](go/pingpong/main.go) | `pingpong` with goroutines and Go's `net`, which waits on the completion port on Windows |
+| [go/clients/main.go](go/clients/main.go) | `clients` with a goroutine per connection on both sides |
 
 Run them (Linux or WSL):
 
 ```
 sh scripts/run-benchmarks.sh "" benchmarks/net
 ```
+
+The Go programs build with `go build ./pingpong` and `go build ./clients` in `go/`.
 
 ## Results
 
@@ -40,6 +44,21 @@ Measured 2026-11-03, i7-13700HX, in ms. Linux is WSL Ubuntu 24.04, g++ 13 `-O2`,
 | Python, blocking sockets | 448 | 390 |
 
 **What the numbers say:** before, every wait slept at least 1 ms, and on Windows a 1 ms sleep lasts a whole 15.6 ms timer tick. Now a waiting task sleeps until the system says its socket is ready. With a poller thread of its own, each wake-up went through three threads; with the scheduler's thread waiting on the queue itself, it goes through one switch, as in C++. Then the turn passing between tasks (decision 0020) got cheaper: only the next task's thread is woken, and a thread whose turn may come spins for up to 50 µs before it sleeps (at most 4 threads at once), so it sees its turn in well under a microsecond (`runtime/core/src/tasks/turns.rs`). On Linux, Kavach is now 2.8× faster than C++ with blocking sockets: the kernel puts C++'s reader to sleep and wakes it on every trip. On Windows each socket call costs more, and Kavach makes about twice as many as a blocking read (a try that would block, then the readiness queue), so there it is a little slower than Python.
+
+### Windows: completion-based reads and writes, against Go (2026-12-02)
+
+Kavach on Windows now reads and writes sockets through completions, as Go does ([decision 0159](../../docs/decisions/0159-iocp-reads-and-writes-on-windows.md)). *Before* is Kavach at 67d6ddd, *now* at 3d4427ec3 (both `kavach build`, LLVM backend, release runtime); Go 1.22.6. Each figure is the best of 9 runs, in ms, and each cell gives the range over 3 rounds run one after another; the programs ran in turns. Times are whole processes started through `cmd /c start`, which alone takes 50–60 ms (the *start* row). The machine was quiet: 5.7–5.8 GB free and 7–20% CPU load before each run.
+
+- *One core each:* pinned to CPU 2 from the start (`start /affinity 0x4`), `KAVACH_CORES=1`, `GOMAXPROCS=1`.
+- *All cores each:* nothing pinned or set: Kavach has 24 workers and Go's `GOMAXPROCS` is 24. `clients.kav` spawns its tasks with a plain `spawn`, so they share one worker, while Go's goroutines use every core.
+
+| Program | One core: Kavach before | One core: Kavach now | One core: Go | All cores: Kavach before | All cores: Kavach now | All cores: Go |
+|---|---|---|---|---|---|---|
+| start (`cmd /c exit`) | 50–58 | | | 55–60 | | |
+| `pingpong` | 288–299 | 258–277 | 249–254 | 273–286 | 244–253 | 231–240 |
+| `clients` (100 × 100 trips) | 342–343 | 308–317 | 281–289 | 309–319 | 285–293 | 121–130 |
+
+**What the numbers say:** with completions, Kavach is 7–11% faster than before on both programs and both core counts. Without the 50–60 ms the start takes, `pingpong` on one core went from about 240 ms to 210, against Go's 195: about 21 µs a round trip against 20. `clients` on one core is now 10% behind Go. On all cores, Go spreads the 200 goroutines of `clients` over every core, while `clients.kav`'s plain `spawn` keeps them on one: a `spawn cores` version would compare like for like.
 
 ### Many clients at once (`clients`)
 
