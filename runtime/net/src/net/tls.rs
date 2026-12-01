@@ -10,7 +10,7 @@
 //! socket doesn't block, and the readiness queue wakes a task waiting
 //! for it, as for plain TCP (decision 0046).
 
-use super::{DEADLINE, NetFail, Try, fail_of};
+use super::{DEADLINE, NetFail, Try, fail_of, sock};
 use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer, ServerName};
 use rustls::{ConnectionCommon, SideData, StreamOwned};
@@ -22,12 +22,12 @@ use std::sync::{Arc, OnceLock};
 /// An encrypted connection, from either side, over a socket that
 /// doesn't block.
 pub(super) enum Stream {
-    Client(StreamOwned<rustls::ClientConnection, mio::net::TcpStream>),
-    Server(StreamOwned<rustls::ServerConnection, mio::net::TcpStream>),
+    Client(StreamOwned<rustls::ClientConnection, sock::TcpStream>),
+    Server(StreamOwned<rustls::ServerConnection, sock::TcpStream>),
 }
 
 /// The socket under `tls`, to register with the readiness queue.
-pub(super) fn socket(tls: &mut Stream) -> &mut mio::net::TcpStream {
+pub(super) fn socket(tls: &mut Stream) -> &mut sock::TcpStream {
     match tls {
         Stream::Client(t) => &mut t.sock,
         Stream::Server(t) => &mut t.sock,
@@ -160,7 +160,7 @@ pub(super) fn quic_config(protocols: &[String]) -> rustls::ClientConfig {
 /// doesn't block.
 fn finish<C, S>(
     mut tls: StreamOwned<C, TcpStream>,
-) -> Result<StreamOwned<C, mio::net::TcpStream>, NetFail>
+) -> Result<StreamOwned<C, sock::TcpStream>, NetFail>
 where
     C: DerefMut<Target = ConnectionCommon<S>>,
     S: SideData,
@@ -176,7 +176,7 @@ where
     }
     let StreamOwned { conn, sock } = tls;
     sock.set_nonblocking(true).map_err(fail_of)?;
-    Ok(StreamOwned::new(conn, mio::net::TcpStream::from_std(sock)))
+    Ok(StreamOwned::new(conn, sock::TcpStream::from_std(sock)))
 }
 
 /// A TLS connection over `sock` to `host` (the name its certificate must
@@ -211,14 +211,14 @@ pub(super) fn server_handshake(sock: TcpStream, config: ServerTls) -> Result<Str
 /// handshake, which goes on without blocking (`step`): a slow client
 /// holds up no one.
 pub(super) struct Handshake {
-    tls: StreamOwned<rustls::ServerConnection, mio::net::TcpStream>,
+    tls: StreamOwned<rustls::ServerConnection, sock::TcpStream>,
     pub(super) started: std::time::Instant,
     pub(super) peer: String,
 }
 
 /// Starts the server side of a handshake over `sock`.
 pub(super) fn start(
-    sock: mio::net::TcpStream,
+    sock: sock::TcpStream,
     config: &ServerTls,
     peer: String,
 ) -> Result<Handshake, NetFail> {
@@ -233,7 +233,7 @@ pub(super) fn start(
 
 impl Handshake {
     /// The socket, to register with the readiness queue.
-    pub(super) fn socket(&mut self) -> &mut mio::net::TcpStream {
+    pub(super) fn socket(&mut self) -> &mut sock::TcpStream {
         &mut self.tls.sock
     }
 

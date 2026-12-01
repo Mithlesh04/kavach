@@ -10,7 +10,7 @@
 //! does.
 
 use super::connect::on_helper;
-use super::{ClientTls, Connecting, NetFail, Shared, Socket, fail_of, poller, tls};
+use super::{ClientTls, Connecting, NetFail, Shared, Socket, fail_of, poller, sock, tls};
 use std::net::TcpStream;
 
 /// The connection's plain TCP stream, taken out of `conn` and off the
@@ -18,6 +18,14 @@ use std::net::TcpStream;
 fn take_plain(conn: &Shared) -> Result<TcpStream, NetFail> {
     let token = conn.token();
     let stream = conn.with(|s| match std::mem::replace(s, Socket::Closed) {
+        // On Windows, bytes a read brought would miss the handshake.
+        #[cfg(windows)]
+        Socket::Stream(m) if m.reading() => {
+            *s = Socket::Stream(m);
+            Err(NetFail::Failed(
+                "TLS can't start while bytes received are still unread".into(),
+            ))
+        }
         Socket::Stream(mut m) => {
             if let Some(n) = token {
                 poller::deregister(&mut m, n);
@@ -38,13 +46,13 @@ fn take_plain(conn: &Shared) -> Result<TcpStream, NetFail> {
 }
 
 #[cfg(unix)]
-fn into_std(m: mio::net::TcpStream) -> TcpStream {
+fn into_std(m: sock::TcpStream) -> TcpStream {
     TcpStream::from(std::os::fd::OwnedFd::from(m))
 }
 
 #[cfg(windows)]
-fn into_std(m: mio::net::TcpStream) -> TcpStream {
-    TcpStream::from(std::os::windows::io::OwnedSocket::from(m))
+fn into_std(m: sock::TcpStream) -> TcpStream {
+    m.into_std()
 }
 
 /// `conn.start_tls(host, protocols, roots, cert, key)`: the client's side,

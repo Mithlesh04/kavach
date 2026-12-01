@@ -4,8 +4,10 @@
 
 //! A small HTTP/1.1 client for the model call: one POST on a connection
 //! that closes after it. It runs on the call's helper thread, so it may
-//! block; `wait` tries the non-blocking network steps until a deadline.
+//! block; `wait` tries the non-blocking network steps until a deadline,
+//! waiting on the socket's queue between tries.
 
+use crate::net::poller::{self, Ready, Waits, Want};
 use crate::net::{self, NetFail, Try};
 use std::time::Instant;
 
@@ -103,7 +105,7 @@ pub(crate) fn post(
     } else {
         net::connect(&address)
     };
-    let conn = wait(deadline, || connecting.poll())?;
+    let conn = wait(deadline, (&connecting, Want::Any), || connecting.poll())?;
     let mut head = format!(
         "POST {path} HTTP/1.1\r\nhost: {host}\r\ncontent-length: {}\r\nconnection: close\r\n",
         body.len()
@@ -115,9 +117,11 @@ pub(crate) fn post(
     let mut data = head.into_bytes();
     data.extend_from_slice(body);
     let mut sent = 0;
-    wait(deadline, || conn.write(&data, &mut sent))?;
+    wait(deadline, (&conn, conn.wants_write()), || {
+        conn.write(&data, &mut sent)
+    })?;
     let mut reply = Vec::new();
-    while let Some(piece) = wait(deadline, || conn.read())? {
+    while let Some(piece) = wait(deadline, (&conn, conn.wants_read()), || conn.read())? {
         reply.extend(piece);
         if reply.len() > MOST {
             conn.close();
@@ -131,10 +135,18 @@ pub(crate) fn post(
     parse(&reply).map_err(|m| Trouble::Network(m.to_string()))
 }
 
-/// Tries `once` until it is done or fails, or `deadline` passes.
-fn wait<T>(deadline: Instant, mut once: impl FnMut() -> Try<T>) -> Result<T, Trouble> {
+/// Tries `once` until it is done or fails, or `deadline` passes. Between
+/// tries it waits for `ready`'s next event of the kind `want` cares
+/// about: on Windows only a wait on the queue finishes a read or write
+/// in flight (decision 0159).
+fn wait<T>(
+    deadline: Instant,
+    (ready, want): (&dyn Ready, Want),
+    mut once: impl FnMut() -> Try<T>,
+) -> Result<T, Trouble> {
     let mut n = 0;
     loop {
+        let seen = ready.events_for(want);
         match once() {
             Try::Done(v) => return Ok(v),
             Try::Fail(NetFail::Refused) => {
@@ -148,7 +160,10 @@ fn wait<T>(deadline: Instant, mut once: impl FnMut() -> Try<T>) -> Result<T, Tro
                 if Instant::now() >= deadline {
                     return Err(Trouble::TimedOut("the call took too long".into()));
                 }
-                std::thread::sleep(net::backoff(n));
+                match ready.waits() {
+                    Waits::No => std::thread::sleep(net::backoff(n)),
+                    _ => poller::wait_alone(ready, want, seen, Some(deadline)),
+                }
                 n += 1;
             }
         }

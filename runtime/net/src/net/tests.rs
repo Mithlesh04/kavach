@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 /// on a desktop Windows, thousands elsewhere).
 #[test]
 fn a_listener_queues_many_connections_before_accepting() {
-    let (_listener, address) = super::bind_listener("127.0.0.1:0").expect("listens");
+    let (_listener, address) = super::listen::bind_listener("127.0.0.1:0").expect("listens");
     let to = address.parse().expect("an address");
     let started = Instant::now();
     let open: Vec<TcpStream> = (0..180)

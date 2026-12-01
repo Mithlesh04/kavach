@@ -5,9 +5,11 @@
 //! TCP (spec 14.10), the same for the interpreter and native code. Each
 //! operation is tried without blocking. When it can't go on yet, the
 //! caller waits through the scheduler, so other tasks run (spec 9.7) and
-//! a cancelled task stops (9.6), then tries again: a plain TCP socket
+//! a cancelled task stops (9.6), then tries again: a TCP or UDP socket
 //! wakes it when the system says it is ready (`net/poller.rs`, decision
-//! 0046); the others try again after a short sleep (`backoff`).
+//! 0046), or on Windows when its overlapped read or write finished
+//! (`net/iocp.rs`, decision 0159); QUIC tries again after a short sleep
+//! (`backoff`).
 //! Connecting, which may also look the name up and do a TLS handshake
 //! (`net/tls.rs`, decision 0021), runs on a helper thread that the
 //! caller polls the same way. QUIC connections (`net/quic.rs`, decision
@@ -15,6 +17,9 @@
 
 pub mod cert;
 mod connect;
+#[cfg(windows)]
+mod iocp;
+mod listen;
 pub mod poller;
 mod quic;
 mod ready;
@@ -23,11 +28,11 @@ mod tls;
 mod upgrade;
 
 pub use connect::{Connecting, connect, connect_quic, connect_tls};
+pub use listen::{bind, listen, listen_tls};
 pub use tls::ClientTls;
 pub use upgrade::{accept_tls, start_tls};
 
 use std::io::{ErrorKind, Read, Write};
-use std::net::{ToSocketAddrs, UdpSocket};
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -62,15 +67,25 @@ pub fn backoff(n: u32) -> Duration {
     Duration::from_millis(1 << n.min(3))
 }
 
+/// The sockets a task waits on: `mio`'s, which say when they are ready,
+/// or on Windows those whose reads and writes complete (decision 0159).
+mod sock {
+    #[cfg(not(windows))]
+    pub(super) use mio::net::{TcpListener, TcpStream, UdpSocket};
+
+    #[cfg(windows)]
+    pub(super) use super::iocp::{Listener as TcpListener, Stream as TcpStream, Udp as UdpSocket};
+}
+
 enum Socket {
-    Listener(mio::net::TcpListener),
+    Listener(sock::TcpListener),
     /// A listener whose connections speak TLS, with its settings and the
     /// handshakes in progress.
-    TlsListener(mio::net::TcpListener, tls::ServerTls, Vec<tls::Handshake>),
-    Stream(mio::net::TcpStream),
+    TlsListener(sock::TcpListener, tls::ServerTls, Vec<tls::Handshake>),
+    Stream(sock::TcpStream),
     Tls(Box<tls::Stream>),
     Quic(Box<quic::Conn>),
-    Udp(mio::net::UdpSocket),
+    Udp(sock::UdpSocket),
     Closed,
 }
 
@@ -195,113 +210,17 @@ fn attempt<T>(r: std::io::Result<T>) -> Try<T> {
     }
 }
 
-/// One try at a TLS listener's `accept`: new clients join the handshakes
-/// in progress, under the listener's number (`token`), so any of them
-/// moving on wakes the task in `accept`; the first one finished is the
-/// connection.
-fn tls_accept(
-    l: &mut mio::net::TcpListener,
-    config: &tls::ServerTls,
-    pending: &mut Vec<tls::Handshake>,
-    token: Option<usize>,
-) -> Try<Shared> {
-    loop {
-        match l.accept() {
-            Ok((s, peer)) => {
-                let _ = s.set_nodelay(true);
-                if let Ok(mut h) = tls::start(s, config, peer.to_string())
-                    && token.is_none_or(|n| poller::register_as(h.socket(), n))
-                {
-                    pending.push(h);
-                }
-            }
-            Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::Interrupted) => break,
-            Err(e) if pending.is_empty() => return Try::Fail(fail_of(e)),
-            Err(_) => break,
-        }
-    }
-    let mut i = 0;
-    while i < pending.len() {
-        match pending[i].step() {
-            Try::Done(()) => {
-                let mut h = pending.remove(i);
-                let token = token.and_then(|n| poller::move_to_own(h.socket(), n));
-                let address = h.peer.clone();
-                return Try::Done(Shared {
-                    socket: Mutex::new(Socket::Tls(Box::new(h.finished()))),
-                    address,
-                    token: std::sync::atomic::AtomicUsize::new(token.unwrap_or(0)),
-                });
-            }
-            Try::Wait if pending[i].started.elapsed() < DEADLINE => i += 1,
-            // Failed, or too slow: dropped.
-            _ => drop(pending.remove(i)),
-        }
-    }
-    Try::Wait
-}
-
-fn mio_stream(s: mio::net::TcpStream, address: String) -> Shared {
-    let _ = s.set_nodelay(true);
-    Shared::new(Socket::Stream(s), address)
-}
-
-/// `net.listen(address)`.
-pub fn listen(address: &str) -> Result<Shared, NetFail> {
-    let (l, address) = bind_listener(address).map_err(fail_of)?;
-    Ok(Shared::new(Socket::Listener(l), address))
-}
-
-/// A listening socket at `address`, and the address it got. Connections
-/// not accepted yet wait in the longest queue the system allows (decision
-/// 0079): Rust's `bind` asks for 128 places, and the system drops those
-/// past it, which try again only after a second or more.
-fn bind_listener(address: &str) -> std::io::Result<(mio::net::TcpListener, String)> {
-    use socket2::{Domain, Protocol, Socket as Raw, Type};
-    let at = address_of(address)?;
-    let raw = Raw::new(Domain::for_address(at), Type::STREAM, Some(Protocol::TCP))?;
-    // As Rust's `bind` does: a port can be listened on again at once.
-    #[cfg(unix)]
-    raw.set_reuse_address(true)?;
-    raw.bind(&at.into())?;
-    raw.listen(i32::MAX)?;
-    raw.set_nonblocking(true)?;
-    let l = std::net::TcpListener::from(raw);
-    let address = l
-        .local_addr()
-        .map_or(address.to_string(), |a| a.to_string());
-    Ok((mio::net::TcpListener::from_std(l), address))
-}
-
-/// The address `to` names (`host:port`), looked up when it is a name.
-fn address_of(to: &str) -> std::io::Result<std::net::SocketAddr> {
-    to.to_socket_addrs()?
-        .next()
-        .ok_or_else(|| std::io::Error::new(ErrorKind::NotFound, "no such host"))
-}
-
-/// `net.bind(address)`: a UDP socket.
-pub fn bind(address: &str) -> Result<Shared, NetFail> {
-    let u = UdpSocket::bind(address).map_err(fail_of)?;
-    u.set_nonblocking(true).map_err(fail_of)?;
-    let address = u
-        .local_addr()
-        .map_or(address.to_string(), |a| a.to_string());
-    Ok(Shared::new(
-        Socket::Udp(mio::net::UdpSocket::from_std(u)),
-        address,
-    ))
-}
-
 impl Shared {
     /// One try at `sock.send(data, to)`: the whole datagram, or nothing.
     pub fn send_to(&self, data: &[u8], to: &str) -> Try<()> {
         self.with(|s| match s {
-            Socket::Udp(u) => match attempt(address_of(to).and_then(|a| u.send_to(data, a))) {
-                Try::Done(_) => Try::Done(()),
-                Try::Wait => Try::Wait,
-                Try::Fail(f) => Try::Fail(f),
-            },
+            Socket::Udp(u) => {
+                match attempt(listen::address_of(to).and_then(|a| u.send_to(data, a))) {
+                    Try::Done(_) => Try::Done(()),
+                    Try::Wait => Try::Wait,
+                    Try::Fail(f) => Try::Fail(f),
+                }
+            }
             _ => Try::Fail(NetFail::Failed("not a UDP socket".into())),
         })
     }
@@ -332,9 +251,11 @@ impl Shared {
         let token = self.token();
         self.with(|s| match s {
             Socket::Listener(l) => {
-                attempt(l.accept()).map(|(s, peer)| mio_stream(s, peer.to_string()))
+                attempt(l.accept()).map(|(s, peer)| listen::tcp_stream(s, peer.to_string()))
             }
-            Socket::TlsListener(l, config, pending) => tls_accept(l, config, pending, token),
+            Socket::TlsListener(l, config, pending) => {
+                listen::tls_accept(l, config, pending, token)
+            }
             _ => Try::Fail(NetFail::Failed("not listening".into())),
         })
     }
@@ -342,6 +263,11 @@ impl Shared {
     /// One try at `conn.read()`: `None` once the other side has closed.
     pub fn read(&self) -> Try<Option<Vec<u8>>> {
         self.with(|s| match s {
+            // The bytes are in the read's own buffer already.
+            #[cfg(windows)]
+            Socket::Stream(st) => attempt(st.with_unread(|b| (b.len(), b.to_vec())))
+                .map(|bytes| (!bytes.is_empty()).then_some(bytes)),
+            #[cfg_attr(windows, allow(unreachable_patterns))]
             Socket::Stream(_) | Socket::Tls(_) => {
                 let tried = read_into(|buf| {
                     let n = match s {
@@ -439,22 +365,6 @@ impl Shared {
     pub fn read_stream(&self, stream: u64) -> Try<Option<Vec<u8>>> {
         self.quic(|q| q.read(stream))
     }
-}
-
-/// `net.listen_tls(address, cert, key, protocols, clients)`.
-pub fn listen_tls(
-    address: &str,
-    cert: &str,
-    key: &str,
-    protocols: &[String],
-    clients: &str,
-) -> Result<Shared, NetFail> {
-    let config = tls::server_config(cert, key, protocols, clients)?;
-    let (l, address) = bind_listener(address).map_err(fail_of)?;
-    Ok(Shared::new(
-        Socket::TlsListener(l, config, Vec::new()),
-        address,
-    ))
 }
 
 thread_local! {

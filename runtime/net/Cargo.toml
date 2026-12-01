@@ -10,8 +10,6 @@ publish = false
 [dependencies]
 bytes = "1"
 kavach-runtime-core = { path = "../core" }
-# The I/O event loop (decision 0046): epoll, kqueue and IOCP.
-mio = { version = "1", features = ["os-poll", "net"] }
 quinn-proto = { version = "0.11", default-features = false, features = ["rustls", "ring"] }
 # TLS (decision 0021): rustls with ring, and Mozilla's root certificates.
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
@@ -24,6 +22,15 @@ argon2 = { version = "0.5", default-features = false, features = ["alloc", "pass
 x509-cert = { version = "0.2", default-features = false }
 socket2 = "0.6"
 webpki-roots = "0.26"
+
+# The I/O event loop (decision 0046): epoll and kqueue.
+[target.'cfg(not(windows))'.dependencies]
+mio = { version = "1", features = ["os-poll", "net"] }
+
+# Completion-based socket I/O on Windows (decision 0159); the native
+# runtime and runtime/process use the same version.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Networking_WinSock", "Win32_Storage_FileSystem", "Win32_System_IO"] }
 
 [lints]
 workspace = true

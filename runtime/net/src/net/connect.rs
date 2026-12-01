@@ -8,7 +8,7 @@
 //! readiness queue in case the scheduler's thread waits on it.
 
 use super::poller::{self, Ready, Waits, Waker};
-use super::{ClientTls, DEADLINE, NetFail, Shared, Socket, Try, fail_of, quic, tls};
+use super::{ClientTls, DEADLINE, NetFail, Shared, Socket, Try, fail_of, quic, sock, tls};
 use std::io;
 use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::sync::{Arc, Mutex, mpsc};
@@ -59,7 +59,7 @@ fn connect_with(address: &str, tls: Option<(Vec<String>, ClientTls)>) -> Connect
             let Some((protocols, extra)) = &tls else {
                 s.set_nonblocking(true).map_err(fail_of)?;
                 let _ = s.set_nodelay(true);
-                return Ok(Socket::Stream(mio::net::TcpStream::from_std(s)));
+                return Ok(Socket::Stream(sock::TcpStream::from_std(s)));
             };
             let host = to.rsplit_once(':').map_or(to.as_str(), |(h, _)| h);
             Ok(Socket::Tls(Box::new(tls::handshake(

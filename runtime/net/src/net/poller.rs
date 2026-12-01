@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! The I/O event loop (decision 0046): the system's readiness queue
-//! (epoll on Linux, kqueue on macOS, IOCP on Windows, through `mio`)
-//! wakes the tasks waiting for a socket.
+//! The I/O event loop (decision 0046): the system wakes the tasks
+//! waiting for a socket. On Linux and macOS it is the readiness queue
+//! (epoll, kqueue) through `mio` (`poller/readiness.rs`); on Windows,
+//! a completion port of our own (decision 0159, `iocp/port.rs`), whose
+//! finished reads and writes count as events the same way.
 //!
 //! There is no thread of its own. A thread with nothing else to do waits
 //! on the queue: the scheduler's, when no task is ready but some wait for
@@ -25,8 +27,16 @@
 //! event comes when a socket changes, which is why a task waits only
 //! after an operation said it would block.
 
-use mio::event::Source;
-use mio::{Events, Interest, Poll, Registry, Token};
+#[cfg(not(windows))]
+mod readiness;
+#[cfg(not(windows))]
+use readiness as sys;
+
+#[cfg(windows)]
+use super::iocp::port as sys;
+
+pub use sys::Source;
+
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -114,14 +124,21 @@ impl Looks {
     }
 }
 
-/// The token of `Poller::interrupt`: sockets count from 1.
-const INTERRUPT: Token = Token(0);
+/// What one look at the queue saw of one socket, numbered `n`: whether
+/// it can be read (or was closed, or failed) and written. Number 0 is an
+/// interrupt from another thread (`interrupt`); sockets count from 1.
+pub(super) struct Seen {
+    pub(super) n: usize,
+    pub(super) read: bool,
+    pub(super) write: bool,
+}
 
 struct Poller {
-    queue: Mutex<(Poll, Events, Looks)>,
-    /// Ends a wait on the queue early: for an event from another thread.
-    interrupt: mio::Waker,
-    registry: Registry,
+    /// The queue, what its last look saw, and whether looks find things.
+    queue: Mutex<(sys::Queue, Vec<Seen>, Looks)>,
+    /// Registers sockets, and ends a wait on the queue early: for an
+    /// event from another thread.
+    registry: sys::Registry,
     next: AtomicUsize,
     sockets: Mutex<HashMap<usize, Entry>>,
 }
@@ -167,12 +184,9 @@ fn pollers() -> Option<&'static [Poller]> {
 }
 
 fn make() -> Option<Poller> {
-    let poll = Poll::new().ok()?;
-    let registry = poll.registry().try_clone().ok()?;
-    let interrupt = mio::Waker::new(poll.registry(), INTERRUPT).ok()?;
+    let (queue, registry) = sys::make()?;
     Some(Poller {
-        queue: Mutex::new((poll, Events::with_capacity(256), Looks::default())),
-        interrupt,
+        queue: Mutex::new((queue, Vec::with_capacity(256), Looks::default())),
         registry,
         next: AtomicUsize::new(1),
         sockets: Mutex::new(HashMap::new()),
@@ -182,6 +196,13 @@ fn make() -> Option<Poller> {
 /// The poller of this thread's worker.
 fn poller() -> Option<&'static Poller> {
     pollers()?.get(kavach_runtime_core::tasks::this_worker())
+}
+
+/// The registry of this thread's worker: on Windows, a socket joins the
+/// completion port of the worker that first reads or writes on it.
+#[cfg(windows)]
+pub(super) fn registry_here() -> Option<&'static sys::Registry> {
+    poller().map(|p| &p.registry)
 }
 
 /// The poller of worker `w`, once they are made.
@@ -220,7 +241,7 @@ fn idle_on(w: usize, timeout: Option<Duration>) {
     let mut woken: Vec<Waker> = Vec::new();
     {
         let mut queue = p.queue.lock().unwrap_or_else(|e| e.into_inner());
-        let (poll, events, looks) = &mut *queue;
+        let (queue, seen, looks) = &mut *queue;
         // A reply often comes within the look, and going to sleep and
         // waking cost more than the look does.
         let look = match timeout {
@@ -232,13 +253,13 @@ fn idle_on(w: usize, timeout: Option<Duration>) {
         if !look.is_zero() {
             let until = Instant::now() + look;
             loop {
-                if poll.poll(events, Some(Duration::ZERO)).is_err() {
+                if queue.wait(Some(Duration::ZERO), seen).is_err() {
                     return;
                 }
-                // Only an event a task waits for ends the look: on
-                // Windows a socket that waits to read also says it is
-                // writable, which wakes no one.
-                found = take_events(p, events, &mut woken);
+                // Only an event a task waits for ends the look: a socket
+                // that waits to read may also say it is writable, which
+                // wakes no one.
+                found = take_events(p, seen, &mut woken);
                 if found || Instant::now() >= until {
                     break;
                 }
@@ -248,10 +269,10 @@ fn idle_on(w: usize, timeout: Option<Duration>) {
         }
         if !found {
             let left = timeout.map(|t| t.saturating_sub(look));
-            if poll.poll(events, left).is_err() {
+            if queue.wait(left, seen).is_err() {
                 return;
             }
-            take_events(p, events, &mut woken);
+            take_events(p, seen, &mut woken);
         }
     }
     for wake in woken {
@@ -259,30 +280,27 @@ fn idle_on(w: usize, timeout: Option<Duration>) {
     }
 }
 
-/// Counts `events` on their sockets and adds the wakers of the tasks
-/// they are for to `woken`. Whether any woke a task, or ended the wait
-/// for another thread (`interrupt`).
-fn take_events(p: &Poller, events: &Events, woken: &mut Vec<Waker>) -> bool {
-    if events.is_empty() {
+/// Counts what the queue `seen` on its sockets, and adds the wakers of
+/// the tasks they are for to `woken`. Whether any woke a task, or ended
+/// the wait for another thread (`interrupt`).
+fn take_events(p: &Poller, seen: &[Seen], woken: &mut Vec<Waker>) -> bool {
+    if seen.is_empty() {
         return false;
     }
     let before = woken.len();
     let mut interrupted = false;
     let mut all = sockets(p);
-    for e in events.iter() {
-        interrupted |= e.token() == INTERRUPT;
-        let Some(entry) = all.get_mut(&e.token().0) else {
+    for e in seen {
+        interrupted |= e.n == 0;
+        let Some(entry) = all.get_mut(&e.n) else {
             continue;
         };
-        let failed = e.is_error();
-        let read = e.is_readable() || e.is_read_closed() || failed;
-        let write = e.is_writable() || e.is_write_closed() || failed;
         entry.events += 1;
-        entry.reads += u64::from(read);
-        entry.writes += u64::from(write);
+        entry.reads += u64::from(e.read);
+        entry.writes += u64::from(e.write);
         let wanted = match entry.waiter.as_ref().map(|(_, w)| *w) {
-            Some(Want::Read) => read,
-            Some(Want::Write) => write,
+            Some(Want::Read) => e.read,
+            Some(Want::Write) => e.write,
             _ => true,
         };
         if wanted && let Some((wake, _)) = entry.waiter.take() {
@@ -298,8 +316,7 @@ pub fn register(source: &mut impl Source) -> Option<usize> {
     let p = poller()?;
     let n = number(p, kavach_runtime_core::tasks::this_worker());
     sockets(p).insert(n, Entry::default());
-    let interest = Interest::READABLE | Interest::WRITABLE;
-    if p.registry.register(source, Token(n), interest).is_err() {
+    if !p.registry.register(source, n) {
         sockets(p).remove(&n);
         return None;
     }
@@ -309,8 +326,7 @@ pub fn register(source: &mut impl Source) -> Option<usize> {
 /// Registers `source` under socket `n`'s number, so its events count as
 /// `n`'s: a TLS listener's handshakes in progress wake its `accept`.
 pub fn register_as(source: &mut impl Source, n: usize) -> bool {
-    let interest = Interest::READABLE | Interest::WRITABLE;
-    poller_of(n).is_some_and(|p| p.registry.register(source, Token(n), interest).is_ok())
+    poller_of(n).is_some_and(|p| p.registry.register(source, n))
 }
 
 /// Gives `source`, registered under socket `under`'s number, a number of
@@ -319,8 +335,7 @@ pub fn move_to_own(source: &mut impl Source, under: usize) -> Option<usize> {
     let p = poller_of(under)?;
     let n = number(p, under & WORKER_MASK);
     sockets(p).insert(n, Entry::default());
-    let interest = Interest::READABLE | Interest::WRITABLE;
-    if p.registry.reregister(source, Token(n), interest).is_err() {
+    if !p.registry.reregister(source, n) {
         sockets(p).remove(&n);
         return None;
     }
@@ -336,12 +351,13 @@ pub fn is_here(n: usize) -> bool {
 /// gives its new number, or `None` when it couldn't move (then it stays).
 pub fn move_here(source: &mut impl Source, n: usize) -> Option<usize> {
     let (from, to) = (poller_of(n)?, poller()?);
-    from.registry.deregister(source).ok()?;
+    if !from.registry.deregister(source) {
+        return None;
+    }
     sockets(from).remove(&n);
     let m = number(to, kavach_runtime_core::tasks::this_worker());
     sockets(to).insert(m, Entry::default());
-    let interest = Interest::READABLE | Interest::WRITABLE;
-    if to.registry.register(source, Token(m), interest).is_err() {
+    if !to.registry.register(source, m) {
         sockets(to).remove(&m);
         return None;
     }
@@ -391,7 +407,7 @@ pub fn interrupt() {
 /// Ends a wait on worker `w`'s queue now.
 fn interrupt_on(w: usize) {
     if let Some(p) = poller_on(w) {
-        let _ = p.interrupt.wake();
+        p.registry.interrupt();
     }
 }
 
@@ -423,7 +439,7 @@ pub fn wait_alone(r: &dyn Ready, want: Want, seen: u64, at: Option<Instant>) {
 /// (a plain connection that starts TLS) and will be registered again.
 pub fn deregister(source: &mut impl Source, n: usize) {
     if let Some(p) = poller_of(n) {
-        let _ = p.registry.deregister(source);
+        p.registry.deregister(source);
         sockets(p).remove(&n);
     }
 }
