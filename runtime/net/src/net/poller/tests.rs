@@ -4,7 +4,9 @@
 
 //! The readiness queue's looks, and which events end them.
 
+use super::idle::{LOOK_AGAIN, LOOK_MISSES, take_events};
 use super::*;
+use std::time::{Duration, Instant};
 
 #[test]
 fn looks_stop_when_they_find_nothing_and_start_again_when_they_do() {
