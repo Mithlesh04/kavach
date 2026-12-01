@@ -70,6 +70,7 @@ mod json;
 mod json_texts;
 mod lambdas;
 mod list_keys;
+mod literal_values;
 mod literals;
 mod loop_place;
 mod method_names;

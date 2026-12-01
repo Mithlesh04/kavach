@@ -18,6 +18,7 @@ mod git_fetch;
 mod grants;
 mod indexing;
 mod limits;
+mod literal_values;
 mod lock_file;
 mod operators;
 mod options;
@@ -43,6 +44,7 @@ pub use embeds::{Embedded, LARGE};
 use kavach_ast::{File, Item, Span};
 pub use kavach_checker::{AiModel, Prim, Ty, show_type, type_member_lines};
 use kavach_resolver::Resolution;
+pub use literal_values::Constant;
 pub use options::Options;
 pub use project::{Source, SourceFile, project_sources};
 use render::render_at;
@@ -137,6 +139,10 @@ pub struct Compiled {
     /// Each tagged literal, for its tag's checker (spec 10.15), which the
     /// interpreter runs (`kavach_interp::check_literals`).
     pub literal_uses: Vec<kavach_checker::LiteralUse>,
+    /// The value each literal's checker gave, by the literal's text's span,
+    /// when its checker gives one (decision 0163). Set once, by
+    /// `kavach_interp::check_literals`.
+    pub literal_values: std::sync::OnceLock<HashMap<(u32, u32), Constant>>,
     /// Numbers in types (spec 2.9): limits, checks and number arguments.
     pub numbers: kavach_checker::Settled,
     /// Each `f.unfreeze(key: k)`, by span: the key is checked while
@@ -465,6 +471,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         full_asks: checked.full_asks,
         ai_prices: std::sync::OnceLock::new(),
         literal_uses: checked.literal_uses,
+        literal_values: std::sync::OnceLock::new(),
         numbers: checked.numbers,
         sealed_unfreezes: (checked.frozen_calls.iter())
             .filter(|(_, c)| **c == kavach_checker::FrozenCall::Unfreeze(true))

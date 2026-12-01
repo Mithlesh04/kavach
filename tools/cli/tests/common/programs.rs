@@ -40,10 +40,15 @@ pub fn runnable(path: &Path, src: &str) -> Option<kavach_driver::Compiled> {
     if src.contains("// expect compile error") || src.contains("// expect test") {
         return None;
     }
-    let compiled = match kavach_driver::project_sources(path) {
+    let mut compiled = match kavach_driver::project_sources(path) {
         Some(sources) => kavach_driver::compile_sources(sources, Options::default()),
         None => compile(src, &path.to_string_lossy(), Options::default()),
     };
+    // Tagged literals, checked as `kavach` checks them (spec 10.15).
+    if !compiled.has_errors() {
+        let found = kavach_interp::check_literals(&compiled);
+        compiled.messages.extend(found);
+    }
     (!compiled.has_errors()).then_some(compiled)
 }
 

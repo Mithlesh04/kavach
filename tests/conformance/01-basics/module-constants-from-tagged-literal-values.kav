@@ -1,0 +1,43 @@
+// Rule: A module constant made from a tagged literal whose checker gives the value is made from constants at each read, with no checking or reading of its text.
+// Spec: 1.13
+// expect output: 30000
+// expect output: Shadow(depth: 2)
+// expect output: ["red", "blue"]
+
+pub type Shade = Light | Shadow(depth: Int)
+
+pub type Theme {
+    pub size: Int
+    pub shade: Shade
+    pub names: [String]
+}
+
+pub literal theme: Theme check read_theme
+
+/// `size;depth;name,name`: the text is read only here.
+fn read_theme(text: String) -> Theme ! [LiteralProblem] {
+    const parts = text.split(";")
+    if parts.len() != 3 {
+        fail [LiteralProblem(at: 0, length: text.len(), message: "a theme is `size;depth;names`")]
+    }
+    const size = Int(parts[0]) catch _ => fail [LiteralProblem(at: 0, message: "the size isn't a number")]
+    const depth = Int(parts[1]) catch _ => fail [LiteralProblem(at: 0, message: "the depth isn't a number")]
+    const shade = if depth == 0 { Shade.Light } else { Shade.Shadow(depth: depth) }
+    Theme(size: size, shade: shade, names: parts[2].split(","))
+}
+
+const dark = theme"3;2;red,blue"
+
+fn size_of() -> Int {
+    dark.size
+}
+
+fn main() {
+    let total = 0
+    for _ in 0..10000 {
+        total += size_of()
+    }
+    print(total)
+    print(dark.shade)
+    print(dark.names)
+}

@@ -39,6 +39,8 @@ pub struct LiteralUse {
     pub pieces: Vec<String>,
     /// Each `{…}`, in order.
     pub holes: Vec<crate::tagged_templates::Hole>,
+    /// The checker gives the literal's value (decision 0163).
+    pub gives: bool,
 }
 
 impl Checker<'_> {
@@ -74,7 +76,12 @@ impl Checker<'_> {
             ),
             _ => false,
         };
-        if !holds_text {
+        // A checker that gives the value (decision 0163): any type a
+        // constant can hold, which needn't hold the text.
+        let gives = self.gives_value(tag.check);
+        if gives {
+            self.check_value_tag(l, &tag.ty);
+        } else if !holds_text {
             self.error(l.ty.span, format!("the tag `{}` makes a record whose first field is its text, a `String` (spec 10.15)", l.name.name));
         }
         let problems = Ty::List(Box::new(self.builtin_ty("LiteralProblem")));
@@ -86,15 +93,17 @@ impl Checker<'_> {
         let fits = fits.is_some_and(|sig| {
             sig.params.len() == 1
                 && sig.params[0].ty == Ty::Prim(Prim::String)
-                && sig.ret == problems
-                && sig.errors.is_none()
+                && match &sig.errors {
+                    None => sig.ret == problems,
+                    Some(errors) => *errors == problems && sig.ret == tag.ty,
+                }
                 && sig.uses.is_empty()
                 && sig.generics.is_empty()
         });
         if !fits {
-            self.error(l.check.span, format!("`{}` checks the text of `{}` literals: it must be `fn {}(text: String) -> [LiteralProblem]`, with no `!` and no `uses`, as it runs while the program is compiled (spec 10.15)", l.check.name, l.name.name, l.check.name));
+            self.error(l.check.span, format!("`{}` checks the text of `{}` literals: it must be `fn {}(text: String) -> [LiteralProblem]`, or `-> {} ! [LiteralProblem]` to give the value, with no `uses`, as it runs while the program is compiled (spec 10.15)", l.check.name, l.name.name, l.check.name, self.show(&tag.ty)));
         }
-        if let Some(p) = &l.param {
+        if let Some(p) = l.param.as_ref().filter(|_| !gives) {
             self.check_param(l, p, &tag);
         }
     }
@@ -145,6 +154,7 @@ impl Checker<'_> {
                 param: found.param,
                 pieces,
                 holes,
+                gives: self.gives_value(Some(check)),
             });
         }
         found.ty

@@ -1,0 +1,21 @@
+// Rule: When a checker that gives the value fails, each problem it fails with is a compile error, even one marked `warning`.
+// Spec: 10.15
+// expect compile error
+
+pub type Size {
+    pub width: Int
+    pub height: Int
+}
+
+pub literal size: Size check read_size
+
+fn read_size(text: String) -> Size ! [LiteralProblem] {
+    if text.contains("x") {
+        return Size(width: 1, height: 1)
+    }
+    fail [LiteralProblem(at: 0, message: "a size is `width x height`", warning: true)]
+}
+
+fn main() {
+    print(size"1280".width)          // error: from read_size, though marked a warning
+}

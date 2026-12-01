@@ -69,6 +69,10 @@ impl<'a> Interp<'a> {
             ExprKind::None => Ok(Value::None),
             // `sql"…"` (spec 10.15): its tag's record, holding the text.
             ExprKind::Tagged { args, .. } => {
+                // A tag whose checker gave the value (decision 0163).
+                if let Some(value) = self.literal_value(args, e.span) {
+                    return value;
+                }
                 let def = match self.c.expr_types.get(&(e.span.start, e.span.end)) {
                     Some(kavach_checker::Ty::Adt(def, _)) => *def,
                     _ => return Err(self.panic("this tagged literal has no type", e.span)),

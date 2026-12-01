@@ -137,7 +137,13 @@ fn compile(
     let sources = (sources.iter().zip(texts))
         .map(|((s, _), text)| Source { text, ..s.clone() })
         .collect();
-    kavach_driver::compile_sources(sources, options)
+    let mut compiled = kavach_driver::compile_sources(sources, options);
+    // Tagged literals, checked as `kavach` checks them (spec 10.15).
+    if !compiled.has_errors() {
+        let found = kavach_interp::check_literals(&compiled);
+        compiled.messages.extend(found);
+    }
+    compiled
 }
 
 /// The first compile error in `c`, and the test whose body it is in.

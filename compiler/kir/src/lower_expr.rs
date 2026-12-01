@@ -84,6 +84,10 @@ impl<'a> Lowerer<'a> {
         }
         // `sql"…"` (spec 10.15): its tag's record, holding the text.
         if let ExprKind::Tagged { args, .. } = &e.kind {
+            // A tag whose checker gave the value (decision 0163).
+            if let Some(value) = self.literal_value(args, ty, line, e.span) {
+                return value;
+            }
             let def = self
                 .shapes
                 .def_of(ty)

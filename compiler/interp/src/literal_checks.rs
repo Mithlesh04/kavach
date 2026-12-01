@@ -17,6 +17,8 @@ impl Interp<'_> {
     pub(crate) fn literal_problems(&mut self) -> Vec<Message> {
         let c = self.c;
         let mut out = Vec::new();
+        // The values of the literals whose checker gives one (0163).
+        let mut values = std::collections::HashMap::new();
         for u in &c.literal_uses {
             let Some(f) = self.fns.get(&u.check).copied() else {
                 continue;
@@ -52,6 +54,34 @@ impl Interp<'_> {
             let result = self.call_fn(f, None, vec![(None, arg)], whole);
             self.step_limit = None;
             let items = match result {
+                Ok(value) if u.gives => {
+                    match crate::literal_values::constant(&value) {
+                        Some(found) => {
+                            values.insert((u.span.start, u.span.end), found);
+                        }
+                        None => out.push(Message {
+                            severity: Severity::Error,
+                            code: "literal",
+                            text: format!("the checker of `{}` gave a value a constant can't hold (spec 10.15)", u.tag),
+                            span: whole,
+                        }),
+                    }
+                    continue;
+                }
+                // A checker that gives the value fails with its problems.
+                Err(Flow::Fail(Value::List(items))) if u.gives && !items.is_empty() => items,
+                Err(Flow::Fail(_)) if u.gives => {
+                    out.push(Message {
+                        severity: Severity::Error,
+                        code: "literal",
+                        text: format!(
+                            "the checker of `{}` failed with no problem (spec 10.15)",
+                            u.tag
+                        ),
+                        span: whole,
+                    });
+                    continue;
+                }
                 Ok(Value::List(items)) => items,
                 Ok(_) => continue,
                 Err(Flow::Panic(why, _)) => {
@@ -79,7 +109,8 @@ impl Interp<'_> {
                     Some(Value::Str(s)) => s.to_string(),
                     _ => String::new(),
                 };
-                let warning = matches!(get("warning"), Some(Value::Bool(true)));
+                // A failed literal has no value: each problem is an error.
+                let warning = !u.gives && matches!(get("warning"), Some(Value::Bool(true)));
                 // Characters of the text to bytes of the source.
                 let (at, length) = (int("at"), int("length").max(1));
                 let place = |i: usize| text_start as usize + byte_of(&u.text, i);
@@ -109,6 +140,7 @@ impl Interp<'_> {
                 });
             }
         }
+        let _ = c.literal_values.set(values);
         out
     }
 }

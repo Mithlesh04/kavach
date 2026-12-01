@@ -1,0 +1,17 @@
+// Rule: The type a checker gives must be one a constant can be made of: whole numbers, `Float`, `Float32`, `Bool`, `Char`, `String`, lists, and records and unions of these.
+// Spec: 10.15
+// expect compile error
+
+pub type Style {
+    pub rules: {String: String}
+}
+
+pub literal css: Style check read_css        // error: a constant can't hold a `{String: String}`
+
+fn read_css(text: String) -> Style ! [LiteralProblem] {
+    Style(rules: {"text": text})
+}
+
+fn main() {
+    print(css"color: red".rules.len())
+}

@@ -1,0 +1,22 @@
+// Rule: A tag whose checker gives the value takes no `param`.
+// Spec: 10.15
+// expect compile error
+
+pub type Size {
+    pub width: Int
+    params: [Int] = []
+}
+
+pub literal size: Size check read_size param numbered     // error: no `param`
+
+fn read_size(text: String) -> Size ! [LiteralProblem] {
+    Size(width: text.len())
+}
+
+fn numbered(n: Int) -> String {
+    `${n}`
+}
+
+fn main() {
+    print(size"12".width)
+}

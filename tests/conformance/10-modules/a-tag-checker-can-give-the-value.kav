@@ -1,0 +1,38 @@
+// Rule: A tag's checker may be `fn f(text: String) -> T ! [LiteralProblem]`: it runs when the program is compiled, its value is the literal's value, and when the program runs the checker doesn't run again.
+// Spec: 10.15
+// expect output: 1280 by 720
+// expect output: 1280 by 720
+// expect output: 640 by 480
+// expect no stderr
+
+pub type Size {
+    pub width: Int
+    pub height: Int
+}
+
+pub literal size: Size check read_size
+
+/// `debug` prints when the interpreter runs this, so a call while the
+/// program runs would show on standard error.
+fn read_size(text: String) -> Size ! [LiteralProblem] {
+    debug(`checking {text}`)
+    const parts = text.split("x")
+    if parts.len() != 2 {
+        fail [LiteralProblem(at: 0, length: text.len(), message: "a size is `width x height`")]
+    }
+    const width = Int(parts[0]) catch _ => fail [LiteralProblem(at: 0, message: "the width isn't a number")]
+    const height = Int(parts[1]) catch _ => fail [LiteralProblem(at: 0, message: "the height isn't a number")]
+    Size(width: width, height: height)
+}
+
+fn show(s: Size) -> String {
+    `{s.width} by {s.height}`
+}
+
+fn main() {
+    for _ in 0..2 {
+        const window = size"1280x720"
+        print(show(window))
+    }
+    print(show(size"640x480"))
+}

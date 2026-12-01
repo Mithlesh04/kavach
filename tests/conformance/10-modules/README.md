@@ -62,6 +62,10 @@ Conformance tests for spec chapter [10. Modules and packages](../../../docs/spec
 | 10.15 | [tagged-templates-read-escapes.kav](tagged-templates-read-escapes.kav) | A tagged template reads escapes and spans lines as every template does. | runs |
 | 10.15 | [a-tag-checker-sees-the-placeholders.kav](a-tag-checker-sees-the-placeholders.kav) | The checker reads the text with the placeholders in; a problem in one is shown at its `{…}`. | warning |
 | 10.15 | [quoted-tagged-literals-stay-raw.kav](quoted-tagged-literals-stay-raw.kav) | `sql"…"` stays exactly what is written, with `params: []`, even when its tag takes parameters. | runs |
+| 10.15 | [a-tag-checker-can-give-the-value.kav](a-tag-checker-can-give-the-value.kav) | A checker `fn(text: String) -> T ! [LiteralProblem]` gives the literal's value when the program is compiled; it doesn't run again when the program runs. | runs |
+| 10.15 | [a-failed-value-checker-is-an-error.kav](a-failed-value-checker-is-an-error.kav) | Each problem a checker that gives the value fails with is a compile error, even one marked `warning`. | compile error |
+| 10.15 | [a-tag-value-must-be-a-constant.kav](a-tag-value-must-be-a-constant.kav) | The type a checker gives must be one a constant can be made of; a map is not. | compile error |
+| 10.15 | [a-tag-that-gives-its-value-takes-no-param.kav](a-tag-that-gives-its-value-takes-no-param.kav) | A tag whose checker gives the value takes no `param`. | compile error |
 | 10.1, 1.13 | [pub-consts-are-read-from-other-modules/](pub-consts-are-read-from-other-modules/src/main.kav) | A `pub const` is read from other modules; one without `pub` stays in its module. | runs |
 | 14.32, 10.1 | [a-modules-members-are-what-it-offers/](a-modules-members-are-what-it-offers/src/main.kav) | `m.members()` of a program's own module lists what it offers to the code that uses it: its `pub` functions, types and constants, sorted by name, not its private ones. | runs |
 | 10.1 | [pub-out-is-only-for-libraries.kav](pub-out-is-only-for-libraries.kav) | `pub(out)` offers a name to other packages, so in an application it is a compile error. | compile error |
