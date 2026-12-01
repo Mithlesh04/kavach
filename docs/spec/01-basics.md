@@ -456,7 +456,7 @@ print(notes)
 The difference keeps a script's first line, `const text = try fs.read_text(path)`, as natural as it reads, while a program with `fn main` has one kind of top-level `const` only.
 
 - A `let` at the top level is a statement of `main` (1.3), and so is every other statement there. A function can't read it, as it is a variable of `main`: the error says so, and to make it a `const` or pass it as an argument. So is a `const` that names several values at once (`const (a, b) = pair()`).
-- In a native program, a read works the value out again, giving the same value, since nothing it uses can change; the interpreter keeps it. Either way, every constant the program reads is worked out once before `main`, so a panic in one comes first.
+- In a native program, a read works the value out again, giving the same value, since nothing it uses can change; the interpreter keeps it. A tagged literal whose checker gives the value (10.15) is made again from constants, with no checking or reading of its text. Either way, every constant the program reads is worked out once before `main`, so a panic in one comes first.
 - Its name is `snake_case`, as any value's (1.5): `const COUNT = 10` is an error that says so.
 - A panic while working one out stops the program before `main` starts, with the constant's line.
 

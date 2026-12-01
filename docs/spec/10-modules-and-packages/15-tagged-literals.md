@@ -52,6 +52,35 @@ fn orders_of(db: Client, owner: String, newest: Int) -> [Order] ! PgError uses N
 ```
 
 - **Checking.** The compiler runs `f` on each literal's text. Each problem is reported at its place in the literal: an error, or a warning when its `warning` is true. In a literal over lines, `at` counts characters of the text the checker gets, with the common indentation removed, and the problem is shown on its own line in the source. In a tagged template, the checker gets the text with the placeholders in, so it checks what the database gets: each escape counts as the one character it stands for, and a problem inside a placeholder is shown at its `{…}`. A checker or `param` function that panics or runs longer than a second is a compile error that names the tag.
+- **A checker that gives the value.** The checker may instead be `fn f(text: String) -> T ! [LiteralProblem]`: it reads the text and gives the literal's value itself, or fails with what it found ([decision 0163](../../decisions/0163-tagged-literals-give-values.md)). It runs once for each literal, when the program is compiled, as any checker does, and its value goes into the program as a constant: when the program runs, the text is not read again and the checker does not run. Each problem it fails with is a compile error, even one marked `warning`, as the literal then has no value. `T` needn't hold the text; it must be a type a constant can be made of: whole numbers, `Float`, `Float32`, `Bool`, `Char`, `String`, lists of these, and records and unions (not generic ones) of these. Any other type (a map, an optional, `Bytes`, `Decimal`, a function, …) is a compile error at the tag. Such a tag takes no `param`, as its value can't hold values known only when the program runs.
+
+```kavach
+// In package ui:
+pub type Size {
+    pub width: Int
+    pub height: Int
+}
+
+/// A size written `width x height`, read when the program is compiled.
+pub literal size: Size check read_size
+
+fn read_size(text: String) -> Size ! [LiteralProblem] {
+    const parts = text.split("x")
+    if parts.len() != 2 {
+        fail [LiteralProblem(at: 0, length: text.len(), message: "a size is `width x height`", hint: "1280x720")]
+    }
+    const width = Int(parts[0]) catch _ => fail [LiteralProblem(at: 0, message: "the width isn't a number")]
+    const height = Int(parts[1]) catch _ => fail [LiteralProblem(at: parts[0].len() + 1, message: "the height isn't a number")]
+    Size(width: width, height: height)
+}
+
+// In a program:
+use ui.{size}
+
+const window = size"1280x720"      // Size(width: 1280, height: 720), made when compiled
+const bad = size"1280"             // compile error: a size is `width x height`
+```
+
 - **Only a literal makes one.** The record's text field isn't `pub`, so outside its package a `T` comes only from a literal (10.1); inside, its own code may still build one. A function that makes a `T` from text known only when the program runs (migrations read from files, a query builder) is marked `audited fn`, and `kavach audit` lists each call of it, as it lists `reveal` and `unsafe`.
 - **Tests.** Generated tests (11.4) don't make a `T` from made-up text: a function that takes one is tested through its `example` clauses and `test` blocks, which write literals.
 - **Joining.** `sql"…" + sql"…"` is not part of this version.
