@@ -1,0 +1,12 @@
+// Rule: Showing pixels in a window needs `Window`.
+// Spec: 14.22.5, 8.1
+// expect compile error
+
+use std.window
+
+pub fn show(win: AppWindow, pixels: [UInt8]) ! WindowError uses Console {
+    try win.present(pixels, 1, 1)      // error: `show` uses Window (through `present`), but its `uses` clause doesn't list it
+}
+
+fn main() {
+}

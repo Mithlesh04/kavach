@@ -1,0 +1,31 @@
+// Rule: `win.present(pixels, width, height)` shows a picture of the program's own pixels in a window with no GPU, or fails with `WindowError.Unavailable`; either way the program goes on.
+// Spec: 14.22.5
+// expect output: shown: true
+
+use std.window
+
+/// A `width` × `height` picture: red grows to the right, opaque.
+fn picture(width: Int, height: Int) -> [UInt8] {
+    let pixels: [UInt8] = []
+    for _ in 0..height {
+        for x in 0..width {
+            pixels.push(UInt8(x * 255 / (width - 1)))
+            pixels.push(UInt8(128))
+            pixels.push(UInt8(64))
+            pixels.push(UInt8(255))
+        }
+    }
+    pixels
+}
+
+fn main() uses Window, Console {
+    const shown = match window.open("Kavach pixels", 160, 120) {
+        ok(win) => {
+            win.present(picture(32, 24), 32, 24) catch _ => {}
+            win.close()
+            true
+        }
+        err(WindowError.Unavailable(_)) => true,
+    }
+    print(`shown: {shown}`)
+}

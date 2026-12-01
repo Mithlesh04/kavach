@@ -49,7 +49,17 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
     match op {
         // `a` the window, `b` the samples a pixel and the present mode
         // (spec 14.24.2).
-        RtOp::DrawScreen => draw::screen_on(a, size(a), b).unwrap_or_else(|why| fail(&why)),
+        // A window drawn with pixels can't get a screen (spec 14.22.5).
+        RtOp::DrawScreen => {
+            if !win::may_draw_with_gpu(a) {
+                crate::rt::panic_with(win::SCREEN_AFTER_PIXELS, line);
+            }
+            let made = draw::screen_on(a, size(a), b);
+            if made.is_ok() {
+                win::drawn_with_gpu(a);
+            }
+            made.unwrap_or_else(|why| fail(&why))
+        }
         // `a` the list (owned) of width, height and samples.
         RtOp::DrawCanvas => {
             let s = ints(a);

@@ -52,6 +52,15 @@ impl Checker<'_> {
                 Ty::Unit,
             ),
             "listen_id" | "close_id" | "wake_id" => (vec![id], Ty::Unit),
+            // A picture's pixels, and its width and height (14.22.5).
+            "present_id" => {
+                let error = self.builtin_ty("WindowError");
+                let bytes = Ty::List(Box::new(Ty::Prim(Prim::UInt8)));
+                (
+                    vec![id, p("pixels", &bytes), p("size", &ints)],
+                    Ty::Result(Box::new(Ty::Unit), Box::new(error)),
+                )
+            }
             _ => return None,
         })
     }

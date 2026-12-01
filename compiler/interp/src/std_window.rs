@@ -41,6 +41,14 @@ impl<'a> Interp<'a> {
         let n = int(0);
         // Under `kavach test`, windows live in memory (spec 11.5).
         if self.faking("Window") {
+            // Pixels are dropped, but a window with a GPU screen can't
+            // take them (spec 14.22.5).
+            if name == "present_id"
+                && let Some(world) = self.fake.clone()
+                && !world.borrow_mut().windows.draw_by(n, true)
+            {
+                return Err(self.panic(win::PRESENT_AFTER_SCREEN, span));
+            }
             return Ok(self.fake_window_call(name, (n, int(1)), &ints, &flag));
         }
         Ok(match name {
@@ -123,6 +131,32 @@ impl<'a> Interp<'a> {
             "text_input_id" => {
                 win::set_text_input(n, flag(1));
                 Value::Unit
+            }
+            // A picture of the program's own pixels (spec 14.22.5).
+            "present_id" => {
+                let pixels: Vec<u8> = match args.get(1) {
+                    Some(Value::List(xs)) => (xs.iter())
+                        .map(|x| match x {
+                            Value::Int(b, _) => *b as u8,
+                            _ => 0,
+                        })
+                        .collect(),
+                    _ => Vec::new(),
+                };
+                let size = ints(2);
+                let side = |k: usize| size.get(k).copied().unwrap_or(0);
+                match win::present(n, &pixels, side(0), side(1)) {
+                    Ok(()) => Value::Unit,
+                    Err(win::PresentError::Misuse(why)) => return Err(self.panic(why, span)),
+                    Err(win::PresentError::Unavailable(why)) => {
+                        let reason = self.str_value(&why);
+                        return Err(Flow::Fail(self.builtin_variant(
+                            "WindowError",
+                            "Unavailable",
+                            vec![("reason", reason)],
+                        )));
+                    }
+                }
             }
             "caret_id" => {
                 let part = |k: usize| match args.get(1) {
@@ -275,8 +309,8 @@ impl<'a> Interp<'a> {
                 w.close(n);
                 Value::Unit
             }
-            // The title, the caret, the input method and the locked
-            // pointer show nothing here.
+            // The title, the caret, the input method, the locked pointer
+            // and pixels from `present` (spec 14.22.5) show nothing here.
             _ => Value::Unit,
         }
     }

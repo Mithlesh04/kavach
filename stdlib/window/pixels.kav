@@ -1,0 +1,23 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.window.pixels (spec 14.22.5, decision 0157): a window's own
+// pixels, shown with no GPU. The runtime copies them into the window
+// through the system (`runtime/window/src/pixels.rs`); `std.window`
+// brings this in, so every window has `present`.
+
+use std.window
+use std.window.{AppWindow, WindowError}
+
+extend AppWindow {
+    /// Shows `pixels` in the window from its top-left corner, one to one,
+    /// until the next `present`: four numbers a pixel (red, green, blue
+    /// and opacity, in sRGB), row by row from the top. Opacity is
+    /// dropped. A window drawn by a GPU screen can't be given pixels.
+    pub fn present(self, pixels: [UInt8], width: Int, height: Int) ! WindowError uses Window
+        require width >= 1 and height >= 1 and pixels.len() == width * height * 4
+    {
+        try window.present_id(self.number(), pixels, [width, height])
+    }
+}

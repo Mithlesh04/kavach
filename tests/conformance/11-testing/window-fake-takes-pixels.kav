@@ -1,0 +1,16 @@
+// Rule: In a generated test, `present` on a fake window accepts the pixels and drops them.
+// Spec: 11.5, 14.22.5
+// expect test pass
+
+use std.window
+
+/// A fake window always opens and always takes pixels of the right size.
+fn shown(width: Int, height: Int) -> Bool uses Window
+    require width >= 1 and width <= 8 and height >= 1 and height <= 8
+    ensure result
+{
+    const win = window.open("Pixels", 64, 48) catch _ => panic("a fake window always opens")
+    const pixels: [UInt8] = (0..width * height * 4).map(i => UInt8(i % 256))
+    win.present(pixels, width, height) catch _ => panic("a fake window takes pixels")
+    true
+}

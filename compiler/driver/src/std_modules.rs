@@ -349,8 +349,14 @@ print(Event.Start)",
                 "use std.window
 fn f(e: Event) {}",
                 // Gamepad events come to windows (spec 14.26), and so do
-                // the desktop's preferences (spec 14.22.4).
-                vec!["std.window", "std.window.desktop", "std.input"],
+                // the desktop's preferences (spec 14.22.4); every window
+                // can be given pixels (spec 14.22.5).
+                vec![
+                    "std.window",
+                    "std.window.desktop",
+                    "std.window.pixels",
+                    "std.input",
+                ],
             ),
             (
                 "const d = 5.seconds",

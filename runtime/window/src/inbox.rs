@@ -36,6 +36,9 @@ pub(crate) struct Inbox {
     pub(crate) transparent: bool,
     /// The window that owns it; 0 for none (spec 14.22.3).
     pub(crate) owner: i64,
+    /// How it is drawn: 0 not yet, `pixels::BY_GPU` or `BY_PIXELS`
+    /// (spec 14.22.5).
+    pub(crate) drawn: u8,
 }
 
 impl Inbox {

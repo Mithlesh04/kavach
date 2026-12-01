@@ -1,11 +1,13 @@
 # runtime/window/
 
-Windows and the keyboard and mouse input that comes to them, for `std.window` (spec 14.22), through `winit` (decision 0104). Apart from `native/`, so a program without windows doesn't link `winit` (decision 0024).
+Windows and the keyboard and mouse input that comes to them, for `std.window` (spec 14.22), through `winit` (decision 0104); a window's own pixels through `softbuffer` (decision 0157). Apart from `native/`, so a program without windows doesn't link `winit` (decision 0024).
 
 | File | Job |
 |---|---|
-| `Cargo.toml` | The crate `kavach-runtime-window`, over `winit`, and `runtime/process` for the desktop's preferences |
-| `src/lib.rs` | The event loop on a thread of its own, windows by number, and the calls the interpreter and native code make: `open`, `set`, `info`, `monitor_numbers`, `monitor_names`, `set_title`, `set_fullscreen`, `lock_cursor`, `close`, and `with_window`, which runs code on the event loop's thread with a window, as `std.gpu` needs to make its surface. After a `Redraw`, it waits up to 50 ms for a frame of a window drawn into, so a resize is drawn as it goes (spec 14.22.1) |
+| `Cargo.toml` | The crate `kavach-runtime-window`, over `winit`, `softbuffer` for pixels shown with no GPU, and `runtime/process` for the desktop's preferences |
+| `src/lib.rs` | The event loop on a thread of its own, and windows by number. After a `Redraw`, it waits up to 50 ms for a frame of a window drawn into, so a resize is drawn as it goes (spec 14.22.1) |
+| `src/calls.rs` | The calls the interpreter and native code make: `open`, `set`, `info`, `monitor_numbers`, `monitor_names`, `set_title`, `set_fullscreen`, `lock_cursor`, `close`, and `with_window`, which runs code on the event loop's thread with a window, as `std.gpu` needs to make its surface |
+| `src/pixels.rs` | A window's own pixels shown with no GPU (spec 14.22.5, decision 0157), through `softbuffer`: `present`, RGBA turned into `0RGB`, each window's surface on the event loop's thread with its last picture, shown again when the system asks; and whether a window is drawn by a GPU screen or by pixels, never both |
 | `src/inbox.rs` | Each window's inbox of events: `take`, `ready`, `on_event` (a task waiting while others run leaves its waker), `wake`, `listen_input`, `deliver_input` (a gamepad's event, from `runtime/input`, to every window that listens to input), `size`, `scale`, `transparent`, and `frame_shown`, which `std.gpu` calls at each frame shown |
 | `src/events.rs` | `winit`'s events turned into `std.window`'s, numbered as its `Event` variants are |
 | `src/monitors.rs` | The screens connected (spec 14.22.3), the main one first, read on the event loop's thread |

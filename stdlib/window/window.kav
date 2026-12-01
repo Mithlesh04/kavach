@@ -10,6 +10,7 @@
 use std.input
 use std.window
 use std.window.desktop
+use std.window.pixels
 pub use std.window.desktop.{preferences}
 
 /// Why a window couldn't be opened: the system shows no windows here, as

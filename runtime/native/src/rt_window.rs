@@ -161,6 +161,19 @@ crate::rt_data::entry!(kv_rt_window, |op, a, b, c, code, line| {
             win::set_caret(a, [part(0), part(1), part(2), part(3)]);
             0
         }
+        // `b` the pixels and `c` the width and height, both lists
+        // (owned): shown with no GPU (spec 14.22.5).
+        RtOp::WindowPresent => {
+            let pixels = crate::rt_bytes::list_bytes(b);
+            release(b);
+            let size = ints(c);
+            let side = |k: usize| size.get(k).copied().unwrap_or(0);
+            match win::present(a, &pixels, side(0), side(1)) {
+                Ok(()) => 0,
+                Err(win::PresentError::Misuse(why)) => crate::rt::panic_with(&why, line),
+                Err(win::PresentError::Unavailable(why)) => fail(&why),
+            }
+        }
         _ => {
             win::close(a);
             0

@@ -1,0 +1,12 @@
+// Rule: A window is drawn either by a GPU screen or by `present`, never both: `present` on a fake window with a screen is a panic, so the test fails.
+// Spec: 11.5, 14.22.5
+// expect test fail
+
+use std.gpu
+use std.window
+
+test "a window with a screen takes no pixels" uses Window {
+    const win = window.open("Both", 64, 48) catch _ => panic("a fake window always opens")
+    const _screen = gpu.screen(win) catch _ => panic("a fake window's screen always opens")
+    win.present([UInt8(1), UInt8(2), UInt8(3), UInt8(255)], 1, 1) catch _ => {}
+}

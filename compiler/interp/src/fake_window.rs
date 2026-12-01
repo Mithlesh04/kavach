@@ -95,6 +95,9 @@ struct FakeWindow {
     own: VecDeque<Raw>,
     /// The texts of the events taken last (`texts_id`).
     texts: Vec<String>,
+    /// Whether it got a GPU screen, or pixels (spec 14.22.5).
+    screen: bool,
+    pixels: bool,
 }
 
 impl FakeWindow {
@@ -350,6 +353,23 @@ impl Windows {
             .map(|(k, _)| *k)
             .collect();
         owned.into_iter().for_each(|k| self.close(k));
+    }
+
+    /// Window `n` is drawn with `pixels`, or by a GPU screen: `false`
+    /// when it was drawn the other way, which is a panic (spec 14.22.5).
+    pub(crate) fn draw_by(&mut self, n: i64, pixels: bool) -> bool {
+        let Some(w) = self.windows.get_mut(&n) else {
+            return true;
+        };
+        if (pixels && w.screen) || (!pixels && w.pixels) {
+            return false;
+        }
+        if pixels {
+            w.pixels = true;
+        } else {
+            w.screen = true;
+        }
+        true
     }
 
     /// The number of a new fake screen or frame.

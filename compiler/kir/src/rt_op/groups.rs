@@ -49,6 +49,7 @@ impl RtOp {
                 | RtOp::Base64Decode
                 | RtOp::CompressDecode
                 | RtOp::WindowOpen
+                | RtOp::WindowPresent
                 | RtOp::RunStart
                 | RtOp::FsWriterOpen
                 | RtOp::FsWriterWrite

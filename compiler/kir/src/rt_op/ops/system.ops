@@ -317,3 +317,8 @@ CVariable,
 /// `window.preferences()` (spec 14.22.4): the desktop's preferences as
 /// seven numbers (`runtime/native/src/rt_window.rs`).
 WindowPreferences,
+/// `win.present(pixels, width, height)` (spec 14.22.5): window `a`'s
+/// pixels shown with no GPU; `b` the list of `UInt8`s and `c` the list of
+/// width and height, both owned; fails with `WindowError`
+/// (`runtime/native/src/rt_window.rs`).
+WindowPresent,

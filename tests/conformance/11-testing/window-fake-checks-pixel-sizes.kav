@@ -1,0 +1,10 @@
+// Rule: Under `kavach test`, `present` still checks its size contract: pixels that aren't `width * height * 4` numbers are a panic, so the test fails.
+// Spec: 11.5, 14.22.5
+// expect test fail
+
+use std.window
+
+test "three numbers are not one pixel" uses Window {
+    const win = window.open("Pixels", 64, 48) catch _ => panic("a fake window always opens")
+    win.present([UInt8(1), UInt8(2), UInt8(3)], 1, 1) catch _ => {}
+}

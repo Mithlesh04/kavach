@@ -1,0 +1,12 @@
+// Rule: `present` takes its pixels as a list of `UInt8`s, four a pixel, as `std.image` gives them; `Bytes` are not taken.
+// Spec: 14.22.5
+// expect compile error
+
+use std.window
+
+pub fn show(win: AppWindow, b: Bytes) ! WindowError uses Window {
+    try win.present(b, 1, 1)      // error: expected
+}
+
+fn main() {
+}

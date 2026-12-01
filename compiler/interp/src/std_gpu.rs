@@ -129,7 +129,17 @@ impl<'a> Interp<'a> {
                 return Ok(Value::List(std::rc::Rc::new(texts)));
             }
             // The samples and the present mode in one number (14.24.2).
-            "screen_id" => return number(draw::screen_on(n, size(n), int(1)), self),
+            // A window drawn with pixels can't get a screen (14.22.5).
+            "screen_id" => {
+                if !win::may_draw_with_gpu(n) {
+                    return Err(self.panic(win::SCREEN_AFTER_PIXELS, span));
+                }
+                let made = draw::screen_on(n, size(n), int(1));
+                if made.is_ok() {
+                    win::drawn_with_gpu(n);
+                }
+                return number(made, self);
+            }
             "canvas_id" => {
                 let s = ints(args.first());
                 let fit = |k: usize| u32::try_from(s.get(k).copied().unwrap_or(0)).unwrap_or(0);
@@ -283,6 +293,9 @@ impl<'a> Interp<'a> {
             Ok(Value::Int(i128::from(n), Prim::Int))
         };
         Some(match name {
+            "screen_id" if !world.borrow_mut().windows.draw_by(n, false) => {
+                Err(self.panic(kavach_runtime_window::SCREEN_AFTER_PIXELS, span))
+            }
             "screen_id" if world.borrow().windows.is_open(n) => made(),
             "screen_id" => {
                 let reason = self.str_value("the window is closed");

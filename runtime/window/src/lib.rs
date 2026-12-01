@@ -19,11 +19,14 @@ use winit::event::{DeviceEvent, DeviceId, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, EventLoop, EventLoopProxy};
 use winit::window::{CursorGrabMode, Fullscreen, Window, WindowId};
 
+mod calls;
 mod events;
 mod inbox;
 mod monitors;
+mod pixels;
 mod preferences;
 mod settings;
+pub use calls::*;
 pub use events::*;
 use inbox::{Inbox, hub};
 pub use inbox::{
@@ -31,6 +34,10 @@ pub use inbox::{
     take_numbers, texts, transparent, wake,
 };
 pub use monitors::Monitor;
+pub use pixels::{
+    PRESENT_AFTER_SCREEN, PresentError, SCREEN_AFTER_PIXELS, drawn_with_gpu, may_draw_with_gpu,
+    present, to_0rgb,
+};
 pub use preferences::preference_numbers;
 pub use settings::Settings;
 
@@ -58,6 +65,8 @@ enum Command {
     /// Runs on the event loop's thread with the window, or `None` once it
     /// is closed: some systems give a window's handle only there.
     Run(i64, Box<dyn FnOnce(Option<Arc<Window>>) + Send>),
+    /// A picture of the program's own pixels to show (spec 14.22.5).
+    Present(i64, pixels::Shown),
 }
 
 /// The running event loop, or why there is none.
@@ -119,6 +128,8 @@ struct App {
     /// The windows that have an owner: its number, and whether they are
     /// modal (spec 14.22.3).
     owned: HashMap<i64, (i64, bool)>,
+    /// The surfaces of the windows given pixels (spec 14.22.5).
+    pixels: pixels::Surfaces,
 }
 
 impl App {
@@ -267,12 +278,16 @@ impl ApplicationHandler<Command> for App {
                 }
             }
             Command::Run(n, f) => f(self.windows.get(&n).cloned()),
+            Command::Present(n, shown) => {
+                pixels::take(&mut self.pixels, n, self.windows.get(&n), shown);
+            }
             Command::Close(n) => {
                 if let Some(w) = self.windows.remove(&n) {
                     self.numbers.remove(&w.id());
                 }
                 self.locked.remove(&n);
                 self.hidden.remove(&n);
+                self.pixels.remove(&n);
                 // A modal window's owner takes input again.
                 if let Some((o, true)) = self.owned.remove(&n)
                     && let Some(owner) = self.windows.get(&o)
@@ -299,6 +314,10 @@ impl ApplicationHandler<Command> for App {
             preferences::look(self.windows.keys().copied());
         }
         let redraw = matches!(event, WindowEvent::RedrawRequested);
+        // A window given pixels shows them again by itself (spec 14.22.5).
+        if redraw {
+            pixels::again(&mut self.pixels, n, self.windows.get(&n));
+        }
         let seen = inbox::shown(n);
         hub().change(n, |inbox| {
             let events = events::translate(event, inbox);
@@ -324,112 +343,6 @@ impl ApplicationHandler<Command> for App {
             }
             inbox.input
         });
-    }
-}
-
-/// Calls `f` with window `n` on the event loop's thread, where every
-/// system gives its handle, and gives back what `f` gives; `None` when
-/// the window is closed or there is no event loop. `std.gpu` makes its
-/// surface on the window here (spec 14.24); `f` must be quick, as the
-/// window's events wait meanwhile.
-pub fn with_window<R: Send + 'static>(
-    n: i64,
-    f: impl FnOnce(Arc<Window>) -> R + Send + 'static,
-) -> Option<R> {
-    let (reply, answer) = mpsc::channel();
-    let run = Box::new(move |w: Option<Arc<Window>>| {
-        let _ = reply.send(w.map(f));
-    });
-    proxy().ok()?.send_event(Command::Run(n, run)).ok()?;
-    answer.recv().ok().flatten()
-}
-
-/// Opens a window titled `title` with `settings`, as `std.window` gives
-/// them (spec 14.22.3): its number, or why the system shows no windows
-/// here.
-pub fn open(title: &str, settings: &[i64]) -> Result<i64, String> {
-    let (reply, answer) = mpsc::channel();
-    let settings = Settings::from_numbers(settings);
-    let command = Command::Open(title.to_string(), settings, reply);
-    proxy()?
-        .send_event(command)
-        .map_err(|_| "the window event loop has stopped".to_string())?;
-    answer.recv().map_err(|e| e.to_string())?
-}
-
-fn tell(command: Command) {
-    if let Ok(p) = proxy() {
-        let _ = p.send_event(command);
-    }
-}
-
-pub fn set_title(n: i64, title: &str) {
-    tell(Command::Title(n, title.to_string()));
-}
-
-pub fn set_fullscreen(n: i64, on: bool) {
-    tell(Command::Fullscreen(n, on));
-}
-
-/// Makes change `which` to window `n`, with `values` (spec 14.22.3).
-pub fn set(n: i64, which: i64, values: Vec<i64>) {
-    tell(Command::Set(n, which, values));
-}
-
-/// What `info_id` asks of window `n` (spec 14.22.3): its position
-/// (`which` 0), `(0, 0)` once it is closed; or its handle (1), all 0 once
-/// it is closed.
-pub fn info(n: i64, which: i64) -> Vec<i64> {
-    let (reply, answer) = mpsc::channel();
-    let asked = proxy().is_ok_and(|p| p.send_event(Command::Ask(n, which, reply)).is_ok());
-    if asked {
-        answer.recv().unwrap_or_else(|_| unknown(which))
-    } else {
-        unknown(which)
-    }
-}
-
-/// The screens connected, the main one first, as six numbers each: the
-/// position, the size, the scale, and 1 for the main one (spec 14.22.3).
-/// None where the system shows no windows. Their names wait for
-/// `monitor_names`.
-pub fn monitor_numbers() -> Vec<f64> {
-    let (reply, answer) = mpsc::channel();
-    let sent = proxy().is_ok_and(|p| p.send_event(Command::Monitors(reply)).is_ok());
-    let all = if sent {
-        answer.recv().unwrap_or_default()
-    } else {
-        Vec::new()
-    };
-    *monitors::names() = all.iter().map(|m| m.name.clone()).collect();
-    all.iter().flat_map(|m| m.numbers).collect()
-}
-
-/// The names of the screens `monitor_numbers` read last.
-pub fn monitor_names() -> Vec<String> {
-    monitors::names().clone()
-}
-
-pub fn lock_cursor(n: i64, on: bool) {
-    tell(Command::LockCursor(n, on));
-}
-
-/// Lets input methods compose text in window `n`, or not.
-pub fn set_text_input(n: i64, on: bool) {
-    tell(Command::TextInput(n, on));
-}
-
-/// The caret of window `n` is at `x`, `y`, `width` × `height` pixels.
-pub fn set_caret(n: i64, area: [f64; 4]) {
-    tell(Command::Caret(n, area));
-}
-
-/// Closes window `n`; closing it again does nothing. Its state goes at
-/// once, before the event loop closes it, so `size()` right after is
-/// `(0, 0)` and `poll()` gives nothing, in both modes (spec 14.22).
-pub fn close(n: i64) {
-    for k in hub().remove_with_owned(n) {
-        tell(Command::Close(k));
     }
 }
 
