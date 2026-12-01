@@ -49,12 +49,14 @@ fn a_panic_lets_go_only_of_the_locks_its_task_holds() {
 #[test]
 fn updates_on_many_cores_leave_no_cell_on_a_list() {
     let c = cell();
+    // Fewer under Miri (`scripts/memcheck.sh`), which is far slower.
+    let rounds = if cfg!(miri) { 500 } else { 50_000 };
     let threads: Vec<_> = (0..8)
         .map(|i| {
             let c = Arc::clone(&c);
             std::thread::spawn(move || {
                 ME.set(100 + i);
-                for _ in 0..50_000 {
+                for _ in 0..rounds {
                     take_for_update(&c, 1);
                     c.value.set(c.value.get() + 1);
                     let_go_for_update(&c);
@@ -65,7 +67,7 @@ fn updates_on_many_cores_leave_no_cell_on_a_list() {
         .collect();
     let left: Vec<usize> = threads.into_iter().map(|t| t.join().unwrap()).collect();
     assert_eq!(left, vec![0; 8]);
-    assert_eq!(c.value.get(), 400_000);
+    assert_eq!(c.value.get(), 8 * rounds);
 }
 
 /// Two tasks, each in an `update` of one value, each updating the

@@ -62,7 +62,10 @@ fn blocks_freed_on_other_threads_stay_whole() {
         .map(|_| {
             let send = send.clone();
             std::thread::spawn(move || {
-                for round in 0..200_000usize {
+                // Fewer under Miri (`scripts/memcheck.sh`), which runs
+                // each step thousands of times slower.
+                let rounds = if cfg!(miri) { 2_000 } else { 200_000usize };
+                for round in 0..rounds {
                     let bytes = 1 + round * 31 % MOST;
                     // SAFETY: the receiver gives it back with this size.
                     let p = unsafe { take(bytes) };
@@ -108,7 +111,8 @@ fn a_thread_that_ends_leaves_its_blocks_for_others() {
     std::thread::spawn(move || {
         // SAFETY: given back with this size.
         unsafe {
-            let blocks: Vec<*mut u8> = (0..10_000).map(|_| take(100)).collect();
+            let n = if cfg!(miri) { 300 } else { 10_000 };
+            let blocks: Vec<*mut u8> = (0..n).map(|_| take(100)).collect();
             blocks.iter().for_each(|p| fill(*p, 100));
             assert!(blocks.iter().all(|p| intact(*p, 100)));
             blocks.iter().for_each(|p| give(*p, 100));
