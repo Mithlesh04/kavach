@@ -4,7 +4,7 @@
 
 //! `kavach run --hot` (spec 10.5): a function changed while the program
 //! runs is swapped in at its next call, and the program's values are
-//! kept; a new type runs the program again from its start.
+//! kept; a new type runs the program again from its start, naming it.
 
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
@@ -84,9 +84,14 @@ fn a_changed_function_is_swapped_in_keeping_values() {
     let _ = std::fs::remove_dir_all(&dir);
     assert!(again, "it ran again from its start");
     let said = String::from_utf8_lossy(&output.stderr);
-    assert!(said.contains("functions swapped"), "{said}");
     assert!(
-        said.contains("the program's types changed: running again"),
+        said.contains("-- functions swapped: main.kav changed
+"),
+        "{said}"
+    );
+    assert!(
+        said.contains("-- running again: main.kav added the type `Extra`
+"),
         "{said}"
     );
 }
