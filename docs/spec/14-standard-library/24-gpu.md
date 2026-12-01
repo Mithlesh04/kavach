@@ -54,6 +54,7 @@ fn main() ! Error uses Window {
 
 - `GpuError` is `Unavailable(reason: String)`: there is no GPU, not even a software one (14.24.3), or the window can't be drawn into, as on a server with no screen; or `BadTexture(reason: String)`: a KTX2 file that can't be read. A frame that can't be had (the window is minimized, or its surface was lost) is `Unavailable` too; the next `frame()` tries again.
 - A frame not shown before its last holder ends is thrown away: nothing reaches the screen.
+- A window is drawn either by a screen or by `win.present`'s pixels (14.22.5), never both: `gpu.screen` on a window that was given pixels is a panic (a contract).
 - The vertices are a list of a record type; without `indices:`, each three make a triangle. An index past the last vertex is a panic, before anything is drawn. A draw draws over what the frame already holds, blending by opacity.
 - A list that a GPU `map` made, and that is still in GPU memory (15.2), is drawn from there with nothing copied, as vertices or as instances: a particle swarm moved by a `map` each frame is drawn where it is, and never comes back to the CPU.
 - `frame.draw` without `instances:` or `shared:` that its pipeline's vertex fn takes is a compile error.

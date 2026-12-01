@@ -1,14 +1,14 @@
 # 0157. Drawing without a usable GPU: software fall back, present modes, low power
 
-- **Status:** Accepted (chosen while a maintainer was away, 2026-12-01; for review)
+- **Status:** Accepted (chosen while a maintainer was away, 2026-12-01; for review); amended 2026-12-01
 - **Date:** 2026-12-01
-- **Changes:** spec [14.24.2](../spec/14-standard-library/24-gpu.md#14242-present-modes), [14.24.3](../spec/14-standard-library/24-gpu.md#14243-drawing-without-a-usable-gpu), [15.6](../spec/15-gpu.md#156-choosing-a-gpu) and the settings reference (10.11); `std.gpu`, `runtime/gpu`, `runtime/core`'s GPU setting, the driver's check of `kavach.toml`, the interpreter and native code
+- **Changes:** spec [14.24.2](../spec/14-standard-library/24-gpu.md#14242-present-modes), [14.24.3](../spec/14-standard-library/24-gpu.md#14243-drawing-without-a-usable-gpu), [15.6](../spec/15-gpu.md#156-choosing-a-gpu), the settings reference (10.11), and, for part 1, [14.22.5](../spec/14-standard-library/22-window/05-pixels.md#14225-pixels-without-a-gpu); `std.gpu`, `std.window`, `runtime/window`, `runtime/gpu`, `runtime/core`'s GPU setting, the driver's check of `kavach.toml`, the interpreter and native code
 
 ## Context
 
 A UI framework must show pixels where the GPU is missing, blocked or not worth starting: remote desktops, some virtual machines, CI machines, old drivers (to-do step 7, item 2, ask 13). It also wants a present mode that doesn't wait for the screen, and a way to use the GPU that saves power. Until now, `std.gpu` drew only on a hardware GPU: a software one (WARP, llvmpipe, lavapipe) ran work only when chosen by number or vendor, and drawing never fell back to it. Every screen waited for the refresh (`Fifo`). A maintainer was away and asked for the choices to be made and recorded for review.
 
-The ask had three parts. Parts 2 and 3 are decided here. Part 1, a pixel buffer shown with no GPU at all, needs a new outside crate, which is a maintainer's call; its options are at the end.
+The ask had three parts. Parts 2 and 3 are decided here. Part 1, a pixel buffer shown with no GPU at all, needs a new outside crate, which is a maintainer's call; its options are at the end, and the amendment after them records the choice.
 
 ## Decision
 
@@ -38,7 +38,7 @@ fn main() ! Error uses Window {
 - A program that draws runs on a machine with no hardware GPU wherever a software one is installed: always on Windows 10 and later, on Linux with Mesa. It is slower there.
 - `KAVACH_GPU=software` lets CI compare a canvas's pixels across machines.
 - A program can't yet read which present mode it got, or choose low power from code.
-- A machine with neither a hardware nor a software GPU (macOS without a GPU, a Linux server without Mesa) still can't draw. Part 1 is for that.
+- A machine with neither a hardware nor a software GPU (macOS without a GPU, a Linux server without Mesa) can't draw with `std.gpu`. Part 1 (the amendment) is for that.
 
 ## Alternatives considered
 
@@ -55,3 +55,14 @@ fn main() ! Error uses Window {
 
 - **(a) The `softbuffer` crate, in `std.window`** (recommended). It comes from the rust-windowing group, as `winit` does. It copies the pixels into the window through the system: GDI on Windows, X11 (with shared memory) and Wayland's shared memory on Linux, CoreGraphics on macOS. It needs no GPU at all, so it covers remote desktops, virtual machines, CI with a display, and macOS or Linux machines with no GPU and no Mesa. It needs no `unsafe` code of ours. It is a new direct dependency (0.4.8), and needs this record amended. Its new crates, those not in `Cargo.lock` now: on Windows only `softbuffer` (it takes `windows-sys` 0.61, already there); on Linux `tiny-xlib` and `fastrand` too, and with its default `kms` feature `drm`, `drm-ffi`, `drm-sys` and `drm-fourcc`, which a window needs no more than X11 and Wayland do, so it would be added without them. macOS's `objc2` crates are all there already.
 - **(b) A `wgpu` texture, in `std.gpu`.** The pixels are uploaded as a texture and drawn on the program's GPU, or on the software one (above). No new crate. It covers Windows (WARP is always there) and Linux with Mesa. It doesn't cover macOS without a GPU, or Linux without Mesa, and it starts a GPU device just to copy pixels.
+
+## Amendment, 2026-12-01: part 1 is `softbuffer`
+
+A maintainer chose option (a): the `softbuffer` crate, version 0.4, in `std.window`. Spec [14.22.5](../spec/14-standard-library/22-window/05-pixels.md#14225-pixels-without-a-gpu) gives `win.present(pixels, width, height)`.
+
+- **Features.** `default-features = false`, with `x11`, `x11-dlopen`, `wayland` and `wayland-dlopen`. Windows (GDI) and macOS (CoreGraphics) need no feature. `kms`, which draws on Linux's console with no window system, is left out: a window needs X11 or Wayland anyway. The `-dlopen` features load `libX11`, `libxcb` and `libwayland-client` when a window opens, as `winit` does, so a program links no system library for them.
+- **New crates** in `Cargo.lock`: `softbuffer` on every system (on Windows it uses `windows-sys` 0.61, already there; on macOS the `objc2` crates already there); on Linux also `tiny-xlib`, `fastrand`, and `ctor` and `dtor`, which `tiny-xlib` 0.2.5 needs. No `drm` crate.
+- **No `unsafe` code of ours.** The surface is made from `winit`'s window, which gives its handles safely.
+- **Where it runs.** Each window's `softbuffer` surface lives on the event loop's thread, beside the window, as some systems give a window's handles only there; `present` turns the pixels into `softbuffer`'s form on the program's thread and hands them over.
+- **The pixel form.** `softbuffer` takes one `u32` a pixel, `0RGB`: red in bits 16 to 23, green in 8 to 15, blue in 0 to 7, the top byte 0. Opacity is dropped, not multiplied in: the colors are taken as premultiplied already, as a transparent window's are (14.22.3), so dropping it shows them over black.
+- **The choices for review** are listed in 14.22's open questions: `[UInt8]`, not `Bytes`; one to one, not scaled; the last picture shown again by itself; drawing a window both ways is a panic; asking for a screen first is how a program chooses.

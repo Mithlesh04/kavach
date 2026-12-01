@@ -25,6 +25,7 @@ A function that only draws needs no `Input`, so it can't read what a person type
 | `win.set_caret(x, y, width, height)` | Where the text being typed is, in pixels from the window's top left, so the input method shows its list of choices beside it. Needs `Input` |
 | `win.lock_cursor(on)` | Hides the mouse pointer and keeps it in the window, as a game's camera wants; `Motion` events still come. Needs `Input` |
 | `win.number() -> Int` | The window's number, which `std.gpu` (14.24) draws into it by |
+| `win.present(pixels, width, height) ! WindowError` | Shows a picture of the program's own pixels in the window, with no GPU (14.22.5) |
 | `win.close()` | Closes the window; a window is closed anyway when its last holder ends. After it, the window has no events left to give |
 
 `Event` is a union:
@@ -93,7 +94,7 @@ win.run(e => match e {
 ```
 
 - The system's event loop runs on a thread of the runtime's own, so a slow frame never freezes a window.
-- `window.open_id`, `events_id`, `texts_id`, `listen_id`, `size_id`, `scale_id`, `set_title_id`, `set_fullscreen_id`, `lock_cursor_id`, `wake_id`, `text_input_id`, `caret_id`, `set_id`, `info_id`, `monitors_id`, `monitor_names_id`, `preferences_id` and `close_id` are what `open` and the methods are built on, by the window's number.
+- `window.open_id`, `events_id`, `texts_id`, `listen_id`, `size_id`, `scale_id`, `set_title_id`, `set_fullscreen_id`, `lock_cursor_id`, `wake_id`, `text_input_id`, `caret_id`, `set_id`, `info_id`, `monitors_id`, `monitor_names_id`, `preferences_id`, `present_id` and `close_id` are what `open` and the methods are built on, by the window's number.
 - Under `kavach test`, `Window` and `Input` are faked (11.5): a window lives in memory, shows nothing, and gets generated events that end in `Closed`; a `test` block chooses its own with `with Window = fake(events: [...])` (11.8).
 
 ## Sections
@@ -106,6 +107,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 | 14.22.2 Text input | [02-text-input.md](02-text-input.md) |
 | 14.22.3 Windows for applications | [03-windows-for-applications.md](03-windows-for-applications.md) |
 | 14.22.4 Desktop preferences | [04-desktop-preferences.md](04-desktop-preferences.md) |
+| 14.22.5 Pixels without a GPU | [05-pixels.md](05-pixels.md) |
 
 ## Open questions
 
@@ -124,3 +126,4 @@ Each section is a file of its own: new sections go at the end, with the next num
 - A child window, drawn inside another as one of its parts, isn't offered: `winit` 0.30 makes one only through `unsafe` code. A program draws such a part into its own window instead.
 - For a maintainer's review (14.22.3): an owned window's positions count from its owner's inside, so a menu is placed by where its button is; closing an owner closes what it owns in `std.window` itself, so it holds on every system; `popup` and `modal` are flags beside `owner`, not kinds of window, as a popup may also have no owner (a tooltip of its own); `modal` without an owner is a contract failure, not ignored.
 - For a maintainer's review (14.22.4, [decision 0155](../../../decisions/0155-desktop-preferences.md)): preferences are in `std.window` and need `Window`; the accent is three numbers, not a colour type, until the standard library has one; `PreferencesChanged` carries no values; a change is seen at a theme change or at focus, not at once; Linux reads only GTK's settings, and macOS nothing yet.
+- For a maintainer's review (14.22.5, [decision 0157](../../../decisions/0157-drawing-without-a-usable-gpu.md)): `present` takes `[UInt8]`, as `std.image` gives pixels and `gpu.texture` takes them, not `Bytes`; the picture is shown at one pixel to one, not scaled, black where it doesn't reach; opacity is dropped, as the colors are taken as premultiplied; the window shows the last pixels again by itself when the system asks; a window drawn both by `gpu.screen` and by `present` is a panic, not an error to handle; a program chooses by asking for a screen first. Not yet: showing only the part of the window that changed (softbuffer's damage), and a setting that makes `gpu.screen` refuse, to try pixels on a machine with a GPU.
