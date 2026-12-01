@@ -217,7 +217,8 @@ fn idle_on(w: usize, timeout: Option<Duration>) {
     };
     // Wakers run after the locks are let go: waking takes the
     // scheduler's lock, and a task registering holds that first.
-    let woken: Vec<Waker> = {
+    let mut woken: Vec<Waker> = Vec::new();
+    {
         let mut queue = p.queue.lock().unwrap_or_else(|e| e.into_inner());
         let (poll, events, looks) = &mut *queue;
         // A reply often comes within the look, and going to sleep and
@@ -227,51 +228,68 @@ fn idle_on(w: usize, timeout: Option<Duration>) {
             _ if looks.now() => timeout.map_or(LOOK, |t| t.min(LOOK)),
             _ => Duration::ZERO,
         };
-        let mut sleep = true;
+        let mut found = false;
         if !look.is_zero() {
             let until = Instant::now() + look;
             loop {
                 if poll.poll(events, Some(Duration::ZERO)).is_err() {
                     return;
                 }
-                sleep = events.is_empty();
-                if !sleep || Instant::now() >= until {
+                // Only an event a task waits for ends the look: on
+                // Windows a socket that waits to read also says it is
+                // writable, which wakes no one.
+                found = take_events(p, events, &mut woken);
+                if found || Instant::now() >= until {
                     break;
                 }
                 std::hint::spin_loop();
             }
-            looks.found(!sleep);
+            looks.found(found);
         }
-        let left = timeout.map(|t| t.saturating_sub(look));
-        if sleep && poll.poll(events, left).is_err() {
-            return;
+        if !found {
+            let left = timeout.map(|t| t.saturating_sub(look));
+            if poll.poll(events, left).is_err() {
+                return;
+            }
+            take_events(p, events, &mut woken);
         }
-        let mut all = sockets(p);
-        events
-            .iter()
-            .filter_map(|e| {
-                let entry = all.get_mut(&e.token().0)?;
-                let failed = e.is_error();
-                let read = e.is_readable() || e.is_read_closed() || failed;
-                let write = e.is_writable() || e.is_write_closed() || failed;
-                entry.events += 1;
-                entry.reads += u64::from(read);
-                entry.writes += u64::from(write);
-                let wanted = match entry.waiter.as_ref().map(|(_, w)| *w) {
-                    Some(Want::Read) => read,
-                    Some(Want::Write) => write,
-                    _ => true,
-                };
-                if !wanted {
-                    return None;
-                }
-                entry.waiter.take().map(|(wake, _)| wake)
-            })
-            .collect()
-    };
+    }
     for wake in woken {
         wake();
     }
+}
+
+/// Counts `events` on their sockets and adds the wakers of the tasks
+/// they are for to `woken`. Whether any woke a task, or ended the wait
+/// for another thread (`interrupt`).
+fn take_events(p: &Poller, events: &Events, woken: &mut Vec<Waker>) -> bool {
+    if events.is_empty() {
+        return false;
+    }
+    let before = woken.len();
+    let mut interrupted = false;
+    let mut all = sockets(p);
+    for e in events.iter() {
+        interrupted |= e.token() == INTERRUPT;
+        let Some(entry) = all.get_mut(&e.token().0) else {
+            continue;
+        };
+        let failed = e.is_error();
+        let read = e.is_readable() || e.is_read_closed() || failed;
+        let write = e.is_writable() || e.is_write_closed() || failed;
+        entry.events += 1;
+        entry.reads += u64::from(read);
+        entry.writes += u64::from(write);
+        let wanted = match entry.waiter.as_ref().map(|(_, w)| *w) {
+            Some(Want::Read) => read,
+            Some(Want::Write) => write,
+            _ => true,
+        };
+        if wanted && let Some((wake, _)) = entry.waiter.take() {
+            woken.push(wake);
+        }
+    }
+    interrupted || woken.len() > before
 }
 
 /// Registers `source` for reading and writing; gives its number, or
@@ -418,20 +436,4 @@ pub fn forget(n: usize) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn looks_stop_when_they_find_nothing_and_start_again_when_they_do() {
-        let mut looks = Looks::default();
-        for _ in 0..LOOK_MISSES {
-            assert!(looks.now());
-            looks.found(false);
-        }
-        // Given up: only every `LOOK_AGAIN`th sleep still looks.
-        let looked = (0..LOOK_AGAIN).filter(|_| looks.now()).count();
-        assert_eq!(looked, 1);
-        looks.found(true);
-        assert!((0..LOOK_AGAIN).all(|_| looks.now()));
-    }
-}
+mod tests;
