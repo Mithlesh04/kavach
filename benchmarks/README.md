@@ -48,6 +48,7 @@ From 2026-11-02 to 2026-11-17, Kavach spread some loops over all cores by itself
 | [agents/](agents/README.md) | AI agents: tokens and time for the same tasks and answers, against Python's plain prompts and agentic tool loops |
 | [ai-writes/](ai-writes/README.md) | Can AI models write Kavach? 75 tasks graded by hidden tests, four Claude models, with no help, Kavach's guide, error feedback and Kavach's tools; anyone can run it with their own key |
 | [net/](net/README.md) | How fast a task waiting for the network wakes: TCP round trips between two tasks, against C++ and Python |
+| [http/](http/README.md) | `http.serve` under a fixed rate of requests from k6: latency percentiles and CPU, against Go's `net/http` |
 | [mistakes/](mistakes/README.md) | Common mistakes from real code, and which step catches each before a run |
 | [arenas/](arenas/README.md) | Many small values made and dropped together, as `arena { }` would hold them: Kavach's plain block against C++ and C++ with `std::pmr` |
 

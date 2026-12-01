@@ -1,0 +1,25 @@
+// `http.serve` alone: `GET /json` answers a small JSON body, encoded for
+// each request, as Go's `net/http` twin does (go/main.go).
+// Build: kavach build bare.kav   Run with ADDR=127.0.0.1:18080
+
+use std.http
+use std.json
+use std.net
+
+/// The JSON route's answer.
+type Message {
+    message: String
+}
+
+fn route(r: Request) -> Response {
+    if r.path == "/json" {
+        return http.json_response(200, json.of(Message(message: "Hello, World!")))
+    }
+    http.text(404, "not found")
+}
+
+fn main() ! Error uses Net, Env {
+    const address = reveal(env("ADDR") catch "127.0.0.1:18080")
+    const listener = try net.listen(address)
+    try http.serve(listener, route)
+}

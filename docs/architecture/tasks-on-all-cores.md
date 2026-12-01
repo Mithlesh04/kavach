@@ -96,6 +96,11 @@ CPU time shows what is left: 100,000 round trips take Kavach about 0.8 s of user
 
 It also showed a lost wake-up in the scheduler. The last worker to go idle lets go of its lock to look for a deadlock (`all_quiet` in `runtime/core/src/tasks/pick.rs`). A task made ready in that moment found the worker awake, so its waker sent no signal, and the worker then slept with the task in its queue. Before, the next take woke another producer, which hid this; with one wake-up in flight, one run in three hung. Now the worker looks at its queue again after taking the lock back (test `a_task_made_ready_while_the_last_worker_looks_for_a_deadlock_runs`, which fails every time without it).
 
+**An HTTP server under a fixed rate of requests** (2026-12-01, Windows, [benchmarks/http](../../benchmarks/http/README.md)). Two costs of the runtime, not of `http.serve`, showed:
+
+- **Stacks.** Each coroutine got a fresh 512 MB stack reservation and gave it back when it ended. On Windows, freeing mapped memory stops every core running the program to flush its address cache, and each new stack faults its pages in again. A server makes a task or two for each request, so this ran thousands of times a second. Now a worker keeps up to 16 stacks of ended tasks for the next ones, only those that stayed within 256 KB (`runtime/native/src/rt_coroutines/stacks.rs`): on all 24 CPUs at 10,000 requests a second, p99 3.2–4.0 → 0.6–0.7 ms and CPU 90–101 → 59–62 s.
+- **Looks that found nothing.** On Windows, a socket whose read would block also says it is writable, which wakes no one. A look ended at any event and counted it as a find, so it never gave up. Now only an event a task waits for, or another thread's wake-up, ends a look (`take_events` in `runtime/net/src/net/poller.rs`): the same server on all 24 CPUs: CPU 56–61 → 33–36 s, latency the same; one client making round trips back to back 350 → 365–387 ms, 100 clients level.
+
 **Left before all cores become the default:** the test suite run with `tasks = "parallel"`.
 
 ## Risks
