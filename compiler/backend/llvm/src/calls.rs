@@ -15,18 +15,10 @@ use kavach_runtime_native::heap::FIELDS;
 impl FnEmit<'_> {
     /// A closure for a call that borrows it (`kavach_kir::borrows`), and
     /// whether it was made for the call (then it is let go of after): a
-    /// local is read in place unless an argument gives it a new value.
+    /// place is read in place unless an argument gives the local it is
+    /// read through a new value or moves it away (`callee_kept`).
     pub(crate) fn callee(&mut self, c: &Expr, args: &[Expr]) -> Option<(String, bool)> {
-        let changed = match c.kind {
-            ExprKind::Local(l) | ExprKind::Move(l) => args.iter().any(|a| {
-                kavach_kir::walk::any_expr(
-                    a,
-                    &mut |x| matches!(x.kind, ExprKind::Assign(m, _) if m == l),
-                )
-            }),
-            _ => false,
-        };
-        self.borrow(c, !changed)
+        self.borrow(c, kavach_kir::borrows::callee_kept(c, args))
     }
 
     /// A call of program function `f`; `Unit` arguments are left out, as

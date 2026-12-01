@@ -9,23 +9,15 @@
 
 use crate::codegen::FnGen;
 use cranelift_codegen::ir::{InstBuilder, Value};
-use kavach_kir::{Expr, ExprKind};
+use kavach_kir::Expr;
 
 impl FnGen<'_, '_> {
     /// A closure for a call that borrows it (`kavach_kir::borrows`), and
     /// whether it was made for the call (then it is let go of after): a
-    /// local is read in place unless an argument gives it a new value.
+    /// place is read in place unless an argument gives the local it is
+    /// read through a new value or moves it away (`callee_kept`).
     pub(crate) fn callee(&mut self, c: &Expr, args: &[Expr]) -> Option<(Value, bool)> {
-        let changed = match c.kind {
-            ExprKind::Local(l) | ExprKind::Move(l) => args.iter().any(|a| {
-                kavach_kir::walk::any_expr(
-                    a,
-                    &mut |x| matches!(x.kind, ExprKind::Assign(m, _) if m == l),
-                )
-            }),
-            _ => false,
-        };
-        self.borrow(c, !changed)
+        self.borrow(c, kavach_kir::borrows::callee_kept(c, args))
     }
 
     /// The values of the arguments of a call of program function `f`: a

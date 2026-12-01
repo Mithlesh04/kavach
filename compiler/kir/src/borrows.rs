@@ -60,6 +60,36 @@ pub fn borrowing_locals(f: &Function) -> Vec<Local> {
     out
 }
 
+/// Whether a call may borrow `callee` when it is a place (a local, an
+/// item of a list in one, a field): only when no argument gives the
+/// local it is read through a new value, or moves it away. An argument
+/// that is that local's last read moves it (`moves.rs`), and the list
+/// freed with it would free the callee before the call runs:
+/// `steps[1](steps[0](18))`, found by Valgrind
+/// (`docs/architecture/memcheck.md`).
+pub fn callee_kept(callee: &Expr, args: &[Expr]) -> bool {
+    let Some(root) = place_root(callee) else {
+        return true;
+    };
+    !args.iter().any(|a| {
+        crate::walk::any_expr(
+            a,
+            &mut |x| matches!(x.kind, ExprKind::Assign(m, _) | ExprKind::Move(m) if m == root),
+        )
+    })
+}
+
+/// The local a place is read through.
+fn place_root(e: &Expr) -> Option<Local> {
+    match &e.kind {
+        ExprKind::Local(l) | ExprKind::Move(l) => Some(*l),
+        ExprKind::Index(base, _) | ExprKind::InRange(base, _) | ExprKind::GetField(base, _) => {
+            place_root(base)
+        }
+        _ => None,
+    }
+}
+
 /// Whether `block` gives local `l` a value: a `let`, an assignment or a
 /// loop variable (not a move out of it).
 fn given(block: &Block, l: Local) -> bool {
@@ -127,5 +157,34 @@ mod tests {
             variadic: false,
         };
         assert_eq!(borrowing_locals(&f), vec![0, 2]);
+    }
+
+    /// `steps[1](steps[0](18))`: the argument moves `steps`, so the call
+    /// can't borrow the function read from it; reading `steps` without
+    /// moving it leaves the borrow.
+    #[test]
+    fn a_callee_is_not_borrowed_from_a_local_an_argument_moves() {
+        let (list, func) = (Type::Ref(0), Type::Ref(1));
+        let item = |base: ExprKind, i| {
+            e(
+                ExprKind::Index(
+                    Box::new(e(base, list)),
+                    Box::new(e(ExprKind::Int(i), Type::I64)),
+                ),
+                func,
+            )
+        };
+        let callee = item(ExprKind::Local(0), 1);
+        let call = |base| {
+            e(
+                ExprKind::CallValue(
+                    Box::new(item(base, 0)),
+                    vec![e(ExprKind::Int(18), Type::I64)],
+                ),
+                Type::I64,
+            )
+        };
+        assert!(!callee_kept(&callee, &[call(ExprKind::Move(0))]));
+        assert!(callee_kept(&callee, &[call(ExprKind::Local(0))]));
     }
 }
