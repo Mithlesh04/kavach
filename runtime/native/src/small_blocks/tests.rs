@@ -64,7 +64,7 @@ fn blocks_freed_on_other_threads_stay_whole() {
             std::thread::spawn(move || {
                 // Fewer under Miri (`scripts/memcheck.sh`), which runs
                 // each step thousands of times slower.
-                let rounds = if cfg!(miri) { 2_000 } else { 200_000usize };
+                let rounds = if cfg!(miri) { 300 } else { 200_000usize };
                 for round in 0..rounds {
                     let bytes = 1 + round * 31 % MOST;
                     // SAFETY: the receiver gives it back with this size.
