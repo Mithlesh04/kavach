@@ -28,7 +28,8 @@
 | 22 | [architecture/type-rules.md](architecture/type-rules.md) | The type checker's rules for "a value fits here": each pair of types, its spec section and the one function that decides it, and which checks each way a value moves gets |
 | 23 | [architecture/tooling-review.md](architecture/tooling-review.md) | Kavach's tools reviewed: the command line, the language server and editor, formatter, test runner, packages, audit, AI tools, and the missing debugger and profiler |
 | 24 | [architecture/optimizer-review.md](architecture/optimizer-review.md) | What native code still does that it could prove unneeded: inlining, reference counts, checks, vectorization, size and CPU targets, ranked |
-| 25 | [decisions/](decisions/README.md) | Why big decisions were made |
+| 25 | [architecture/memcheck.md](architecture/memcheck.md) | The native runtime run under AddressSanitizer, Valgrind, ThreadSanitizer and Miri: how to run them, what they found and fixed, and what is left |
+| 26 | [decisions/](decisions/README.md) | Why big decisions were made |
 
 ## Folders
 

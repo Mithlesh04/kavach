@@ -2,7 +2,7 @@
 
 Every `unsafe` block, function, `impl` and `extern` in the Rust code, read and checked against its `SAFETY:` comment. This is part of step 1 of the [to-do](../vision/todo.md), "Foundations audit and reliability". Each finding is fixed with a test; this file says which are done.
 
-- **How:** read-only. Nothing was built, run or tested.
+- **How:** read-only. Nothing was built, run or tested. The runtime run under memory, leak and thread checkers is in [memcheck.md](memcheck.md).
 - **What was searched:** ripgrep over `compiler/`, `runtime/`, `tools/`, `interop/`, `stdlib/` and `editors/`, for `unsafe {`, `unsafe fn`, `unsafe impl`, `unsafe extern`, `#[unsafe(...)]` and `allow(unsafe_code)`.
 - **Who reviewed what:** an AI agent read the code, runtime/process and runtime/native in parts. Every (a) finding was re-read against the code; (a) 1 was confirmed again by a maintainer's session. The (b) items are as found, each to be confirmed when fixed.
 
