@@ -1,0 +1,18 @@
+// Rule: A hook can't be called inside a `match` arm, as it would run only sometimes.
+// Spec: 3.11
+// expect compile error
+
+hook fn use_id() -> Int {
+    site_id()
+}
+
+fn pick(n: Int) -> Int {
+    match n {
+        0 => use_id(),      // error: `use_id` is a hook, so it can't be called inside a `match` arm
+        _ => n,
+    }
+}
+
+fn main() {
+    print(pick(0))
+}

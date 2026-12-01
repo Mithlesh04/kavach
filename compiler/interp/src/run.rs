@@ -224,6 +224,7 @@ impl<'a> Interp<'a> {
             its: Vec::new(),
             spawned: Vec::new(),
             generics: std::collections::HashMap::new(),
+            site: None,
         });
         let result = self.block(body);
         let result = self.join_spawned(result, body.span);

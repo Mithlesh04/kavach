@@ -86,11 +86,12 @@ impl<'a> Lowerer<'a> {
             .map(|t| self.written_type(t))
             .collect::<Lowered<Vec<_>>>();
         self.subst = outer;
-        let values = values
+        let mut values = values
             .into_iter()
             .zip(wants?)
             .map(|(v, want)| self.coerce(v, want))
             .collect::<Lowered<Vec<_>>>()?;
+        values.extend(self.site_arg(f, span, line));
         let params: Vec<DefId> = (f.generics.iter())
             .filter_map(|g| self.decl.get(&g.name.span.start).copied())
             .collect();

@@ -23,6 +23,8 @@ pub(crate) struct Frame<'a> {
     /// The type arguments of this call of a generic function
     /// (`generics.rs`).
     pub(crate) generics: HashMap<DefId, kavach_checker::Ty>,
+    /// A hook's id, for `site_id()` (spec 3.11); `None` elsewhere.
+    pub(crate) site: Option<i64>,
 }
 
 pub(crate) struct Interp<'a> {
@@ -180,6 +182,7 @@ impl<'a> Interp<'a> {
                 its: Vec::new(),
                 spawned: Vec::new(),
                 generics: HashMap::new(),
+                site: None,
             }],
             result: Vec::new(),
             invariant_fields: Vec::new(),
@@ -396,6 +399,7 @@ impl<'a> Interp<'a> {
             its: Vec::new(),
             spawned: Vec::new(),
             generics,
+            site: self.hook_site(f, span),
         });
         use kavach_runtime_core::fs_scope::{Scope, resolve};
         let before = self.fs_scopes.len();

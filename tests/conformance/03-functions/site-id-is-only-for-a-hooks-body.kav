@@ -1,0 +1,11 @@
+// Rule: `site_id()` may be called only in a hook's own body.
+// Spec: 3.11
+// expect compile error
+
+fn render() -> Int {
+    site_id()               // error: `site_id()` is only for a hook's own body
+}
+
+fn main() {
+    print(render())
+}

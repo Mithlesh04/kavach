@@ -62,6 +62,8 @@ pub(crate) struct Lowerer<'a> {
     /// every way out of it.
     pub(crate) ensures: &'a [ast::Expr],
     pub(crate) self_local: Option<Local>,
+    /// The id parameter of the hook being lowered (`lower_hooks.rs`).
+    pub(crate) hook_site: Option<Local>,
     /// Parts of a spawned call worked out before its task, by span
     /// (`lower_tasks/args.rs`): read from these locals in the task, and
     /// whether the task's code read each.
@@ -173,6 +175,7 @@ pub fn lower_with(c: &Compiled, exports: &[&str]) -> Result<Program, Unsupported
         result: None,
         ensures: &[],
         self_local: None,
+        hook_site: None,
         held_parts: HashMap::new(),
         inout_keys: HashMap::new(),
         invariant_of: None,

@@ -1,0 +1,21 @@
+// Rule: An `if`'s condition, a `match`'s value and a `for`'s list run once each, so a hook may be called there.
+// Spec: 3.11
+// expect output: big
+// expect output: 2
+// expect output: 3
+
+hook fn use_id() -> Int {
+    site_id()
+}
+
+fn main() {
+    if use_id() == 1 {
+        print("big")
+    }
+    match use_id() {
+        n => print(n),
+    }
+    for n in [use_id()] {
+        print(n)
+    }
+}

@@ -76,6 +76,7 @@ mod lower_generic;
 mod lower_gpu;
 mod lower_gpu_choice;
 mod lower_guard;
+mod lower_hooks;
 mod lower_if;
 mod lower_iface;
 mod lower_inout;

@@ -133,3 +133,13 @@ Conformance tests for spec chapter [3. Functions](../../../docs/spec/03-function
 | 3.10 | [a-changed-places-keys-are-worked-out-once.kav](a-changed-places-keys-are-worked-out-once.kav) | `place op= value` and a method that changes a place work out the place's keys once, before the value or arguments. | runs |
 | 3.10, 3.9 | [an-inout-arguments-keys-are-worked-out-once.kav](an-inout-arguments-keys-are-worked-out-once.kav) | An `inout` argument's keys are worked out once, with the call's other arguments, as written, and its value goes back to the place they named. | runs |
 | 3.4 | [uses-nothing-in-a-function-type.kav](uses-nothing-in-a-function-type.kav) | `uses ()` in a function type lists nothing: its function values may use no capability, not even the package's defaults. | compile error |
+| 3.11 | [a-hook-call-keeps-its-id-each-run.kav](a-hook-call-keeps-its-id-each-run.kav) | Each place a hook is called gets an id, numbered in the order written, and it is the same every time that code runs. | runs |
+| 3.11 | [two-hook-calls-get-two-ids.kav](two-hook-calls-get-two-ids.kav) | Two places that call the same hook get two different ids. | runs |
+| 3.11 | [a-hook-in-a-hook-combines-the-ids.kav](a-hook-in-a-hook-combines-the-ids.kav) | A hook called from a hook whose id is `outer` has the id `outer * 1_000_003 + n`, so each place the outer hook is called gives it a different id. | runs |
+| 3.11 | [a-hook-may-be-called-in-an-ifs-condition.kav](a-hook-may-be-called-in-an-ifs-condition.kav) | An `if`'s condition, a `match`'s value and a `for`'s list run once each, so a hook may be called there. | runs |
+| 3.11 | [a-hook-cant-be-called-under-if.kav](a-hook-cant-be-called-under-if.kav) | A hook can't be called inside an `if` branch. | compile error |
+| 3.11 | [a-hook-cant-be-called-in-a-loop.kav](a-hook-cant-be-called-in-a-loop.kav) | A hook can't be called inside a loop. | compile error |
+| 3.11 | [a-hook-cant-be-called-in-a-lambda.kav](a-hook-cant-be-called-in-a-lambda.kav) | A hook can't be called inside a lambda. | compile error |
+| 3.11 | [a-hook-cant-be-called-in-a-match-arm.kav](a-hook-cant-be-called-in-a-match-arm.kav) | A hook can't be called inside a `match` arm. | compile error |
+| 3.11 | [a-hook-isnt-a-function-value.kav](a-hook-isnt-a-function-value.kav) | A hook isn't a function value. | compile error |
+| 3.11 | [site-id-is-only-for-a-hooks-body.kav](site-id-is-only-for-a-hooks-body.kav) | `site_id()` may be called only in a hook's own body. | compile error |

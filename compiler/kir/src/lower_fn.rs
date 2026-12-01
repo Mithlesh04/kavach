@@ -41,6 +41,9 @@ impl<'a> Lowerer<'a> {
             self.bind(&p.name, local);
             params.push(local);
         }
+        // A hook's id, which each call passes (spec 3.11).
+        self.hook_site = f.is_hook.then(|| self.new_local(Type::I64));
+        params.extend(self.hook_site);
         let mut body = ir::Block::default();
         for r in &f.requires {
             let cond = self.expr(r)?;

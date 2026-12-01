@@ -46,6 +46,7 @@ impl<'a> Lowerer<'a> {
         self.result = None;
         self.ensures = &[];
         self.self_local = None;
+        self.hook_site = None;
     }
 
     /// The declaration of program function `fid`.

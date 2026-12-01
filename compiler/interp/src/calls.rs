@@ -164,6 +164,7 @@ impl<'a> Interp<'a> {
                     its: Vec::new(),
                     spawned: Vec::new(),
                     generics,
+                    site: None,
                 };
                 if c.dot {
                     frame.its.extend(args.into_iter().take(1));

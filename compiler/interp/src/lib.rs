@@ -33,6 +33,7 @@ mod generics;
 mod gpu_choice;
 mod grouped_sums;
 mod guard;
+mod hooks;
 mod hot;
 mod hot_changes;
 mod inout;

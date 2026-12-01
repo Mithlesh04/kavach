@@ -108,6 +108,9 @@ fn prototype(c: &Compiled, f: &FnDecl, c_name: &str) -> Result<String, String> {
     if !f.generics.is_empty() {
         return Err("it has type parameters".into());
     }
+    if f.is_hook {
+        return Err("it is a hook, which only Kavach code calls (spec 3.11)".into());
+    }
     let mut params = Vec::new();
     for p in &f.params {
         let ty = p.ty.as_ref().ok_or("it takes `self`")?;

@@ -35,6 +35,9 @@ impl<'a> Interp<'a> {
             let capacity = args.into_iter().next().map_or(Value::Unit, |(_, v)| v);
             return self.new_channel(capacity, span);
         }
+        if name == "site_id" {
+            return Ok(self.site_id());
+        }
         if name == "random_bits" {
             let bits = self.random_bits();
             return Ok(Value::Int(bits as i64 as i128, Prim::Int));

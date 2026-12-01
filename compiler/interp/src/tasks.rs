@@ -260,6 +260,7 @@ impl<'a> Interp<'a> {
             its: top.its.clone(),
             spawned: Vec::new(),
             generics: top.generics.clone(),
+            site: None,
         };
         Interp {
             c: self.c,

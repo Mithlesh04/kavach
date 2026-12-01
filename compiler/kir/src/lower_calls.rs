@@ -52,7 +52,8 @@ impl<'a> Lowerer<'a> {
                         if self.decl_of(fid).c_library.is_some() {
                             return self.c_call(fid, args, ty, line);
                         }
-                        let values = self.arguments(self.decl_of(fid), args, e.span)?;
+                        let mut values = self.arguments(self.decl_of(fid), args, e.span)?;
+                        values.extend(self.site_arg(self.decl_of(fid), e.span, line));
                         let call = ir::Expr {
                             kind: K::Call(fid, values),
                             ty,
@@ -64,6 +65,7 @@ impl<'a> Lowerer<'a> {
                     DefKind::Variant { of } => {
                         self.construct(of, Some(&id.name), args, ty, line, e.span)
                     }
+                    DefKind::Builtin if id.name == "site_id" => Ok(self.site_id(line)),
                     DefKind::Builtin => self.builtin_call(&id.name, args, ty, line, e.span),
                     // `T(x)`: `x` converted to this copy's `T` (spec 2.9).
                     DefKind::GenericParam => match args {
