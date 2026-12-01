@@ -9,7 +9,7 @@ use crate::value::{Eval, Field, Flow, Value};
 use kavach_ast::*;
 use kavach_checker::Prim;
 use kavach_driver::Compiled;
-use kavach_resolver::{DefId, DefKind};
+use kavach_resolver::DefId;
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -221,100 +221,6 @@ impl<'a> Interp<'a> {
         i.collect();
         i.collect_std_modules();
         i
-    }
-
-    pub(crate) fn collect(&mut self) {
-        let fn_items = |methods: &'a [Item]| -> HashMap<&'a str, &'a FnDecl> {
-            methods
-                .iter()
-                .filter_map(|m| match &m.kind {
-                    ItemKind::Fn(f) => Some((f.name.name.as_str(), f)),
-                    _ => None,
-                })
-                .collect()
-        };
-        for item in &self.c.file.items {
-            match &item.kind {
-                ItemKind::Fn(f) => {
-                    if let Some(&def) = self.decl.get(&f.name.span.start) {
-                        self.fns.insert(def, f);
-                    }
-                }
-                ItemKind::Type(t) => {
-                    let Some(&def) = self.decl.get(&t.name.span.start) else {
-                        continue;
-                    };
-                    match &t.body {
-                        TypeBody::Record(r) => {
-                            self.records.insert(def, t);
-                            let drops = t.implements.iter().any(|i| {
-                                matches!(&i.kind, TypeKind::Named { path, .. }
-                                    if path.segments.last().is_some_and(|s| s.name == "Drop"))
-                            });
-                            if drops {
-                                self.drop_types.insert(def);
-                            }
-                            self.methods
-                                .entry(def)
-                                .or_default()
-                                .extend(fn_items(&r.methods));
-                        }
-                        TypeBody::Alias(_) => {}
-                        TypeBody::Union(_) => {
-                            self.unions.insert(def, t);
-                            // A union can implement `Drop` too (spec 6.1).
-                            if self.c.drop_types.contains(&def) {
-                                self.drop_types.insert(def);
-                            }
-                        }
-                    }
-                }
-                ItemKind::Extend(e) => {
-                    // `extend<T> [T]`, `extend<K, V> [K: V]` (spec 2.5).
-                    let collection = match &e.target.kind {
-                        TypeKind::List(_) => Some("List"),
-                        TypeKind::Map(..) => Some("Dict"),
-                        _ => None,
-                    };
-                    if let Some(kind) = collection {
-                        self.ext_methods
-                            .entry(kind.to_string())
-                            .or_default()
-                            .extend(fn_items(&e.methods));
-                        continue;
-                    }
-                    let TypeKind::Named { path, .. } = &e.target.kind else {
-                        continue;
-                    };
-                    let first = &path.segments[0];
-                    let Some(&def) = self.c.resolution.uses.get(&first.span.start) else {
-                        continue;
-                    };
-                    if self.c.resolution.defs[def].kind == DefKind::Builtin {
-                        self.ext_methods
-                            .entry(first.name.clone())
-                            .or_default()
-                            .extend(fn_items(&e.methods));
-                    } else {
-                        self.methods
-                            .entry(def)
-                            .or_default()
-                            .extend(fn_items(&e.methods));
-                    }
-                }
-                ItemKind::Agent(a) => {
-                    if let Some(&def) = self.decl.get(&a.name.span.start) {
-                        self.agents.insert(def, a);
-                    }
-                }
-                ItemKind::Capability(c) => {
-                    if let Some(&def) = self.decl.get(&c.name.span.start) {
-                        self.capabilities.insert(def, c);
-                    }
-                }
-                _ => {}
-            }
-        }
     }
 
     /// Counts one loop round or call against the time budget.

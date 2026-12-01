@@ -17,6 +17,7 @@ mod bytes;
 mod calls;
 mod channels;
 mod cli;
+mod collect;
 mod contracts;
 mod conversions;
 mod destructure;
