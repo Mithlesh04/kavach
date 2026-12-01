@@ -120,7 +120,8 @@ pub const CAPABILITIES: &[&str] = &[
     "Gpu",
 ];
 
-/// Prelude functions (spec 10.2), the embedded files (10.16), `reveal`
+/// Prelude functions (spec 10.2), the embedded files (10.16), a hook's
+/// `site_id` (3.11), `reveal`
 /// (8.7), the `unsafe` memory functions (6.4), and `log_write`,
 /// `test_random`, `random_bits` and `random_ints`, which only the standard
 /// library's `std.log` (14.12), `std.test` (14.7), `std.random` (14.15)
@@ -134,6 +135,7 @@ pub(crate) const FUNCTIONS: &[&str] = &[
     "embed",
     "embed_text",
     "embed_dir",
+    "site_id",
     "reveal",
     "alloc",
     "free",

@@ -144,6 +144,8 @@ pub struct Compiled {
     pub sealed_unfreezes: std::collections::HashSet<(u32, u32)>,
     /// Inline unions' members and type checks (spec 2.6, 2.15).
     pub unions: kavach_checker::UnionFacts,
+    /// The number of each place a hook is called, by span (spec 3.11).
+    pub hook_sites: HashMap<(u32, u32), i64>,
     /// The program's `kavach.toml` (spec 10.4), read once when compiling:
     /// the defaults without one, or when it can't be read. Lowering takes
     /// its `[log]`, `[run]`, `[build]` and agent settings from here.
@@ -469,6 +471,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
             .map(|(s, _)| *s)
             .collect(),
         unions: checked.unions,
+        hook_sites: checked.hook_sites,
         watch_nan: run_config::watch_nan_in(&config),
         config,
         messages,

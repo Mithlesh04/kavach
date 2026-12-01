@@ -143,6 +143,8 @@ const TABLE: &[(&str, &[&str])] = &[
             "is outside `main`",
             "is a module, not a value",
             "is a type parameter, not a value",
+            // Hooks (spec 3.11).
+            "is a hook, so it",
         ],
     ),
     // Files put in the program while compiling (spec 10.16).
@@ -296,6 +298,10 @@ mod tests {
             ("Int is not Float; write Float(n)", "type-mismatch"),
             ("a C function, outside `unsafe`", "unsafe"),
             ("Kavach has no overloading: …", "not-kavach"),
+            (
+                "`use_label` is a hook, so it can't be called inside a loop",
+                "wrong-place",
+            ),
             ("Int keeps its own operators", "operators"),
             ("the moon is made of cheese", "check"),
         ] {

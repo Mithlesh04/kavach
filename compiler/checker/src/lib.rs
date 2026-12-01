@@ -57,6 +57,7 @@ mod gpu_fit;
 mod gpu_walk;
 mod grouped_sums;
 mod growing_calls;
+mod hooks;
 mod iface_bounds;
 mod infer;
 mod inline_unions;
@@ -133,6 +134,7 @@ pub use always_panics::widened;
 pub use embeds::{EmbedKind, EmbedUse};
 pub use frozen::{FrozenCall, WRONG_KEY};
 pub use grouped_sums::{GroupedSum, grouped_sum};
+pub use hooks::SITE_STEP;
 pub use inline_unions::{TypeTest, UnionFacts};
 pub use int_numbers::bits_type;
 pub use json::json_literal_kind;
@@ -279,6 +281,8 @@ pub struct Checked {
     pub frozen_reads: HashSet<(u32, u32)>,
     /// Inline unions and type checks, for running code (spec 2.6, 2.15).
     pub unions: UnionFacts,
+    /// The number of each place a hook is called, by span (spec 3.11).
+    pub hook_sites: HashMap<(u32, u32), i64>,
 }
 
 /// The built-in methods a value of type `t` has (spec 14.2), for tools
@@ -322,6 +326,7 @@ pub fn check(file: &File, resolution: &Resolution, options: Options) -> Checked 
     checker.check_deprecated(file);
     checker.check_unwraps(file);
     checker.check_secrets_later();
+    let hook_sites = checker.check_hooks(file);
     let models = checker.ai_models(file);
     let agent_settings = checker.agent_settings(file);
     let param_literals = (checker.literals.iter())
@@ -460,5 +465,6 @@ pub fn check(file: &File, resolution: &Resolution, options: Options) -> Checked 
         frozen_calls: std::mem::take(&mut checker.frozen.calls),
         frozen_reads: std::mem::take(&mut checker.frozen.reads),
         unions: std::mem::take(&mut checker.unions.facts),
+        hook_sites,
     }
 }

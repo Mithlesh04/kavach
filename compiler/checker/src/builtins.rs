@@ -79,6 +79,13 @@ impl Checker<'_> {
             "reveal" => one(self, None),
             // Files read when the program is compiled (spec 10.16).
             "embed" | "embed_text" | "embed_dir" => self.embed_call(name, args, span),
+            // A hook's id (spec 3.11); `hooks.rs` checks where.
+            "site_id" => {
+                if !args.is_empty() {
+                    self.error(span, "`site_id()` takes no arguments (spec 3.11)");
+                }
+                Ty::Prim(Prim::Int)
+            }
             // `const s: Shared<Node?> = Shared(node)`: the wanted type's.
             "Shared" => {
                 let want = match expected.map(|t| self.inf.shallow(t)) {
