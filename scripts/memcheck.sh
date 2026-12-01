@@ -31,8 +31,7 @@ FROM kavach-linux-gate
 USER root
 RUN apt-get update -qq && apt-get install -y -qq valgrind > /dev/null && rm -rf /var/lib/apt/lists/*
 USER kv
-RUN rustup toolchain install nightly --profile minimal --component rust-src,miri --allow-downgrade > /dev/null \
-    && cargo +nightly miri setup > /dev/null 2>&1
+RUN rustup toolchain install nightly --profile minimal --component rust-src,miri --allow-downgrade > /dev/null
 DOCKERFILE
 }
 
@@ -188,7 +187,10 @@ for check in $checks; do
         ;;
     miri)
         # Only `MIRI_TESTS`: Miri can't run foreign (C or system) code.
-        run miri env CARGO_TARGET_DIR=/target/miri MIRIFLAGS=-Zmiri-disable-isolation \
+        # Its standard library is built in the volume: in the image's own
+        # file system, the build fails as "a concurrent sysroot build".
+        run miri env CARGO_TARGET_DIR=/target/miri XDG_CACHE_HOME=/target/miri-cache \
+            MIRIFLAGS=-Zmiri-disable-isolation \
             cargo +nightly miri test -p kavach-runtime-native --lib -- $MIRI_TESTS
         ;;
     *) say "unknown check: $check"; failed="$failed $check" ;;
