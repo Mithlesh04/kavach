@@ -277,6 +277,12 @@ pub enum ExprKind {
         call: Box<Expr>,
         body: Block,
     },
+    /// `provide Theme = value { … }` (spec 3.12).
+    Provide {
+        name: Ident,
+        value: Box<Expr>,
+        body: Block,
+    },
     /// `on cores(n) x`, `on cpu x` or `on gpu(n) x` (spec 4.9).
     On {
         place: ValuePlace,

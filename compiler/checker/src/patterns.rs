@@ -276,6 +276,9 @@ impl Checker<'_> {
                 self.in_unsafe -= 1;
             }
             ExprKind::Scoped { call, body } => self.scoped_stmt(e.span, call, body),
+            ExprKind::Provide { name, value, body } => {
+                self.provide(e, (name, value, body), None, true);
+            }
             _ => {
                 self.branches(e, None, false);
                 self.flow_branches(e);

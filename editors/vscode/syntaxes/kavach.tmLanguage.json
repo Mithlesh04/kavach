@@ -358,6 +358,11 @@
           "match": "\\bhook\\b(?=\\s+fn\\b)"
         },
         {
+          "comment": "`provide` is a keyword only before a type's name and `=` (spec 3.12)",
+          "name": "keyword.other.kavach",
+          "match": "\\bprovide\\b(?=\\s+[A-Za-z_]\\w*\\s*=(?!=))"
+        },
+        {
           "comment": "`on cores` and `on threads` before a loop say where its rounds run (spec 4.9), and `on gpu(n)` before a value which GPU (spec 15.6); `on` and the place are keywords only there, with a scope of their own so they are coloured apart from other keywords",
           "match": "\\b(on)\\s+(cores|threads|gpu)\\b(?=\\s*(?:\\(|for\\b))",
           "captures": {

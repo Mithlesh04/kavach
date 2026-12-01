@@ -88,6 +88,7 @@ mod order;
 mod patterns;
 mod pointers;
 mod processes;
+mod provided;
 mod read_only;
 mod record_patterns;
 mod reflect;
@@ -284,6 +285,8 @@ pub struct Checked {
     pub unions: UnionFacts,
     /// The number of each place a hook is called, by span (spec 3.11).
     pub hook_sites: HashMap<(u32, u32), i64>,
+    /// The type a `provide` or `T.current()` is for, by span (spec 3.12).
+    pub provided: HashMap<(u32, u32), i64>,
 }
 
 /// The built-in methods a value of type `t` has (spec 14.2), for tools
@@ -467,5 +470,6 @@ pub fn check(file: &File, resolution: &Resolution, options: Options) -> Checked 
         frozen_reads: std::mem::take(&mut checker.frozen.reads),
         unions: std::mem::take(&mut checker.unions.facts),
         hook_sites,
+        provided: std::mem::take(&mut checker.provided),
     }
 }

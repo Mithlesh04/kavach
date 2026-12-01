@@ -20,6 +20,9 @@ impl<'a> Interp<'a> {
         if let Some(answer) = self.reflected(e) {
             return answer;
         }
+        if let Some(&key) = self.c.provided.get(&(e.span.start, e.span.end)) {
+            return Ok(self.provided_value(key));
+        }
         if let Some(opened) = self.sealed_unfreeze(e, callee, args) {
             return opened;
         }

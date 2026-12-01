@@ -52,6 +52,14 @@ impl Parser<'_> {
                     body,
                 }
             }
+            // `provide Theme = value { … }` (spec 3.12): a word only there.
+            TokenKind::Ident
+                if self.at_word("provide")
+                    && *self.nth(1) == TokenKind::Ident
+                    && *self.nth(2) == TokenKind::Eq =>
+            {
+                self.provide()
+            }
             TokenKind::Ident => {
                 let name = self.ident("a name");
                 // `sql"…"` (spec 10.15).
@@ -130,6 +138,15 @@ impl Parser<'_> {
             kind,
             span: self.span_from(start),
         }
+    }
+
+    fn provide(&mut self) -> ExprKind {
+        self.bump();
+        let name = self.ident("a type's name");
+        self.bump();
+        let value = Box::new(self.expr());
+        let body = self.block();
+        ExprKind::Provide { name, value, body }
     }
 
     pub(crate) fn string(&mut self) -> ExprKind {

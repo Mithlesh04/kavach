@@ -200,6 +200,11 @@ const limited = spawn cores search(3) within 50.ms
 //                                    ^^^^^^ keyword.other.kavach
 //                                           ^^ constant.numeric.integer.kavach
 //                                              ^^ keyword.other.unit.kavach
+const lit = provide Theme = Theme(dark: true) { render() }
+//          ^^^^^^^ keyword.other.kavach
+//                  ^^^^^ entity.name.type.kavach
+const provide = 1
+//    ^^^^^^^ source.kavach - keyword.other.kavach
 const block = spawn {
     work()
 } within 5.seconds

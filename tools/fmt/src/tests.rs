@@ -28,6 +28,11 @@ const CASES: &[(&str, &str)] = &[
     ),
     // `\r\n` becomes `\n`.
     ("fn a() {\r\nx()\r\n}\r\n", "fn a() {\n    x()\n}\n"),
+    // A `provide` block (spec 3.12) indents as any block.
+    (
+        "fn a() {\nprovide Theme = dark {\nrender()\n}\n}\n",
+        "fn a() {\n    provide Theme = dark {\n        render()\n    }\n}\n",
+    ),
     // A line starting with closers lines up with the line that opened
     // them, also when it opens again (`} else {` in a lambda in a call),
     // and `], arg)` with its call.

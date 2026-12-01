@@ -33,6 +33,9 @@ impl Checker<'_> {
         generics: &[TypeExpr],
         args: &[Arg],
     ) -> Ty {
+        if let Some(t) = self.provided_read(e, base, name, args) {
+            return t;
+        }
         if let Some(t) = self.static_call(base, name, generics, args, e.span) {
             return t;
         }

@@ -152,6 +152,8 @@ pub struct Compiled {
     pub unions: kavach_checker::UnionFacts,
     /// The number of each place a hook is called, by span (spec 3.11).
     pub hook_sites: HashMap<(u32, u32), i64>,
+    /// The type a `provide` or `T.current()` is for, by span (spec 3.12).
+    pub provided: HashMap<(u32, u32), i64>,
     /// The program's `kavach.toml` (spec 10.4), read once when compiling:
     /// the defaults without one, or when it can't be read. Lowering takes
     /// its `[log]`, `[run]`, `[build]` and agent settings from here.
@@ -479,6 +481,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
             .collect(),
         unions: checked.unions,
         hook_sites: checked.hook_sites,
+        provided: checked.provided,
         watch_nan: run_config::watch_nan_in(&config),
         config,
         messages,

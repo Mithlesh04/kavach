@@ -210,6 +210,12 @@ impl Resolver {
                 self.expr(call);
                 self.block(body);
             }
+            // `provide Theme = value { … }` (spec 3.12): `Theme` is a type.
+            ExprKind::Provide { name, value, body } => {
+                self.use_name(name);
+                self.expr(value);
+                self.block(body);
+            }
             ExprKind::On { place, value } => {
                 if let kavach_ast::ValuePlace::Cores(Some(n)) | kavach_ast::ValuePlace::Gpu(n) =
                     place

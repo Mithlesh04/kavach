@@ -422,6 +422,9 @@ pub fn expr(e: &Expr) -> String {
         ExprKind::Arena(b) => format!("(arena {})", block(b)),
         ExprKind::Unsafe(b) => format!("(unsafe {})", block(b)),
         ExprKind::Scoped { call, body } => format!("(scoped {} {})", expr(call), block(body)),
+        ExprKind::Provide { name, value, body } => {
+            format!("(provide {} {} {})", name.name, expr(value), block(body))
+        }
         ExprKind::On { place, value } => {
             let place = match place {
                 kavach_ast::ValuePlace::Cores(None) => "cores".to_string(),

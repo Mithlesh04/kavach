@@ -350,6 +350,10 @@ pub fn walk_expr<V: VisitMut + ?Sized>(v: &mut V, e: &mut Expr) {
             v.expr(call);
             walk_block(v, body);
         }
+        ExprKind::Provide { value, body, .. } => {
+            v.expr(value);
+            walk_block(v, body);
+        }
         ExprKind::On { place, value } => {
             if let ValuePlace::Cores(Some(n)) | ValuePlace::Gpu(n) = place {
                 v.expr(n);

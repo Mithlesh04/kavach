@@ -481,6 +481,7 @@ pub(crate) fn is_statement_like(e: &Expr) -> bool {
             | ExprKind::Arena(_)
             | ExprKind::Unsafe(_)
             | ExprKind::Scoped { .. }
+            | ExprKind::Provide { .. }
     )
 }
 

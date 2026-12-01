@@ -147,6 +147,13 @@ fn control_flow_expressions() {
             "(match s (Paid => 1) (_ => 2))",
         ),
         ("{\n  const x = 21\n  x * 2\n}", "{(const x 21) (* x 2)}"),
+        // `provide` is a word only before a name and `=` (spec 3.12).
+        (
+            "provide Theme = Theme(dark: true) { render() }",
+            "(provide Theme (call Theme dark:true) {(call render)})",
+        ),
+        ("provide(1)", "(call provide 1)"),
+        ("provide + 1", "(+ provide 1)"),
     ]);
 }
 

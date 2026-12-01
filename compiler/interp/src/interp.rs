@@ -145,6 +145,9 @@ pub(crate) struct Interp<'a> {
     /// A spawned call's parts worked out before its task started (spec
     /// 9.1), by span: `eval` gives each once instead of working it out.
     pub(crate) held: crate::tasks::Held<'a>,
+    /// The values `provide` gives the code running now, by their type's
+    /// key, innermost last (spec 3.12); a spawned task copies them.
+    pub(crate) provided: Vec<(i64, Value<'a>)>,
 }
 
 impl<'a> Interp<'a> {
@@ -217,6 +220,7 @@ impl<'a> Interp<'a> {
             hot: None,
             watch_nan: false,
             held: Vec::new(),
+            provided: Vec::new(),
         };
         i.collect();
         i.collect_std_modules();

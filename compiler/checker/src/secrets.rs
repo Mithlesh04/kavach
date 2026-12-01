@@ -178,7 +178,8 @@ impl Checker<'_> {
             ExprKind::Block(b)
             | ExprKind::Arena(b)
             | ExprKind::Unsafe(b)
-            | ExprKind::Scoped { body: b, .. } => {
+            | ExprKind::Scoped { body: b, .. }
+            | ExprKind::Provide { body: b, .. } => {
                 if let Some(x) = tail(b) {
                     self.find_secrets(x, out);
                 }
