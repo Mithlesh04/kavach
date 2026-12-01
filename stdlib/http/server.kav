@@ -170,7 +170,13 @@ fn read_request(conn: Connection, data: Bytes, limits: ServeLimits, stop: StopHo
             return Got.Closed
         }
     }
-    if length > limits.buffered_body and not message.chunked(head.headers) {
+    const chunked = message.chunked(head.headers)
+    // No body: the head is the whole request, and needs no second parse.
+    if length == 0 and not chunked {
+        const bare = Message(first: head.first, headers: head.headers, body: Bytes([]))
+        return Got.Ready(message: bare, used: all.len() - head.body.len(), data: all)
+    }
+    if length > limits.buffered_body and not chunked {
         const bare = Message(first: head.first, headers: head.headers, body: Bytes([]))
         return Got.Streamed(message: bare, length: length, first: head.body)
     }
