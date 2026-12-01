@@ -16,25 +16,29 @@ use kavach_kir::{Shape, Type};
 pub(crate) fn free(p: i64) {
     count_live(-1);
     let o = obj(p);
+    // What freeing needs from the header, read before the object is taken
+    // apart: the `Box` made of it below ends the header's borrow, so a
+    // read of `o` after it was undefined behaviour (Miri).
+    let (kind, ty, fixed_len) = (o.kind, o.ty(), o.fixed_len as usize);
     // SAFETY: called once, when the last reference is released; each kind
     // is taken apart the way `new_obj` or `alloc_fixed` made it.
     unsafe {
-        match o.kind {
-            LIST if crate::flat::packed(o.ty()) => {
+        match kind {
+            LIST if crate::flat::packed(ty) => {
                 let l = Box::from_raw(p as *mut ListObj);
                 // Rounded up, as `lists::with_packed` keeps the buffer.
-                let cap = crate::flat::words_for(l.cap, crate::flat::item_size(o.ty()));
+                let cap = crate::flat::words_for(l.cap, crate::flat::item_size(ty));
                 drop(Vec::from_raw_parts(l.ptr, cap, cap));
             }
             LIST => {
-                let width = crate::flat::width(o.ty()).max(1);
+                let width = crate::flat::width(ty).max(1);
                 let l = Box::from_raw(p as *mut ListObj);
                 drop(Vec::from_raw_parts(l.ptr, l.len * width, l.cap * width));
             }
-            FIXED if (o.fixed_len as usize) <= crate::pool::MAX_SLOTS => {
-                crate::pool::give(p as *mut u8, o.fixed_len as usize)
+            FIXED if fixed_len <= crate::pool::MAX_SLOTS => {
+                crate::pool::give(p as *mut u8, fixed_len)
             }
-            FIXED => std::alloc::dealloc(p as *mut u8, fixed_layout(o.fixed_len as usize)),
+            FIXED => std::alloc::dealloc(p as *mut u8, fixed_layout(fixed_len)),
             _ => {
                 std::ptr::drop_in_place(p as *mut WithData);
                 crate::pool::give(p as *mut u8, DATA_CLASS);

@@ -138,6 +138,18 @@ fn kept_size(size: usize) -> bool {
     !cfg!(feature = "memcheck") && (BIG..=BIGGEST).contains(&size)
 }
 
+/// A block given out, through a pointer that reaches all of it. Blocks
+/// are given out again (small blocks, kept big blocks, a block grown in
+/// place) as their last owner's pointer, which may reach less: a 56-byte
+/// buffer's pointer, handed on as a 64-byte block, couldn't write its end
+/// (Miri, `docs/architecture/memcheck.md`). So every block's address is
+/// exposed when first given out, and each pointer given out takes the
+/// exposed one. Both casts cost nothing.
+#[inline]
+fn whole(p: *mut u8) -> *mut u8 {
+    std::ptr::with_exposed_provenance_mut(p.expose_provenance())
+}
+
 struct Allocator;
 
 #[global_allocator]
@@ -193,14 +205,14 @@ unsafe impl GlobalAlloc for Allocator {
             }
             #[cfg(test)]
             watch::took(p, layout.size());
-            return p;
+            return whole(p);
         }
         if kept_size(layout.size())
             && let Some(p) = take_kept(layout)
         {
             #[cfg(test)]
             watch::took(p, layout.size());
-            return p;
+            return whole(p);
         }
         // SAFETY: as above.
         let mut p = unsafe { System.alloc(layout) };
@@ -213,7 +225,7 @@ unsafe impl GlobalAlloc for Allocator {
         }
         #[cfg(test)]
         watch::took(p, layout.size());
-        p
+        whole(p)
     }
 
     unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
@@ -239,15 +251,18 @@ unsafe impl GlobalAlloc for Allocator {
         }
         #[cfg(test)]
         watch::took(p, layout.size());
-        p
+        whole(p)
     }
 
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
         #[cfg(test)]
         watch::gave(ptr, layout.size());
         if small_block(layout) {
-            // SAFETY: `alloc` took it there, with this size.
-            unsafe { small_blocks::give(ptr, layout.size()) };
+            // SAFETY: `alloc` took it there, with this size. The list's
+            // next address is written into the block, which may be longer
+            // than the caller's pointer reaches (a 2-byte text), so it is
+            // given on through the whole block's pointer.
+            unsafe { small_blocks::give(whole(ptr), layout.size()) };
             return;
         }
         if kept_size(layout.size()) && !was_zeroed(ptr) {
@@ -273,7 +288,7 @@ unsafe impl GlobalAlloc for Allocator {
             if same {
                 #[cfg(test)]
                 watch::moved(ptr, layout.size(), ptr, new_size);
-                return ptr;
+                return whole(ptr);
             }
         }
         if small || new_small {
@@ -296,7 +311,7 @@ unsafe impl GlobalAlloc for Allocator {
         }
         #[cfg(test)]
         watch::moved(ptr, layout.size(), p, new_size);
-        p
+        whole(p)
     }
 }
 
@@ -361,5 +376,44 @@ pub(crate) mod watch {
         ON.with(|on| on.set(false));
         let held = HELD.with(|h| h.borrow().iter().filter(|e| e.0 != 0).count());
         (WRONG.with(Cell::get), held)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// A small block grown in place reaches its new end through the
+    /// pointer `realloc` gives back. Natively it always did; under Miri
+    /// (`scripts/memcheck.sh miri`), the pointer reached only the old size.
+    #[test]
+    fn a_block_grown_in_place_reaches_its_new_end() {
+        let mut text = String::with_capacity(56);
+        text.push_str(&"a".repeat(56));
+        // 56 and 59 bytes are one size of small block: grown in place.
+        text.reserve_exact(3);
+        text.push_str("bcd");
+        assert_eq!(text.len(), 59);
+        assert!(text.ends_with("abcd"));
+    }
+
+    /// A small block freed and given out again reaches its whole length,
+    /// not only what its last owner used: under Miri the test harness
+    /// itself failed, writing a test's name into a reused block.
+    #[test]
+    fn a_block_given_out_again_reaches_its_whole_length() {
+        let old: Box<[u8]> = vec![1; 56].into_boxed_slice();
+        drop(old);
+        // 56 and 64 bytes are one size of small block: the same one.
+        let mut new = Vec::with_capacity(64);
+        new.resize(64, 2u8);
+        assert!(new.iter().all(|b| *b == 2));
+    }
+
+    /// A block shorter than the address its free list writes into it is
+    /// freed through a pointer to the whole block (Miri found the write).
+    #[test]
+    fn a_block_shorter_than_an_address_is_freed() {
+        let short: Box<str> = "ab".into();
+        assert_eq!(&*short, "ab");
+        drop(short);
     }
 }
