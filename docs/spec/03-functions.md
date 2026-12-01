@@ -301,8 +301,48 @@ const p = Point(y: say(7), x: say(8))     // prints 7, then 8
 - **An `inout` argument** (3.9) is a place like any other: its keys are worked out once, with the call's other arguments, in the order written. Its value goes back after the call to the place those keys named, and they are not worked out again. So `bump(xs[pick()])` calls `pick` once, and `grow(grid[say(1)][say(0)], say(37))` prints 1, 0, then 37.
 - `spawn` works out a call's receiver and arguments the same way, before the task starts (9.1).
 
+## 3.11 Hooks
+
+A function marked `hook` is a **hook**: a function that keeps something for the place it is called from, such as a UI component's state. The compiler gives each place a hook is called a stable id, and checks that the call runs every time the code around it runs. These are React's rules of hooks, checked when the program is compiled ([decision 0161](../decisions/0161-hooks-marked-and-checked.md)).
+
+```kavach
+hook fn use_label(name: String) -> String {
+    `{name}#{site_id()}`
+}
+
+fn render(big: Bool) -> [String] {
+    const title = use_label("title")       // fine: runs every time `render` runs
+    let items = [title]
+    if big {
+        items.push(use_label("extra"))     // error: `use_label` is a hook, so it can't be called inside `if`
+    }
+    items
+}
+```
+
+- `hook` goes before `fn`, after `pub`: `pub hook fn use_state<T>(first: T) -> Shared<T>`. It is a keyword only there (1.6). Only a top-level function can be a hook, and `main` can't be one, as nothing in the program calls it.
+- **Where a hook is called.** Any function, test or top-level code may call a hook in its own straight-line code. A call inside an `if` or `if let` branch, a `match` arm, a `for` or `while` loop (a `while`'s condition too), a lambda or a `spawn` is a compile error, with a help line that says where to call it instead. An `if`'s condition, a `match`'s value and a `for`'s list run once each, so a hook may be called there. A contract, an `example` and a parameter's default can't call a hook either: call it in the body.
+- **A hook isn't a function value.** `const f = use_label` is a compile error, as for a function with `inout` parameters (3.9), since a value could be called in a loop.
+- **`site_id()`** gives the id of the call running the hook, an `Int`. It is a prelude function (10.2) that only a hook's own body may call, not a lambda or `spawn` inside it. To use the id in a lambda, keep it in a `const` first.
+- **The ids.** The compiler numbers the places where hooks are called, 1, 2, 3 and on, in the order they are written in the program. A hook called from code that isn't a hook has its call's number as its id. A hook called from another hook, whose id is `outer`, has `outer * 1_000_003 + n`, where `n` is its call's number, wrapping as `wrapping_mul` and `wrapping_add` do (5.6). So a hook inside a hook has a different id for each place the outer hook is called from. The same program gives the same ids on every run, in the interpreter and in native code.
+
+```kavach
+hook fn use_pair() -> (String, String) {
+    (use_label("a"), use_label("b"))       // two places, so two ids
+}
+
+fn main() {
+    const (first, second) = use_pair()
+    print(first == second)                 // false
+}
+```
+
 ## Open questions
 
 - **For a maintainer's review: the order of 3.10.** Left to right as written was chosen under the standing rule to take the recommended option, as Java, C#, JavaScript and Go do. In particular, `place = value` works out the place's keys before the value, while a tuple assignment (1.14) keeps its right side first, as Python does for both.
+- **Hook calls that run only sometimes, without `if` (3.11).** A hook call after an early `return`, on the right of `and`, `or` or `??`, or in a `catch` handler may be skipped, and this isn't refused. Each place keeps its own id, so a skipped call doesn't change the others' ids, as it would with React's call order.
+- **A function that calls a hook, called in a loop (3.11).** A function that isn't a hook may call one, and may itself be called in a loop: each round then gives the hook the same id. React asks such a function to be a hook too. Should calling a hook make a function one, or need it marked?
+- **Hook ids after an edit (3.11).** Ids follow the order of the calls, so an added call changes the ids of the calls after it, and state kept by id doesn't reliably survive `--hot` (10.5).
+- **Hooks left out (3.11):** methods that are hooks, and a key for a hook called once per item, as Compose has.
 
 Decisions are recorded in [0013](../decisions/0013-core-language-decisions.md).
