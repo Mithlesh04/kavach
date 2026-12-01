@@ -72,6 +72,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/keep.rs` | Found cases: where they are saved, and `kavach test --keep` |
 | `tests/proto.rs` | `kavach proto` writes the `proto3` file for a program's types (spec 14.14) |
 | `tests/version.rs` | `kavach --version`, `kavach version <program>`, and `--version` answered by a program only with `[build] version_flag` (spec 10.5) |
+| `tests/rebuild.rs` | `kavach build` while the program it builds still runs: on Windows the old program is set aside, not overwritten (LNK1104) |
 | `tests/packed.rs` | `kavach build --compress` and `--compress=max` write a smaller file that behaves the same (decision 0081) |
 | `tests/windows_resources.rs` | `kavach build` gives a Windows executable a manifest and the icon `[build] icon` names; an icon that isn't a PNG is refused (spec 10.5) |
 | `tests/library.rs` | `kavach build --lib`: a library package becomes a shared library with a C header, called from another language (spec 10.10) |

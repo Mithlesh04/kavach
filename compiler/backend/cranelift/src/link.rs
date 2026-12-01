@@ -110,6 +110,7 @@ pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), 
     let lib = runtime_lib()?;
     let mut cmd = linker()?;
     if cfg!(windows) {
+        set_aside(out);
         let res = object.with_extension("res");
         let file = out.file_name().map(|f| f.to_string_lossy().into_owned());
         let version = (exe.app)
@@ -146,6 +147,33 @@ pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), 
         }
     }
     run(cmd)
+}
+
+/// Moves an old program at `out` out of the linker's way on Windows. A
+/// program that is running, or that ended a moment ago and whose file the
+/// system or a virus scanner still holds, can't be overwritten (LNK1104),
+/// but it can be renamed: so it is removed, or else renamed beside itself
+/// and removed by a later build. Rebuilding a program while it runs then
+/// works, as with Cargo.
+fn set_aside(out: &Path) {
+    let Some(dir) = out.parent() else { return };
+    let name = out
+        .file_name()
+        .map(|f| f.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    // Old copies set aside by earlier builds, now free to remove.
+    if let Ok(entries) = std::fs::read_dir(dir) {
+        for e in entries.flatten() {
+            let file = e.file_name().to_string_lossy().into_owned();
+            if file.starts_with(&format!("{name}.old-")) {
+                let _ = std::fs::remove_file(e.path());
+            }
+        }
+    }
+    if out.exists() && std::fs::remove_file(out).is_err() {
+        let aside = dir.join(format!("{name}.old-{}", std::process::id()));
+        let _ = std::fs::rename(out, aside);
+    }
 }
 
 /// What the Rust standard library inside the runtime needs on Windows,
