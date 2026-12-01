@@ -246,6 +246,15 @@ fn respond(conn: Connection, m: Message, handler: fn(Request) -> Response, limit
 /// panics gets 500. What the client sent meanwhile comes back too.
 fn run_watched(conn: Connection, handler: fn(Request) -> Response, request: Request) -> (response: Response?, extra: Bytes) uses Net {
     const work = spawn handler(request)
+    // Most handlers answer in their first turn, without waiting. The
+    // watch could not have run before then (tasks take turns, 9.7), so
+    // such an answer needs none.
+    match work.wait().timeout(0.ms) {
+        ok(r) => {
+            return (response: r, extra: Bytes([]))
+        }
+        err(_) => {}
+    }
     const watch = spawn watch(conn, work)
     let done: Response? = none
     match work.wait() {
