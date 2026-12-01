@@ -22,6 +22,8 @@ use kavach_runtime_core::tasks::{Host, TaskId};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
+mod stacks;
+
 type Co = Coroutine<(), (), (), DefaultStack>;
 
 /// What this thread keeps for its task, moved out and back in when
@@ -193,7 +195,7 @@ fn outside_coroutines() -> bool {
 /// Starts task `id` as a coroutine running `body`, its first turn to come
 /// from the scheduler. `false` when no stack could be made.
 pub(crate) fn start(id: TaskId, body: impl FnOnce() + 'static) -> bool {
-    let Ok(stack) = DefaultStack::new(crate::STACK_SIZE) else {
+    let Some(stack) = stacks::take(crate::STACK_SIZE) else {
         return false;
     };
     let co = Coroutine::with_stack(stack, move |y: &Yielder<(), ()>, ()| {
@@ -244,8 +246,11 @@ fn resume(t: TaskId) {
     // the turn is its task's.
     let mine = host.state.me;
     host.put(rt_tasks::sched().has_turn(mine));
-    // A finished coroutine is dropped, and its stack with it.
-    if let CoroutineResult::Yield(()) = result {
-        HOSTED.with(|h| h.borrow_mut().insert(t, hosted));
+    // A finished coroutine's stack is kept for the next task, or freed.
+    match result {
+        CoroutineResult::Yield(()) => {
+            HOSTED.with(|h| h.borrow_mut().insert(t, hosted));
+        }
+        CoroutineResult::Return(()) => stacks::give(hosted.co.into_stack()),
     }
 }
