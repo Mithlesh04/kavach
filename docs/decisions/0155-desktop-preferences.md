@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (chosen while a maintainer was away, 2026-11-30; for review)
 - **Date:** 2026-11-30
-- **Changes:** spec [14.22.4](../spec/14-standard-library/22-window.md#14224-desktop-preferences) and 11.5; `std.window`, `runtime/window`, `runtime/process`, the checker, the interpreter, the KIR and native code
+- **Changes:** spec [14.22.4](../spec/14-standard-library/22-window/04-desktop-preferences.md#14224-desktop-preferences) and 11.5; `std.window`, `runtime/window`, `runtime/process`, the checker, the interpreter, the KIR and native code
 
 ## Context
 
