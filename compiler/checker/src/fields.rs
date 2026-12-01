@@ -271,7 +271,16 @@ impl Checker<'_> {
     pub(crate) fn check_arena_call(&mut self, base: &Expr, method: &Ident, args: &[Arg]) {
         if STORING.contains(&method.name.as_str()) {
             for a in args {
-                self.check_arena_store(base, &a.value);
+                let value = match &a.value.kind {
+                    // `update` runs its lambda and stores what it gives back.
+                    ExprKind::Lambda { body, .. } | ExprKind::DotLambda(body)
+                        if method.name == "update" =>
+                    {
+                        body
+                    }
+                    _ => &a.value,
+                };
+                self.check_arena_store(base, value);
             }
         }
     }

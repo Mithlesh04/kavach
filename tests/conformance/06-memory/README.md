@@ -114,4 +114,8 @@ Conformance tests for spec chapter [6. Memory](../../../docs/spec/06-memory.md).
 | 6.5 | [write-volatile-needs-unsafe.kav](write-volatile-needs-unsafe.kav) | `p.write_volatile(v)` writes a register or other raw memory, so it is allowed only inside `unsafe { … }`. | compile error |
 | 6.5 | [ptr-at-needs-unsafe.kav](ptr-at-needs-unsafe.kav) | `Ptr.at(address)` makes a raw address, so it is allowed only inside `unsafe { … }`. | compile error |
 | 6.5 | [pointer-address-needs-unsafe.kav](pointer-address-needs-unsafe.kav) | `p.address()` reads a raw pointer, so it is allowed only inside `unsafe { … }`. | compile error |
-| 6.3 | [arena-copied-parts-may-leave.kav](arena-copied-parts-may-leave.kav) | A number, `Bool` or `Char` worked out from an arena's values is copied, so text built from one may leave the arena. | runs |
+| 6.3 | [arena-copied-parts-may-leave.kav](arena-copied-parts-may-leave.kav) | A literal, and a number, `Bool` or `Char` worked out from an arena's values, may be assigned out of it; text built from them leaves as the block's value. | runs |
+| 6.3 | [arena-built-text-cannot-escape.kav](arena-built-text-cannot-escape.kav) | Text built inside an arena can't be stored outside it, even when built only from literals or numbers. | compile error |
+| 6.3 | [arena-built-list-cannot-escape.kav](arena-built-list-cannot-escape.kav) | A list built inside an arena can't be stored outside it, even when no variable of the arena is in it. | compile error |
+| 6.3 | [arena-built-record-cannot-escape.kav](arena-built-record-cannot-escape.kav) | A record built inside an arena can't be stored outside it, even from literals. | compile error |
+| 6.3 | [arena-call-result-cannot-escape.kav](arena-call-result-cannot-escape.kav) | What a call gives inside an arena can't be stored outside it, even when the call uses nothing of the arena. | compile error |

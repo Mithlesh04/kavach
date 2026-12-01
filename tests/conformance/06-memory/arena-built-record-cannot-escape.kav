@@ -1,0 +1,16 @@
+// Rule: A record built inside an arena can't be stored outside it, even from literals.
+// Spec: 6.3
+// expect compile error
+
+type Score {
+    name: String
+    points: Int
+}
+
+fn main() {
+    let best = Score(name: "none", points: 0)
+    arena {
+        best = Score(name: "ann", points: 3)    // error: this value was made inside the `arena` and can't be stored outside it
+    }
+    print(best)
+}

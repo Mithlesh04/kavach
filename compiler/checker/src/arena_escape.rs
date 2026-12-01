@@ -3,14 +3,15 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! What may leave an `arena` (spec 6.3): only its block's value. A value
-//! that holds memory and is made from a variable declared in the arena
+//! made inside the arena that holds memory, through a variable or not,
 //! can't be kept outside: assigned or stored into something declared
-//! before the arena, given to an `inout` parameter, captured by a lambda
-//! or task kept outside, or passed out with `return` or `fail`.
+//! before the arena, given to an `inout` parameter, or passed out with
+//! `return` or `fail`. A literal, and a number, `Bool` or `Char`, may.
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
 use kavach_ast::*;
+use kavach_resolver::DefKind;
 
 impl Checker<'_> {
     /// `target = value`, or `value` stored into `target` (`push`, `update`).
@@ -52,50 +53,44 @@ impl Checker<'_> {
         let ExprKind::Name(id) = &e.kind else {
             return None;
         };
-        let def = self.res.uses.get(&id.span.start)?;
-        let span = self.res.defs[*def].span?;
+        let def = &self.res.defs[*self.res.uses.get(&id.span.start)?];
+        if !matches!(def.kind, DefKind::Local { .. } | DefKind::Param) {
+            return None;
+        }
+        let span = def.span?;
         Some(span.start >= arena.start && span.start < arena.end)
     }
 
-    /// Whether `e` holds memory and is made from a variable declared in
-    /// `arena`: it names one anywhere inside, lambdas and tasks included.
+    /// Whether `e` holds memory and is made inside `arena`: anything worked
+    /// out there (a call's result, text built with `+`, a list, a record,
+    /// a lambda, a task), or a variable declared there, or a part of one.
+    /// A literal, a variable from outside, a part of one, and a number,
+    /// `Bool` or `Char` are not.
     fn made_in(&self, e: &Expr, arena: Span) -> bool {
         if self.copied(e) {
             return false;
         }
-        struct Find<'c, 'r> {
-            c: &'c Checker<'r>,
-            arena: Span,
-            found: bool,
-            /// Inside a lambda or task, which keeps what it names.
-            capturing: bool,
-        }
-        impl kavach_ast::visit::VisitMut for Find<'_, '_> {
-            fn expr(&mut self, e: &mut Expr) {
-                // A copied part (`words.len()`) holds nothing of the arena,
-                // unless a lambda or task computes it later from what it
-                // keeps (`() => words.len()` holds `words`).
-                if self.c.copied(e) && !self.capturing {
-                    return;
-                }
-                if let ExprKind::Name(_) = &e.kind {
-                    self.found |=
-                        self.c.declared_in(e, self.arena) == Some(true) && !self.c.copied(e);
-                }
-                let was = self.capturing;
-                self.capturing |= matches!(e.kind, ExprKind::Lambda { .. } | ExprKind::Spawn(..));
-                kavach_ast::visit::walk_expr(self, e);
-                self.capturing = was;
+        match &e.kind {
+            ExprKind::Int(_)
+            | ExprKind::BigInt(_)
+            | ExprKind::Float(_)
+            | ExprKind::Char(_)
+            | ExprKind::Bool(_)
+            | ExprKind::None
+            | ExprKind::SelfValue
+            | ExprKind::It => false,
+            ExprKind::Str(parts) => parts.iter().any(|p| matches!(p, StrPart::Expr(_))),
+            ExprKind::Name(_) => self.declared_in(e, arena) == Some(true),
+            ExprKind::Field { base, .. } | ExprKind::TupleField { base, .. } => {
+                self.made_in(base, arena)
             }
+            // A slice is a new value; an item is a part of its list.
+            ExprKind::Index { base, index } => {
+                matches!(index.kind, ExprKind::Part { .. } | ExprKind::Dims(_))
+                    || self.made_in(base, arena)
+            }
+            _ => true,
         }
-        let mut find = Find {
-            c: self,
-            arena,
-            found: false,
-            capturing: false,
-        };
-        kavach_ast::visit::VisitMut::expr(&mut find, &mut e.clone());
-        find.found
     }
 }
 

@@ -1,12 +1,21 @@
-// Rule: A number, `Bool` or `Char` worked out from an arena's values is copied, so text built from one may leave the arena.
+// Rule: A literal, and a number, `Bool` or `Char` worked out from an arena's values, may be assigned out of it; text built from them leaves as the block's value.
 // Spec: 6.3
+// expect output: update 4 true 4
 // expect output: found 4 words
 
 fn main() {
-    let first = ""
-    arena {
+    let name = "name"
+    let count = 0
+    let seen = false
+    const total = Shared(0)
+    const first = arena {
         const words = "the quick brown fox".split(" ")
-        first = `found {words.len()} words`
+        name = "update"
+        count = words.len()
+        seen = words.contains("fox")
+        total.update(n => n + words.len())
+        `found {words.len()} words`
     }
+    print(`{name} {count} {seen} {total.get()}`)
     print(first)
 }

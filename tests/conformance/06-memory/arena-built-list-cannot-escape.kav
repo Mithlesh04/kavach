@@ -1,0 +1,11 @@
+// Rule: A list built inside an arena can't be stored outside it, even when no variable of the arena is in it.
+// Spec: 6.3
+// expect compile error
+
+fn main() {
+    let names: [String] = []
+    arena {
+        names = ["ann", "b" + "en"]     // error: this value was made inside the `arena` and can't be stored outside it
+    }
+    print(names)
+}

@@ -19,6 +19,20 @@ impl Checker<'_> {
         generics: &[TypeExpr],
         args: &[Arg],
     ) -> Ty {
+        let t = self.method_call_typed(e, base, name, generics, args);
+        // After the call, so the arguments' types are known (spec 6.3).
+        self.check_arena_call(base, name, args);
+        t
+    }
+
+    fn method_call_typed(
+        &mut self,
+        e: &Expr,
+        base: &Expr,
+        name: &Ident,
+        generics: &[TypeExpr],
+        args: &[Arg],
+    ) -> Ty {
         if let Some(t) = self.static_call(base, name, generics, args, e.span) {
             return t;
         }
@@ -43,7 +57,6 @@ impl Checker<'_> {
                 recv = Ty::Prim(p);
             }
         }
-        self.check_arena_call(base, name, args);
         self.check_fixed_change(&recv, &name.name, name.span);
         let held = recv.clone();
         let recv = self.inf.resolve(&recv);

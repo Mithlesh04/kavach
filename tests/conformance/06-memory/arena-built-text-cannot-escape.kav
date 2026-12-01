@@ -1,0 +1,15 @@
+// Rule: Text built inside an arena can't be stored outside it, even when built only from literals or numbers.
+// Spec: 6.3
+// expect compile error
+
+fn main() {
+    let a = "name"
+    let first = ""
+    arena {
+        a = "up" + "date"                       // error: this value was made inside the `arena` and can't be stored outside it
+        const words = "the quick brown fox".split(" ")
+        first = `found {words.len()} words`     // error: this value was made inside the `arena` and can't be stored outside it
+    }
+    print(a)
+    print(first)
+}
