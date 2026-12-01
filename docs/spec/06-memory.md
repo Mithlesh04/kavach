@@ -247,7 +247,21 @@ fn parse_all(lines: [String]) -> Summary {
 ```
 
 - Values created inside an arena **must not escape** it. The compiler checks this.
-- The only way out is the block's value. A value that holds memory and is made from a variable declared in the arena (that variable, a part of it, a call's result on it, a lambda or task using it) can't be kept outside. A number, `Bool` or `Char` worked out from one is copied, so it doesn't count: `first = "found {words.len()} words"` may leave, as only `words.len()` comes from the arena. Assigning or storing such a value into something declared before the arena (a variable, a list, a `Shared`, an `inout` argument), or passing it out with `return` or `fail`, is a compile error. That holds for every arena the code is in, not only the innermost. Give the value back as part of the block's value instead.
+- The only way out is the block's value. Any value made inside the arena that holds memory (text, a list, a dict, a set, a record, a union, `Bytes`, a lambda, a task), whether it went through a variable or not, can't be kept outside: assigning or storing it into something declared before the arena (a variable, a list, a `Shared`, an `inout` argument), or passing it out with `return` or `fail`, is a compile error (a maintainer's choice, 2026-12-01). That holds for every arena the code is in, not only the innermost. What may be assigned out: a literal, which no run makes (`a = "update"`), and a number, `Bool` or `Char`, which is copied. Give anything else back as the block's value instead:
+
+```kavach
+let a = "name"
+arena {
+    a = "update"                    // fine: a literal
+    a = "up" + "date"              // error: this text was made inside the `arena`
+    const words = text.words()
+    count = words.len()             // fine: a number is copied
+}
+const first = arena {
+    const words = text.words()
+    `found {words.len()} words`     // the way out: the block's value
+}
+```
 - Tasks spawned inside an arena may use its values. When the arena reaches its end, it waits for every task spawned in it to finish, then frees its values, so a task never sees them freed. (A function's own leftover tasks are cancelled when it returns, 9.2; an arena's are waited for, as their work is usually what the arena is for.)
 - The value of the arena block is copied out automatically.
 - Use an arena to make sure a step's values don't outlive it.
