@@ -337,6 +337,64 @@ fn main() {
 }
 ```
 
+## 3.12 Provided values
+
+`provide Name = value { … }` gives a value to all the code its block runs, however deep in its calls. A function called inside reads it with `Name.current()`, so the value doesn't have to be passed down as an argument through every call between. React's context, a request's id, the locale and a UI theme are such values ([decision 0162](../decisions/0162-provided-values.md)).
+
+```kavach
+type Theme {
+    dark: Bool
+}
+
+fn label(text: String) -> String {
+    const theme = Theme.current() ?? Theme(dark: false)
+    if theme.dark { `[{text}]` } else { text }
+}
+
+fn page() -> String {
+    label("home")
+}
+
+fn main() {
+    print(page())                          // home
+    provide Theme = Theme(dark: true) {
+        print(page())                      // [home]
+    }
+    print(page())                          // home: the value ends with its block
+}
+```
+
+- **`Name` is a type** the program declares: a record, a union or a distinct type (2.21), without type parameters. The value must be of that type. A type gives one value at a time, so two values that hold text need two types: `type RequestId = distinct String` and `type Locale = distinct String`. A built-in type, an alias or a type with parameters is a compile error. Code that can't name the type can't provide or read it, so a package that doesn't make the type `pub` keeps the value to itself.
+- **`Name.current()`** gives a `Name?`: the value of the innermost `provide Name` block running around the call, or `none` when nothing provides one. The code that reads it decides what a missing value means, usually with `??` (2.7). It takes no arguments. A type that has its own `current` function can't be provided.
+- **The block** is a plain block, as in 4.8: `try`, `return`, `break` and `continue` act as they would without it, and the expression's value is the block's value. `value` is worked out once, before the block starts.
+- **The value ends with its block**, however the block ends: by its value, an error, a `return`, a `break` or a panic. Code that runs after the block doesn't see it.
+- **Nesting.** An inner `provide` of the same type hides the outer one until the inner block ends. Values of different types don't affect each other.
+- **Lambdas** read the value provided where they are called, not where they were made.
+- **Tasks.** A task keeps the values provided where it was spawned, as they were at the spawn, even after the block ends. It has its own copies of them, as of any value it is given (9.5). A value a task provides is seen only by that task and the tasks it spawns.
+- Generated tests and `example`s (11.2, 7.4) call a function with nothing provided. A `test` block can provide values, as any code can.
+- `provide` is a keyword only at the start of an expression, before a type's name and `=` (1.6).
+
+```kavach
+type RequestId = distinct String
+
+fn handle(job: String) -> String {
+    const id = RequestId.current() ?? RequestId("-")
+    `[{id.value}] {job}`
+}
+
+fn main() {
+    const a = provide RequestId = RequestId("a1") {
+        spawn handle("load")
+    }
+    const b = provide RequestId = RequestId("b2") {
+        spawn handle("save")
+    }
+    print(a.wait() catch "failed")         // [a1] load
+    print(b.wait() catch "failed")         // [b2] save
+    print(handle("idle"))                  // [-] idle
+}
+```
+
 ## Open questions
 
 - **For a maintainer's review: the order of 3.10.** Left to right as written was chosen under the standing rule to take the recommended option, as Java, C#, JavaScript and Go do. In particular, `place = value` works out the place's keys before the value, while a tuple assignment (1.14) keeps its right side first, as Python does for both.
@@ -344,5 +402,7 @@ fn main() {
 - **A function that calls a hook, called in a loop (3.11).** A function that isn't a hook may call one, and may itself be called in a loop: each round then gives the hook the same id. React asks such a function to be a hook too. Should calling a hook make a function one, or need it marked?
 - **Hook ids after an edit (3.11).** Ids follow the order of the calls, so an added call changes the ids of the calls after it, and state kept by id doesn't reliably survive `--hot` (10.5).
 - **Hooks left out (3.11):** methods that are hooks, and a key for a hook called once per item, as Compose has.
+- **Provided values left out (3.12):** a type with type parameters (`provide Slot<Int> = …`); a type named through its module (`provide ui.Theme`, `ui.Theme.current()`), which needs `use ui.{Theme}` first; a clause that makes a missing value a compile error, which every function between the block and the read would have to carry.
+- **Agents and provided values (3.12).** Whether the handlers of an agent started inside a `provide` block (8.3) see its values is not decided.
 
 Decisions are recorded in [0013](../decisions/0013-core-language-decisions.md).

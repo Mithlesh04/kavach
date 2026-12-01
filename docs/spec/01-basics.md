@@ -134,6 +134,7 @@ fn while(n: Int) -> Int {    // error: `while` is a keyword, so it can't name a 
 | `when`, `by` | Inside an `approve` rule (8.3) |
 | `per` | Inside a `limit` rule: the time window (8.3) |
 | `hook` | Before `fn`: the function is a hook (3.11) |
+| `provide` | At the start of an expression, before a type's name and `=`: a provided value, `provide Theme = dark { … }` (3.12) |
 | `inout` | Before a parameter's name: the function changes the caller's variable (3.9) |
 | `is` | Between a value and a type: `x is Circle`, a type check that narrows `x` (2.15) |
 | `test` | At the start of a line at a file's top level, followed by text in quotes: a test block, `test "adds two numbers" { … }` (11.8). Everywhere else it is an ordinary name: `fn test()`, `const test = …` (a maintainer, 2026-11-27) |

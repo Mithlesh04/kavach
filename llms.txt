@@ -74,6 +74,7 @@ pub fn transfer(from: Account, amount: Decimal, _note: String = "") -> Account !
 ```
 Clause order is fixed: `->`, `!`, `uses`, `require`, `ensure`, `example`. The last expression is the result. Lambdas: `x => x * 2`, `(a, b) => a + b`; dot shorthand in arguments: `orders.filter(.status == Status.Paid).sum(.amount)`.
 A `hook fn` (UI state and the like) is called only in straight-line code, never under `if`, `match`, a loop or a lambda; inside it, `site_id()` gives its call's id.
+`provide Theme = dark { … }` gives a value of a program's own type to every call inside the block; `Theme.current()` reads it as `Theme?` (`none` outside), and tasks spawned inside keep it.
 
 ## Control flow
 ```kavach
