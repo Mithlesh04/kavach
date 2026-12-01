@@ -30,3 +30,6 @@ mod udp;
 pub use listener::Listener;
 pub use stream::Stream;
 pub use udp::Udp;
+
+#[cfg(test)]
+mod tests;
