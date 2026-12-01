@@ -5,11 +5,13 @@
 //! What a running task's calls set up, in native code, as the
 //! interpreter keeps it (`fs_scopes`): the folders of `uses Fs("…")`
 //! (spec 8.1), the program of `uses Process("…")` (14.23), and the spans
-//! and seeds of blocks given to a call (4.8, decision 0107). One stack a
-//! task, swapped as tasks take turns on a thread (`rt_coroutines.rs`),
-//! kept by the tasks it spawns, seeds left out.
+//! and seeds of blocks given to a call (4.8, decision 0107), and provided
+//! values (3.12). One stack a task, swapped as tasks take turns on a
+//! thread (`rt_coroutines.rs`), kept by the tasks it spawns, seeds left
+//! out. Entries are dropped outside the stack's borrow: letting go of a
+//! provided value may pass the turn, and the next task swaps its stack in.
 
-use crate::heap::release;
+use crate::heap::{release, retain};
 use crate::shapes::{str_of, with_str};
 use kavach_kir::RtOp;
 use kavach_runtime_core::fs_scope::{self as scope, Scope};
@@ -31,9 +33,33 @@ pub(crate) fn swap_scopes(scopes: Vec<Scope>) -> Vec<Scope> {
     SCOPES.with(|s| std::mem::replace(&mut *s.borrow_mut(), scopes))
 }
 
-/// What a task spawned now keeps.
-pub(crate) fn inherited() -> Vec<Scope> {
-    SCOPES.with(|s| scope::inherited(&s.borrow()))
+/// What a task spawned now keeps; a copy of each provided value for a
+/// task on `another_thread`, as reference counts aren't atomic.
+pub(crate) fn inherited(another_thread: bool) -> Vec<Scope> {
+    let mut kept = SCOPES.with(|s| scope::inherited(&s.borrow()));
+    for s in kept.iter_mut().filter(|_| another_thread) {
+        if let Scope::Provided(p) = s
+            && p.counted
+        {
+            let ty = crate::heap::obj(p.word as i64).ty();
+            let word = crate::send::copy(p.word, ty);
+            *s = Scope::Provided(scope::Provided {
+                key: p.key,
+                word,
+                counted: true,
+                keep: p.keep,
+            });
+        }
+    }
+    kept
+}
+
+/// Keeps value `word` once more (`more`), or lets go of it.
+fn keep_word(word: u64, more: bool) {
+    match more {
+        true => retain(word as i64),
+        false => release(word as i64),
+    }
 }
 
 pub(crate) fn scopes() -> Vec<Scope> {
@@ -41,7 +67,16 @@ pub(crate) fn scopes() -> Vec<Scope> {
 }
 
 pub(crate) fn set_scopes(scopes: Vec<Scope>) {
-    SCOPES.with(|s| *s.borrow_mut() = scopes);
+    drop(swap_scopes(scopes));
+}
+
+/// The entries above `depth`, taken off the stack.
+fn above(depth: usize) -> Vec<Scope> {
+    SCOPES.with(|s| {
+        let mut s = s.borrow_mut();
+        let at = depth.min(s.len());
+        s.split_off(at)
+    })
 }
 
 /// Whether `path` is inside this task's folders.
@@ -77,7 +112,7 @@ pub(crate) fn push(entry: Scope) -> i64 {
 
 // Spans and seeds: an entry of their own, so a program without them
 // doesn't link their code (decision 0024).
-crate::rt_data::entry!(kv_rt_scopes, |op, a, b, _c, code, line| {
+crate::rt_data::entry!(kv_rt_scopes, |op, a, b, c, code, line| {
     // From the first span or seed on, leaving ends spans too.
     let _ = LEAVE.set(leave_ending_spans);
     match op {
@@ -96,6 +131,19 @@ crate::rt_data::entry!(kv_rt_scopes, |op, a, b, _c, code, line| {
             push(Scope::Seeded(Arc::new(Mutex::new(g))))
         }
         RtOp::ScopeMark => SCOPES.with(|s| s.borrow().len() as i64),
+        // `provide T = value { … }` (spec 3.12): value `b` (owned) of type
+        // key `a`, a counted reference when `c` is 1.
+        RtOp::ScopeProvide => push(Scope::Provided(scope::Provided {
+            key: a as u64,
+            word: b as u64,
+            counted: c != 0,
+            keep: keep_word,
+        })),
+        // `T.current()`: the innermost value of type key `a`, or `none`.
+        RtOp::ScopeProvided => {
+            let found = SCOPES.with(|s| scope::provided(&s.borrow(), a as u64));
+            crate::rt_data::optional(found.map(|w| w as i64), code)
+        }
         // `on cores(n) x`, `on cpu x` (spec 4.9): `b` 1 for the CPU, 2
         // when a count is given.
         RtOp::ScopePlace => {
@@ -138,7 +186,7 @@ static LEAVE: OnceLock<fn(usize, bool)> = OnceLock::new();
 /// `failed`), sent where `SPAN_SINK` says.
 fn leave_ending_spans(depth: usize, failed: bool) {
     let failed = failed.then_some("failed");
-    let ended = SCOPES.with(|s| scope::leave(&mut s.borrow_mut(), depth, failed));
+    let ended = scope::leave(&mut above(depth), 0, failed);
     if let (false, Some(sink)) = (ended.is_empty(), SPAN_SINK.get()) {
         sink(ended);
     }
@@ -162,7 +210,7 @@ pub(crate) fn scope_op(op: RtOp, a: i64, b: i64) -> i64 {
             let depth = a.max(0) as usize;
             match LEAVE.get() {
                 Some(leave) => leave(depth, b != 0),
-                None => SCOPES.with(|s| s.borrow_mut().truncate(depth)),
+                None => drop(above(depth)),
             }
             0
         }

@@ -374,6 +374,7 @@ impl<'a> Lowerer<'a> {
                 return self.branching(e, true);
             }
             ExprKind::Scoped { call, body } => return self.scoped(call, body, ty, line),
+            ExprKind::Provide { value, body, .. } => return self.provide(e, value, body, ty, line),
             ExprKind::On { place, value } => return self.placed(place, value, ty, line),
             _ => {
                 return Err(

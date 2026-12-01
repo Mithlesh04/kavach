@@ -1,0 +1,26 @@
+// Rule: An inner `provide` of the same type hides the outer one until the inner block ends; values of other types are not affected.
+// Spec: 3.12
+// expect output: outer 1
+// expect output: inner 1
+// expect output: outer 1
+
+type Name = distinct String
+type Level = distinct Int
+
+fn show() -> String {
+    const name = Name.current() ?? Name("-")
+    const level = Level.current() ?? Level(0)
+    `{name.value} {level.value}`
+}
+
+fn main() {
+    provide Name = Name("outer") {
+        provide Level = Level(1) {
+            print(show())
+            provide Name = Name("inner") {
+                print(show())
+            }
+            print(show())
+        }
+    }
+}

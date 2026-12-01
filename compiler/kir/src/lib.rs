@@ -101,6 +101,7 @@ mod lower_own_order;
 mod lower_power;
 mod lower_print;
 mod lower_process;
+mod lower_provide;
 mod lower_ptr;
 mod lower_ptr_syntax;
 mod lower_range;

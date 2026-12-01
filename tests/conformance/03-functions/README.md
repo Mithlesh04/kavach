@@ -143,3 +143,13 @@ Conformance tests for spec chapter [3. Functions](../../../docs/spec/03-function
 | 3.11 | [a-hook-cant-be-called-in-a-match-arm.kav](a-hook-cant-be-called-in-a-match-arm.kav) | A hook can't be called inside a `match` arm. | compile error |
 | 3.11 | [a-hook-isnt-a-function-value.kav](a-hook-isnt-a-function-value.kav) | A hook isn't a function value. | compile error |
 | 3.11 | [site-id-is-only-for-a-hooks-body.kav](site-id-is-only-for-a-hooks-body.kav) | `site_id()` may be called only in a hook's own body. | compile error |
+| 3.12 | [provide-gives-a-value-to-the-calls-in-its-block.kav](provide-gives-a-value-to-the-calls-in-its-block.kav) | `provide T = value { … }` gives the value to every function its block calls, however deep, which reads it with `T.current()`; the expression's value is the block's. | runs |
+| 3.12 | [current-gives-none-when-nothing-provides.kav](current-gives-none-when-nothing-provides.kav) | `T.current()` gives a `T?`, `none` when nothing around the call provides a `T`. | runs |
+| 3.12 | [an-inner-provide-hides-the-outer-one.kav](an-inner-provide-hides-the-outer-one.kav) | An inner `provide` of the same type hides the outer one until it ends; other types are not affected. | runs |
+| 3.12 | [a-provided-value-ends-with-its-block.kav](a-provided-value-ends-with-its-block.kav) | A provided value ends with its block, however it ends: by its value, a `return`, a `break` or an error. | runs |
+| 3.12 | [a-lambda-reads-what-is-provided-where-it-is-called.kav](a-lambda-reads-what-is-provided-where-it-is-called.kav) | A lambda reads the value provided where it is called, not where it was made. | runs |
+| 3.12 | [a-spawned-task-keeps-the-provided-values.kav](a-spawned-task-keeps-the-provided-values.kav) | A task keeps the values provided where it was spawned, even after the block ends. | runs |
+| 3.12 | [two-tasks-keep-their-own-provided-values.kav](two-tasks-keep-their-own-provided-values.kav) | Tasks spawned under different provided values each keep their own, on a thread of their own too; a value a task provides is its own. | runs |
+| 3.12 | [a-provided-value-has-its-types-type.kav](a-provided-value-has-its-types-type.kav) | The value given to `provide T` must be a `T`. | compile error |
+| 3.12 | [only-a-programs-own-type-can-be-provided.kav](only-a-programs-own-type-can-be-provided.kav) | Only a record, union or distinct type the program declares can be provided. | compile error |
+| 3.12 | [current-must-be-checked-for-none.kav](current-must-be-checked-for-none.kav) | `T.current()` gives a `T?`, so its fields can't be read before `none` is handled. | compile error |

@@ -255,8 +255,9 @@ fn spawn(closure: i64, kind: i64, code: i64, line: i32) -> i64 {
     // by the thread holding the turn, or by a task running ahead on its
     // own copies.
     let closure = closure as usize;
-    // A task keeps the folders file access is kept inside (spec 8.1).
-    let scopes = crate::rt_scopes::inherited();
+    // A task keeps the folders file access is kept inside (spec 8.1),
+    // and the provided values (3.12), copied for another thread.
+    let scopes = crate::rt_scopes::inherited(ahead || away.is_some());
     // And runs inside the agent running where it was spawned (spec 8.3).
     let agent = crate::rt_agents::inherited();
     let ty = type_of(code);
@@ -358,6 +359,8 @@ fn run(id: TaskId, closure: i64, task: i64, ahead: bool) {
         turn();
         join(0, true, 0);
         crate::rt_agents::leave();
+        // Its provided values are let go of while the runtime still runs.
+        crate::rt_scopes::set_scopes(Vec::new());
         if CANCELLING.replace(false) {
             crate::rt_task_errors::cancelled(task);
         }

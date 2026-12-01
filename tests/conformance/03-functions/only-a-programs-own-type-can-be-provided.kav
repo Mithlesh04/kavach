@@ -1,0 +1,9 @@
+// Rule: Only a record, union or distinct type the program declares can be provided; not a built-in type.
+// Spec: 3.12
+// expect compile error
+
+fn main() {
+    provide String = "en" {     // error: only a type the program declares can be provided
+        print(1)
+    }
+}

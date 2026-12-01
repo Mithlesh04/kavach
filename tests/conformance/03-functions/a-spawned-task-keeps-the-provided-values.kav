@@ -1,0 +1,19 @@
+// Rule: A task keeps the values provided where it was spawned, as they were at the spawn, even after the block ends.
+// Spec: 3.12
+// expect output: [a1] load
+// expect output: [-] idle
+
+type RequestId = distinct String
+
+fn handle(job: String) -> String {
+    const id = RequestId.current() ?? RequestId("-")
+    `[{id.value}] {job}`
+}
+
+fn main() {
+    const task = provide RequestId = RequestId("a1") {
+        spawn handle("load")
+    }
+    print(task.wait() catch "failed")
+    print(handle("idle"))
+}

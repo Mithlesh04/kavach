@@ -322,3 +322,10 @@ WindowPreferences,
 /// width and height, both owned; fails with `WindowError`
 /// (`runtime/native/src/rt_window.rs`).
 WindowPresent,
+/// `provide T = value { … }` (spec 3.12): value `b` (owned) of the type
+/// whose key is `a`, a counted reference when `c` is 1, on the task's
+/// scope stack; gives the depth `FsScopeLeave` goes back to
+/// (`runtime/native/src/rt_scopes.rs`). Then `T.current()`: the innermost
+/// value of type key `a`, as an optional of the result's type.
+ScopeProvide,
+ScopeProvided,

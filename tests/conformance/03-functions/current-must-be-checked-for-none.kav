@@ -1,0 +1,15 @@
+// Rule: `T.current()` gives a `T?`, so its fields can't be read before `none` is handled.
+// Spec: 3.12
+// expect compile error
+
+type Theme {
+    dark: Bool
+}
+
+fn dark() -> Bool {
+    Theme.current().dark     // error: `none`
+}
+
+fn main() {
+    print(dark())
+}

@@ -1,0 +1,13 @@
+// Rule: The value given to `provide T` must be a `T`.
+// Spec: 3.12
+// expect compile error
+
+type Theme {
+    dark: Bool
+}
+
+fn main() {
+    provide Theme = true {     // error: expected `Theme`
+        print(1)
+    }
+}

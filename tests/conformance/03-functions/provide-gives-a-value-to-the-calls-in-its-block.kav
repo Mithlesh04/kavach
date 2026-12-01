@@ -1,0 +1,27 @@
+// Rule: `provide T = value { … }` gives the value to every function its block calls, however deep, which reads it with `T.current()`; the expression's value is the block's.
+// Spec: 3.12
+// expect output: [home]
+// expect output: dark
+
+type Theme {
+    dark: Bool
+}
+
+fn label(text: String) -> String {
+    const theme = Theme.current() ?? Theme(dark: false)
+    if theme.dark { `[{text}]` } else { text }
+}
+
+fn page() -> String {
+    label("home")
+}
+
+fn main() {
+    provide Theme = Theme(dark: true) {
+        print(page())
+    }
+    const mode = provide Theme = Theme(dark: true) {
+        if (Theme.current() ?? Theme(dark: false)).dark { "dark" } else { "light" }
+    }
+    print(mode)
+}

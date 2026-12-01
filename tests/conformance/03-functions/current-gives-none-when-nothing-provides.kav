@@ -1,0 +1,21 @@
+// Rule: `T.current()` gives a `T?`, which is `none` when no block running around the call provides a `T`.
+// Spec: 3.12
+// expect output: none
+// expect output: 7
+
+type Seat = distinct Int
+
+fn seat() -> String {
+    if let s = Seat.current() {
+        `{s.value}`
+    } else {
+        "none"
+    }
+}
+
+fn main() {
+    print(seat())
+    provide Seat = Seat(7) {
+        print(seat())
+    }
+}

@@ -13,9 +13,12 @@
 //! written) is added after it. A path is inside a folder when the folder,
 //! resolved the same way, starts it.
 
+mod provided;
+
 pub use crate::GpuPlace;
 use crate::seeded::Seeded;
 use crate::trace::{Finished, SpanId};
+pub use provided::{Provided, provided};
 use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
@@ -69,6 +72,8 @@ pub enum Scope {
     /// (spec 4.9, 15.6): at most `cores` cores (0: no cap), and where the
     /// GPU work goes.
     Place { cores: usize, gpu: GpuPlace },
+    /// `provide T = value { … }` (spec 3.12), in native code.
+    Provided(Provided),
 }
 
 /// Where the code runs now: the fewest cores an `on cores(n)` around it

@@ -1,0 +1,16 @@
+// Rule: A lambda reads the value provided where it is called, not where it was made.
+// Spec: 3.12
+// expect output: made inside: -
+// expect output: called inside: b
+
+type Tag = distinct String
+
+fn main() {
+    const read = provide Tag = Tag("a") {
+        () => (Tag.current() ?? Tag("-")).value
+    }
+    print(`made inside: {read()}`)
+    provide Tag = Tag("b") {
+        print(`called inside: {read()}`)
+    }
+}

@@ -1,0 +1,42 @@
+// Rule: A provided value ends with its block, however the block ends: by its value, a `return`, a `break` or an error; code after it doesn't see the value.
+// Spec: 3.12
+// expect output: in: 1
+// expect output: after the block: 0
+// expect output: after a return: 0
+// expect output: after a break: 0
+// expect output: after an error: 0
+
+type Count = distinct Int
+
+fn count() -> Int {
+    (Count.current() ?? Count(0)).value
+}
+
+fn early() -> Int {
+    provide Count = Count(2) {
+        return count()
+    }
+}
+
+fn failing() -> Int ! Error {
+    provide Count = Count(3) {
+        fail Error("stop")
+    }
+}
+
+fn main() {
+    provide Count = Count(1) {
+        print(`in: {count()}`)
+    }
+    print(`after the block: {count()}`)
+    const _n = early()
+    print(`after a return: {count()}`)
+    for _ in 0..3 {
+        provide Count = Count(4) {
+            break
+        }
+    }
+    print(`after a break: {count()}`)
+    const _m = failing() catch 0
+    print(`after an error: {count()}`)
+}

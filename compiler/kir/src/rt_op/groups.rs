@@ -199,6 +199,8 @@ impl RtOp {
                 | RtOp::ScopeTraceparent
                 | RtOp::ScopeRename
                 | RtOp::ScopePlace
+                | RtOp::ScopeProvide
+                | RtOp::ScopeProvided
         ) {
             // Spans and seeds (spec 4.8): only programs with them link it.
             "kv_rt_scopes"

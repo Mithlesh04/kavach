@@ -26,6 +26,9 @@ impl<'a> Lowerer<'a> {
         if let Some(answer) = self.reflected(e, ty) {
             return answer;
         }
+        if let Some(read) = self.provided_read(e, ty) {
+            return read;
+        }
         if let Some(schema) = self.schema_call(e, callee, ty) {
             return schema;
         }

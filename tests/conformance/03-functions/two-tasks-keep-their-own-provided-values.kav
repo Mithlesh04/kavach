@@ -1,0 +1,33 @@
+// Rule: Tasks spawned under different provided values each keep their own, on a thread of their own too; a value a task provides is its own.
+// Spec: 3.12
+// expect output: [a1] load
+// expect output: [b2] save
+// expect output: [c3] send
+// expect output: [-] idle
+
+type RequestId = distinct String
+
+fn handle(job: String) -> String {
+    const id = RequestId.current() ?? RequestId("-")
+    `[{id.value}] {job}`
+}
+
+fn inside(job: String) -> String {
+    provide RequestId = RequestId("c3") {
+        handle(job)
+    }
+}
+
+fn main() {
+    const a = provide RequestId = RequestId("a1") {
+        spawn handle("load")
+    }
+    const b = provide RequestId = RequestId("b2") {
+        spawn thread handle("save")
+    }
+    const c = spawn inside("send")
+    print(a.wait() catch "failed")
+    print(b.wait() catch "failed")
+    print(c.wait() catch "failed")
+    print(handle("idle"))
+}

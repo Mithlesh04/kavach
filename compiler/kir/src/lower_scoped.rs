@@ -192,7 +192,11 @@ pub(crate) fn scope_blocks(functions: &[Function]) -> Vec<usize> {
         matches!(
             e.kind,
             K::Rt(
-                RtOp::ScopeSpan | RtOp::ScopeSeeded | RtOp::ScopePlace | RtOp::GpuPlace,
+                RtOp::ScopeSpan
+                    | RtOp::ScopeSeeded
+                    | RtOp::ScopePlace
+                    | RtOp::GpuPlace
+                    | RtOp::ScopeProvide,
                 _
             )
         )
