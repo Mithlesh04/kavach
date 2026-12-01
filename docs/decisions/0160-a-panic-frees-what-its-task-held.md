@@ -22,9 +22,9 @@ What each way of running a program needs:
 
 **A panic that stops a task or a handler frees what the calls it stops held, and runs their `drop`s before the task ends. The interpreter and LLVM-built code do it; Cranelift's code doesn't yet.**
 
-1. **LLVM.** In every function but `main` and the quiet chunks of parallel loops (decision 0031) that has a heap local, every call that may unwind is an `invoke`. Its unwind edge goes to one block per function, which releases each heap local the function owns, the last made first, and goes on unwinding. Calls of intrinsics and of `kv_free`, which never panics, stay calls.
+1. **LLVM.** In every function but `main` and the quiet chunks of parallel loops (decision 0031) that has a heap local, every call that may unwind is an `invoke`. Its unwind edge goes to one block per function (through a smaller one when values are on their way, point 3), which releases each heap local the function owns, the last made first, and goes on unwinding. Calls of intrinsics and of `kv_free`, which never panics, stay calls.
 2. **A change in place empties the variable first.** `list[i] = v`, `p.x = v`, `list.push(v)` and the other operations that change a variable's value in place hand the variable's reference to the runtime. The runtime may let go of it before it panics: `list[i] = v` copies a shared list, letting go of the original, before it checks the index. So the variable holds nothing while the operation runs, and a panic inside one leaks that value instead of freeing it twice. In LLVM this costs nothing: the empty value is never stored once the variable is a register.
-3. **Values on their way.** A variable's last read hands its value on (`moves.rs`), which used to empty the variable at once: then `xs[i]`, the most common panic, held its list only in a register when it panicked. In a function that unwinds, a last read that is only read from (`xs[i]`, `p.name`) keeps its variable until the value is let go of, and a last read given to a call keeps it until the call. A value made just for a read (`make()[i]`) or for a call's argument is released before a check's panic in that read (an index out of range, an overflow) or the stack check before that call.
+3. **Values on their way.** A variable's last read hands its value on (`moves.rs`), which used to empty the variable at once: then `xs[i]`, the most common panic, held its list only in a register when it panicked. In a function that unwinds, a last read that is only read from (`xs[i]`, `p.name`) keeps its variable until the value is let go of, and a last read given to a call keeps it until the call. A value made for a call's argument or a runtime operation's operand, or made just to be read (`make()[i]`), is on its way until the call takes it or the read lets go of it: a call made meanwhile unwinds first to a small block that releases it, then to the function's block.
 4. **When `drop` runs.** Releasing a value of a `Drop` type queues its `drop`, as always (6.1). The queued `drop`s run where the panic is caught, at the task's or the handler's start, after the panic is printed and before the task ends: so the innermost call's values first, and in each call the last made first. `.wait()` gives the error after them.
 5. **A `drop` that panics while they run ends the program**, with exit code 101 and both panics printed, as Rust aborts on a panic during unwinding. The program's state can't be trusted after cleanup itself failed, and it is the smallest rule: no second unwinding to define.
 6. **A panic in the main task** ends the program at once (5.8), as before: nothing is freed or dropped.
@@ -33,14 +33,23 @@ What each way of running a program needs:
 ## Left out on purpose
 
 - **Cranelift** (`kavach run --native`, and `kavach build` without LLVM's tools) frees nothing on a panic and runs no `drop`, as before: the cost of doing it without exception edges (a copy of every heap variable kept in memory, and a stack walker in the runtime) is not worth it for the development backend. Revisit when Cranelift has exception edges on Windows. Its runs skip the leak check after a panic, as before.
-- **Other values in flight:** a value worked out for an argument when a later argument's call panics (`f(make(), g())` with `g` panicking), a collection a panic stops in the middle of changing (point 2), and the value it was given. Freeing them needs a cleanup for each call site, as Rust's has, instead of one per function.
+- **Other values on their way:** parts of a value being built when a later part panics (`[make(), f()]`, `a + f()` on text), a collection a panic stops in the middle of changing (point 2) and the value it was given, and what a runtime operation took before it panicked. Each needs its own bookkeeping in the backend or the runtime; the common cases (point 3) are covered.
 - **No other way to catch a panic** is added: code still can't catch one (5.6).
 
 ## Consequences
 
 - A server whose handlers panic keeps a flat memory: 10,000 panicking tasks in a row keep the same peak (`09-concurrency/a-panicking-task-frees-what-it-held.kav`).
-- A program that never panics runs the same instructions: an `invoke` costs nothing until it unwinds.
-- Code size: SIZES
+- **Code size**, measured on Windows with `kavach build` through LLVM (the development runtime the tests link), before and after (2026-12-02):
+
+  | Program | Before | After | Change |
+  |---|---|---|---|
+  | hello world (`size.rs`) | 697,344 | 697,344 | none: `main` gets no cleanup |
+  | `benchmarks/json` | 2,060,800 | 2,060,800 | none: its functions are inlined into `main` |
+  | `examples/05-refund-bot` | 5,363,712 | 5,471,232 | +105 KB, +2.0% |
+  | `benchmarks/http/kavach/bare.kav` (`std.http`'s server) | 5,933,568 | 6,913,024 | +956 KB, +16.5% (code: 4.16 MB to 5.11 MB) |
+
+  Most of it is Windows' way of unwinding: each cleanup block is a small function of its own (a funclet), copied into every function a callee is inlined into, and the values it releases are stored into the frame before each call. Two cheaper ways were measured, not taken: calling the statement boundary's `DropRun` without an unwind edge (then a `drop` that panics there frees nothing of its caller) gives 6,532,608 (+10%); calling the runtime without unwind edges at all gives 6,169,600 (+4%), but wrongly, as many runtime calls panic. Linux's landing pads need no funclets; not measured here.
+- **Speed** was not timed (speed work is on hold). A program that never panics runs no cleanup code; on Windows it also stores, before a call, each heap variable changed since the call before.
 - Spec 6.1's "a panic runs no `drop`" is gone: guards that give back a slot or close a file now do so when their task panics.
 - `run --native` and LLVM builds differ after a panic in a task: the drops of what the task held run only in LLVM builds and the interpreter. The native cross-check (`tools/cli/tests/native.rs`) leaves the `run --native` run out for the tests of this rule.
 

@@ -189,7 +189,7 @@ fn main() {
 }
 ```
 
-Not freed yet: a value made for an argument when a later argument panics, and a collection a panic stops in the middle of changing (`list[i] = v` out of range). Code built with Cranelift (`kavach run --native`, and `kavach build` without LLVM's tools) frees nothing on a panic and runs no `drop`.
+Not freed yet: the parts of a value being built when a later part panics (`[make(), f()]` with `f` panicking), and a collection a panic stops in the middle of changing (`list[i] = v` out of range). Code built with Cranelift (`kavach run --native`, and `kavach build` without LLVM's tools) frees nothing on a panic and runs no `drop`.
 
 **Where a panic points.** A panic shows `at` the line where it happened. When that line is in the standard library's own code, the panic shows the line of the program's code that called into the library instead: the call that passed the wrong value, which is the line a person can change. The library's own line comes under it, as `  inside <file>:<line>`, for whoever looks into the library. A `require` of a library function points at the call the same way, as the caller has the bug (7.1). A crash report (14.30) still lists the library's functions that were running.
 

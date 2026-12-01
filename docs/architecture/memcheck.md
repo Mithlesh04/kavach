@@ -85,5 +85,5 @@ Before the fixes, the first ASan run reported a leak in every program (item 1); 
 - **`15-gpu/gpu-fn-uses-math.kav`'s crash at exit** (`malloc_consolidate(): unaligned fastbin chunk detected`, under load, 2026-11-19) did not show: the program is clean under ASan and Valgrind, with the GPU off and with the search. Still open.
 - **`kavach run --native` and the interpreter** run inside `kavach`, which is not built with a checker.
 - **Windows and macOS**: the checkers run on Linux only.
-- **Memory held by a panicking task** is freed as the panic unwinds in LLVM builds ([decision 0160](../decisions/0160-a-panic-frees-what-its-task-held.md)), not yet in Cranelift's code. Values in flight (an argument made before a later one panics, a collection a panic stops in the middle of changing) still leak.
+- **Memory held by a panicking task** is freed as the panic unwinds in LLVM builds ([decision 0160](../decisions/0160-a-panic-frees-what-its-task-held.md)), not yet in Cranelift's code. Values on their way that decision 0160 leaves out (the parts of a value being built when a later part panics, a collection a panic stops in the middle of changing) still leak.
 - **An idle core keeps its last task's coroutine** (its stack and body) until its next task, inside the scheduler's `end` (the LeakSanitizer noise above). It is one per core, so bounded.
