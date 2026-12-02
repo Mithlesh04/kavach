@@ -1,0 +1,10 @@
+fn main() {
+    // Four switches: read, write, share and delete. Three are on.
+    const flags: UInt8 = 0b0000_1101
+    print(flags.count_ones())
+    // The bits needed to hold 1000: 32 less the zeros above them.
+    const n: UInt32 = 1000
+    print(32 - n.leading_zeros())
+    // 48 is 3 * 2 * 2 * 2 * 2: four factors of 2.
+    print(48.trailing_zeros())
+}

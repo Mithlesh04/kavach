@@ -1,0 +1,4 @@
+fn main() {
+    const x = 2.5
+    print(x.pow(2.0))
+}

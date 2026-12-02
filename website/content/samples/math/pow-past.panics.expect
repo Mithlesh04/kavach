@@ -1,0 +1,2 @@
+64
+panic: integer overflow: 2 ** 7 doesn't fit in Int8

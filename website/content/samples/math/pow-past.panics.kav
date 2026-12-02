@@ -1,0 +1,5 @@
+fn main() {
+    const two: Int8 = 2
+    print(two.pow(6))
+    print(two.pow(7))    // 128 doesn't fit in an Int8
+}

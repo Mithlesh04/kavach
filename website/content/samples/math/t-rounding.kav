@@ -1,0 +1,10 @@
+use std.math
+
+fn main() {
+    print(math.floor(-2.7))
+    print(math.ceil(-2.7))
+    print(math.round(-2.5))
+    print(math.trunc(-2.7))
+    print(math.round(3.14159, 2))
+    print(Int(-2.7))
+}

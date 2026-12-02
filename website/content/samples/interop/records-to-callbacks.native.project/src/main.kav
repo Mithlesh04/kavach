@@ -1,0 +1,28 @@
+type Point {
+    x: Int32
+    y: Int32
+}
+
+type Pin {
+    at: Point
+    size: Float
+}
+
+extern c "c" {
+    // Copying 0 bytes, memcpy gives back its first argument: here the
+    // address a C library would call for the callback.
+    fn memcpy(to: fn(Point, Pin) -> Int, from: fn(Point, Pin) -> Int, size: UInt64) -> Ptr<fn(Point, Pin) -> Int>
+}
+
+// C passes both records by value, as it passes structs.
+fn show(origin: Point, pin: Pin) -> Int {
+    print(`pin at {pin.at.x - origin.x}, {pin.at.y - origin.y}, size {pin.size}`)
+    1
+}
+
+fn main() {
+    unsafe {
+        const callback = memcpy(show, show, 0)
+        const _ = callback.call(Point(x: 1, y: 1), Pin(at: Point(x: 4, y: 5), size: 2.5))
+    }
+}

@@ -1,0 +1,16 @@
+extern c "c" {
+    // C's memcpy, declared to copy 16-bit units: `from` takes a String.
+    fn memcpy(to: Ptr<UInt16>, from: Ptr<UInt16>, size: UInt64) -> Ptr<UInt16>
+}
+
+fn main() {
+    unsafe {
+        // "Zoë 😀" is 6 UTF-16 units, as 😀 takes two. With the zero
+        // unit after them, C gets 7 units: 14 bytes.
+        const units: Ptr<UInt16> = alloc(7)
+        const _ = memcpy(units, "Zoë 😀", 14)
+        print(`{units.read(2)} {units.read(4)} {units.read(5)} {units.read(6)}`)
+        print(units.text() ?? "none")
+        free(units)
+    }
+}

@@ -1,0 +1,11 @@
+use std.math
+
+fn main() {
+    // A tiny rate: 1.0 + rate rounds back to 1.0, so ln sees no change.
+    const rate = 1e-20
+    print(math.ln(1.0 + rate))
+    // log1p takes the rate itself and keeps its digits.
+    print(math.log1p(rate))
+    // Doubling time: how many doublings reach a million?
+    print(math.log2(1_000_000.0))
+}

@@ -7,7 +7,6 @@ import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
 import { OpTable, operatorGroups } from "./operator-tables";
 import { Ex, H2, Note, P } from "./parts";
-import { ModuleTable } from "./spec-table";
 
 const symbolsFix = loadProject("operators/symbols-fix", ["src/main.kav"]);
 
@@ -248,115 +247,6 @@ export const precedenceDoc: LessonDoc = {
       <Ex name="operators/default-chain" />
       <SrcRef file="tests/conformance/01-basics/default-groups-to-the-right.kav" label="tested" />
       <Note><C>kavach fmt</C> never removes parentheses that help a reader.</Note>
-    </>
-  ),
-};
-
-// ---------- Math ----------
-
-export const mathDoc: LessonDoc = {
-  lead: "std.math has square roots, powers, rounding, pi and more.",
-  simple: <><C>std.math</C> is like a toolbox of ready-made calculations, such as square roots and rounding. You open it once at the top of your file with <C>use std.math</C>, then pick the tool you need.</>,
-  minutes: 3,
-  before: ["basics/operators"],
-  body: (
-    <>
-      <Ex name="math/functions" />
-      <P>Start the file with <C>use std.math</C>, then call each function as <C>math.name(…)</C>.</P>
-    </>
-  ),
-};
-
-export const mathFunctionsDoc: LessonDoc = {
-  lead: "sqrt, pow, sin, cos, atan2, exp, ln, log10, cbrt, hypot, gcd, lcm, is_prime, factorial, mean, and the constants pi and e.",
-  simple: <>These are the buttons of a scientific calculator, ready to use in code. Each one takes numbers and gives back an answer, such as the square root of a number.</>,
-  minutes: 2,
-  body: (
-    <>
-      <Ex name="math/functions" />
-      <H2>Angles</H2>
-      <P>
-        <C>sin</C>, <C>cos</C> and <C>tan</C> take an angle in radians: a full turn is <C>2.0 * math.pi</C>, so
-        degrees times <C>math.pi / 180.0</C> are radians. <C>atan2(y, x)</C> goes back, from a point to its angle:
-      </P>
-      <Ex name="math/angles" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><C>asin</C> and <C>acos</C> of a number past -1 to 1 is <C>NaN</C>: no angle has that sine.</li>
-        <li><C>exp(x)</C> is <C>e</C> to the power <C>x</C>, and <C>ln</C> undoes it.</li>
-        <li>Each works for <C>Float</C> and <C>Float32</C>, and in a <C>gpu fn</C>.</li>
-        <li>
-          <C>sqrt</C>, <C>floor</C>, <C>ceil</C> and <C>round</C> are exact. The others are Kavach&apos;s own code,
-          the same on every system, so each gives the same bits everywhere, within one unit in the last place. See{" "}
-          <Link href="/docs/basics/data-types/float-and-float32/">Float and Float32</Link>.
-        </li>
-      </ul>
-      <SrcRef file="tests/conformance/14-standard-library/math-angles-exp-and-ln.kav" label="angles, tested" />
-      <H2>Roots, logarithms and more</H2>
-      <Ex name="math/more" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><C>hypot(x, y)</C> is <C>sqrt(x * x + y * y)</C>, without the squares overflowing or vanishing on the way.</li>
-        <li><C>remainder(x, y)</C> is <C>x - n * y</C>, with <C>n</C> the whole number nearest <C>x / y</C>, so it lies between <C>-y / 2</C> and <C>y / 2</C>. <C>%</C> keeps <C>x</C>&apos;s sign instead.</li>
-        <li><C>erfc(x)</C> is <C>1 - erf(x)</C>, exact even where <C>erf(x)</C> is near 1. <C>lgamma(n + 1.0)</C> is <C>ln(n!)</C>, without <C>n!</C> overflowing.</li>
-        <li><C>x.fract()</C> is a method, not in <C>std.math</C>: <C>x - math.floor(x)</C>, as in GPU shaders, on the CPU and in a <C>gpu fn</C> alike.</li>
-      </ul>
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="tests/conformance/14-standard-library/math-roots-logs-and-gamma.kav" label="roots and logs, tested" />
-        <SrcRef file="tests/conformance/14-standard-library/fract-is-the-part-above-the-floor.kav" label="fract, tested" />
-      </div>
-      <H2>Smooth steps, for graphics</H2>
-      <P>
-        <C>math.smoothstep(edge0, edge1, x)</C> goes from 0 at <C>edge0</C> to 1 at <C>edge1</C>, easing in and out.{" "}
-        <C>math.mix(a, b, t)</C> is the point <C>t</C> of the way from <C>a</C> to <C>b</C>. Both take{" "}
-        <C>Float32</C>, as in GPU shaders, and work on the CPU and in a <C>gpu fn</C> alike:
-      </P>
-      <Ex name="math/smooth" />
-      <P><C>math.fwidth(x)</C>, how fast a value changes from one pixel to the next, works only in a <C>gpu fragment fn</C>.</P>
-      <H2>Smaller, larger, between</H2>
-      <P>
-        <C>x.min(y)</C>, <C>x.max(y)</C> and <C>x.clamp(lo, hi)</C> are methods of every number, not in{" "}
-        <C>std.math</C>. <C>clamp</C> keeps <C>x</C> between <C>lo</C> and <C>hi</C>, and <C>lo</C> above{" "}
-        <C>hi</C> breaks its contract:
-      </P>
-      <Ex name="math/clamp-order.panics" />
-      <P>With a float, a <C>NaN</C> on either side gives <C>NaN</C>, as IEEE 754 says, so a lost value is never hidden:</P>
-      <Ex name="math/nan-min-max" />
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="tests/conformance/14-standard-library/min-max-and-clamp-give-nan-for-nan.kav" label="NaN, tested" />
-        <SrcRef file="tests/conformance/14-standard-library/clamp-with-lo-above-hi-panics.kav" label="lo above hi, tested" />
-      </div>
-      <ModuleTable file="05-math.md" number="14.5" first="Name" />
-    </>
-  ),
-};
-
-export const roundingDoc: LessonDoc = {
-  lead: "floor rounds down, ceil rounds up, round rounds to the nearest, halves away from zero.",
-  simple: <>Rounding turns a number with a fraction into a simpler one, like a shop rounding a price to the nearest rupee. You choose the direction: always down, always up, or to the nearest.</>,
-  minutes: 2,
-  body: (
-    <>
-      <Ex name="math/rounding" />
-      <P>They give a <C>Float</C> back. <C>Int(2.7)</C> turns a float into a whole number by cutting the fraction off.</P>
-    </>
-  ),
-};
-
-export const exactDoc: LessonDoc = {
-  lead: "Numbers written in the code are worked out exactly, so 0.1 + 0.2 == 0.3 is true.",
-  simple: <>When you type numbers straight into your code, Kavach works them out the way you would on paper, with no tiny errors. Numbers worked out while the program runs are different, and this page shows what to do with those.</>,
-  minutes: 3,
-  body: (
-    <>
-      <Ex name="math/exact" />
-      <P>
-        The compiler works out <C>0.1 + 0.2</C> exactly and rounds once. Values computed while the program runs
-        are rounded at each step, as on every computer: compare those with <C>near</C>, or use{" "}
-        <Link href="/docs/basics/data-types/decimal/">Decimal</Link>.
-      </P>
-      <P>
-        More number traps of other languages, and what Kavach does instead:{" "}
-        <Link href="/docs/start/classic-mistakes-fixed/">Classic Mistakes, Fixed</Link>.
-      </P>
     </>
   ),
 };

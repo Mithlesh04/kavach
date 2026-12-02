@@ -148,7 +148,7 @@ export const gpuFnDoc: LessonDoc = {
               ["those types, and records and tuples of 1 to 8 of them, as parameters and result", "text, lists, dicts, pointers", "each GPU thread holds a few fixed-size numbers; it can't make or grow a value in memory"],
               ["const, let, =, if/else, while, for over 0..n, return", "for over a list, match, try, recursion", "a GPU has no call stack, and nothing a thread could loop over but its own numbers"],
               ["+ - * / % and comparisons; ** on Float32", "print, debug, capabilities (files, network, AI)", "thousands of threads run at once, cut off from the outside world"],
-              ["Float32(n), Int32(x); abs, min, max, clamp; math.sqrt, floor, ceil, round, pow, sin, cos, tan, asin, acos, atan, atan2, exp, ln; std.vec's Float32 types", "a function that isn't a gpu fn, other std modules", "the compiler can only translate what it has checked follows these rules"],
+              ["Float32(n), Int32(x); abs, min, max, clamp, as methods or math.abs(x) …; math.sqrt, floor, ceil, round, trunc, sign, pow, fma, sin, cos, tan, asin, acos, atan, atan2, to_radians, to_degrees, sinh, cosh, tanh, asinh, acosh, atanh, exp, exp2, ln, log2, smoothstep, mix; std.vec's Float32 types", "a function that isn't a gpu fn, other std modules, math that is for the CPU only", "the compiler can only translate what it has checked follows these rules"],
             ].map(([ok, no, why]) => (
               <tr key={ok} className="border-b border-line align-top">
                 <td className="py-2 pr-4"><C>{ok}</C></td>
@@ -171,6 +171,19 @@ export const gpuFnDoc: LessonDoc = {
       <Ex name="gpu/plain-print.fails" />
       <Ex name="gpu/list.fails" />
       <Note>So a <C>gpu fn</C> can never fail on the GPU in a way it couldn&apos;t on the CPU.</Note>
+      <H2>Math the GPU doesn&apos;t have</H2>
+      <P>
+        Some of <C>std.math</C> is for the CPU only, as the GPU&apos;s shading language has no such function:{" "}
+        <C>log</C>, <C>log10</C>, <C>log1p</C>, <C>expm1</C>, <C>erf</C>, <C>erfc</C>, <C>gamma</C>, <C>lgamma</C>,{" "}
+        <C>cbrt</C>, <C>hypot</C>, <C>remainder</C>, <C>copysign</C> and <C>round(x, places)</C>. A <C>gpu fn</C> that
+        calls one is refused, and the message names it. Here <C>math.log2(x)</C> does the job:
+      </P>
+      <Ex name="gpu/cpu-only-math.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/15-gpu/gpu-fn-has-no-log1p.kav" label="tested" />
+        <SrcRef file="compiler/checker/src/std_math.rs" line={54} symbol="CPU_ONLY" label="the CPU-only list" />
+        <SrcRef file="compiler/checker/src/gpu_walk.rs" line={340} symbol="for the CPU only" label="the error" />
+      </div>
       <H2>Limits and sizes</H2>
       <Limits id="gpu" />
     </>
@@ -244,7 +257,7 @@ export const gpuSameDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Whole-number arithmetic is checked on the GPU too: overflow and division by zero panic with the CPU&apos;s message, naming the same line inside the <C>gpu fn</C>. When several items fail, the GPU may report a different one first.</li>
         <li><C>+</C>, <C>-</C> and <C>*</C> on <C>Float32</C> give the same bits, unless the GPU fuses a multiply with an add (one rounding instead of two).</li>
-        <li><C>/</C>, <C>%</C>, <C>**</C>, <C>math.pow</C>, <C>math.sqrt</C> and the angle, <C>exp</C> and <C>ln</C> functions may differ in the last bits, as GPUs are allowed to; <C>floor</C>, <C>ceil</C> and <C>round</C> are exact.</li>
+        <li><C>/</C>, <C>%</C>, <C>**</C>, <C>math.pow</C>, <C>math.sqrt</C>, the angle and hyperbolic functions, <C>exp</C>, <C>exp2</C>, <C>ln</C>, <C>log2</C>, <C>to_radians</C> and <C>to_degrees</C> may differ in the last bits, and <C>fma</C> may round twice, as GPUs are allowed to; <C>floor</C>, <C>ceil</C>, <C>round</C>, <C>trunc</C> and <C>sign</C> are exact.</li>
       </ul>
       <H2>When a panic shows</H2>
       <P>
@@ -347,6 +360,7 @@ const canUse: [what: string, ok: boolean, instead: React.ReactNode][] = [
   ["Recursion", false, <>Use a <C>while</C> loop: a GPU has no call stack.</>],
   ["try, catch, fail, or ! in the signature", false, <>Check values with <C>if</C> and give a result for every item: on the GPU there is no error to give back.</>],
   ["Lambdas inside a gpu fn", false, <>Write another <C>gpu fn</C> and call it.</>],
+  ["math.log, log1p, erf, gamma and the rest of the CPU-only math", false, <>Use what the GPU has, such as <C>math.log2</C> and <C>math.exp2</C>: see <Link href="/docs/speed/gpu/gpu-fn/#math-the-gpu-doesn-t-have">gpu fn</Link>.</>],
 ];
 
 export const gpuCanDoc: LessonDoc = {

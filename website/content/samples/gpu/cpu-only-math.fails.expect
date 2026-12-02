@@ -1,0 +1,1 @@
+error: a `gpu fn` can't use `math.log`, which is for the CPU only (14.5) (spec 15.1)

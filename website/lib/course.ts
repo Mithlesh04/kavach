@@ -46,7 +46,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["Data Types", "2.1", ["Int", "Sized integers", "Any bit width", "Ranged integers", "Float and Float32", "Decimal", "BigInt", "Bool", "Char", "Converting types"]],
     ["Operators", "1.8", ["Arithmetic", "Assignment", "Comparison", "Logical", "Precedence"]],
     ["Strings", "2.1", ["Making strings", "Interpolation", "Joining", "Length and characters", "Searching", "Splitting", "Tidying and padding", "Strings to numbers", "Text views and builders"]],
-    ["Math", "14.5", ["Math functions", "Rounding", "Exact numbers"]],
+    ["Math", "14.5", ["Math functions", "Constants", "Logarithms and exponents", "Rounding", "Whole numbers", "Exact numbers"]],
     ["Booleans", "2.1"],
     ["If...Else", "4.1", ["if", "else if", "if as a value"]],
     ["If Let", "4.2"],
@@ -207,6 +207,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
   ]],
   ["other-languages", "Other Languages", "advanced", [
     ["Calling C", "—", ["Numbers", "Text", "Callbacks", "Records", "More arguments", "Libraries loaded while running"]],
+    ["System APIs from C", "10.7", ["UTF-16 text", "Calls through a pointer", "State for a callback", "C variables", "C unions", "Records given to callbacks"]],
     ["A Library for Any Language", "—"],
     ["kavach audit", "—"],
   ]],

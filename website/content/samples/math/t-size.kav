@@ -1,0 +1,8 @@
+use std.math
+
+fn main() {
+    print(math.abs(-3))
+    print(math.min(2.5, 1.0))
+    print(math.max(-2, -5))
+    print(math.clamp(15, 0, 10))
+}

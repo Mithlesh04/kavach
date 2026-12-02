@@ -45,6 +45,7 @@ import { practiceDoc } from "./agents-practice";
 import {
   auditDoc as kavachAuditDoc, callingCDoc, cCallbacksDoc, cDotsDoc, cLoadedDoc, cNumbersDoc, cRecordsDoc, cTextDoc, libraryDoc,
 } from "./other-languages";
+import { cPointerCallsDoc, cRecordsBackDoc, cStateDoc, cUnionsDoc, cUtf16Doc, cVariablesDoc, systemApisDoc } from "./other-languages-system";
 import {
   coresDoc, howFastDoc, nativeDoc, packedDoc, radixDoc, sizesDoc,
 } from "./speed";
@@ -126,9 +127,10 @@ import { bigintDoc, boolDoc, charDoc, convertDoc, dataTypesDoc, decimalDoc, floa
 import { bitsDoc, rangeDoc } from "./basics-types-bits";
 import { interpolationDoc, joinDoc, lengthDoc, makeStringsDoc, searchDoc, splitDoc, stringsDoc, textViewsDoc, tidyDoc, toNumbersDoc } from "./basics-strings";
 import {
-  arithmeticDoc, assignmentDoc, booleansDoc, comparisonDoc, exactDoc, logicalDoc, mathDoc, mathFunctionsDoc,
-  operatorsDoc, precedenceDoc, roundingDoc,
+  arithmeticDoc, assignmentDoc, booleansDoc, comparisonDoc, logicalDoc, operatorsDoc, precedenceDoc,
 } from "./basics-operators";
+import { exactDoc, mathDoc, mathFunctionsDoc, roundingDoc } from "./basics-math";
+import { constantsDoc, logsDoc, wholeMathDoc } from "./basics-math-more";
 import { inlineUnionsDoc } from "./types-inline-unions";
 import { elseIfDoc, guardsDoc, ifDoc, ifLetDoc, ifOnlyDoc, ifValueDoc, matchDoc, matchValuesDoc, patternsDoc } from "./basics-if";
 
@@ -215,7 +217,10 @@ export const lessons: Record<string, LessonDoc> = {
   "basics/strings/text-views-and-builders": textViewsDoc,
   "basics/math": mathDoc,
   "basics/math/math-functions": mathFunctionsDoc,
+  "basics/math/constants": constantsDoc,
+  "basics/math/logarithms-and-exponents": logsDoc,
   "basics/math/rounding": roundingDoc,
+  "basics/math/whole-numbers": wholeMathDoc,
   "basics/math/exact-numbers": exactDoc,
   "basics/booleans": booleansDoc,
   "basics/if-else": ifDoc,
@@ -401,6 +406,13 @@ export const lessons: Record<string, LessonDoc> = {
   "other-languages/calling-c/records": cRecordsDoc,
   "other-languages/calling-c/more-arguments": cDotsDoc,
   "other-languages/calling-c/libraries-loaded-while-running": cLoadedDoc,
+  "other-languages/system-apis-from-c": systemApisDoc,
+  "other-languages/system-apis-from-c/utf-16-text": cUtf16Doc,
+  "other-languages/system-apis-from-c/calls-through-a-pointer": cPointerCallsDoc,
+  "other-languages/system-apis-from-c/state-for-a-callback": cStateDoc,
+  "other-languages/system-apis-from-c/c-variables": cVariablesDoc,
+  "other-languages/system-apis-from-c/c-unions": cUnionsDoc,
+  "other-languages/system-apis-from-c/records-given-to-callbacks": cRecordsBackDoc,
   "other-languages/a-library-for-any-language": libraryDoc,
   "other-languages/kavach-audit": kavachAuditDoc,
   "agents/capabilities": capabilitiesDoc,

@@ -1,0 +1,14 @@
+extern c "c" {
+    // Only the address of C's llabs, with no types stated.
+    const llabs: Ptr<UInt8>
+}
+
+fn main() {
+    unsafe {
+        print(llabs.address() != 0)
+        // The same address, given the function's types where it is used,
+        // as objc_msgSend is given each method's own.
+        const absolute: Ptr<fn(Int) -> Int> = Ptr.from_int(llabs.address())
+        print(absolute.call(-42))
+    }
+}

@@ -1,0 +1,10 @@
+use std.math
+
+gpu fn bits_needed(x: Float32) -> Float32 {
+    math.log(x, 2.0)
+}
+
+fn main() {
+    const xs: [Float32] = [8.0, 1000.0]
+    print(xs.map(bits_needed))
+}

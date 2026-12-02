@@ -1,0 +1,9 @@
+fn main() {
+    print(2.pow(10))
+    print(Int8(2).checked_pow(7))
+    print(7.is_even())
+    print((-3).is_odd())
+    print(UInt8(12).count_ones())
+    print(UInt8(12).leading_zeros())
+    print(UInt8(12).trailing_zeros())
+}

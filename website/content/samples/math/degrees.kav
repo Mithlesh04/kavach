@@ -1,0 +1,10 @@
+use std.math
+
+fn main() {
+    print(math.to_degrees(math.pi))
+    print(math.to_radians(180.0))
+    // A point 10 steps away, at 30 degrees, with no pi / 180 by hand.
+    const angle = math.to_radians(30.0)
+    print(math.round(10.0 * math.cos(angle), 3))
+    print(math.round(10.0 * math.sin(angle), 3))
+}

@@ -20,7 +20,7 @@ const audit = loadProject("agents/audit-cmd", ["src/main.kav"]);
 const auditUnsafe = loadProject("agents/audit-unsafe", ["src/main.kav"]);
 
 /** A native project's main file, with what it printed. */
-function Native({ run }: { run: ReturnType<typeof loadProject> }) {
+export function Native({ run }: { run: ReturnType<typeof loadProject> }) {
   return <CodeBlock code={run.files[0].code} file="src/main.kav" output={run.output} />;
 }
 
@@ -59,8 +59,11 @@ export const callingCDoc: LessonDoc = {
               ["String (a parameter)", "const char*: a copy ending in a zero byte, valid during the call"],
               ["Bytes (a parameter)", "const uint8_t*: a copy of the bytes, valid during the call; another argument says how many"],
               ["Ptr<T>", "T*: a pointer, also to a struct"],
-              ["a record of these types", "a struct, by value, as C passes one (x86-64 for now)"],
+              ["a record of these types", "a struct, by value, as C passes one (x86-64 and Arm64)"],
               ["fn(…) -> … (a parameter)", "a function pointer, to a named Kavach function"],
+              ["Ptr<UInt16> (a parameter)", "const wchar_t* on Windows: also takes a String, as a UTF-16 copy"],
+              ["Ptr<fn(…) -> …>", "the address of a C function, called with .call"],
+              ["Shared<T>", "void*: state C hands back to a callback"],
               ["no ->", "void"],
             ].map(([k, c]) => (
               <tr key={k} className="border-b border-line align-top">
@@ -124,6 +127,12 @@ export const cCallbacksDoc: LessonDoc = {
         C&apos;s <C>qsort</C> calls <C>by_value</C> to compare two items. The callback must be a named function that
         can&apos;t fail: a lambda can&apos;t be passed, because C has nowhere to keep what it captures.
       </P>
+      <P>
+        A callback gives back a number, a boolean, a <C>Ptr</C> or nothing. It may take{" "}
+        <Link href="/docs/other-languages/system-apis-from-c/records-given-to-callbacks/">records by value</Link>, and
+        state the program keeps comes to it as a{" "}
+        <Link href="/docs/other-languages/system-apis-from-c/state-for-a-callback/">Shared</Link>.
+      </P>
     </>
   ),
 };
@@ -148,7 +157,7 @@ export const cRecordsDoc: LessonDoc = {
       <Native run={byValue} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>It is passed as the system&apos;s C passes a <C>struct</C>: in registers, on the stack, or through a hidden pointer.</li>
-        <li>This works on x86-64 (Windows, Linux, macOS on Intel) for now; elsewhere it is a compile error.</li>
+        <li>This works on x86-64 (Windows, Linux, macOS on Intel) and on Arm64 (Linux, Windows, macOS on Apple silicon), by Arm&apos;s rules. A record of 2 to 4 <C>Float32</C>s alone is a compile error on Arm64 for now, and so is any record by value elsewhere.</li>
       </ul>
       <SrcRef file="tools/cli/tests/c_libraries.rs" line={191} symbol="records_go_to_a_c_library_by_value" label="by value, tested" />
     </>

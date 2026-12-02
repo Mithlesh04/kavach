@@ -1,0 +1,15 @@
+use std.math
+
+fn main() {
+    // Choose 6 of 49 numbers: how many tickets are there?
+    if let tickets = math.comb(49, 6) {
+        print(`1 chance in {tickets}`)
+    }
+    // A square grid for 40 photos: the whole square root, plus one if short.
+    const photos = 40
+    let side = math.isqrt(photos)
+    if side * side < photos {
+        side += 1
+    }
+    print(`{side} by {side}`)
+}

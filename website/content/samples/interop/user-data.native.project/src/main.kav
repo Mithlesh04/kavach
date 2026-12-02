@@ -1,0 +1,31 @@
+type Search {
+    wanted: Int32
+    compared: Int
+}
+
+extern c "c" {
+    // C's binary search gives its `key`, a void*, to every compare call.
+    fn bsearch(key: Shared<Search>, items: Ptr<Int32>, count: UInt64, size: UInt64, compare: fn(Shared<Search>, Ptr<Int32>) -> Int32) -> Ptr<Int32>
+}
+
+// C calls this with the same Shared it was given.
+fn compare(search: Shared<Search>, item: Ptr<Int32>) -> Int32 {
+    search.update(s => s with { compared: s.compared + 1 })
+    unsafe { search.get().wanted - item.read(0) }
+}
+
+fn main() {
+    unsafe {
+        const items: Ptr<Int32> = alloc(8)
+        for i in 0..8 {
+            items.write(i, Int32(i * 10))
+        }
+        for wanted in [50, 55] {
+            const search = Shared(Search(wanted: Int32(wanted), compared: 0))
+            const found = bsearch(search, items, 8, 4, compare)
+            print(`{wanted}: found {found.address() != 0}`)
+            print(`compared 1 to 4 times: {search.get().compared >= 1 and search.get().compared <= 4}`)
+        }
+        free(items)
+    }
+}

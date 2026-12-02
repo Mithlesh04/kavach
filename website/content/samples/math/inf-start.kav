@@ -1,0 +1,11 @@
+use std.math
+
+fn main() {
+    // Start above every price, so the first one is always lower.
+    let cheapest = math.inf
+    for price in [12.5, 9.75, 14.0] {
+        cheapest = cheapest.min(price)
+    }
+    print(cheapest)
+    print(math.nan.is_nan())       // NaN equals nothing: ask is_nan
+}

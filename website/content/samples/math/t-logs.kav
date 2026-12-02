@@ -1,0 +1,12 @@
+use std.math
+
+fn main() {
+    print(math.ln(math.e))
+    print(math.log10(1000.0))
+    print(math.log2(8.0))
+    print(math.log(243.0, 3.0))
+    print(math.log1p(1e-20))
+    print(math.exp(1.0))
+    print(math.exp2(10.0))
+    print(math.expm1(1e-20))
+}

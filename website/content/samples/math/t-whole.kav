@@ -1,0 +1,12 @@
+use std.math
+
+fn main() {
+    print(math.isqrt(17))
+    print(math.comb(5, 2))
+    print(math.perm(5, 2))
+    print(math.comb(67, 33))
+    print(math.gcd(12, 18))
+    print(math.lcm(4, 6))
+    print(math.factorial(5))
+    print(math.is_prime(97))
+}

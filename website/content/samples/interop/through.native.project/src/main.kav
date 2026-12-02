@@ -1,0 +1,21 @@
+// A table of C functions' addresses, as every COM object has one.
+type Table {
+    absolute: Ptr<fn(Int) -> Int>
+    length: Ptr<fn(String) -> UInt64>
+}
+
+extern c "c" {
+    const llabs: Ptr<fn(Int) -> Int>            // the address of C's llabs
+    const strlen: Ptr<fn(String) -> UInt64>     // and of C's strlen
+}
+
+fn main() {
+    unsafe {
+        const table: Ptr<Table> = alloc(1)
+        table[0] = Table(absolute: llabs, length: strlen)
+        // Read an address from memory, then call the function there.
+        print(table[0].absolute.call(-42))
+        print(table[0].length.call("namaste"))
+        free(table)
+    }
+}

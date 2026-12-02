@@ -66,12 +66,19 @@ export const guideCDoc: LessonDoc = {
       <Terminal session={grades.said("audit")} />
       <H2>6. What the tests can check</H2>
       <Terminal session={grades.said("test --seed 7")} />
+      <P>
+        Both examples run and pass. The <C>example</C> on <C>below</C> reaches C, which the interpreter can&apos;t
+        call. So <C>kavach test</C> finds it as it runs it, builds the tests that reach C as one native program, as{" "}
+        <C>kavach build</C> builds, and runs each in a process of its own. A crash inside C stops only that test.
+        Their results join the report in their places, with the same lines and counts.
+      </P>
       <Note>
-        <C>kavach test</C> runs in the interpreter, which can&apos;t call C, so it says it doesn&apos;t generate cases
-        for <C>erf</C> or <C>below</C>, with the reason. The <C>example</C> on <C>below</C> reaches C too, so it is
-        listed as not run, and the summary counts it, rather than failing (spec 11.2). The example on{" "}
-        <C>percent</C> calls no C, so it runs and passes.
+        Generated cases are still made only for <C>percent</C>: generated values live in the interpreter, so{" "}
+        <C>kavach test</C> says it doesn&apos;t generate cases for <C>erf</C> or <C>below</C>, with the reason. Their
+        examples check them instead. Native code has no fakes yet, so a test that reaches C and uses a capability
+        other than <C>Console</C> is listed as not run, with the reason, rather than failing.
       </Note>
+      <SrcRef file="docs/spec/11-testing.md" line={54} label="spec 11.2 · tests that reach C run in native code" />
       <H2>The whole program</H2>
       <CodeBlock code={grades.file(main)} file={main} />
       <div className="flex flex-wrap gap-2.5">
@@ -82,7 +89,9 @@ export const guideCDoc: LessonDoc = {
       </div>
       <P>
         More: <Link href="/docs/other-languages/calling-c/">Calling C</Link> (text, records, callbacks, libraries
-        loaded while running) and <Link href="/docs/other-languages/kavach-audit/">kavach audit</Link>.
+        loaded while running), <Link href="/docs/other-languages/system-apis-from-c/">System APIs from C</Link>{" "}
+        (UTF-16 text, COM tables, state for callbacks, C variables and unions) and{" "}
+        <Link href="/docs/other-languages/kavach-audit/">kavach audit</Link>.
       </P>
     </>
   ),

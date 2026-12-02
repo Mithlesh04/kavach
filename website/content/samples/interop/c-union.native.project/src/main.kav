@@ -1,0 +1,32 @@
+type Halves {
+    low: UInt32
+    high: UInt32
+}
+
+extern c "c" {
+    // Three ways to read the same 8 bytes.
+    union Number {
+        whole: Int
+        real: Float
+        halves: Halves
+    }
+}
+
+// A union inside a record, as C puts one inside a struct.
+type Tagged {
+    kind: UInt8
+    value: Number
+}
+
+fn main() {
+    unsafe {
+        const n = Number(real: 1.5)
+        print(n.whole)                              // the Float's bits as an Int
+        const w = Number(whole: 4294967298)         // 2 to the 32nd, plus 2
+        print(`{w.halves.low} {w.halves.high}`)
+        const tags: Ptr<Tagged> = alloc(1)
+        tags[0] = Tagged(kind: 2, value: Number(real: 0.25))
+        print(`{tags[0].kind} {tags[0].value.real}`)
+        free(tags)
+    }
+}

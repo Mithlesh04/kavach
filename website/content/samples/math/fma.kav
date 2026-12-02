@@ -1,0 +1,7 @@
+use std.math
+
+fn main() {
+    let a = 0.1
+    print(a * 10.0 - 1.0)           // rounded twice: the tiny error is lost
+    print(math.fma(a, 10.0, -1.0))  // rounded once: the error shows
+}
