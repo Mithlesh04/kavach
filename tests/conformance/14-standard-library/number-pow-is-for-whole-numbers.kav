@@ -4,5 +4,5 @@
 
 fn main() {
     const x = 2.5
-    print(x.pow(2.0))        // error: `Float` has no method `pow`
+    print(x.pow(2.0))        // error: `Float` has no method `pow`: write `x ** y`, or `math.pow(x, y)` with `use std.math`
 }

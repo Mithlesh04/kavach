@@ -347,7 +347,7 @@ impl Checker<'_> {
         if !matches!(recv, Ty::Error | Ty::Var(_)) {
             let shown = self.show(&recv);
             let hint = (self.dict_read_hint(base, &recv, &name.name, args.len()))
-                .or_else(|| crate::int_numbers::range_hint(&recv, &name.name))
+                .or_else(|| crate::int_numbers::number_hint(&recv, &name.name))
                 .or_else(|| self.order_hint(&recv, &name.name));
             self.error(
                 name.span,

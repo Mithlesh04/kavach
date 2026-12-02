@@ -51,11 +51,15 @@ pub fn bits_type(n: u16, signed: bool) -> Prim {
     }
 }
 
-/// Why a range has no `wrapping_*` methods (spec 2.1).
-pub(crate) fn range_hint(recv: &Ty, method: &str) -> Option<String> {
+/// Why a range has no `wrapping_*` methods (spec 2.1), and where a
+/// float's power is (1.8, 14.5).
+pub(crate) fn number_hint(recv: &Ty, method: &str) -> Option<String> {
     match recv {
         Ty::Prim(Prim::Ranged(..)) if method.starts_with("wrapping_") => Some(
             "wrapping has no meaning for a range: use `checked_add` and the others, which give `none` outside it".to_string(),
+        ),
+        Ty::Prim(Prim::Float | Prim::Float32) if method == "pow" => Some(
+            "write `x ** y`, or `math.pow(x, y)` with `use std.math`".to_string(),
         ),
         _ => None,
     }
