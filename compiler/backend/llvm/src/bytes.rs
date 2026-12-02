@@ -14,7 +14,7 @@ use kavach_kir::{Expr, ExprKind, Type};
 
 impl FnEmit<'_> {
     pub(crate) fn bytes_at(&mut self, b: &Expr, i: &Expr, line: u32) -> Option<String> {
-        let (bytes, owned) = self.borrow(b, crate::heap::plain(i))?;
+        let (bytes, owned) = self.borrow(b, kavach_kir::walk::keeps_base(b, i))?;
         let index = self.expr(i)?;
         let data = self.call_rt("kv_bytes_data", "i64", &[("i64", bytes.clone())], false);
         let len = self.call_rt("kv_bytes_count", "i64", &[("i64", bytes.clone())], false);

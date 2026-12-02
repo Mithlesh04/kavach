@@ -41,7 +41,11 @@ impl FnGen<'_, '_> {
             }
             // The item stays in its list while the fallback is worked out:
             // only when nothing there can change the list.
-            ExprKind::Index(x, i) if self.text_list(x.ty) && plain(i) && plain(&args[2]) => {
+            ExprKind::Index(x, i)
+                if self.text_list(x.ty)
+                    && kavach_kir::walk::keeps_base(x, i)
+                    && plain(&args[2]) =>
+            {
                 let (list, list_owned) = self.borrow(x, true)?;
                 let view = if list_owned {
                     (self.load(list, PTR), self.load(list, LEN))

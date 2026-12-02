@@ -1,0 +1,20 @@
+// Rule: A list read at an index that a call works out is the list as it is: the call's own copy, changed, leaves it alone.
+// Spec: 6.1
+// expect output: 100
+// expect output: [10, 20, 30]
+
+fn pick(xs: [Int], i: Int) -> Int {
+    let ys = xs
+    ys.push(100)
+    i % ys.len()
+}
+
+fn main() {
+    let xs = [10, 20, 30]
+    let total = 0
+    for i in 0..6 {
+        total += xs[pick(xs, i) % xs.len()]
+    }
+    print(total)
+    print(xs)
+}

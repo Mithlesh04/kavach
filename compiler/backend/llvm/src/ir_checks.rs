@@ -37,6 +37,67 @@ fn optimized(src: &str) -> Option<String> {
     Some(String::from_utf8(opt.stdout).unwrap())
 }
 
+/// The basic blocks of every function in `ir`: each block's lines and
+/// the blocks it can go to next, numbered within its function.
+fn blocks(ir: &str) -> Vec<Vec<(Vec<&str>, Vec<usize>)>> {
+    let mut functions = Vec::new();
+    let mut lines = ir.lines();
+    while let Some(line) = lines.next() {
+        if !line.starts_with("define ") {
+            continue;
+        }
+        // Each block: its label and its lines.
+        let mut found: Vec<(String, Vec<&str>)> = vec![(String::new(), Vec::new())];
+        for line in lines.by_ref() {
+            if line == "}" {
+                break;
+            }
+            match line.split_once(':') {
+                Some((label, _)) if !line.starts_with(' ') && !label.is_empty() => {
+                    found.push((format!("%{label}"), Vec::new()));
+                }
+                _ => found.last_mut().unwrap().1.push(line),
+            }
+        }
+        let index = |name: &str| found.iter().position(|(l, _)| l == name);
+        let parsed = (found.iter())
+            .map(|(_, body)| {
+                let next = (body.iter())
+                    .flat_map(|l| l.split("label ").skip(1))
+                    .filter_map(|t| index(t.split([',', ' ', ']']).next().unwrap_or("")))
+                    .collect();
+                (body.clone(), next)
+            })
+            .collect();
+        functions.push(parsed);
+    }
+    functions
+}
+
+/// Whether a call to `name` is left in a loop: in a block that can reach
+/// itself again.
+fn called_in_loop(ir: &str, name: &str) -> bool {
+    let call = format!("@{name}(");
+    blocks(ir).iter().any(|f| {
+        (0..f.len()).any(|b| {
+            if !f[b].0.iter().any(|l| l.contains(&call)) {
+                return false;
+            }
+            let mut seen = vec![false; f.len()];
+            let mut work = f[b].1.clone();
+            while let Some(x) = work.pop() {
+                if x == b {
+                    return true;
+                }
+                if !std::mem::replace(&mut seen[x], true) {
+                    work.extend(&f[x].1);
+                }
+            }
+            false
+        })
+    })
+}
+
 /// A record passed two calls down (`main → outer → inner`): both calls
 /// are inlined in KIR, the record is split, and none is made per round.
 #[test]
@@ -44,4 +105,17 @@ fn a_record_passed_down_a_chain_of_calls_is_never_made() {
     let src = "type P {\n    x: Int\n    y: Int\n}\n\nfn inner(p: P) -> Int {\n    p.x * 2 + p.y\n}\n\nfn outer(p: P) -> Int {\n    inner(p) + 1\n}\n\nfn main() {\n    let t = 0\n    for i in 0..1000 {\n        t += outer(P(x: i, y: 3))\n    }\n    print(t)\n}\n";
     let Some(ir) = optimized(src) else { return };
     assert!(!ir.contains("@kv_record("), "{ir}");
+}
+
+/// `xs[i % xs.len()]` borrows `xs`: no count changes, so no path to
+/// `kv_free`, in the loop.
+#[test]
+fn an_index_that_reads_its_list_borrows_it() {
+    let mut src = String::from("fn weigh(xs: [Int], i: Int) -> Int {\n");
+    for (k, v) in ["a", "b", "c", "d", "e", "f"].iter().enumerate() {
+        src += &format!("    let {v} = xs[(i + {k}) % xs.len()]\n");
+    }
+    src += "    a * 3 + b * 5 + c * 7 + d * 11 + e * 13 + f * 17\n}\n\nfn main() {\n    let xs: [Int] = []\n    for i in 0..100 {\n        xs.push(i % 13)\n    }\n    let t = 0\n    for i in 0..1000 {\n        t += weigh(xs, i)\n    }\n    print(t)\n}\n";
+    let Some(ir) = optimized(&src) else { return };
+    assert!(!called_in_loop(&ir, "kv_free"), "{ir}");
 }

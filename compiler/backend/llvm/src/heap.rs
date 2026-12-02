@@ -11,6 +11,7 @@
 
 use crate::func::FnEmit;
 use crate::module::llvm_type;
+use kavach_kir::walk::keeps_base;
 use kavach_kir::{Expr, ExprKind, Local, Shape, Type};
 use kavach_runtime_native::heap::RC;
 
@@ -101,9 +102,9 @@ impl FnEmit<'_> {
         Some((v, true))
     }
 
-    /// Whether `e` is a local, or an item of a list in one, reached without
-    /// changing any local: the local keeps it alive, so it can be read
-    /// without taking a reference.
+    /// Whether `e` is a local, or an item of a list in one, reached with
+    /// indexes that leave that local alone (`keeps_base`): the local keeps
+    /// it alive, so it can be read without taking a reference.
     pub(crate) fn is_place(&self, e: &Expr) -> bool {
         match &e.kind {
             ExprKind::Local(_) => true,
@@ -111,7 +112,7 @@ impl FnEmit<'_> {
             // allows that only for reading a field).
             ExprKind::Move(l) => self.borrowed[*l as usize],
             ExprKind::Index(base, i) | ExprKind::InRange(base, i) => {
-                self.plain_list(base.ty) && plain(i) && self.is_place(base)
+                self.plain_list(base.ty) && keeps_base(base, i) && self.is_place(base)
             }
             ExprKind::GetField(base, _) => {
                 (self.fixed(base.ty) && (self.is_place(base) || self.is_flat_item(base)))
@@ -136,7 +137,7 @@ impl FnEmit<'_> {
     /// are read in the list's buffer, through a view (`records.rs`).
     fn is_flat_item(&self, e: &Expr) -> bool {
         matches!(&e.kind, ExprKind::Index(base, i)
-            if self.flat_width(base.ty) > 0 && plain(i) && self.is_place(base))
+            if self.flat_width(base.ty) > 0 && keeps_base(base, i) && self.is_place(base))
     }
 
     /// A view of `e`, an item of a flat list (see `is_flat_item`).
@@ -282,16 +283,5 @@ impl FnEmit<'_> {
             let v = self.load_local(l).expect("a heap value");
             self.release(&v);
         }
-    }
-}
-
-/// Whether evaluating `e` cannot change any local (as in the Cranelift
-/// backend's `data::plain`).
-pub(crate) fn plain(e: &Expr) -> bool {
-    match &e.kind {
-        ExprKind::Int(_) | ExprKind::Local(_) => true,
-        ExprKind::Binary(_, a, b) | ExprKind::Fast(_, a, b) => plain(a) && plain(b),
-        ExprKind::Unary(_, a) | ExprKind::Convert(a, _) => plain(a),
-        _ => false,
     }
 }

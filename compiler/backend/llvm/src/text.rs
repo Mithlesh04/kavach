@@ -306,7 +306,7 @@ impl FnEmit<'_> {
     /// words, with one more holder for long text (whose first word is its
     /// object). Gives the item's address.
     fn copied_item(&mut self, x: &Expr, i: &Expr, line: u32) -> Option<String> {
-        let (list, owned) = self.borrow(x, crate::heap::plain(i))?;
+        let (list, owned) = self.borrow(x, kavach_kir::walk::keeps_base(x, i))?;
         let (ptr, len) = self.view(x, &list, owned);
         let index = self.expr(i)?;
         self.check_index(&index, &len, line);

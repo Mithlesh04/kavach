@@ -14,7 +14,7 @@ use kavach_kir::Expr;
 
 impl FnGen<'_, '_> {
     pub(crate) fn bytes_at(&mut self, b: &Expr, i: &Expr, line: u32) -> Option<Value> {
-        let (bytes, owned) = self.borrow(b, crate::data::plain(i))?;
+        let (bytes, owned) = self.borrow(b, kavach_kir::walk::keeps_base(b, i))?;
         let index = self.expr(i)?;
         let data = self.call_rt("kv_bytes_data", &[bytes])[0];
         let len = self.call_rt("kv_bytes_count", &[bytes])[0];

@@ -22,8 +22,9 @@ impl FnGen<'_, '_> {
     }
 
     /// Whether `e` is a local, or an item or field inside one, reached
-    /// without changing any local: then it can be read without taking a
-    /// reference, because the local keeps it alive.
+    /// with indexes that leave that local alone (`keeps_base`): then it
+    /// can be read without taking a reference, because the local keeps it
+    /// alive.
     pub(crate) fn is_place(&self, e: &Expr) -> bool {
         match &e.kind {
             ExprKind::Local(_) => true,
@@ -34,7 +35,7 @@ impl FnGen<'_, '_> {
                 self.is_list(base.ty)
                     && self.flat_width(base.ty) == 0
                     && !self.text_list(base.ty)
-                    && crate::data::plain(i)
+                    && kavach_kir::walk::keeps_base(base, i)
                     && self.is_place(base)
             }
             ExprKind::GetField(base, _) => {
@@ -60,7 +61,7 @@ impl FnGen<'_, '_> {
     /// are read in the list's buffer, through a view (`flat.rs`).
     fn is_flat_item(&self, e: &Expr) -> bool {
         matches!(&e.kind, ExprKind::Index(base, i)
-            if self.flat_width(base.ty) > 0 && crate::data::plain(i) && self.is_place(base))
+            if self.flat_width(base.ty) > 0 && kavach_kir::walk::keeps_base(base, i) && self.is_place(base))
     }
 
     /// A view of `e`, an item of a flat list (see `is_flat_item`).

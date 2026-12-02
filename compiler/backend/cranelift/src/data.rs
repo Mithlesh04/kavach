@@ -175,7 +175,7 @@ impl FnGen<'_, '_> {
                 self.call_rt("kv_has_variant", &[obj, index])[0]
             }
             ExprKind::Index(x, i) if self.is_list(x.ty) => {
-                let (obj, owned) = self.borrow(x, plain(i))?;
+                let (obj, owned) = self.borrow(x, kavach_kir::walk::keeps_base(x, i))?;
                 let view = if owned {
                     (self.load(obj, PTR), self.load(obj, LEN))
                 } else {

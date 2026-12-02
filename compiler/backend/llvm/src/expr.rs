@@ -81,7 +81,7 @@ impl FnEmit<'_> {
             }
             // An item of a list of text, as a text object.
             ExprKind::Index(x, i) if self.text_list(x.ty) => {
-                let (list, owned) = self.borrow(x, crate::heap::plain(i))?;
+                let (list, owned) = self.borrow(x, kavach_kir::walk::keeps_base(x, i))?;
                 let (ptr, len) = self.view(x, &list, owned);
                 let index = self.expr(i)?;
                 self.check_index(&index, &len, e.line);
@@ -123,7 +123,7 @@ impl FnEmit<'_> {
             }
             // An item of a flat list, used whole: boxed.
             ExprKind::Index(x, i) if self.flat_width(x.ty) > 0 => {
-                let (list, owned) = self.borrow(x, crate::heap::plain(i))?;
+                let (list, owned) = self.borrow(x, kavach_kir::walk::keeps_base(x, i))?;
                 let (ptr, len) = self.view(x, &list, owned);
                 let index = self.expr(i)?;
                 if owned || !self.known_in_range(x, i) {
@@ -166,7 +166,7 @@ impl FnEmit<'_> {
                 Some(list)
             }
             ExprKind::Index(x, i) | ExprKind::InRange(x, i) => {
-                let (list, owned) = self.borrow(x, crate::heap::plain(i))?;
+                let (list, owned) = self.borrow(x, kavach_kir::walk::keeps_base(x, i))?;
                 let view = self.view(x, &list, owned);
                 let index = self.expr(i)?;
                 let checked =

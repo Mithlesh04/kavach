@@ -23,6 +23,21 @@ pub fn stmt_sets_local(s: &Stmt, l: Local) -> bool {
     stmt_sets(s, l) || any_in_stmt(s, &mut |e| expr_sets(e, l))
 }
 
+/// Whether working out `index` leaves alone the local that the place
+/// `base` (`xs`, `xs[j]`, `r.items` and the like) is read from: it
+/// neither sets nor moves it, nor passes it `inout` (written back with an
+/// assignment). Values never change behind a name (spec 6.1), so `base`
+/// may then be read before `index` without taking a reference.
+pub fn keeps_base(base: &Expr, index: &Expr) -> bool {
+    match &base.kind {
+        ExprKind::Local(l) | ExprKind::Move(l) => !any_expr(index, &mut |e| expr_sets(e, *l)),
+        ExprKind::Index(x, _) | ExprKind::InRange(x, _) | ExprKind::GetField(x, _) => {
+            keeps_base(x, index)
+        }
+        _ => false,
+    }
+}
+
 /// Whether a statement of `block` sets `l` itself, at any depth.
 fn in_stmts(block: &Block, l: Local) -> bool {
     block.stmts.iter().any(|s| stmt_sets(s, l))

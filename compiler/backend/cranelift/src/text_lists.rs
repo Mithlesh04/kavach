@@ -9,7 +9,6 @@
 //! from the item's tag.
 
 use crate::codegen::FnGen;
-use crate::data::plain;
 use cranelift_codegen::ir::condcodes::IntCC;
 use cranelift_codegen::ir::{InstBuilder, Value, types};
 use kavach_kir::{Expr, ExprKind, RtOp, Type};
@@ -145,7 +144,7 @@ impl FnGen<'_, '_> {
             (self.text_view(e)?, None)
         } else if let ExprKind::Index(x, i) = &e.kind
             && self.text_list(x.ty)
-            && plain(i)
+            && kavach_kir::walk::keeps_base(x, i)
         {
             let (list, owned) = self.borrow(x, true)?;
             let view = if owned {
@@ -180,7 +179,7 @@ impl FnGen<'_, '_> {
     /// Whether `pushed_words` reads `e` where it is.
     pub(crate) fn words_source(&self, e: &Expr) -> bool {
         self.is_text_view(e)
-            || matches!(&e.kind, ExprKind::Index(x, i) if self.text_list(x.ty) && plain(i))
+            || matches!(&e.kind, ExprKind::Index(x, i) if self.text_list(x.ty) && kavach_kir::walk::keeps_base(x, i))
     }
 
     /// `list[index] = item`, the item as its two words (`pushed_words`):
