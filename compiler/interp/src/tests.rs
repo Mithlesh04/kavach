@@ -124,6 +124,27 @@ fn key(text: String) -> Int
     assert!(!out.contains("0 cases"), "{out}");
 }
 
+/// A function taking a type that holds something open (it has a `drop`)
+/// says so, naming the type (11.2).
+#[test]
+fn a_type_with_a_drop_is_named_as_not_generated() {
+    let src = "type Guard: Drop {
+    name: String
+
+    fn drop(self) {}
+}
+
+fn name_of(g: Guard) -> String {
+    g.name
+}
+";
+    let compiled = kavach_driver::compile(src, "guard.kav", Default::default());
+    let out = super::test(&compiled, &Default::default()).stdout;
+    let skipped =
+        "not generated: name_of: takes a `Guard`, which holds something open (it has a `drop`)";
+    assert!(out.contains(skipped), "{out}");
+}
+
 /// A server's loop: each round spawns a task whose arguments and result
 /// share text and lists with the spawner, waits for it or leaves its
 /// error unread, and lets the task go when the function returns. The

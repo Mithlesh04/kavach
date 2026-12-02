@@ -307,18 +307,10 @@ impl<'a> Interp<'a> {
         if seen.contains(&def) || self.sampler(def).is_some() {
             return true;
         }
-        let decl = self.records.get(&def).or_else(|| self.unions.get(&def));
-        // A type that holds something open (it implements `Drop`: a window,
-        // a frame, a file being written, or a program's own) is made only by
-        // the functions that open it; a made-up one would name nothing, and
-        // its `drop` would let go of what was never held (11.2). This holds
-        // for a standard library module tested on its own file too.
-        let holds = |d: &&kavach_ast::TypeDecl| {
-            d.implements.iter().any(|t| matches!(&t.kind, TypeKind::Named { path, .. } if path.segments.last().is_some_and(|s| s.name == "Drop")))
-        };
-        if decl.is_some_and(holds) {
+        if self.holds_open(def) {
             return false;
         }
+        let decl = self.records.get(&def).or_else(|| self.unions.get(&def));
         seen.push(def);
         let fields_can = |i: &Self, fields: &[kavach_ast::Field], seen: &mut Vec<DefId>| {
             fields
@@ -403,7 +395,7 @@ impl<'a> Interp<'a> {
 
     /// The `sample` function of a type that implements `std.test`'s
     /// `Sample` (spec 11.3).
-    fn sampler(&self, def: DefId) -> Option<&'a kavach_ast::FnDecl> {
+    pub(super) fn sampler(&self, def: DefId) -> Option<&'a kavach_ast::FnDecl> {
         let res = &self.c.resolution;
         let decl = self.records.get(&def).or_else(|| self.unions.get(&def))?;
         let module = res.modules.iter().find(|m| m.name == "std.test")?;

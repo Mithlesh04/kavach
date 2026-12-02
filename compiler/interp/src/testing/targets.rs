@@ -64,11 +64,20 @@ impl<'a> Interp<'a> {
                 }
                 None => Some(String::new()),
             };
-            // A record holding a `Shared`, as the receiver or a parameter.
+            // A record holding a `Shared`, or a type that holds something
+            // open, as the receiver or a parameter.
             let cant = String::from("takes values that can't be generated yet");
             let why = match why {
                 Some(w) if w.is_empty() => Some(cant),
-                None if !params.iter().all(|g| i.generable(g, &mut Vec::new())) => Some(cant),
+                None if !params.iter().all(|g| i.generable(g, &mut Vec::new())) => {
+                    Some(match params.iter().find_map(|g| i.open_type(g)) {
+                        Some(d) => format!(
+                            "takes a `{}`, which holds something open (it has a `drop`)",
+                            i.c.resolution.defs[d].name
+                        ),
+                        None => cant,
+                    })
+                }
                 other => other,
             };
             match why {
@@ -104,6 +113,29 @@ impl<'a> Interp<'a> {
             }
         }
         (targets, skipped)
+    }
+
+    /// Whether type `def` holds something open (it implements `Drop`: a
+    /// window, a frame, a file being written, or a program's own). It is
+    /// made only by the functions that open it; a made-up one would name
+    /// nothing, and its `drop` would let go of what was never held (11.2).
+    /// This holds for a standard library module tested on its own file too.
+    pub(super) fn holds_open(&self, def: DefId) -> bool {
+        let decl = self.records.get(&def).or_else(|| self.unions.get(&def));
+        decl.is_some_and(|d| {
+            d.implements.iter().any(|t| matches!(&t.kind, kavach_ast::TypeKind::Named { path, .. } if path.segments.last().is_some_and(|s| s.name == "Drop")))
+        })
+    }
+
+    /// The type in `g` that holds something open and has no `Sample`.
+    fn open_type(&self, g: &Gen) -> Option<DefId> {
+        match g {
+            Gen::List(x) | Gen::Optional(x) => self.open_type(x),
+            Gen::Map(k, v) => self.open_type(k).or_else(|| self.open_type(v)),
+            Gen::Tuple(xs) => xs.iter().find_map(|x| self.open_type(x)),
+            Gen::Adt(d) => (self.sampler(*d).is_none() && self.holds_open(*d)).then_some(*d),
+            _ => None,
+        }
     }
 
     /// Whether generated tests have a fake for capability `c` (11.5): the
