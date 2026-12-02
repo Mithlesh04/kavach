@@ -147,6 +147,11 @@ Dicts:
 
 - `mean` and `median` give a `Float` for whole numbers and `Float`, a `Float32` for `Float32`, and a `Decimal` for `Decimal`. `var`, `std` and `describe` give `Float`s for every number type.
 - `sum(f)` of floats (`Float` or `Float32`) is the exact sum of the values, rounded once to the lambda's type, to the nearest, a tie to the even one ([decision 0135](../../decisions/0135-tables-and-grouping.md)). So `[1e20, 1.0, -1e20].sum(x => x)` is `1.0`, where adding in order gives `0.0`, and `[0.1, 0.2, 0.3].sum(x => x)` is `0.6`, where adding in order gives `0.6000000000000001`. A `Float32` sum is rounded once, to a `Float32`, never to a `Float` on the way. A NaN, or infinities of both signs, give NaN; an infinity gives that infinity; an exact sum that rounds past the type's largest value gives an infinity. A sum of zeros is `-0.0` only when every value is `-0.0`, as IEEE 754 says, and an empty sum is `0.0`. A set's and a table's `sum(f)` are the same. A `+` or `+=` written in the code still adds in its order (2.1).
+- `sum(f)` runs on one core, as a loop does (4.9). Written `on cores xs.sum(f)` (or `on cores(n)`, at most `n`), a list's sum is spread over the cores: each core adds its part of the items into an exact sum of its own, and the parts are merged exactly at the end, so the result has the same bits as on one core. A whole-number sum is spread too, and panics only where the sum on one core does, at the same item. A lambda is spread when it does only arithmetic on the item, numbers written in the code, whole numbers from outside and items of lists; any other runs on one core and gives the same value.
+
+```kavach
+const total = on cores prices.sum(p => p * 1.2)    // all cores; the same bits as `prices.sum(p => p * 1.2)`
+```
 - `mean` adds exactly too, with no overflow, and divides the exact sum by the count, rounding once: the result is the number nearest the true mean, for whole numbers, `Decimal`s and floats alike.
 - `var` works out the mean first. Each squared difference from it is a float, and they are added exactly, as `sum` adds.
 - `median` and `describe` sort as `sort` does: NaN after every number. A NaN makes `mean`, `var` and `std` NaN, as IEEE 754 does. Nothing is skipped without saying: to leave values out, `filter` them first.
