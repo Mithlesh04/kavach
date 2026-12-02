@@ -24,7 +24,7 @@ TCP connections and UDP datagrams, behind the `Net` capability (8.1). Addresses 
 | `sock.receive() -> Datagram ! NetError` | Waits for the next datagram: `Datagram(data: Bytes, from: String)`, with the sender's address |
 | `sock.address()`, `sock.close()` | As for a listener |
 
-Waiting is waiting in the sense of 9.7: while a task waits for the network, other tasks run, and a cancelled task stops there (9.6). Every wait except `accept` and `receive` has a deadline, 30 seconds, so a server that stops answering can't hang the program: then the call fails with `TimedOut`. Copies of a `Listener`, `Connection` or `UdpSocket` share it, like `Shared` (6.2). Using one needs `Net`, like `net.connect`.
+Waiting is waiting in the sense of 9.7: while a task waits for the network, other tasks run, and a cancelled task stops there (9.6). Every wait except `accept`, `accept_stream` and `receive` has a deadline, 30 seconds, so a server that stops answering can't hang the program: then the call fails with `TimedOut`. Copies of a `Listener`, `Connection` or `UdpSocket` share it, like `Shared` (6.2). Using one needs `Net`, like `net.connect`.
 
 A TLS listener's `accept` also runs the handshake, within the same deadline: a client that doesn't finish it is dropped, and `accept` waits for the next one. Handshakes go on side by side, so a slow or silent client holds up neither the other clients nor the program's other tasks.
 
@@ -53,18 +53,26 @@ QUIC (RFC 9000) carries many streams in one encrypted connection over UDP, each 
 
 | Function or method | Gives |
 |---|---|
-| `net.connect_quic(address, protocols: [String]) -> Connection ! NetError` | A QUIC connection to `address`, offering `protocols` (ALPN, such as `["h3"]`); `conn.protocol()` tells which one the server chose |
-| `conn.open_stream(two_way: Bool) -> Int ! NetError` | Opens a stream, two-way or only for sending, and gives its number; waits while the server allows no more |
+| `net.connect_quic(address, protocols: [String], roots: String = "") -> Connection ! NetError` | A QUIC connection to `address`, offering `protocols` (ALPN, such as `["h3"]`); `conn.protocol()` tells which one the server chose. The server's certificate is checked as `connect_tls` checks it, against the built-in roots and the PEM certificates in `roots` |
+| `net.listen_quic(address, cert, key, protocols: [String] = []) -> Listener ! NetError` | Listens for QUIC connections on a UDP port, proving the server's identity with `cert` and `key` as `listen_tls` does (`key` takes a secret); it chooses the first of `protocols` a client offers. `listener.accept()` gives each connection once its handshake is done |
+| `conn.open_stream(two_way: Bool) -> Int ! NetError` | Opens a stream, two-way or only for sending, and gives its number; waits while the other side allows no more |
+| `conn.accept_stream() -> Int? ! NetError` | Waits for the next two-way stream the other side opens and gives its number, or `none` once the connection has ended |
 | `conn.write_stream(stream, data, done: Bool) ! NetError` | Sends all of `data` on the stream; `done` ends the stream's sending side |
-| `conn.read_stream(stream) -> Bytes? ! NetError` | Waits for data on a two-way stream: the bytes that came, or `none` once the server has ended its side |
+| `conn.read_stream(stream) -> Bytes? ! NetError` | Waits for data on a two-way stream: the bytes that came, or `none` once the other side has ended its side |
 
-`read` and `write` fail on a QUIC connection, and the stream methods on a TCP one. Streams the server opens are not read.
+`read` and `write` fail on a QUIC connection, and the stream methods on a TCP one. Streams only for sending that the other side opens are not read. A stream ended on both sides is forgotten: a read on it after its `none` fails. A QUIC listener's connections share its UDP socket; closing the listener refuses new clients and leaves the accepted connections open.
 
 ```kavach
 const conn = try net.connect_quic("cloudflare-quic.com:443", ["h3"])
 const s = try conn.open_stream(true)
 try conn.write_stream(s, request, true)
 const reply = try conn.read_stream(s)
+
+// The server's side.
+const listener = try net.listen_quic("0.0.0.0:4433", cert, key, protocols: ["h3"])
+const client = try listener.accept()
+const stream = (try client.accept_stream()) ?? return
+const request = try client.read_stream(stream)
 ```
 
 A failed network operation returns a `NetError`, from `std.net`:
