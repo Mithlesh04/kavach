@@ -323,3 +323,58 @@ fn rename_changes_every_file_or_says_why_not() {
     assert!(why(3).contains("isn't a name"), "{}", why(3));
     assert!(why(4).contains("already declared"), "{}", why(4));
 }
+
+/// A method called on a value is a use of the method the checker found it
+/// reached: definition, hover, references, rename and the call hierarchy.
+#[test]
+fn a_method_call_is_a_use_of_its_method() {
+    const MAIN: &str = "type Order {\n    id: Int\n\n    fn label(self) -> String {\n        \"order\"\n    }\n}\n\nfn main() {\n    const order = Order(id: 1)\n    print(order.label())\n}\n";
+    let p = Project::new("methods", &[("src/main.kav", MAIN)]);
+    let call = at(10, 17); // `label` in `order.label()`
+    let mut references = call.clone();
+    references["context"] = json!({"includeDeclaration": true});
+    let mut rename = call.clone();
+    rename["newName"] = json!("title");
+    let found = p.ask(
+        "src/main.kav",
+        MAIN,
+        &[
+            ("textDocument/definition", call.clone()),
+            ("textDocument/hover", call.clone()),
+            ("textDocument/references", references),
+            ("textDocument/rename", rename),
+            ("textDocument/prepareCallHierarchy", call),
+        ],
+    );
+    assert_eq!(found[0]["uri"], p.uri("src/main.kav"));
+    assert_eq!(found[0]["range"]["start"], json!({"line": 3, "character": 7}));
+    let hover = found[1]["contents"]["value"].as_str().unwrap_or("");
+    for part in ["fn label(self) -> String", "1 use"] {
+        assert!(hover.contains(part), "{part} in {hover}");
+    }
+    let lines: Vec<&Value> = (found[2].as_array().unwrap().iter())
+        .map(|l| &l["range"]["start"]["line"])
+        .collect();
+    assert_eq!(lines, [3, 10], "the declaration, then the call");
+    let edits = found[3]["changes"][p.uri("src/main.kav")].as_array().unwrap();
+    assert_eq!(edits.len(), 2, "{}", found[3]);
+    assert_eq!(found[4][0]["name"], "label");
+    let calls = p.ask(
+        "src/main.kav",
+        MAIN,
+        &[
+            ("callHierarchy/incomingCalls", json!({"item": found[4][0]})),
+            ("textDocument/prepareCallHierarchy", at(8, 4)),
+        ],
+    );
+    assert_eq!(calls[0][0]["from"]["name"], "main", "{}", calls[0]);
+    let outgoing = p.ask(
+        "src/main.kav",
+        MAIN,
+        &[("callHierarchy/outgoingCalls", json!({"item": calls[1][0]}))],
+    );
+    let to: Vec<&Value> = (outgoing[0].as_array().unwrap().iter())
+        .map(|c| &c["to"]["name"])
+        .collect();
+    assert!(to.contains(&&json!("label")), "{}", outgoing[0]);
+}

@@ -55,13 +55,11 @@ pub fn check(
         }
         let compiled = kavach_driver::compile_sources(light, options.clone());
         if !runs_code(&compiled) {
-            return (compiled, config_error);
+            return (with_method_calls(compiled), config_error);
         }
     }
-    (
-        kavach_pipeline::check_sources(sources, options),
-        config_error,
-    )
+    let compiled = kavach_pipeline::check_sources(sources, options);
+    (with_method_calls(compiled), config_error)
 }
 
 /// A document not saved yet (an `untitled:` one) has no folder, so no
@@ -69,10 +67,19 @@ pub fn check(
 /// with the default settings, named `name`.
 pub fn check_alone(name: &str, text: &str) -> (Compiled, Option<String>) {
     let sources = vec![Source::single(name, text)];
-    (
-        kavach_pipeline::check_sources(sources, Options::default()),
-        None,
-    )
+    let compiled = kavach_pipeline::check_sources(sources, Options::default());
+    (with_method_calls(compiled), None)
+}
+
+/// `c` with each method call the checker followed (`order.label()`) as a
+/// use of that method, beside the uses the resolver found: so hover, go
+/// to definition, references, "N uses", rename and the call hierarchy
+/// read method calls as they read every other use.
+pub(crate) fn with_method_calls(mut c: Compiled) -> Compiled {
+    for (&at, &def) in &c.method_calls {
+        c.resolution.uses.entry(at).or_insert(def);
+    }
+    c
 }
 
 /// Whether checking the program runs Kavach code: tags' checkers or

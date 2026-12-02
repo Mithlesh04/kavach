@@ -4,8 +4,8 @@
 
 //! The call hierarchy: the function under the cursor, the functions that
 //! call it, and the functions it calls. A call is a use of a function's
-//! name the resolver linked (`orders.total(…)` too); a method called on a
-//! value is the checker's to find, and isn't listed yet.
+//! name the resolver linked (`orders.total(…)` too), or a method call the
+//! checker followed (`order.label()`, `diagnostics::with_method_calls`).
 
 use crate::decl::Index;
 use crate::navigate::{def_at, global, place, uses_of};
