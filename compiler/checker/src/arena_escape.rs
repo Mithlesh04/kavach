@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! What may leave an `arena` (spec 6.3): only its block's value. A value
-//! made inside the arena that holds memory, through a variable or not,
-//! can't be kept outside: assigned or stored into something declared
-//! before the arena, given to an `inout` parameter, or passed out with
-//! `return` or `fail`. A literal, and a number, `Bool` or `Char`, may.
+//! What may leave an `arena` (spec 6.3): its block's value, and the value
+//! of a `return` or `fail`, each copied out. Any other value made inside
+//! the arena that holds memory, through a variable or not, can't be kept
+//! outside: assigned or stored into something declared before the arena,
+//! or given to an `inout` parameter. A literal, and a number, `Bool` or
+//! `Char`, may.
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
@@ -19,19 +20,9 @@ impl Checker<'_> {
         for arena in self.arenas.clone() {
             if self.declared_in(root_of(target), arena) == Some(false) && self.made_in(value, arena)
             {
-                self.error(value.span, "this value was made inside the `arena` and can't be stored outside it: give it back as the arena's value instead (spec 6.3)");
+                self.error(value.span, "this value was made inside the `arena` and can't be stored outside it: give it back as the arena's value, or with `return` or `fail`, instead (spec 6.3)");
                 return;
             }
-        }
-    }
-
-    /// `return value` or `fail value` inside an arena.
-    pub(crate) fn check_arena_leave(&mut self, value: &Expr, how: &str) {
-        if self.ctx.as_ref().is_some_and(|c| c.name == "this lambda") {
-            return;
-        }
-        if let Some(_arena) = (self.arenas.clone().into_iter()).find(|a| self.made_in(value, *a)) {
-            self.error(value.span, format!("this value was made inside the `arena` and can't leave it with `{how}`: give it back as the arena's value instead (spec 6.3)"));
         }
     }
 
@@ -41,7 +32,7 @@ impl Checker<'_> {
         for arena in self.arenas.clone() {
             if self.declared_in(root_of(target), arena) == Some(false) && self.made_in(value, arena)
             {
-                self.error(value.span, "this value was made inside the `arena`, and the `inout` argument could keep it outside: give it back as the arena's value instead (spec 6.3)");
+                self.error(value.span, "this value was made inside the `arena`, and the `inout` argument could keep it outside: give it back as the arena's value, or with `return` or `fail`, instead (spec 6.3)");
                 return;
             }
         }

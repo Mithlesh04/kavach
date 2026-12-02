@@ -1,0 +1,39 @@
+// Rule: `return` and `fail` inside an arena copy their value out, as the block's value is copied.
+// Spec: 6.3
+// expect output: [1, 1, 1]
+// expect output: failed: no name: ada
+// expect output: grace
+
+type NameError = Bad(name: String)
+
+fn first_three(n: Int) -> [Int] {
+    arena {
+        const xs = [n, n, n]
+        return xs
+    }
+}
+
+fn checked(name: String) -> String ! NameError {
+    arena {
+        const lower = name.lower()
+        if lower == "ada" {
+            fail NameError.Bad(name: `no name: {lower}`)
+        }
+        lower
+    }
+}
+
+fn shown(name: String) -> String {
+    const got = checked(name) catch e => {
+        return match e {
+            NameError.Bad(name) => `failed: {name}`,
+        }
+    }
+    got
+}
+
+fn main() {
+    print(first_three(1))
+    print(shown("Ada"))
+    print(shown("Grace"))
+}
