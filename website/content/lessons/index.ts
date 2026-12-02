@@ -9,12 +9,6 @@ import { commentsDoc, debugDoc, outputDoc, printDoc, valuesPrintDoc } from "./ba
 import { blocksDoc, keywordsDoc, mainFunctionDoc, namesDoc, sourceFilesDoc, syntaxDoc } from "./basics-syntax";
 import { changeDoc, constDoc, destructuringDoc, letDoc, moduleConstDoc, tupleAssignDoc, variablesDoc } from "./basics-variables";
 import { firstProgramDoc, homeDoc, smartDoc } from "./start";
-import { editionsDoc, envDoc, layoutDoc, settingsDoc } from "./tools-settings";
-import { taggedLiteralsDoc } from "./tools-literals";
-import { embedDoc } from "./tools-embed";
-import { shipDoc } from "./tools-ship";
-import { watchDoc as kavachWatchDoc } from "./tools-watch";
-import { limitsDoc } from "./limits";
 import { chainsDoc, classesDoc, extendDoc } from "./types-oop";
 import { ownOperatorsDoc } from "./types-operators";
 import { agentModelDoc } from "./agents-model";
@@ -27,6 +21,7 @@ import { commandsRefDoc, keywordsRefDoc, literalsRefDoc, methodsRefDoc, operator
 import { stdModuleDocs, stdlibRefDoc } from "./reference-std";
 import { testedDocs } from "./reference-tested";
 import { stdlibLessons } from "./index-stdlib";
+import { toolsLessons } from "./index-tools";
 import { guideLessons } from "./index-guides";
 import { pathsDoc } from "./start-paths";
 import { conceptLessons } from "./index-concepts";
@@ -46,19 +41,8 @@ import { nanDoc } from "./errors-nan";
 import { monitorDoc } from "./agents-monitor";
 import { practiceDoc } from "./agents-practice";
 import {
-  auditDoc as kavachAuditDoc, callingCDoc, cCallbacksDoc, cDotsDoc, cLoadedDoc, cNumbersDoc, cRecordsDoc, cTextDoc, libraryDoc,
-} from "./other-languages";
-import { cPointerCallsDoc, cRecordsBackDoc, cStateDoc, cUnionsDoc, cUtf16Doc, cVariablesDoc, systemApisDoc } from "./other-languages-system";
-import {
   coresDoc, howFastDoc, nativeDoc, packedDoc, radixDoc, sizesDoc,
 } from "./speed";
-import {
-  aiToolsDoc, contextDoc as aiContextDoc, mcpDoc, modulesDoc, outlineDoc, packagesDoc, pubDoc, queryDoc, smallFilesDoc, useDoc, workspacesDoc,
-} from "./tools-project";
-import {
-  buildDoc as kavachBuildDoc, checkDoc, commandDoc, fixDoc, formatterDoc, newDoc, runDoc, testDoc,
-} from "./tools-cli";
-import { editorDoc } from "./tools-editor";
 import {
   channelsDoc, deadlockDoc, leakDoc, manyDoc, putTakeDoc, racesDoc, sendersDoc, taskFailsDoc, tasksDoc,
   timeoutsDoc as taskTimeoutsDoc,
@@ -69,7 +53,6 @@ import { frozenDoc, frozenKeyDoc } from "./types-frozen";
 import { distinctDoc } from "./types-distinct";
 import { withDoc } from "./types-with";
 import { matricesDoc } from "./types-matrices";
-import { aiWritesDoc } from "./tools-ai-writes";
 import {
   grpcClientStreamDoc, grpcDoc, grpcProtoDoc, grpcServerStreamDoc, grpcTwoWayDoc, socketsDoc, tcpDoc, timeoutsDoc,
   tlsDoc, udpDoc,
@@ -354,6 +337,7 @@ export const lessons: Record<string, LessonDoc> = {
   "memory/hardware-registers": registersDoc,
 
   ...stdlibLessons,
+  ...toolsLessons,
   ...guideLessons,
   ...conceptLessons,
 
@@ -402,22 +386,6 @@ export const lessons: Record<string, LessonDoc> = {
   "concurrency/timeouts-and-cancellation": taskTimeoutsDoc,
   "concurrency/taking-turns": turnsDoc,
   "concurrency/how-tasks-run": howTasksRunDoc,
-  "other-languages/calling-c": callingCDoc,
-  "other-languages/calling-c/numbers": cNumbersDoc,
-  "other-languages/calling-c/text": cTextDoc,
-  "other-languages/calling-c/callbacks": cCallbacksDoc,
-  "other-languages/calling-c/records": cRecordsDoc,
-  "other-languages/calling-c/more-arguments": cDotsDoc,
-  "other-languages/calling-c/libraries-loaded-while-running": cLoadedDoc,
-  "other-languages/system-apis-from-c": systemApisDoc,
-  "other-languages/system-apis-from-c/utf-16-text": cUtf16Doc,
-  "other-languages/system-apis-from-c/calls-through-a-pointer": cPointerCallsDoc,
-  "other-languages/system-apis-from-c/state-for-a-callback": cStateDoc,
-  "other-languages/system-apis-from-c/c-variables": cVariablesDoc,
-  "other-languages/system-apis-from-c/c-unions": cUnionsDoc,
-  "other-languages/system-apis-from-c/records-given-to-callbacks": cRecordsBackDoc,
-  "other-languages/a-library-for-any-language": libraryDoc,
-  "other-languages/kavach-audit": kavachAuditDoc,
   "agents/capabilities": capabilitiesDoc,
   "agents/capabilities/uses": usesDoc,
   "agents/capabilities/default-capabilities": defaultCapsDoc,
@@ -461,34 +429,4 @@ export const lessons: Record<string, LessonDoc> = {
   "agents/agent-use-cases": useCasesDoc,
   "agents/agents-in-practice": practiceDoc,
 
-  "tools/modules": modulesDoc,
-  "tools/modules/use": useDoc,
-  "tools/modules/pub": pubDoc,
-  "tools/packages": packagesDoc,
-  "tools/workspaces": workspacesDoc,
-  "tools/tagged-literals": taggedLiteralsDoc,
-  "tools/embedded-files": embedDoc,
-  "tools/the-kavach-command": commandDoc,
-  "tools/the-kavach-command/new": newDoc,
-  "tools/the-kavach-command/run": runDoc,
-  "tools/the-kavach-command/watch-and-hot": kavachWatchDoc,
-  "tools/the-kavach-command/build": kavachBuildDoc,
-  "tools/the-kavach-command/test": testDoc,
-  "tools/the-kavach-command/check": checkDoc,
-  "tools/the-kavach-command/fix": fixDoc,
-  "tools/shipping-an-app": shipDoc,
-  "tools/formatter": formatterDoc,
-  "tools/editor-setup": editorDoc,
-  "tools/small-files": smallFilesDoc,
-  "tools/tools-for-ai": aiToolsDoc,
-  "tools/tools-for-ai/outline": outlineDoc,
-  "tools/tools-for-ai/query": queryDoc,
-  "tools/tools-for-ai/context": aiContextDoc,
-  "tools/tools-for-ai/mcp": mcpDoc,
-  "tools/how-well-ai-writes-kavach": aiWritesDoc,
-  "tools/project-layout": layoutDoc,
-  "tools/settings": settingsDoc,
-  "tools/environment-variables": envDoc,
-  "tools/editions": editionsDoc,
-  "tools/limits-and-sizes": limitsDoc,
 };
