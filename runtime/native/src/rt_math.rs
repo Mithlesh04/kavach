@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `std.math`'s functions of floats from `log2` on (spec 14.5), in native
-//! code: `kavach_runtime_core::math::FUNCTIONS`, whose order is the order
-//! of their ops from `MathLog2`, so the interpreter and native code share
-//! one list.
+//! `std.math`'s functions of floats (spec 14.5), in native code. Those
+//! from `log2` on are `kavach_runtime_core::math::FUNCTIONS`, whose order
+//! is the order of their ops from `MathLog2`, so the interpreter and
+//! native code share one list; the ones before it are `first`.
 
 use kavach_kir::RtOp;
 use kavach_runtime_core::math;
@@ -16,16 +16,47 @@ fn place(op: RtOp) -> Option<usize> {
     (i < math::FUNCTIONS.len()).then_some(i)
 }
 
+/// `std.math`'s functions before `log2` (`sqrt` to `lgamma`) of `x` and
+/// `y` (`y` unused by the functions of one), or `None` for any other op.
+fn first(op: RtOp, x: f64, y: f64) -> Option<f64> {
+    Some(match op {
+        RtOp::MathSqrt => x.sqrt(),
+        RtOp::MathPow => math::pow(x, y),
+        RtOp::MathFloor => x.floor(),
+        RtOp::MathCeil => x.ceil(),
+        RtOp::MathRound => x.round(),
+        RtOp::MathSin => math::sin(x),
+        RtOp::MathCos => math::cos(x),
+        RtOp::MathTan => math::tan(x),
+        RtOp::MathAsin => math::asin(x),
+        RtOp::MathAcos => math::acos(x),
+        RtOp::MathAtan => math::atan(x),
+        RtOp::MathAtan2 => math::atan2(x, y),
+        RtOp::MathExp => math::exp(x),
+        RtOp::MathLn => math::ln(x),
+        RtOp::MathLog10 => math::log10(x),
+        RtOp::MathCbrt => math::cbrt(x),
+        RtOp::MathHypot => math::hypot(x, y),
+        RtOp::MathRemainder => math::remainder(x, y),
+        RtOp::MathErfc => math::erfc(x),
+        RtOp::MathLgamma => math::lgamma(x),
+        _ => return None,
+    })
+}
+
 /// Whether `op` is one of these functions.
 pub(crate) fn takes(op: RtOp) -> bool {
-    place(op).is_some()
+    place(op).is_some() || first(op, 0.0, 0.0).is_some()
 }
 
 /// Function `op` of the `Float`s with bits `a` and `b` (`b` unused by the
 /// functions of one), as bits.
 pub(crate) fn float_op(op: RtOp, a: i64, b: i64) -> i64 {
-    let float = |slot: i64| f64::from_bits(slot as u64);
-    let got = place(op).map_or(0.0, |i| (math::FUNCTIONS[i].1)(float(a), float(b)));
+    let (x, y) = (f64::from_bits(a as u64), f64::from_bits(b as u64));
+    let got = match place(op) {
+        Some(i) => (math::FUNCTIONS[i].1)(x, y),
+        None => first(op, x, y).unwrap_or(0.0),
+    };
     got.to_bits() as i64
 }
 

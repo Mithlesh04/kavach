@@ -17,6 +17,20 @@ pub(crate) fn op_entries() -> Vec<RuntimeFn> {
     let entries: &[(&'static str, *const u8)] = &[
         ("kv_rt", rt_data::kv_rt as *const u8),
         (
+            "kv_rt_lists",
+            kavach_runtime_native::kv_rt_lists as *const u8,
+        ),
+        (
+            "kv_rt_list_methods",
+            kavach_runtime_native::kv_rt_list_methods as *const u8,
+        ),
+        ("kv_rt_maps", kavach_runtime_native::kv_rt_maps as *const u8),
+        ("kv_rt_text", kavach_runtime_native::kv_rt_text as *const u8),
+        (
+            "kv_rt_numbers",
+            kavach_runtime_native::kv_rt_numbers as *const u8,
+        ),
+        (
             "kv_rt_regex",
             kavach_runtime_native::rt_regex::kv_rt_regex as *const u8,
         ),
@@ -150,4 +164,16 @@ pub(crate) fn op_entries() -> Vec<RuntimeFn> {
         .iter()
         .map(|&(name, address)| (name, address, PARAMS, RETURNS))
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    /// Every op's runtime entry (`RtOp::entry`) is one Cranelift knows.
+    #[test]
+    fn every_entry_is_known() {
+        let known: Vec<&str> = super::op_entries().iter().map(|e| e.0).collect();
+        for op in kavach_kir::RtOp::ALL {
+            assert!(known.contains(&op.entry()), "{op:?}: {}", op.entry());
+        }
+    }
 }

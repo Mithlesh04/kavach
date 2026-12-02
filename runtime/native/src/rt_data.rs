@@ -9,8 +9,8 @@
 use crate::display::boxed;
 use crate::equality::equal;
 use crate::heap::{
-    Data, alloc, innermost, items_of, len_of, new_str, new_text, obj, release, release_slot,
-    retain, shape, slot_at, unique, with_str,
+    Data, alloc, innermost, len_of, obj, release, release_slot, retain, shape, slot_at, unique,
+    with_str,
 };
 use crate::rt::{panic_with, type_of};
 use kavach_kir::{RtOp, Shape, Type};
@@ -173,33 +173,13 @@ pub fn optional(slot: Option<i64>, code: i64) -> i64 {
     }
 }
 
-/// Built-in methods of text, lists, maps, `Shared` and integers (spec
-/// 2.2), on up to three operands. `code` is the result type.
+/// The core's built-in operations, on up to three operands: `code` is
+/// the result type. Lists, maps, text and numbers have entries of their
+/// own (`rt_families.rs`), as each feature group does.
 #[unsafe(no_mangle)]
 pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     let op = RtOp::ALL[op as usize];
-    let result = type_of(code);
-    let flag = |x: bool| x as i64;
-    // Reads the text in `p` without copying it, then releases `p`.
-    fn read<R>(p: i64, f: impl FnOnce(&str) -> R) -> R {
-        let r = with_str(p, f);
-        release(p);
-        r
-    }
     match op {
-        RtOp::IntPow if result.is_ref() => crate::rt_bigint::pow(a, b, code, line),
-        RtOp::FloatNear => {
-            let (x, y) = (f64::from_bits(a as u64), f64::from_bits(b as u64));
-            match c {
-                0 => i64::from(kavach_runtime_core::float_near(x, y)),
-                _ => i64::from(kavach_runtime_core::float32_near(x as f32, y as f32)),
-            }
-        }
-        RtOp::IntPow => crate::rt::int_pow(a, b, result, line),
-        op if crate::rt_math::takes(op) => crate::rt_math::float_op(op, a, b),
-        RtOp::MathFma | RtOp::FloatRoundTo | RtOp::IntBitCount => {
-            crate::rt_math::more(op, a, b, c, line)
-        }
         RtOp::DisplayRegister => crate::rt_display::register(a, b),
         // `inout` values handed back past a call (`passes/src/inout_stash.rs`).
         RtOp::InoutStash => {
@@ -219,116 +199,8 @@ pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line:
             release(a);
             panic_with(&message, line)
         }
-        RtOp::StrLen => read(a, |s| s.chars().count()) as i64,
-        RtOp::StrIsEmpty => flag(read(a, str::is_empty)),
-        RtOp::StrUpper => new_str(read(a, str::to_uppercase), result),
-        RtOp::StrLower => new_str(read(a, str::to_lowercase), result),
-        // Text with nothing to trim is given back as it is (Sakshi's S8).
-        RtOp::StrTrim if with_str(a, |s| s.trim().len() == s.len()) => a,
-        // Copied once, from the text in place (S8): short text needs no
-        // buffer of its own.
-        RtOp::StrTrim => {
-            let t = with_str(a, |s| new_text(s.trim(), result));
-            release(a);
-            t
-        }
-        RtOp::StrContains | RtOp::StrStartsWith | RtOp::StrEndsWith => {
-            let yes = read(a, |s| {
-                read(b, |t| match op {
-                    RtOp::StrContains => {
-                        kavach_runtime_core::files::find_bytes(s.as_bytes(), t.as_bytes()).is_some()
-                    }
-                    RtOp::StrStartsWith => s.starts_with(t),
-                    _ => s.ends_with(t),
-                })
-            });
-            flag(yes)
-        }
-        RtOp::StrRepeat => {
-            let n = usize::try_from(b).unwrap_or(0);
-            match read(a, |s| kavach_runtime_core::repeat(s, n)) {
-                Ok(text) => new_str(text, result),
-                Err(message) => panic_with(&message, line),
-            }
-        }
-        // Only a hint; native code built with Cranelift calls here.
-        RtOp::ListPrefetch => {
-            release(a);
-            0
-        }
-        RtOp::ListLen | RtOp::ListIsEmpty => {
-            let n = len_of(a);
-            release(a);
-            if op == RtOp::ListLen {
-                n as i64
-            } else {
-                flag(n == 0)
-            }
-        }
-        RtOp::ListCapacity
-        | RtOp::MapCapacity
-        | RtOp::SetCapacity
-        | RtOp::ListIsFull
-        | RtOp::MapIsFull
-        | RtOp::ListNoLimit
-        | RtOp::RingCapacity => crate::capacity::capacity_op(op, a, b, code, line),
-        RtOp::ListPush => crate::capacity::push(a, b, line),
         RtOp::ParCores => crate::rt_par::check_count(a, b != 0, line),
-        RtOp::ListTruncate => {
-            let q = unique(a);
-            crate::lists::truncate_list(q, b.max(0) as usize);
-            q
-        }
-        RtOp::ListGet | RtOp::ListFirst | RtOp::ListLast => {
-            let n = len_of(a) as i64;
-            let index = match op {
-                RtOp::ListGet => b,
-                RtOp::ListFirst => 0,
-                _ => n - 1,
-            };
-            let item = (0..n).contains(&index).then(|| kv_item_raw(a, index));
-            release(a);
-            optional(item, code)
-        }
-        RtOp::WrappingAdd
-        | RtOp::WrappingSub
-        | RtOp::WrappingMul
-        | RtOp::CheckedAdd
-        | RtOp::CheckedSub
-        | RtOp::CheckedMul
-        | RtOp::CheckedDiv
-        | RtOp::CheckedPow => crate::rt_numbers::int_method(op, a, b, code),
-        RtOp::CheckedFits => i64::from(crate::rt_numbers::fits(a, b, c)),
-        RtOp::ListSet => crate::rt_maps::list_set(a, b, c, line),
-        RtOp::ListSwap => crate::lists::swap_checked(a, b, c, line),
-        // Slices and a text's characters (spec 2.19).
-        RtOp::ListSlicePart | RtOp::ListSetPart => {
-            crate::rt_slices::list_part(op, a, b, c, code, line)
-        }
-        // `s[a:b]` with no step and no `#` (Sakshi's S8): no list of
-        // words, and the part is copied once, from the text in place.
-        RtOp::StrSliceRange => {
-            let t = with_str(a, |s| {
-                new_text(kavach_runtime_core::slices::text_range(s, b, c), result)
-            });
-            release(a);
-            t
-        }
-        RtOp::StrSlicePart | RtOp::StrAt => crate::rt_slices::text_part(op, a, b, code, line),
         RtOp::BytesSlicePart => crate::rt_slices::bytes_part(a, b, code, line),
-        RtOp::StrSplit => crate::rt_text::split_checked(a, b, code, line),
-        RtOp::StrReplace | RtOp::StrLines | RtOp::StrChars | RtOp::StrIndexOf | RtOp::StrSlice => {
-            crate::rt_text::text_op(op, a, b, c, code)
-        }
-        RtOp::ListJoin
-        | RtOp::ListSort
-        | RtOp::ListSortBy
-        | RtOp::ListSkip
-        | RtOp::ListIndexOf
-        | RtOp::ListMin
-        | RtOp::ListMax
-        | RtOp::ListMinBy
-        | RtOp::ListMaxBy => crate::rt_text::list_op(op, a, b, code),
         RtOp::BytesNew
         | RtOp::StrBytes
         | RtOp::BytesAt
@@ -367,26 +239,6 @@ pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line:
         | RtOp::TimeMonotonicNs
         | RtOp::TimeSleepNs
         | RtOp::TimeSleepMs
-        | RtOp::MathSqrt
-        | RtOp::MathPow
-        | RtOp::MathFloor
-        | RtOp::MathCeil
-        | RtOp::MathRound
-        | RtOp::MathSin
-        | RtOp::MathCos
-        | RtOp::MathTan
-        | RtOp::MathAsin
-        | RtOp::MathAcos
-        | RtOp::MathAtan
-        | RtOp::MathAtan2
-        | RtOp::MathExp
-        | RtOp::MathLn
-        | RtOp::MathLog10
-        | RtOp::MathCbrt
-        | RtOp::MathHypot
-        | RtOp::MathRemainder
-        | RtOp::MathErfc
-        | RtOp::MathLgamma
         | RtOp::IoReadLine
         | RtOp::IoReadHidden
         | RtOp::IoIsTerminal
@@ -403,38 +255,6 @@ pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line:
         RtOp::CliStopDone => {
             kavach_runtime_core::stop_holds::done(a);
             0
-        }
-        RtOp::MapGet
-        | RtOp::MapGetOr
-        | RtOp::MapInsert
-        | RtOp::MapRemove
-        | RtOp::MapContains
-        | RtOp::MapPrefetch
-        | RtOp::MapLen
-        | RtOp::MapIsEmpty
-        | RtOp::MapKeys
-        | RtOp::MapValues
-        | RtOp::MapEntries
-        | RtOp::SharedNew
-        | RtOp::SharedGet
-        | RtOp::SharedSet
-        | RtOp::SharedLock
-        | RtOp::SharedUnlock => crate::rt_maps::map_or_shared(op, a, b, c, code, line),
-        RtOp::ListContains => {
-            let item_ty = match shape(obj(a).ty()) {
-                Shape::List(t) => *t,
-                _ => Type::I64,
-            };
-            let found = items_of(a).iter().any(|s| equal(*s as i64, b, item_ty));
-            release(a);
-            release_slot(b, item_ty);
-            flag(found)
-        }
-        RtOp::FloatBits | RtOp::FloatFromBits => a,
-        RtOp::DecRound => {
-            let rounded = crate::rt_big_decimal::round(a, b, c != 0, code, line);
-            release(a);
-            rounded
         }
         RtOp::ErrorAs => {
             let want = match shape(type_of(code)) {

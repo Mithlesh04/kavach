@@ -46,16 +46,26 @@ use std::process::Command;
 /// Linux (2026-11-30).
 const BUDGET: u64 = 816 * 1024;
 
-#[test]
-fn hello_world_stays_small() {
-    let dir = std::env::temp_dir().join(format!("kavach-size-{}", std::process::id()));
+/// What a list `push` that may grow its list adds to "hello world": the
+/// list's own ops (`kv_rt_lists`), not every op of the runtime's core.
+/// Before the core was split by family (lists, maps, text, numbers), one
+/// `push` linked all of it: about 800 KB more in a release build. In this
+/// test build the list's ops add 179 KB on Windows (2026-12-02).
+const PUSH_EXTRA: u64 = 300 * 1024;
+
+const HELLO: &str = "print(\"hi\")\n";
+
+/// Builds `source` with `kavach build`, runs it, and gives its size, its
+/// bytes and what it printed.
+fn build_and_run(name: &str, source: &str) -> (u64, Vec<u8>, String) {
+    let dir = std::env::temp_dir().join(format!("kavach-size-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("hello.kav");
-    std::fs::write(&source, "print(\"hi\")\n").unwrap();
-    let exe = dir.join(format!("hello{}", std::env::consts::EXE_SUFFIX));
+    let file = dir.join(format!("{name}.kav"));
+    std::fs::write(&file, source).unwrap();
+    let exe = dir.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
     let built = Command::new(env!("CARGO_BIN_EXE_kavach"))
         .arg("build")
-        .arg(&source)
+        .arg(&file)
         .arg("-o")
         .arg(&exe)
         .output()
@@ -69,7 +79,17 @@ fn hello_world_stays_small() {
     let bytes = std::fs::read(&exe).unwrap();
     let ran = Command::new(&exe).output().unwrap();
     std::fs::remove_dir_all(&dir).unwrap();
-    assert_eq!(String::from_utf8_lossy(&ran.stdout), "hi\n");
+    (
+        size,
+        bytes,
+        String::from_utf8_lossy(&ran.stdout).into_owned(),
+    )
+}
+
+#[test]
+fn hello_world_stays_small() {
+    let (size, bytes, out) = build_and_run("hello", HELLO);
+    assert_eq!(out, "hi\n");
     assert!(
         size <= BUDGET,
         "hello world is {} KB, over the budget of {} KB",
@@ -86,5 +106,31 @@ fn hello_world_stays_small() {
     assert!(
         !named(b"vcruntime140.dll"),
         "hello world needs VCRUNTIME140.dll"
+    );
+}
+
+#[test]
+fn a_list_push_adds_only_the_list_code() {
+    let (hello, _, _) = build_and_run("hello-for-push", HELLO);
+    let source = "fn main() {
+    let xs: [Int] = []
+    for i in 0..1000 {
+        xs.push(i % 13)
+    }
+    let s = 0
+    for x in xs {
+        s += x
+    }
+    print(s)
+}
+";
+    let (size, _, out) = build_and_run("push", source);
+    assert_eq!(out, "5994\n");
+    assert!(
+        size <= hello + PUSH_EXTRA,
+        "a program that pushes is {} KB, more than hello world's {} KB and {} KB of list code",
+        size / 1024,
+        hello / 1024,
+        PUSH_EXTRA / 1024
     );
 }

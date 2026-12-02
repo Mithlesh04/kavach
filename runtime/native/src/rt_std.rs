@@ -54,14 +54,6 @@ fn write_atomically(path: &str, text: impl AsRef<[u8]>) -> std::io::Result<()> {
     kavach_runtime_core::files::write_atomically(path, text.as_ref())
 }
 
-fn float(slot: i64) -> f64 {
-    f64::from_bits(slot as u64)
-}
-
-fn bits(f: f64) -> i64 {
-    f.to_bits() as i64
-}
-
 /// The item type of a list type `code`.
 fn item_of(code: i64) -> Type {
     match shape(type_of(code)) {
@@ -128,7 +120,7 @@ fn journaled(call: &str, now: i64, line: i32) -> i64 {
 }
 
 pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
-    // `math.log2` and the others from it, for the NaN watch (5.9).
+    // `std.math`'s functions of floats, for the NaN watch (5.9).
     if crate::rt_math::takes(op) {
         return crate::rt_math::float_op(op, a, b);
     }
@@ -140,26 +132,6 @@ pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
             | RtOp::TimeSleepMs
             | RtOp::TimeMonotonicNs
             | RtOp::TimeSleepNs
-            | RtOp::MathSqrt
-            | RtOp::MathPow
-            | RtOp::MathFloor
-            | RtOp::MathCeil
-            | RtOp::MathRound
-            | RtOp::MathSin
-            | RtOp::MathCos
-            | RtOp::MathTan
-            | RtOp::MathAsin
-            | RtOp::MathAcos
-            | RtOp::MathAtan
-            | RtOp::MathAtan2
-            | RtOp::MathExp
-            | RtOp::MathLn
-            | RtOp::MathLog10
-            | RtOp::MathCbrt
-            | RtOp::MathHypot
-            | RtOp::MathRemainder
-            | RtOp::MathErfc
-            | RtOp::MathLgamma
             | RtOp::CliArgs
             | RtOp::IoIsTerminal
             | RtOp::IoColors
@@ -301,26 +273,6 @@ pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
             );
             0
         }
-        RtOp::MathSqrt => bits(float(a).sqrt()),
-        RtOp::MathPow => bits(math::pow(float(a), float(b))),
-        RtOp::MathFloor => bits(float(a).floor()),
-        RtOp::MathCeil => bits(float(a).ceil()),
-        RtOp::MathRound => bits(float(a).round()),
-        RtOp::MathSin => bits(math::sin(float(a))),
-        RtOp::MathCos => bits(math::cos(float(a))),
-        RtOp::MathTan => bits(math::tan(float(a))),
-        RtOp::MathAsin => bits(math::asin(float(a))),
-        RtOp::MathAcos => bits(math::acos(float(a))),
-        RtOp::MathAtan => bits(math::atan(float(a))),
-        RtOp::MathAtan2 => bits(math::atan2(float(a), float(b))),
-        RtOp::MathExp => bits(math::exp(float(a))),
-        RtOp::MathLn => bits(math::ln(float(a))),
-        RtOp::MathLog10 => bits(math::log10(float(a))),
-        RtOp::MathCbrt => bits(math::cbrt(float(a))),
-        RtOp::MathHypot => bits(math::hypot(float(a), float(b))),
-        RtOp::MathRemainder => bits(math::remainder(float(a), float(b))),
-        RtOp::MathErfc => bits(math::erfc(float(a))),
-        RtOp::MathLgamma => bits(math::lgamma(float(a))),
         RtOp::IoWrite => {
             let text = str_of(a);
             release(a);

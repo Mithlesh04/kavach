@@ -233,6 +233,33 @@ impl RtOp {
             "kv_rt_whole"
         } else if matches!(self, RtOp::AiAsk | RtOp::AiSpent | RtOp::AiCount) {
             "kv_rt_ai"
+        // The core's families (lists, maps, text, numbers), each apart: a
+        // `push` that may grow its list links only the list's own ops, not
+        // sorting and joining, and not the rest of the core.
+        } else if matches!(
+            self,
+            RtOp::ListJoin
+                | RtOp::ListSort
+                | RtOp::ListSortBy
+                | RtOp::ListSkip
+                | RtOp::ListIndexOf
+                | RtOp::ListMin
+                | RtOp::ListMax
+                | RtOp::ListMinBy
+                | RtOp::ListMaxBy
+        ) {
+            "kv_rt_list_methods"
+        } else if group("List") || group("Ring") {
+            "kv_rt_lists"
+        } else if group("Map") || group("Set") || group("Shared") {
+            "kv_rt_maps"
+        } else if group("Str") && self != RtOp::StrBytes {
+            "kv_rt_text"
+        } else if ["Int", "Float", "Math", "Checked", "Wrapping", "Dec"]
+            .iter()
+            .any(|p| group(p))
+        {
+            "kv_rt_numbers"
         } else {
             "kv_rt"
         }

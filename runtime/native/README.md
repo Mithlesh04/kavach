@@ -20,7 +20,8 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/text.rs` | Text contents: up to 30 bytes inside the object, longer text in a heap buffer |
 | `src/table.rs` | The hash table behind maps and sets ([design](../../docs/architecture/hash-maps.md)); `src/table/grow.rs` doubles an index of integer keys in place |
 | `src/rt.rs` | Printing, panics, integer checks, the stack limit |
-| `src/rt_data.rs` | Run-time functions for heap values: text, lists, records, optionals |
+| `src/rt_data.rs` | Run-time functions for heap values: text, lists, records, optionals; `kv_rt`, the core's entry for built-in operations |
+| `src/rt_families.rs` | The entries of the core's families of built-in methods (lists, sorting and joining lists, maps, text, numbers), apart from `kv_rt`, so a program links only the families it uses (decision 0024) |
 | `src/rt_numbers.rs` | `Decimal`, `wrapping_*`/`checked_*`, `parse` |
 | `src/rt_whole.rs` | Whole numbers with their own limits (`UInt<bits: 12>`, `Int<range: 1..=65535>`, spec 2.1): each operation checked against them |
 | `src/rt_wide.rs` | `bits` types wider than 64 (`Int<bits: 128>`): `BigInt` values, each operation checked through `runtime/core`'s `wide.rs` |

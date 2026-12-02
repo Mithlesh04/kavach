@@ -284,7 +284,7 @@ Ranked by benefit for its cost. "6.1 risk" is the risk of breaking spec 6.1's "N
 | 3 | **Done 2026-12-02.** **Reserve before a `for x in xs` loop that pushes**, as counted loops do | medium: hand-written `map` loops vectorize | small (`stmt.rs`) | none (the same checks, once) | IR check: `kv_list_reserve` and `<2 x double>` |
 | 4 | **Done 2026-12-02.** **Text constants made once per function**, not per read in a loop (hoisted to a local; reads retain it) | medium: an allocation per round in loops with labels or keys | small (KIR pass) | none: text is a value, changes copy | IR check: no `kv_str_new` in the loop |
 | 5 | **Done 2026-12-02.** **Fixed baseline CPU for Cranelift object files**; host features only for the JIT | portability, not speed | small (`cranelift/src/object.rs`, `library.rs`) | none | an object built on a newer machine has no AVX instructions (check with `llvm-objdump`) |
-| 6 | **Split `kv_rt` by family** (lists, maps, text, numbers) | about 760 KB off every program that pushes | medium (shared files `rt_data.rs`, `rt_op/groups.rs`) | none | a second size budget; a release size test |
+| 6 | **Done 2026-12-02.** **Split `kv_rt` by family** (lists, maps, text, numbers) | about 760 KB off every program that pushes | medium (shared files `rt_data.rs`, `rt_op/groups.rs`) | none | a second size budget; a release size test |
 | 7 | **`sroa` for records chosen by `if`/`match`, and for records with heap fields** | medium: allocations in "best so far" loops and records with text | medium (`sroa.rs`, `sroa/rewrite.rs`) | low-medium: heap fields need correct retains on rebuild; `Drop` stays excluded | `sroa/tests.rs`; chapter 6 copy test per form |
 | 8 | **Checked sums in blocks** (vector add with a bounds test, the checked loop as fallback) | high for sums and fused chains | medium (KIR pass on `Fallback`, LLVM backend) | medium: must panic at the same item; the fallback re-runs the block from its start | IR check `<2 x i64>`; overflow-mid-block conformance test; `math` `sum` 1-core row |
 | 9 | **Attributes on runtime declarations** where they are true (`willreturn`, `memory(...)`; for allocators `allockind` and `noalias`, after #10) | medium: LLVM deletes dead allocations and keeps values in registers across calls | small per function, but each must be proven | medium: a wrong attribute is a silent miscompile | IR check: the chain probe's `kv_record` disappears once its result is unused |
@@ -315,6 +315,22 @@ Each item comes with its check. The IR checks are section 8's harness, kept smal
 So no benchmark row moved; the gains are in the probes' patterns, which the benchmarks don't have yet (section 2 already asks for new rows).
 
 **Left out on purpose.** Text constants given to built-in methods or chosen by `if` (a list of the ops that read them in place would have to stay in step with both backends); inlining functions that can fail, have a `return` in a loop, or are called through an interface (section 1, gap 3); a cost model in place of expression counts; borrowed parameters (needs a decision record); reserving in `while` loops; and a per-file harness of tiny programs with `// ir:` lines (one test per probe was enough for now).
+
+## Built: items 6, 11 and 12 (2026-12-02)
+
+Measured on Windows with release compilers of the same tree, before (commit `95398fb2c`) and after; sizes in bytes. Times are medians, each program pinned to one core, before and after in turns. Another build shared the machine, so differences under about 5% are noise.
+
+6. **`kv_rt` split by family.** `runtime/native/src/rt_families.rs` has an entry each for a list's own ops (`kv_rt_lists`), sorting, joining and searching lists (`kv_rt_list_methods`), maps, sets and `Shared` (`kv_rt_maps`), text (`kv_rt_text`) and numbers (`kv_rt_numbers`). `RtOp::entry` routes them by name, as it routes the feature groups. `kv_rt` keeps the rest of the core: bytes, files, time, the console, raw memory, panics, `inout` hand-backs and calls into the standard library. Sorting and joining have their own entry because a list family that held them still made a `push` link about 100 KB of sort and format code (measured in the test build). `math.sqrt` to `math.lgamma` moved from `rt_std.rs` to `rt_math.rs`, beside the other float functions, so the numbers entry links no file or console code. Tests: `tools/cli/tests/size.rs` `a_list_push_adds_only_the_list_code` (a push adds at most 300 KB to hello world in the test build; 179 KB on Windows), and Cranelift's `every_entry_is_known`.
+
+   | Program | Before | After | Entry it calls |
+   |---|---|---|---|
+   | `print("hi")` | 542,208 | 535,040 | none |
+   | `xs.push(i % 13)` in a loop, then a sum | 1,341,952 | 678,400 | `kv_rt_lists` |
+   | `m[i % 97] = i` in a loop | 1,338,880 | 681,472 | `kv_rt_maps` |
+   | `w.upper()` | 1,339,904 | 653,312 | `kv_rt_text` |
+   | `n.pow(5)` | 1,338,368 | 796,160 | `kv_rt_numbers` |
+
+   The numbers entry is the largest: it holds every float function of `std.math` and `BigInt`'s `pow`, which is the same op as `Int`'s.
 
 ## Needs a decision record
 
