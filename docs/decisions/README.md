@@ -173,6 +173,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0165](0165-message-codes-carried-by-the-message.md) | Each compiler message is made with its stable code (spec 13.6), a `Code` enum set where the message is made, instead of the driver finding the code by matching words in the text | Accepted |
 | [0166](0166-the-driver-owns-the-pipeline.md) | One API owns the whole pipeline: `kavach-pipeline`, above the driver, the interpreter, lowering and the backends, reads the settings, checks (with the literal checks), lowers and chooses the backend; the CLI, the language server, the AI tools and the test harnesses call it instead of putting the steps together | Accepted |
 | [0167](0167-socket-options.md) | Socket options: `TCP_NODELAY` on for every TCP connection (`conn.set_no_delay(false)` turns it off), `net.listen(address, reuse_port: true)` (refused on Windows), `sock.join_multicast(group)` and `leave_multicast`; methods and a listen argument, no options record | Accepted |
+| [0168](0168-one-built-in-catalog.md) | One built-in catalog: the op lists (`rt_op/ops/*.ops`) also name, under each op, the built-in methods it carries out with their signatures; `build.rs` makes `kavach_kir::catalog`, from which the checker types them and lowering and the interpreter find their op | Accepted |
 
 ## Open decisions
 
