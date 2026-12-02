@@ -50,10 +50,11 @@ pub static kv_drops_waiting: AtomicU64 = AtomicU64::new(0);
 static GENERATION: AtomicU64 = AtomicU64::new(0);
 
 thread_local! {
-    /// This thread's copy of the types with a `drop`, and the generation it
-    /// was taken at. Every free asks it, so it is read with no lock: one
-    /// lock on every free kept 8 cores waiting on each other (S3).
-    static KNOWN: RefCell<(u64, HashSet<u32>)> = RefCell::new((u64::MAX, HashSet::new()));
+    /// This thread's copy of the types with a `drop`, by type number, and
+    /// the generation it was taken at. Every free asks it, so it is read
+    /// with no lock (one lock on every free kept 8 cores waiting on each
+    /// other, S3) and no hashing (a set's hash took 5% of a server's time).
+    static KNOWN: RefCell<(u64, Vec<bool>)> = const { RefCell::new((u64::MAX, Vec::new())) };
     /// Objects whose last reference went, waiting for their `drop`.
     static PENDING: RefCell<Vec<i64>> = const { RefCell::new(Vec::new()) };
     /// Objects whose `drop` has started: the next release frees them.
@@ -115,9 +116,14 @@ fn has_drop(id: u32) -> bool {
     KNOWN.with(|k| {
         let mut k = k.borrow_mut();
         if k.0 != now {
-            *k = (now, table().keys().copied().collect());
+            let types = table();
+            let mut known = vec![false; types.keys().max().map_or(0, |m| *m as usize + 1)];
+            for t in types.keys() {
+                known[*t as usize] = true;
+            }
+            *k = (now, known);
         }
-        k.1.contains(&id)
+        k.1.get(id as usize).copied().unwrap_or(false)
     })
 }
 
