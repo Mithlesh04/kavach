@@ -158,41 +158,6 @@ impl Checker<'_> {
                     _ => None,
                 }
             }
-            Ty::Map(k, v) => {
-                let (k, v) = ((**k).clone(), (**v).clone());
-                match name {
-                    "len" => sig(vec![], int),
-                    "is_empty" => sig(vec![], boolean),
-                    "get" => sig(vec![k], opt(v)),
-                    "contains_key" => sig(vec![k.clone()], boolean),
-                    "is_full" => sig(vec![], boolean),
-                    "remove" => sig(vec![k], Ty::Unit),
-                    "keys" => sig(vec![], list(k)),
-                    "values" => sig(vec![], list(v)),
-                    _ => None,
-                }
-            }
-            // Spec 2.13.
-            Ty::Prim(Prim::Bytes) => {
-                let byte = Ty::Prim(Prim::UInt8);
-                let bytes = Ty::Prim(Prim::Bytes);
-                match name {
-                    "len" => sig(vec![], int),
-                    "is_empty" => sig(vec![], Ty::Prim(Prim::Bool)),
-                    "get" => sig(vec![int], opt(byte)),
-                    "index_of" => sig(vec![bytes], opt(int)),
-                    // `b.text(start, end)`: one copy of a range (2.13).
-                    "text" => Some(MethodSig {
-                        params: vec![],
-                        ret: opt(string),
-                        named: vec![("start", int.clone()), ("end", int.clone())],
-                    }),
-                    "to_list" => sig(vec![], list(byte)),
-                    "crc32c" => sig(vec![], int),
-                    "xxhash64" => sig(vec![], Ty::Prim(Prim::UInt64)),
-                    _ => None,
-                }
-            }
             Ty::Prim(p) if p.is_int() => {
                 let t = Ty::Prim(*p);
                 match name {

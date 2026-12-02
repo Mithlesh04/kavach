@@ -6,9 +6,10 @@
 //! `kavach_kir::catalog`): one op each, with the few operands the
 //! catalog doesn't spell out. `pad_left` and `pad_right` fill with a
 //! space when `fill:` isn't given; a `Char`'s kind check passes which
-//! check; `s.contains(c)` with a `Char` passes its text.
+//! check; `s.contains(c)` with a `Char` passes its text; a set's `add`
+//! passes nothing as the value.
 
-use crate::lower::Lowerer;
+use crate::lower::{Lowered, Lowerer};
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
 use kavach_runtime_core::text_methods::CHAR_CHECKS;
@@ -20,6 +21,9 @@ impl Lowerer<'_> {
         let recv = match (self.shapes.shape(recv), recv) {
             (Some(Shape::Str), _) => "String",
             (None, Type::Char) => "Char",
+            (Some(Shape::Bytes), _) => "Bytes",
+            (Some(Shape::Map(..)), _) => "Map",
+            (Some(Shape::Set(_)), _) => "Set",
             _ => return None,
         };
         kavach_kir::catalog::op(recv, name)
@@ -34,7 +38,7 @@ impl Lowerer<'_> {
         mut values: Vec<ir::Expr>,
         ty: Type,
         line: u32,
-    ) -> ir::Expr {
+    ) -> Lowered<ir::Expr> {
         match op {
             RtOp::StrContains if values.len() == 2 && values[1].ty == Type::Char => {
                 let part = values.pop().expect("a part");
@@ -48,6 +52,15 @@ impl Lowerer<'_> {
                 let check = CHAR_CHECKS.iter().position(|n| *n == name).unwrap_or(0);
                 values.push(self.at(K::Int(check as i128), Type::I64, line));
             }
+            // A dict's key as the dict holds it.
+            RtOp::MapRemove => {
+                if let Some(Shape::Map(k, _)) = self.shapes.shape(values[0].ty).cloned() {
+                    let key = values.pop().expect("a key");
+                    values.push(self.coerce(key, k)?);
+                }
+            }
+            // A set is a dict whose values are nothing.
+            RtOp::MapInsert => values.push(self.nothing(line)),
             _ => {}
         }
         // A method that changes its receiver gives back the changed value,
@@ -57,6 +70,6 @@ impl Lowerer<'_> {
         } else {
             ty
         };
-        self.at(K::Rt(op, values), ty, line)
+        Ok(self.at(K::Rt(op, values), ty, line))
     }
 }

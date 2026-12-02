@@ -30,7 +30,6 @@ impl<'a> Interp<'a> {
         if let Some(v) = self.number_method(recv, name, args, span)? {
             return Ok(Some(v));
         }
-        let arg = |i: usize| args.get(i).cloned().unwrap_or(Value::Unit);
         Ok(Some(match (recv, name) {
             (Value::Str(s), _) => return Ok(self.more_text(s, name, args)),
             (Value::Regex(r), _) => return self.regex_method(r, name, args, span).map(Some),
@@ -53,13 +52,6 @@ impl<'a> Interp<'a> {
                         (_, v) => v,
                     }
                 }
-                "contains" => Value::Bool(set.get(&arg(0)).is_some()),
-                "len" => int(set.len()),
-                "is_empty" => Value::Bool(set.is_empty()),
-                "is_full" => Value::Bool(set.is_full()),
-                "to_list" => Value::List(Rc::new(
-                    set.entries.iter().map(|(k, _)| k.clone()).collect(),
-                )),
                 _ => return Ok(None),
             },
             _ => return Ok(None),

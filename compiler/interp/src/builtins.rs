@@ -175,6 +175,10 @@ impl<'a> Interp<'a> {
                 _ => {}
             }
         }
+        // Text and the others the catalog gives an op (decision 0168).
+        if let Some(op) = crate::text_methods::catalog_op(&recv, name) {
+            return self.catalog_call(op, &recv, name, &args, span);
+        }
         // `task.wait()` (spec 9.1).
         if let Value::Socket(s) = &recv {
             return self.socket_method(s, name, &args, None, span);
@@ -209,31 +213,15 @@ impl<'a> Interp<'a> {
             (Value::Channel(c, Some(_)), "take") => return self.channel_take(c, None, span),
             _ => {}
         }
-        // Text and the others the catalog gives an op (decision 0168).
-        if let Some(op) = crate::text_methods::catalog_op(&recv, name) {
-            return self.catalog_call(op, &recv, name, &args, span);
-        }
         if let Some(v) = self.more_method(&recv, name, &args, span)? {
             return Ok(v);
         }
-        let int = |n: usize| Value::Int(n as i128, Prim::Int);
         let arg = args.first().cloned().unwrap_or(Value::Unit);
         match (recv, name) {
             (Value::List(items), "parallel_map") => {
                 self.parallel_map(&items, arg, args.get(1).cloned(), span)
             }
             (Value::List(items), _) => self.list_method(items, name, arg, span),
-            (Value::Map(m), "len") => Ok(int(m.len())),
-            (Value::Map(m), "is_empty") => Ok(Value::Bool(m.is_empty())),
-            (Value::Map(m), "is_full") => Ok(Value::Bool(m.is_full())),
-            (Value::Map(m), "get") => Ok(m.get(&arg).cloned().unwrap_or(Value::None)),
-            (Value::Map(m), "contains_key") => Ok(Value::Bool(m.get(&arg).is_some())),
-            (Value::Map(m), "keys") => Ok(Value::List(Rc::new(
-                m.entries.iter().map(|(k, _)| k.clone()).collect(),
-            ))),
-            (Value::Map(m), "values") => Ok(Value::List(Rc::new(
-                m.entries.iter().map(|(_, v)| v.clone()).collect(),
-            ))),
             (Value::Str(s), _) => self.string_method(&s, name, &arg, span),
             // `wrapping_add` and the others, at a wide type's width.
             (Value::Wide(n, p), _)

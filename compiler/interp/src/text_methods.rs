@@ -5,7 +5,8 @@
 //! Built-in methods the catalog gives an op (decision 0168,
 //! `kavach_kir::catalog`), carried out by op as native code carries them
 //! out: text (spec 14.2), with `kavach_runtime_core::text_methods` for
-//! the methods that came from `std.text`, and a `Char`'s kind checks.
+//! the methods that came from `std.text`, a `Char`'s kind checks, and
+//! dicts and sets; `Bytes` are in `bytes.rs`.
 
 use crate::interp::Interp;
 use crate::value::{Eval, Value};
@@ -20,6 +21,9 @@ pub(crate) fn catalog_op(recv: &Value<'_>, name: &str) -> Option<RtOp> {
     let recv = match recv {
         Value::Str(_) => "String",
         Value::Char(_) => "Char",
+        Value::Bytes(_) => "Bytes",
+        Value::Map(_) => "Map",
+        Value::Set(_) => "Set",
         _ => return None,
     };
     kavach_kir::catalog::op(recv, name)
@@ -41,6 +45,22 @@ impl<'a> Interp<'a> {
                 Ok(Value::Bool(tm::char_check(*c, check.unwrap_or(0))))
             }
             Value::Str(s) => self.text_op(op, &s.clone(), name, args, span),
+            Value::Bytes(b) => self.bytes_op(op, &b.clone(), name, args, span),
+            // A set is a dict whose values are nothing.
+            Value::Map(m) | Value::Set(m) => {
+                let arg = args.first().cloned().unwrap_or(Value::Unit);
+                let list = |xs: Vec<Value<'a>>| Value::List(Rc::new(xs.into()));
+                Ok(match op {
+                    RtOp::MapLen => Value::Int(m.len() as i128, Prim::Int),
+                    RtOp::MapIsEmpty => Value::Bool(m.is_empty()),
+                    RtOp::MapIsFull => Value::Bool(m.is_full()),
+                    RtOp::MapGet => m.get(&arg).cloned().unwrap_or(Value::None),
+                    RtOp::MapContains => Value::Bool(m.get(&arg).is_some()),
+                    RtOp::MapKeys => list(m.entries.iter().map(|(k, _)| k.clone()).collect()),
+                    RtOp::MapValues => list(m.entries.iter().map(|(_, v)| v.clone()).collect()),
+                    _ => return Err(self.panic(format!("no method `{name}` here"), span)),
+                })
+            }
             other => Err(self.panic(format!("{} has no method `{name}`", other.display()), span)),
         }
     }

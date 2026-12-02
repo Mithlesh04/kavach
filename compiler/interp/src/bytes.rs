@@ -8,6 +8,7 @@ use crate::interp::Interp;
 use crate::value::{Eval, Value};
 use kavach_ast::Span;
 use kavach_checker::Prim;
+use kavach_kir::RtOp;
 use std::rc::Rc;
 
 fn byte<'a>(b: u8) -> Value<'a> {
@@ -137,8 +138,25 @@ impl<'a> Interp<'a> {
         }
     }
 
+    /// `b.is_empty()` (spec 2.13); the other methods of `Bytes` are in
+    /// the catalog (`bytes_op`).
     pub(crate) fn bytes_method(
         &mut self,
+        b: &Rc<[u8]>,
+        name: &str,
+        _args: &[Value<'a>],
+        span: Span,
+    ) -> Eval<'a> {
+        match name {
+            "is_empty" => Ok(Value::Bool(b.is_empty())),
+            _ => Err(self.panic(format!("`Bytes` has no method `{name}`"), span)),
+        }
+    }
+
+    /// A method of `Bytes` the catalog gives op `op` (spec 2.13).
+    pub(crate) fn bytes_op(
+        &mut self,
+        op: RtOp,
         b: &Rc<[u8]>,
         name: &str,
         args: &[Value<'a>],
@@ -148,14 +166,14 @@ impl<'a> Interp<'a> {
             Some(Value::Int(n, _)) => *n,
             _ => 0,
         };
-        Ok(match name {
-            "len" => Value::Int(b.len() as i128, Prim::Int),
-            "get" => match usize::try_from(int(0)).ok().and_then(|i| b.get(i)) {
+        Ok(match op {
+            RtOp::BytesLen => Value::Int(b.len() as i128, Prim::Int),
+            RtOp::BytesGet => match usize::try_from(int(0)).ok().and_then(|i| b.get(i)) {
                 Some(x) => byte(*x),
                 None => Value::None,
             },
             // `b.text(start, end)`: a range, clamped as a slice is (2.13).
-            "text" => {
+            RtOp::BytesText => {
                 let clamp = |n: i128| n.clamp(0, b.len() as i128) as usize;
                 let start = clamp(int(0));
                 let end = match args.len() {
@@ -167,14 +185,15 @@ impl<'a> Interp<'a> {
                     Err(_) => Value::None,
                 }
             }
-            "to_list" => Value::List(Rc::new(b.iter().map(|x| byte(*x)).collect())),
-            "crc32c" => Value::Int(kavach_runtime_core::files::crc32c(b) as i128, Prim::Int),
-            "xxhash64" => Value::Int(
+            RtOp::BytesToList => Value::List(Rc::new(b.iter().map(|x| byte(*x)).collect())),
+            RtOp::BytesCrc32c => {
+                Value::Int(kavach_runtime_core::files::crc32c(b) as i128, Prim::Int)
+            }
+            RtOp::BytesXxhash64 => Value::Int(
                 kavach_runtime_core::files::xxhash64(b) as i128,
                 Prim::UInt64,
             ),
-            "is_empty" => Value::Bool(b.is_empty()),
-            "index_of" => {
+            RtOp::BytesIndexOf => {
                 let part = match args.first() {
                     Some(Value::Bytes(p)) => p.clone(),
                     _ => Rc::from(&[][..]),

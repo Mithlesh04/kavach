@@ -55,7 +55,6 @@ const NAMES: &[&str] = &[
     "contains_key",
     "count",
     "count_ones",
-    "crc32c",
     "div",
     "div_floor",
     "ends_with",
@@ -155,7 +154,6 @@ const NAMES: &[&str] = &[
     "write",
     "write_stream",
     "write_volatile",
-    "xxhash64",
 ];
 
 #[cfg(test)]

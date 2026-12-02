@@ -288,19 +288,9 @@ impl<'a> Lowerer<'a> {
             (Some(Shape::Regex), "replace") => RtOp::RegexReplace,
             (Some(Shape::Regex), "replace_all") => RtOp::RegexReplaceAll,
             (Some(Shape::Regex), "split") => RtOp::RegexSplit,
-            (Some(Shape::Set(_)), "add") => {
-                values.push(self.nothing(line));
-                RtOp::MapInsert
-            }
-            (Some(Shape::Set(_)), "remove") => RtOp::MapRemove,
-            (Some(Shape::Set(_)), "contains") => RtOp::MapContains,
-            (Some(Shape::Set(_)), "len") => RtOp::MapLen,
-            (Some(Shape::Set(_)), "is_empty") => RtOp::MapIsEmpty,
-            (Some(Shape::Set(_)), "is_full") => RtOp::MapIsFull,
-            (Some(Shape::Set(_)), "to_list") => RtOp::MapKeys,
             _ => return None,
         };
-        // A method that changes the set gives back the changed set.
+        // A method that changes its receiver gives back the changed value.
         let ty = if op.changes_receiver() { recv } else { ty };
         Some(Ok(self.at(K::Rt(op, values), ty, line)))
     }

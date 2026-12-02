@@ -264,6 +264,7 @@ Inlining and `unrecurse` change frame sizes, so a program near the stack limit c
 - *Cost:* 3–5 weeks.
 - *Risk:* low.
 - *Unblocks:* adding a standard library function by editing the catalog and the runtime only, in line with keeping modules separate from the core.
+- **Partly done 2026-12-02** ([decision 0168](../decisions/0168-one-built-in-catalog.md)): the op lists are the catalog. Under each op, indented lines give the built-ins it carries out, with their signatures; `build.rs` makes `kavach_kir::catalog`. The checker types from it, code completion lists its names, and lowering and the interpreter find a call's op in it and carry it out by op. Moved: text and `Char` methods; dicts, sets and `Bytes`; and the plain functions of `std.fs`, `std.time`, `std.io`, `std.cli`, `std.regex` and `std.agents`. Left: lists and rings, `Shared`/`Weak`, channels and tasks, sockets, optionals, number methods (several have type conditions, which stay by hand), and the other modules' functions (`math`, `net`, `json`, `crypto`, windows, sound and the rest: special variables, defaults, or checks that only the standard library may call them). Lists of changing methods (`changes_in_place`) aren't in the catalog yet.
 
 **R3. Should the interpreter run KIR?**
 - *What:* option C, decided after R1 and after the differential test exists.

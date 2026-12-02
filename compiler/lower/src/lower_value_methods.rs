@@ -44,7 +44,7 @@ impl<'a> Lowerer<'a> {
         }
         // Text and the others the catalog gives an op (decision 0168).
         if let Some(op) = self.catalog_op(values[0].ty, name) {
-            return Ok(self.catalog_call(op, name, values, ty, line));
+            return self.catalog_call(op, name, values, ty, line);
         }
         let op = match (shape, name) {
             (Some(Shape::List(_)), "enumerate") if values.len() == 1 => {
@@ -65,18 +65,6 @@ impl<'a> Lowerer<'a> {
             (Some(Shape::List(_)), "first") => RtOp::ListFirst,
             (Some(Shape::List(_)), "last") => RtOp::ListLast,
             (Some(Shape::List(_)), "contains") => RtOp::ListContains,
-            (Some(Shape::Map(..)), "get") => RtOp::MapGet,
-            (Some(Shape::Map(k, _)), "remove") => {
-                let key = values.pop().expect("a key");
-                values.push(self.coerce(key, k)?);
-                RtOp::MapRemove
-            }
-            (Some(Shape::Map(..)), "contains_key") => RtOp::MapContains,
-            (Some(Shape::Map(..)), "len") => RtOp::MapLen,
-            (Some(Shape::Map(..)), "is_empty") => RtOp::MapIsEmpty,
-            (Some(Shape::Map(..)), "is_full") => RtOp::MapIsFull,
-            (Some(Shape::Map(..)), "keys") => RtOp::MapKeys,
-            (Some(Shape::Map(..)), "values") => RtOp::MapValues,
             (Some(Shape::Shared(_)), "get") => RtOp::SharedGet,
             (Some(Shape::Shared(_)), "weak") => RtOp::WeakMake,
             (Some(Shape::Shared(_)), "shared") => RtOp::WeakShared,
@@ -91,7 +79,6 @@ impl<'a> Lowerer<'a> {
                 RtOp::ChanTryPut
             }
             (Some(Shape::Channel(_)), "close") => RtOp::ChanClose,
-            (Some(Shape::Bytes), "len") => RtOp::BytesLen,
             (Some(Shape::Socket), "accept") => RtOp::NetAccept,
             (Some(Shape::Socket), "address") => RtOp::NetAddress,
             (Some(Shape::Socket), "read") => RtOp::NetRead,
@@ -141,13 +128,7 @@ impl<'a> Lowerer<'a> {
             (Some(Shape::Socket), "set_no_delay") => RtOp::NetSetNoDelay,
             (Some(Shape::Socket), "join_multicast") => RtOp::NetJoinMulticast,
             (Some(Shape::Socket), "leave_multicast") => RtOp::NetLeaveMulticast,
-            (Some(Shape::Bytes), "get") => RtOp::BytesGet,
-            (Some(Shape::Bytes), "index_of") => RtOp::BytesIndexOf,
-            (Some(Shape::Bytes), "text") => RtOp::BytesText,
-            (Some(Shape::Bytes), "to_list") => RtOp::BytesToList,
             (Some(Shape::Bytes), "as_list") => RtOp::BytesAsList,
-            (Some(Shape::Bytes), "crc32c") => RtOp::BytesCrc32c,
-            (Some(Shape::Bytes), "xxhash64") => RtOp::BytesXxhash64,
             (Some(Shape::Channel(_)), "take") => RtOp::ChanTake,
             (None, "wrapping_add") if is_int => RtOp::WrappingAdd,
             (None, "wrapping_sub") if is_int => RtOp::WrappingSub,

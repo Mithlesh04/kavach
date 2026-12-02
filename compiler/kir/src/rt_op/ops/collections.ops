@@ -15,13 +15,26 @@ ListTruncate,
 /// nothing else holds it; panics when out of range (spec 2.2).
 ListSwap,
 MapGet,
+    {K: V}.get(K) -> V?
 MapInsert,
+    Set<T>.add(T)
 MapRemove,
+    {K: V}.remove(K)
+    Set<T>.remove(T)
 MapContains,
+    {K: V}.contains_key(K) -> Bool
+    Set<T>.contains(T) -> Bool
 MapLen,
+    {K: V}.len() -> Int
+    Set<T>.len() -> Int
 MapIsEmpty,
+    {K: V}.is_empty() -> Bool
+    Set<T>.is_empty() -> Bool
 MapKeys,
+    {K: V}.keys() -> [K]
+    Set<T>.to_list() -> [T]
 MapValues,
+    {K: V}.values() -> [V]
 /// The entries as a list of `(key, value)` tuples, for `for`.
 MapEntries,
 SharedNew,
@@ -48,12 +61,17 @@ MapGetOr,
 BytesNew,
 BytesAt,
 BytesLen,
+    Bytes.len() -> Int
 BytesGet,
+    Bytes.get(Int) -> UInt8?
 BytesText,
+    Bytes.text(start: Int = default, end: Int = default) -> String?
 BytesToList,
+    Bytes.to_list() -> [UInt8]
 BytesAsList,
 BytesConcat,
 BytesCrc32c,
+    Bytes.crc32c() -> Int
 /// Raw memory (spec 6.4, `lower_ptr.rs`): `alloc` (count, item size)
 /// and `free`, C's own; a load from and a store to an address the
 /// compiler worked out, which the backends inline; and a text copied
@@ -91,6 +109,7 @@ MapCapacity,
 ListCapacity,
 /// `b.xxhash64()` (spec 2.13).
 BytesXxhash64,
+    Bytes.xxhash64() -> UInt64
 /// A hint that item `b` of list `a` will be read soon (`prefetch.rs`):
 /// nothing a program sees; a backend may ignore it.
 ListPrefetch,
@@ -105,6 +124,7 @@ DropRegister,
 DropRun,
 /// `b.index_of(part)` on `Bytes` (spec 2.13).
 BytesIndexOf,
+    Bytes.index_of(Bytes) -> Int?
 /// `s.weak()` and `w.shared()` (spec 6.2): a `Weak` has the shape of
 /// its `Shared`, around a weak cell (`runtime/native/src/send.rs`).
 WeakMake,
@@ -132,6 +152,8 @@ SetCapacity,
 ListIsFull,
 /// `m.is_full()` for a map or set (spec 2.2).
 MapIsFull,
+    {K: V}.is_full() -> Bool
+    Set<T>.is_full() -> Bool
 /// `xs` for `xs + ys`: the list itself, or a copy without its limit
 /// when it has one, since a new list has none (spec 2.2).
 ListNoLimit,
@@ -179,3 +201,15 @@ BytesData,
 /// address `a`, copied (`none` for a null pointer).
 PtrText16,
 PtrReadText16,
+// Lowered without an op of their own: `b.is_empty()` is `b.len() == 0`;
+// a set's walks are loops (`compiler/lower/src/lower_set_loops.rs`).
+_,
+    Bytes.is_empty() -> Bool
+    Set<T>.any(fn(T) -> Bool) -> Bool
+    Set<T>.all(fn(T) -> Bool) -> Bool
+    Set<T>.for_each(fn(T) -> U)
+    Set<T>.count(fn(T) -> Bool) -> Int
+    Set<T>.sum(fn(T) -> U) -> U
+    Set<T>.find(fn(T) -> Bool) -> T?
+    Set<T>.filter(fn(T) -> Bool) -> Set<T>
+    Set<T>.map(fn(T) -> U) -> Set<U>
