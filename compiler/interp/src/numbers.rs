@@ -205,9 +205,7 @@ impl<'a> Interp<'a> {
                 Value::Float(g) => Value::Bool(kavach_runtime_core::float_near(*f, g)),
                 _ => Value::Bool(false),
             },
-            (RtOp::FloatBits, Value::Float(f)) => {
-                Value::Int(i128::from(f.to_bits()), Prim::UInt64)
-            }
+            (RtOp::FloatBits, Value::Float(f)) => Value::Int(i128::from(f.to_bits()), Prim::UInt64),
             (RtOp::DecRound, _) => {
                 let places = match arg {
                     Value::Int(n, _) => n,

@@ -194,9 +194,7 @@ impl<'a> Interp<'a> {
                 let keys: Vec<Value<'a>> = keyed.iter().map(|(k, _)| k.clone()).collect();
                 if self.own_order(&keys) {
                     let at = self.sorted_positions(&keys, span)?;
-                    return Ok(list(
-                        at.into_iter().map(|i| keyed[i].1.clone()).collect(),
-                    ));
+                    return Ok(list(at.into_iter().map(|i| keyed[i].1.clone()).collect()));
                 }
                 keyed.sort_by(|a, b| order(&a.0, &b.0));
                 list(keyed.into_iter().map(|(_, x)| x).collect())
