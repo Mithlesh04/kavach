@@ -8,19 +8,22 @@
 // `ServeLimits`: how large a request may be, how fast it must come, and
 // how many connections and requests there may be at once. On a stop
 // signal it drains: it holds the program's stop (`cli.on_stop`), answers
-// the requests under way and closes its connections, then lets go.
+// the requests under way and closes its connections, then lets go. With
+// `http3`, HTTP/3 is served too, on the same port number over QUIC
+// (`h3serving.kav`), and every answer here says so (`alt-svc`).
 // Programs call it through `http.serve`.
 
 use std.cli
 use std.http
 use std.http.h2.serving
+use std.http.h3.serving as h3serving
 use std.http.message
 use std.log
 use std.net
 use std.time
 
 /// How many connections are open, and requests being answered, across
-/// every core; and the hold on the program's stop.
+/// every core, HTTP/3's too; and the hold on the program's stop.
 type Load {
     connections: Shared<Int>
     in_flight: Shared<Int>
@@ -37,9 +40,23 @@ type Got = Ready(message: Message, used: Int, data: Bytes) |
     Closed |
     Refused(status: Int)
 
-pub fn serve(listener: Listener, handler: fn(Request) -> Response, limits: ServeLimits) ! NetError uses Net {
+pub fn serve(listener: Listener, handler: fn(Request) -> Response, limits: ServeLimits, cert: String, secret key: String, http3: Bool) ! NetError uses Net {
+    let answering = handler
+    let quic: Listener? = none
+    if http3 {
+        const address = listener.address()
+        if cert.is_empty() or key.is_empty() {
+            fail NetError.Failed(address: address, reason: "HTTP/3 needs `cert:` and `key:`: QUIC always runs over TLS")
+        }
+        quic = try net.listen_quic(address, cert, key, protocols: ["h3"])
+        const parts = address.split(":")
+        answering = announcing(handler, parts[parts.len() - 1])
+    }
     const stop = cli.on_stop(grace: limits.drain_timeout)
     const load = Load(connections: Shared(0), in_flight: Shared(0), stop: stop)
+    if let q = quic {
+        const _ = spawn h3serving.serve(q, handler, limits, load.connections, load.in_flight, stop)
+    }
     while not stop.asked() {
         const conn = listener.accept().timeout(200.ms) catch e => match e {
             NetError.TimedOut(_) => continue,
@@ -49,7 +66,7 @@ pub fn serve(listener: Listener, handler: fn(Request) -> Response, limits: Serve
             }
         }
         load.connections.update(n => n + 1)
-        const task = spawn cores answer(conn, handler, limits, load)
+        const task = spawn cores answer(conn, answering, limits, load)
     }
     // Draining: new connections get 503 while the others finish.
     while load.connections.get() > 0 {
@@ -58,6 +75,15 @@ pub fn serve(listener: Listener, handler: fn(Request) -> Response, limits: Serve
         late.close()
     }
     stop.done()
+}
+
+/// `handler`, its answers saying that HTTP/3 is served on `port`
+/// (`alt-svc`, RFC 7838), so clients move there.
+fn announcing(handler: fn(Request) -> Response, port: String) -> fn(Request) -> Response {
+    r => {
+        const response = handler(r)
+        response with { headers: response.headers + [Header(name: "alt-svc", value: `h3=":{port}"`)] }
+    }
 }
 
 /// Serves `conn` until the client closes, asks to close, waits too long
@@ -313,7 +339,7 @@ fn refuse(conn: Connection, status: Int, limits: ServeLimits) ! NetError uses Ne
 }
 
 /// 503, saying when to come back.
-fn busy(limits: ServeLimits) -> Response {
+pub fn busy(limits: ServeLimits) -> Response {
     const r = http.text(503, "the server is busy: try again soon")
     let headers = r.headers
     headers.push(Header(name: "retry-after", value: `{limits.retry_after}`))

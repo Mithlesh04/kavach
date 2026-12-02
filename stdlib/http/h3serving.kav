@@ -1,0 +1,203 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// HTTP/3 for `http.serve` (spec 14.11, decision 0022): a QUIC listener
+// beside the TCP one, on the same port number. Each connection is a task
+// on any core, and each request stream the client opens is answered in a
+// task of its own, as HTTP/2's streams are; QUIC lets a client open 100
+// at once. Every client is held to the server's `ServeLimits`, counted
+// with the TCP side's, and a stop drains both.
+
+use std.cli
+use std.http
+use std.http.h3
+use std.http.message
+use std.http.server
+use std.log
+use std.net
+use std.time
+
+/// How many connections are open, and requests being answered, the TCP
+/// side's too; and the hold on the program's stop (`server.kav`'s).
+type Load {
+    connections: Shared<Int>
+    in_flight: Shared<Int>
+    stop: StopHold
+}
+
+/// What reading a request stream found.
+type Got = Ready(message: H3Message) | Refused(status: Int) | Gone
+
+/// Serves HTTP/3 on `listener`, from `net.listen_quic`, until a stop is
+/// asked; then it refuses new clients and waits while the connections
+/// finish the requests under way.
+pub fn serve(listener: Listener, handler: fn(Request) -> Response, limits: ServeLimits, connections: Shared<Int>, in_flight: Shared<Int>, stop: StopHold) uses Net {
+    const load = Load(connections: connections, in_flight: in_flight, stop: stop)
+    while not stop.asked() {
+        const conn = listener.accept().timeout(200.ms) catch e => match e {
+            NetError.TimedOut(_) => continue,
+            _ => break,
+        }
+        load.connections.update(n => n + 1)
+        const _ = spawn cores answer(conn, handler, limits, load)
+    }
+    listener.close()
+    while load.connections.get() > 0 {
+        time.sleep(20.ms)
+    }
+}
+
+/// Serves the QUIC connection `conn`: the server's SETTINGS, then each
+/// request stream in a task of its own, until the client closes it, opens
+/// no stream for `idle_timeout`, or a stop is asked.
+fn answer(conn: Connection, handler: fn(Request) -> Response, limits: ServeLimits, load: Load) uses Net {
+    if load.connections.get() > limits.max_connections {
+        return finish(conn, load)
+    }
+    // The control stream (type 0) with empty SETTINGS (type 4): no QPACK
+    // dynamic table.
+    const control = conn.open_stream(false) catch e => return finish(conn, load)
+    conn.write_stream(control, Bytes([UInt8(0)]) + h3.frame(4, Bytes([])), false) catch e => {
+        return finish(conn, load)
+    }
+    // How many streams are being answered, and when the last one ended.
+    const open = Shared(0)
+    const quiet = Shared(time.monotonic_ms())
+    while not load.stop.asked() {
+        const got = conn.accept_stream().timeout(200.ms) catch e => match e {
+            NetError.TimedOut(_) => {
+                if open.get() == 0 and time.monotonic_ms() - quiet.get() >= limits.idle_timeout.ms {
+                    break
+                }
+                continue
+            },
+            _ => break,
+        }
+        const stream = got ?? break
+        open.update(n => n + 1)
+        const _ = spawn answer_stream(conn, stream, handler, limits, load, open, quiet)
+    }
+    // The requests under way finish first.
+    while open.get() > 0 {
+        time.sleep(10.ms)
+    }
+    finish(conn, load)
+}
+
+/// Closes `conn`, which no longer counts.
+fn finish(conn: Connection, load: Load) uses Net {
+    conn.close()
+    load.connections.update(n => n - 1)
+}
+
+/// Reads the request on `stream`, answers it, and counts the stream
+/// done.
+fn answer_stream(conn: Connection, stream: Int, handler: fn(Request) -> Response, limits: ServeLimits, load: Load, open: Shared<Int>, quiet: Shared<Int>) uses Net {
+    match read_request(conn, stream, limits) {
+        Got.Ready(m) => respond(conn, stream, m, handler, limits, load),
+        Got.Refused(status) => {
+            send(conn, stream, http.text(status, message.reason(status)), false) catch e => {}
+        }
+        Got.Gone => {}
+    }
+    quiet.update(_ => time.monotonic_ms())
+    open.update(n => n - 1)
+}
+
+/// The request on `stream`, held to `limits`: its frames counted as
+/// `http.get3` counts a response's (`h3.past`), its headers toward
+/// `max_header_bytes` and its body toward `max_body_bytes`; all of it
+/// within `header_timeout`, and the time `min_body_rate` gives its body.
+fn read_request(conn: Connection, stream: Int, limits: ServeLimits) -> Got uses Net {
+    const most = FetchLimits(max_header_bytes: limits.max_header_bytes, max_body_bytes: limits.max_body_bytes)
+    const started = time.monotonic_ms()
+    let got = Bytes([])
+    while true {
+        if let field = h3.past(got, most) {
+            return Got.Refused(status: if field == "max_body_bytes" { 413 } else { 431 })
+        }
+        const allowed = limits.header_timeout.ms + got.len() * 1_000 / limits.min_body_rate.max(1)
+        const left = allowed - (time.monotonic_ms() - started)
+        if left <= 0 {
+            return Got.Refused(status: 408)
+        }
+        const data = conn.read_stream(stream).timeout(left.ms) catch e => match e {
+            NetError.TimedOut(_) => return Got.Refused(status: 408),
+            _ => return Got.Gone,
+        }
+        got = got + (data ?? break)
+    }
+    const m = h3.read_message(got) catch e => return Got.Refused(status: 400)
+    Got.Ready(message: m)
+}
+
+/// Answers request `m` with `handler` in a task of its own (500 when it
+/// panics), or with 503 when too many are being answered.
+fn respond(conn: Connection, stream: Int, m: H3Message, handler: fn(Request) -> Response, limits: ServeLimits, load: Load) uses Net {
+    const request = Request(
+        method: m.headers.get(":method") ?? "GET",
+        path: m.headers.get(":path") ?? "/",
+        headers: message.plain(m.headers),
+        body: m.body,
+        peer: conn.peer(),
+    )
+    load.in_flight.update(n => n + 1)
+    let response = server.busy(limits)
+    if load.in_flight.get() <= limits.max_in_flight {
+        // A trace of its own when the server doesn't follow its clients'
+        // (`ServeLimits.follow_trace`, spec 14.11).
+        const parent = if limits.follow_trace { request.header("traceparent") ?? "" } else { "" }
+        response = log.span(request.method, from: parent) {
+            const work = spawn handler(request)
+            work.wait() catch _ => http.text(500, "the handler failed")
+        }
+    }
+    load.in_flight.update(n => n - 1)
+    response = message.checked(response)
+    // Not offered over HTTP/3 yet (spec 14.11).
+    if response.take_over != none {
+        response = http.text(501, "WebSockets and events need HTTP/1.1")
+    }
+    send(conn, stream, response, request.method == "HEAD") catch e => {}
+}
+
+/// Sends `response` on `stream` and ends it: its HEADERS, then its body
+/// in DATA frames, and what it streams as it is read; for `HEAD`
+/// (`head_only`), the headers alone (spec 14.11).
+fn send(conn: Connection, stream: Int, response: Response, head_only: Bool) ! NetError uses Net {
+    let headers = [Header(name: ":status", value: `{response.status}`)]
+    for h in response.headers {
+        // Headers about the connection don't exist in HTTP/3.
+        if not ["connection", "keep-alive", "transfer-encoding", "upgrade", "content-length"].contains(h.name) {
+            headers.push(h)
+        }
+    }
+    const given = message.first_header(response.headers, "content-length")
+    let length = given
+    if response.stream == none and (not head_only or given == none) {
+        length = `{response.body.len()}`
+    }
+    if let n = length {
+        headers.push(Header(name: "content-length", value: n))
+    }
+    let out = h3.frame(1, h3.encode(headers))
+    if head_only {
+        try conn.write_stream(stream, out, true)
+        return
+    }
+    if not response.body.is_empty() {
+        out = out + h3.frame(0, response.body)
+    }
+    const reader = response.stream ?? {
+        try conn.write_stream(stream, out, true)
+        return
+    }
+    try conn.write_stream(stream, out, false)
+    for piece in reader {
+        if not piece.is_empty() {
+            try conn.write_stream(stream, h3.frame(0, piece), false)
+        }
+    }
+    try conn.write_stream(stream, Bytes([]), true)
+}

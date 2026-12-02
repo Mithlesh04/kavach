@@ -10,7 +10,8 @@
 // `content-length` or sent in chunks. `https://` goes through TLS (`net.connect_tls`,
 // decision 0021) and speaks HTTP/2 when the server chooses it; HTTP/2
 // itself is in `h2.kav` (decision 0022). `get3` speaks HTTP/3, over
-// QUIC (`h3.kav`). The server is in `server.kav`. Variants are written
+// QUIC (`h3.kav`). The server is in `server.kav`, and its HTTP/3 side in
+// `h3serving.kav`. Variants are written
 // `HttpError.BadUrl`: a program may have its own.
 
 use std.fs
@@ -365,8 +366,10 @@ pub fn open(url: String, limits: FetchLimits = FetchLimits()) -> Session ! HttpE
 
 /// Serves HTTP on `listener`: each connection in a task of its own, on
 /// any core (spec 14.11), its requests answered by `handler`, each client
-/// held to `limits`. Runs until the function that called it returns (its
-/// tasks are cancelled then, spec 9.2).
-pub fn serve(listener: Listener, handler: fn(Request) -> Response, limits: ServeLimits = ServeLimits()) ! NetError uses Net {
-    try server.serve(listener, handler, limits)
+/// held to `limits`. With `http3`, HTTP/3 too, over QUIC on the same port
+/// number, proving who it is with `cert` and `key`. Runs until the
+/// function that called it returns (its tasks are cancelled then, spec
+/// 9.2).
+pub fn serve(listener: Listener, handler: fn(Request) -> Response, limits: ServeLimits = ServeLimits(), cert: String = "", secret key: String = "", http3: Bool = false) ! NetError uses Net {
+    try server.serve(listener, handler, limits, cert, key, http3)
 }

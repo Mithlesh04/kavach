@@ -3,7 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 // HTTP/3 (RFC 9114) for std.http (decision 0022): a request on a QUIC
-// connection (`net.connect_quic`), with QPACK (RFC 9204) header
+// connection (`net.connect_quic`), and the frames the server
+// (`h3serving.kav`) reads and writes, with QPACK (RFC 9204) header
 // compression. Kavach announces a QPACK dynamic table of size 0, so
 // header blocks use only the static table and literals. Huffman-coded
 // literals use HPACK's code, which QPACK shares.
@@ -33,7 +34,7 @@ pub fn request(conn: Connection, headers: [Header], body: Bytes) -> H3Message ! 
         }) ?? break
         got = got + data
     }
-    try response(got)
+    try read_message(got)
 }
 
 /// `request`, the response held to `limits` as it comes (spec 14.11):
@@ -50,7 +51,7 @@ pub fn request_within(conn: Connection, headers: [Header], body: Bytes, limits: 
             fail HttpError.TooLarge(field: field, limit: if field == "max_body_bytes" { limits.max_body_bytes } else { limits.max_header_bytes })
         }
     }
-    response(got) catch e => fail http_error(e)
+    read_message(got) catch e => fail http_error(e)
 }
 
 /// Opens the control stream and a request stream on `conn`, and sends
@@ -128,16 +129,16 @@ fn send(conn: Connection, stream: Int, data: Bytes, done: Bool) ! H3Error uses N
 
 /// A frame: its type and length as variable-length numbers, then
 /// `payload` (RFC 9114 7.1).
-fn frame(kind: Int, payload: Bytes) -> Bytes
+pub fn frame(kind: Int, payload: Bytes) -> Bytes
     require kind >= 0 and kind < 64
 {
     number(kind) + number(payload.len()) + payload
 }
 
-/// The response in a stream's frames: the final HEADERS (after any
-/// 1xx ones) and the DATA. Other frame types are skipped, as RFC 9114
-/// 9 asks.
-fn response(data: Bytes) -> H3Message ! H3Error {
+/// The message in a stream's frames, a response or a request: the final
+/// HEADERS (after any 1xx ones) and the DATA. Other frame types are
+/// skipped, as RFC 9114 9 asks.
+pub fn read_message(data: Bytes) -> H3Message ! H3Error {
     let headers: {String: String} = {:}
     let body = Bytes([])
     let final = false
@@ -162,7 +163,7 @@ fn response(data: Bytes) -> H3Message ! H3Error {
         i = end
     }
     if not final {
-        fail H3Error.Protocol(reason: "no response headers")
+        fail H3Error.Protocol(reason: "no headers")
     }
     H3Message(headers: headers, body: body)
 }
