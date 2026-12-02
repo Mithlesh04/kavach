@@ -120,7 +120,6 @@ impl Checker<'_> {
                 named: Vec::new(),
             })
         };
-        let f = |p: Ty, r: Ty| Ty::Fn(vec![p], Box::new(r), None);
         let opt = |t: Ty| Ty::Optional(Box::new(t));
         match recv {
             Ty::Prim(p) if p.is_int() => {
@@ -140,24 +139,6 @@ impl Checker<'_> {
                     }
                     _ => None,
                 }
-            }
-            Ty::Builtin("Shared", args) => {
-                let t = args.first().cloned().unwrap_or(Ty::Error);
-                match name {
-                    "get" => sig(vec![], t),
-                    // Both give a result found under the lock (spec 6.2).
-                    "update" => sig(vec![f(t.clone(), t.clone())], t),
-                    "update_with" => {
-                        let r = self.fresh();
-                        sig(vec![f(t.clone(), Ty::Tuple(vec![t, r.clone()]))], r)
-                    }
-                    "weak" => sig(vec![], Ty::Builtin("Weak", vec![t])),
-                    _ => None,
-                }
-            }
-            // A back-link that doesn't keep its `Shared` alive (spec 6.2).
-            Ty::Builtin("Weak", args) if name == "shared" => {
-                sig(vec![], opt(Ty::Builtin("Shared", args.clone())))
             }
             // Raw memory (spec 6.4).
             Ty::Builtin("Ptr", args) => {

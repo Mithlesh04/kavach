@@ -30,6 +30,11 @@ impl Lowerer<'_> {
                 return kavach_kir::catalog::op("List", name)
                     .or_else(|| kavach_kir::catalog::op("Ring", name));
             }
+            // A `Weak` has the shape of its `Shared` (spec 6.2).
+            (Some(Shape::Shared(_)), _) => {
+                return kavach_kir::catalog::op("Shared", name)
+                    .or_else(|| kavach_kir::catalog::op("Weak", name));
+            }
             _ => return None,
         };
         kavach_kir::catalog::op(recv, name)

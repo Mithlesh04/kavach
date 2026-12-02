@@ -262,9 +262,6 @@ impl<'a> Interp<'a> {
             (Value::None, "unwrap") => Err(self.panic("`.unwrap()` on `none`", span)),
             (Value::None, "is_none") => Ok(Value::Bool(true)),
             (Value::None, "is_some") => Ok(Value::Bool(false)),
-            (Value::Shared(cell), "get") => Ok(cell.borrow().clone()),
-            (Value::Shared(cell), "weak") => Ok(Value::Weak(Rc::downgrade(&cell))),
-            (Value::Weak(cell), "shared") => Ok(cell.upgrade().map_or(Value::None, Value::Shared)),
             (Value::Shared(cell), "update" | "update_with") => {
                 self.shared_update(&cell, arg, name == "update_with", span)
             }

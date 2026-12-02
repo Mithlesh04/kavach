@@ -54,6 +54,7 @@ MapValues,
 MapEntries,
 SharedNew,
 SharedGet,
+    Shared<T>.get() -> T
 SharedSet,
 /// `update` takes and lets go of the value's lock around its function
 /// (decision 0052).
@@ -145,7 +146,9 @@ BytesIndexOf,
 /// `s.weak()` and `w.shared()` (spec 6.2): a `Weak` has the shape of
 /// its `Shared`, around a weak cell (`runtime/native/src/send.rs`).
 WeakMake,
+    Shared<T>.weak() -> Weak<T>
 WeakShared,
+    Weak<T>.shared() -> Shared<T>?
 /// `Bytes` (owned) copied for C (spec 10.7), and `p.bytes(n)`: `n` bytes
 /// at `p` copied out (spec 6.4).
 PtrBytes,
@@ -226,7 +229,8 @@ PtrReadText16,
 // Lowered without an op of their own: `b.is_empty()` is `b.len() == 0`;
 // a set's walks are loops (`compiler/lower/src/lower_set_loops.rs`), and
 // so are a list's (`lower_lambda.rs`); `pop`, `enumerate` and
-// `parallel_map` are lowered by hand, and so are an optional's methods.
+// `parallel_map` are lowered by hand, and so are an optional's methods
+// and `Shared`'s `update` (`lower_lambda.rs`).
 _,
     Bytes.is_empty() -> Bool
     Set<T>.any(fn(T) -> Bool) -> Bool
@@ -254,3 +258,5 @@ _,
     T?.unwrap() -> T
     T?.is_none() -> Bool
     T?.is_some() -> Bool
+    Shared<T>.update(fn(T) -> T) -> T
+    Shared<T>.update_with(fn(T) -> (T, U)) -> U

@@ -51,9 +51,6 @@ impl<'a> Lowerer<'a> {
                 let list = values.pop().expect("the list");
                 return Ok(self.enumerated(list, ty, line));
             }
-            (Some(Shape::Shared(_)), "get") => RtOp::SharedGet,
-            (Some(Shape::Shared(_)), "weak") => RtOp::WeakMake,
-            (Some(Shape::Shared(_)), "shared") => RtOp::WeakShared,
             (Some(Shape::Channel(t)), "put") => {
                 let value = values.pop().expect("a value");
                 values.push(self.coerce(value, t)?);
