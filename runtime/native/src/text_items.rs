@@ -14,6 +14,8 @@ use crate::heap::{release, retain};
 use crate::shapes::{new_text, with_str};
 use kavach_kir::Type;
 
+mod in_place;
+
 /// Words per item.
 pub const WIDTH: usize = 2;
 

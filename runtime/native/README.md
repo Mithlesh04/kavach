@@ -12,6 +12,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/heap.rs` | Object layout (read by generated code), reference counts, copy-on-write, freeing, the leak counter |
 | `src/shapes.rs` | The program's heap types; reading text, lengths, items and slots out of objects |
 | `src/text_items.rs` | Items of a list of text: short text inside the item, longer text as a pointer ([design](../../docs/architecture/flat-lists.md#lists-of-text)) |
+| `src/text_items/in_place.rs` | An item of a list of text tested where it is (`contains`, `starts_with`, `ends_with`, `==`), with no object made |
 | `src/radix.rs` | Radix sort for lists of integers |
 | `src/lists.rs` | A list's buffer: changing it as a `Vec`, adding to it |
 | `src/flat.rs` | Flat lists of plain records: boxing items for generic code, unboxing them back ([design](../../docs/architecture/flat-lists.md)) |
