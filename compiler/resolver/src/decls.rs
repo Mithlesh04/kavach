@@ -41,7 +41,7 @@ impl Resolver {
                             if own.contains_key(&v.name.name) {
                                 self.error(
                                     v.name.span,
-                                    Code::Check,
+                                    Code::Duplicate,
                                     format!(
                                         "`{}` is already a variant of `{}`",
                                         v.name.name, t.name.name
@@ -371,7 +371,7 @@ impl Resolver {
             if !seen.insert(f.name.name.clone()) {
                 self.error(
                     f.name.span,
-                    Code::Check,
+                    Code::Duplicate,
                     format!("the field `{}` is declared twice", f.name.name),
                 );
             }

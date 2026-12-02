@@ -343,7 +343,7 @@ impl Resolver {
             }
             self.error(
                 name.span,
-                Code::TypeMismatch,
+                Code::UnknownName,
                 format!("module `{module}` has no `{}`", name.name),
             );
             return None;

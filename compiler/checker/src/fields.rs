@@ -41,18 +41,24 @@ impl Checker<'_> {
                     name.name.as_str(),
                     "max" | "min" | "MAX" | "MIN" | "max_value" | "min_value"
                 );
-                let message = if range {
-                    format!(
-                        "`{}.{}` isn't Kavach: a number type has no constants. To add without overflow, `a.checked_add(b)` gives `none` instead (spec 5.6)",
-                        id.name, name.name
+                let (code, message) = if range {
+                    (
+                        Code::NotKavach,
+                        format!(
+                            "`{}.{}` isn't Kavach: a number type has no constants. To add without overflow, `a.checked_add(b)` gives `none` instead (spec 5.6)",
+                            id.name, name.name
+                        ),
                     )
                 } else {
-                    format!(
-                        "`{}` has no `{}`: a number type has no constants or fields (spec 2.1)",
-                        id.name, name.name
+                    (
+                        Code::NoField,
+                        format!(
+                            "`{}` has no `{}`: a number type has no constants or fields (spec 2.1)",
+                            id.name, name.name
+                        ),
                     )
                 };
-                self.error(name.span, Code::TypeMismatch, message);
+                self.error(name.span, code, message);
                 return Ty::Error;
             }
         }

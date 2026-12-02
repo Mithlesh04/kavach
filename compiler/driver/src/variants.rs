@@ -78,7 +78,7 @@ fn rename(
                 format!(" of `{owner}`")
             };
             errors.push(Diagnostic {
-                code: Code::Style,
+                code: Code::Duplicate,
                 message: format!("the method `{name}`{of} is written twice: only an operator's or indexing method may be, once for each type it takes (spec 2.16)"),
                 span: Span::new(f.name.span.start as usize, f.name.span.end as usize),
             });

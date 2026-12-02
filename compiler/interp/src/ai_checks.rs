@@ -9,6 +9,7 @@
 
 use crate::interp::Interp;
 use crate::value::{Flow, Value};
+use kavach_ast::Code;
 use kavach_driver::{Message, Severity};
 use kavach_runtime_core::json::{Limits, Tree, parse};
 use std::collections::HashMap;
@@ -22,7 +23,7 @@ impl Interp<'_> {
         let mut out = Vec::new();
         let error = |text: String, span| Message {
             severity: Severity::Error,
-            code: "model",
+            code: Code::AgentSetting.as_str(),
             text,
             span,
         };

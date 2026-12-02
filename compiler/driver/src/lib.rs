@@ -344,7 +344,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         }
         let name = stem.rsplit(['/', '\\']).next().unwrap_or(stem);
         messages.push(error(
-            Code::EmbeddedFile,
+            Code::Check,
             &format!("`{name}.test.kav` holds the tests of `{name}.kav`, but there is no `{name}.kav` beside it: name it after the module it tests (spec 11.8)"),
             Span::new(f.start as usize, f.start as usize),
         ));
@@ -356,7 +356,8 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         files[i].path.as_str()
     };
     let embeds = embeds::read(&checked.embeds, file_of);
-    messages.extend((embeds.errors.iter()).map(|(span, (code, why))| error(*code, why, *span)));
+    messages
+        .extend((embeds.errors.iter()).map(|(span, why)| error(Code::EmbeddedFile, why, *span)));
     messages.extend(embeds.warnings.iter().map(|(span, why)| Message {
         severity: Severity::Warning,
         ..error(Code::Check, why, *span)

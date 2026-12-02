@@ -57,10 +57,10 @@ impl Checker<'_> {
             let why = self
                 .type_at(a.value.span)
                 .and_then(|t| self.not_decodable(&t));
-            if let Some((code, why)) = why {
+            if let Some(why) = why {
                 self.error(
                     a.value.span,
-                    code,
+                    Code::TypeMismatch,
                     format!("{why}, so it can't go to another process (spec 9.8)"),
                 );
             }
@@ -84,10 +84,10 @@ impl Checker<'_> {
         {
             return;
         }
-        if let Some((code, why)) = self.not_decodable(&t) {
+        if let Some(why) = self.not_decodable(&t) {
             self.error(
                 span,
-                code,
+                Code::TypeMismatch,
                 format!("{why}, so {what} can't come back from another process (spec 9.8)"),
             );
         }

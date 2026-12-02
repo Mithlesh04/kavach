@@ -98,7 +98,7 @@ impl Checker<'_> {
                     if fs.iter().any(|(n, _)| *n == name.name) {
                         self.error(
                             name.span,
-                            Code::Style,
+                            Code::Duplicate,
                             format!("the field `{}` is written twice", name.name),
                         );
                         continue;

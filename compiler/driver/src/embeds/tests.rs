@@ -25,7 +25,7 @@ fn paths_stay_inside_the_package() {
     ] {
         match (parts(path), want) {
             (Ok(got), Ok(want)) => assert_eq!(got, want, "{path}"),
-            (Err((_, got)), Err(want)) => assert!(got.contains(want), "{path}: {got}"),
+            (Err(got), Err(want)) => assert!(got.contains(want), "{path}: {got}"),
             (got, want) => panic!("{path}: got {got:?}, want {want:?}"),
         }
     }
@@ -59,7 +59,7 @@ fn read_from(root: &Path, kind: EmbedKind, path: &str) -> Result<Embedded, Strin
     let main = root.join("src/main.kav").to_string_lossy().to_string();
     let mut found = read(&[call(kind, path)], |_| main.as_str());
     match found.errors.pop() {
-        Some((_, (_, why))) => Err(why),
+        Some((_, why)) => Err(why),
         None => Ok(found.embedded.remove(&(0, 1)).unwrap()),
     }
 }

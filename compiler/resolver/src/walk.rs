@@ -379,7 +379,7 @@ impl Resolver {
                     }
                     None => self.error(
                         name.span,
-                        Code::TypeMismatch,
+                        Code::UnknownName,
                         format!("module `{}` has no variant `{}`", first.name, name.name),
                     ),
                 }
@@ -393,7 +393,7 @@ impl Resolver {
                 }
                 None if union.is_some() => self.error(
                     name.span,
-                    Code::TypeMismatch,
+                    Code::UnknownName,
                     format!("`{}` has no variant `{}`", first.name, name.name),
                 ),
                 None => {}
@@ -417,7 +417,7 @@ impl Resolver {
                 Code::Style, format!("`{name}` is not a variant of any type: a name with a capital letter here is read as a variant; a value's name is snake_case, as `{value}` (spec 1.5)"),
             );
         } else {
-            self.unknown(first, Code::TypeMismatch, "is not a variant of any type");
+            self.unknown(first, "is not a variant of any type");
         }
     }
 }

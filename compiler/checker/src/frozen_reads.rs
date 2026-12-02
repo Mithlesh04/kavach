@@ -62,12 +62,12 @@ impl Checker<'_> {
                         p.value
                     ),
                 ),
-                // "a plain type is written": `style`, unless the reason is
-                // about a name that isn't there.
+                // A frozen value where a plain type is written: the wrong
+                // type, unless the reason is a name that isn't there.
                 Some(_) => (
                     match why_code {
                         Code::UnknownName => Code::UnknownName,
-                        _ => Code::Style,
+                        _ => Code::TypeMismatch,
                     },
                     format!(
                         "`{}` is frozen, so it goes where a plain type is written only to a function that only reads that parameter, and `{callee}` {why}: pass {fix}, or make the parameter a `Frozen<…>` (spec 2.20)",

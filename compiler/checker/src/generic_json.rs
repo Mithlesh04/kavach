@@ -12,7 +12,7 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
-use kavach_ast::Span;
+use kavach_ast::{Code, Span};
 use kavach_resolver::DefId;
 use std::collections::{HashMap, HashSet};
 
@@ -29,10 +29,10 @@ impl Checker<'_> {
             if params.is_empty() {
                 // Known only now, after the call was checked.
                 let t = self.inf.resolve(&ty);
-                if let Some((code, why)) = self.not_decodable(&t)
+                if let Some(why) = self.not_decodable(&t)
                     && !self.errors.iter().any(|e| e.span == span)
                 {
-                    self.error(span, code, why);
+                    self.error(span, Code::TypeMismatch, why);
                 }
             }
             reads.entry(f).or_default().extend(params);
@@ -60,7 +60,7 @@ impl Checker<'_> {
                         let call = format!("`{name}`, which reads its type from JSON,");
                         self.check_decode_access(&t, *span, &call);
                     }
-                    let Some((code, why)) = self.not_decodable(&t) else {
+                    let Some(why) = self.not_decodable(&t) else {
                         continue;
                     };
                     if reported.insert((span.start, *param)) {
@@ -70,7 +70,7 @@ impl Checker<'_> {
                         );
                         self.error(
                             *span,
-                            code, format!("`{name}` reads its `{param_name}` from JSON, and here that is `{}`: {why}", self.show(&t)),
+                            Code::TypeMismatch, format!("`{name}` reads its `{param_name}` from JSON, and here that is `{}`: {why}", self.show(&t)),
                         );
                     }
                 }

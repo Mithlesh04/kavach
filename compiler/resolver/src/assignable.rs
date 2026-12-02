@@ -66,7 +66,7 @@ impl Resolver {
                     ),
                 ),
                 Some(_) => (
-                    Code::TypeMismatch,
+                    Code::CannotChange,
                     format!("`{}` can't be assigned to", ident.name),
                 ),
             },

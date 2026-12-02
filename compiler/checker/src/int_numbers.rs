@@ -261,7 +261,7 @@ impl Checker<'_> {
     pub(crate) fn not_built_numbers(&mut self, what: &str, span: Span) {
         let (code, message) = match what {
             "Int" | "UInt" => (Code::Check, "`Int<bits: n>`, `UInt<bits: n>` and `Int<range: …>` are not built yet: use `Int8` … `UInt64` (spec 2.1)".to_string()),
-            "Decimal" => (Code::TypeMismatch, "`Decimal<digits: …, places: …>` is not built yet: use `Decimal` (spec 2.1)".to_string()),
+            "Decimal" => (Code::Check, "`Decimal<digits: …, places: …>` is not built yet: use `Decimal` (spec 2.1)".to_string()),
             "Tensor" => (Code::Check, "a tensor's `dims` and `shape` in its type are not built yet (spec 14.33)".to_string()),
             _ => (Code::Arguments, format!("`{what}` takes no numbers (spec 2.9)")),
         };

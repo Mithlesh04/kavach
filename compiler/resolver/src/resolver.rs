@@ -243,7 +243,7 @@ impl Resolver {
             Some(ids) if !ids.is_empty() => {
                 self.res.ambiguous.insert(ident.span.start, ids.to_vec());
             }
-            _ => self.unknown(ident, Code::UnknownName, "is not defined"),
+            _ => self.unknown(ident, "is not defined"),
         }
     }
 
@@ -267,13 +267,13 @@ impl Resolver {
                 }
                 self.res.uses.insert(ident.span.start, id);
             }
-            None => self.unknown(ident, Code::TypeMismatch, "is not a known type"),
+            None => self.unknown(ident, "is not a known type"),
         }
     }
 
     /// `ident` is not a name here: the message says `what`, and has `code`,
     /// unless the name is a habit from another language or is known later.
-    pub(crate) fn unknown(&mut self, ident: &Ident, code: Code, what: &str) {
+    pub(crate) fn unknown(&mut self, ident: &Ident, what: &str) {
         let name = &ident.name;
         if matches!(
             name.as_str(),
@@ -302,14 +302,14 @@ impl Resolver {
         } else {
             None
         };
-        let (code, message) = match known_later {
-            Some(message) => (Code::UnknownName, message),
+        let message = match known_later {
+            Some(message) => message,
             None => match self.suggest(name) {
-                Some(s) => (code, format!("`{name}` {what}; did you mean `{s}`?")),
-                None => (code, format!("`{name}` {what}")),
+                Some(s) => format!("`{name}` {what}; did you mean `{s}`?"),
+                None => format!("`{name}` {what}"),
             },
         };
-        self.error(ident.span, code, message);
+        self.error(ident.span, Code::UnknownName, message);
     }
 
     /// `len(xs)`, Python's way, for what Kavach writes as a method or a

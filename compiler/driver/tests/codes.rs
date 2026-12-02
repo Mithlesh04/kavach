@@ -92,3 +92,126 @@ fn a_missing_module_is_an_unknown_name() {
     );
     assert_eq!(first.code, "unknown-name");
 }
+
+/// The first error's code and text for `src`, compiled as `name`.
+fn first_error(src: &str, name: &str) -> (&'static str, String) {
+    let c = compile(src, name, Options::default());
+    let first = (c.messages.iter())
+        .find(|m| m.severity == Severity::Error)
+        .unwrap_or_else(|| panic!("no error for:\n{src}"));
+    (first.code, first.text.clone())
+}
+
+/// Messages whose code is the row of spec 13.6's table that says what
+/// they are about: each case is a program, words of its first error,
+/// and that error's code.
+#[test]
+fn each_message_has_the_code_its_kind_is_given_in_the_spec() {
+    let embeds = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tests/conformance/10-modules/main.kav")
+        .to_string_lossy()
+        .to_string();
+    let cases = [
+        (
+            "fn f(x: Shap) {}\n\nfn main() {}\n",
+            "is not a known type",
+            "unknown-name",
+        ),
+        (
+            "fn main() {\n    match 1 {\n        Missing => print(1)\n        _ => print(2)\n    }\n}\n",
+            "is not a variant of any type",
+            "unknown-name",
+        ),
+        (
+            "type Color = Red | Green\n\nfn main() {\n    match Color.Red {\n        Color.Blue => print(1)\n        _ => print(2)\n    }\n}\n",
+            "has no variant",
+            "unknown-name",
+        ),
+        (
+            "fn f() {}\n\nfn main() {\n    f = 1\n}\n",
+            "can't be assigned to",
+            "cannot-change",
+        ),
+        (
+            "type Color = Red | Red\n\nfn main() {}\n",
+            "already a variant of",
+            "duplicate",
+        ),
+        (
+            "type P {\n    x: Int\n    x: Int\n}\n\nfn main() {}\n",
+            "declared twice",
+            "duplicate",
+        ),
+        (
+            "fn main() {\n    print((x: 1, x: 2))\n}\n",
+            "written twice",
+            "duplicate",
+        ),
+        (
+            "fn f(p: (x: Int, x: Int)) {}\n\nfn main() {}\n",
+            "written twice",
+            "duplicate",
+        ),
+        (
+            "type B {\n    n: Int\n\n    fn size(self) -> Int { self.n }\n    fn size(self) -> Int { self.n }\n}\n\nfn main() {}\n",
+            "written twice",
+            "duplicate",
+        ),
+        (
+            "fn main() {\n    print(Int.max)\n}\n",
+            "isn't Kavach",
+            "not-kavach",
+        ),
+        (
+            "fn main() {\n    print(Int.size)\n}\n",
+            "has no `size`",
+            "no-field",
+        ),
+        (
+            "fn f(d: Decimal<digits: 5, places: 2>) {}\n\nfn main() {}\n",
+            "not built yet",
+            "check",
+        ),
+        (
+            "use std.json\n\nfn main() ! Error {\n    print(try json.decode<fn(Int) -> Int>(\"1\"))\n}\n",
+            "can't be read from JSON",
+            "type-mismatch",
+        ),
+        (
+            "fn keep(xs: [Int]) -> [Int] {\n    xs\n}\n\nfn main() {\n    print(keep([1].freeze()))\n}\n",
+            "where a plain type is written",
+            "type-mismatch",
+        ),
+        (
+            "fn main() {\n    print(embed(\"\"))\n}\n",
+            "the path is empty",
+            "embedded-file",
+        ),
+        (
+            "fn main() {\n    print(embed_dir(\"README.md\"))\n}\n",
+            "`embed_dir` takes a folder",
+            "embedded-file",
+        ),
+    ];
+    for (src, words, code) in cases {
+        let (got, text) = first_error(src, &embeds);
+        assert!(text.contains(words), "{text}\n{src}");
+        assert_eq!(got, code, "{text}");
+    }
+}
+
+/// A test file with no module beside it is `check`: none of 13.6's
+/// other rows is about it.
+#[test]
+fn a_test_file_with_no_module_is_another_kind() {
+    use kavach_driver::Source;
+    let sources = vec![
+        Source::single("main.kav", "fn main() {}\n"),
+        Source::single("orders.test.kav", "test \"t\" {\n    assert 1 == 1\n}\n"),
+    ];
+    let c = kavach_driver::compile_sources(sources, Options::default());
+    let first = (c.messages.iter()).find(|m| m.severity == Severity::Error);
+    let first = first.expect("an error");
+    assert!(first.text.contains("holds the tests of"), "{}", first.text);
+    assert_eq!(first.code, "check");
+}

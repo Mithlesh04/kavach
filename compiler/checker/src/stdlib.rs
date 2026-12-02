@@ -408,8 +408,8 @@ impl Checker<'_> {
                     );
                     return Some(Ty::Error);
                 };
-                if let Some((code, why)) = self.not_decodable(&t) {
-                    self.error(span, code, why);
+                if let Some(why) = self.not_decodable(&t) {
+                    self.error(span, Code::TypeMismatch, why);
                 }
                 self.check_decode_access(&t, span, &format!("`json.{name}`"));
                 self.json_reads.push((self.current_fn, t.clone(), span));
