@@ -254,6 +254,10 @@ pub struct Checked {
     /// chose (`op_impls.rs`): by the operator's or index's key, or by a
     /// method call's name.
     pub chosen: HashMap<(u32, u32), String>,
+    /// The declared method each method call reached (`order.label()`,
+    /// `Order.new()`), by where the call's method name starts: as the
+    /// resolver's uses, for an editor. Built-in methods aren't here.
+    pub method_calls: HashMap<u32, DefId>,
     /// `Tensor<U>(t)` calls, and the numbers given where a tensor is asked
     /// for, with the tensor type each becomes (spec 14.33).
     pub tensor_casts: HashSet<(u32, u32)>,
@@ -458,6 +462,7 @@ pub fn check(file: &File, resolution: &Resolution, options: Options) -> Checked 
         user_index: std::mem::take(&mut checker.user_index),
         table_columns,
         chosen: std::mem::take(&mut checker.chosen),
+        method_calls: std::mem::take(&mut checker.method_calls),
         tensor_casts: std::mem::take(&mut checker.tensor_casts),
         as_tensors,
         drop_locals,

@@ -152,6 +152,9 @@ pub(crate) struct Checker<'a> {
     /// The method each operator, index or call chose among methods written
     /// more than once (`op_impls.rs`): by the use's key, or a call's name.
     pub(crate) chosen: HashMap<(u32, u32), String>,
+    /// The declared method each method call reached, by where the call's
+    /// method name starts (`order.label()`, `Order.new()`).
+    pub(crate) method_calls: HashMap<u32, DefId>,
     /// `Tensor<U>(t)` calls, and numbers given as tensors, by span
     /// (`std_tensor.rs`).
     pub(crate) tensor_casts: HashSet<(u32, u32)>,
@@ -369,6 +372,7 @@ impl<'a> Checker<'a> {
             operators: HashMap::new(),
             more_impls: HashMap::new(),
             chosen: HashMap::new(),
+            method_calls: HashMap::new(),
             tensor_casts: HashSet::new(),
             full_asks: HashSet::new(),
             as_tensors: HashMap::new(),
@@ -451,17 +455,6 @@ impl<'a> Checker<'a> {
             message: message.into(),
             span,
         });
-    }
-
-    /// `what` works on raw memory: only inside `unsafe { … }` (spec 6.4).
-    pub(crate) fn need_unsafe(&mut self, what: &str, span: Span) {
-        if self.in_unsafe == 0 {
-            self.error(
-                span,
-                Code::Unsafe,
-                format!("{what} works on raw memory: use it inside `unsafe {{ … }}` (spec 6.4)"),
-            );
-        }
     }
 
     pub(crate) fn fresh(&mut self) -> Ty {

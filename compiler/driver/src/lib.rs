@@ -98,6 +98,9 @@ pub struct Compiled {
     pub spawn_parts: std::collections::HashSet<(u32, u32)>,
     /// The type of every checked expression, by span `(start, end)`.
     pub expr_types: HashMap<(u32, u32), Ty>,
+    /// The declared method each method call reached, by where the call's
+    /// method name starts (`kavach_checker::Checked::method_calls`).
+    pub method_calls: HashMap<u32, kavach_resolver::DefId>,
     /// `std.reflect`'s lists as JSON, and `has_member`'s answers, by call
     /// span (spec 14.32).
     pub reflect_texts: HashMap<(u32, u32), String>,
@@ -457,6 +460,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         gpu_pipelines: checked.gpu_pipelines,
         spawn_parts: checked.spawn_parts,
         expr_types: checked.expr_types,
+        method_calls: checked.method_calls,
         reflect_texts: checked.reflect_texts,
         reflect_bools: checked.reflect_bools,
         embedded: embeds.embedded,

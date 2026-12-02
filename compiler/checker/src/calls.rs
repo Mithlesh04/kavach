@@ -276,6 +276,7 @@ impl Checker<'_> {
                     .cloned();
                 match sig {
                     Some(sig) if !sig.has_self || kind == DefKind::Capability => {
+                        self.method_calls.extend(sig.def.map(|d| (name.span.start, d)));
                         self.check_method_access(def, &sig, name);
                         // A capability call needs that method (spec 8.2).
                         if kind == DefKind::Capability {

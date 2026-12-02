@@ -12,6 +12,17 @@ use kavach_ast::Code;
 use kavach_ast::*;
 
 impl Checker<'_> {
+    /// `what` works on raw memory: only inside `unsafe { … }` (spec 6.4).
+    pub(crate) fn need_unsafe(&mut self, what: &str, span: Span) {
+        if self.in_unsafe == 0 {
+            self.error(
+                span,
+                Code::Unsafe,
+                format!("{what} works on raw memory: use it inside `unsafe {{ … }}` (spec 6.4)"),
+            );
+        }
+    }
+
     /// `*p`: the value pointer `p` points at.
     pub(crate) fn deref(&mut self, x: &Expr) -> Ty {
         let t = self.value(x, None);

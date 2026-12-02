@@ -84,7 +84,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/slicing.rs` | Indexing and slicing (spec 2.19): `x[#k]`, `x[start:end:step]`, `x[i, j]`, and the forms that are errors (`xs[-1]`) |
 | `src/user_index.rs` | `Index`, `IndexSet` and `Slice` for a program's own types (spec 2.16, decision 0134) |
 | `src/list_keys.rs` | Indexing a program's own type with a key of any length, `t[1, #1]`, or with more than one `Index` (spec 2.16, decision 0136) |
-| `src/pointers.rs` | C's pointer syntax on `Ptr<T>` (spec 6.4): `*p`, `p[i]` and `p + n`, only inside `unsafe` |
+| `src/pointers.rs` | C's pointer syntax on `Ptr<T>` (spec 6.4): `*p`, `p[i]` and `p + n`, only inside `unsafe`; and the check that raw memory is used only there |
 | `src/patterns.rs` | Patterns, `if`/`match` branches |
 | `src/coverage.rs` | Whether a `match`'s arms cover each case: variants and records, nested ones and an optional's too (spec 4.3) |
 | `src/record_patterns.rs` | Record patterns, `Customer(name, age)`: their fields' types and who may name them (spec 4.3) |
@@ -154,6 +154,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `tests/int_types.rs` | `Int<bits: n>`, `UInt<bits: n>` and `Int<range: a..=b>` (spec 2.1): right code passes, and each mistake gets its message |
 | `tests/std_messages.rs` | Messages in programs that use the standard library, compiled with it as the driver adds it |
 | `tests/clock_reads.rs` | Which functions read the clock, through what they call; a function's examples don't count (spec 7.6, 11.5) |
+| `tests/method_calls.rs` | Which declared method each method call reaches (a type's own, an `extend`'s, an interface's, a static one), for an editor; built-in methods aren't recorded |
 | `tests/warnings.rs` | Warnings on the right line, and none where the code is fine (spec 1.8, 3.3, 5.2) |
 | `tests/from_other_languages.rs` | Habits from other languages (`===`, `null`, inheritance, `2nd_place`, …) get one clear error that says what Kavach does instead |
 | `tests/gpu_messages.rs` | A `gpu fn` calling a plain `fn` says whether it fits the GPU's rules, or what keeps it off; the checker lists each `gpu.pipeline` call (15.3) |
