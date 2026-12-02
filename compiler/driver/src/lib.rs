@@ -30,7 +30,6 @@ mod std_modules;
 mod std_table;
 mod tables;
 mod tensors;
-pub mod times;
 mod type_unions;
 mod variants;
 mod version;
@@ -305,7 +304,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         }
     }
     let src = src.as_str();
-    let mut clock = times::Clock::start();
+    let mut clock = kavach_times::Clock::start();
     let mut parsed = kavach_parser::parse(src);
     clock.lap("parse");
     let in_std = |at: u32| {

@@ -6,12 +6,12 @@
 //! program pays in compile time and size only for the functions it calls,
 //! not for every function of every module it has.
 
-use crate::ir::{ExprKind, FuncId, Function};
-use crate::walk::{any_in_block, exprs_mut};
+use kavach_kir::ir::{ExprKind, FuncId, Function};
+use kavach_kir::walk::{any_in_block, exprs_mut};
 
 /// Drops the functions no call or function value reaches from `roots`,
 /// renumbering the rest; gives the roots' new numbers.
-pub(crate) fn keep_reachable(functions: &mut Vec<Function>, roots: &[FuncId]) -> Vec<FuncId> {
+pub fn keep_reachable(functions: &mut Vec<Function>, roots: &[FuncId]) -> Vec<FuncId> {
     let reached = reached(functions, roots);
     // The new number of each function kept.
     let mut new_id = vec![FuncId::MAX; functions.len()];
@@ -39,7 +39,7 @@ pub(crate) fn keep_reachable(functions: &mut Vec<Function>, roots: &[FuncId]) ->
 
 /// Whether each function is reached from `roots` by calls and function
 /// values.
-pub(crate) fn reached(functions: &[Function], roots: &[FuncId]) -> Vec<bool> {
+pub fn reached(functions: &[Function], roots: &[FuncId]) -> Vec<bool> {
     let mut reached = vec![false; functions.len()];
     let mut todo = roots.to_vec();
     for r in roots {
@@ -62,7 +62,7 @@ pub(crate) fn reached(functions: &[Function], roots: &[FuncId]) -> Vec<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ir::{Block, Expr, Stmt, Type};
+    use kavach_kir::ir::{Block, Expr, Stmt, Type};
 
     fn calling(name: &str, callees: &[FuncId]) -> Function {
         let stmts = callees

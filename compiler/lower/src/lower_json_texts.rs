@@ -7,10 +7,10 @@
 //! them. The runtime reads each text by its field's type
 //! (`runtime/native/src/rt_json_texts.rs`).
 
-use crate::ir::{self, ExprKind as K, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Type};
 
 impl<'a> Lowerer<'a> {
     pub(crate) fn json_texts_call(

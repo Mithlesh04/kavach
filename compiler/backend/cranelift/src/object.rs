@@ -7,7 +7,7 @@
 //! (decision 0016).
 
 use crate::blobs::place_text;
-use crate::{compile, link, new_isa};
+use crate::{compile, new_isa};
 use cranelift_codegen::ir::{AbiParam, InstBuilder, types};
 use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};
 use cranelift_module::{
@@ -15,11 +15,12 @@ use cranelift_module::{
 };
 use cranelift_object::{ObjectBuilder, ObjectModule};
 use kavach_kir::{Program, encode_shapes};
+use kavach_link as link;
 use std::path::Path;
 
 /// Compiles `program` and writes the executable `out`, as `exe` asks.
 pub fn build(program: &Program, out: &Path, exe: link::Exe) -> Result<(), String> {
-    let mut clock = kavach_kir::times::Clock::start();
+    let mut clock = kavach_times::Clock::start();
     // Executables on Linux and macOS are position-independent.
     let isa = new_isa(!cfg!(windows))?;
     let builder = ObjectBuilder::new(isa.clone(), "kavach_program", default_libcall_names())
@@ -33,7 +34,7 @@ pub fn build(program: &Program, out: &Path, exe: link::Exe) -> Result<(), String
     crate::unwind::write(&mut product, &*isa, unwinds)?;
     let bytes = product.emit().map_err(|e| e.to_string())?;
 
-    let dir = crate::link::build_folder("kavach-build");
+    let dir = link::build_folder("kavach-build");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let object = dir.join(if cfg!(windows) {
         "program.obj"

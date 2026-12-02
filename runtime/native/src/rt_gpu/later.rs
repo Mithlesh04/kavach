@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Reductions a loop doesn't wait for (spec 15.2, decision 0067): the
-//! runtime side of the code `compiler/kir/src/gpu_later.rs` makes. Each
+//! runtime side of the code `compiler/passes/src/gpu_later.rs` makes. Each
 //! round's reduction goes into the GPU's queue, and into a queue here. The
 //! program takes the oldest out, with `GpuLaterNext`, only when too much is
 //! under way, or the newest must run on the CPU, or the loop has ended; so

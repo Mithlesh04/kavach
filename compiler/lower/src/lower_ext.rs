@@ -6,11 +6,11 @@
 //! and rings with `extend<T> [T]` (spec 2.5). Those are made once per item
 //! type when called, as generic functions are (`lower_generic.rs`).
 
-use crate::ir::{self, ExprKind as K, Type};
 use crate::lower::{Lowered, Lowerer, Owner};
 use crate::types::prim_type;
 use kavach_ast::{self as ast, TypeKind};
 use kavach_checker::Ty;
+use kavach_kir::ir::{self, ExprKind as K, Type};
 use kavach_resolver::DefKind;
 use std::collections::HashMap;
 

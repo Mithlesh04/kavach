@@ -13,9 +13,9 @@
 //! The interpreter does the same as a panic leaves such a call
 //! (`interp/src/panic_places.rs`), so both give the same line.
 
-use crate::ir::*;
-use crate::rt_op::RtOp;
-use crate::walk::{Part, any_expr, any_in_block, parts, stmt_parts};
+use kavach_kir::RtOp;
+use kavach_kir::ir::*;
+use kavach_kir::walk::{Part, any_expr, any_in_block, parts, stmt_parts};
 
 /// Marks the calls in `functions` of library functions that can panic.
 /// A function from line `std_from` of the program on is the library's.

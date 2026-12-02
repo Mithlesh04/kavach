@@ -17,11 +17,13 @@
 //! running agent; for each agent and method, the guarded call
 //! (`lower_guard.rs`).
 
-use crate::ir::{self, Block, ExprKind as K, FieldShape, FuncId, Shape, Stmt, Type, VariantShape};
 use crate::lower::{Lowered, Lowerer, Owner};
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, AgentDecl, AgentMember, CapabilityDecl, ItemKind, TypeKind};
 use kavach_checker::Ty;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{
+    self, Block, ExprKind as K, FieldShape, FuncId, Shape, Stmt, Type, VariantShape,
+};
 use kavach_resolver::{DefId, DefKind};
 use kavach_runtime_core::json::{self, Tree};
 use std::collections::{BTreeMap, HashMap};

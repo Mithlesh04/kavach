@@ -16,11 +16,11 @@
 //! returns (spec 9.2): `join_tasks` wraps it in one that marks, calls it,
 //! and waits for the tasks spawned after the mark.
 
-use crate::ir::{self, Block, ExprKind as K, FuncId, Function, Local, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
-use crate::walk::any_in_block;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, FuncId, Function, Local, Shape, Stmt, Type};
+use kavach_kir::walk::any_in_block;
 
 mod args;
 mod body;

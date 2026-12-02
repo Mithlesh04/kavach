@@ -14,10 +14,10 @@
 //!   is the loop's, which `try` or `catch` around the call then reads
 //!   (`pending_error`, taken by `outcome`).
 
-use crate::ir::{self, Block, ExprKind as K, FuncId, Local, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, FuncId, Local, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// The error type the functions of function type `ty` can fail with.

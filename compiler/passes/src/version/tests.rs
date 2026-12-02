@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-use crate::ir::*;
+use kavach_kir::ir::*;
 
 /// For the loop versioned in program `src` (all passes run; `work` may be
 /// inlined): the checks in its first copy, the signed `%`s left there,
 /// and the checks in the loop as written, the last `else`.
 fn versioned(src: &str) -> Option<(usize, usize, usize)> {
     let c = kavach_driver::compile(src, "t.kav", Default::default());
-    let program = crate::lower(&c).expect("lowers");
+    let program = kavach_lower::lower(&c).expect("lowers");
     let all = Block {
         stmts: (program.functions.iter())
             .map(|f| {
@@ -23,7 +23,7 @@ fn versioned(src: &str) -> Option<(usize, usize, usize)> {
         value: None,
     };
     let (mut first, mut last) = (None, None);
-    crate::walk::any_in_block(&all, &mut |e| {
+    kavach_kir::walk::any_in_block(&all, &mut |e| {
         if let ExprKind::If(cond, fast, written) = &e.kind
             && is_version_guard(cond)
         {
@@ -34,7 +34,7 @@ fn versioned(src: &str) -> Option<(usize, usize, usize)> {
     });
     let (fast, written) = (first?, last?);
     let mut signed = 0;
-    crate::walk::any_in_block(&fast, &mut |e| {
+    kavach_kir::walk::any_in_block(&fast, &mut |e| {
         signed += usize::from(matches!(e.kind, ExprKind::Binary(BinOp::Rem, ..)));
         false
     });

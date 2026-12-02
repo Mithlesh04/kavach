@@ -8,10 +8,10 @@
 //! on, as a task of `start`'s caller. A send of the same event joins it.
 //! The runtime half is `runtime/native/src/rt_replays.rs`.
 
-use crate::ir::{self, Block, ExprKind as K, FuncId, Local, Shape, Stmt, Type};
 use crate::lower::Lowerer;
 use crate::lower_agents::{expr, int, rt, when};
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, FuncId, Local, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// Runs event function `event` again, with `values` (the agent first,

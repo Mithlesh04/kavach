@@ -18,7 +18,7 @@
 //! `k` is within `1..=MAX_ROUNDS`, and the rounds bound `acc`.
 
 use super::MAX_ROUNDS;
-use crate::ir::*;
+use kavach_kir::ir::*;
 
 /// The counted loop for a recursion with condition `c` (choosing the
 /// base case, or the recursive one when `flipped`), base case `base`,
@@ -78,7 +78,7 @@ pub(super) fn counted(
             stmts: Vec::new(),
             value: Some(Box::new(v.clone())),
         };
-        crate::walk::locals_mut(&mut b, &mut |l| {
+        kavach_kir::walk::locals_mut(&mut b, &mut |l| {
             if *l == p {
                 *l = to;
             }

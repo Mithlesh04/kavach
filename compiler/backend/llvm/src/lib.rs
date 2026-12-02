@@ -46,11 +46,7 @@ pub enum NotBuilt {
 }
 
 /// Compiles `program` and writes the executable `out`, as `exe` asks.
-pub fn build(
-    program: &Program,
-    out: &Path,
-    exe: kavach_backend_cranelift::Exe,
-) -> Result<(), NotBuilt> {
+pub fn build(program: &Program, out: &Path, exe: kavach_link::Exe) -> Result<(), NotBuilt> {
     if let Some(what) = check::unsupported(program) {
         // `KAVACH_LLVM_IR=1` (below) also says why LLVM isn't used.
         if std::env::var_os("KAVACH_LLVM_IR").is_some() {
@@ -61,14 +57,14 @@ pub fn build(
     let bin = tools().ok_or_else(|| {
         NotBuilt::Unsupported("LLVM's tools (`rustup component add llvm-tools`)".into())
     })?;
-    let mut clock = kavach_kir::times::Clock::start();
+    let mut clock = kavach_times::Clock::start();
     let ir = emit(program);
     // For work on the compiler: `KAVACH_LLVM_IR=1` prints the IR before
     // LLVM optimizes it (like `KAVACH_CLIF` for Cranelift).
     if std::env::var_os("KAVACH_LLVM_IR").is_some() {
         eprintln!("{ir}");
     }
-    let dir = kavach_backend_cranelift::build_folder("kavach-llvm");
+    let dir = kavach_link::build_folder("kavach-llvm");
     let built = compile(&bin, &dir, &ir, out, &c_libraries(program), exe, &mut clock);
     let _ = std::fs::remove_dir_all(&dir);
     built.map_err(NotBuilt::Failed)
@@ -156,8 +152,8 @@ fn compile(
     ir: &str,
     out: &Path,
     libs: &[String],
-    exe: kavach_backend_cranelift::Exe,
-    clock: &mut kavach_kir::times::Clock,
+    exe: kavach_link::Exe,
+    clock: &mut kavach_times::Clock,
 ) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let (ll, bc) = (dir.join("program.ll"), dir.join("program.bc"));
@@ -181,7 +177,7 @@ fn compile(
     run(llc.arg(&bc).arg("-o").arg(&object))?;
     // LLVM's code generation: writing the IR, `opt` and `llc`.
     clock.lap("codegen");
-    let linked = kavach_backend_cranelift::link(&object, out, libs, exe);
+    let linked = kavach_link::link(&object, out, libs, exe);
     clock.lap("link");
     linked
 }

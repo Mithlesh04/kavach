@@ -8,10 +8,10 @@
 //! them. `json.parse(text, max_depth: …)` takes its three limits as one
 //! list operand, defaults filled in, so the op keeps the usual operands.
 
-use crate::ir::{self, ExprKind as K, Shape, Type};
 use crate::lower::{Lowered, Lowerer, Owner};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
 use kavach_runtime_core::json::Limits;
 
 /// A placeholder of type `t`: 0, or no object for a heap type.

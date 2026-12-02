@@ -7,9 +7,9 @@
 //! a sealed value is `(value, key)`. Here the key is checked, and the
 //! value given back.
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// `{ let p = f; check p[1] == k; p[0] }`.

@@ -10,11 +10,11 @@
 //! entry instead of the program when it is a child (`process_starts`).
 //! The runtime's side is `runtime/native/src/rt_process.rs`.
 
-use crate::ir::{self, Block, ExprKind as K, Function, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
 use kavach_checker::Ty;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, Function, Shape, Stmt, Type};
 
 fn at(kind: K, ty: Type, line: u32) -> ir::Expr {
     ir::Expr { kind, ty, line }

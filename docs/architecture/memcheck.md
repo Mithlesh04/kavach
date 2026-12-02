@@ -30,7 +30,7 @@ The cargo feature `memcheck` of `kavach-runtime-native` turns all three off: eve
 
 ### Linking a checked runtime
 
-`kavach build` links with `$CC` and takes the runtime library from `KAVACH_RUNTIME_LIB` ([`link.rs`](../../compiler/backend/cranelift/src/link.rs)). The script points both at its own: a linker that drops `-s`, so a report names functions, and adds the sanitizer's run-time library from the nightly Rust (`librustc-nightly_rt.asan.a`, `…tsan.a`). Only the runtime is instrumented; the program's own generated code is not.
+`kavach build` links with `$CC` and takes the runtime library from `KAVACH_RUNTIME_LIB` ([`link.rs`](../../compiler/link/src/link.rs)). The script points both at its own: a linker that drops `-s`, so a report names functions, and adds the sanitizer's run-time library from the nightly Rust (`librustc-nightly_rt.asan.a`, `…tsan.a`). Only the runtime is instrumented; the program's own generated code is not.
 
 ## What the checkers found
 

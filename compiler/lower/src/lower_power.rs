@@ -6,9 +6,9 @@
 //! uses, whole numbers through `IntPow`, which panics when the result
 //! doesn't fit the type, as `*` does.
 
-use crate::ir::{self, ExprKind as K, Type};
 use crate::lower::Lowerer;
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Type};
 
 impl Lowerer<'_> {
     pub(crate) fn power(&self, l: ir::Expr, r: ir::Expr, line: u32) -> ir::Expr {

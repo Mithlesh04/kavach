@@ -8,8 +8,8 @@
 //! keep a program from building (decision 0024).
 
 use crate::Unsupported;
-use crate::ir::{self, FuncId, Type};
 use crate::lower::{Lowered, Lowerer};
+use kavach_kir::ir::{self, FuncId, Type};
 
 /// Lowers every function in `l.fns` not lowered yet, in order, into
 /// `functions`, including those lowering adds on the way. One that can't
@@ -70,7 +70,7 @@ pub(crate) fn none_reached(
     roots: &[FuncId],
     failed: Vec<(FuncId, Unsupported)>,
 ) -> Lowered<()> {
-    let reached = crate::prune::reached(functions, roots);
+    let reached = kavach_passes::prune::reached(functions, roots);
     match failed.into_iter().find(|(id, _)| reached[*id as usize]) {
         Some((_, why)) => Err(why),
         None => Ok(()),
@@ -80,7 +80,7 @@ pub(crate) fn none_reached(
 #[cfg(test)]
 mod tests {
     use crate::Unsupported;
-    use crate::ir::{Block, Expr, ExprKind, Function, Stmt, Type};
+    use kavach_kir::ir::{Block, Expr, ExprKind, Function, Stmt, Type};
 
     /// A function whose body calls `calls`.
     fn function(calls: &[u32]) -> Function {

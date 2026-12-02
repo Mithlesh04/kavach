@@ -4,7 +4,7 @@
 
 //! `arena { … }` (spec 6.3): it waits for the tasks spawned in it, which
 //! may use its values, before it ends, as native code does
-//! (`compiler/kir/src/lower_arena.rs`).
+//! (`compiler/lower/src/lower_arena.rs`).
 
 use crate::interp::Interp;
 use crate::value::Eval;

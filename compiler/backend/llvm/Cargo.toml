@@ -10,11 +10,12 @@ publish = false
 [dependencies]
 kavach-kir = { path = "../../kir" }
 kavach-runtime-native = { path = "../../../runtime/native" }
-# Links the object file with the runtime library, as for Cranelift.
-kavach-backend-cranelift = { path = "../cranelift" }
+kavach-link = { path = "../../link" }
+kavach-times = { path = "../../times" }
 
 [dev-dependencies]
 kavach-driver = { path = "../../driver" }
+kavach-lower = { path = "../../lower" }
 
 [lints]
 workspace = true

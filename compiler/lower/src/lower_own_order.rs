@@ -10,9 +10,9 @@
 //! `compare` gives. The interpreter does the same
 //! (`interp/src/own_order.rs`).
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, FuncId, Local, Stmt, Type};
 use crate::lower::{Lowered, Lowerer, Owner};
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, FuncId, Local, Stmt, Type};
 
 fn at(kind: K, ty: Type, line: u32) -> ir::Expr {
     ir::Expr { kind, ty, line }

@@ -9,11 +9,13 @@
 //! text is made here, the same way the interpreter makes it
 //! (`compiler/interp/src/cli.rs`).
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, FieldShape, Local, Shape, Stmt, Type, UnOp};
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_errors::Outcome;
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, ExprKind, ItemKind, TypeBody, TypeKind};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{
+    self, BinOp, Block, ExprKind as K, FieldShape, Local, Shape, Stmt, Type, UnOp,
+};
 
 fn option(name: &str) -> String {
     name.replace('_', "-")

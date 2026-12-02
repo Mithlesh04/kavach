@@ -5,10 +5,10 @@
 //! Lowering data: calls and methods, records and variants, fields, and
 //! `match` with patterns.
 
-use crate::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_expr::wrap;
 use kavach_ast::{self as ast, ExprKind, ItemKind, TypeBody};
+use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 use kavach_resolver::{DefId, DefKind};
 
 /// What `construct_given` asks for each field: its value, by index and

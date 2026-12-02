@@ -6,9 +6,9 @@
 //! `self` and the types of a generic instance, its body, and the checks
 //! its contracts make.
 
-use crate::ir::{self, Stmt, Type};
 use crate::lower::{Lowered, Lowerer, Owner};
 use kavach_ast as ast;
+use kavach_kir::ir::{self, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     pub(crate) fn function(

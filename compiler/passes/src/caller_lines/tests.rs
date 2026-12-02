@@ -2,20 +2,20 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-use crate::ir::{Block, Expr, ExprKind, Program, Stmt, Type};
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{Block, Expr, ExprKind, Program, Stmt, Type};
 
 fn lowered(src: &str) -> Program {
     let c = kavach_driver::compile(src, "t.kav", Default::default());
     assert!(!c.has_errors(), "{}", c.render());
-    crate::lower(&c).expect("lowers")
+    kavach_lower::lower(&c).expect("lowers")
 }
 
 /// How many calls set the call line, in the whole program.
 fn marked(program: &Program) -> usize {
     let mut n = 0;
     for f in &program.functions {
-        crate::walk::any_in_block(&f.body, &mut |e| {
+        kavach_kir::walk::any_in_block(&f.body, &mut |e| {
             n += usize::from(matches!(e.kind, ExprKind::Rt(RtOp::CallLineSwap, _)));
             false
         });

@@ -6,9 +6,9 @@
 //! the list `[0, 1, …, n - 1]`, which a loop builds. The checker types a
 //! range a list method is called on as that list.
 
-use crate::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
+use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// The list `lo..hi` (`lo..=hi` when `inclusive`) of type `ty`.

@@ -14,10 +14,10 @@
 //!   holding such a block goes back to the depth it started at however it
 //!   ends (`scope_blocks` below, at the passes).
 
-use crate::ir::{self, ExprKind as K, Function, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Function, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     pub(crate) fn scoped(
@@ -202,7 +202,7 @@ pub(crate) fn scope_blocks(functions: &[Function]) -> Vec<usize> {
         )
     };
     (functions.iter().enumerate())
-        .filter(|(_, f)| crate::walk::any_in_block(&f.body, &mut |e| starts(e)))
+        .filter(|(_, f)| kavach_kir::walk::any_in_block(&f.body, &mut |e| starts(e)))
         .map(|(i, _)| i)
         .collect()
 }

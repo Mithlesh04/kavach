@@ -12,7 +12,7 @@
 //! A chunk function does nothing but arithmetic and loads and stores on
 //! buffers the loop owns, so the threads share no reference counts, no
 //! allocator and no runtime state. The compiler proves it before it makes
-//! a chunk: `eligible` and `reduction` in `compiler/kir/src/par/analyze.rs`
+//! a chunk: `eligible` and `reduction` in `compiler/passes/src/par/analyze.rs`
 //! take only bodies of arithmetic (`value_ok`), reads of lists the loop
 //! doesn't write, and stores `out[i]` at the loop's own index (`store_ok`)
 //! into lists the function made and never shared (`unshare`). So chunks
@@ -36,7 +36,7 @@ fn serial() -> bool {
 }
 
 /// A loop the pool is running: the chunk function, its captures by
-/// value (at most six, `compiler/kir/src/par/analyze.rs`), and how the
+/// value (at most six, `compiler/passes/src/par/analyze.rs`), and how the
 /// rounds are grabbed.
 #[derive(Clone, Copy)]
 struct Job {

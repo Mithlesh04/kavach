@@ -259,7 +259,7 @@ pub fn map_or_shared(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> 
     if op == RtOp::MapInsert {
         return insert(a, b, c, line);
     }
-    // Only a hint, for integer keys (`kir/src/prefetch.rs`).
+    // Only a hint, for integer keys (`passes/src/prefetch.rs`).
     if op == RtOp::MapPrefetch {
         if let Data::Map(t) = &*crate::heap::data(a).borrow() {
             t.prefetch_int(b as u64);

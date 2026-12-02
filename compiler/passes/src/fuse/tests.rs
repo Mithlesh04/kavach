@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 use super::fuse_loops;
-use crate::ir::*;
+use kavach_kir::ir::*;
 
 const LIST: Type = Type::Ref(0);
 
@@ -111,7 +111,7 @@ fn map_then_sum_becomes_one_loop_with_the_code_as_written_behind_it() {
     };
     // The fast block pushes nothing; the slow block is the code as written.
     let pushes = |b: &Block| {
-        crate::walk::any_in_block(b, &mut |e| {
+        kavach_kir::walk::any_in_block(b, &mut |e| {
             matches!(e.kind, ExprKind::Rt(RtOp::ListPush, _))
         })
     };
@@ -119,7 +119,7 @@ fn map_then_sum_becomes_one_loop_with_the_code_as_written_behind_it() {
     assert!(pushes(slow));
     assert!(matches!(slow.stmts[..], [Stmt::Let(1, _)]));
     // Its own locals are new ones.
-    assert!(!crate::walk::sets_local(fast, 2) && !crate::walk::sets_local(fast, 8));
+    assert!(!kavach_kir::walk::sets_local(fast, 2) && !kavach_kir::walk::sets_local(fast, 8));
 }
 
 #[test]
@@ -161,7 +161,7 @@ fn a_chain_written_as_one_expression_still_fuses() {
     let ExprKind::Fallback(fast, _) = &value.kind else {
         panic!("a fallback");
     };
-    assert!(!crate::walk::any_in_block(fast, &mut |e| {
+    assert!(!kavach_kir::walk::any_in_block(fast, &mut |e| {
         matches!(e.kind, ExprKind::Rt(RtOp::ListPush, _))
     }));
 }

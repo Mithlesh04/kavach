@@ -5,10 +5,10 @@
 //! Lowering expressions. Names, calls, data, `if`, `match`, errors and
 //! lambdas each have their own `lower_*.rs` file.
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type, UnOp};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, BinaryOp, ExprKind, StrPart, UnaryOp};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type, UnOp};
 
 /// What a missing type from the checker is reported as.
 pub(crate) const NO_TYPE: &str = "an expression the checker gave no type (a compiler bug)";

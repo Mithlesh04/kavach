@@ -7,10 +7,10 @@
 //! (`args.rs`), then `x`, given back or done.
 
 use super::at;
-use crate::ir::{Block, ExprKind as K, Function, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
 use kavach_checker::Ty;
+use kavach_kir::ir::{Block, ExprKind as K, Function, Stmt, Type};
 
 /// The parts read before the task, by span, with their types.
 pub(super) type Held = [((u32, u32), Type)];

@@ -19,8 +19,8 @@
 //! hold, so none of them can overflow.
 
 use super::{FACTOR, Plan};
-use crate::ir::*;
-use crate::walk::{exprs_mut, locals_mut};
+use kavach_kir::ir::*;
+use kavach_kir::walk::{exprs_mut, locals_mut};
 
 /// Makes KIR expressions at one line.
 struct At(u32);

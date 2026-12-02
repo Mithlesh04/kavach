@@ -1,6 +1,6 @@
 # compiler/backend/llvm (`kavach-backend-llvm`)
 
-Compiles KIR to optimized machine code through LLVM ([decision 0018](../../../docs/decisions/0018-llvm-backend-through-llvm-tools.md)): it writes the program as LLVM IR text, runs `opt -O3` and `llc` from rustup's `llvm-tools` component, and links the object file with the run-time library like the [Cranelift backend](../cranelift/README.md) does.
+Compiles KIR to optimized machine code through LLVM ([decision 0018](../../../docs/decisions/0018-llvm-backend-through-llvm-tools.md)): it writes the program as LLVM IR text, runs `opt -O3` and `llc` from rustup's `llvm-tools` component, and links the object file with the run-time library through [`link`](../../link/README.md), as the [Cranelift backend](../cranelift/README.md) does.
 
 `kavach build` uses it when LLVM's tools are installed (`rustup component add llvm-tools`) and the program uses only what this backend supports so far; otherwise it builds with Cranelift. `KAVACH_BACKEND=cranelift` forces Cranelift; `KAVACH_LLVM_BIN` points at another LLVM's `bin` folder.
 

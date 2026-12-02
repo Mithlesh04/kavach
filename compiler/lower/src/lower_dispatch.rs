@@ -7,11 +7,11 @@
 //! (`lower_guard.rs`), or fails with `Denied` when no agent that can make
 //! the call is running.
 
-use crate::ir::{self, Block, ExprKind as K, FuncId, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_agents::{Called, Synth, can_call, expr, int, rt, when};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, FuncId, Shape, Stmt, Type};
 use kavach_resolver::DefId;
 
 impl<'a> Lowerer<'a> {

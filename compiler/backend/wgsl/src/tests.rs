@@ -9,7 +9,7 @@ use kavach_kir::{ExprKind, RtOp, walk};
 /// The kernel text of the `map` in `src` (empty when the CPU runs it).
 pub(crate) fn kernel_of(src: &str) -> String {
     let c = kavach_driver::compile(src, "main.kav", Default::default());
-    let mut program = kavach_kir::lower(&c).expect("lowered");
+    let mut program = kavach_lower::lower(&c).expect("lowered");
     crate::attach(&mut program);
     let mut text = String::new();
     for f in &program.functions {
@@ -66,7 +66,7 @@ fn chained_maps_become_one_kernel() {
     // function on the first's result, with both closures' captures.
     let src = "gpu fn scale(x: Float32, k: Float32) -> Float32 {\n    x * k\n}\n\ngpu fn shift(x: Float32, d: Float32) -> Float32 {\n    x + d\n}\n\nfn main() {\n    let xs: [Float32] = [1.0]\n    const k: Float32 = 2.0\n    const d: Float32 = 0.5\n    print(xs.map(x => scale(x, k)).map(y => shift(y, d)))\n}\n";
     let c = kavach_driver::compile(src, "main.kav", Default::default());
-    let mut program = kavach_kir::lower(&c).expect("lowered");
+    let mut program = kavach_lower::lower(&c).expect("lowered");
     crate::attach(&mut program);
     let mut maps = 0;
     for f in &program.functions {
@@ -161,7 +161,7 @@ fn only_loops_that_surely_end_are_marked() {
 pub(crate) fn pipeline_of(src: &str) -> String {
     let c = kavach_driver::compile(src, "main.kav", Default::default());
     assert!(!c.has_errors(), "{}", c.render());
-    let mut program = kavach_kir::lower(&c).expect("lowered");
+    let mut program = kavach_lower::lower(&c).expect("lowered");
     crate::attach(&mut program);
     let mut text = String::new();
     for f in &program.functions {

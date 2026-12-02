@@ -8,10 +8,10 @@
 //! `compare` gives -1, 0 or 1, and 0 when neither comes first (a `NaN`).
 //! And compound assignment, `x op= v`.
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type, UnOp};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type, UnOp};
 
 impl<'a> Lowerer<'a> {
     /// `a.name(b)` (or `a.neg()`) on a number or text, with `values` the

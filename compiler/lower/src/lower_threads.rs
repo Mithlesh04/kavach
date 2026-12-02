@@ -9,11 +9,11 @@
 //! sums, which are applied when it is waited for, in round order. The
 //! interpreter does the same (`compiler/interp/src/on_threads.rs`).
 
-use crate::ir::{self, Block, ExprKind as K, Local, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast::rounds::{RoundWrites, round_writes};
 use kavach_ast::{self as ast, ExprKind, PatternKind};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, Local, Shape, Stmt, Type};
 
 fn at(kind: K, ty: Type, line: u32) -> ir::Expr {
     ir::Expr { kind, ty, line }

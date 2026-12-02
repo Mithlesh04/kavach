@@ -6,7 +6,7 @@
 //! op, its arguments as they are (spec 14). Functions that need more work
 //! (`json`, `time.sleep`, `crypto`, TLS) are lowered in `lower_std.rs`.
 
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
 
 /// The op for `module.name`, if it is one of these.
 pub(crate) fn std_op(module: &str, name: &str) -> Option<RtOp> {

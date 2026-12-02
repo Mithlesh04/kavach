@@ -11,9 +11,9 @@
 //! value and the error a failing function gives.
 
 use crate::Unsupported;
-use crate::ir::{self, ExprKind as K, FuncId, Shape, Stmt, Type, TypeId, type_code};
 use crate::lower::{Lowered, Lowerer, Owner};
 use kavach_ast::{ItemKind, Span};
+use kavach_kir::ir::{self, ExprKind as K, FuncId, Shape, Stmt, Type, TypeId, type_code};
 use kavach_resolver::DefId;
 
 impl Lowerer<'_> {

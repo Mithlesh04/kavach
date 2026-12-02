@@ -5,12 +5,12 @@
 //! Hooks (spec 3.11): a hook takes its id as one more parameter, after
 //! the written ones, which every call passes and `site_id()` reads.
 
-use crate::ir::{self, ExprKind as K, Type};
 use crate::lower::Lowerer;
 use crate::lower_agents::{int, rt};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
 use kavach_checker::SITE_STEP;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Type};
 
 impl Lowerer<'_> {
     /// The id a call of `f` at `span` passes, when `f` is a hook: the

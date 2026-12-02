@@ -7,9 +7,9 @@
 //! its local, left to right. A tuple written out on the right is never
 //! made: its values go straight into their locals.
 
-use crate::ir::{self, Local, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast::{self as ast, ExprKind};
+use kavach_kir::ir::{self, Local, Shape, Stmt, Type};
 
 /// Each place with the local that holds its value.
 type Held<'a> = Vec<(&'a ast::Expr, Local)>;

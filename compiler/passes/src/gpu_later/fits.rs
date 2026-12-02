@@ -6,9 +6,9 @@
 
 use super::{defined_in, mention_counts, one_statement, take_out_list};
 use crate::gpu_stay;
-use crate::ir::{Block, Expr, ExprKind as K, Local, Stmt};
-use crate::rt_op::RtOp;
-use crate::walk;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{Block, Expr, ExprKind as K, Local, Stmt};
+use kavach_kir::walk;
 use std::collections::HashSet;
 
 /// The locals set by a statement of this loop (not of a loop inside it)

@@ -21,7 +21,7 @@ use kavach_runtime_core::json::{self, Tree};
 /// How often an `ask` waiting for those under way looks again.
 const LOOK: std::time::Duration = std::time::Duration::from_millis(20);
 
-/// The verdict that checks the rule again (`compiler/kir/src/lower_guard.rs`).
+/// The verdict that checks the rule again (`compiler/lower/src/lower_guard.rs`).
 const AGAIN: i64 = 2;
 
 /// `AgentTokens`, `AgentCost`, `AgentLimit`, `AgentBound` and
@@ -97,7 +97,7 @@ pub(crate) fn run(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
 }
 
 /// Each model's name, `max_tokens` and price, from the text the compiler
-/// wrote (`compiler/kir/src/lower_ai.rs`).
+/// wrote (`compiler/lower/src/lower_ai.rs`).
 fn prices(tree: &Tree) -> Vec<(String, i64, Option<Price>)> {
     let Tree::Array(items) = tree else {
         return Vec::new();

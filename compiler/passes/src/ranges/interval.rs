@@ -5,7 +5,7 @@
 //! Ranges of integer values (`lo..=hi`), and what a branch condition
 //! says about a local's range.
 
-use crate::ir::*;
+use kavach_kir::ir::*;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) struct Range {

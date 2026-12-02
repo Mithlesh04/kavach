@@ -21,9 +21,9 @@
 //! Only lists and maps of at least `BIG` items are prefetched: smaller
 //! ones stay in the caches, where a prefetch is work for nothing.
 
-use crate::ir::*;
-use crate::rt_op::RtOp;
-use crate::walk::{any_expr, any_in_block, sets_local};
+use kavach_kir::RtOp;
+use kavach_kir::ir::*;
+use kavach_kir::walk::{any_expr, any_in_block, sets_local};
 
 /// How many rounds ahead the copy runs: measured on `benchmarks/lookups`
 /// (16 rounds gave 1.5×, 32 gave 1.66×, 64 no more).
@@ -311,13 +311,13 @@ fn int(n: i128, line: u32) -> Expr {
 
 #[cfg(test)]
 mod tests {
-    use crate::ir::*;
-    use crate::rt_op::RtOp;
-    use crate::walk::any_in_block;
+    use kavach_kir::RtOp;
+    use kavach_kir::ir::*;
+    use kavach_kir::walk::any_in_block;
 
     fn prefetches(src: &str) -> (bool, String) {
         let c = kavach_driver::compile(src, "main.kav", Default::default());
-        let p = crate::lower(&c).expect("lowers");
+        let p = kavach_lower::lower(&c).expect("lowers");
         let main = &p.functions[p.entry as usize];
         let found = any_in_block(&main.body, &mut |e| {
             matches!(

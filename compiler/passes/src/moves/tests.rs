@@ -10,7 +10,7 @@
 //! read after a move.
 
 use super::*;
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
 
 const LIST: Type = Type::Ref(0);
 
@@ -292,10 +292,10 @@ fn after(e: &Expr, moved: &mut Live, found: &mut Vec<String>, name: &str) {
 }
 
 /// The program at `src`, lowered with every pass.
-fn lowered(src: &str) -> crate::ir::Program {
+fn lowered(src: &str) -> kavach_kir::ir::Program {
     let c = kavach_driver::compile(src, "t.kav", Default::default());
     assert!(!c.has_errors(), "{}", c.render());
-    crate::lower(&c).expect("lowers")
+    kavach_lower::lower(&c).expect("lowers")
 }
 
 /// Named arguments in another order than the parameters, fields written

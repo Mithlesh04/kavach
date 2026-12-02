@@ -18,8 +18,8 @@
 //! `let`, even when the block is itself inside another loop.
 
 use super::interval::Range;
-use crate::ir::*;
-use crate::walk;
+use kavach_kir::ir::*;
+use kavach_kir::walk;
 
 /// What one round may add: `t = t + d` (or `- d`), with `d`.
 fn step(l: Local, value: &Expr) -> Option<(bool, &Expr)> {

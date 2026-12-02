@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Reads and writes through a `Ptr` (spec 6.4): one load or store at the
-//! address KIR worked out (`compiler/kir/src/lower_ptr.rs`), with no
+//! address KIR worked out (`compiler/lower/src/lower_ptr.rs`), with no
 //! checks, as in C.
 //!
 //! A volatile one (6.5) is an atomic load or store: Cranelift has no

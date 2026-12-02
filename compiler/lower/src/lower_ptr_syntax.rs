@@ -7,11 +7,11 @@
 //! the address. The same loads, stores and address arithmetic as
 //! `p.read(i)` and `p.write(i, v)` (`lower_ptr.rs`): no checks, as in C.
 
-use crate::ir::{self, ExprKind as K, FastOp, Type};
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_ptr::Fields;
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, FastOp, Type};
 
 fn at(kind: K, ty: Type, line: u32) -> ir::Expr {
     ir::Expr { kind, ty, line }

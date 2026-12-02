@@ -7,7 +7,7 @@
 //! order written, that the JSON fits; a `Json` member takes what the
 //! others don't, wherever it is written. An inline union is a union shape
 //! whose variants are its members, each holding the value as its one
-//! field (`compiler/kir/src/lower_members.rs`).
+//! field (`compiler/lower/src/lower_members.rs`).
 
 use crate::heap::release_slot;
 use crate::rt_json_decode::{Failed, decode_at, fixed, problems_noted, take_back_problems};

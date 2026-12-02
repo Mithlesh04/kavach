@@ -6,10 +6,10 @@
 //! until it is closed and empty.
 
 use super::{at, local};
-use crate::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// `for v in receive` (spec 9.4): `while true { let o = take(); if o

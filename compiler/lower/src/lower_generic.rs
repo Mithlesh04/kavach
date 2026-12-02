@@ -7,9 +7,9 @@
 //! functions, one for `Int` and one for `String`. Each copy is as fast as
 //! a function written for that type.
 
-use crate::ir::{self, ExprKind as K, FuncId, Shape, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast::{self as ast, TypeKind};
+use kavach_kir::ir::{self, ExprKind as K, FuncId, Shape, Type};
 use kavach_resolver::{DefId, DefKind};
 use std::collections::HashMap;
 

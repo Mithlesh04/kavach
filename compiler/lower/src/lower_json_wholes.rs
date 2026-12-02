@@ -9,10 +9,10 @@
 //! a *plan* of where they are, which the decoder walks beside the type
 //! (`runtime/native/src/rt_json_wholes.rs` describes its numbers).
 
-use crate::ir::Shape;
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
 use kavach_checker::Ty;
+use kavach_kir::ir::Shape;
 use kavach_resolver::{DefId, DefKind};
 use std::collections::{HashMap, HashSet};
 

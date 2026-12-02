@@ -2,16 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-use crate::ir::ExprKind;
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::ExprKind;
 
 /// How many of each op the program's `main` has.
 fn ops(src: &str, op: RtOp) -> usize {
     let c = kavach_driver::compile(src, "t.kav", Default::default());
-    let program = crate::lower(&c).expect("lowers");
+    let program = kavach_lower::lower(&c).expect("lowers");
     let main = &program.functions[program.entry as usize];
     let mut n = 0;
-    crate::walk::any_in_block(&main.body, &mut |e| {
+    kavach_kir::walk::any_in_block(&main.body, &mut |e| {
         n += usize::from(matches!(&e.kind, ExprKind::Rt(o, _) if *o == op));
         false
     });

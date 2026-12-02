@@ -7,7 +7,7 @@
 //! waits for until it ends or waits for a person. One that waits goes
 //! on as a task of `start`'s caller; a send of the same event joins it.
 //! Every one's outcome goes to the audit log. The code that calls these
-//! ops is made by `compiler/kir/src/lower_replay.rs`.
+//! ops is made by `compiler/lower/src/lower_replay.rs`.
 
 use crate::heap::{obj, release, retain, slots};
 use crate::rt_tasks::{ME, sched};

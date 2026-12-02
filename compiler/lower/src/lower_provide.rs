@@ -7,10 +7,10 @@
 //! ends, as a block given to a call is (`lower_scoped.rs`); `T.current()`
 //! is `ScopeProvided`. Both name the type by the key the checker gave it.
 
-use crate::ir::{self, ExprKind as K, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     pub(crate) fn provide(

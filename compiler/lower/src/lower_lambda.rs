@@ -7,11 +7,11 @@
 //! list, with the lambda's body in place, so it needs no closure object.
 //! Other function values are closures (`lower_closure.rs`).
 
-use crate::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, ExprKind};
 use kavach_checker::Ty;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 
 mod bodies;
 mod called;

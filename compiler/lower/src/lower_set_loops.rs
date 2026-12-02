@@ -6,10 +6,10 @@
 //! (spec 2.2): the list loop over its items, in insertion order
 //! (`lower_lambda.rs`); `map` and `filter` put the list made into a set.
 
-use crate::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 
 /// The set methods that walk it with a function.
 pub(crate) const SET_LOOPS: [&str; 8] = [

@@ -94,7 +94,7 @@ fn unshared_records_become_locals() {
     // 3 originals, 2 field locals per record, and a temporary per
     // stored field (two building p, one for the `SetField` value).
     assert_eq!(f.locals.len(), 3 + 4 + 3);
-    let heapy = crate::walk::any_in_block(&f.body, &mut |x| {
+    let heapy = kavach_kir::walk::any_in_block(&f.body, &mut |x| {
         matches!(
             x.kind,
             ExprKind::Record { .. } | ExprKind::GetField(..) | ExprKind::SetField(..)
@@ -220,7 +220,7 @@ fn a_fixed_list_read_at_constant_indexes_becomes_locals() {
     );
     // 2 + 3 elements + 3 store temporaries.
     assert_eq!(f.locals.len(), 8);
-    assert!(!crate::walk::any_in_block(&f.body, &mut |e| {
+    assert!(!kavach_kir::walk::any_in_block(&f.body, &mut |e| {
         matches!(e.kind, ExprKind::List(_) | ExprKind::Index(..))
     }));
 }

@@ -9,10 +9,10 @@
 //! read what was true before (Sakshi's S18: 20–40 ns a change, from a
 //! copy of the record each time).
 
-use crate::ir::{self, Local, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast::visit::{VisitMut, walk_expr};
 use kavach_ast::{self as ast, ExprKind};
+use kavach_kir::ir::{self, Local, Stmt, Type};
 use kavach_resolver::DefId;
 use std::collections::HashMap;
 

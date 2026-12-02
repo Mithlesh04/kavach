@@ -44,7 +44,7 @@ pub fn log_op(op: RtOp, a: i64, b: i64, c: i64) -> i64 {
 }
 
 /// The settings from the description the compiler wrote
-/// (`compiler/kir/src/lower_std.rs`).
+/// (`compiler/lower/src/lower_std.rs`).
 fn settings_of(text: &str) -> Settings {
     let d = Settings::default();
     let Ok(Tree::Object(fields)) = json::parse(text, &json::Limits::default()) else {

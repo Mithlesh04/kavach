@@ -7,10 +7,10 @@
 //! was compiled, made from constants where the literal is, as a text
 //! literal is. The checker doesn't run and the text isn't read.
 
-use crate::ir::{self, ExprKind as K, Shape, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
 use kavach_driver::Constant;
+use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
 
 impl<'a> Lowerer<'a> {
     /// The value of the tagged literal of type `ty` whose text is `args`,

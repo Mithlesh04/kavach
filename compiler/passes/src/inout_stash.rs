@@ -19,9 +19,9 @@
 //! can run (`drop_scopes.rs`), so a function a `drop` method could reach
 //! keeps its tuple too.
 
-use crate::ir::*;
-use crate::rt_op::RtOp;
-use crate::walk::{any_in_block, blocks_mut, exprs_mut};
+use kavach_kir::RtOp;
+use kavach_kir::ir::*;
+use kavach_kir::walk::{any_in_block, blocks_mut, exprs_mut};
 use std::collections::{HashMap, HashSet};
 
 /// The most `inout` values a function leaves in slots.

@@ -10,7 +10,7 @@
 //! and panics there (spec 3.8), and a check that fails in the loop (an
 //! overflow met in another order) reruns the code as written too.
 
-use crate::ir::*;
+use kavach_kir::ir::*;
 
 mod counted;
 
@@ -150,7 +150,7 @@ pub fn unrecurse(fid: FuncId, f: &mut Function) {
             stmts: Vec::new(),
             value: Some(Box::new(e.clone())),
         };
-        crate::walk::locals_mut(&mut b, &mut |l| {
+        kavach_kir::walk::locals_mut(&mut b, &mut |l| {
             if let Some(i) = params.iter().position(|p| p == l) {
                 *l = copies[i];
             }
@@ -362,7 +362,10 @@ mod tests {
         // The bug (2026-11-04): the loop counted `n` down in place, so
         // when it gave up, the code as written started from where it
         // stopped, and `depth(60_000_000)` gave 10,000,001.
-        assert!(!crate::walk::sets_local(fast, 0), "the loop changes `n`");
+        assert!(
+            !kavach_kir::walk::sets_local(fast, 0),
+            "the loop changes `n`"
+        );
     }
 
     /// The halves of `f` after `unrecurse`: the loop, and the code as
@@ -372,15 +375,15 @@ mod tests {
         let Some(ExprKind::Fallback(fast, slow)) = f.body.value.map(|v| v.kind) else {
             panic!("a fallback");
         };
-        assert!(crate::walk::any_in_block(&fast, &mut |x| matches!(
+        assert!(kavach_kir::walk::any_in_block(&fast, &mut |x| matches!(
             x.kind,
             ExprKind::Int(MAX_ROUNDS)
         )));
-        assert!(!crate::walk::any_in_block(&fast, &mut |x| matches!(
+        assert!(!kavach_kir::walk::any_in_block(&fast, &mut |x| matches!(
             x.kind,
             ExprKind::Call(..)
         )));
-        assert!(crate::walk::any_in_block(&slow, &mut |x| matches!(
+        assert!(kavach_kir::walk::any_in_block(&slow, &mut |x| matches!(
             x.kind,
             ExprKind::Call(0, _)
         )));
@@ -406,7 +409,7 @@ mod tests {
     fn another_adding_recursion_becomes_a_bounded_loop() {
         // `down(n - 2)`: no counted loop, a `while` with a round bound.
         let mut f = down();
-        crate::walk::exprs_mut(&mut f.body, &mut |e| {
+        kavach_kir::walk::exprs_mut(&mut f.body, &mut |e| {
             if let ExprKind::Binary(BinOp::Sub, _, k) = &mut e.kind {
                 k.kind = ExprKind::Int(2);
             }

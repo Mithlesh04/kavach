@@ -10,10 +10,10 @@
 //! gives nothing, can't fail and has one `inout` parameter returns that
 //! value itself, with no tuple to make on the heap (Sakshi's S11).
 
-use crate::ir::{self, Block, ExprKind as K, FuncId, Local, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::walk::blocks_mut;
 use kavach_ast as ast;
+use kavach_kir::ir::{self, Block, ExprKind as K, FuncId, Local, Shape, Stmt, Type};
+use kavach_kir::walk::blocks_mut;
 
 /// A call with `inout` parameters: their positions and names, the call's
 /// arguments, the `inout` values' types and the call's own type.
@@ -369,7 +369,7 @@ impl<'a> Lowerer<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::ir::{ExprKind, Shape, Type};
+    use kavach_kir::ir::{ExprKind, Shape, Type};
 
     /// A function that gives nothing, can't fail and has one `inout`
     /// parameter returns that value itself: no tuple is made (S11).
@@ -379,8 +379,9 @@ mod tests {
         let c = kavach_driver::compile(src, "t.kav", Default::default());
         let program = crate::lower(&c).expect("lowers");
         for f in &program.functions {
-            let tuples =
-                crate::walk::any_in_block(&f.body, &mut |e| matches!(e.kind, ExprKind::Tuple(_)));
+            let tuples = kavach_kir::walk::any_in_block(&f.body, &mut |e| {
+                matches!(e.kind, ExprKind::Tuple(_))
+            });
             assert!(!tuples, "{}: {:#?}", f.name, f.body);
             if let Type::Ref(id) = f.ret {
                 assert!(

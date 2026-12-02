@@ -293,7 +293,7 @@ fn main() {
 }
 ";
         let c = kavach_driver::compile(src, "main.kav", Default::default());
-        let program = kavach_kir::lower(&c).expect("lowers");
+        let program = kavach_lower::lower(&c).expect("lowers");
         let ir = crate::emit(&program);
         assert!(ir.contains("invoke void @kv_bad_index("), "{ir}");
         assert!(ir.contains("kv_unwind:"), "{ir}");

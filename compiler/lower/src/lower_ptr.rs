@@ -9,11 +9,11 @@
 //! backends load or store there in one instruction; `p.read_volatile()`
 //! and `p.write_volatile(v)` (6.5) at `p`, with volatile ones.
 
-use crate::ir::{self, Block, ExprKind as K, FastOp, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
 use kavach_checker::Ty;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, FastOp, Shape, Stmt, Type};
 
 fn at(kind: K, ty: Type, line: u32) -> ir::Expr {
     ir::Expr { kind, ty, line }

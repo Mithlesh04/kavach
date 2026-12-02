@@ -6,10 +6,10 @@
 //! `base64.decode(text, url)`, each an op of the runtime's own entry
 //! (`runtime/native/src/rt_base64.rs`), its flags given in place.
 
-use crate::ir::{self, ExprKind as K, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Type};
 
 impl<'a> Lowerer<'a> {
     pub(crate) fn base64_call(

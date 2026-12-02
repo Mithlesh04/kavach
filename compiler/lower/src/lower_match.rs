@@ -5,12 +5,12 @@
 //! Lowering `match`: a chain of `if`s over a local holding the value,
 //! with patterns turned into conditions and bindings.
 
-use crate::ir::{self, Block, ExprKind as K, FieldShape, Shape, Stmt, Type, UnOp};
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_expr::wrap;
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, PatternKind};
 use kavach_checker::Ty;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, FieldShape, Shape, Stmt, Type, UnOp};
 use kavach_resolver::{DefId, DefKind};
 
 /// One step from a matched value to a part of it, with the part's type.

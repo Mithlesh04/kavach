@@ -8,10 +8,10 @@
 //! `Json` value. Inside a generic function's instance, `T` is the
 //! instance's type.
 
-use crate::ir::{self, ExprKind as K, Shape, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
 use kavach_checker::{Prim, Ty};
+use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
 use kavach_runtime_core::json::{self, Tree};
 
 impl<'a> Lowerer<'a> {

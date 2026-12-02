@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 use super::prove_ranges;
-use crate::ir::*;
+use kavach_kir::ir::*;
 
 pub(super) fn e(kind: ExprKind) -> Expr {
     Expr {
@@ -239,7 +239,7 @@ fn a_branch_that_changes_the_local_learns_nothing() {
     let mut f = function(vec![n], 2, vec![Stmt::Expr(choice)]);
     prove_ranges(&mut f);
     let mut ops_left = Vec::new();
-    crate::walk::any_in_block(&f.body, &mut |x| {
+    kavach_kir::walk::any_in_block(&f.body, &mut |x| {
         if let ExprKind::Binary(op, ..) = x.kind {
             ops_left.push(op);
         }

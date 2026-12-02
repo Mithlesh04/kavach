@@ -7,10 +7,10 @@
 //! to right, and joins the comparisons with `and`, so the chain stops at
 //! the first pair that doesn't hold.
 
-use crate::ir::{self, Block, ExprKind as K, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_expr::binary_op;
 use kavach_ast as ast;
+use kavach_kir::ir::{self, Block, ExprKind as K, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     pub(crate) fn chain(

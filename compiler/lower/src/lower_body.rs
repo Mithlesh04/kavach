@@ -7,9 +7,9 @@
 //! (optional wrapping, interface boxes), blocks, and `ensure` checks.
 
 use crate::Unsupported;
-use crate::ir::{self, FuncId, Local, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast::{self as ast, ExprKind, StmtKind};
+use kavach_kir::ir::{self, FuncId, Local, Shape, Stmt, Type};
 use kavach_resolver::DefKind;
 
 impl<'a> Lowerer<'a> {
@@ -77,7 +77,9 @@ impl<'a> Lowerer<'a> {
             }
             Some(Shape::Iface { .. }) if expr.ty != want => self.iface_value(expr, want),
             // A member's value where an inline union is (spec 2.6).
-            Some(Shape::Union { name, .. }) if expr.ty != want && crate::is_inline_union(name) => {
+            Some(Shape::Union { name, .. })
+                if expr.ty != want && kavach_kir::is_inline_union(name) =>
+            {
                 self.make_member(expr, want)
             }
             // A member's optional where the union's optional is.

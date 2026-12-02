@@ -5,11 +5,11 @@
 //! Lowering the standard library (spec 14): calls to `std` modules, their
 //! constants, more methods of built-in types, and sets.
 
-use crate::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, ItemKind};
 use kavach_checker::Ty;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 use kavach_resolver::DefId;
 use std::collections::HashMap;
 

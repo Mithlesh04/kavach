@@ -9,11 +9,11 @@
 //! code, with the method's parameters bound to the call's arguments;
 //! `sum(…)` and `count` ask the runtime for the window's totals.
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer, Owner};
 use crate::lower_agents::{Called, expr, int, not, rt, target_of, when};
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, AgentMember};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type};
 use kavach_resolver::{DefId, DefKind};
 use kavach_runtime_core::agents::covers;
 

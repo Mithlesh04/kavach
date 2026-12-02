@@ -8,9 +8,9 @@
 //! (`ExactAddList`), so it calls the runtime once for each batch, not
 //! once for each item; `ExactEnd` rounds the sum once.
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, Local, Stmt, Type};
 use crate::lower::Lowerer;
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Local, Stmt, Type};
 
 /// How many values the loop gathers before it hands them over.
 const BATCH: i128 = 4096;

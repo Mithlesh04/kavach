@@ -11,11 +11,11 @@
 //! error that is a plain number (`-> Int ! Int`) travels boxed, as an
 //! optional `Int` does, and is unboxed where `catch` names it.
 
-use crate::ir::{self, Block, ExprKind as K, Shape, Stmt, Type, UnOp};
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_expr::wrap;
 use kavach_ast as ast;
 use kavach_checker::Ty;
+use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type, UnOp};
 
 /// A call that can fail, lowered into locals for its value and its error.
 pub(crate) struct Outcome {
@@ -86,7 +86,7 @@ impl<'a> Lowerer<'a> {
         // their own (a `try` that may leave), at any depth, are worked out
         // first, in order, into locals, so the call gets plain values.
         let has_block =
-            |a: &ir::Expr| crate::walk::any_expr(a, &mut |x| matches!(x.kind, K::Block(_)));
+            |a: &ir::Expr| kavach_kir::walk::any_expr(a, &mut |x| matches!(x.kind, K::Block(_)));
         let kind = match kind {
             K::Call(_, ref args) | K::CallValue(_, ref args) | K::Rt(_, ref args)
                 if args.iter().any(has_block) =>

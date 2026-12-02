@@ -172,7 +172,7 @@ So "one mistake, one message" is followed in the code, but no test holds it in p
 1. **Spans are offsets into one joined string.** Every side table is keyed by `(start, end)`. An edit near the top moves every key below it. Nothing can be reused until spans are relative to their file, or nodes have stable ids (rewrite R1).
 2. **Lowering has hidden inputs.** It reads `kavach.toml` itself (section 1), so a cache key would have to include files the cache doesn't know it reads.
 3. **The whole program is one unit.** Monomorphization, inlining, `prune` and `par` work on the whole program. Caching at the KIR level would have to work per function: hash a function's KIR together with its callees' signatures, and keep its object code. Cranelift has a function-level cache (its `incremental-cache` feature) that fits this.
-4. **The runtime archive is large.** It is the one measured cost. Cutting the `runtime/native → kir` edge (rewrite R4), and the ideas already in the to-do (a prebuilt runtime object, a smaller archive), come first.
+4. **The runtime archive is large.** It is the one measured cost. Cutting the `runtime/native → kir` edge (rewrite R4), and the ideas already in the to-do (a prebuilt runtime object, a smaller archive), come first. (R4 is done: the archive lost 22%.)
 
 **Order of work:**
 
@@ -278,6 +278,7 @@ Inlining and `unrecurse` change frame sizes, so a program near the stack limit c
 - *Cost:* 1–2 weeks.
 - *Risk:* low (it is mechanical; `rt_data.rs` and `rt_op.rs` are shared files, so a maintainer coordinates).
 - *Unblocks:* a smaller and faster link (to measure), and faster compiler development builds.
+- **Done 2026-12-02** ([decision 0164](../decisions/0164-split-kir-and-linking.md)): `kavach-kir` depends on no other Kavach crate; `kavach-lower`, `kavach-passes` and `kavach-link` are crates of their own, and the stage timer moved from the driver to `kavach-times`, so the backends need nothing from the front end. After touching a checker file, rebuilding the runtime went from 1 min 23 s to 0.3 s; the release runtime archive from 302.7 MB to 236.4 MB (the development one from 265.6 MB to 169.2 MB); "hello world" changed by a few KB (546,304 to 542,208 bytes with the release runtime).
 
 **R5. The driver owns the whole pipeline.**
 - *What:* move literal checks, lowering, backend choice and the `kavach.toml` reads into one driver API that the CLI, the language server and the tests all call. Give desugaring a named step (with R1).

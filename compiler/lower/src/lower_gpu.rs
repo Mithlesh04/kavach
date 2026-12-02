@@ -9,10 +9,10 @@
 //! backend, from the closure's function; until then its text is empty,
 //! which the runtime reads as "use the CPU".
 
-use crate::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     pub(crate) fn gpu_map(

@@ -7,9 +7,9 @@
 //! with them. `pad_left` and `pad_right` fill with a space when `fill:`
 //! isn't given. Also a `Char`'s kind checks.
 
-use crate::ir::{self, ExprKind as K, Type};
 use crate::lower::Lowerer;
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Type};
 use kavach_runtime_core::text_methods::CHAR_CHECKS;
 
 impl Lowerer<'_> {

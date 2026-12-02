@@ -7,7 +7,7 @@
 //! per-field locals. See the module doc in `sroa.rs`.
 
 use super::{as_local, as_store};
-use crate::ir::*;
+use kavach_kir::ir::*;
 use std::collections::HashMap;
 
 /// Blocks nested inside an expression (`if` arms, block values).

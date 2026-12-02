@@ -8,9 +8,9 @@
 //! prints nothing and can't panic, so the program can't tell. Dropping
 //! one can leave another unread, so this runs until nothing changes.
 
-use crate::ir::*;
-use crate::rt_op::RtOp;
-use crate::walk::{any_in_block, blocks_mut};
+use kavach_kir::RtOp;
+use kavach_kir::ir::*;
+use kavach_kir::walk::{any_in_block, blocks_mut};
 
 pub fn drop_unused(f: &mut Function) {
     loop {
@@ -101,14 +101,14 @@ fn quiet_block(b: &Block) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use crate::ir::*;
-    use crate::rt_op::RtOp;
-    use crate::walk::any_in_block;
+    use kavach_kir::RtOp;
+    use kavach_kir::ir::*;
+    use kavach_kir::walk::any_in_block;
 
     /// Whether `main` of `src`, lowered, has an expression `test` holds for.
     fn main_has(src: &str, test: fn(&Expr) -> bool) -> bool {
         let c = kavach_driver::compile(src, "main.kav", Default::default());
-        let p = crate::lower(&c).expect("lowers");
+        let p = kavach_lower::lower(&c).expect("lowers");
         any_in_block(&p.functions[p.entry as usize].body, &mut |e| test(e))
     }
 

@@ -257,7 +257,7 @@ impl FnEmit<'_> {
                 }
             }
             // Through a function value: in a `LetResult`, a failing one (an
-            // interface's failing method, `kir/src/lower_iface.rs`).
+            // interface's failing method, `lower/src/lower_iface.rs`).
             ExprKind::CallValue(callee, args) => {
                 let Some(result) = self.call_value(callee, args, call.ty, true, call.line) else {
                     return;

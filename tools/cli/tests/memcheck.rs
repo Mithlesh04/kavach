@@ -148,7 +148,7 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Option<(String, 
     }
     let src = fs::read_to_string(path).unwrap();
     let compiled = runnable(path, &src)?;
-    kavach_kir::lower(&compiled).ok()?;
+    kavach_lower::lower(&compiled).ok()?;
     let args = test_args(&src);
     let exe = out_dir.join(format!("p{n}"));
     let built = Command::new(env!("CARGO_BIN_EXE_kavach"))

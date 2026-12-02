@@ -32,11 +32,15 @@ kavach/
 │   ├── resolver/
 │   ├── checker/
 │   ├── interp/
-│   ├── kir/
+│   ├── kir/                Kavach IR, shared with the runtime
+│   ├── lower/              checked program → KIR
+│   ├── passes/             KIR → faster KIR
 │   ├── backend/
 │   │   ├── cranelift/
 │   │   ├── llvm/
 │   │   └── wgsl/           GPU kernels of gpu fn
+│   ├── link/               executables and libraries
+│   ├── times/              KAVACH_TIMES
 │   └── driver/
 │
 ├── runtime/                linked into every program

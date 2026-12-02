@@ -5,7 +5,7 @@
 //! Where a panic is shown (spec 5.6): a panic in the standard library's
 //! own code points at the program's call into it, the line a person can
 //! change, with the library's line under it, as native code does
-//! (`kir/src/caller_lines.rs`).
+//! (`passes/src/caller_lines.rs`).
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow};

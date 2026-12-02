@@ -8,7 +8,7 @@
 //! child runs one call, whose arguments came as JSON, and prints its
 //! outcome last: `{"ok": value}`, or `{"error": {"type": …, "value": …}}`,
 //! an error by its own type, which both share since they are one program.
-//! The code that calls these ops is made by `compiler/kir/src/lower_process.rs`.
+//! The code that calls these ops is made by `compiler/lower/src/lower_process.rs`.
 //! A module and entry of its own, so only a program that uses it links
 //! it (decision 0024).
 

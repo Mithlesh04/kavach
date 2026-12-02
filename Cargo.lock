@@ -1579,7 +1579,6 @@ dependencies = [
 name = "kavach-backend-cranelift"
 version = "0.2.0"
 dependencies = [
- "cc",
  "cranelift-codegen",
  "cranelift-frontend",
  "cranelift-jit",
@@ -1588,17 +1587,21 @@ dependencies = [
  "cranelift-object",
  "gimli",
  "kavach-kir",
+ "kavach-link",
  "kavach-runtime-native",
+ "kavach-times",
 ]
 
 [[package]]
 name = "kavach-backend-llvm"
 version = "0.2.0"
 dependencies = [
- "kavach-backend-cranelift",
  "kavach-driver",
  "kavach-kir",
+ "kavach-link",
+ "kavach-lower",
  "kavach-runtime-native",
+ "kavach-times",
 ]
 
 [[package]]
@@ -1607,6 +1610,7 @@ version = "0.2.0"
 dependencies = [
  "kavach-driver",
  "kavach-kir",
+ "kavach-lower",
  "kavach-runtime-gpu",
 ]
 
@@ -1634,6 +1638,8 @@ dependencies = [
  "kavach-fmt",
  "kavach-interp",
  "kavach-kir",
+ "kavach-link",
+ "kavach-lower",
  "kavach-lsp",
  "kavach-runtime-core",
  "kavach-runtime-native",
@@ -1653,6 +1659,7 @@ dependencies = [
  "kavach-parser",
  "kavach-resolver",
  "kavach-runtime-core",
+ "kavach-times",
  "serde",
  "toml",
 ]
@@ -1689,17 +1696,31 @@ dependencies = [
 [[package]]
 name = "kavach-kir"
 version = "0.2.0"
-dependencies = [
- "kavach-ast",
- "kavach-checker",
- "kavach-driver",
- "kavach-resolver",
- "kavach-runtime-core",
-]
 
 [[package]]
 name = "kavach-lexer"
 version = "0.2.0"
+
+[[package]]
+name = "kavach-link"
+version = "0.2.0"
+dependencies = [
+ "cc",
+]
+
+[[package]]
+name = "kavach-lower"
+version = "0.2.0"
+dependencies = [
+ "kavach-ast",
+ "kavach-checker",
+ "kavach-driver",
+ "kavach-kir",
+ "kavach-passes",
+ "kavach-resolver",
+ "kavach-runtime-core",
+ "kavach-times",
+]
 
 [[package]]
 name = "kavach-lsp"
@@ -1720,6 +1741,15 @@ version = "0.2.0"
 dependencies = [
  "kavach-ast",
  "kavach-lexer",
+]
+
+[[package]]
+name = "kavach-passes"
+version = "0.2.0"
+dependencies = [
+ "kavach-driver",
+ "kavach-kir",
+ "kavach-lower",
 ]
 
 [[package]]
@@ -1906,6 +1936,10 @@ version = "0.2.0"
 dependencies = [
  "kavach-driver",
 ]
+
+[[package]]
+name = "kavach-times"
+version = "0.2.0"
 
 [[package]]
 name = "khronos-egl"

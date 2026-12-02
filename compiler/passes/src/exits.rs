@@ -10,8 +10,8 @@
 //! (spec 6.1: freed when its last use ends), and the expression takes
 //! its operands out of them only once none of them can leave.
 
-use crate::ir::{Block, Expr, ExprKind, Function, Local, Stmt, Type};
-use crate::walk;
+use kavach_kir::ir::{Block, Expr, ExprKind, Function, Local, Stmt, Type};
+use kavach_kir::walk;
 
 #[cfg(test)]
 mod tests;

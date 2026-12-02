@@ -20,7 +20,7 @@
 //! of one fixed length and every read is `xs[k]` with a constant `k` in
 //! range: the short-lived list a loop builds and reads never exists.
 
-use crate::ir::*;
+use kavach_kir::ir::*;
 use rewrite::{Split, rewrite_block};
 
 mod rewrite;
@@ -119,7 +119,7 @@ pub fn scalarize(f: &mut Function, shapes: &[Shape], holders: &std::collections:
     }
     rewrite_block(&mut f.body, &split, &mut locals);
     if std::env::var_os("KAVACH_SROA_LOG").is_some() {
-        crate::walk::any_in_block(&f.body, &mut |e| {
+        kavach_kir::walk::any_in_block(&f.body, &mut |e| {
             let l = match e.kind {
                 ExprKind::Local(l) | ExprKind::Move(l) => Some(l),
                 ExprKind::Assign(l, _) => Some(l),

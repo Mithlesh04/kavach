@@ -8,10 +8,10 @@
 //! their addresses in the record; each other method calls C through the
 //! address it keeps.
 
-use crate::ir::{self, Block, ExprKind as K, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, CLoaded, ItemKind, TypeBody};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, Stmt, Type};
 
 fn at(kind: K, ty: Type, line: u32) -> ir::Expr {
     ir::Expr { kind, ty, line }

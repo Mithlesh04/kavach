@@ -229,7 +229,13 @@ pub struct VariantShape {
     pub value: Option<VariantValue>,
 }
 
-pub use kavach_ast::VariantValue;
+/// The value an enum variant carries (spec 2.6): a whole number or a
+/// text. Lowering makes it from the syntax tree's own.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum VariantValue {
+    Int(i128),
+    Text(String),
+}
 
 pub struct Program {
     pub path: String,

@@ -7,11 +7,11 @@
 //! `push` grows in place while it has one holder (`kv_concat`, spec 6.1).
 //! `insert`, `replace` and `remove` join the parts around the change.
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
 use kavach_checker::{Prim, Ty};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// `s.view(…)`, `v.find(t)`, `v.to_string()` and a builder's methods,

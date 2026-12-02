@@ -5,9 +5,9 @@
 //! `flat_map`'s inner loop and a lambda's body of statements (spec 2.2,
 //! 3.3), for `lower_lambda.rs`.
 
-use crate::ir::{self, Block, ExprKind as K, Local, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
+use kavach_kir::ir::{self, Block, ExprKind as K, Local, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// `flat_map`: pushes every item of the inner list `value` onto `acc`.

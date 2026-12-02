@@ -8,11 +8,11 @@
 //! with a `SizeError` when `xs` doesn't fit; and a number parameter is
 //! a number of the function's instance (`Shape::Num`).
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, ExprKind};
 use kavach_checker::{SizeKind, Ty};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type};
 use kavach_resolver::DefId;
 use std::collections::HashMap;
 

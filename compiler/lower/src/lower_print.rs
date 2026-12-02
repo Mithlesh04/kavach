@@ -8,10 +8,10 @@
 //! as interpolation makes it, and written at once with `io.write`'s op,
 //! which shows it at once even without a line end.
 
-use crate::ir::{self, ExprKind as K, PrintPart, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, ExprKind};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, PrintPart, Stmt, Type};
 
 /// The text of `e` when it is a string with no `{…}` in it.
 fn plain_text(e: &ast::Expr) -> Option<String> {
@@ -125,8 +125,8 @@ impl<'a> Lowerer<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::ir::{ExprKind, PrintPart, Stmt};
-    use crate::rt_op::RtOp;
+    use kavach_kir::RtOp;
+    use kavach_kir::ir::{ExprKind, PrintPart, Stmt};
 
     /// How the prints in `main` are made: a `print` statement's parts,
     /// text as `T"…"` and a value as `V`; `W` for a line written whole.

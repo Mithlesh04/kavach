@@ -26,9 +26,9 @@
 //! before anything that leaves the function from inside it.
 
 use crate::gpu_stay;
-use crate::ir::{Block, Expr, ExprKind as K, Function, Local, Stmt, Type};
-use crate::rt_op::RtOp;
-use crate::walk::{self, Part};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{Block, Expr, ExprKind as K, Function, Local, Stmt, Type};
+use kavach_kir::walk::{self, Part};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 mod fits;
@@ -38,7 +38,7 @@ use fits::{accumulators, fits, is_fail, plain, reduce_of};
 /// `kavach check` notes (decision 0067).
 pub type Notes = BTreeMap<u32, &'static str>;
 
-pub(crate) fn overlap_sums(f: &mut Function, notes: &mut Notes) {
+pub fn overlap_sums(f: &mut Function, notes: &mut Notes) {
     let on_gpu = gpu_stay::set_by_gpu(f);
     let any_gpu = |e: &Expr| {
         reduce_of(e).is_some() || matches!(e.kind, K::Rt(RtOp::GpuFetch | RtOp::GpuMap, _))

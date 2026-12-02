@@ -9,10 +9,10 @@
 //! of its own, and inside it an operator on a `T` checks `T`'s limits
 //! (`lower_whole.rs`), as the interpreter does.
 
-use crate::ir::Type;
 use crate::lower::Lowerer;
 use kavach_ast::{self as ast, TypeKind};
 use kavach_checker::{Prim, Ty};
+use kavach_kir::ir::Type;
 use kavach_resolver::{DefId, DefKind};
 use std::collections::HashMap;
 

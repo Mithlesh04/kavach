@@ -7,10 +7,10 @@
 //! item, then a loop that waits for each task in order.
 
 use super::{at, local};
-use crate::ir::{self, Block, ExprKind as K, Function, Local, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, Function, Local, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// `items.parallel_map(f, max: m)` (spec 9.3), as the interpreter
@@ -313,8 +313,8 @@ impl<'a> Lowerer<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::ir::ExprKind;
-    use crate::rt_op::RtOp;
+    use kavach_kir::RtOp;
+    use kavach_kir::ir::ExprKind;
 
     #[test]
     fn each_item_gets_a_thread_that_can_compute_ahead() {
@@ -324,7 +324,7 @@ mod tests {
         let program = crate::lower(&c).expect("lowers");
         let mut kinds = Vec::new();
         for f in &program.functions {
-            crate::walk::any_in_block(&f.body, &mut |e| {
+            kavach_kir::walk::any_in_block(&f.body, &mut |e| {
                 if let ExprKind::Rt(RtOp::TaskSpawn, args) = &e.kind {
                     kinds.push(args.get(1).map(|k| matches!(k.kind, ExprKind::Int(1))));
                 }

@@ -10,12 +10,12 @@
 //! (`runtime/native/src/rt_ai.rs`); the schema is built here, when the
 //! program is compiled, like the interpreter builds it.
 
-use crate::ir::{self, Block, ExprKind as K, FuncId, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_agents::{Called, Synth, can_call, expr, int, rt, when};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
 use kavach_checker::Ty;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, FuncId, Stmt, Type};
 use kavach_runtime_core::json::{self, Tree};
 
 impl<'a> Lowerer<'a> {
@@ -270,7 +270,7 @@ impl<'a> Lowerer<'a> {
             return Err(self.unsupported("`wire`'s provider", span));
         };
         let given = self.written_type(given)?;
-        let Some(crate::ir::Shape::Optional(iface)) = self.shapes.shape(given).cloned() else {
+        let Some(kavach_kir::ir::Shape::Optional(iface)) = self.shapes.shape(given).cloned() else {
             return Err(self.unsupported("`wire`'s provider", span));
         };
         let provider = match model

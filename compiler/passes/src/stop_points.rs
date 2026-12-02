@@ -18,9 +18,9 @@
 //! none: it ends in time anyway, and stays one LLVM can vectorize or the
 //! compiler can run on all cores.
 
-use crate::ir::*;
-use crate::rt_op::RtOp;
-use crate::walk::{any_in_block, blocks_mut};
+use kavach_kir::RtOp;
+use kavach_kir::ir::*;
+use kavach_kir::walk::{any_in_block, blocks_mut};
 
 pub fn add_stop_points(functions: &mut [Function]) {
     let cancels = |e: &Expr| matches!(e.kind, ExprKind::Rt(RtOp::TaskCancel | RtOp::TaskWithin, _));

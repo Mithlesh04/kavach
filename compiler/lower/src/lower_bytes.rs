@@ -7,10 +7,10 @@
 //! entry (`runtime/native/src/rt_bytes.rs`). `read`'s result type names
 //! `T`; `of` and `of_list` pass the size of `T`.
 
-use crate::ir::{self, ExprKind as K, Shape, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
 
 impl<'a> Lowerer<'a> {
     /// `b.read<T>(at, big_endian: false)`: the bytes, `at` and the flag.

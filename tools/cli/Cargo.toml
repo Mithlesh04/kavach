@@ -18,6 +18,8 @@ kavach-driver = { path = "../../compiler/driver" }
 kavach-fmt = { path = "../fmt" }
 kavach-interp = { path = "../../compiler/interp" }
 kavach-kir = { path = "../../compiler/kir" }
+kavach-link = { path = "../../compiler/link" }
+kavach-lower = { path = "../../compiler/lower" }
 kavach-lsp = { path = "../lsp" }
 kavach-svd = { path = "../svd" }
 kavach-backend-cranelift = { path = "../../compiler/backend/cranelift" }

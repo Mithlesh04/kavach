@@ -10,10 +10,10 @@
 //! are one; a sum of `Decimal`s, or an `f` that can fail, is left to the
 //! methods themselves.
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// `e`, giving `ty`, as a sum per key, or `None` when it isn't one.

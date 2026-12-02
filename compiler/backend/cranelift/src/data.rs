@@ -257,7 +257,7 @@ impl FnGen<'_, '_> {
                 }
                 n
             }
-            // Only a hint (`kir/src/prefetch.rs`): Cranelift has no prefetch.
+            // Only a hint (`passes/src/prefetch.rs`): Cranelift has no prefetch.
             ExprKind::Rt(RtOp::ListPrefetch | RtOp::MapPrefetch, _) => return None,
             ExprKind::Rt(RtOp::ListLen, args) if self.is_list(args[0].ty) => {
                 let (obj, owned) = self.borrow(&args[0], true)?;

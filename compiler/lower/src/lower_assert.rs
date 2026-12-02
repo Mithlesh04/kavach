@@ -6,10 +6,10 @@
 //! `assertion failed: total == 10 (left: 9, right: 10)`. Each side is
 //! worked out once; other conditions show only their text.
 
-use crate::ir::{self, Block, ExprKind as K, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, BinaryOp, ExprKind};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     pub(crate) fn assert_stmt(&mut self, e: &'a ast::Expr, out: &mut Vec<Stmt>) -> Lowered<()> {

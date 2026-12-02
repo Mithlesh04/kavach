@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 use super::{inline_calls, lift_returns};
-use crate::ir::*;
+use kavach_kir::ir::*;
 
 fn e(kind: ExprKind, ty: Type) -> Expr {
     Expr { kind, ty, line: 1 }
@@ -87,7 +87,7 @@ fn a_recursive_function_is_inlined_into_itself_two_levels() {
     // far: 2 calls become 4, then 16. Each call left is behind its own
     // copy of the quick exit.
     let (mut calls, mut guarded) = (0, 0);
-    crate::walk::any_in_block(&f.body, &mut |e| {
+    kavach_kir::walk::any_in_block(&f.body, &mut |e| {
         calls += matches!(e.kind, ExprKind::Call(0, _)) as usize;
         if let ExprKind::If(_, then, otherwise) = &e.kind {
             let early = matches!(
@@ -133,7 +133,7 @@ fn a_quick_exit_that_could_panic_is_not_copied() {
 /// `if test { early } else { fib(…) }`.
 fn guarded_calls(f: &Function) -> usize {
     let mut guarded = 0;
-    crate::walk::any_in_block(&f.body, &mut |e| {
+    kavach_kir::walk::any_in_block(&f.body, &mut |e| {
         if let ExprKind::If(_, _, otherwise) = &e.kind {
             let call = matches!(
                 otherwise.value.as_deref().map(|v| &v.kind),
@@ -271,13 +271,14 @@ fn a_recursion_turned_loop_is_inlined_as_its_loop() {
         Some(ExprKind::Fallback(fast, slow)) => Some((fast.clone(), slow.clone())),
         _ => None,
     };
-    let calls =
-        |b: &Block| crate::walk::any_in_block(b, &mut |x| matches!(x.kind, ExprKind::Call(0, _)));
+    let calls = |b: &Block| {
+        kavach_kir::walk::any_in_block(b, &mut |x| matches!(x.kind, ExprKind::Call(0, _)))
+    };
     let (fast, slow) = fallback(&fs[1]).expect("main holds the loop");
     assert!(!calls(&fast) && calls(&slow));
     let (_, own_slow) = fallback(&fs[0]).expect("down is still a loop");
-    assert!(!crate::walk::any_in_block(&own_slow, &mut |x| matches!(
-        x.kind,
-        ExprKind::Fallback(..)
-    )));
+    assert!(!kavach_kir::walk::any_in_block(
+        &own_slow,
+        &mut |x| matches!(x.kind, ExprKind::Fallback(..))
+    ));
 }

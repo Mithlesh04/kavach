@@ -13,8 +13,8 @@
 //! parameter or a constant. They cannot panic, print or change anything,
 //! so whether they run in the caller or the callee makes no difference.
 
-use crate::ir::*;
-use crate::walk::{exprs_mut, locals_mut};
+use kavach_kir::ir::*;
+use kavach_kir::walk::{exprs_mut, locals_mut};
 
 /// A function's quick exit: its parameters, the test, the early value,
 /// and whether the early value is taken when the test is true.

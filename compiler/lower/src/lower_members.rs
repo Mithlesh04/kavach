@@ -12,15 +12,11 @@
 //! narrowed name reads its member out.
 
 use crate::Unsupported;
-use crate::ir::{self, Block, ExprKind as K, FieldShape, Shape, Stmt, Type, VariantShape};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast::Span;
 use kavach_checker::{Ty, TypeTest};
-
-/// Whether a union shape named `name` is an inline union.
-pub fn is_inline_union(name: &str) -> bool {
-    name.contains(" | ")
-}
+use kavach_kir::ir::{self, Block, ExprKind as K, FieldShape, Shape, Stmt, Type, VariantShape};
+use kavach_kir::is_inline_union;
 
 fn expr(kind: K, ty: Type, line: u32) -> ir::Expr {
     ir::Expr { kind, ty, line }

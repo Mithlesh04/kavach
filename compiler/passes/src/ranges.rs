@@ -21,7 +21,7 @@
 //! and the modulus with no division at all: C++ compilers don't track
 //! ranges across loop rounds and divide every time.
 
-use crate::ir::*;
+use kavach_kir::ir::*;
 
 mod accumulate;
 mod arith;
@@ -159,7 +159,7 @@ impl Pass {
         for i in 0..b.stmts.len() {
             let s = &b.stmts[i];
             drop_set(&mut self.refined, first, &mut left, |l| {
-                crate::walk::stmt_sets_local(s, l)
+                kavach_kir::walk::stmt_sets_local(s, l)
             });
             self.stmt(&mut b.stmts[i]);
             // Past a `Check`, its condition holds: for the rest of the
@@ -168,7 +168,7 @@ impl Pass {
                 let (yes, _) = branch_facts(cond);
                 let kept = yes
                     .into_iter()
-                    .filter(|(l, _)| !crate::walk::sets_local(b, *l));
+                    .filter(|(l, _)| !kavach_kir::walk::sets_local(b, *l));
                 self.refined.extend(kept.collect::<Vec<_>>());
             }
         }
@@ -178,7 +178,7 @@ impl Pass {
                 value: None,
             };
             drop_set(&mut self.refined, first, &mut left, |l| {
-                crate::walk::sets_local(&value, l)
+                kavach_kir::walk::sets_local(&value, l)
             });
         }
         let r = b.value.as_mut().and_then(|v| self.expr(v));
@@ -301,7 +301,7 @@ impl Pass {
                 (Some(a), Some(b)) => Some(a.join(b)),
                 (a, b) => a.or(b),
             },
-            ExprKind::Rt(crate::RtOp::ListLen | crate::RtOp::StrLen, args) => {
+            ExprKind::Rt(kavach_kir::RtOp::ListLen | kavach_kir::RtOp::StrLen, args) => {
                 self.all(args);
                 Some(Range {
                     lo: 0,

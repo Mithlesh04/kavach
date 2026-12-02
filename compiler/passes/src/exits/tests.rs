@@ -7,8 +7,8 @@
 //! computed; the operands after it stay where they are.
 
 use super::*;
-use crate::ir::BinOp;
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::BinOp;
 
 const LIST: Type = Type::Ref(0);
 

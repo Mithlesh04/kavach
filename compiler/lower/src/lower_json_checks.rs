@@ -9,10 +9,10 @@
 //! a value breaks, and their texts (`runtime/native/src/rt_json_checks.rs`).
 //! A broken one is a problem the decode reports, not a panic.
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type, UnOp};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, ItemKind, TypeBody};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type, UnOp};
 
 impl<'a> Lowerer<'a> {
     /// The statements that register the checks for the record types `ty`

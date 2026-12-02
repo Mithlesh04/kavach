@@ -443,7 +443,7 @@ mod tests {
     fn two_short_literals_are_chosen_without_an_object() {
         let src = "fn main() {\n    let bits: [String] = []\n    for i in 0..20 {\n        bits.push(if i % 3 == 0 { \"1\" } else { \"0\" })\n    }\n    print(bits.len())\n}\n";
         let c = kavach_driver::compile(src, "main.kav", Default::default());
-        let program = kavach_kir::lower(&c).expect("lowers");
+        let program = kavach_lower::lower(&c).expect("lowers");
         let ir = crate::emit(&program);
         assert!(ir.contains("select i1"), "{ir}");
     }

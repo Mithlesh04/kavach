@@ -40,7 +40,7 @@ impl<'a> Lowerer<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::ir::{ExprKind, Type};
+    use kavach_kir::ir::{ExprKind, Type};
 
     /// Sakshi's S10: the task of `spawn cores work_on(r.flag, 5)` holds a
     /// `Bool`, not the record `r`.
@@ -51,8 +51,8 @@ mod tests {
         let program = crate::lower(&c).expect("lowers");
         let mut held = Vec::new();
         for f in &program.functions {
-            crate::walk::any_in_block(&f.body, &mut |e| {
-                if let ExprKind::Rt(crate::rt_op::RtOp::TaskSpawn, args) = &e.kind
+            kavach_kir::walk::any_in_block(&f.body, &mut |e| {
+                if let ExprKind::Rt(kavach_kir::RtOp::TaskSpawn, args) = &e.kind
                     && let ExprKind::Closure { captures, .. } = &args[0].kind
                 {
                     held.extend(captures.iter().map(|c| c.ty));

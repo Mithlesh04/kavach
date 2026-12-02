@@ -10,8 +10,8 @@
 //! are its own; its accumulators start from the loop's, through a `let`
 //! before it, and go back after it.
 
-use crate::ir::*;
-use crate::walk;
+use kavach_kir::ir::*;
+use kavach_kir::walk;
 
 /// A copy of loop `written` whose body sets locals of its own, made in
 /// `locals`, and its accumulators: the locals the body sets and that live

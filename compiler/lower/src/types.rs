@@ -5,10 +5,10 @@
 //! KIR types for checker types and written types, and the table of heap
 //! shapes (`Program::shapes`).
 
-use crate::ir::{FieldShape, Shape, Type, TypeId, VariantShape};
 use crate::lower::{Lowered, Lowerer};
-use kavach_ast::{ItemKind, Span, TypeBody};
+use kavach_ast::{self as ast, ItemKind, Span, TypeBody};
 use kavach_checker::{Prim, Ty};
+use kavach_kir::ir::{FieldShape, Shape, Type, TypeId, VariantShape, VariantValue};
 use kavach_resolver::{DefId, DefKind};
 use std::collections::HashMap;
 
@@ -351,7 +351,10 @@ impl Lowerer<'_> {
                     Ok(VariantShape {
                         name: v.name.name.clone(),
                         fields: fields(self, &v.fields)?,
-                        value: v.value.clone(),
+                        value: v.value.as_ref().map(|value| match value {
+                            ast::VariantValue::Int(n) => VariantValue::Int(*n),
+                            ast::VariantValue::Text(t) => VariantValue::Text(t.clone()),
+                        }),
                     })
                 })
                 .collect::<Lowered<Vec<_>>>()

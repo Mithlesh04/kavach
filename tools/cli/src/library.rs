@@ -38,7 +38,7 @@ pub(crate) fn build_lib(path: &str, dir: Option<&str>) -> ExitCode {
         .map(|c| c.package.name)
         .filter(|n| !n.is_empty())
         .unwrap_or_else(stem);
-    let lib = kavach_kir::library(&compiled, &package);
+    let lib = kavach_lower::library(&compiled, &package);
     for (name, why) in &lib.skipped {
         eprintln!("not exported: `{name}`: {why}");
     }
@@ -49,7 +49,7 @@ pub(crate) fn build_lib(path: &str, dir: Option<&str>) -> ExitCode {
         return ExitCode::from(1);
     }
     let names: Vec<&str> = lib.exports.iter().map(|(k, _)| k.as_str()).collect();
-    let mut program = match kavach_kir::lower_with(&compiled, &names) {
+    let mut program = match kavach_lower::lower_with(&compiled, &names) {
         Ok(p) => p,
         Err(u) => return crate::native::unsupported(&compiled, path, &u),
     };

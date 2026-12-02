@@ -5,7 +5,7 @@
 //! Lists in generated code: bounds checks, the buffers of lists a loop
 //! holds steady, reading and writing items (one byte per byte for the
 //! one-byte types, decision 0030), pushes, and prefetching an item a loop
-//! will read (`kir/src/prefetch.rs`). Split from `heap.rs`.
+//! will read (`passes/src/prefetch.rs`). Split from `heap.rs`.
 
 use crate::func::FnEmit;
 use crate::heap::ITEM;
@@ -91,7 +91,7 @@ impl FnEmit<'_> {
 
     /// Item `index` (of type `ty`) of the list whose buffer and length are
     /// `view`, not retained; when `checked`, an index out of range panics.
-    /// Asks the memory for item `index` of `list` (`kir/src/prefetch.rs`):
+    /// Asks the memory for item `index` of `list` (`passes/src/prefetch.rs`):
     /// `llvm.prefetch` never faults, so the index needs no check. Lists
     /// whose items are packed or flat are left alone.
     pub(crate) fn prefetch(&mut self, list: &Expr, index: &Expr) {

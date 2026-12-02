@@ -7,9 +7,9 @@
 //! or a word of an agent's `limit` rule (`count`, `held`, `tokens`,
 //! `cost`). Split from `lower_expr.rs`.
 
-use crate::ir::{self, ExprKind as K, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
+use kavach_kir::ir::{self, ExprKind as K, Type};
 use kavach_resolver::DefKind;
 
 impl<'a> Lowerer<'a> {

@@ -76,7 +76,7 @@ mod tests {
     fn a_byte_is_read_where_it_is() {
         let src = "fn count(data: Bytes) -> Int {\n    let n = 0\n    for i in 0..data.len() {\n        if data[i] == 10 {\n            n += 1\n        }\n    }\n    n\n}\n\nfn main() {\n    print(count(\"a\nb\n\".bytes()))\n}\n";
         let c = kavach_driver::compile(src, "main.kav", Default::default());
-        let program = kavach_kir::lower(&c).expect("lowers");
+        let program = kavach_lower::lower(&c).expect("lowers");
         let ir = crate::emit(&program);
         assert!(ir.contains("call i64 @kv_bytes_data("), "{ir}");
         assert!(
@@ -100,7 +100,7 @@ fn main() {
 }
 ";
         let c = kavach_driver::compile(src, "main.kav", Default::default());
-        let program = kavach_kir::lower(&c).expect("lowers");
+        let program = kavach_lower::lower(&c).expect("lowers");
         let ir = crate::emit(&program);
         assert!(ir.contains("call i64 @kv_bytes_count("), "{ir}");
     }

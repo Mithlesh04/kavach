@@ -8,10 +8,10 @@
 //! client; `cert`, `key`, `clients` for a listener), each in its place
 //! however the call names them, and its default when left out.
 
-use crate::ir::{self, ExprKind as K};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K};
 
 impl<'a> Lowerer<'a> {
     pub(crate) fn tls_call(

@@ -6,9 +6,9 @@
 //! `for j in 0..w`, which `analyze.rs` lets a loop's rounds write, as each
 //! round's row is its own.
 
-use crate::ir::{BinOp, Block, Expr, ExprKind, FastOp, Local, Stmt, Type};
 use crate::par::analyze::{capture, store_ok, value_ok};
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{BinOp, Block, Expr, ExprKind, FastOp, Local, Stmt, Type};
 
 /// The lists `b` writes, at any depth: in it, its loops and its `if`s.
 pub(super) fn stores(b: &Block, outs: &mut Vec<Local>) {

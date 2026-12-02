@@ -6,7 +6,7 @@
 //! the handler runs at once, in the sender's own task, and a panic in it
 //! stops only the handler. The send fails with `panicked: …`, the panic
 //! goes to the agent's audit log, and the agent goes on serving. The code
-//! that calls this is made by `compiler/kir/src/lower_events.rs`.
+//! that calls this is made by `compiler/lower/src/lower_events.rs`.
 //!
 //! The handler runs through a thunk, as a task's body does: it hands its
 //! value or error over with `TaskDone` or `TaskFail`, which go to the top

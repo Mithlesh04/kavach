@@ -12,9 +12,9 @@
 //! at every statement boundary, as the interpreter does
 //! (`compiler/interp/src/drops.rs`), so both print in the same order.
 
-use crate::ir::*;
-use crate::rt_op::RtOp;
-use crate::walk::{Part, parts};
+use kavach_kir::RtOp;
+use kavach_kir::ir::*;
+use kavach_kir::walk::{Part, parts};
 use std::collections::HashSet;
 
 /// The types whose values are, or hold, a value of one of the `records`
@@ -139,7 +139,7 @@ impl Pass<'_> {
     /// ones, so a loop of plain arithmetic pays nothing (Sakshi's S4).
     fn may_leave(&self, s: &Stmt) -> bool {
         self.runs
-            && crate::walk::any_in_stmt(s, &mut |e| {
+            && kavach_kir::walk::any_in_stmt(s, &mut |e| {
                 self.holders.contains(&e.ty)
                     || matches!(e.kind, ExprKind::Call(..) | ExprKind::CallValue(..))
             })
@@ -347,7 +347,7 @@ impl Pass<'_> {
                 });
             }
             mut other => {
-                crate::walk::stmt_parts(&mut other, &mut |p| match p {
+                kavach_kir::walk::stmt_parts(&mut other, &mut |p| match p {
                     Part::Expr(x) => self.expr(x),
                     Part::Block(b) => *b = self.block(std::mem::take(b), Vec::new(), false),
                 });
@@ -373,13 +373,13 @@ impl Pass<'_> {
 
 #[cfg(test)]
 mod tests {
-    use crate::ir::{ExprKind, Stmt};
-    use crate::rt_op::RtOp;
+    use kavach_kir::RtOp;
+    use kavach_kir::ir::{ExprKind, Stmt};
 
     /// How many `DropRun`s the body of `main`'s first `for` loop has.
     fn runs_in_loop(src: &str) -> usize {
         let c = kavach_driver::compile(src, "t.kav", Default::default());
-        let program = crate::lower(&c).expect("lowers");
+        let program = kavach_lower::lower(&c).expect("lowers");
         let main = &program.functions[program.entry as usize];
         let Some(Stmt::ForRange { body, .. }) = main
             .body
@@ -390,7 +390,7 @@ mod tests {
             panic!("no loop in main");
         };
         let mut n = 0;
-        crate::walk::any_in_block(body, &mut |e| {
+        kavach_kir::walk::any_in_block(body, &mut |e| {
             n += usize::from(matches!(e.kind, ExprKind::Rt(RtOp::DropRun, _)));
             false
         });

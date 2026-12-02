@@ -11,9 +11,9 @@
 //! ones into the code that reads them. (Keeping a big one made once per
 //! thread is noted for later in the to-do.)
 
-use crate::ir::{self, Block, ExprKind as K, FuncId, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
+use kavach_kir::ir::{self, Block, ExprKind as K, FuncId, Stmt, Type};
 use kavach_resolver::DefId;
 use std::collections::HashMap;
 

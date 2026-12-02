@@ -7,10 +7,10 @@
 //! `Ptr.at(n)` (6.4, 6.5), `Bytes.of<T>(…)` (spec 2.13) and
 //! `Float.from_bits(n)`.
 
-use crate::ir::{self, ExprKind as K, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Type};
 use kavach_resolver::{DefId, DefKind};
 
 impl<'a> Lowerer<'a> {

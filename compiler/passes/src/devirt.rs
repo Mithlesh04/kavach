@@ -8,8 +8,8 @@
 //! `GetField(h, i)` — becomes a direct call of that function. A direct
 //! call is one LLVM inlines, so the callback costs what C++'s does.
 
-use crate::ir::*;
-use crate::walk::{any_in_block, exprs_mut};
+use kavach_kir::ir::*;
+use kavach_kir::walk::{any_in_block, exprs_mut};
 use std::collections::HashMap;
 
 pub fn devirt(f: &mut Function) {

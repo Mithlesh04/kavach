@@ -21,8 +21,8 @@ How Kavach source code becomes a running program.
                         │              tables, frozen values
           ┌─────────────┴──────────────┐
           ▼                            ▼
-       interp                         kir ........... Kavach IR: lowering,
-  (kavach run, test)                   │              then the passes
+       interp                        lower .......... checked program → KIR,
+  (kavach run, test)                   │              then passes (KIR → KIR)
                        ┌───────────────┼───────────────┐
                        ▼               ▼               ▼
                backend/cranelift   backend/llvm    backend/wgsl
@@ -31,7 +31,7 @@ How Kavach source code becomes a running program.
                        │               │
                        └───────┬───────┘
                                ▼
-               executable  +  runtime/native (linked in)
+                     link ...... executable  +  runtime/native (linked in)
 ```
 
 The driver runs the stages from the lexer to the checker, then the rewrites after checking, and stops there: it returns a `Compiled`. The CLI goes on from there (`tools/cli`): it runs the checkers of tagged literals with the interpreter (spec 10.15), then either runs the program in the interpreter or lowers it to KIR and chooses a backend (`tools/cli/src/native.rs`).
@@ -44,9 +44,12 @@ The driver runs the stages from the lexer to the checker, then the rewrites afte
 | Checking | `compiler/checker` | resolved tree → the type of every expression and the other facts later stages need, or clear errors |
 | Front end | `compiler/driver` | runs the four stages above and the rewrites after checking; reads `kavach.toml` once; shared by the CLI, the language server and the tests |
 | Interpreting | `compiler/interp` | checked program → a run, for `kavach run` and `kavach test` ([decision 0014](../decisions/0014-development-interpreter.md)) |
-| Lowering | `compiler/kir` | checked program → Kavach IR (KIR), then the passes in `compiler/kir/src/passes.rs` |
+| Lowering | `compiler/lower` | checked program → Kavach IR (KIR, `compiler/kir`), then the passes (`compiler/passes`) in the order `compiler/lower/src/passes.rs` sets |
 | Code generation | `compiler/backend/cranelift`, `compiler/backend/llvm` | KIR → machine code |
 | GPU code | `compiler/backend/wgsl` | the KIR of `gpu fn`s → WGSL kernels and shaders |
+| Linking | `compiler/link` | object file + run-time library → executable or shared library |
+
+`compiler/kir` depends on no other Kavach crate: the native runtime and the backends use it without the front end ([decision 0164](../decisions/0164-split-kir-and-linking.md)).
 
 ### What the checker verifies
 

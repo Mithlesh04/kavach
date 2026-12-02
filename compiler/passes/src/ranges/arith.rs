@@ -7,7 +7,7 @@
 
 use super::interval::{Range, limits};
 use super::{Pass, Phase};
-use crate::ir::*;
+use kavach_kir::ir::*;
 
 impl Pass {
     /// The range of `a op b`; in the last round, rewrites `e` when the

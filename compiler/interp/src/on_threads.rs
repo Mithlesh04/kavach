@@ -219,7 +219,7 @@ fn zero_like<'a>(v: &Value<'a>) -> Value<'a> {
 }
 
 /// Whether native code runs this loop's rounds as tasks too
-/// (`compiler/kir/src/lower_threads.rs`): names, not other patterns, and
+/// (`compiler/lower/src/lower_threads.rs`): names, not other patterns, and
 /// `(i, x)` only over `.enumerate()`. Other loops run in order.
 pub(crate) fn as_tasks(pattern: &Pattern, iter: &Expr) -> bool {
     let plain = |p: &Pattern| matches!(p.kind, PatternKind::Binding(_) | PatternKind::Wildcard);

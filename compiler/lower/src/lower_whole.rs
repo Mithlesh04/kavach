@@ -9,11 +9,11 @@
 //! interpreter's words. A small type adds, subtracts and multiplies
 //! inline, calling the runtime only when the result is out of range.
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type, WHOLE_OPS, type_code};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
 use kavach_checker::{Prim, Ty};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type, WHOLE_OPS, type_code};
 
 /// The place of `op` in `WHOLE_OPS`.
 fn op_code(op: &str) -> i128 {

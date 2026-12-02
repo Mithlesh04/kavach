@@ -5,10 +5,10 @@
 //! Lowering `if`, `if let`, `match` and blocks: as values, or with
 //! statements for branches. Split from `lower_expr.rs`.
 
-use crate::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_expr::wrap;
 use kavach_ast::{self as ast, ExprKind};
+use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// `if`, `if let`, `match` and blocks. Without `want_value` their

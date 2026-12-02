@@ -7,9 +7,9 @@
 //! function, the loop's body over `lo..hi` with every local renumbered.
 //! A reduction's are in `reduce.rs`.
 
-use crate::ir::{BinOp, Block, Expr, ExprKind, Function, Local, Stmt, Type};
 use crate::par::analyze::Plan;
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{BinOp, Block, Expr, ExprKind, Function, Local, Stmt, Type};
 
 /// The replacement at the call site: `flag = kv_par_for(…)`, then the
 /// plain loop under `if flag != 0`. `cores` is the loop's most cores

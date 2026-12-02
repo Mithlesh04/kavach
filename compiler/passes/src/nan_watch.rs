@@ -7,8 +7,8 @@
 //! the runtime (`NanWatch`), which panics when it gives `NaN`. With it
 //! off this pass doesn't run, so a program pays nothing.
 
-use crate::ir::{BinOp, Expr, ExprKind, Function, Type};
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{BinOp, Expr, ExprKind, Function, Type};
 
 /// The operators watched. `NanWatch`'s third operand is `-1 - place`
 /// here, `-11 - place` on `Float32`s, or a `std.math` op's code.
@@ -16,8 +16,8 @@ pub const WATCHED: [BinOp; 5] = [BinOp::Add, BinOp::Sub, BinOp::Mul, BinOp::Div,
 
 /// Watches `f`'s float operations on lines before `std_from`, the first
 /// line of the standard library, whose code makes `NaN` on purpose.
-pub(crate) fn watch_nan(f: &mut Function, std_from: u32) {
-    crate::walk::exprs_mut(&mut f.body, &mut |e| {
+pub fn watch_nan(f: &mut Function, std_from: u32) {
+    kavach_kir::walk::exprs_mut(&mut f.body, &mut |e| {
         if e.line < std_from {
             watch(e);
         }
@@ -113,8 +113,8 @@ mod tests {
                 params: Vec::new(),
                 ret: Type::Unit,
                 locals: Vec::new(),
-                body: crate::ir::Block {
-                    stmts: vec![crate::ir::Stmt::Expr(e)],
+                body: kavach_kir::ir::Block {
+                    stmts: vec![kavach_kir::ir::Stmt::Expr(e)],
                     value: None,
                 },
                 line: 1,
@@ -123,7 +123,7 @@ mod tests {
                 variadic: false,
             };
             watch_nan(&mut f, std_from);
-            let crate::ir::Stmt::Expr(e) = &f.body.stmts[0] else {
+            let kavach_kir::ir::Stmt::Expr(e) = &f.body.stmts[0] else {
                 unreachable!()
             };
             let got = match &e.kind {

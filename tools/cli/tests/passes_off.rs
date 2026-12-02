@@ -144,7 +144,7 @@ fn check(
     }
     let src = fs::read_to_string(path).unwrap();
     let compiled = runnable(path, &src)?;
-    kavach_kir::lower(&compiled).ok()?;
+    kavach_lower::lower(&compiled).ok()?;
     let args = test_args(&src);
     let exe = |how: &str| out_dir.join(format!("p{n}-{how}{}", std::env::consts::EXE_SUFFIX));
     let on = build_and_run(path, None, &exe("on"), &args);

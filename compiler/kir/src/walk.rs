@@ -181,13 +181,13 @@ fn expr_mut(e: &mut Expr, f: &mut impl FnMut(&mut Expr)) {
 }
 
 /// A direct part of an expression: a smaller expression, or a block.
-pub(crate) enum Part<'a> {
+pub enum Part<'a> {
     Expr(&'a mut Expr),
     Block(&'a mut Block),
 }
 
 /// Calls `visit` on each direct part of statement `s`, in order.
-pub(crate) fn stmt_parts(s: &mut Stmt, visit: &mut impl FnMut(Part<'_>)) {
+pub fn stmt_parts(s: &mut Stmt, visit: &mut impl FnMut(Part<'_>)) {
     match s {
         Stmt::Let(_, e) | Stmt::Expr(e) | Stmt::Return(Some(e)) => visit(Part::Expr(e)),
         Stmt::LetResult { call, .. } => visit(Part::Expr(call)),
@@ -216,7 +216,7 @@ pub(crate) fn stmt_parts(s: &mut Stmt, visit: &mut impl FnMut(Part<'_>)) {
 }
 
 /// Calls `visit` on each direct part of `e`, in order.
-pub(crate) fn parts(e: &mut Expr, visit: &mut impl FnMut(Part<'_>)) {
+pub fn parts(e: &mut Expr, visit: &mut impl FnMut(Part<'_>)) {
     match &mut e.kind {
         ExprKind::Assign(_, x)
         | ExprKind::Unary(_, x)

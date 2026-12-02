@@ -7,10 +7,10 @@
 //! has the tag's `param(n)` in place of the n-th `{…}`, and whose
 //! `params` hold the values, each converted as the checker said.
 
-use crate::ir::{self, ExprKind as K, Shape, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
 use kavach_checker::{LiteralUse, ParamConv};
+use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
 use kavach_resolver::DefId;
 
 impl<'a> Lowerer<'a> {

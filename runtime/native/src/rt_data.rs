@@ -201,7 +201,7 @@ pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line:
             crate::rt_math::more(op, a, b, c, line)
         }
         RtOp::DisplayRegister => crate::rt_display::register(a, b),
-        // `inout` values handed back past a call (`kir/src/inout_stash.rs`).
+        // `inout` values handed back past a call (`passes/src/inout_stash.rs`).
         RtOp::InoutStash => {
             INOUT.with(|s| s[a as usize % INOUT_SLOTS].set(b));
             0

@@ -6,9 +6,9 @@
 //! where a lambda goes, and a lambda with a `return` of its own, which
 //! must end only its own call (spec 3.3), not the function it is in.
 
-use crate::ir::{self, ExprKind as K};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast::{self as ast, ExprKind};
+use kavach_kir::ir::{self, ExprKind as K};
 use kavach_resolver::DefKind;
 
 /// Whether `body` has a `return` of its own: one outside any lambda

@@ -223,7 +223,7 @@ impl Table {
     }
 
     /// Asks the memory for the bucket integer key `key` would be in
-    /// (`kir/src/prefetch.rs`); nothing changes.
+    /// (`passes/src/prefetch.rs`); nothing changes.
     #[allow(unsafe_code)]
     pub fn prefetch_int(&self, key: u64) {
         if self.fast.is_empty() {

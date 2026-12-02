@@ -21,8 +21,6 @@ mod flat;
 mod inline;
 mod jit_unwind;
 mod library;
-mod link;
-pub use link::link_library;
 mod loops;
 mod maps;
 mod object;
@@ -69,11 +67,6 @@ fn missing_c_variable(program: &Program) -> Option<String> {
 }
 
 pub use library::build_library;
-pub use link::{Exe, build_folder, link};
-pub mod app_info;
-pub mod resources;
-pub use app_info::AppInfo;
-pub mod bundle;
 pub use object::build;
 
 /// Compiles `program` to machine code and runs it. Returns the exit code:
@@ -97,7 +90,7 @@ pub fn run_with_args(program: &Program, args: &[String]) -> Result<i32, String> 
 }
 
 fn run_here(program: &Program) -> Result<i32, String> {
-    let mut clock = kavach_kir::times::Clock::start();
+    let mut clock = kavach_times::Clock::start();
     runtime::start(&program.path, &program.shapes);
     let isa = new_isa(false)?;
     // Each C function of the system's C library must be found here: one

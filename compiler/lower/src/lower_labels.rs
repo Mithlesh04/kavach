@@ -10,9 +10,9 @@
 //! crossed, a check leaves the next one out too, until the loop it named
 //! breaks, or clears the flag and goes on with its next round.
 
-use crate::ir::{self, Block, ExprKind as K, Local, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
+use kavach_kir::ir::{self, Block, ExprKind as K, Local, Stmt, Type};
 
 /// A source loop being lowered, innermost last.
 #[derive(Default)]

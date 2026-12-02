@@ -8,9 +8,9 @@
 //! own (Sakshi's S8: `Bytes.len()` in the condition was a runtime call each
 //! round, 1477 ms over 72 MB where reading it first took 71 ms).
 
-use crate::ir::*;
-use crate::rt_op::RtOp;
-use crate::walk::{blocks_mut, sets_local};
+use kavach_kir::RtOp;
+use kavach_kir::ir::*;
+use kavach_kir::walk::{blocks_mut, sets_local};
 
 /// Lengths worth reading once: a call into the runtime each time, or a
 /// walk over the text for `String`'s count of characters.
@@ -81,19 +81,19 @@ fn replace(e: &mut Expr, f: &mut impl FnMut(&Expr) -> Option<Local>) {
 
 #[cfg(test)]
 mod tests {
-    use crate::ir::{ExprKind, Stmt};
-    use crate::rt_op::RtOp;
+    use kavach_kir::RtOp;
+    use kavach_kir::ir::{ExprKind, Stmt};
 
     /// The ops each `while` condition of `src`'s functions still calls.
     fn lens_in_conditions(src: &str) -> Vec<RtOp> {
         let c = kavach_driver::compile(src, "t.kav", Default::default());
-        let program = crate::lower(&c).expect("lowers");
+        let program = kavach_lower::lower(&c).expect("lowers");
         let mut found = Vec::new();
         for f in &program.functions {
-            crate::walk::blocks_mut(&mut f.body.clone(), &mut |b| {
+            kavach_kir::walk::blocks_mut(&mut f.body.clone(), &mut |b| {
                 for s in &b.stmts {
                     if let Stmt::While { cond, .. } = s {
-                        crate::walk::any_expr(cond, &mut |e| {
+                        kavach_kir::walk::any_expr(cond, &mut |e| {
                             if let ExprKind::Rt(op, _) = &e.kind {
                                 found.push(*op);
                             }

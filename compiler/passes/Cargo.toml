@@ -1,0 +1,19 @@
+[package]
+name = "kavach-passes"
+description = "The passes over KIR after lowering: KIR in, KIR out"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+kavach-kir = { path = "../kir" }
+
+# The tests lower small programs and look at what a pass made.
+[dev-dependencies]
+kavach-driver = { path = "../driver" }
+kavach-lower = { path = "../lower" }
+
+[lints]
+workspace = true

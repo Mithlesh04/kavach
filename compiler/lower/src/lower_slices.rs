@@ -7,10 +7,10 @@
 //! slice out (`rt_slices.rs`), from the four words of
 //! `kavach_runtime_core::slices::Part`.
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, ExprKind};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type};
 use kavach_runtime_core::slices::Part;
 
 impl<'a> Lowerer<'a> {
@@ -259,8 +259,8 @@ impl<'a> Lowerer<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::ir::ExprKind;
-    use crate::rt_op::RtOp;
+    use kavach_kir::RtOp;
+    use kavach_kir::ir::ExprKind;
 
     /// The ops a program's functions call.
     fn ops(src: &str) -> Vec<RtOp> {
@@ -268,7 +268,7 @@ mod tests {
         let program = crate::lower(&c).expect("lowers");
         let mut ops = Vec::new();
         for f in &program.functions {
-            crate::walk::any_in_block(&f.body, &mut |e| {
+            kavach_kir::walk::any_in_block(&f.body, &mut |e| {
                 if let ExprKind::Rt(op, _) = &e.kind {
                     ops.push(*op);
                 }

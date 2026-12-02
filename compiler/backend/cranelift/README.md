@@ -3,7 +3,7 @@
 Compiles KIR to machine code with [Cranelift](https://cranelift.dev) 0.125 (the newest version that supports Rust 1.88), two ways:
 
 - `kavach run --native file.kav`: compiled in memory and run (JIT).
-- `kavach build file.kav`: written to an object file and linked with the run-time library into an executable ([decision 0016](../../../docs/decisions/0016-native-runtime-and-executables.md)).
+- `kavach build file.kav`: written to an object file and linked with the run-time library into an executable ([decision 0016](../../../docs/decisions/0016-native-runtime-and-executables.md)) by [`link`](../../link/README.md).
 
 Both share one code generator. The run-time library that native code calls (heap values, printing, panics) is [runtime/native](../../../runtime/native/README.md).
 
@@ -26,8 +26,6 @@ Text constants are placed in the module's data, never as addresses from the comp
 | `src/lib.rs` | `run` (JIT), the target machine, compiling every function |
 | `src/object.rs` | `build`: the object file and its C `main` |
 | `src/unwind.rs` | The object file's unwind tables: `.eh_frame` on Linux (through `gimli`, [decision 0074](../../../docs/decisions/0074-gimli-for-unwind-tables.md)), `.pdata` and `.xdata` on Windows (decision 0065, step 1) |
-| `src/link.rs` | Finding the run-time library and the system linker; linking an executable or a shared library |
-| `src/resources.rs` | A Windows executable's resources, written as a `.res` file with no SDK: a manifest, and the icon `[build] icon` names (spec 10.5, decision 0120) |
 | `src/library.rs` | `build_library` (`kavach build --lib`, decision 0026): an exported C function in front of each export (turning C text into Kavach text and back, errors into numbers), `<package>_free`, `<package>_last_error`, then a shared library |
 | `src/abi.rs` | Machine types, signatures, the runtime functions native code imports |
 | `src/op_entries.rs` | The runtime's op entries (`kv_rt`, `kv_rt_window`, …), which share one signature |
@@ -49,6 +47,6 @@ Text constants are placed in the module's data, never as addresses from the comp
 | `src/text_lists.rs` | Lists of text: items through the runtime, the length of short ASCII text read from the item's tag |
 | `src/flat.rs` | Flat lists of plain records: fields read and written in the list's buffer ([design](../../../docs/architecture/flat-lists.md)) |
 
-Linking uses MSVC `link.exe` on Windows and `cc` on Linux and macOS. Windows and Linux (x86-64) are tested; macOS is not yet.
+Windows and Linux (x86-64) are tested; macOS is not yet.
 
 Next: a bundled linker, and fewer reference-count calls for values that never leave a function.

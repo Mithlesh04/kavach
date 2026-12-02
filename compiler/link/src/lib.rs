@@ -1,0 +1,15 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! Linking an object file with the run-time library into an executable
+//! or a shared library, with an app's resources, and app bundles. Both
+//! backends link through this crate (decision 0164).
+
+pub mod app_info;
+pub mod bundle;
+mod link;
+pub mod resources;
+
+pub use app_info::AppInfo;
+pub use link::{Exe, build_folder, link, link_library};

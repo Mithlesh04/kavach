@@ -22,8 +22,8 @@
 //! with `InRange` and checks nothing; a group that wouldn't pass, and the
 //! last few values of `j`, run the original loop.
 
-use crate::ir::*;
-use crate::walk::{any_in_block, sets_local};
+use kavach_kir::ir::*;
+use kavach_kir::walk::{any_in_block, sets_local};
 
 /// Values of `j` computed together.
 const FACTOR: i64 = 8;

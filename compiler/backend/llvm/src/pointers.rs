@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Reads and writes through a `Ptr` (spec 6.4): one load or store at the
-//! address KIR worked out (`compiler/kir/src/lower_ptr.rs`), with no
+//! address KIR worked out (`compiler/lower/src/lower_ptr.rs`), with no
 //! checks, as in C. A `Bool` is a byte in memory, as C's `bool` is. A
 //! volatile one (6.5) is LLVM's `load volatile` or `store volatile`.
 
@@ -57,7 +57,7 @@ mod tests {
         };
         let c = kavach_driver::compile(&src, "main.kav", options);
         assert!(!c.has_errors(), "{:?}", c.messages);
-        let program = kavach_kir::lower(&c).expect("lowers");
+        let program = kavach_lower::lower(&c).expect("lowers");
         let ir = crate::emit(&program);
         let volatile = write.contains("volatile");
         assert_eq!(ir.contains("store volatile i32"), volatile, "{ir}");
@@ -66,7 +66,7 @@ mod tests {
             eprintln!("LLVM's tools aren't installed: only the IR is checked");
             return None;
         };
-        let dir = kavach_backend_cranelift::build_folder("kavach-llvm-volatile");
+        let dir = kavach_link::build_folder("kavach-llvm-volatile");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("p.ll"), &ir).unwrap();
         let opt = std::process::Command::new(bin.join("opt"))

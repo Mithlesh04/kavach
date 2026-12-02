@@ -17,7 +17,7 @@
 //! interpreter does, so a function it is passed to, or an `inout`
 //! parameter given a new value, never drops it first (spec 6.1, 3.9).
 
-use crate::ir::{Block, Expr, ExprKind, Function, Local, PrintPart, Stmt, Type};
+use kavach_kir::ir::{Block, Expr, ExprKind, Function, Local, PrintPart, Stmt, Type};
 use std::collections::{BTreeSet, HashSet};
 
 #[cfg(test)]

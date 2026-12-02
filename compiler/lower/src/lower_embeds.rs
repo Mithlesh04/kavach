@@ -8,10 +8,10 @@
 //! `Bytes` where the call runs (`RtOp::BytesData`); a folder is a map of
 //! its files.
 
-use crate::ir::{self, ExprKind as K, Shape, Type};
 use crate::lower::Lowerer;
-use crate::rt_op::RtOp;
 use kavach_driver::Embedded;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
 use std::sync::Arc;
 
 impl Lowerer<'_> {

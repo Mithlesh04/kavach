@@ -337,7 +337,7 @@ fn gpu_notes(c: &Compiled) {
     if c.gpu_maps.is_empty() {
         return;
     }
-    if let Ok(program) = kavach_kir::lower(c) {
+    if let Ok(program) = kavach_lower::lower(c) {
         for (line, why) in &program.notes {
             let (file, line) = program.location(*line);
             eprintln!("{file}:{line}: note: this loop waits for the GPU each round: {why}");

@@ -22,8 +22,8 @@
 //! Last, the calls that are left get the callee's quick exit in front of
 //! them (`guard.rs`), so a recursion's leaves need no call.
 
-use crate::ir::*;
-use crate::walk::{any_in_block, exprs_mut, locals_mut};
+use kavach_kir::ir::*;
+use kavach_kir::walk::{any_in_block, exprs_mut, locals_mut};
 
 /// Functions bigger than this many expressions are not inlined.
 const MAX_SIZE: usize = 40;
@@ -153,7 +153,9 @@ fn loop_half(f: &Function, id: FuncId) -> Option<Block> {
     if !f.body.stmts.is_empty()
         || !calls_itself(slow)
         || calls_itself(fast)
-        || f.params.iter().any(|p| crate::walk::sets_local(fast, *p))
+        || f.params
+            .iter()
+            .any(|p| kavach_kir::walk::sets_local(fast, *p))
     {
         return None;
     }

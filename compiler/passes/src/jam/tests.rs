@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 use super::jam_loops;
-use crate::ir::*;
+use kavach_kir::ir::*;
 
 fn e(kind: ExprKind, ty: Type) -> Expr {
     Expr { kind, ty, line: 1 }
@@ -136,7 +136,7 @@ fn only_the_jammed_inner_loop_skips_its_index_checks() {
             stmts: vec![s.clone()],
             value: None,
         };
-        crate::walk::any_in_block(&b, &mut |e| match e.kind {
+        kavach_kir::walk::any_in_block(&b, &mut |e| match e.kind {
             ExprKind::InRange(..) => in_range,
             ExprKind::Index(..) => !in_range,
             _ => false,

@@ -436,7 +436,7 @@ impl FnGen<'_, '_> {
                 ty.map(|_| self.b.block_params(merge)[0])
             }
             // The code as written; only the LLVM backend runs the fast
-            // version (`kavach_kir::fuse`).
+            // version (`kavach_passes::fuse`).
             ExprKind::Block(block) | ExprKind::Fallback(_, block) => {
                 let v = self.block(block);
                 if ty.is_some() {

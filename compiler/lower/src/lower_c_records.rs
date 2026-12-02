@@ -8,10 +8,10 @@
 //! address of a copy, or a copy on the stack. A record result comes back
 //! in registers or through a hidden pointer, and is read from memory.
 
-use crate::c_abi::{self, Layout, Passed, Returned, Rules};
-use crate::ir::{self, Block, ExprKind as K, FastOp, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::c_abi::{self, Layout, Passed, Returned, Rules};
+use kavach_kir::ir::{self, Block, ExprKind as K, FastOp, Stmt, Type};
 
 fn at(kind: K, ty: Type, line: u32) -> ir::Expr {
     ir::Expr { kind, ty, line }

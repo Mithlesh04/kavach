@@ -7,10 +7,10 @@
 //! channels, optionals and whole numbers. Split from `lower_methods.rs`,
 //! which finds the method and works out its receiver and arguments.
 
-use crate::ir::{self, ExprKind as K, Shape, Type, UnOp};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast::Span;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Shape, Type, UnOp};
 
 impl<'a> Lowerer<'a> {
     /// `values` is the receiver, then the arguments, each lowered.

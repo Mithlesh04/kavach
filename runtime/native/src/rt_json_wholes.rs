@@ -6,7 +6,7 @@
 //! `UInt<bits: 12>`, `Int<range: 1..=65535>`. Their values are `Int`s,
 //! so the type alone doesn't say their limits: `json.decode` is given a
 //! *plan* of where they are in the type it decodes
-//! (`compiler/kir/src/lower_json_wholes.rs`), and the decoders walk it
+//! (`compiler/lower/src/lower_json_wholes.rs`), and the decoders walk it
 //! beside the type. Node 0 stands for "nothing of the kind below here";
 //! node 1 is the decoded type's own.
 //!

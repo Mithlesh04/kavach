@@ -6,11 +6,11 @@
 //! (spec 2.13): the range's text, copied once, with no `Bytes` made in
 //! between (Sakshi's S12: three small texts a line in a VCD header).
 
-use crate::ir::{self, ExprKind as K, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, ExprKind};
 use kavach_checker::{Prim, Ty};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Type};
 
 impl<'a> Lowerer<'a> {
     /// `text` on `Bytes` with a range, given or from a slice `b[start:end]` right before

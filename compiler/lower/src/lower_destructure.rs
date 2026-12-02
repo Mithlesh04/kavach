@@ -10,10 +10,10 @@
 //! is there, from defaults or `none` when it isn't. Each name's type is
 //! the checker's, so both branches agree.
 
-use crate::ir::{self, Block, ExprKind as K, Local, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, MapKey, PatternKind};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, Local, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// Binds the names of list or record pattern `p` to parts of local

@@ -7,11 +7,11 @@
 //! `[log]` settings handed to the runtime at the start of `main`;
 //! OpenTelemetry export when `[log.otlp]` is set.
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, FuncId, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
 use kavach_driver::Compiled;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, FuncId, Stmt, Type};
 use kavach_runtime_core::json::{self, Tree};
 
 /// When the program logs, or makes spans or metrics (spec 14.12), `main`
@@ -24,7 +24,7 @@ pub(crate) fn configure_log(
     text: Type,
 ) {
     let logs = functions.iter().any(|f| {
-        crate::walk::any_in_block(&f.body, &mut |e| {
+        kavach_kir::walk::any_in_block(&f.body, &mut |e| {
             matches!(
                 e.kind,
                 K::Rt(RtOp::LogWrite | RtOp::ScopeSpan | RtOp::OtlpMetric, _)

@@ -8,9 +8,9 @@
 //! `out[i]` into lists the function made and still owns alone, or a
 //! grid's rows, `out[i * w + j]` in an inner `for j in 0..w`.
 
-use crate::ir::{BinOp, Block, Expr, ExprKind, FastOp, Local, Stmt, Type};
 use crate::par::rows::{row_loop, same_width, stores};
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{BinOp, Block, Expr, ExprKind, FastOp, Local, Stmt, Type};
 
 /// `kv_par_for` passes captures as plain `i64` arguments.
 const MAX_CAPS: usize = 6;
@@ -46,7 +46,7 @@ pub(super) fn unshare_stmt(s: &Stmt, fresh: &mut Vec<Local>) {
         Stmt::LetResult { call, .. } => unshare(call, fresh),
         Stmt::Print(parts) => {
             for p in parts {
-                if let crate::ir::PrintPart::Value(e) = p {
+                if let kavach_kir::ir::PrintPart::Value(e) = p {
                     unshare(e, fresh);
                 }
             }

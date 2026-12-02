@@ -7,11 +7,11 @@
 //! of its name, and the linker finds it in the library. A call copies
 //! text and `Bytes` for C, and frees the copies after it.
 
-use crate::ir::{self, Block, ExprKind as K, FuncId, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
 use kavach_checker::Ty;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, FuncId, Stmt, Type};
 
 fn at(kind: K, ty: Type, line: u32) -> ir::Expr {
     ir::Expr { kind, ty, line }
@@ -192,7 +192,7 @@ impl<'a> Lowerer<'a> {
 
     /// Whether `t` is a `Shared` (`Shape::Shared`).
     pub(crate) fn is_shared(&self, t: Type) -> bool {
-        matches!(self.shapes.shape(t), Some(crate::ir::Shape::Shared(_)))
+        matches!(self.shapes.shape(t), Some(kavach_kir::ir::Shape::Shared(_)))
     }
 
     /// `v`, a `Shared` given to C as its address (spec 10.7): held in a
@@ -233,7 +233,7 @@ impl<'a> Lowerer<'a> {
     /// with no count of its own (`c_shared_given`).
     fn c_shared_back(&self, ty: Type) -> Type {
         match self.shapes.shape(ty) {
-            Some(crate::ir::Shape::Optional(t)) if self.is_shared(*t) => Type::I64,
+            Some(kavach_kir::ir::Shape::Optional(t)) if self.is_shared(*t) => Type::I64,
             _ => ty,
         }
     }
@@ -278,7 +278,7 @@ impl<'a> Lowerer<'a> {
                 Some(None)
             } else if v.ty == text {
                 Some(Some(RtOp::PtrText))
-            } else if matches!(l.shapes.shape(v.ty), Some(crate::ir::Shape::Bytes)) {
+            } else if matches!(l.shapes.shape(v.ty), Some(kavach_kir::ir::Shape::Bytes)) {
                 Some(Some(RtOp::PtrBytes))
             } else {
                 None

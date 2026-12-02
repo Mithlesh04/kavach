@@ -7,10 +7,10 @@
 //! `T.members()` and `m.members()` pass its JSON to `std.reflect`'s
 //! `members_from`.
 
-use crate::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
 use kavach_checker::{TypeName, TypeOf};
+use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// The answer to reflection call `e` of type `ty`, if it is one.

@@ -10,10 +10,10 @@
 //! task, through a thunk that hands its value or error over as a task's
 //! does (`runtime/native/src/rt_events.rs`). Every send can fail.
 
-use crate::ir::{self, Block, ExprKind as K, FuncId, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_agents::{expr, rt, when};
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, FuncId, Shape, Stmt, Type};
 use kavach_resolver::DefId;
 
 impl Lowerer<'_> {

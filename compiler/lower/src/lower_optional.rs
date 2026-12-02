@@ -6,11 +6,11 @@
 //! with a scalar value and a simple fallback becomes one runtime lookup
 //! (`MapGetOr`); `x ?? break` leaves instead of giving a value.
 
-use crate::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_expr::wrap;
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// `a ?? b`: the value inside `a`, or `b` when `a` is `none`.

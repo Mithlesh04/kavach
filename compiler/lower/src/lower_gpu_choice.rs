@@ -9,10 +9,10 @@
 //! before its kernel, which the `wgsl` backend keeps. The program's start
 //! checks that every device the code names is there (`GpuStart`).
 
-use crate::ir::{self, ExprKind as K, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// The number of the `GpuDevice` `device`: its `index` field.

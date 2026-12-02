@@ -1,0 +1,21 @@
+[package]
+name = "kavach-lower"
+description = "Lowering a checked Kavach program to KIR, then running the passes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+kavach-ast = { path = "../ast" }
+kavach-checker = { path = "../checker" }
+kavach-driver = { path = "../driver" }
+kavach-resolver = { path = "../resolver" }
+kavach-kir = { path = "../kir" }
+kavach-passes = { path = "../passes" }
+kavach-times = { path = "../times" }
+kavach-runtime-core = { path = "../../runtime/core" }
+
+[lints]
+workspace = true

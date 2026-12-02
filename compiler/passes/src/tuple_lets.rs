@@ -10,8 +10,8 @@
 //! own, and the reads read those (Sakshi's S11: an `inout` call cost about
 //! 130 ns, nearly all of it the tuple's object).
 
-use crate::ir::*;
-use crate::walk::{any_in_block, blocks_mut, exprs_mut};
+use kavach_kir::ir::*;
+use kavach_kir::walk::{any_in_block, blocks_mut, exprs_mut};
 
 pub fn split_tuple_lets(f: &mut Function, shapes: &[Shape]) {
     let is_tuple = |t: Type| matches!(t, Type::Ref(id) if matches!(shapes.get(id as usize), Some(Shape::Tuple(_))));
@@ -105,17 +105,18 @@ fn only_indexed(body: &Block, t: Local) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use crate::ir::ExprKind;
+    use kavach_kir::ir::ExprKind;
 
     /// After `bump(n)` with `inout n: Int` is inlined, no tuple is built.
     #[test]
     fn an_inout_call_builds_no_tuple() {
         let src = "fn bump(inout n: Int) {\n    n += 1\n}\n\nfn main() {\n    let n = 0\n    for _ in 0..10 {\n        bump(n)\n    }\n    print(n)\n}\n";
         let c = kavach_driver::compile(src, "t.kav", Default::default());
-        let program = crate::lower(&c).expect("lowers");
+        let program = kavach_lower::lower(&c).expect("lowers");
         let main = &program.functions[program.entry as usize];
-        let tuples =
-            crate::walk::any_in_block(&main.body, &mut |e| matches!(e.kind, ExprKind::Tuple(_)));
+        let tuples = kavach_kir::walk::any_in_block(&main.body, &mut |e| {
+            matches!(e.kind, ExprKind::Tuple(_))
+        });
         assert!(!tuples, "{:#?}", main.body);
     }
 }

@@ -371,7 +371,7 @@ fn kernel_of(program: &Program, e: &Expr) -> Option<String> {
 
 /// The closure functions a `GpuMap` or `GpuSum` runs, in order, each with how many
 /// captures the ones before it have: one closure, or a pair of them for
-/// `xs.map(f).map(g)` (`compiler/kir/src/lower_gpu.rs`).
+/// `xs.map(f).map(g)` (`compiler/lower/src/lower_gpu.rs`).
 fn stages(arg: &Expr) -> Option<Vec<(FuncId, u32)>> {
     let closures = match &arg.kind {
         ExprKind::Closure { .. } => std::slice::from_ref(arg),

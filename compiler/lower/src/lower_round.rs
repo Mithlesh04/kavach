@@ -5,11 +5,11 @@
 //! The task one round of an `on threads` loop runs, and what the loop
 //! does with it when it is waited for (spec 4.9, `lower_threads.rs`).
 
-use crate::ir::{self, Block, ExprKind as K, Function, Local, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast::rounds::RoundWrites;
 use kavach_ast::{self as ast, ExprKind};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, Function, Local, Shape, Stmt, Type};
 
 fn at(kind: K, ty: Type, line: u32) -> ir::Expr {
     ir::Expr { kind, ty, line }
@@ -103,7 +103,7 @@ impl<'a> Lowerer<'a> {
                     stmts: b.stmts[types.len()..].to_vec(),
                     value: b.value.clone(),
                 };
-                if !crate::walk::any_in_block(&rest, &mut { read }) {
+                if !kavach_kir::walk::any_in_block(&rest, &mut { read }) {
                     unread.push(i);
                 }
             }
@@ -351,7 +351,7 @@ impl Lowerer<'_> {
         let local = self.new_local(opt);
         let mut tried = body.clone();
         let mut found = 0;
-        crate::walk::exprs_mut(&mut tried, &mut |e| {
+        kavach_kir::walk::exprs_mut(&mut tried, &mut |e| {
             let K::Assign(to, value) = &mut e.kind else {
                 return;
             };
@@ -371,8 +371,10 @@ impl Lowerer<'_> {
             *to = local;
             found += 1;
         });
-        let still_read =
-            crate::walk::any_in_block(&tried, &mut |e| matches!(e.kind, K::Local(l) if l == list));
+        let still_read = kavach_kir::walk::any_in_block(
+            &tried,
+            &mut |e| matches!(e.kind, K::Local(l) if l == list),
+        );
         if found == 0 || still_read {
             return None;
         }

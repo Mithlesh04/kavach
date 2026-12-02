@@ -14,11 +14,11 @@
 //! message and line. Only the LLVM backend fans out; Cranelift always
 //! takes the plain loop.
 
-use crate::ir::{Block, Expr, ExprKind, FuncId, Function, Local, Shape, Stmt, Type};
 use crate::par::analyze::{eligible, reduction, unshare, unshare_stmt};
 use crate::par::chunk::{call_site, make_chunk};
 use crate::par::reduce::{make_red_chunk, red_call_site, stmt_line};
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{Block, Expr, ExprKind, FuncId, Function, Local, Shape, Stmt, Type};
 
 mod analyze;
 mod chunk;
@@ -39,7 +39,7 @@ const MIN_ROUNDS: i128 = 1 << 16;
 
 /// Outlines eligible loops in every function; the functions appended
 /// here (the chunks) are `quiet` from the returned index on.
-pub(crate) fn outline(
+pub fn outline(
     functions: &mut Vec<Function>,
     shapes: &mut Vec<Shape>,
     on_cores: &std::collections::HashSet<u32>,
@@ -329,8 +329,8 @@ fn rewrite(
             other => {
                 // `print`, `return`, a call's result, a check: the
                 // blocks of their expressions are tried too.
-                crate::walk::stmt_parts(other, &mut |part| {
-                    if let crate::walk::Part::Expr(x) = part {
+                kavach_kir::walk::stmt_parts(other, &mut |part| {
+                    if let kavach_kir::walk::Part::Expr(x) = part {
                         nested(x, locals, name, fresh, next, chunks, shapes, scratch);
                     }
                 });
@@ -361,9 +361,11 @@ fn nested(
     shapes: &mut Vec<Shape>,
     scratch: &mut Option<[Local; 3]>,
 ) {
-    crate::walk::parts(e, &mut |part| match part {
-        crate::walk::Part::Expr(x) => nested(x, locals, name, fresh, next, chunks, shapes, scratch),
-        crate::walk::Part::Block(b) => {
+    kavach_kir::walk::parts(e, &mut |part| match part {
+        kavach_kir::walk::Part::Expr(x) => {
+            nested(x, locals, name, fresh, next, chunks, shapes, scratch)
+        }
+        kavach_kir::walk::Part::Block(b) => {
             let mut inside = fresh.to_vec();
             rewrite(b, locals, name, &mut inside, next, chunks, shapes, scratch);
         }

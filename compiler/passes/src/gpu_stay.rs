@@ -12,12 +12,12 @@
 //! ahead of the loop instead of one per round. A `map` whose result only
 //! a GPU op reads (`xs.map(f).sum(g)`) stays on the GPU the same way.
 
-use crate::ir::{Block, Expr, ExprKind as K, Function, Local, Stmt, Type};
-use crate::rt_op::RtOp;
-use crate::walk::{self, Part};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{Block, Expr, ExprKind as K, Function, Local, Stmt, Type};
+use kavach_kir::walk::{self, Part};
 use std::collections::HashSet;
 
-pub(crate) fn keep_on_gpu(f: &mut Function) {
+pub fn keep_on_gpu(f: &mut Function) {
     // Such a list is held only for the op, which brings it back itself
     // if the CPU must read it.
     let mut held_by_op = HashSet::new();
@@ -74,7 +74,7 @@ pub(crate) fn keep_on_gpu(f: &mut Function) {
 }
 
 /// The locals a GPU `map` or `filter` sets.
-pub(crate) fn set_by_gpu(f: &mut Function) -> HashSet<Local> {
+pub fn set_by_gpu(f: &mut Function) -> HashSet<Local> {
     let mut set_by_gpu = HashSet::new();
     walk::blocks_mut(&mut f.body, &mut |b| {
         for s in &mut b.stmts {
@@ -96,7 +96,7 @@ pub(crate) fn set_by_gpu(f: &mut Function) -> HashSet<Local> {
 }
 
 /// Whether `e` is a `map` or `filter` that may run on the GPU.
-pub(crate) fn is_gpu_list(e: &Expr) -> bool {
+pub fn is_gpu_list(e: &Expr) -> bool {
     let K::Block(b) = &e.kind else { return false };
     matches!(
         b.stmts.get(1),
@@ -261,7 +261,7 @@ fn stmt(s: &mut Stmt, set_by_gpu: &HashSet<Local>, fetched: &HashSet<Local>, typ
         Stmt::Check { cond, .. } => expr(cond, set_by_gpu, fetched, types),
         Stmt::Print(parts) => {
             for p in parts {
-                if let crate::ir::PrintPart::Value(e) = p {
+                if let kavach_kir::ir::PrintPart::Value(e) = p {
                     expr(e, set_by_gpu, fetched, types);
                 }
             }
@@ -316,16 +316,16 @@ fn fetch_stmt(l: Local, types: &[Type]) -> Stmt {
 
 #[cfg(test)]
 mod tests {
-    use crate::ir::ExprKind;
-    use crate::rt_op::RtOp;
+    use kavach_kir::RtOp;
+    use kavach_kir::ir::ExprKind;
 
     /// How many of each op the program's `main` has.
     fn ops(src: &str, op: RtOp) -> usize {
         let c = kavach_driver::compile(src, "t.kav", Default::default());
-        let program = crate::lower(&c).expect("lowers");
+        let program = kavach_lower::lower(&c).expect("lowers");
         let main = &program.functions[program.entry as usize];
         let mut n = 0;
-        crate::walk::any_in_block(&main.body, &mut |e| {
+        kavach_kir::walk::any_in_block(&main.body, &mut |e| {
             n += usize::from(matches!(&e.kind, ExprKind::Rt(o, _) if *o == op));
             false
         });

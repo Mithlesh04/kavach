@@ -18,8 +18,8 @@
 //! Only code without effects is fused: arithmetic, comparisons, reading
 //! lists and text, and the loops' own locals.
 
-use crate::ir::*;
-use crate::walk::{any_expr, any_in_block, exprs_mut, locals_mut};
+use kavach_kir::ir::*;
+use kavach_kir::walk::{any_expr, any_in_block, exprs_mut, locals_mut};
 
 pub fn fuse_loops(f: &mut Function, shapes: &[Shape]) {
     let log = std::env::var_os("KAVACH_FUSE_SKELETON").is_some() && f.name == "main";

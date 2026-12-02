@@ -14,8 +14,8 @@
 //! trying: each candidate is versioned in a copy of the function, whose
 //! ranges are then proven.
 
-use crate::ir::*;
-use crate::walk;
+use kavach_kir::ir::*;
+use kavach_kir::walk;
 
 mod own;
 

@@ -5,7 +5,7 @@
 //! The order of a program's own types with `Comparable` (spec 1.8,
 //! 2.16): `sort`, `min` and `max` of a list of them, and the keys of
 //! `sort_by`, `min_by` and `max_by`, call the type's `compare`, as `<`
-//! does. Native code does the same (`kir/src/lower_own_order.rs`).
+//! does. Native code does the same (`lower/src/lower_own_order.rs`).
 
 use crate::interp::Interp;
 use crate::value::{Flow, Value};

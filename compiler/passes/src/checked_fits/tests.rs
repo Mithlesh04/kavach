@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-use crate::ir::{ExprKind, Program};
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{ExprKind, Program};
 
 fn lowered(src: &str) -> Program {
     let c = kavach_driver::compile(src, "t.kav", Default::default());
-    crate::lower(&c).expect("lowers")
+    kavach_lower::lower(&c).expect("lowers")
 }
 
 /// Whether any function of `program` has an expression `test` holds for.
@@ -15,7 +15,7 @@ fn has(program: &Program, test: impl Fn(&ExprKind) -> bool) -> bool {
     program
         .functions
         .iter()
-        .any(|f| crate::walk::any_in_block(&f.body, &mut |e| test(&e.kind)))
+        .any(|f| kavach_kir::walk::any_in_block(&f.body, &mut |e| test(&e.kind)))
 }
 
 fn fits(program: &Program) -> bool {

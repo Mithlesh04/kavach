@@ -16,8 +16,8 @@
 //! program sees doesn't change. A branch that ends in anything else keeps
 //! the `let t = …; if …` form.
 
-use crate::ir::*;
-use crate::walk::exprs_mut;
+use kavach_kir::ir::*;
+use kavach_kir::walk::exprs_mut;
 
 pub fn coalesce(f: &mut Function) {
     let locals = &mut f.locals;

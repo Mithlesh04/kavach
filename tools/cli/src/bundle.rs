@@ -5,8 +5,8 @@
 //! The app's settings, which every `kavach build` checks and gives the
 //! linker, and `kavach build --bundle` (spec 10.17, decision 0156).
 
-use kavach_backend_cranelift::AppInfo;
-use kavach_backend_cranelift::bundle::{self, System};
+use kavach_link::AppInfo;
+use kavach_link::bundle::{self, System};
 use std::path::{Path, PathBuf};
 
 /// Takes `--bundle` out of `build`'s arguments (it comes before the

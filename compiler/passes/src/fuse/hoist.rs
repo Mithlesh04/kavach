@@ -7,8 +7,8 @@
 //! in `fuse.rs` matches, one stage per `let`.
 
 use super::{Cx, defined, first_evaluated};
-use crate::ir::*;
-use crate::walk::any_in_block;
+use kavach_kir::ir::*;
+use kavach_kir::walk::any_in_block;
 
 impl Cx<'_> {
     /// When `s` is `let l = { let src = <block>; … }`, takes the inner

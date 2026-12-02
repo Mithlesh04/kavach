@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-use crate::ir::{ExprKind, Program, Shape, Type};
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{ExprKind, Program, Shape, Type};
 
 /// `body` ends `step` with enough `if`s that it is too big to inline.
 fn padded(body: &str, var: &str) -> String {
@@ -15,12 +15,12 @@ fn padded(body: &str, var: &str) -> String {
 
 fn lowered(src: &str) -> Program {
     let c = kavach_driver::compile(src, "t.kav", Default::default());
-    crate::lower(&c).expect("lowers")
+    kavach_lower::lower(&c).expect("lowers")
 }
 
 fn stashes(program: &Program) -> bool {
     program.functions.iter().any(|f| {
-        crate::walk::any_in_block(&f.body, &mut |e| {
+        kavach_kir::walk::any_in_block(&f.body, &mut |e| {
             matches!(e.kind, ExprKind::Rt(RtOp::InoutStash, _))
         })
     })
@@ -57,7 +57,7 @@ fn main() {
     let program = lowered(&src);
     for f in &program.functions {
         let tuples =
-            crate::walk::any_in_block(&f.body, &mut |e| matches!(e.kind, ExprKind::Tuple(_)));
+            kavach_kir::walk::any_in_block(&f.body, &mut |e| matches!(e.kind, ExprKind::Tuple(_)));
         assert!(!tuples, "{}: {:#?}", f.name, f.body);
         if let Type::Ref(id) = f.ret {
             assert!(

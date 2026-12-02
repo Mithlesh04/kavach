@@ -10,9 +10,9 @@
 //! agree. `Name(field: value)` writes that field into zeroed C memory
 //! and reads the union back from it.
 
-use crate::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 
 /// A record's size, its alignment, and each field's type and offset.
 type Laid = (i128, i128, Vec<(Type, i128)>);

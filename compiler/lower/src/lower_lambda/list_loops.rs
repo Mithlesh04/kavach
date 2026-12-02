@@ -6,10 +6,10 @@
 //! 2.2, 14.2), for `lower_lambda.rs`. A sum of floats is exact: the
 //! runtime keeps it (`exact_sums.rs`).
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, Local, Shape, Stmt, Type, UnOp};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Local, Shape, Stmt, Type, UnOp};
 
 impl<'a> Lowerer<'a> {
     /// `filter`, `map`, `flat_map`, `any`, `all` and `sum` with lambda `f`,

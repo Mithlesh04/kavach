@@ -5,10 +5,10 @@
 //! Lowering statements: `let`, assignment (including to fields), loops,
 //! and expressions used as statements.
 
-use crate::ir::{self, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, ExprKind, PatternKind, StmtKind};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     pub(crate) fn stmt(&mut self, s: &'a ast::Stmt, out: &mut Vec<Stmt>) -> Lowered<()> {

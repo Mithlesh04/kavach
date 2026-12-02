@@ -6,7 +6,7 @@
 //! (`kavach_runtime_core::journal`, the interpreter's too) of each started
 //! agent that has one, the events it left unfinished, and values to and
 //! from JSON. The code that calls these ops is made by
-//! `compiler/kir/src/lower_agents.rs` and `lower_guard.rs`, only for
+//! `compiler/lower/src/lower_agents.rs` and `lower_guard.rs`, only for
 //! agents with a `journal`, so other programs don't link this.
 
 use crate::heap::{obj, release, slots};

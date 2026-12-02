@@ -8,10 +8,10 @@
 //! `xs.enumerate()` (2.2), as pushes of each index and item; and a change
 //! to a list or map in a field or an item, made in place.
 
-use crate::ir::{self, Block, ExprKind as K, Local, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, Local, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// Whether `ty` is a list type.
@@ -273,7 +273,7 @@ impl<'a> Lowerer<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::ir::{ExprKind, Type};
+    use kavach_kir::ir::{ExprKind, Type};
 
     /// Sakshi's S6: `b.items.push(x)` copied the list each time, as the
     /// field held it too. The field is emptied (a null) while it changes.
@@ -284,7 +284,7 @@ mod tests {
         let program = crate::lower(&c).expect("lowers");
         let main = &program.functions[program.entry as usize];
         let mut emptied = false;
-        crate::walk::any_in_block(&main.body, &mut |e| {
+        kavach_kir::walk::any_in_block(&main.body, &mut |e| {
             if let ExprKind::SetField(_, _, v) = &e.kind {
                 emptied |= matches!(v.kind, ExprKind::Int(0)) && matches!(v.ty, Type::Ref(_));
             }

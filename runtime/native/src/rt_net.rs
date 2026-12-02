@@ -152,7 +152,7 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         let address = str_of(a);
         release(a);
         // `listen_tls` and `connect_tls` bring their other texts in a list
-        // (`compiler/kir/src/lower_tls.rs`).
+        // (`compiler/lower/src/lower_tls.rs`).
         let texts = texts_of(c);
         release(c);
         let text = |i: usize| texts.get(i).cloned().unwrap_or_default();

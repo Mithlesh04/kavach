@@ -9,8 +9,8 @@
 //! fields, and never changes it, the task gets those fields instead: the
 //! same values, as a captured variable is a copy made at the spawn.
 
-use crate::ir::{Expr, ExprKind as K, Function, Local, Shape, Stmt, Type};
-use crate::walk::{any_in_block, exprs_mut, locals_mut};
+use kavach_kir::ir::{Expr, ExprKind as K, Function, Local, Shape, Stmt, Type};
+use kavach_kir::walk::{any_in_block, exprs_mut, locals_mut};
 use std::collections::BTreeMap;
 
 /// What one slot of a task's narrowed closure holds: slot `i` of the
@@ -217,7 +217,7 @@ fn field_type(rec: Type, k: u32, shapes: &[Shape]) -> Option<Type> {
 
 #[cfg(test)]
 mod tests {
-    use crate::ir::{ExprKind, Program, Type};
+    use kavach_kir::ir::{ExprKind, Program, Type};
 
     /// The types each spawned task's closure holds.
     fn held(src: &str) -> Vec<Vec<Type>> {
@@ -225,8 +225,8 @@ mod tests {
         let program: Program = crate::lower(&c).expect("lowers");
         let mut held = Vec::new();
         for f in &program.functions {
-            crate::walk::any_in_block(&f.body, &mut |e| {
-                if let ExprKind::Rt(crate::rt_op::RtOp::TaskSpawn, args) = &e.kind
+            kavach_kir::walk::any_in_block(&f.body, &mut |e| {
+                if let ExprKind::Rt(kavach_kir::RtOp::TaskSpawn, args) = &e.kind
                     && let ExprKind::Closure { captures, .. } = &args[0].kind
                 {
                     held.push(captures.iter().map(|c| c.ty).collect());

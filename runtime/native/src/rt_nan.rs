@@ -14,7 +14,7 @@ crate::rt_data::entry!(kv_rt_nan, |_op, a, b, c, code, line| {
     watched(a, b, c, code, line)
 });
 
-/// Operation `c` of `a` and `b` (bits; `compiler/kir/src/nan_watch.rs`
+/// Operation `c` of `a` and `b` (bits; `compiler/passes/src/nan_watch.rs`
 /// says how `c` names it), the same as native code works it out.
 fn watched(a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     if c >= 0 {

@@ -12,7 +12,8 @@ use std::process::ExitCode;
 /// A checked file lowered to KIR, or the exit code after reporting why not.
 pub(crate) fn lowered(path: &str) -> Result<kavach_kir::Program, ExitCode> {
     let compiled = load(path)?;
-    let mut program = kavach_kir::lower(&compiled).map_err(|u| unsupported(&compiled, path, &u))?;
+    let mut program =
+        kavach_lower::lower(&compiled).map_err(|u| unsupported(&compiled, path, &u))?;
     // The kernels of `map`s that may run on the GPU (spec 15.2).
     kavach_backend_wgsl::attach(&mut program);
     Ok(program)
@@ -22,7 +23,7 @@ pub(crate) fn lowered(path: &str) -> Result<kavach_kir::Program, ExitCode> {
 pub(crate) fn unsupported(
     compiled: &kavach_driver::Compiled,
     path: &str,
-    u: &kavach_kir::Unsupported,
+    u: &kavach_lower::Unsupported,
 ) -> ExitCode {
     // `u.line` counts lines of all the program's files together.
     let file = compiled
@@ -131,7 +132,7 @@ pub(crate) fn build(
             return ExitCode::from(2);
         }
     };
-    let exe = kavach_backend_cranelift::Exe { app: Some(&app) };
+    let exe = kavach_link::Exe { app: Some(&app) };
     let built = build_with_best_backend(&program, &out, exe).and_then(|()| env::write_beside(&out));
     let packed = built.and_then(|()| compress.map(|m| pack::pack(&out, m)).transpose());
     match packed {
@@ -154,7 +155,7 @@ pub(crate) fn build(
 pub(crate) fn build_with_best_backend(
     program: &kavach_kir::Program,
     out: &std::path::Path,
-    exe: kavach_backend_cranelift::Exe,
+    exe: kavach_link::Exe,
 ) -> Result<(), String> {
     if std::env::var("KAVACH_BACKEND").as_deref() != Ok("cranelift") {
         match kavach_backend_llvm::build(program, out, exe) {
@@ -198,7 +199,7 @@ pub(crate) fn give_shaders(c: &kavach_driver::Compiled, every_fn: bool) {
             _ => None,
         })
         .collect();
-    let Ok(program) = kavach_kir::lower_with(c, &names) else {
+    let Ok(program) = kavach_lower::lower_with(c, &names) else {
         return;
     };
     let mut shaders = std::collections::HashMap::new();

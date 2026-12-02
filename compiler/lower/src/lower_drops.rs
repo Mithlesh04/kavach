@@ -7,11 +7,11 @@
 //! last holder ends (`runtime/native/src/rt_drops.rs`). `drop_scopes.rs`
 //! decides where holders end.
 
-use crate::ir::{self, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer, Owner};
-use crate::rt_op::RtOp;
 use kavach_ast::Span;
 use kavach_checker::Ty;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// What the start of the entry function sets up, before the

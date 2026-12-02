@@ -20,7 +20,6 @@ It also reads `kavach.toml` (spec 10.4; every key in 10.11), found in the file's
 | `src/render.rs` | Messages rendered for a terminal (`render`), and source files' paths as messages show them (`display_path`) |
 | `src/options.rs` | `Options`: what the compiler is told about a file, from `kavach.toml` |
 | `src/codes.rs` | The stable code of each message (spec 13.6), for tools and AI assistants that act on the kind of mistake |
-| `src/times.rs` | `KAVACH_TIMES=1` (spec 10.11): how long each compiler stage takes, printed as it ends |
 | `src/agent_config.rs` | Agents' and `ask` calls' settings as a run uses them: `agent_config`, `agents_folder`, `ask_model`, the default model (spec 8.4, 8.5) |
 | `src/project.rs` | Projects: every file of `src/`, parsed as one source; `orders.total` rewritten to the name it links to |
 | `src/deps.rs` | Dependencies (spec 10.12): `[dependencies]` by path or git, and each dependency's files as modules of its package |

@@ -18,8 +18,8 @@
 //! remainders at once, which a counter carried from round to round would
 //! stop (the `crc` benchmark's build loop).
 
-use crate::ir::*;
-use crate::walk;
+use kavach_kir::ir::*;
+use kavach_kir::walk;
 
 pub fn count_remainders(f: &mut Function) {
     let mut locals = std::mem::take(&mut f.locals);
@@ -151,7 +151,7 @@ fn straight(body: &Block) -> bool {
 #[cfg(test)]
 mod tests {
     use super::count_remainders;
-    use crate::ir::*;
+    use kavach_kir::ir::*;
 
     fn e(kind: ExprKind) -> Expr {
         Expr {
@@ -234,7 +234,7 @@ mod tests {
         let Stmt::ForRange { body, .. } = &f.body.stmts[2] else {
             panic!("the loop moved: {:?}", f.body.stmts);
         };
-        let rems = crate::walk::any_in_block(body, &mut |x| {
+        let rems = kavach_kir::walk::any_in_block(body, &mut |x| {
             matches!(
                 x.kind,
                 ExprKind::Fast(FastOp::RemSmall | FastOp::RemPositive | FastOp::RemOnce, ..)

@@ -5,12 +5,12 @@
 //! Lowering calls: functions, built-ins, and methods of records, text and
 //! lists.
 
-use crate::ir::{self, ExprKind as K, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use crate::types::prim_type;
 use kavach_ast::{self as ast, ExprKind, StrPart};
 use kavach_checker::{Prim, Ty};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Type};
 use kavach_resolver::{DefId, DefKind};
 use std::collections::HashMap;
 
@@ -186,8 +186,8 @@ impl<'a> Lowerer<'a> {
                 value = ir::Expr {
                     ty: value.ty,
                     line,
-                    kind: K::Block(crate::ir::Block {
-                        stmts: vec![crate::ir::Stmt::Let(held, value)],
+                    kind: K::Block(kavach_kir::ir::Block {
+                        stmts: vec![kavach_kir::ir::Stmt::Let(held, value)],
                         value: Some(Box::new(read)),
                     }),
                 };
@@ -349,7 +349,7 @@ impl<'a> Lowerer<'a> {
     /// `Char(n)` of a whole number (spec 2.1): a panic unless `n` is a
     /// character's code point, `0..=0x10FFFF` without the surrogates.
     fn char_of(&mut self, arg: &'a ast::Expr, ty: Type, line: u32) -> Lowered<ir::Expr> {
-        use crate::ir::{BinOp, Block, Stmt};
+        use kavach_kir::ir::{BinOp, Block, Stmt};
         let n = self.expr(arg)?;
         let held = self.new_local(Type::I64);
         let wide = ir::Expr {
@@ -392,12 +392,15 @@ impl<'a> Lowerer<'a> {
         );
         let stop = Block {
             stmts: vec![Stmt::Expr(at(
-                K::Rt(crate::rt_op::RtOp::PanicText, vec![why]),
+                K::Rt(kavach_kir::RtOp::PanicText, vec![why]),
                 Type::Unit,
             ))],
             value: None,
         };
-        let bad = at(K::Unary(crate::ir::UnOp::Not, Box::new(cond)), Type::Bool);
+        let bad = at(
+            K::Unary(kavach_kir::ir::UnOp::Not, Box::new(cond)),
+            Type::Bool,
+        );
         let check = at(K::If(Box::new(bad), stop, Block::default()), Type::Unit);
         Ok(at(
             K::Block(Block {

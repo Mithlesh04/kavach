@@ -5,10 +5,10 @@
 //! Lowering `for tick in time.every_ms(ms)` (spec 14.4): a loop whose
 //! rounds each wait for their start.
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, Stmt, Type};
 use crate::lower::Lowerer;
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// `for tick in time.every_ms(ms) { … }` (spec 14.4): each round waits

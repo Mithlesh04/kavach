@@ -1,0 +1,15 @@
+[package]
+name = "kavach-link"
+description = "Linking Kavach programs and libraries with the run-time library, and app bundles"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[target.'cfg(windows)'.dependencies]
+# Finds the MSVC linker.
+cc = "1"
+
+[lints]
+workspace = true

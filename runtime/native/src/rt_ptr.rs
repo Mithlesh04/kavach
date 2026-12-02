@@ -8,7 +8,7 @@
 //! library: on Windows a C library built with the static C runtime
 //! (`/MT`) has a heap of its own (spec 10.7). Reads and writes through a
 //! `Ptr` don't come here: the backends load and store in place
-//! (`compiler/kir/src/lower_ptr.rs`).
+//! (`compiler/lower/src/lower_ptr.rs`).
 
 use crate::heap::release;
 use crate::rt::panic_with;

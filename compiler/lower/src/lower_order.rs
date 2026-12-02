@@ -7,14 +7,14 @@
 //! fields written out of their declared order, are worked out as written
 //! into locals first; a place's keys are worked out once.
 
-use crate::ir::{self, Block, ExprKind as K, Stmt};
 use crate::lower::{Lowered, Lowerer};
-use crate::walk::any_expr;
 use kavach_ast::{self as ast, ExprKind};
+use kavach_kir::ir::{self, Block, ExprKind as K, Stmt};
+use kavach_kir::walk::any_expr;
 
 /// The keys of a place worked out into locals: each key's span, and
 /// the local that holds it.
-pub(crate) type HeldKeys = Vec<((u32, u32), crate::ir::Local)>;
+pub(crate) type HeldKeys = Vec<((u32, u32), kavach_kir::ir::Local)>;
 
 /// Whether working out `e` could be seen: it calls something, runs a
 /// runtime operation, fails or panics. Reading locals and arithmetic

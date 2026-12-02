@@ -63,7 +63,7 @@ pub fn build_library(
     if std::env::var_os("KAVACH_LLVM_IR").is_some() {
         eprintln!("{ir}");
     }
-    let dir = kavach_backend_cranelift::build_folder("kavach-llvm-lib");
+    let dir = kavach_link::build_folder("kavach-llvm-lib");
     let built = compile(&bin, &dir, &ir, out, program, free_name, last_error_name);
     let _ = std::fs::remove_dir_all(&dir);
     built.map_err(NotBuilt::Failed)
@@ -210,5 +210,5 @@ fn compile(
     let mut names: Vec<&str> = program.exports.iter().map(|(_, n)| n.as_str()).collect();
     names.push(free_name);
     names.push(last_error_name);
-    kavach_backend_cranelift::link_library(&object, out, &names, &c_libraries(program))
+    kavach_link::link_library(&object, out, &names, &c_libraries(program))
 }

@@ -13,12 +13,13 @@
 
 use crate::abi::signature;
 use crate::blobs::place_text;
-use crate::{compile, link, new_isa};
+use crate::{compile, new_isa};
 use cranelift_codegen::ir::{AbiParam, InstBuilder, MemFlags, types};
 use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};
 use cranelift_module::{DataId, Linkage, Module, default_libcall_names};
 use cranelift_object::{ObjectBuilder, ObjectModule};
 use kavach_kir::{Program, Shape, Type, encode_shapes};
+use kavach_link as link;
 use kavach_runtime_native::rt::type_code;
 use std::path::Path;
 

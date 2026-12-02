@@ -8,9 +8,9 @@
 //! variant in turn. Everything is known when compiling, so this is plain
 //! KIR: no runtime support.
 
-use crate::ir::{self, Block, ExprKind as K, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast::{self as ast, ItemKind, TypeBody, VariantValue};
+use kavach_kir::ir::{self, Block, ExprKind as K, Stmt, Type};
 use kavach_resolver::DefId;
 
 impl<'a> Lowerer<'a> {

@@ -5,8 +5,8 @@
 //! How long each stage of the compiler takes, for work on the compiler:
 //! with `KAVACH_TIMES=1` (spec 10.11), each stage prints a line to
 //! standard error as it ends, `time: check 41.2 ms`. The stages: parse,
-//! resolve, check and rewrites here in the driver; lowering and passes
-//! in KIR; codegen and link in the backends.
+//! resolve, check and rewrites in the driver; lowering and passes in
+//! `kavach-lower`; codegen and link in the backends.
 
 use std::sync::OnceLock;
 use std::time::Instant;

@@ -4,7 +4,7 @@
 
 //! `xs.group_by(key).map_values(g => g.sum(f))` (spec 14.2, decision
 //! 0135): one pass over the items, a running sum for each key, with no
-//! groups made, as native code runs it (`compiler/kir/src/grouped_sums.rs`).
+//! groups made, as native code runs it (`compiler/lower/src/grouped_sums.rs`).
 //! The checker's `grouped_sum` says which calls are one.
 
 use crate::interp::Interp;

@@ -5,9 +5,9 @@
 //! Lowering methods of numbers (spec 14.2): `abs`, `min`, `max`, `clamp`,
 //! `div_floor` and `mod`, and the zero of a number type.
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type, UnOp};
 use crate::lower::Lowerer;
 use crate::lower_std::wrap_value;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type, UnOp};
 
 impl Lowerer<'_> {
     /// `abs`, `min`, `max` and `clamp`, written with compares, so they are
@@ -249,10 +249,6 @@ impl Lowerer<'_> {
         };
         let int = |n: i128| self.at(K::Int(n), Type::I64, line);
         let args = vec![x, int(i128::from(t.bits())), int(which)];
-        Some(self.at(
-            K::Rt(crate::rt_op::RtOp::IntBitCount, args),
-            Type::I64,
-            line,
-        ))
+        Some(self.at(K::Rt(kavach_kir::RtOp::IntBitCount, args), Type::I64, line))
     }
 }

@@ -8,10 +8,10 @@
 //! `compiler/backend/wgsl`). A draw takes the frame, the pipeline, and its
 //! vertices, instances, shared value, textures and indices as one tuple.
 
-use crate::ir::{self, ExprKind as K, Shape, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
 
 impl<'a> Lowerer<'a> {
     pub(crate) fn draw_call(

@@ -6,11 +6,11 @@
 //! `Pipeline<V, I, S, T>`, a record's name): what a declaration, a cast or
 //! a type argument says, as `types.rs` does for the checker's types.
 
-use crate::ir::{FieldShape, Shape, Type};
 use crate::lower::{Lowered, Lowerer};
 use crate::types::prim_type;
 use kavach_ast::{TypeExpr, TypeKind};
 use kavach_checker::Prim;
+use kavach_kir::ir::{FieldShape, Shape, Type};
 use kavach_resolver::DefKind;
 
 impl Lowerer<'_> {

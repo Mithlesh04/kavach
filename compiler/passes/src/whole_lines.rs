@@ -10,8 +10,8 @@
 //! the whole line before it prints. Other prints stay as they are, so a
 //! GPU `map` printed at once still runs as one.
 
-use crate::ir::*;
-use crate::walk::{any_expr, blocks_mut};
+use kavach_kir::ir::*;
+use kavach_kir::walk::{any_expr, blocks_mut};
 
 /// For each `print` in `f` with a value for which `waits` holds of some
 /// part of it.
@@ -66,7 +66,7 @@ fn hoist(s: &mut Stmt, locals: &mut Vec<Type>, waits: &mut impl FnMut(&Expr) -> 
 #[cfg(test)]
 mod tests {
     use super::print_whole_lines;
-    use crate::ir::*;
+    use kavach_kir::ir::*;
 
     fn e(kind: ExprKind) -> Expr {
         Expr {

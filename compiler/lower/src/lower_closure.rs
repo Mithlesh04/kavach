@@ -12,9 +12,9 @@
 //! parameter and reads the copies from it. A lambda written straight into
 //! `filter`, `map` and the like is still inlined (`lower_lambda.rs`).
 
-use crate::ir::{self, ExprKind as K, FuncId, Local, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast::{self as ast, ExprKind};
+use kavach_kir::ir::{self, ExprKind as K, FuncId, Local, Shape, Stmt, Type};
 use kavach_resolver::DefId;
 use std::collections::HashMap;
 

@@ -6,11 +6,11 @@
 //! function and the call site that combines the partial sums exactly.
 //! Split from `par.rs`.
 
-use crate::ir::{BinOp, Block, Expr, ExprKind, FastOp, Function, Local, Stmt, Type};
 use crate::par::SLOTS;
 use crate::par::analyze::RedPlan;
 use crate::par::chunk::remap_expr;
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{BinOp, Block, Expr, ExprKind, FastOp, Function, Local, Stmt, Type};
 
 /// The line a statement sits on, for synthesized code.
 pub(super) fn stmt_line(s: &Stmt) -> u32 {

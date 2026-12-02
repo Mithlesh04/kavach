@@ -16,9 +16,9 @@
 //! wait, or calls a function value while some function used as a value
 //! can wait.
 
-use crate::ir::*;
-use crate::rt_op::RtOp;
-use crate::walk::{any_in_block, blocks_mut, exprs_mut};
+use kavach_kir::RtOp;
+use kavach_kir::ir::*;
+use kavach_kir::walk::{any_in_block, blocks_mut, exprs_mut};
 
 /// Waits that a cancelled task stops at. (A function waiting for the
 /// tasks it spawned, `TaskJoin`, waits for them even then: spec 9.2.)

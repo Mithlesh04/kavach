@@ -9,11 +9,11 @@
 //! recorded outcome without running. The journal itself is the runtime's
 //! (`runtime/native/src/rt_journal.rs`), shared with the interpreter.
 
-use crate::ir::{self, BinOp, Block, ExprKind as K, FuncId, Stmt, Type};
 use crate::lower::{Lowered, Lowerer, Owner};
 use crate::lower_agents::{Synth, expr, int, rt, when};
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, AgentMember};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, FuncId, Stmt, Type};
 use kavach_resolver::DefId;
 
 /// The guard's handle of the agent in local `a`.

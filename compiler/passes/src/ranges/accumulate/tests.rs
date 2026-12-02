@@ -4,9 +4,9 @@
 
 //! Tests of accumulators in counted loops (`accumulate.rs`).
 
-use crate::ir::*;
 use crate::ranges::prove_ranges;
 use crate::ranges::tests::{assign, bin, function, int, local, ops, ops_of};
+use kavach_kir::ir::*;
 
 /// A counted loop's accumulator stays within its start plus the rounds
 /// times what a round adds (`accumulate.rs`), so its add needs no check:
@@ -125,7 +125,7 @@ fn a_remainder_bounds_a_step_in_either_copy_of_a_loop() {
         let mut f = function(vec![k], 3, stmts);
         prove_ranges(&mut f);
         let mut out = Vec::new();
-        crate::walk::any_in_block(&f.body, &mut |e| {
+        kavach_kir::walk::any_in_block(&f.body, &mut |e| {
             if let ExprKind::Assign(_, v) = &e.kind {
                 let mut seen = Vec::new();
                 ops(v, &mut seen);

@@ -7,10 +7,10 @@
 //! becomes its value here; other text is read when the program runs, a
 //! call that can fail (`Parse`, only inside `LetResult`).
 
-use crate::ir::{self, ExprKind as K, Shape, Type};
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
 use kavach_checker::{Prim, Ty};
+use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
 
 /// The text of a string literal with no `{…}` in it.
 fn literal_text(e: &ast::Expr) -> Option<String> {

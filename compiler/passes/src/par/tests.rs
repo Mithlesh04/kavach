@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 use super::outline;
-use crate::ir::*;
+use kavach_kir::ir::*;
 use std::collections::HashSet;
 
 fn e(kind: ExprKind, ty: Type, line: u32) -> Expr {
@@ -70,10 +70,10 @@ fn a_walk_over_a_list_is_spread_only_when_written_on_cores() {
 /// Whether lowering `src` spreads a loop over a grid's rows.
 fn spreads_rows(src: &str) -> bool {
     let c = kavach_driver::compile(src, "t.kav", Default::default());
-    let p = crate::lower(&c).expect("lowers");
+    let p = kavach_lower::lower(&c).expect("lowers");
     p.functions.iter().any(|f| {
-        crate::walk::any_in_block(&f.body, &mut |e| {
-            matches!(e.kind, ExprKind::Rt(crate::rt_op::RtOp::ParForRows, _))
+        kavach_kir::walk::any_in_block(&f.body, &mut |e| {
+            matches!(e.kind, ExprKind::Rt(kavach_kir::RtOp::ParForRows, _))
         })
     })
 }
@@ -116,10 +116,10 @@ fn an_enumerate_loop_writing_its_slot_is_spread_when_written_on_cores() {
             "fn scale(xs: [Int]) -> [Int] {{\n    let out: [Int] = List.capacity(xs.len())\n    for _ in 0..xs.len() {{\n        out.push(0)\n    }}\n    {place}for (i, x) in xs.enumerate() {{\n        out[i] = x * 3 + i\n    }}\n    return out\n}}\n\nfn main() {{\n    print(scale([1, 2, 3]).len())\n}}\n"
         );
         let c = kavach_driver::compile(&src, "t.kav", Default::default());
-        let p = crate::lower(&c).expect("lowers");
+        let p = kavach_lower::lower(&c).expect("lowers");
         p.functions.iter().any(|f| {
-            crate::walk::any_in_block(&f.body, &mut |e| {
-                matches!(e.kind, ExprKind::Rt(crate::rt_op::RtOp::ParFor, _))
+            kavach_kir::walk::any_in_block(&f.body, &mut |e| {
+                matches!(e.kind, ExprKind::Rt(kavach_kir::RtOp::ParFor, _))
             })
         })
     };

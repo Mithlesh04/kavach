@@ -7,10 +7,10 @@
 //! tasks spawned in it before it ends: `mark; value = block; join(mark,
 //! wait)`, the join that lets them finish rather than cancel them.
 
-use crate::ir::{self, Block, ExprKind as K, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, ExprKind};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, Block, ExprKind as K, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     pub(crate) fn arena(

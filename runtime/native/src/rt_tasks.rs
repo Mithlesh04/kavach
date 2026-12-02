@@ -22,7 +22,7 @@
 //! waiting, ending.
 //!
 //! `spawn` hands the runtime a closure around the task's *thunk*
-//! (`compiler/kir/src/lower_tasks.rs`), which runs the task and hands its
+//! (`compiler/lower/src/lower_tasks.rs`), which runs the task and hands its
 //! value or error back through `TaskDone` or `TaskFail`.
 
 use crate::heap::{Data, alloc, release, release_slot, retain};
@@ -69,7 +69,7 @@ thread_local! {
     pub(crate) static LIMIT: Cell<usize> = const { Cell::new(0) };
     /// The task is cancelled and on its way out (spec 9.6): a wait ended
     /// because of it, and generated code returns from each function
-    /// until the task's thunk (`compiler/kir/src/cancel.rs`).
+    /// until the task's thunk (`compiler/passes/src/cancel.rs`).
     pub(crate) static CANCELLING: Cell<bool> = const { Cell::new(false) };
     /// Whether this thread holds its task's turn: false while a task runs
     /// ahead, before its first visible effect.

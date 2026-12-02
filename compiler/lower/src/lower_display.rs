@@ -6,11 +6,11 @@
 //! `display` with the runtime (`DisplayRegister`), which shows the type's
 //! values as it gives (`runtime/native/src/rt_display.rs`).
 
-use crate::ir::{self, ExprKind as K, Shape, Stmt, Type};
 use crate::lower::{Lowered, Lowerer, Owner};
-use crate::rt_op::RtOp;
 use kavach_ast::Span;
 use kavach_checker::Ty;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Shape, Stmt, Type};
 
 impl Lowerer<'_> {
     /// The statements that register each `Display` type's `display`, for

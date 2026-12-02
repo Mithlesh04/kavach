@@ -10,12 +10,12 @@
 //! it is given; a record's parts in registers (`c_abi.rs`), or the address
 //! of C's copy, read into a record.
 
-use crate::c_abi::{self, Layout, Part, Passed, Rules};
-use crate::ir::{self, Block, ExprKind as K, FastOp, FuncId, Stmt, Type};
 use crate::lower::{Lowered, Lowerer};
-use crate::rt_op::RtOp;
 use kavach_ast as ast;
 use kavach_checker::Ty;
+use kavach_kir::RtOp;
+use kavach_kir::c_abi::{self, Layout, Part, Passed, Rules};
+use kavach_kir::ir::{self, Block, ExprKind as K, FastOp, FuncId, Stmt, Type};
 
 fn at(kind: K, ty: Type, line: u32) -> ir::Expr {
     ir::Expr { kind, ty, line }

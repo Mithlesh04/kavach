@@ -308,7 +308,7 @@ pub(crate) fn attach_pipelines(program: &mut Program) {
 }
 
 /// Each pipeline's module, by the text its `DrawPipeline` holds before
-/// `attach` (the two fns' definitions, `compiler/kir/src/lower_draw.rs`):
+/// `attach` (the two fns' definitions, `compiler/lower/src/lower_draw.rs`):
 /// for the interpreter, which can't write WGSL.
 pub fn pipeline_sources(program: &Program) -> Vec<(String, String)> {
     use kavach_kir::{ExprKind, RtOp, walk};

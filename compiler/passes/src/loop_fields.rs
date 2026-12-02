@@ -12,8 +12,8 @@
 //! middle (`return`, `fail`, a call that can fail), so it always ends
 //! where the field is set back.
 
-use crate::ir::*;
-use crate::walk::{any_expr, any_in_block, exprs_mut};
+use kavach_kir::ir::*;
+use kavach_kir::walk::{any_expr, any_in_block, exprs_mut};
 
 pub fn keep_fields_in_locals(f: &mut Function, shapes: &[Shape]) {
     let mut locals = std::mem::take(&mut f.locals);
@@ -175,7 +175,7 @@ fn made_in(s: &Stmt, r: Local) -> bool {
         _ => return true,
     };
     let mut found = own;
-    crate::walk::blocks_mut(body, &mut |b| {
+    kavach_kir::walk::blocks_mut(body, &mut |b| {
         found |= b.stmts.iter().any(|s| match s {
             Stmt::Let(l, _) => *l == r,
             Stmt::LetResult { value, error, .. } => *value == r || *error == r,
@@ -322,7 +322,7 @@ fn fields_only(body: &Block, cond: Option<&Expr>, r: Local) -> Option<Vec<(u32, 
 
 #[cfg(test)]
 mod tests {
-    use crate::ir::{ExprKind, Stmt};
+    use kavach_kir::ir::{ExprKind, Stmt};
 
     /// `r.line += 1` in a loop over an `inout` record keeps `line` in a
     /// local: the loop sets no field.
@@ -330,22 +330,22 @@ mod tests {
     fn a_loop_keeps_a_records_field_in_a_local() {
         let src = "type Rec {\n    line: Int\n    names: [String]\n}\n\nfn feed(inout r: Rec, data: Bytes) {\n    for i in 0..data.len() {\n        if data[i] == 10 { r.line += 1 }\n    }\n}\n\nfn main() {\n    let r = Rec(line: 0, names: [])\n    feed(r, Bytes([10, 1, 10]))\n    print(r.line)\n}\n";
         let c = kavach_driver::compile(src, "t.kav", Default::default());
-        let program = crate::lower(&c).expect("lowers");
+        let program = kavach_lower::lower(&c).expect("lowers");
         // `feed` may be inlined into `main`: every function's loops.
         let mut loops = 0;
         let mut sets_in_loop = false;
         for f in &program.functions {
-            let mut look = |b: &crate::ir::Block| {
+            let mut look = |b: &kavach_kir::ir::Block| {
                 for s in &b.stmts {
                     if let Stmt::ForRange { body, .. } = s {
                         loops += 1;
-                        sets_in_loop |= crate::walk::any_in_block(body, &mut |e| {
+                        sets_in_loop |= kavach_kir::walk::any_in_block(body, &mut |e| {
                             matches!(e.kind, ExprKind::SetField(..))
                         });
                     }
                 }
             };
-            crate::walk::blocks_mut(&mut f.body.clone(), &mut |b| look(b));
+            kavach_kir::walk::blocks_mut(&mut f.body.clone(), &mut |b| look(b));
         }
         assert!(loops > 0 && !sets_in_loop);
     }
@@ -370,12 +370,12 @@ fn main() {
 }
 ";
         let c = kavach_driver::compile(src, "t.kav", Default::default());
-        let program = crate::lower(&c).expect("lowers");
+        let program = kavach_lower::lower(&c).expect("lowers");
         let main = &program.functions[program.entry as usize];
         let mut reads_in_loop = false;
         for s in &main.body.stmts {
             if let Stmt::ForEach { body, .. } = s {
-                reads_in_loop |= crate::walk::any_in_block(body, &mut |e| {
+                reads_in_loop |= kavach_kir::walk::any_in_block(body, &mut |e| {
                     matches!(e.kind, ExprKind::GetField(..))
                 });
             }

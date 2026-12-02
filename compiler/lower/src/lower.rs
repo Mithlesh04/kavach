@@ -6,10 +6,10 @@
 
 use crate::Unsupported;
 use crate::collect::collect_functions;
-use crate::ir::{self, FuncId, Local, Program, Type};
 use crate::types::Shapes;
 use kavach_ast::{self as ast, ItemKind, TypeKind};
 use kavach_driver::Compiled;
+use kavach_kir::ir::{self, FuncId, Local, Program, Type};
 use kavach_resolver::{DefId, DefKind};
 use std::collections::HashMap;
 
@@ -89,7 +89,7 @@ pub(crate) struct Lowerer<'a> {
     /// C to call (`lower_c.rs`).
     pub(crate) c_entries: HashMap<FuncId, FuncId>,
     /// The C unions' types (spec 10.7, `lower_c_layout.rs`).
-    pub(crate) c_unions: std::collections::HashSet<crate::ir::TypeId>,
+    pub(crate) c_unions: std::collections::HashSet<kavach_kir::ir::TypeId>,
     /// Methods of generic records and unions, by type and name.
     pub(crate) generic_methods: HashMap<(DefId, String), &'a ast::FnDecl>,
     /// Methods added to lists, maps, sets and rings (`lower_ext.rs`).
@@ -149,8 +149,8 @@ pub fn lower(c: &Compiled) -> Result<Program, Unsupported> {
 /// for a library (decision 0026).
 pub fn lower_with(c: &Compiled, exports: &[&str]) -> Result<Program, Unsupported> {
     // Read once, here: the passes don't read the environment (spec 10.11).
-    let passes = crate::PassSet::from_env();
-    let mut clock = crate::times::Clock::start();
+    let passes = kavach_passes::PassSet::from_env();
+    let mut clock = kavach_times::Clock::start();
     let decl = c
         .resolution
         .defs
@@ -359,20 +359,6 @@ pub fn lower_with(c: &Compiled, exports: &[&str]) -> Result<Program, Unsupported
         tracy: false,
         blobs: std::mem::take(&mut l.blobs),
     })
-}
-
-impl Program {
-    /// The file, and the line in it, of line `line` of the whole program.
-    pub fn location(&self, line: u32) -> (&str, u32) {
-        let mut files = self.path.lines().filter_map(|l| {
-            let mut parts = l.split('\t');
-            Some((parts.next()?.parse::<u32>().ok()?, parts.next()?))
-        });
-        match files.rfind(|(first, _)| *first <= line) {
-            Some((first, path)) => (path, line - first + 1),
-            None => ("?", line),
-        }
-    }
 }
 
 impl<'a> Lowerer<'a> {

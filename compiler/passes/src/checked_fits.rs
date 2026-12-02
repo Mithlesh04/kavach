@@ -12,13 +12,13 @@
 //! plain operation where it fits. Where it doesn't, the unwrap is left as
 //! it was, so it panics as before.
 
-use crate::ir::{BinOp, Block, Expr, ExprKind as K, Function, Local, Shape, Stmt, Type};
-use crate::rt_op::RtOp;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{BinOp, Block, Expr, ExprKind as K, Function, Local, Shape, Stmt, Type};
 
 /// Rewrites every such `Let` in `f`.
-pub(crate) fn checked_fits(f: &mut Function, shapes: &[Shape]) {
+pub fn checked_fits(f: &mut Function, shapes: &[Shape]) {
     let mut locals = std::mem::take(&mut f.locals);
-    crate::walk::blocks_mut(&mut f.body, &mut |b| {
+    kavach_kir::walk::blocks_mut(&mut f.body, &mut |b| {
         let mut i = 0;
         while i < b.stmts.len() {
             i += rewrite_at(b, i, &mut locals, shapes);
@@ -112,7 +112,7 @@ fn rewrite_at(b: &mut Block, i: usize, locals: &mut Vec<Type>, shapes: &[Shape])
         },
     ));
     let operands = || vec![local(a, Type::I64), local(c, Type::I64)];
-    crate::walk::exprs_mut(&mut rest, &mut |e| match &e.kind {
+    kavach_kir::walk::exprs_mut(&mut rest, &mut |e| match &e.kind {
         K::IsSome(x) if is(x, t) => e.kind = K::Local(ok),
         K::Unwrap(x) if is(x, t) => {
             let [a, c]: [Expr; 2] = operands().try_into().expect("two operands");
@@ -163,11 +163,11 @@ fn is(x: &Expr, t: Local) -> bool {
 /// Whether `rest` reads `t` at least once, only to ask whether it is
 /// there or to unwrap it, and never sets it.
 fn only_asked(rest: &Block, t: Local) -> bool {
-    if crate::walk::sets_local(rest, t) {
+    if kavach_kir::walk::sets_local(rest, t) {
         return false;
     }
     let (mut all, mut asked) = (0, 0);
-    crate::walk::any_in_block(rest, &mut |e| {
+    kavach_kir::walk::any_in_block(rest, &mut |e| {
         match &e.kind {
             K::IsSome(x) | K::Unwrap(x) if is(x, t) => asked += 1,
             _ if is(e, t) => all += 1,

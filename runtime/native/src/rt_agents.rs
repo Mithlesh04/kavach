@@ -6,7 +6,7 @@
 //! stack of running agents, and the checks of each capability call. The
 //! bookkeeping is `kavach_runtime_core::agents`, the interpreter's too, so
 //! both decide and log alike. The code that calls these ops is made by
-//! `compiler/kir/src/lower_agents.rs` and `lower_guard.rs`.
+//! `compiler/lower/src/lower_agents.rs` and `lower_guard.rs`.
 
 use crate::display::display;
 use crate::heap::{release, retain, slots};
@@ -242,7 +242,7 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
                     let next = std::time::Instant::now() + std::time::Duration::from_secs(1);
                     crate::rt_waits::sleep_until(next, line);
                     // Cancelled (the program ends): the handler returns at
-                    // once, its event unfinished (`kir/src/cancel.rs`).
+                    // once, its event unfinished (`passes/src/cancel.rs`).
                     if crate::rt_tasks::CANCELLING.get() {
                         crate::rt_replays::asking(false);
                         return 0;

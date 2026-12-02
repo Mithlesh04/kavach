@@ -86,7 +86,7 @@ The journal (spec 8.5, `runtime/core/src/journal.rs`) gets one line per event, c
 | A port a server listened on | Can be bound again at once (Rust sets `SO_REUSEADDR` on Unix) | Handled |
 | Child processes, lock files | None: the runtime starts none and makes none | Handled |
 
-**Left behind after a crash:** a `.name.kavach-<pid>-<n>.tmp` file from a write cut short (the state file is written the same way now, so no `state.json.new` is left), and `kavach-build-<pid>` (and `kavach-llvm-…`, `kavach-lib-…`) folders in the temp folder from a build stopped with Ctrl+C. None stops a restart. A build removes such folders once they are a day old (`compiler/backend/cranelift/src/link.rs`). The first whole-file write into a folder in a run removes the temporary files that writes cut short left there, those no write in progress holds locked (spec 14.3, `runtime/core/src/files.rs`). Fixed (`tests/conformance/14-standard-library/fs-writes-cut-short-are-cleaned-up.kav`).
+**Left behind after a crash:** a `.name.kavach-<pid>-<n>.tmp` file from a write cut short (the state file is written the same way now, so no `state.json.new` is left), and `kavach-build-<pid>` (and `kavach-llvm-…`, `kavach-lib-…`) folders in the temp folder from a build stopped with Ctrl+C. None stops a restart. A build removes such folders once they are a day old (`compiler/link/src/link.rs`). The first whole-file write into a folder in a run removes the temporary files that writes cut short left there, those no write in progress holds locked (spec 14.3, `runtime/core/src/files.rs`). Fixed (`tests/conformance/14-standard-library/fs-writes-cut-short-are-cleaned-up.kav`).
 
 ## Choices for a maintainer
 

@@ -6,12 +6,12 @@
 //! interface values, and fields holding functions. Split from
 //! `lower_calls.rs` (named functions and arguments).
 
-use crate::ir::{self, ExprKind as K, Shape, Type};
 use crate::lower::{Lowered, Lowerer, Owner};
 use crate::lower_lambda::LIST_LOOPS;
-use crate::rt_op::RtOp;
 use kavach_ast::{self as ast, ExprKind};
 use kavach_checker::Ty;
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
 use kavach_resolver::DefKind;
 
 impl<'a> Lowerer<'a> {
