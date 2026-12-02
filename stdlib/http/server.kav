@@ -234,7 +234,7 @@ fn respond(conn: Connection, m: Message, handler: fn(Request) -> Response, limit
         extra = answered.extra
     }
     load.in_flight.update(n => n - 1)
-    const answer = response ?? return none
+    const answer = message.checked(response ?? return none)
     // A WebSocket or an event stream: the head, then the connection is
     // theirs, and closes after (spec 14.11).
     if let take = answer.take_over {

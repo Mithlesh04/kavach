@@ -227,6 +227,18 @@ match http.get("http://user:pw@example.com/") {
 }
 ```
 
+**What a request may hold.** A request's method and headers often come from outside too, so they can't add a line either. A method must be an HTTP token (RFC 9110 5.6.2): one or more ASCII letters, digits and ``!#$%&'*+-.^_`|~``. So must a header's name. A header's value must not hold a CR, LF or NUL; a tab and characters past ASCII are fine. Anything else fails with `BadMessage` before anything is sent: in `http.request` and a session's `s.request`, over HTTP/1.1 and HTTP/2 alike (HTTP/2 sends header names in lower case). The other calls choose their method and headers themselves.
+
+```kavach
+const id = `7\u{D}\nx-admin: yes`
+match http.request("GET", "http://127.0.0.1:8080/", headers: [Header(name: "x-id", value: id)]) {
+    ok(r) => print(r.status),
+    err(e) => print(e),        // BadMessage(reason: "the value of header x-id holds a CR, LF or NUL")
+}
+```
+
+**What a response may hold.** `http.serve` holds a handler's response to the same rule, so text a handler copies into a header (a name from the request, a redirect's `location`) can't add a line to its answer (response splitting). A response with a header whose name isn't a token, or whose value holds a CR, LF or NUL, is not sent: the client gets 500 in its place, over HTTP/1.1 and HTTP/2 alike, as for a handler that panics. The server logs why at `error` (14.12), as `BadResponse(reason: "the value of header location holds a CR, LF or NUL")`.
+
 **A client's limits.** A server can be broken or hostile too: one that sends headers or a body without end would make a client read until its memory runs out. So every response a client reads is held to `FetchLimits`, whose fields have safe defaults, as a server is held to `ServeLimits`: `http.get(url)` is already protected. `http.request` and `http.open` take `limits:` for the calls that need more; `http.get`, `http.post` and the JSON calls use the defaults. A maintainer kept these defaults (2026-11-29).
 
 ```kavach
@@ -238,7 +250,7 @@ pub type FetchLimits {
 const dump = try http.request("GET", "https://example.com/dump.tar", limits: FetchLimits(max_body_bytes: 500_000_000))
 ```
 
-A response past a limit fails with `TooLarge(field:, limit:)`, naming the `FetchLimits` field to raise and its value, as soon as it is known: a `content-length` larger than `max_body_bytes` before the body is read, a body without one once more than that has come. A chunked body counts as it comes on the wire, chunk sizes included, until its last chunk, as `http.serve` counts one. The connection is closed; a session's next request then fails. An HTTP/2 answer's body is held to `max_body_bytes` too; its headers are not held to `max_header_bytes` yet. `http.get3` and WebSockets have no client limits yet.
+A response past a limit fails with `TooLarge(field:, limit:)`, naming the `FetchLimits` field to raise and its value, as soon as it is known: a `content-length` larger than `max_body_bytes` before the body is read, a body without one once more than that has come. A chunked body counts as it comes on the wire, chunk sizes included, until its last chunk, as `http.serve` counts one. The connection is closed; a session's next request then fails. An HTTP/2 answer's body is held to `max_body_bytes` too; its headers are not held to `max_header_bytes` yet. An HTTP/3 answer (`http.get3`) is held to both, each frame counted by the length it declares as soon as that has come: DATA frames, their type and length included, toward `max_body_bytes`, and every other frame toward `max_header_bytes`. WebSockets have no client limits yet.
 
 `http.serve` answers HTTP/2 too, from a client that starts with the HTTP/2 preface without TLS ("prior knowledge", as services calling each other do). It answers that connection's requests at once, as they arrive: each stream's `handler` runs in a task of its own, so one slow handler holds up no other, and each response is sent when it is ready. At most 100 streams are answered at once on a connection, which the server tells the client (`SETTINGS_MAX_CONCURRENT_STREAMS`); a handler that panics gets 500. The program sees the same `Request` and `Response` either way.
 

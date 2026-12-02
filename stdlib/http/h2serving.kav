@@ -92,6 +92,7 @@ fn answer(out: Out, conn: Connection, m: H2Message, handler: fn(Request) -> Resp
         const work = spawn handler(request)
         work.wait() catch _ => http.text(500, "the handler failed")
     }
+    response = message.checked(response)
     // Not offered over HTTP/2 yet (spec 14.11).
     if response.take_over != none {
         response = http.text(501, "WebSockets and events need HTTP/1.1")

@@ -3,8 +3,11 @@
 // reader under `http.get`, and to `http.get` itself against a local
 // server. Each ends in `BadUrl`, or in a request to the server the URL
 // names whose request line and headers hold nothing the URL added: never
-// a panic, a hang, or a CR or LF from the URL. Only `127.0.0.1` is ever
-// contacted. Deterministic, so a failure reproduces.
+// a panic, a hang, or a CR or LF from the URL. Hostile methods and
+// headers go to `http.request`, and hostile response headers to
+// `http.serve`, the same way: each is refused or sent exactly as meant.
+// Only `127.0.0.1` is ever contacted. Deterministic, so a failure
+// reproduces.
 
 use std.net
 use std.http
@@ -183,4 +186,122 @@ test "hostile URLs to a local server never change the request" uses Net {
         }
     }
     assert reached > 0 and refused > 0 and reached + refused == 120
+}
+
+/// Whether `s` is an HTTP token (RFC 9110 5.6.2): what a method and a
+/// header's name must be.
+fn token(s: String) -> Bool {
+    not s.is_empty() and s.chars().all(c => Int(c) < 128 and (c.is_alphanumeric() or "!#$%&'*+-.^_`|~".contains(c)))
+}
+
+/// Whether `value` may be a header's value: no CR, LF or NUL.
+fn sendable(value: String) -> Bool {
+    not value.chars().any(c => Int(c) == 13 or Int(c) == 10 or Int(c) == 0)
+}
+
+/// What a hostile method or header is made of.
+fn hostile_header() -> [String] {
+    hostile() + ["GET", "x-a", "a", "(", `"`, "~", "|", "{", "set-cookie: admin=1", "x-a: 1", `\u{D}\n\u{D}\n`]
+}
+
+/// Answers each request whose head is a clean request line and the
+/// four headers `http.request` writes for one header with 200, any other
+/// with 500.
+fn head_checker(listener: Listener) ! NetError uses Net {
+    const crlf = `\u{D}\n`
+    while true {
+        const conn = try listener.accept()
+        let data = Bytes([])
+        while data.index_of(`{crlf}{crlf}`.bytes()) == none {
+            const piece = (conn.read() catch e => none) ?? break
+            data = data + piece
+        }
+        const lines = (data.text() ?? "").split(`{crlf}{crlf}`)[0].split(crlf)
+        const first = lines[0].split(" ")
+        const given = (lines.get(2) ?? "").split(": ")
+        const good = lines.len() == 5 and first.len() == 3 and token(first[0]) and first[1] == "/" and
+            first[2] == "HTTP/1.1" and lines[1] == "host: 127.0.0.1" and token(given[0]) and
+            sendable(lines[2]) and lines[3] == "content-length: 0" and lines[4] == "connection: close"
+        const status = if good { "200 OK" } else { "500 Bad" }
+        conn.write(`HTTP/1.1 {status}{crlf}content-length: 0{crlf}{crlf}`.bytes()) catch e => {}
+        conn.close()
+    }
+}
+
+test "hostile methods and headers never change the request" uses Net {
+    const listener = net.listen("127.0.0.1:0") catch e => panic("no listener")
+    const url = `http://{listener.address()}/`
+    const server = spawn head_checker(listener)
+    let seed = 41
+    let reached = 0
+    let refused = 0
+    for round in 0..150 {
+        seed = next(seed)
+        const made = soup(seed, round % 8, hostile_header())
+        const method = if round % 3 == 0 { made } else { "GET" }
+        const name = if round % 3 == 1 { made } else { "x-a" }
+        const value = if round % 3 == 2 { made } else { "1" }
+        const meant = token(method) and token(name) and sendable(value)
+        match http.request(method, url, headers: [Header(name: name, value: value)]) {
+            ok(r) => {
+                assert meant and r.status == 200
+                reached = reached + 1
+            }
+            err(e) => match e {
+                HttpError.BadMessage(_) => {
+                    assert not meant
+                    refused = refused + 1
+                },
+                _ => { assert false },
+            },
+        }
+    }
+    assert reached > 0 and refused > 0
+}
+
+/// The header a handler answers request `/<seed>` with, made from `seed`.
+fn answer_header(seed: Int) -> Header
+    require seed >= 0 and seed < 2147483647
+{
+    const made = soup(seed, seed % 8, hostile_header())
+    if seed % 2 == 0 { Header(name: made, value: "1") } else { Header(name: "x-a", value: made) }
+}
+
+/// Answers `/<seed>` with `answer_header(seed)`, as a handler copying
+/// outside text into a header would.
+fn reflect(r: Request) -> Response {
+    const seed = Int(r.path[1:]) catch e => 1
+    Response(status: 200, headers: [answer_header(seed)], body: "ok".bytes())
+}
+
+test "hostile response headers never add a line to an answer" uses Net {
+    const crlf = `\u{D}\n`
+    const listener = net.listen("127.0.0.1:0") catch e => panic("no listener")
+    const at = listener.address()
+    const server = spawn http.serve(listener, reflect)
+    let seed = 43
+    let sent = 0
+    let refused = 0
+    for round in 0..150 {
+        seed = next(seed)
+        const h = answer_header(seed)
+        const conn = net.connect(at) catch e => panic("no connection")
+        conn.write(`GET /{seed} HTTP/1.1{crlf}host: x{crlf}connection: close{crlf}{crlf}`.bytes()) catch e => panic("not sent")
+        let data = Bytes([])
+        while true {
+            const piece = (conn.read() catch e => none) ?? break
+            data = data + piece
+        }
+        conn.close()
+        const lines = (data.text() ?? "").split(`{crlf}{crlf}`)[0].split(crlf)
+        assert lines.len() == 4
+        if token(h.name) and sendable(h.value) {
+            assert lines[0] == "HTTP/1.1 200 OK" and lines[1] == `{h.name}: {h.value}`
+            sent = sent + 1
+        } else {
+            assert lines[0] == "HTTP/1.1 500 Internal Server Error" and lines[1] == "content-type: text/plain; charset=utf-8"
+            refused = refused + 1
+        }
+    }
+    assert sent > 0 and refused > 0
 }

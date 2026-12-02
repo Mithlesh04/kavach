@@ -11,6 +11,7 @@
 
 use std.http
 use std.http.hpack
+use std.log
 
 /// The first line, headers and body of an HTTP message. Header names are
 /// in lower case, in the order they came, repeats kept.
@@ -60,6 +61,47 @@ pub fn parse(data: Bytes) -> Message? {
     }
     const body = data[end + 4:]
     Message(first: lines.first() ?? "", headers: headers, body: body)
+}
+
+/// Whether `s` is an HTTP token (RFC 9110 5.6.2), as a method and a
+/// header's name must be (spec 14.11).
+pub fn token(s: String) -> Bool
+    example token("GET")
+    example token("x-request-id")
+    example not token("")
+    example not token("GET /")
+    example not token(":path")
+{
+    not s.is_empty() and s.chars().all(c => Int(c) < 128 and (c.is_alphanumeric() or "!#$%&'*+-.^_`|~".contains(c)))
+}
+
+/// Why `headers` can't be sent (spec 14.11): a name that isn't a token,
+/// or a value with a CR, LF or NUL, either of which could add a line to
+/// the message; none when they can.
+pub fn bad_header(headers: [Header]) -> String? {
+    for h in headers {
+        if not token(h.name) {
+            return "a header's name is not an HTTP token"
+        }
+        if h.value.contains(`\u{D}`) or h.value.contains(`\n`) or h.value.contains(`\u{0}`) {
+            return `the value of header {h.name} holds a CR, LF or NUL`
+        }
+    }
+    none
+}
+
+/// Logged when `http.serve` answers 500 in place of a handler's response
+/// that could add a line to the answer (spec 14.11).
+pub type BadResponse: LogEvent {
+    pub reason: String
+}
+
+/// A handler's `response`, or 500 in its place when one of its headers
+/// could add a line to the answer, with the reason logged (spec 14.11).
+pub fn checked(response: Response) -> Response {
+    const why = bad_header(response.headers) ?? return response
+    log.error(BadResponse(reason: why))
+    http.text(500, "the handler's response can't be sent")
 }
 
 /// HTTP/2 headers without the pseudo-headers (`:status`, `:path`, …).

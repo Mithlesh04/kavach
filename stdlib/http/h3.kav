@@ -9,6 +9,7 @@
 // literals use HPACK's code, which QPACK shares.
 
 use std.net
+use std.http
 use std.http.hpack
 
 /// Why an HTTP/3 exchange failed.
@@ -24,6 +25,37 @@ pub type H3Message {
 /// Sends one request on a new connection and reads the response.
 /// `headers` has `:method`, `:scheme`, `:authority`, `:path`.
 pub fn request(conn: Connection, headers: [Header], body: Bytes) -> H3Message ! H3Error uses Net {
+    const stream = try start(conn, headers, body)
+    let got = Bytes([])
+    while true {
+        const data = (conn.read_stream(stream) catch e => {
+            fail H3Error.Network(error: e)
+        }) ?? break
+        got = got + data
+    }
+    try response(got)
+}
+
+/// `request`, the response held to `limits` as it comes (spec 14.11):
+/// `http.get3`'s.
+pub fn request_within(conn: Connection, headers: [Header], body: Bytes, limits: FetchLimits) -> H3Message ! HttpError uses Net {
+    const stream = start(conn, headers, body) catch e => fail http_error(e)
+    let got = Bytes([])
+    while true {
+        const data = (conn.read_stream(stream) catch e => {
+            fail HttpError.Network(error: e)
+        }) ?? break
+        got = got + data
+        if let field = past(got, limits) {
+            fail HttpError.TooLarge(field: field, limit: if field == "max_body_bytes" { limits.max_body_bytes } else { limits.max_header_bytes })
+        }
+    }
+    response(got) catch e => fail http_error(e)
+}
+
+/// Opens the control stream and a request stream on `conn`, and sends
+/// the request on it: the stream to read the response from.
+fn start(conn: Connection, headers: [Header], body: Bytes) -> Int ! H3Error uses Net {
     // The control stream (type 0), with empty SETTINGS: no dynamic table.
     const control = try open(conn, false)
     try send(conn, control, Bytes([UInt8(0)]) + frame(4, Bytes([])), false)
@@ -33,14 +65,53 @@ pub fn request(conn: Connection, headers: [Header], body: Bytes) -> H3Message ! 
         out = out + frame(0, body)
     }
     try send(conn, stream, out, true)
-    let got = Bytes([])
-    while true {
-        const data = (conn.read_stream(stream) catch e => {
-            fail H3Error.Network(error: e)
-        }) ?? break
-        got = got + data
+    stream
+}
+
+fn http_error(e: H3Error) -> HttpError {
+    match e {
+        H3Error.Network(n) => HttpError.Network(error: n),
+        H3Error.Protocol(reason) => HttpError.BadMessage(reason: reason),
     }
-    try response(got)
+}
+
+/// The `FetchLimits` field the response so far in `data` passes, if any
+/// (spec 14.11). Each frame counts by the length it declares, as soon as
+/// that has come: a DATA frame, its type and length included, toward
+/// `max_body_bytes`, and any other toward `max_header_bytes`.
+pub fn past(data: Bytes, limits: FetchLimits) -> String?
+    example past(frame(0, Bytes([1, 2, 3])), FetchLimits(max_body_bytes: 5)) == none
+    example past(frame(0, Bytes([1, 2, 3])), FetchLimits(max_body_bytes: 4)) == "max_body_bytes"
+    example past(frame(0, Bytes([1, 2])) + frame(0, Bytes([3])), FetchLimits(max_body_bytes: 6)) == "max_body_bytes"
+    example past(frame(1, Bytes([0, 0, 1])), FetchLimits(max_header_bytes: 4)) == "max_header_bytes"
+    example past(number(0) + number(1_000_000), FetchLimits(max_body_bytes: 999_999)) == "max_body_bytes"
+    example past(Bytes([64]), FetchLimits(max_body_bytes: 0)) == none
+{
+    let head = 0
+    let body = 0
+    // A limit below 0 counts as 0. Counted up to each limit at most, and
+    // compared before it is added: a declared length can be 2^62.
+    const most_head = limits.max_header_bytes.max(0)
+    const most_body = limits.max_body_bytes.max(0)
+    let i = 0
+    while i < data.len() {
+        const kind = read_number(data, i) catch e => break
+        const size = read_number(data, kind.next) catch e => break
+        const n = size.next - i
+        if kind.value == 0 {
+            if size.value > most_body - body - n {
+                return "max_body_bytes"
+            }
+            body += n + size.value
+        } else {
+            if size.value > most_head - head - n {
+                return "max_header_bytes"
+            }
+            head += n + size.value
+        }
+        i = size.next + size.value
+    }
+    none
 }
 
 fn open(conn: Connection, two_way: Bool) -> Int ! H3Error uses Net {

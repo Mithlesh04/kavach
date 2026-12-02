@@ -292,12 +292,9 @@ pub fn get3(url: String) -> Response ! HttpError uses Net {
         Header(name: ":authority", value: name),
         Header(name: ":path", value: target.path),
     ]
-    const reply = h3.request(conn, pseudo, Bytes([])) catch e => {
+    const reply = h3.request_within(conn, pseudo, Bytes([]), FetchLimits()) catch e => {
         conn.close()
-        fail match e {
-            H3Error.Network(n) => HttpError.Network(error: n),
-            H3Error.Protocol(reason) => HttpError.BadMessage(reason: reason),
-        }
+        fail e
     }
     conn.close()
     const status = Int(reply.headers.get(":status") ?? "") catch e => {
@@ -338,8 +335,10 @@ pub type Session {
     fn send(self, method: String, path: String, given: [Header], body: Bytes) -> Response ! HttpError uses Net {
         const crlf = message.crlf()
         const sent = try client.request_path(path)
+        const headers = client.traced(given)
+        try client.check_request(method, headers)
         let head = `{method} {sent} HTTP/1.1{crlf}host: {self.host}{crlf}`
-        for h in client.traced(given) {
+        for h in headers {
             if not client.own_header(h.name) {
                 head = head + `{h.name}: {h.value}{crlf}`
             }

@@ -1,0 +1,46 @@
+// Rule: `http.serve` never sends a response with a header whose name isn't an HTTP token or whose value holds a CR, LF or NUL: over HTTP/1.1 and HTTP/2 the client gets 500 in its place, and the server logs why.
+// Spec: 14.11
+// expect output: ERROR BadResponse(reason: "the value of header location holds a CR, LF or NUL")
+// expect output: /split: 500, set-cookie: none
+// expect output: ERROR BadResponse(reason: "a header's name is not an HTTP token")
+// expect output: /name: 500, set-cookie: none
+// expect output: /fine: 302, set-cookie: none
+// expect output: ERROR BadResponse(reason: "the value of header location holds a CR, LF or NUL")
+// expect output: HTTP/2 /split: 500
+// expect output: HTTP/2 /fine: 302
+
+use std.http
+use std.http.h2
+use std.net
+
+/// A redirect to where the request's path says, the way a handler that
+/// copies outside text into a header would build it.
+fn handle(r: Request) -> Response {
+    const crlf = `\u{D}\n`
+    if r.path == "/name" {
+        return Response(status: 200, headers: [Header(name: `x-a{crlf}set-cookie`, value: "admin=1")], body: Bytes([]))
+    }
+    const to = if r.path == "/split" { `/home{crlf}set-cookie: admin=1` } else { "/home" }
+    Response(status: 302, headers: [Header(name: "location", value: to)], body: Bytes([]))
+}
+
+fn main() ! Error uses Net, Console {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, handle)
+    const url = `http://{listener.address()}`
+    for path in ["/split", "/name", "/fine"] {
+        const r = try http.get(url + path)
+        print(`{path}: {r.status}, set-cookie: {r.header("set-cookie") ?? "none"}`)
+    }
+    for path in ["/split", "/fine"] {
+        const conn = try net.connect(listener.address())
+        const reply = try h2.request(conn, [
+            Header(name: ":method", value: "GET"),
+            Header(name: ":scheme", value: "http"),
+            Header(name: ":authority", value: "localhost"),
+            Header(name: ":path", value: path),
+        ], Bytes([]))
+        conn.close()
+        print(`HTTP/2 {path}: {reply.headers.get(":status") ?? "?"}`)
+    }
+}

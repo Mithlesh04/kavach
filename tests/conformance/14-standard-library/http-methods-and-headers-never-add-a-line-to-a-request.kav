@@ -1,0 +1,49 @@
+// Rule: a request's method must be an HTTP token, a header's name a token, and a header's value free of CR, LF and NUL; anything else fails with `BadMessage` before anything is sent, so a method or header never adds a line to a request.
+// Spec: 14.11
+// expect output: BadMessage(reason: "the method is not an HTTP token")
+// expect output: BadMessage(reason: "the method is not an HTTP token")
+// expect output: BadMessage(reason: "a header's name is not an HTTP token")
+// expect output: BadMessage(reason: "a header's name is not an HTTP token")
+// expect output: BadMessage(reason: "the value of header x-id holds a CR, LF or NUL")
+// expect output: BadMessage(reason: "the value of header x-id holds a CR, LF or NUL")
+// expect output: session: BadMessage(reason: "the value of header x-id holds a CR, LF or NUL")
+// expect output: PATCH / x-id: 7 [tab] é
+// expect output: requests the server saw: 1
+
+use std.http
+use std.net
+
+fn main() ! Error uses Net, Console {
+    const listener = try net.listen("127.0.0.1:0")
+    const seen = Shared(0)
+    const _server = spawn http.serve(listener, r => {
+        seen.update(n => n + 1)
+        http.text(200, `{r.method} {r.path} x-id: {(r.header("x-id") ?? "").split(`\t`).join(" [tab] ")}`)
+    })
+    const url = `http://{listener.address()}/`
+    const crlf = `\u{D}\n`
+    const tries = [
+        (method: `GET / HTTP/1.1{crlf}x-evil: 1{crlf}{crlf}GET`, header: Header(name: "x-id", value: "7")),
+        (method: "", header: Header(name: "x-id", value: "7")),
+        (method: "GET", header: Header(name: `x-id: 7{crlf}x-evil`, value: "1")),
+        (method: "GET", header: Header(name: ":path", value: "/admin")),
+        (method: "GET", header: Header(name: "x-id", value: `7{crlf}x-evil: 1`)),
+        (method: "GET", header: Header(name: "x-id", value: `7\u{0}`)),
+    ]
+    for t in tries {
+        match http.request(t.method, url, headers: [t.header]) {
+            ok(r) => print(r.body.text() ?? ""),
+            err(e) => print(e),
+        }
+    }
+    const s = try http.open(url)
+    match s.request("GET", "/", headers: [Header(name: "x-id", value: `7{crlf}x-evil: 1`)]) {
+        ok(r) => print(r.body.text() ?? ""),
+        err(e) => print(`session: {e}`),
+    }
+    s.close()
+    // A token method and a value with a tab and characters past ASCII go.
+    const good = try http.request("PATCH", url, headers: [Header(name: "x-id", value: `7\té`)])
+    print(good.body.text() ?? "")
+    print(`requests the server saw: {seen.get()}`)
+}
