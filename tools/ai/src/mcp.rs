@@ -139,7 +139,7 @@ fn call(name: &Value, args: &Value) -> Value {
     let outcome = (|| -> Result<String, String> {
         let path = text("file")?;
         // As `kavach check` does: the project, `kavach.toml`, dependencies.
-        let c = crate::compile_file(&path, false)?;
+        let c = kavach_pipeline::check_file(&path, false)?;
         let needs_clean = |c: &kavach_driver::Compiled| {
             if c.has_errors() {
                 Err(c.render())

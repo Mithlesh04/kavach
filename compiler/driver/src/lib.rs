@@ -47,7 +47,7 @@ pub use options::Options;
 pub use project::{Source, SourceFile, project_sources};
 use render::render_at;
 pub use render::{display_path, render};
-pub use run_config::{set_watch_nan, watch_nan};
+pub use run_config::set_watch_nan;
 pub use schema::{NO_SCHEMA, ask_schema, describe_def, describe_fn, json_schema};
 use std::collections::HashMap;
 use std_modules::{BUILTIN, is_builtin};
@@ -239,16 +239,7 @@ impl Compiled {
 /// Checks one file. Later stages run even after errors, so one run reports
 /// as many problems as possible.
 pub fn compile(src: &str, path: &str, options: Options) -> Compiled {
-    let module = std::path::Path::new(path)
-        .file_stem()
-        .map_or("main".into(), |s| s.to_string_lossy().to_string());
-    let source = Source {
-        path: path.to_string(),
-        module,
-        text: src.to_string(),
-        package: String::new(),
-    };
-    compile_sources(vec![source], options)
+    compile_sources(vec![Source::single(path, src)], options)
 }
 
 /// Checks the files of a program together, the entry file first

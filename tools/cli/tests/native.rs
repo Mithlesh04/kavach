@@ -49,7 +49,7 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Checked {
         .to_string();
     // Every program the interpreter runs must build natively too: a gap
     // fails here instead of being skipped unnoticed.
-    if let Err(gap) = kavach_lower::lower(&compiled) {
+    if let Err(gap) = kavach_pipeline::lower(&compiled, &[]) {
         return Some((
             name.clone(),
             vec![format!(
@@ -167,7 +167,7 @@ fn every_program_lowers() {
     kav_files(&root.join("examples"), &mut files);
     let gaps: Vec<String> = programs::each(&files, |_, path| {
         let src = fs::read_to_string(path).unwrap();
-        let gap = kavach_lower::lower(&runnable(path, &src)?).err()?;
+        let gap = kavach_pipeline::lower(&runnable(path, &src)?, &[]).err()?;
         let name = path.strip_prefix(&root).unwrap_or(path).display();
         Some(format!("{name}:{}: {}", gap.line, gap.feature))
     })

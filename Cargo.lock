@@ -1563,6 +1563,7 @@ dependencies = [
  "kavach-interp",
  "kavach-lsp",
  "kavach-parser",
+ "kavach-pipeline",
  "kavach-resolver",
  "serde",
  "serde_json",
@@ -1631,16 +1632,13 @@ version = "0.2.0"
 dependencies = [
  "kavach-ai",
  "kavach-ast",
- "kavach-backend-cranelift",
- "kavach-backend-llvm",
- "kavach-backend-wgsl",
  "kavach-driver",
  "kavach-fmt",
  "kavach-interp",
  "kavach-kir",
  "kavach-link",
- "kavach-lower",
  "kavach-lsp",
+ "kavach-pipeline",
  "kavach-runtime-core",
  "kavach-runtime-native",
  "kavach-runtime-net",
@@ -1729,8 +1727,8 @@ dependencies = [
  "kavach-ast",
  "kavach-checker",
  "kavach-driver",
- "kavach-interp",
  "kavach-parser",
+ "kavach-pipeline",
  "kavach-resolver",
  "serde_json",
 ]
@@ -1749,6 +1747,21 @@ version = "0.2.0"
 dependencies = [
  "kavach-driver",
  "kavach-kir",
+ "kavach-lower",
+]
+
+[[package]]
+name = "kavach-pipeline"
+version = "0.2.0"
+dependencies = [
+ "kavach-ast",
+ "kavach-backend-cranelift",
+ "kavach-backend-llvm",
+ "kavach-backend-wgsl",
+ "kavach-driver",
+ "kavach-interp",
+ "kavach-kir",
+ "kavach-link",
  "kavach-lower",
 ]
 

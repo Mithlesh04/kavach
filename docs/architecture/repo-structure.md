@@ -41,7 +41,8 @@ kavach/
 │   │   └── wgsl/           GPU kernels of gpu fn
 │   ├── link/               executables and libraries
 │   ├── times/              KAVACH_TIMES
-│   └── driver/
+│   ├── driver/
+│   └── pipeline/           the whole pipeline, for the tools
 │
 ├── runtime/                linked into every program
 │   ├── core/               shared by the interpreter and native code

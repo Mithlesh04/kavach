@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["compiler/lexer", "compiler/ast", "compiler/parser", "compiler/resolver", "compiler/checker", "compiler/driver", "compiler/interp", "compiler/kir", "compiler/passes", "compiler/lower", "compiler/backend/cranelift", "compiler/backend/llvm", "compiler/backend/wgsl", "compiler/link", "compiler/times", "runtime/core", "runtime/net", "runtime/gpu", "runtime/window", "runtime/input", "runtime/audio", "runtime/watch", "runtime/image", "runtime/font", "runtime/tracy", "runtime/dialog", "runtime/process", "runtime/matrix", "runtime/native", "runtime/unpack", "tools/ai", "tools/fmt", "tools/svd", "tools/lsp", "tools/cli", "tools/playground", "tools/speedkit"]
+members = ["compiler/lexer", "compiler/ast", "compiler/parser", "compiler/resolver", "compiler/checker", "compiler/driver", "compiler/interp", "compiler/kir", "compiler/passes", "compiler/lower", "compiler/backend/cranelift", "compiler/backend/llvm", "compiler/backend/wgsl", "compiler/link", "compiler/times", "compiler/pipeline", "runtime/core", "runtime/net", "runtime/gpu", "runtime/window", "runtime/input", "runtime/audio", "runtime/watch", "runtime/image", "runtime/font", "runtime/tracy", "runtime/dialog", "runtime/process", "runtime/matrix", "runtime/native", "runtime/unpack", "tools/ai", "tools/fmt", "tools/svd", "tools/lsp", "tools/cli", "tools/playground", "tools/speedkit"]
 
 [workspace.package]
 version = "0.2.0"

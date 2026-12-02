@@ -143,7 +143,7 @@ fn cli() -> ExitCode {
             let rest = rest.strip_prefix(&["--"]).unwrap_or(rest);
             let args: Vec<String> = rest.iter().map(|a| a.to_string()).collect();
             command(path, |c| {
-                native::give_shaders(c, false);
+                kavach_pipeline::give_shaders(c, false);
                 kavach_interp::run_live_with_args(c, &args)
             })
         }
@@ -315,9 +315,9 @@ fn read(path: &str) -> Result<Compiled, ExitCode> {
 }
 
 /// `path` compiled, as a library when `library` (spec 10.10), with its
-/// project, `kavach.toml` and dependencies (`kavach_ai::compile_file`).
+/// project, `kavach.toml` and dependencies (`kavach_pipeline::check_file`).
 pub(crate) fn read_as(path: &str, library: bool) -> Result<Compiled, ExitCode> {
-    kavach_ai::compile_file(path, library).map_err(|e| {
+    kavach_pipeline::check_file(path, library).map_err(|e| {
         eprintln!("error: {e}");
         ExitCode::from(2)
     })
@@ -337,7 +337,7 @@ fn gpu_notes(c: &Compiled) {
     if c.gpu_maps.is_empty() {
         return;
     }
-    if let Ok(program) = kavach_lower::lower(c) {
+    if let Ok(program) = kavach_pipeline::lower(c, &[]) {
         for (line, why) in &program.notes {
             let (file, line) = program.location(*line);
             eprintln!("{file}:{line}: note: this loop waits for the GPU each round: {why}");
@@ -452,7 +452,7 @@ fn test(path: &str, flags: &[&str]) -> ExitCode {
     watchdog(budget_ms);
     command(path, |c| {
         // Pipelines draw into canvases in tests too (spec 11.5, 14.24.1).
-        native::give_shaders(c, true);
+        kavach_pipeline::give_shaders(c, true);
         kavach_interp::test(c, &opts)
     })
 }

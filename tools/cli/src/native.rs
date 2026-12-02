@@ -9,21 +9,20 @@
 use crate::{env, load, pack};
 use std::process::ExitCode;
 
-/// A checked file lowered to KIR, or the exit code after reporting why not.
-pub(crate) fn lowered(path: &str) -> Result<kavach_kir::Program, ExitCode> {
-    let compiled = load(path)?;
-    let mut program =
-        kavach_lower::lower(&compiled).map_err(|u| unsupported(&compiled, path, &u))?;
-    // The kernels of `map`s that may run on the GPU (spec 15.2).
-    kavach_backend_wgsl::attach(&mut program);
-    Ok(program)
+/// The checked program at `path` lowered to KIR, or the exit code after
+/// reporting why not.
+fn lowered(
+    compiled: &kavach_driver::Compiled,
+    path: &str,
+) -> Result<kavach_kir::Program, ExitCode> {
+    kavach_pipeline::lower(compiled, &[]).map_err(|u| unsupported(compiled, path, &u))
 }
 
 /// Reports what the native compiler doesn't support yet, where.
 pub(crate) fn unsupported(
     compiled: &kavach_driver::Compiled,
     path: &str,
-    u: &kavach_lower::Unsupported,
+    u: &kavach_pipeline::Unsupported,
 ) -> ExitCode {
     // `u.line` counts lines of all the program's files together.
     let file = compiled
@@ -96,13 +95,17 @@ pub(crate) fn build(
     compress: Option<kavach_runtime_unpack::Method>,
     bundle: bool,
 ) -> ExitCode {
+    let compiled = match load(path) {
+        Ok(c) => c,
+        Err(code) => return code,
+    };
     // What the program will say built it (spec 10.5).
     let tracy = TRACY.load(std::sync::atomic::Ordering::Relaxed);
     let mut options: Vec<String> = Vec::new();
     if tracy {
         options.push("--tracy".into());
     }
-    if kavach_driver::watch_nan(std::path::Path::new(path)) {
+    if compiled.watch_nan {
         options.push("--watch-nan".into());
     }
     match compress {
@@ -110,11 +113,11 @@ pub(crate) fn build(
         Some(kavach_runtime_unpack::Method::Xz) => options.push("--compress=max".into()),
         None => {}
     }
-    if std::env::var("KAVACH_BACKEND").as_deref() == Ok("cranelift") {
+    if kavach_pipeline::cranelift_only() {
         options.push("KAVACH_BACKEND=cranelift".into());
     }
     kavach_driver::set_build_options(&options);
-    let mut program = match lowered(path) {
+    let mut program = match lowered(&compiled, path) {
         Ok(p) => p,
         Err(code) => return code,
     };
@@ -133,7 +136,7 @@ pub(crate) fn build(
         }
     };
     let exe = kavach_link::Exe { app: Some(&app) };
-    let built = build_with_best_backend(&program, &out, exe).and_then(|()| env::write_beside(&out));
+    let built = kavach_pipeline::build(&program, &out, exe).and_then(|()| env::write_beside(&out));
     let packed = built.and_then(|()| compress.map(|m| pack::pack(&out, m)).transpose());
     match packed {
         Ok(sizes) => {
@@ -150,64 +153,18 @@ pub(crate) fn build(
     }
 }
 
-/// Builds with LLVM when it can (optimized code, decision 0018), otherwise
-/// with Cranelift. `KAVACH_BACKEND=cranelift` always uses Cranelift.
-pub(crate) fn build_with_best_backend(
-    program: &kavach_kir::Program,
-    out: &std::path::Path,
-    exe: kavach_link::Exe,
-) -> Result<(), String> {
-    if std::env::var("KAVACH_BACKEND").as_deref() != Ok("cranelift") {
-        match kavach_backend_llvm::build(program, out, exe) {
-            Ok(()) => return Ok(()),
-            Err(kavach_backend_llvm::NotBuilt::Failed(e)) => return Err(e),
-            Err(kavach_backend_llvm::NotBuilt::Unsupported(_)) => {}
-        }
-    }
-    kavach_backend_cranelift::build(program, out, exe)
-}
-
 /// `kavach run --native`: KIR → Cranelift → machine code, run in memory.
 pub(crate) fn native(path: &str, args: &[&str]) -> ExitCode {
-    let program = match lowered(path) {
+    let program = match load(path).and_then(|c| lowered(&c, path)) {
         Ok(p) => p,
         Err(code) => return code,
     };
     let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
-    match kavach_backend_cranelift::run_with_args(&program, &args) {
+    match kavach_pipeline::run(&program, &args) {
         Ok(code) => ExitCode::from(u8::try_from(code).unwrap_or(1)),
         Err(e) => {
             eprintln!("error: native code generation failed: {e}");
             ExitCode::from(3)
         }
     }
-}
-
-/// Gives the interpreter the shaders of the program's pipelines (spec
-/// 15.3), which only the WGSL backend can write. Only a program the
-/// checker found a `gpu.pipeline` call in pays for lowering it. Under
-/// `kavach test` (`every_fn`), the pipelines of every top-level function
-/// are written, as tests call them with no `main` (spec 11.5).
-pub(crate) fn give_shaders(c: &kavach_driver::Compiled, every_fn: bool) {
-    if c.gpu_pipelines.is_empty() {
-        return;
-    }
-    let names: Vec<&str> = (c.own_items().iter())
-        .filter(|_| every_fn)
-        .filter_map(|i| match &i.kind {
-            kavach_ast::ItemKind::Fn(f) if f.name.name != "main" => Some(f.name.name.as_str()),
-            _ => None,
-        })
-        .collect();
-    let Ok(program) = kavach_lower::lower_with(c, &names) else {
-        return;
-    };
-    let mut shaders = std::collections::HashMap::new();
-    for (key, text) in kavach_backend_wgsl::pipeline_sources(&program) {
-        let defs: Vec<usize> = key.split(' ').filter_map(|d| d.parse().ok()).collect();
-        if let [v, f] = defs[..] {
-            shaders.insert((v, f, kavach_backend_wgsl::deep(&key)), text);
-        }
-    }
-    kavach_interp::give_pipelines(shaders);
 }

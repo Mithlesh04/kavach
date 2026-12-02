@@ -1,0 +1,22 @@
+[package]
+name = "kavach-pipeline"
+description = "The whole Kavach compiler pipeline behind one API: checking, literal checks, lowering and the backends"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+kavach-ast = { path = "../ast" }
+kavach-driver = { path = "../driver" }
+kavach-interp = { path = "../interp" }
+kavach-kir = { path = "../kir" }
+kavach-lower = { path = "../lower" }
+kavach-link = { path = "../link" }
+kavach-backend-cranelift = { path = "../backend/cranelift" }
+kavach-backend-llvm = { path = "../backend/llvm" }
+kavach-backend-wgsl = { path = "../backend/wgsl" }
+
+[lints]
+workspace = true

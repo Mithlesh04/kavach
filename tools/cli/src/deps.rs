@@ -3,7 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! `kavach add` and `kavach update` (spec 10.12). Fetching what a
-//! project depends on before it is compiled is in `kavach_ai::compile_file`.
+//! project depends on before it is compiled is in
+//! `kavach_pipeline::check_file`.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -130,13 +131,14 @@ pub fn add(args: &[&str]) -> ExitCode {
 /// The capabilities the library `lib` (its `src/lib.kav`) uses anywhere,
 /// by name, sorted.
 fn uses_of(lib: &Path) -> Vec<String> {
-    let Ok(config) = kavach_driver::Config::for_file(lib) else {
+    let Ok(options) = kavach_pipeline::options(lib) else {
         return Vec::new();
     };
     let Some(sources) = kavach_driver::project_sources(lib) else {
         return Vec::new();
     };
-    let compiled = kavach_driver::compile_sources(sources, config.options_for(lib));
+    // The front end alone: what it uses is known once it is checked.
+    let compiled = kavach_driver::compile_sources(sources, options);
     let mut caps: Vec<String> = compiled
         .uses
         .values()

@@ -10,7 +10,7 @@ error: `totl` is not defined; did you mean `total`?
   |           ^^^^
 ```
 
-Everything that compiles Kavach goes through `compile()` or `compile_sources()`, so messages look the same in the CLI, the interpreter and the language server. The driver stops after checking: the CLI runs the tagged literals' checkers with the interpreter, then interprets the program or lowers it to KIR and chooses a backend (`tools/cli/src/native.rs`).
+Everything that compiles Kavach goes through `compile()` or `compile_sources()`, so messages look the same in the CLI, the interpreter and the language server. The driver stops after checking. The rest of the pipeline (the tagged literals' checkers, run by the interpreter; lowering to KIR; the choice of backend) is in [`kavach-pipeline`](../pipeline/README.md), which the tools call ([decision 0166](../../docs/decisions/0166-the-driver-owns-the-pipeline.md)).
 
 It also reads `kavach.toml` (spec 10.4; every key in 10.11), found in the file's folder or a parent, once per compile: `Compiled::config` holds it, and lowering and the interpreter take their `[log]`, `[run]`, `[build]` and agent settings from there.
 

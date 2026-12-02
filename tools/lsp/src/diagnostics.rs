@@ -30,22 +30,49 @@ pub fn check(
     open: impl Fn(&str) -> Option<String>,
     quick: Option<&mut Outlines>,
 ) -> (Compiled, Option<String>) {
-    let was_quick = quick.is_some();
-    let (mut compiled, config_error) = compile(path, text, &open, quick);
-    if was_quick && runs_code(&compiled) {
-        return check(path, text, open, None);
+    let file = Path::new(path);
+    let entry = project_main(file).unwrap_or_else(|| file.to_path_buf());
+    let (options, config_error) = match kavach_pipeline::options(&entry) {
+        Ok(options) => (options, None),
+        Err(e) => (Options::default(), Some(e)),
+    };
+    let project = kavach_driver::project_sources(&entry).map(|sources| {
+        (sources.into_iter())
+            .map(|s| Source {
+                text: open(&s.path).unwrap_or(s.text),
+                ..s
+            })
+            .collect::<Vec<Source>>()
+    });
+    let in_project = project.is_some();
+    let sources = project.unwrap_or_else(|| vec![Source::single(path, text)]);
+    // The front end alone on the light sources: enough unless checking
+    // runs Kavach code, which may sit in any file.
+    if let Some(outlines) = quick {
+        let mut light = sources.clone();
+        if in_project {
+            lighten(&mut light, path, outlines);
+        }
+        let compiled = kavach_driver::compile_sources(light, options.clone());
+        if !runs_code(&compiled) {
+            return (compiled, config_error);
+        }
     }
-    run_checkers(&mut compiled);
-    (compiled, config_error)
+    (
+        kavach_pipeline::check_sources(sources, options),
+        config_error,
+    )
 }
 
 /// A document not saved yet (an `untitled:` one) has no folder, so no
 /// project and no `kavach.toml`: it is checked alone, as a single file
 /// with the default settings, named `name`.
 pub fn check_alone(name: &str, text: &str) -> (Compiled, Option<String>) {
-    let mut compiled = kavach_driver::compile(text, name, Options::default());
-    run_checkers(&mut compiled);
-    (compiled, None)
+    let sources = vec![Source::single(name, text)];
+    (
+        kavach_pipeline::check_sources(sources, Options::default()),
+        None,
+    )
 }
 
 /// Whether checking the program runs Kavach code: tags' checkers or
@@ -54,44 +81,6 @@ fn runs_code(c: &Compiled) -> bool {
     !c.literal_uses.is_empty()
         || !c.ai_written.is_empty()
         || c.resolution.builtin_fn("std.ai", "wire").is_some()
-}
-
-fn run_checkers(compiled: &mut Compiled) {
-    if runs_code(compiled) && !compiled.has_errors() {
-        let found = kavach_interp::check_literals(compiled);
-        compiled.messages.extend(found);
-    }
-}
-
-fn compile(
-    path: &str,
-    text: &str,
-    open: impl Fn(&str) -> Option<String>,
-    quick: Option<&mut Outlines>,
-) -> (Compiled, Option<String>) {
-    let file = Path::new(path);
-    let entry = project_main(file).unwrap_or_else(|| file.to_path_buf());
-    let (options, config_error) = match kavach_driver::Config::for_file(&entry) {
-        Ok(config) => (config.options_for(&entry), None),
-        Err(e) => (Options::default(), Some(e)),
-    };
-    let compiled = match kavach_driver::project_sources(&entry) {
-        Some(sources) => {
-            let mut sources: Vec<Source> = sources
-                .into_iter()
-                .map(|s| Source {
-                    text: open(&s.path).unwrap_or(s.text),
-                    ..s
-                })
-                .collect();
-            if let Some(outlines) = quick {
-                lighten(&mut sources, path, outlines);
-            }
-            kavach_driver::compile_sources(sources, options)
-        }
-        None => kavach_driver::compile(text, path, options),
-    };
-    (compiled, config_error)
 }
 
 /// The project's files other than the one at `path` (and its module's

@@ -23,6 +23,22 @@ pub struct Source {
     pub package: String,
 }
 
+impl Source {
+    /// The file at `path` with the text `text`, as a program of its own:
+    /// its module is named after the file.
+    pub fn single(path: &str, text: &str) -> Source {
+        let module = Path::new(path)
+            .file_stem()
+            .map_or("main".into(), |s| s.to_string_lossy().to_string());
+        Source {
+            path: path.to_string(),
+            module,
+            text: text.to_string(),
+            package: String::new(),
+        }
+    }
+}
+
 /// Where a file starts in the combined source.
 #[derive(Clone, Debug)]
 pub struct SourceFile {

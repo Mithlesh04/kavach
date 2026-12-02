@@ -286,6 +286,7 @@ Inlining and `unrecurse` change frame sizes, so a program near the stack limit c
 - *Cost:* 1–2 weeks.
 - *Risk:* low.
 - *Unblocks:* pure lowering with caching keys; `KAVACH_PASSES` in one place.
+- **Done 2026-12-02** ([decision 0166](../decisions/0166-the-driver-owns-the-pipeline.md)): `kavach-pipeline` (`compiler/pipeline`) sits above the driver, the interpreter, lowering and the backends, as the driver can't call them. Its `check_file`, `check` and `check_sources` run the front end and then the literal checks; `lower` adds the GPU kernels; `build`, `build_library` and `run` choose the backend (`KAVACH_BACKEND` read in one place). The CLI, the language server, `kavach mcp`, the conformance runner and the native test harnesses call it; the CLI no longer depends on lowering or any backend. `KAVACH_PASSES` was already read once, in `lower_with`. Desugaring as a named step is left to R1.
 
 **R6. Message codes carried by the message.**
 - *What:* each error is created with its code (an enum) instead of `codes.rs` matching words.

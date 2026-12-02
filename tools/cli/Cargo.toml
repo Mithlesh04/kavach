@@ -19,12 +19,9 @@ kavach-fmt = { path = "../fmt" }
 kavach-interp = { path = "../../compiler/interp" }
 kavach-kir = { path = "../../compiler/kir" }
 kavach-link = { path = "../../compiler/link" }
-kavach-lower = { path = "../../compiler/lower" }
 kavach-lsp = { path = "../lsp" }
+kavach-pipeline = { path = "../../compiler/pipeline" }
 kavach-svd = { path = "../svd" }
-kavach-backend-cranelift = { path = "../../compiler/backend/cranelift" }
-kavach-backend-llvm = { path = "../../compiler/backend/llvm" }
-kavach-backend-wgsl = { path = "../../compiler/backend/wgsl" }
 kavach-runtime-core = { path = "../../runtime/core" }
 kavach-runtime-native = { path = "../../runtime/native" }
 kavach-runtime-tracy = { path = "../../runtime/tracy" }

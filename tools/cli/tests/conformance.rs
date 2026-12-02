@@ -8,7 +8,7 @@
 
 mod common;
 
-use kavach_driver::{Options, compile};
+use kavach_driver::Options;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -81,19 +81,10 @@ fn check_file(path: &Path) -> Option<String> {
     let src = fs::read_to_string(path).unwrap();
     let e = expectations(&src);
     // A folder can set limits in its own kavach.toml (chapter 12).
-    let options = kavach_driver::Config::for_file(path)
-        .expect("a valid kavach.toml")
-        .options_for(path);
-    let mut compiled = match kavach_driver::project_sources(path) {
-        Some(sources) => kavach_driver::compile_sources(sources, options),
-        None => compile(&src, &path.to_string_lossy(), options),
-    };
-    // Tagged literals, checked by their tags' checkers, as `kavach` does
-    // (spec 10.15).
-    if !compiled.has_errors() {
-        let found = kavach_interp::check_literals(&compiled);
-        compiled.messages.extend(found);
-    }
+    let options = kavach_pipeline::options(path).expect("a valid kavach.toml");
+    // Tagged literals checked by their tags' checkers too, as `kavach`
+    // does (spec 10.15).
+    let compiled = kavach_pipeline::check(path, &src, options);
     if e.compile_error {
         return (!compiled.has_errors())
             .then(|| "expected a compile error, but it compiled".to_string());
@@ -241,7 +232,7 @@ fn examples_run() {
     ] {
         let path = root.join(name);
         let src = fs::read_to_string(&path).unwrap();
-        let compiled = compile(&src, name, Options::default());
+        let compiled = kavach_pipeline::check(Path::new(name), &src, Options::default());
         assert!(!compiled.has_errors(), "{name}:\n{}", compiled.render());
         let run = kavach_interp::run(&compiled);
         assert_eq!(run.exit_code, 0, "{name} failed: {}", run.stderr);

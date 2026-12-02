@@ -7,7 +7,6 @@
 //! machine-readable messages. `query` and `context` answer from the
 //! program's index, which a project keeps in `.kavach/index`.
 
-mod compile;
 mod context;
 mod index;
 mod json;
@@ -17,7 +16,6 @@ mod query;
 mod store;
 mod types;
 
-pub use compile::compile_file;
 pub use context::{context, estimate_tokens};
 pub use index::{Decl, Index, Ref};
 pub use json::messages_json;

@@ -34,7 +34,7 @@ How Kavach source code becomes a running program.
                      link ...... executable  +  runtime/native (linked in)
 ```
 
-The driver runs the stages from the lexer to the checker, then the rewrites after checking, and stops there: it returns a `Compiled`. The CLI goes on from there (`tools/cli`): it runs the checkers of tagged literals with the interpreter (spec 10.15), then either runs the program in the interpreter or lowers it to KIR and chooses a backend (`tools/cli/src/native.rs`).
+The driver runs the stages from the lexer to the checker, then the rewrites after checking, and stops there: it returns a `Compiled`. `compiler/pipeline` goes on from there: it runs the checkers of tagged literals with the interpreter (spec 10.15), and lowers the program to KIR and chooses a backend when native code is asked for. The CLI, the language server, the AI tools and the tests call the pipeline, not the stages ([decision 0166](../decisions/0166-the-driver-owns-the-pipeline.md)).
 
 | Stage | Folder | Input → Output |
 |---|---|---|
@@ -42,12 +42,13 @@ The driver runs the stages from the lexer to the checker, then the rewrites afte
 | Parsing | `compiler/parser` | tokens → syntax tree (`compiler/ast`) |
 | Resolving | `compiler/resolver` | syntax tree → every name linked to its definition |
 | Checking | `compiler/checker` | resolved tree → the type of every expression and the other facts later stages need, or clear errors |
-| Front end | `compiler/driver` | runs the four stages above and the rewrites after checking; reads `kavach.toml` once; shared by the CLI, the language server and the tests |
+| Front end | `compiler/driver` | runs the four stages above and the rewrites after checking; reads `kavach.toml` once |
 | Interpreting | `compiler/interp` | checked program → a run, for `kavach run` and `kavach test` ([decision 0014](../decisions/0014-development-interpreter.md)) |
 | Lowering | `compiler/lower` | checked program → Kavach IR (KIR, `compiler/kir`), then the passes (`compiler/passes`) in the order `compiler/lower/src/passes.rs` sets |
 | Code generation | `compiler/backend/cranelift`, `compiler/backend/llvm` | KIR → machine code |
 | GPU code | `compiler/backend/wgsl` | the KIR of `gpu fn`s → WGSL kernels and shaders |
 | Linking | `compiler/link` | object file + run-time library → executable or shared library |
+| Pipeline | `compiler/pipeline` | the stages joined behind one API: settings, checking, literal checks, lowering, choice of backend; what the tools call |
 
 `compiler/kir` depends on no other Kavach crate: the native runtime and the backends use it without the front end ([decision 0164](../decisions/0164-split-kir-and-linking.md)).
 
@@ -102,9 +103,9 @@ A program built with Cranelift runs on one core and as written: `spawn cores` ta
 ## Tools on top of the compiler
 
 ```
-tools/cli ──┐
-tools/lsp ──┼──► compiler/driver
-tools/ai  ──┘
+tools/cli ──┐                          ┌─► compiler/driver
+tools/lsp ──┼──► compiler/pipeline ────┼─► compiler/interp (literal checks)
+tools/ai  ──┘                          └─► compiler/lower ─► backends
 ```
 
-The CLI, the language server and the AI tooling all use the same compiler driver, so error messages are identical everywhere. The CLI also calls the interpreter, KIR and the backends itself; the [compiler review](compiler-review.md) (rewrite R5) suggests moving those steps into the driver too.
+The CLI, the language server and the AI tooling all go through the same pipeline, so they check and build a program the same way and error messages are identical everywhere ([decision 0166](../decisions/0166-the-driver-owns-the-pipeline.md)). The CLI still runs the checked program in the interpreter itself.

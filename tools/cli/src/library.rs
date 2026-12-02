@@ -33,12 +33,10 @@ pub(crate) fn build_lib(path: &str, dir: Option<&str>) -> ExitCode {
             .file_stem()
             .map_or("library".into(), |s| s.to_string_lossy().to_string())
     };
-    let package = kavach_driver::Config::for_file(Path::new(path))
-        .ok()
-        .map(|c| c.package.name)
+    let package = Some(compiled.config.package.name.clone())
         .filter(|n| !n.is_empty())
         .unwrap_or_else(stem);
-    let lib = kavach_lower::library(&compiled, &package);
+    let lib = kavach_pipeline::library(&compiled, &package);
     for (name, why) in &lib.skipped {
         eprintln!("not exported: `{name}`: {why}");
     }
@@ -49,11 +47,10 @@ pub(crate) fn build_lib(path: &str, dir: Option<&str>) -> ExitCode {
         return ExitCode::from(1);
     }
     let names: Vec<&str> = lib.exports.iter().map(|(k, _)| k.as_str()).collect();
-    let mut program = match kavach_lower::lower_with(&compiled, &names) {
+    let mut program = match kavach_pipeline::lower(&compiled, &names) {
         Ok(p) => p,
         Err(u) => return crate::native::unsupported(&compiled, path, &u),
     };
-    kavach_backend_wgsl::attach(&mut program);
     // Exported under their C names.
     for (export, (_, c_name)) in program.exports.iter_mut().zip(&lib.exports) {
         export.1 = c_name.clone();
@@ -67,22 +64,7 @@ pub(crate) fn build_lib(path: &str, dir: Option<&str>) -> ExitCode {
         return ExitCode::from(3);
     }
     // LLVM-optimized when it can be (decision 0026), Cranelift otherwise.
-    match kavach_backend_llvm::library::build_library(&program, &out, &lib.free, &lib.last_error) {
-        Ok(()) => {
-            eprintln!(
-                "built {} and {}",
-                kavach_driver::relative_path(&out),
-                kavach_driver::relative_path(&header)
-            );
-            return ExitCode::SUCCESS;
-        }
-        Err(kavach_backend_llvm::NotBuilt::Unsupported(_)) => {}
-        Err(kavach_backend_llvm::NotBuilt::Failed(e)) => {
-            eprintln!("error: {e}");
-            return ExitCode::from(3);
-        }
-    }
-    match kavach_backend_cranelift::build_library(&program, &out, &lib.free, &lib.last_error) {
+    match kavach_pipeline::build_library(&program, &out, &lib.free, &lib.last_error) {
         Ok(()) => {
             eprintln!(
                 "built {} and {}",

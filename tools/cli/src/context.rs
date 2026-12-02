@@ -30,7 +30,7 @@ pub(crate) fn query(kind: &str, name: &str, path: Option<&str>) -> ExitCode {
 /// which the index doesn't hold (spec 13.2).
 fn type_answer(name: &str, path: Option<&str>) -> Option<String> {
     let entry = path.map(str::to_string).or_else(project_entry)?;
-    let compiled = kavach_ai::compile_file(&entry, false).ok()?;
+    let compiled = kavach_pipeline::check_file(&entry, false).ok()?;
     kavach_ai::type_answer(&compiled, name)
 }
 
