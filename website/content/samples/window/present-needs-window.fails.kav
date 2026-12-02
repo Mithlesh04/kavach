@@ -1,0 +1,8 @@
+use std.window
+
+pub fn show(win: AppWindow, pixels: [UInt8]) ! WindowError {
+    try win.present(pixels, 1, 1)
+}
+
+fn main() {
+}

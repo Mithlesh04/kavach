@@ -1,0 +1,14 @@
+type Button {
+    id: String
+    on_click: fn() -> Int
+}
+
+fn one() -> Int { 1 }
+fn two() -> Int { 2 }
+
+fn main() {
+    const a = Button(id: "save", on_click: one)
+    const b = Button(id: "help", on_click: two)
+    print(one == two)
+    print(a == b)
+}

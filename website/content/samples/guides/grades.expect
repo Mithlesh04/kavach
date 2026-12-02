@@ -21,9 +21,9 @@ capability use:
 default capabilities:
   grades: Console (used by main)
 $ kavach test --seed 7
-  not run: below: example below(0.0) == 0.5: reaches C or raw memory, which run only in native code (10.7, 6.4)
+✓ below: example below(0.0) == 0.5
 ✓ percent: example percent(0.84134) == 84.1
-1 passed, 0 failed, 1 not run
+2 passed, 0 failed
 seed 7
 ✓ percent  200 cases
 1 function   1 ✓   0 ✗   0 weakly tested

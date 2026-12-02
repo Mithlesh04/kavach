@@ -1,0 +1,17 @@
+use std.window
+
+/// The colours to draw with, as the person chose them.
+fn palette(p: Preferences) -> String {
+    const look = match p.theme {
+        Theme.Light => "dark text on white",
+        Theme.Dark => "light text on black",
+    }
+    const motion = if p.reduced_motion { "no animations" } else { "animations" }
+    `{look}, {motion}, text {14.0 * p.text_scale} pt`
+}
+
+fn main() {
+    // Made by hand here; window.preferences() reads the real ones.
+    const mine = Preferences(theme: Theme.Dark, accent: (r: 0.0, g: 0.47, b: 0.84), high_contrast: false, reduced_motion: true, text_scale: 1.5)
+    print(palette(mine))
+}

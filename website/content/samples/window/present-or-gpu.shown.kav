@@ -1,0 +1,17 @@
+use std.gpu
+use std.window
+
+fn show(win: AppWindow, pixels: [UInt8], width: Int, height: Int) ! Error uses Window {
+    const screen = gpu.screen(win) catch _ => {
+        try win.present(pixels, width, height)        // no GPU at all
+        return
+    }
+    const frame = try screen.frame()
+    frame.clear(0.1, 0.1, 0.1)                        // then draw with the GPU
+    frame.show()
+}
+
+fn main() ! Error uses Window {
+    const win = try window.open("Viewer", 2, 1)
+    try show(win, [255, 0, 0, 255, 0, 0, 255, 255], 2, 1)
+}

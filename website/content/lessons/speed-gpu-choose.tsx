@@ -28,7 +28,9 @@ export const gpuChooseDoc: LessonDoc = {
         <li>
           <strong>The devices are ranked once</strong>, at the first GPU work: GPUs on a card of their own, then the
           ones inside the processor, then the rest, each kind in the order the system lists them. The CPU comes last. A
-          software GPU, which draws on the processor, runs work only when it is chosen.
+          software GPU, which draws on the processor, runs work only when it is chosen. Drawing falls back to one when
+          no other GPU opens: see{" "}
+          <Link href="/docs/standard-library/gpu-screens/drawing-without-a-usable-gpu/">Drawing without a usable GPU</Link>.
         </li>
         <li><strong>New work goes to the least busy device</strong>; on a tie, the best ranked. A list already in one GPU&apos;s memory is worked on there.</li>
         <li><strong>A device that fails is skipped</strong> from then on: one that can&apos;t be opened, is lost, or runs out of memory. Its work goes to the next device, and to the CPU after the last.</li>
@@ -102,10 +104,11 @@ export const gpuChooseDoc: LessonDoc = {
         <li>
           <C>KAVACH_GPU</C> at launch takes a maker&apos;s name (<C>nvidia</C>, <C>amd</C>, <C>intel</C>, <C>apple</C>,{" "}
           <C>qualcomm</C>, <C>arm</C> or <C>microsoft</C>: the best device of that maker), a device&apos;s number (
-          <C>KAVACH_GPU=1</C>), or <C>cpu</C>. The code&apos;s own choices still win, except <C>cpu</C>, which keeps
+          <C>KAVACH_GPU=1</C>), a kind, or <C>cpu</C>. The kinds are <C>software</C>, the first software GPU, and{" "}
+          <C>low-power</C>, the best GPU inside the processor, or the system&apos;s choice on a machine with none. The code&apos;s own choices still win, except <C>cpu</C>, which keeps
           every GPU <C>map</C> on the CPU.
         </li>
-        <li><C>[run] gpu</C> in <C>kavach.toml</C> takes the same for a project, or <C>&quot;auto&quot;</C>, the default. <C>KAVACH_GPU</C> at launch wins. See <Link href="/docs/speed/gpu/cpu-or-gpu/">CPU or GPU</Link>.</li>
+        <li><C>[run] gpu</C> in <C>kavach.toml</C> takes the same for a project (<C>gpu = &quot;low-power&quot;</C>), or <C>&quot;auto&quot;</C>, the default. <C>KAVACH_GPU</C> at launch wins. See <Link href="/docs/speed/gpu/cpu-or-gpu/">CPU or GPU</Link>.</li>
         <li>Drawing uses the program&apos;s GPU: the one these name, or else the best one.</li>
         <li><C>KAVACH_PAR_LOG=1</C> notes each device when it opens, and each device skipped, with why.</li>
       </ul>

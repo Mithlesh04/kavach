@@ -1,1 +1,1 @@
-error: `[run] gpu = "fast"`: write cpu, auto, a device's number from 0, or a vendor: nvidia, amd, intel, apple, qualcomm, arm, microsoft (spec 15.6)
+error: `[run] gpu = "fast"`: write cpu, auto, software, low-power, a device's number from 0, or a vendor: nvidia, amd, intel, apple, qualcomm, arm, microsoft (spec 15.6)

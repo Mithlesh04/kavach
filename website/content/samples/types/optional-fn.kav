@@ -1,0 +1,18 @@
+type Button {
+    label: String
+    on_press: (fn() -> Int)? = none
+}
+
+fn press(b: Button) -> Int {
+    if let f = b.on_press {
+        return f()
+    }
+    0
+}
+
+fn main() {
+    const save = Button(label: "Save", on_press: () => 1)
+    const help = Button(label: "Help")
+    print(press(save))
+    print(press(help))
+}

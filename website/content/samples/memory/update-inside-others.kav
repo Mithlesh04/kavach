@@ -1,0 +1,11 @@
+fn main() {
+    const count = Shared(1)
+    const other = Shared(0)
+    count.update(n => {
+        print(count.get())
+        other.update(m => m + n)
+        n + 1
+    })
+    print(count.get())
+    print(other.get())
+}

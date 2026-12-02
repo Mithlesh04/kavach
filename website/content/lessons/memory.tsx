@@ -2,7 +2,6 @@ import Link from "next/link";
 import { CodeBlock } from "@/components/code-block";
 import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
-import { Terminal } from "@/components/terminal";
 import { MemorySteps } from "@/components/memory-steps";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
@@ -11,7 +10,6 @@ import { Ex, H2, Note, P } from "./parts";
 import { Table } from "./spec-table";
 
 const pointers = loadProject("memory/pointers.native", ["kavach.toml", "src/main.kav"]);
-const leak = loadProject("memory/leak", ["src/main.kav"]);
 
 const levels: [string, string, string, string][] = [
   ["1. Automatic", "nothing", "almost all code", "/docs/memory/automatic-memory/"],
@@ -278,85 +276,6 @@ export const fastDoc: LessonDoc = {
 };
 
 // ---------- Shared State ----------
-
-export const sharedDoc: LessonDoc = {
-  lead: "When several parts of a program must change the same thing, say so with Shared<T>: the one value that is shared.",
-  simple: <>Usually everyone gets their own copy. When several parts truly need one thing, like a single scoreboard everyone updates, <C>Shared</C> marks it, and only one part changes it at a time, so no update is lost.</>,
-  minutes: 4,
-  before: ["memory/values-not-references"],
-  body: (
-    <>
-      <Ex name="memory/shared" />
-      <P>In memory, a <C>Shared</C> is one object that both names hold, so a change through one is seen through the other:</P>
-      <MemorySteps name="shared" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><C>Shared(0)</C> makes a shared value. <C>update</C> changes it, <C>get</C> reads it.</li>
-        <li><C>update</C> holds the value&apos;s lock while its function runs, so updates from many tasks, on any number of cores, never lose one.</li>
-        <li>Seeing <C>Shared</C> in code tells every reader: this one is shared.</li>
-      </ul>
-      <H2>What update gives</H2>
-      <P>
-        <C>update</C> gives the new value, read while the lock is still held, so no other task can change it in
-        between. It may be left unused. <C>update_with</C> takes a function that gives a pair, the new value and a
-        result, and gives the result: take something and know what you took, in one step:
-      </P>
-      <Ex name="memory/update-gives" />
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/06-memory.md" label="spec 6.2 · shared state" />
-        <SrcRef file="tests/conformance/06-memory/shared-update-gives-a-result.kav" label="tested" />
-        <SrcRef file="docs/decisions/0095-shared-update-gives-a-result.md" label="decision 0095" />
-      </div>
-      <H2>The function given to update can&apos;t wait</H2>
-      <P>
-        While <C>update</C>&apos;s function runs, every other task that wants the value waits for it. A function that
-        sleeps, reads a file, calls the network or waits for a task would hold them all up, or lock two tasks against
-        each other for good. So a wait there is refused:
-      </P>
-      <Ex name="memory/update-wait.fails" />
-      <P>The fix: get what the update needs first, then update. The lock is held only for the quick change:</P>
-      <Ex name="memory/update-first" />
-      <P>A wait hidden inside another function can&apos;t be seen while compiling, so it stops the program instead, with the same advice:</P>
-      <Ex name="memory/update-through.panics" />
-      <H2>A panic inside update</H2>
-      <P>
-        A panic in another task stops only that task. If it happens inside <C>update</C>&apos;s function, the value
-        stays as it was, and other tasks can go on using it:
-      </P>
-      <Ex name="memory/update-panic" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>The panic is printed to standard error, with its place, so it isn&apos;t in the box above.</li>
-        <li>The half-done change is never seen: <C>total</C> is still <C>10</C>, and the next <C>update</C> works.</li>
-      </ul>
-      <SrcRef file="tests/conformance/09-concurrency/a-panic-inside-update-lets-the-value-go.kav" label="a panic inside update, tested" />
-      <H2>Links back: Weak</H2>
-      <P>
-        A <C>Shared</C> that holds a way back to itself, directly or through others, makes a cycle, and nothing in a
-        cycle is freed. <C>Weak&lt;T&gt;</C> points to a <C>Shared</C> without keeping it alive: <C>s.weak()</C> makes
-        one, and <C>w.shared()</C> gives the <C>Shared</C> back while it lives, and <C>none</C> once it was freed:
-      </P>
-      <Ex name="memory/weak" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>A door points back to its room with a <C>Weak</C>, so the room and its doors make no cycle.</li>
-        <li>A <C>Shared</C> lives until the end of the block that holds it. <C>hall</C> isn&apos;t read after the update, but lives to the end of <C>main</C>, so <C>back.shared()</C> still finds it. What <C>w.shared()</C> gives depends on the blocks, as written, not on where a <C>Shared</C> was last used.</li>
-        <li>A <C>Weak</C> prints as <C>Weak(…)</C>, or <C>Weak(none)</C> once its value was freed.</li>
-      </ul>
-      <H2>A cycle is reported</H2>
-      <P>
-        There is no cycle collector: a leaked cycle is a bug to fix. <C>kavach run</C> and <C>kavach test</C> report
-        each <C>Shared</C> still alive when the program ends, which only a cycle can keep, with the line that made it:
-      </P>
-      <CodeBlock code={leak.files[0].code} file="src/main.kav" />
-      <Terminal session={leak.output ?? ""} />
-      <P>
-        The report goes to standard error. A built program does the same when run with{" "}
-        <C>KAVACH_CHECK_LEAKS=1</C>, and otherwise pays nothing for it. After a task panicked, a built program
-        leaves the report out: what the task&apos;s calls held is never let go of, so a <C>Shared</C> still alive is no
-        sign of a cycle.
-      </P>
-      <SrcRef file="docs/spec/06-memory.md" label="spec 6.2 · the cycle report" />
-    </>
-  ),
-};
 
 // ---------- Arenas ----------
 

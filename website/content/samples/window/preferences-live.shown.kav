@@ -1,0 +1,19 @@
+use std.window
+
+fn main() ! WindowError uses Window, Console {
+    let p = window.preferences()
+    const win = try window.open("Notes", 800, 600)
+    while true {
+        for e in win.events() {
+            match e {
+                Event.PreferencesChanged => {
+                    p = window.preferences()         // read them again
+                },
+                Event.Closed => return,
+                _ => {}
+            }
+        }
+        const dark = p.theme == Theme.Dark
+        print(`dark: {dark}, text {14.0 * p.text_scale} pt`)
+    }
+}

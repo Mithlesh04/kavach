@@ -32,7 +32,8 @@ import { bridgeDoc, cppDoc, goDoc, javascriptDoc, pythonDoc, rustDoc } from "./s
 import { buildDoc, whoDoc } from "./start-who";
 import { faqDoc } from "./start-faq";
 import { whyDoc } from "./start-why";
-import { arenasDoc, automaticDoc, fastDoc, sharedDoc, unsafeDoc, valuesDoc } from "./memory";
+import { arenasDoc, automaticDoc, fastDoc, unsafeDoc, valuesDoc } from "./memory";
+import { sharedDoc } from "./memory-shared";
 import { registersDoc } from "./memory-registers";
 import { fromJsPythonDoc } from "./memory-from";
 import { freedDoc } from "./memory-freed";
@@ -101,9 +102,9 @@ import {
 } from "./contracts";
 import {
   anonDoc, declareRecordDoc, declareUnionDoc, defaultsRecordDoc, interfacesDoc, interfaceValuesDoc,
-  matchUnionDoc, methodsDoc, optionalReadDoc, optionalsDoc, optionalWhatDoc, recordsDoc, unionsDoc,
-  writingTypesDoc,
+  matchUnionDoc, methodsDoc, recordsDoc, unionsDoc, writingTypesDoc,
 } from "./types";
+import { optionalReadDoc, optionalsDoc, optionalWhatDoc } from "./types-optionals";
 import { genericsDoc } from "./types-generics";
 import {
   addRemoveDoc, changeListDoc, changeMapDoc, checkSetDoc, listsDoc, makeListDoc, makeMapDoc, makeSetDoc, mapsDoc,

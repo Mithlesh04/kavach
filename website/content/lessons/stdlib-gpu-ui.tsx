@@ -98,7 +98,7 @@ export const gpuUiDoc: LessonDoc = {
       <SpecCode file={FILE} number="14.24.1" text={"atlas = atlas.add(sans, typed)"} />
       <Note>
         Not built yet, and listed as open questions in the spec: lines and points as well as triangles, other kinds
-        of blending, and choosing the present mode (vsync off) or the colour format.
+        of blending, and choosing the colour format.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.24.1 · drawing for user interfaces" />

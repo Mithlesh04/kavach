@@ -7,6 +7,8 @@ import { base64Doc, cryptoDoc } from "./stdlib-crypto";
 import { compressDoc } from "./stdlib-compress";
 import { windowDoc } from "./stdlib-window";
 import { windowAppsDoc } from "./stdlib-window-apps";
+import { pixelsDoc } from "./stdlib-window-pixels";
+import { preferencesDoc } from "./stdlib-window-prefs";
 import { processDoc } from "./stdlib-process";
 import { systemDoc } from "./stdlib-system";
 import { gamepadDoc } from "./stdlib-input";
@@ -25,6 +27,8 @@ import { tensorFftDoc, tensorLinalgDoc } from "./stdlib-tensor-linalg";
 import { tableCsvDoc, tableDoc } from "./stdlib-table";
 import { loggingDoc } from "./stdlib-log";
 import { gpuScreenDoc } from "./stdlib-gpu";
+import { presentModesDoc } from "./stdlib-gpu-present";
+import { softwareGpuDoc } from "./stdlib-gpu-software";
 import { gpuUiDoc } from "./stdlib-gpu-ui";
 import { textCollectionsDoc } from "./stdlib-text";
 import { jsonBuildingDoc, jsonDoc, jsonNestedDoc, jsonReadingDoc, jsonValuesDoc } from "./stdlib-json";
@@ -64,9 +68,13 @@ export const stdlibLessons: Record<string, LessonDoc> = {
   "standard-library/compression": compressDoc,
   "standard-library/windows": windowDoc,
   "standard-library/windows/windows-for-applications": windowAppsDoc,
+  "standard-library/windows/desktop-preferences": preferencesDoc,
+  "standard-library/windows/pixels-without-a-gpu": pixelsDoc,
   "standard-library/running-programs": processDoc,
   "standard-library/gpu-screens": gpuScreenDoc,
   "standard-library/gpu-screens/drawing-for-user-interfaces": gpuUiDoc,
+  "standard-library/gpu-screens/present-modes": presentModesDoc,
+  "standard-library/gpu-screens/drawing-without-a-usable-gpu": softwareGpuDoc,
   "standard-library/the-machine": systemDoc,
   "standard-library/gamepads": gamepadDoc,
   "standard-library/sound": soundDoc,

@@ -1,0 +1,15 @@
+type Button {
+    id: String
+    on_click: fn() -> Int
+}
+
+fn one() -> Int { 1 }
+
+fn main() {
+    const a = Button(id: "save", on_click: one)
+    const b = Button(id: "save", on_click: () => 1)
+    print(a.id == b.id)
+    const handlers = [one]
+    print(handlers.get(0) != none)
+    print(handlers.get(5) != none)
+}

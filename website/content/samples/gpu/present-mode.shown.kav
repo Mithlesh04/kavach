@@ -1,0 +1,19 @@
+use std.gpu
+use std.window
+
+fn main() ! Error uses Window {
+    const win = try window.open("Race", 1280, 720)
+    // Mailbox: frame() doesn't wait for the screen's refresh.
+    const screen = try gpu.screen(win, present: Present.Mailbox)
+    while true {
+        for e in win.events() {
+            match e {
+                Event.Closed => return,
+                _ => {}
+            }
+        }
+        const frame = try screen.frame()
+        frame.clear(0.0, 0.0, 0.2)
+        frame.show()
+    }
+}

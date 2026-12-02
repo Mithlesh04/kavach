@@ -25,11 +25,11 @@ export const gpuScreenDoc: LessonDoc = {
       <SpecCode file={FILE} number="14.24" text={"gpu.screen(win)"} name="main.kav" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>gpu.screen(win)</C> gives what draws into the window, using the program&apos;s GPU.</li>
-        <li><C>screen.frame()</C> gives the next picture, as big as the window is now. It waits for the screen&apos;s next refresh when the last picture isn&apos;t shown yet (vsync), so the loop runs at the screen&apos;s rate.</li>
+        <li><C>screen.frame()</C> gives the next picture, as big as the window is now. By default it waits for the screen&apos;s next refresh when the last picture isn&apos;t shown yet (vsync), so the loop runs at the screen&apos;s rate. <Link href="/docs/standard-library/gpu-screens/present-modes/">Present modes</Link> change that.</li>
         <li><C>frame.clear(r, g, b)</C> fills it with one color, each part from 0 to 1, and <C>frame.show()</C> puts it on the screen. A frame never shown is thrown away.</li>
         <li><C>frame.clear(r, g, b, a)</C> also gives the opacity <C>a</C>, from 0 to 1. Left out, it is 1: fully opaque.</li>
         <li>Drawing changes the program&apos;s own windows, so it needs <C>Window</C>.</li>
-        <li>Where there is no GPU, or the window can&apos;t be drawn into, it fails with <C>GpuError.Unavailable(reason)</C>. So does a frame of a minimized window; the next <C>frame()</C> tries again. A KTX2 file that can&apos;t be read is <C>GpuError.BadTexture(reason)</C>.</li>
+        <li>With no GPU, drawing uses a <Link href="/docs/standard-library/gpu-screens/drawing-without-a-usable-gpu/">software GPU</Link>. Where there is not even one, or the window can&apos;t be drawn into, it fails with <C>GpuError.Unavailable(reason)</C>. So does a frame of a minimized window; the next <C>frame()</C> tries again. A KTX2 file that can&apos;t be read is <C>GpuError.BadTexture(reason)</C>.</li>
       </ul>
       <P>
         A private function may leave its <C>uses</C> out, and the compiler works it out. A <C>pub</C> one must say it, so

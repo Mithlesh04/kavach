@@ -1,0 +1,8 @@
+fn maybe() -> Int? {
+    none
+}
+
+fn main() {
+    const g: fn() -> Int? = maybe
+    const _h: (fn() -> Int)? = g
+}

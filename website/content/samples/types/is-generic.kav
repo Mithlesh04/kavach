@@ -1,0 +1,29 @@
+interface Hook {
+    fn name(self) -> String
+}
+
+type Slot<T>: Hook {
+    value: T
+
+    fn name(self) -> String { "slot" }
+}
+
+fn count_of<T>(hooks: [Hook]) -> Int {
+    let n = 0
+    for h in hooks {
+        if h is Slot<T> {
+            n += 1
+        }
+    }
+    n
+}
+
+fn main() {
+    const hooks: [Hook] = [Slot(value: "a"), Slot(value: 7), Slot(value: 9)]
+    for h in hooks {
+        if h is Slot<Int> {
+            print(h.value + 1)
+        }
+    }
+    print(count_of<String>(hooks))
+}

@@ -1,0 +1,15 @@
+use std.window
+
+fn main() ! WindowError uses Window {
+    const win = try window.open("Pixels", 320, 200)
+    let pixels: [UInt8] = []
+    for y in 0..200 {
+        for x in 0..320 {
+            pixels.push(UInt8(x * 255 / 319))         // red grows to the right
+            pixels.push(UInt8(y * 255 / 199))         // green grows downwards
+            pixels.push(UInt8(64))                    // blue
+            pixels.push(UInt8(255))                   // opacity
+        }
+    }
+    try win.present(pixels, 320, 200)
+}

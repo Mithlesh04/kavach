@@ -143,6 +143,25 @@ export const comparisonDoc: LessonDoc = {
         <SrcRef file="compiler/interp/src/value.rs" line={221} symbol="ptr_eq" label="the quick check, run" />
         <SrcRef file="runtime/native/src/equality.rs" line={45} symbol="if a == b" label="the quick check, native" />
       </div>
+      <H2>Functions can&apos;t be compared</H2>
+      <P>
+        <C>==</C> and <C>!=</C> on two functions are refused, and so is comparing records, unions, lists, dicts,
+        sets, tuples and optionals that hold a function. No answer would be reliable: the same lambda written twice is
+        two functions, and the compiler may merge or copy functions:
+      </P>
+      <Ex name="operators/compare-functions.fails" />
+      <P>
+        Compare what names each function instead, such as an <C>id</C> field. Comparing with <C>none</C> still
+        works: it asks whether a function is there, not which one it is:
+      </P>
+      <Ex name="operators/compare-functions-by-id" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/01-basics.md" line={254} label="spec 1.8 · functions can't be compared" />
+        <SrcRef file="compiler/checker/src/operators.rs" line={176} label="the check" />
+        <SrcRef file="tests/conformance/01-basics/functions-cant-be-compared.kav" label="tested" />
+        <SrcRef file="tests/conformance/01-basics/values-holding-functions-cant-be-compared.kav" label="values holding one, tested" />
+        <SrcRef file="tests/conformance/01-basics/a-function-may-be-compared-with-none.kav" label="with none, tested" />
+      </div>
       <H2>Lists in order</H2>
       <P>
         <C>&lt;</C> works on lists, rings and <C>Bytes</C> too. They compare item by item, as text compares letter by

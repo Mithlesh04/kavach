@@ -159,7 +159,7 @@ export const windowAppsDoc: LessonDoc = {
       <P>This drop zone answers each event. The events are made by hand, so it runs here without a window:</P>
       <Ex name="window/dropped-files" />
       <P>In a real window, they come from <C>events()</C> with the rest:</P>
-      <SpecCode file={FILE} number="14.22.3" text={"Event.FileHovered(_) => highlight = true"} />
+      <SpecCode file={FILE} number="14.22.3" text={"Event.FileHovered(_) => { highlight = true }"} />
       <ul className={list}>
         <li>They come without <C>listen_input()</C>: a person who drops a file gives it to the program, so it isn&apos;t a keystroke that <C>Input</C> guards.</li>
         <li>A drop gives paths, not the files&apos; bytes. Reading the file needs <C>Fs.read</C>, as any file does.</li>
