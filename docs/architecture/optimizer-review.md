@@ -279,11 +279,11 @@ Ranked by benefit for its cost. "6.1 risk" is the risk of breaking spec 6.1's "N
 
 | # | What | Benefit | Cost | 6.1 risk | Shown done by |
 |---|---|---|---|---|---|
-| 1 | **Inline callees first** (call-graph order), so `a → b → c` flattens; inline single-call-site functions up to a larger size | high: allocations and calls gone wherever helpers nest | small (`inline.rs`) | low: inlining keeps arguments' order and lines today | `inline/tests.rs`; IR check on the chain probe; `everyday` rows |
-| 2 | **Borrow the base of an index** whenever the index can't set, move or pass `inout` that local (`heap.rs:277`, and Cranelift's twin) | medium-high: 2 count updates and a branch per read | small | low, with the rule as stated | IR check on `weigh`; `lookups` row |
-| 3 | **Reserve before a `for x in xs` loop that pushes**, as counted loops do | medium: hand-written `map` loops vectorize | small (`stmt.rs`) | none (the same checks, once) | IR check: `kv_list_reserve` and `<2 x double>` |
-| 4 | **Text constants made once per function**, not per read in a loop (hoisted to a local; reads retain it) | medium: an allocation per round in loops with labels or keys | small (KIR pass) | none: text is a value, changes copy | IR check: no `kv_str_new` in the loop |
-| 5 | **Fixed baseline CPU for Cranelift object files**; host features only for the JIT | portability, not speed | small (`cranelift/src/object.rs`, `library.rs`) | none | an object built on a newer machine has no AVX instructions (check with `llvm-objdump`) |
+| 1 | **Done 2026-12-02.** **Inline callees first** (call-graph order), so `a → b → c` flattens; inline single-call-site functions up to a larger size | high: allocations and calls gone wherever helpers nest | small (`inline.rs`) | low: inlining keeps arguments' order and lines today | `inline/tests.rs`; IR check on the chain probe; `everyday` rows |
+| 2 | **Done 2026-12-02.** **Borrow the base of an index** whenever the index can't set, move or pass `inout` that local (`heap.rs:277`, and Cranelift's twin) | medium-high: 2 count updates and a branch per read | small | low, with the rule as stated | IR check on `weigh`; `lookups` row |
+| 3 | **Done 2026-12-02.** **Reserve before a `for x in xs` loop that pushes**, as counted loops do | medium: hand-written `map` loops vectorize | small (`stmt.rs`) | none (the same checks, once) | IR check: `kv_list_reserve` and `<2 x double>` |
+| 4 | **Done 2026-12-02.** **Text constants made once per function**, not per read in a loop (hoisted to a local; reads retain it) | medium: an allocation per round in loops with labels or keys | small (KIR pass) | none: text is a value, changes copy | IR check: no `kv_str_new` in the loop |
+| 5 | **Done 2026-12-02.** **Fixed baseline CPU for Cranelift object files**; host features only for the JIT | portability, not speed | small (`cranelift/src/object.rs`, `library.rs`) | none | an object built on a newer machine has no AVX instructions (check with `llvm-objdump`) |
 | 6 | **Split `kv_rt` by family** (lists, maps, text, numbers) | about 760 KB off every program that pushes | medium (shared files `rt_data.rs`, `rt_op/groups.rs`) | none | a second size budget; a release size test |
 | 7 | **`sroa` for records chosen by `if`/`match`, and for records with heap fields** | medium: allocations in "best so far" loops and records with text | medium (`sroa.rs`, `sroa/rewrite.rs`) | low-medium: heap fields need correct retains on rebuild; `Drop` stays excluded | `sroa/tests.rs`; chapter 6 copy test per form |
 | 8 | **Checked sums in blocks** (vector add with a bounds test, the checked loop as fallback) | high for sums and fused chains | medium (KIR pass on `Fallback`, LLVM backend) | medium: must panic at the same item; the fallback re-runs the block from its start | IR check `<2 x i64>`; overflow-mid-block conformance test; `math` `sum` 1-core row |
@@ -291,6 +291,30 @@ Ranked by benefit for its cost. "6.1 risk" is the risk of breaking spec 6.1's "N
 | 10 | **Pointers as `ptr`, not `i64`**, with `noalias` or alias scopes for lists | medium: better alias analysis and vectorization | large (the whole LLVM backend) | low | vectorizer remarks on two-list loops |
 | 11 | **Lazy crash-name table; binary shape table** | small, and grows with program size | small | none | a start-up row in `everyday` |
 | 12 | **Pair-cancel retain/release** on one local with nothing between | small-medium | small | low | IR check |
+
+## Built: items 1 to 5 (2026-12-02)
+
+Each item comes with its check. The IR checks are section 8's harness, kept small: `compiler/backend/llvm/src/ir_checks.rs`, one test per probe, the IR piped through `opt -O3`, skipped when LLVM's tools are missing.
+
+1. **Callees first.** `compiler/passes/src/inline/order.rs` orders the functions callees first (the call graph's strongly connected components). A function in no cycle of calls is copied with its own calls already inlined; a recursion keeps its body as it was, so it is inlined one level, as before. A function called from one place only, in no cycle and not called from inside one, is inlined up to 400 expressions. A `gpu fn` is inlined as before (one level, from the bodies as written, never for a single use): the WGSL backend gives some calls in it the GPU's own operations (`Texture.sample`, `std.vec`), and inlining `sample` broke a pipeline. Tests: `inline/tests.rs` (a chain flattens; a big function called once is inlined, called twice it stays a call); IR check: the chain probe has no `kv_record` left.
+2. **Borrowed index bases.** `kavach_kir::walk::keeps_base` replaces the "plain index" rule in both backends: the index may do anything but set, move or pass `inout` the local the list is read from. IR check: `weigh` has no `kv_free` left in its loop (8 calls before, 1 after, outside it). Test: `06-memory/an-index-worked-out-by-a-call-reads-the-list-as-it-is.kav`.
+3. **Reserved pushes in `for x in xs`.** `for_each` in `compiler/backend/llvm/src/stmt.rs` reserves as `for_range` does, through helpers both share (`stmt/raw.rs`). The loop as written stays, for a list that is shared or has a limit. IR check: the loop reserves, and multiplies as `<2 x double>`.
+4. **Text constants made once.** `compiler/passes/src/text_consts.rs` (`text_consts` in `KAVACH_PASSES`) sets a local just before the outermost loop that reads the constant. Only constants given as plain values are replaced: a `let`'s or assignment's value, a call's argument, a field, a list or tuple item, an operator's operand. An operand of a built-in method stays (native code reads many in place: format parts, map and JSON keys, short items pushed into a list of text, C names, a GPU module's text), and so does a block's or branch's value, so `s.contains("x")` and `if c { "a" } else { "b" }` in a loop still make an object a round. IR check: no `kv_str_new` in the loop. Test: `06-memory/a-text-written-in-a-loop-is-new-each-round.kav`.
+5. **Baseline CPU for Cranelift objects.** `new_isa(pic, host)` in `compiler/backend/cranelift/src/lib.rs`: the JIT keeps this CPU's features, object files and libraries get plain x86-64. Test: the object ISA's flags (`object.rs`). Checked by hand with `llvm-objdump` on a Cranelift-built float loop: `roundsd`, `vmulsd`, `vaddsd` and `vsqrtsd` before, none after (`floor` is now a call). The runtime's own AVX2 paths, chosen at run time, stay.
+
+**Speed.** Windows, LLVM builds (`kavach build`), each program pinned to one core, built by release compilers of the same tree before (commit `236dc42e7`) and after (`6788456d1`; the two fixes after it touch only `gpu fn`s and built-in methods' operands, and the probes' IR is the same with them). 15 runs (11 for the probes), before and after in turn; the median wall time, start-up included (about 8 ms). Another build shared the machine, so differences under about 5% are noise.
+
+| Program | Before ms | After ms | Why |
+|---|---|---|---|
+| chain probe, 50 million rounds | 747 | 21 | item 1: the record is split, so the loop is arithmetic |
+| text probe (`Named(name: "a", n: i)`), 20 million rounds | 830 | 440 | item 4: one text object, not one a round; the record is still made each round (item 7) |
+| `for x in xs { ys.push(x * k) }`, 1,000 floats, 20,000 times | 31 | 11 | item 3: reserved, vectorized |
+| `weigh` probe, 20 million calls | 300 | 302 | item 2 removes the count updates, but six `srem`s a round cost far more |
+| `everyday` `copies`, `nested`; `chains` `builderchain`, `nestedchain`, `datachain`; `lookups` `index`, `dict`; `math` `sum`, `scale`, `dot` | | | no change beyond noise: these rows were already inlined, split and borrowed (e.g. `nested` 402 → 406, `builderchain` 18 → 19, `index` 349 → 351, `sum` 355 → 349) |
+
+So no benchmark row moved; the gains are in the probes' patterns, which the benchmarks don't have yet (section 2 already asks for new rows).
+
+**Left out on purpose.** Text constants given to built-in methods or chosen by `if` (a list of the ops that read them in place would have to stay in step with both backends); inlining functions that can fail, have a `return` in a loop, or are called through an interface (section 1, gap 3); a cost model in place of expression counts; borrowed parameters (needs a decision record); reserving in `while` loops; and a per-file harness of tiny programs with `// ir:` lines (one test per probe was enough for now).
 
 ## Needs a decision record
 
