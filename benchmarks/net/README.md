@@ -8,6 +8,7 @@ How fast a task waiting for the network wakes ([spec 14.10](../../docs/spec/14-s
 | [cpp/pingpong.cpp](cpp/pingpong.cpp) | The same with blocking sockets and two threads, as most C++ programs write it |
 | [python/pingpong.py](python/pingpong.py) | The same with blocking sockets and a thread |
 | [kavach/clients.kav](kavach/clients.kav) | An echo server with 100 clients at once, 100 round trips each: a task per connection |
+| [kavach/clients_cores.kav](kavach/clients_cores.kav) | `clients` with `spawn cores`: the tasks spread over a worker per core, as Go's goroutines do |
 | [cpp/clients.cpp](cpp/clients.cpp) | The same with a thread per connection on both sides, blocking sockets |
 | [python/clients.py](python/clients.py) | The same with Python threads |
 | [go/pingpong/main.go](go/pingpong/main.go) | `pingpong` with goroutines and Go's `net`, which waits on the completion port on Windows |
@@ -59,6 +60,21 @@ Kavach on Windows now reads and writes sockets through completions, as Go does (
 | `clients` (100 × 100 trips) | 342–343 | 308–317 | 281–289 | 309–319 | 285–293 | 121–130 |
 
 **What the numbers say:** with completions, Kavach is 7–11% faster than before on both programs and both core counts. Without the 50–60 ms the start takes, `pingpong` on one core went from about 240 ms to 210, against Go's 195: about 21 µs a round trip against 20. `clients` on one core is now 10% behind Go. On all cores, Go spreads the 200 goroutines of `clients` over every core, while `clients.kav`'s plain `spawn` keeps them on one: a `spawn cores` version would compare like for like.
+
+### Windows: `spawn cores` against Go, and no look (2026-12-02)
+
+`clients_cores.kav` spawns its client and echo tasks with `spawn cores`, so on all cores they spread over a worker per core, as Go's goroutines do: the like-for-like twin of `go/clients`. *Before* is Kavach at 554bf7dd; *now* adds the three changes of [benchmarks/http](../http/README.md#cpu-per-request-profiled-2026-12-02), of which only one touches these programs: a worker no longer looks at its completion port before it sleeps. Same method as above (best of 9, 3 rounds in turns, ranges over the rounds, in ms, whole processes); each run now starts through `Start-Process`, with a 10-second limit. The machine was quiet: 0–33% CPU load before each run.
+
+| Program | One core: Kavach before | One core: Kavach now | One core: Go | All cores: Kavach before | All cores: Kavach now | All cores: Go |
+|---|---|---|---|---|---|---|
+| start (`cmd /c exit`) | 54–64 | | | 56–60 | | |
+| `pingpong` | 248–258 | 254–258 | 246–251 | 246–256 | 248–249 | 235–238 |
+| `clients` (100 × 100 trips) | 311–317 | 298–307 | 274–293 | 287–301 | 283–310 | 119–130 |
+| `clients_cores` (100 × 100 trips) | 300–309 | 297–315 | | 130–147 | 122–143 | |
+
+**What the numbers say:** like for like on all cores, `clients_cores` takes 122–143 ms against Go's 119–130: without the 55–60 ms start, about 75 against 65. On one core, plain `spawn` and `spawn cores` are the same program, 10% behind Go. Dropping the look changed none of these beyond the spread of the rounds.
+
+**A hang, found here and not yet fixed.** `clients` and `clients_cores` sometimes never end: every task waits and the worker sleeps on its completion port. Pinned to one core with one worker, `clients` hung in 8 of 150 runs at 554bf7dd and in 21 of 400 with the changes above; `clients_cores` on all cores in 4 of 150; `pingpong` in none of 150. The runs the 10-second limit stopped (1–2 of each 27 above) are left out of the table. The HTTP benchmarks and the conformance tests did not hang.
 
 ### Many clients at once (`clients`)
 
