@@ -86,7 +86,7 @@ export const gamepadDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Accelerometers, the touchpads of some pads, and a pad&apos;s battery. Touch screens are <Link href="/docs/standard-library/windows/">window events</Link>.</li>
         <li>Mapping a pad the standard layout doesn&apos;t know, from the program.</li>
-        <li>Generated tests skip functions that use <C>Input</C>. See <Link href="/docs/errors/testing/">Testing</Link>.</li>
+        <li>Under <C>kavach test</C>, no real keyboard, mouse or pad is read: <C>input.pads()</C> gives no pad or one made-up pad. See <Link href="/docs/errors/testing/windows-in-tests/">Windows in tests</Link>.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.26 · std.input" />

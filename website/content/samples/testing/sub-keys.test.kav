@@ -1,0 +1,32 @@
+use std.window
+
+/// Counts the keys pressed until a person closes the window.
+fn run_editor(title: String) -> Int ! WindowError uses Window, Input
+    ensure result >= 0
+{
+    const win = try window.open(title, 800, 600)
+    win.listen_input()
+    let keys = 0
+    let open = true
+    while open {
+        for e in win.events() {
+            match e {
+                Event.Key(_, true) => {
+                    keys += 1
+                },
+                Event.Closed => {
+                    open = false
+                },
+                _ => {}
+            }
+        }
+    }
+    keys
+}
+
+test "the editor counts keys pressed" uses Window, Input with Window = fake(events: [Event.Key(key: "KeyA", down: true), Event.Key(key: "KeyA", down: false), Event.Closed]) {
+    assert (try run_editor("Editor")) == 1
+}
+
+fn main() {
+}

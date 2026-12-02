@@ -1,0 +1,19 @@
+type Lease: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`gave back {self.name}`)
+    }
+}
+
+/// How long a lease's name is.
+fn name_length(lease: Lease) -> Int {
+    lease.name.len()
+}
+
+test "a lease's name is measured" {
+    assert name_length(Lease(name: "db")) == 2
+}
+
+fn main() {
+}

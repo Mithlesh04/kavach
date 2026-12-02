@@ -1,0 +1,163 @@
+import Link from "next/link";
+import { C } from "@/components/inline-code";
+import { SrcRef } from "@/components/src-ref";
+import type { LessonDoc } from "@/lib/chapter";
+import { Ex, H2, Note, P } from "./parts";
+
+// ---------- Testing › Windows in tests ----------
+//
+// Spec 11.5 and 11.8: under kavach test, Window and Input are fakes.
+// Every sample here runs: generated cases always get the fakes, and each
+// test block that opens a window or a dialog says `with Window = fake`.
+// The canvas sample opens no window; it draws on the GPU, or returns.
+
+const SPEC = "docs/spec/11-testing.md";
+const TESTS = "tests/conformance/11-testing";
+const FAKE = "compiler/interp/src/fake_window.rs";
+
+export const windowsInTestsDoc: LessonDoc = {
+  lead: "Under kavach test, windows live in memory and input is made up. A window's loop is tested with no screen, and a test can choose the events its window gets.",
+  simple: <>A test can&apos;t wait for a person to press keys. So Kavach plays the person: it makes a pretend window that nobody sees, sends it made-up key presses and clicks, and in the end closes it.</>,
+  minutes: 5,
+  before: ["errors/testing/fakes", "standard-library/windows"],
+  body: (
+    <>
+      <P>
+        <C>Window</C> and <C>Input</C> are faked like files and the network. This editor counts the keys pressed until
+        the window closes. The file has no test in it, yet <C>kavach test</C> runs <C>run_editor</C> 200 times:
+      </P>
+      <Ex name="testing/sub-editor.test" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>window.open</C> shows nothing. It gives a window in memory of the size asked.</li>
+        <li>Its events are made up from the case: resizes, focus, <C>Redraw</C>, moves, dropped files and <C>PreferencesChanged</C>. After <C>listen_input()</C>, also keys, text, the mouse, the wheel, touches and gamepad buttons.</li>
+        <li>Each <C>events()</C> gives at least one event. <C>poll()</C> may give none.</li>
+        <li>After 0 to 24 events, <C>Closed</C> comes. After it, <C>events()</C> and <C>poll()</C> give <C>[]</C>, as a closed window&apos;s do.</li>
+      </ul>
+      <P>
+        So a loop that ends on <C>Closed</C>, or on no events, always ends. A loop that ignores <C>Closed</C> runs until
+        the test&apos;s time budget stops it.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={SPEC} label="spec 11.5 · capabilities are faked" />
+        <SrcRef file={FAKE} line={28} symbol="MOST_EVENTS" label="24 events, then Closed" />
+        <SrcRef file={FAKE} line={207} symbol="fn events" />
+        <SrcRef file={`${TESTS}/window-fake-loops-end.kav`} label="loops end, tested" />
+      </div>
+      <H2>What the fake window gives</H2>
+      <P>
+        What a setter sets, a getter reads back, and each change brings the event a real system sends. This test
+        block asks for the fake with <C>with Window = fake</C>:
+      </P>
+      <Ex name="testing/sub-fake-window.test" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>set_size</C> keeps the size within the window&apos;s smallest and largest, and a <C>Resized</C> follows. <C>set_position</C> gives a <C>Moved</C>, and <C>wake()</C> a <C>Woken</C>.</li>
+        <li><C>set_fullscreen(true)</C> gives the monitor&apos;s size, and <C>false</C> the size before.</li>
+        <li>There is one monitor: <C>Monitor(name: &quot;Fake&quot;, x: 0, y: 0, width: 1920, height: 1080, scale: 1.0, main: true)</C>. The window&apos;s scale is 1.</li>
+        <li><C>handle()</C> gives <C>system: &quot;&quot;</C>: there is no real window to hand to native code.</li>
+        <li>The system&apos;s <Link href="/docs/standard-library/desktop-apps/#dialogs">dialogs</Link> show nothing: the person cancels, so they give <C>none</C>, or <C>false</C> for <C>confirm</C>.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={FAKE} line={274} symbol="fn set" />
+        <SrcRef file={FAKE} line={20} symbol="MONITOR" label="the fake monitor" />
+        <SrcRef file="compiler/interp/src/std_app.rs" line={31} symbol="dialog_id" label="dialogs cancel" />
+        <SrcRef file={`${TESTS}/window-fake-reads-back-settings.kav`} label="settings, tested" />
+        <SrcRef file={`${TESTS}/window-fake-shows-nothing.kav`} label="no window, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/app-dialogs-are-cancelled-under-test.kav" label="dialogs, tested" />
+      </div>
+      <H2>Desktop preferences</H2>
+      <P>
+        <C>window.preferences()</C> never reads the machine in a test. <C>text_size</C> above is a generated test: each
+        case gets preferences chosen from the case. Either theme, one of a few accents, high contrast and reduced motion
+        on or off, and a text scale of 1, 1.25, 1.5 or 2. They stay the same until a made-up{" "}
+        <C>PreferencesChanged</C> chooses new ones.
+      </P>
+      <P>
+        Under <C>with Window = fake</C>, a test gets the defaults instead: <C>Theme.Light</C>, the accent{" "}
+        <C>(r: 0.0, g: 0.47, b: 0.84)</C>, no high contrast, no reduced motion, and a text scale of <C>1.0</C>.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="compiler/interp/src/fake_events.rs" line={114} symbol="fn preferences" />
+        <SrcRef file={`${TESTS}/window-fake-preferences-are-generated.kav`} label="generated, tested" />
+        <SrcRef file={`${TESTS}/window-fake-gives-fixed-preferences.kav`} label="defaults, tested" />
+      </div>
+      <H2>Input</H2>
+      <P>
+        No real keyboard, mouse or gamepad is read. Keys and the mouse come from the fake window.{" "}
+        <C>input.pads()</C> gives no pad, or one made-up pad, decided from the case, and <C>rumble</C> does nothing.
+        Under <C>with Input = fake</C>, <C>input.pads()</C> gives no pad.
+      </P>
+      <SrcRef file="compiler/interp/src/fake_events.rs" line={141} symbol="fn pads" />
+      <H2>Choosing the events</H2>
+      <P>
+        A <C>test</C> block chooses its window&apos;s events with <C>with Window = fake(events: [...])</C>, a list of{" "}
+        <C>Event</C>s. Here a person presses A, lets it go, and closes the window:
+      </P>
+      <Ex name="testing/sub-keys.test" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The first window the test opens gets the events in order, one at each <C>events()</C> or <C>poll()</C>.</li>
+        <li>They come after the events the window&apos;s own changes give, such as the <C>Resized</C> after <C>set_size</C>.</li>
+        <li>Keys, the mouse and other input come only after <C>listen_input()</C>, as on a real window. One the script reaches before that is lost.</li>
+        <li>After the last event, <C>events()</C> gives <C>[]</C>.</li>
+        <li><C>with Window = fake</C> with no events gives a window that gets none of its own. Only <C>Window</C>&apos;s fake takes arguments.</li>
+      </ul>
+      <Note>
+        A <C>test</C> block given <C>Window</C> or <C>Input</C> with <C>uses</C> alone reaches the real ones, as{" "}
+        <C>Fs</C> does: it would open a real window. Add <C>with Window = fake</C> to keep it in memory. Generated cases
+        always get the fakes.
+      </Note>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={SPEC} label="spec 11.8 · test blocks" />
+        <SrcRef file="compiler/interp/src/std_window.rs" line={336} symbol="fn test_fakes" />
+        <SrcRef file={FAKE} line={171} symbol="fn scripted" />
+        <SrcRef file={`${TESTS}/a-test-may-script-window-events.kav`} label="scripted events, tested" />
+        <SrcRef file={`${TESTS}/scripted-input-needs-listening.kav`} label="listen first, tested" />
+        <SrcRef file={`${TESTS}/only-window-fake-takes-arguments.kav`} label="only Window, tested" />
+      </div>
+      <H2>Checking what is drawn</H2>
+      <P>
+        <C>gpu.screen(win)</C> on a fake window gives a screen whose frames go nowhere: <C>clear</C>, <C>draw</C> and{" "}
+        <C>show</C> are taken and dropped. An index past the last vertex is still a panic.
+      </P>
+      <P>
+        To check a picture, draw into a <Link href="/docs/standard-library/gpu-screens/">canvas</Link>. It needs no
+        window, so it is the real one, and a test reads its pixels back. A function that takes a <C>Frame</C> draws into a
+        window&apos;s frame and a canvas&apos;s alike:
+      </P>
+      <Ex name="testing/sub-canvas.test" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A machine with no GPU has no canvas: <C>gpu.canvas</C> fails, and <C>catch _ =&gt; return</C> <Link href="/docs/errors/testing/test-blocks/#ending-a-test-early">ends the test</Link>, passed.</li>
+        <li><C>kavach test</C> writes the shaders of the pipelines the program&apos;s functions make, as <C>kavach run</C> does.</li>
+        <li><C>paint</C> is <C>not generated</C>: a <C>Frame</C> holds something open. The next section says why.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="compiler/interp/src/std_gpu.rs" line={119} symbol="faking" label="fake screens" />
+        <SrcRef file={`${TESTS}/a-test-draws-into-a-canvas.kav`} label="canvas, tested" />
+      </div>
+      <H2>Values that hold something open</H2>
+      <P>
+        A type that implements <C>Drop</C> holds something open: an <C>AppWindow</C>, a <C>Frame</C>, a{" "}
+        <C>FileWriter</C>, or a type of the program&apos;s own. Generated tests never make up such a value. Only the
+        functions that open it make one: a made-up one would name nothing, and its <C>drop</C> would let go of what was
+        never held.
+      </P>
+      <Ex name="testing/sub-held.test" />
+      <P>
+        <C>name_length</C> and <C>Lease.drop</C> are listed as <C>not generated</C>. A function that takes such a value
+        is checked by its <C>example</C>s and <C>test</C> blocks, as the test checks <C>name_length</C> here.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={SPEC} label="spec 11.2 · every function is tested" />
+        <SrcRef file="compiler/interp/src/testing/values.rs" line={311} symbol="holds something open" />
+      </div>
+    </>
+  ),
+  deeper: (
+    <>
+      <P>Not yet:</P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Getters for a window&apos;s title and pointer shape, to check what a program set.</li>
+        <li>Shaders for a pipeline made only in a <C>test</C> block or a method. Make it in a function the test calls.</li>
+      </ul>
+    </>
+  ),
+};

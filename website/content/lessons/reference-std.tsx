@@ -41,6 +41,8 @@ const chapterFiles = fs
   .readdirSync(path.join(SPEC_DIR, CHAPTER))
   .filter((f) => /^\d\d-/.test(f) && !/^0[12]-/.test(f))
   .sort()
+  // A chapter split into a folder (22-window/) is read from its README.md.
+  .map((name) => (fs.statSync(path.join(SPEC_DIR, CHAPTER, name)).isDirectory() ? `${name}/README.md` : name))
   .map((f) => {
     const text = fs.readFileSync(path.join(SPEC_DIR, CHAPTER, f), "utf8").replace(/\r\n/g, "\n");
     const [, number, title] = text.match(/^# (14\.\d+) (.+)/)!;

@@ -1,0 +1,7 @@
+✓ test "a page prints"
+1 passed, 0 failed
+seed 7
+✓ has_printer  1 cases
+1 function   1 ✓   0 ✗   1 weakly tested
+weakly tested (no contract or example; only checked for panics):
+  early.kav:2   has_printer

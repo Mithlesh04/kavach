@@ -1,0 +1,5 @@
+✓ test "the fake window keeps what is set"
+1 passed, 0 failed
+seed 7
+✓ text_size  65 cases
+1 function   1 ✓   0 ✗   0 weakly tested

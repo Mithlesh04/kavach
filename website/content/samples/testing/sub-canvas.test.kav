@@ -1,0 +1,16 @@
+use std.gpu
+
+fn paint(frame: Frame) uses Window {
+    frame.clear(1.0, 0.0, 0.0)
+}
+
+test "the background is red" uses Window {
+    const canvas = gpu.canvas(2, 2) catch _ => return   // no GPU: nothing to check
+    const frame = try canvas.frame()
+    paint(frame)
+    frame.show()
+    assert canvas.pixels()[0:4] == [255, 0, 0, 255]
+}
+
+fn main() {
+}

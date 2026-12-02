@@ -77,7 +77,7 @@ export const appDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A dialog gives a path the person chose; reading or writing it still needs <C>Fs</C>.</li>
         <li>On a machine with no screen, a dialog gives <C>none</C>, or <C>false</C> for <C>confirm</C>.</li>
-        <li>Generated tests skip functions that use <C>Window</C>, dialogs among them.</li>
+        <li>Under <C>kavach test</C>, with <C>Window</C> faked, a dialog shows nothing and the person cancels: it gives <C>none</C>, or <C>false</C> for <C>confirm</C>. See <Link href="/docs/errors/testing/windows-in-tests/">Windows in tests</Link>.</li>
       </ul>
       <Note>
         An executable&apos;s icon is set in <C>kavach.toml</C>: see{" "}

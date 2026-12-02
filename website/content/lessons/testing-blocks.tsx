@@ -1,0 +1,118 @@
+import Link from "next/link";
+import { CodeBlock } from "@/components/code-block";
+import { C } from "@/components/inline-code";
+import { SrcRef } from "@/components/src-ref";
+import { Terminal } from "@/components/terminal";
+import type { LessonDoc } from "@/lib/chapter";
+import { loadProjectFiles } from "@/lib/samples";
+import { fileFigure } from "@/lib/spec-tables";
+import { Ex, Files, H2, P } from "./parts";
+
+// ---------- Testing › test blocks ----------
+//
+// Spec 11.8: a test block, its asserts, the capabilities it is given,
+// the tasks it leaves, ending it early with return, and where its file
+// goes.
+
+const beside = loadProjectFiles("testing/beside");
+
+// The message a stopped test gets, read from the CLI: the test's name and the seconds filled in.
+const stuck = fileFigure("tools/cli/src/main.rs", /"(error: \{name\} has run for [^"]*)"/)
+  .replace("{name}", 'test "…"')
+  .replace("{}", "N")
+  .replace("{}", "M");
+
+export const testBlocksDoc: LessonDoc = {
+  lead: "A test block checks a story of several steps that contracts can't express.",
+  simple: <>Some checks are a little story: first do this, then that, then look at the result. A <C>test</C> block writes down such a story, for what contracts alone can&apos;t describe.</>,
+  minutes: 3,
+  body: (
+    <>
+      <Ex name="testing/sub-story.test" />
+      <P>
+        <C>assert</C> checks a condition. The report also flags <C>total_paid</C> as weakly tested: it has a story
+        but no contract, so only some of its behaviour is checked.
+      </P>
+      <P>
+        When an <C>assert</C> on <C>==</C>, <C>!=</C>, <C>&lt;</C>, <C>&gt;</C>, <C>&lt;=</C> or <C>&gt;=</C> fails,
+        it shows both sides, each worked out once, so you see what the code gave without adding a <C>print</C>:
+      </P>
+      <Ex name="testing/assert-sides.test" />
+      <SrcRef file="tests/conformance/11-testing/a-failing-assert-shows-both-sides.kav" label="both sides, tested" />
+      <Ex name="testing/sub-random.test" />
+      <H2>Tests use nothing unless given</H2>
+      <P>
+        A test runs with no capabilities unless its name is followed by <C>uses</C>. Reaching one without it,
+        directly or through a function, is a compile error:
+      </P>
+      <Ex name="testing/test-uses.fails" />
+      <P>
+        Say what the test needs with <C>uses</C>. A test given <C>Fs</C>, <C>Net</C>, <C>Env</C> or <C>Clock</C>{" "}
+        reaches the real one. Add <C>with Fs = fake</C> to get an empty file system in memory instead, never full,
+        so nothing the test writes reaches the disk:
+      </P>
+      <Ex name="testing/test-uses.test" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The console, the clock and random numbers are always there: a test run captures the output, can freeze the clock and seeds the numbers.</li>
+        <li>A test can also hand in its own implementation of a capability: <C>{"test \"refund flow\" with Payments = FakePayments() { … }"}</C>.</li>
+      </ul>
+      <P>
+        <C>with Net = fake</C>, <C>with Env = fake</C> and <C>with Clock = fake</C> give the other fakes the same way.
+        So do <C>with Window = fake</C> and <C>with Input = fake</C>; a test can also choose its window&apos;s events. See{" "}
+        <Link href="/docs/errors/testing/windows-in-tests/">Windows in tests</Link>.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/11-testing/tests-use-nothing-unless-given.kav" label="tested" />
+        <SrcRef file="tests/conformance/11-testing/a-test-may-ask-for-the-fake-disk.kav" label="fake disk, tested" />
+      </div>
+      <H2>A test ends with its tasks</H2>
+      <P>
+        A <C>test</C> block is a function of its own for its tasks: those it spawned and left running are cancelled
+        when it ends, as a function&apos;s are (<Link href="/docs/concurrency/tasks-never-leak/">Tasks Never Leak</Link>). Here the worker still waits for
+        a job when the test ends; it is cancelled, and the run goes on. A server a test started doesn&apos;t keep the
+        run going either.
+      </P>
+      <Ex name="testing/left-task.test" />
+      <P>
+        A test, an <C>example</C> or a generated case that runs past sixty times <C>time_budget</C> (a minute by
+        default) is stopped. <C>kavach test</C> names it and fails, so one waiting for something that never comes
+        can&apos;t hang the run:
+      </P>
+      <CodeBlock code={stuck} file="kavach test" lang="text" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/11-testing/a-test-cancels-the-tasks-it-leaves.kav" label="tested" />
+        <SrcRef file="tools/cli/tests/project.rs" symbol="a_stuck_test_is_named_and_stopped" label="time limit, tested" />
+      </div>
+      <H2>Ending a test early</H2>
+      <P>
+        <C>return</C> ends a test, and the test has passed: every <C>assert</C> before it held. Use it for a test that
+        can&apos;t go on on this machine, such as one that needs a printer or a GPU:
+      </P>
+      <Ex name="testing/sub-early.test" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The <C>assert</C> after the <C>return</C> never runs, so it can&apos;t fail the test.</li>
+        <li>A <C>fail</C>, a failing <C>try</C> or a panic still fails it. Only <C>return</C> passes early.</li>
+        <li>Go&apos;s tests work the same way.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/11-testing.md" label="spec 11.8 · test blocks" />
+        <SrcRef file="compiler/interp/src/run.rs" line={177} symbol="Flow::Return" label="return passes" />
+        <SrcRef file="tests/conformance/11-testing/a-test-that-returns-has-passed.kav" label="tested" />
+      </div>
+      <H2>Where test blocks go</H2>
+      <P>
+        Beside the code they test: the tests of <C>orders.kav</C> go in <C>orders.test.kav</C>, in the same folder.
+        A glance at a folder shows which modules have hand-written tests.
+      </P>
+      <Files name="testing/beside" first={["src/orders.kav", "src/orders.test.kav"]} terminal={false} />
+      <Terminal session={beside.output ?? ""} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>orders.test.kav</C> is part of the module <C>orders</C>: it uses the private <C>fee</C>, with no <C>use</C>.</li>
+        <li><C>kavach run</C> leaves the tests out; <C>kavach test</C> runs them with the examples and the generated tests.</li>
+        <li>A story across many modules goes in the project&apos;s <C>tests/</C> folder instead, and a test block may also sit in the file it tests.</li>
+        <li>A test file must be named after a module beside it. Otherwise it is an error that says so:</li>
+      </ul>
+      <Files name="testing/orphan.fails" first={["src/invoice.test.kav"]} outcome="refused" />
+    </>
+  ),
+};

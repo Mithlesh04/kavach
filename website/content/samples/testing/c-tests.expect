@@ -1,0 +1,9 @@
+$ kavach test --seed 7
+✓ error_function: example error_function(0.0) == 0.0
+✓ test "erf is odd"
+  not run: test "the table is saved": needs the Fs fake, which native code doesn't have yet
+2 passed, 0 failed, 1 not run
+seed 7
+0 functions   0 ✓   0 ✗   0 weakly tested
+  not generated: erf: a C function, which runs only in native code (10.7)
+  not generated: error_function: reaches C or raw memory, which run only in native code (10.7, 6.4)

@@ -109,7 +109,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["Panics", "5.6", ["Panics", "When a program stops"]],
     ["Watching for NaN", "5.9"],
     ["Contracts", "7", ["require", "ensure", "invariant", "example", "How they are checked"]],
-    ["Testing", "11", ["Tests from types", "Your own values", "test blocks", "Fakes"]],
+    ["Testing", "11", ["Tests from types", "Your own values", "test blocks", "Fakes", "Windows in tests", "Tests that reach C"]],
   ]],
   ["memory", "Memory", "advanced", [
     ["Values, Not References", "6.1", ["Coming from JavaScript and Python"]],

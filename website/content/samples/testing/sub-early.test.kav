@@ -1,0 +1,15 @@
+/// Whether this machine has a printer. Here, none.
+fn has_printer() -> Bool {
+    false
+}
+
+test "a page prints" {
+    assert 2 + 2 == 4
+    if not has_printer() {
+        return              // the test ends here, and has passed
+    }
+    assert false            // never reached
+}
+
+fn main() {
+}

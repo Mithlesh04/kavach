@@ -84,9 +84,12 @@ import {
   catchDoc, contextDoc, errorCatchAllDoc, errorsDoc, matchErrorsDoc, panicsDoc, panicsWhatDoc, stopsDoc, tryDoc,
 } from "./errors";
 import {
-  checkedDoc, contractsDoc, ensureDoc, exampleDoc, fakesDoc, fromTypesDoc, invariantDoc, ownValuesDoc, requireDoc, testBlocksDoc,
+  checkedDoc, contractsDoc, ensureDoc, exampleDoc, fakesDoc, fromTypesDoc, invariantDoc, ownValuesDoc, requireDoc,
   testingDoc,
 } from "./contracts";
+import { testBlocksDoc } from "./testing-blocks";
+import { windowsInTestsDoc } from "./testing-windows";
+import { testsReachingCDoc } from "./testing-c";
 import {
   anonDoc, declareRecordDoc, declareUnionDoc, defaultsRecordDoc, interfacesDoc, interfaceValuesDoc,
   matchUnionDoc, methodsDoc, recordsDoc, unionsDoc, writingTypesDoc,
@@ -324,6 +327,8 @@ export const lessons: Record<string, LessonDoc> = {
   "errors/testing/your-own-values": ownValuesDoc,
   "errors/testing/test-blocks": testBlocksDoc,
   "errors/testing/fakes": fakesDoc,
+  "errors/testing/windows-in-tests": windowsInTestsDoc,
+  "errors/testing/tests-that-reach-c": testsReachingCDoc,
 
   "memory/values-not-references": valuesDoc,
   "memory/values-not-references/coming-from-javascript-and-python": fromJsPythonDoc,

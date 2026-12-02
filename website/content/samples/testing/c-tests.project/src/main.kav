@@ -1,0 +1,23 @@
+use std.fs
+
+extern c "m" {
+    fn erf(x: Float) -> Float
+}
+
+fn error_function(x: Float) -> Float
+    example error_function(0.0) == 0.0     // checked in native code
+{
+    unsafe { erf(x) }
+}
+
+test "erf is odd" {
+    assert error_function(-1.0).near(-error_function(1.0))
+}
+
+test "the table is saved" uses Fs with Fs = fake {
+    try fs.write_text("erf.txt", `{error_function(1.0)}`)
+}
+
+fn main() {
+    print(error_function(0.5))
+}
