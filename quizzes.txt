@@ -359,3 +359,13 @@ print(add(2, 3))
    Answer: `C can do anything to memory, and Kavach can't check it`
 
    Why: Kavach checks its own code; C's it can't. unsafe marks the place, and kavach audit lists every one.
+
+### [System APIs from C](https://kavachlang.com/docs/other-languages/system-apis-from-c/)
+
+1. Multiple choice: A system function has a wrong type in its `extern c` declaration. What does Kavach do?
+
+   Choices: `Nothing: it trusts the declaration, so the mistake is undefined behaviour inside unsafe`, `It reads the system's headers and refuses the program`, `It converts the values to the right types`
+
+   Answer: `Nothing: it trusts the declaration, so the mistake is undefined behaviour inside unsafe`
+
+   Why: Kavach can't see inside C. The declaration is the program's promise, which is why every call sits inside unsafe.
