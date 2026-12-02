@@ -185,10 +185,11 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Option<(String, 
     let mut found = Vec::new();
     let error = ERRORS.iter().any(|r| stderr.contains(r));
     let leak = LEAKS.iter().any(|r| stderr.contains(r));
-    // What a task's frames held when it panicked is never let go of
-    // (decision 0065), as the runtime's own leak check knows: listed, not
-    // failed.
-    let leak_after_panic = leak && !error && stderr.contains("panic:");
+    let expected = common::interpret(&compiled, path, &src, &args);
+    // What `main` held when a panic ended the program is never let go of
+    // (spec 5.8): listed, not failed. A spawned task's panic frees what it
+    // held (decision 0160), so a leak after one is found.
+    let leak_after_panic = leak && !error && expected.exit_code == 101 && stderr.contains("panic:");
     if late {
         found.push(format!("{name}: still running after {secs:.0} s"));
     } else if (error || leak || code.is_none_or(|c| CHECKER_EXITS.contains(&c)))
@@ -196,7 +197,6 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Option<(String, 
     {
         found.push(format!("{name}: exit {code:?}\n{stderr}"));
     } else {
-        let expected = common::interpret(&compiled, path, &src, &args);
         // A checker that reports a leak ends the program with its own
         // exit code in place of the panic's.
         let same_exit = code == Some(expected.exit_code)

@@ -101,10 +101,36 @@ fn copies_of(task: i64) -> usize {
     }
 }
 
-/// Whether a task panicked: the values its frames held were never freed
-/// (decision 0065), so `KAVACH_CHECK_LEAKS` doesn't count them as leaks.
+/// Whether a task panicked: in code that doesn't free what a panic's
+/// frames held (Cranelift's, decision 0160), `KAVACH_CHECK_LEAKS` doesn't
+/// count those values as leaks.
 pub(crate) static PANICKED: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
+
+/// Set by an LLVM build's `main`: its functions free their heap locals as
+/// a panic unwinds through them (decision 0160), so the leak check counts
+/// what a panicking task left too.
+#[unsafe(no_mangle)]
+#[allow(non_upper_case_globals)]
+pub static kv_frees_on_panic: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+/// Whether the leak check skips objects left after a task's panic.
+pub(crate) fn leaks_after_panic() -> bool {
+    PANICKED.load(std::sync::atomic::Ordering::Relaxed)
+        && kv_frees_on_panic.load(std::sync::atomic::Ordering::Relaxed) == 0
+}
+
+/// After a task's or a handler's panic was caught: the `drop`s of what its
+/// unwound frames held run now, before the task ends (spec 5.6). A `drop`
+/// that panics then ends the program with code 101, its panic already
+/// printed (decision 0160).
+pub(crate) fn drops_after_panic() {
+    if std::panic::catch_unwind(crate::rc::run_waiting_drops).is_err() {
+        crate::rt::flush();
+        crate::rt_end::run_at_exit();
+        crate::rt_end::end_now(101);
+    }
+}
 
 /// Whether the running code is a spawned task's, where a panic stops only
 /// that task; not the main task's.

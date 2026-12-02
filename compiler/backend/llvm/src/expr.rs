@@ -318,7 +318,7 @@ impl FnEmit<'_> {
                 args,
             ) => self.par_for(*op, args),
             ExprKind::Rt(op, args) => {
-                let mut slots: Vec<String> = args.iter().map(|a| self.slot_of(a)).collect();
+                let mut slots = self.operands(args);
                 slots.resize(3, "0".into());
                 let slot = self.rt_op(*op, &slots[0], &slots[1], &slots[2], e.ty, e.line);
                 (e.ty != Type::Unit).then(|| self.unpack(&slot, e.ty))
@@ -422,7 +422,7 @@ impl FnEmit<'_> {
             }
             if self.text_list(value.ty) && is_l(&args[0]) {
                 let text = self.pushed_text(&args[1]);
-                let current = self.load_local(l).expect("a list");
+                let current = self.take_local(l);
                 let changed = self.text_push(&current, text, value.ty, value.line);
                 self.store_local(l, &changed);
                 return;
@@ -431,7 +431,7 @@ impl FnEmit<'_> {
             if width > 0 && is_l(&args[0]) {
                 // A record built right here goes in field by field.
                 let fields = self.flat_fields(&args[1], width);
-                let current = self.load_local(l).expect("a list");
+                let current = self.take_local(l);
                 let changed = self.flat_push(&current, &fields, value.ty, value.line);
                 self.store_local(l, &changed);
                 return;
@@ -443,7 +443,7 @@ impl FnEmit<'_> {
         {
             // `p.x = v`: the local's reference moves into the change.
             let slot = self.slot_of(field);
-            let current = self.load_local(l).expect("a record");
+            let current = self.take_local(l);
             let changed = self.set_field(&current, *i, &slot, field.ty);
             self.store_local(l, &changed);
             return;
@@ -461,7 +461,7 @@ impl FnEmit<'_> {
             // The other operands first: they may read the local.
             let mut slots: Vec<String> = args[1..].iter().map(|a| self.slot_of(a)).collect();
             slots.resize(2, "0".into());
-            let current = self.load_local(l).expect("a list");
+            let current = self.take_local(l);
             let changed = match op {
                 kavach_kir::RtOp::ListPush => {
                     self.list_push(&current, &slots[0], value.ty, value.line)

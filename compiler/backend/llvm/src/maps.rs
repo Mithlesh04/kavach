@@ -119,7 +119,7 @@ impl FnEmit<'_> {
             return false;
         };
         let slot = self.slot_of(&args[2]);
-        let current = self.load_local(l).expect("a map");
+        let current = self.take_local(l);
         let call = [
             ("i64", current),
             ("i64", addr),

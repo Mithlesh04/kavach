@@ -1,0 +1,40 @@
+// Rule: a panic in a spawned task runs the `drop` of what the calls it stopped held, the innermost call first and in each call the last made first, before `.wait()` gives the error; the program goes on.
+// Spec: 5.6, 6.1, 9.1
+// expect output: working
+// expect output: released inner b
+// expect output: released inner a
+// expect output: released outer
+// expect output: released kept
+// expect output: main goes on
+// expect stderr: panic: index 3 is out of range: the list has 1 item
+// expect stderr:   at drop-runs-as-a-panic-unwinds.kav:25
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn inner(at: Int) -> Int {
+    const a = Guard(name: "inner a")
+    const b = Guard(name: "inner b")
+    print("working")
+    const xs = [1]
+    xs[at] + a.name.len() + b.name.len()
+}
+
+fn outer(at: Int) -> Int {
+    const g = Guard(name: "outer")
+    inner(at) + g.name.len()
+}
+
+fn main() {
+    const t = spawn outer(3)
+    const _n = t.wait() catch _ => 0
+    if true {
+        const _kept = Guard(name: "kept")
+    }
+    print("main goes on")
+}

@@ -119,6 +119,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | [`src/rt_op/ops/`](src/rt_op/ops/README.md) | The ops, one list per family: an op's code is its place in them |
 | `src/rt_op/codes.rs` | The fingerprint of the op codes, and the code of each op |
 | `src/rt_op/groups.rs` | What each op is like: whether it changes its receiver or can fail, and which runtime entry carries out its group |
+| `src/rt_op/never_panic.rs` | The runtime calls and ops that never panic, which native code calls with no unwind edge (decision 0160) |
 | `src/lower_optional.rs` | `a ?? b`: one map lookup when it can be, and `x ?? break` |
 | `src/lower_closure.rs` | Function values: closures, named functions as values, calls through them |
 | `src/lower_process.rs` | `spawn process f(args)` (spec 9.8): a task whose thunk runs the call in a child, and in the child an entry per call, run instead of the program |

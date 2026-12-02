@@ -14,6 +14,7 @@ The generated code calls the same runtime functions and reads the same object la
 | `src/check.rs` | What is supported so far |
 | `src/module.rs` | Declarations, text constants, the C `main` |
 | `src/func.rs` | One function: stack slots, blocks, runtime calls, the stack check, returns |
+| `src/unwind.rs` | A panic frees what its task held (decision 0160): calls become `invoke`s whose unwind edge releases the function's heap locals |
 | `src/expr.rs` | Expressions |
 | `src/branches.rs` | Expressions that branch: `if`/`else`, `fallback` and the short-circuit `and`/`or`, each merged through a stack slot |
 | `src/json.rs` | Reading a `Json` with a constant key: `j["key"]` and `j["key"].int() ?? 0`, read in place (decision 0082) |

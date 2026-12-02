@@ -83,6 +83,13 @@ impl Module {
             .or_insert_with(|| format!("declare {ret} @{name}({}){attrs}", params.join(", ")));
     }
 
+    /// Whether function `name` was declared as one that never unwinds.
+    pub(crate) fn never_unwinds(&self, name: &str) -> bool {
+        self.decls
+            .get(name)
+            .is_some_and(|d| d.contains(" nounwind"))
+    }
+
     /// A C variable (spec 10.7), declared once; a symbol declared as a C
     /// function already is used as it is.
     pub(crate) fn declare_c_variable(&mut self, name: &str) {
@@ -155,8 +162,10 @@ impl Module {
         } else {
             ""
         };
+        // This code frees what a panicking task held (decision 0160): the
+        // leak check counts it.
         let main = format!(
-            "define i32 @main(i32 %argc, ptr %argv) {{\n{tracy}  call void @kv_set_functions(i64 {names}, i64 {names_len}, i64 0, i64 0)\n  %code = call i32 @kv_main(i64 ptrtoint (ptr @{entry} to i64), i8 {fails}, i64 {path}, i64 {path_len}, i64 {shapes}, i64 {shapes_len}, ptr @kv_limit_slot)\n  ret i32 %code\n}}\n"
+            "@kv_frees_on_panic = external global i8\n\ndefine i32 @main(i32 %argc, ptr %argv) {{\n{tracy}  store i8 1, ptr @kv_frees_on_panic\n  call void @kv_set_functions(i64 {names}, i64 {names_len}, i64 0, i64 0)\n  %code = call i32 @kv_main(i64 ptrtoint (ptr @{entry} to i64), i8 {fails}, i64 {path}, i64 {path_len}, i64 {shapes}, i64 {shapes_len}, ptr @kv_limit_slot)\n  ret i32 %code\n}}\n"
         );
         self.surround(&format!("{body}{main}"), "thread_local(localexec)")
     }

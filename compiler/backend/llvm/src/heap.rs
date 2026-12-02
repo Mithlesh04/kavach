@@ -67,6 +67,8 @@ impl FnEmit<'_> {
 
     /// Drops a reference to `p`, freeing it when it was the last one.
     pub(crate) fn release(&mut self, p: &str) {
+        self.emptied_before_release(p);
+        self.in_flight.retain(|v| v != p);
         let (count, free, done) = (self.label(), self.label(), self.label());
         let set = self.val(format!("icmp ne i64 {p}, 0"));
         self.cond_br(&set, &count, &done);
@@ -89,7 +91,14 @@ impl FnEmit<'_> {
         if may_borrow && self.is_place(e) {
             return Some((self.place(e), false));
         }
-        Some((self.expr(e)?, true))
+        if may_borrow && let Some(v) = self.moved_borrowed(e) {
+            return Some((v, true));
+        }
+        let v = self.expr(e)?;
+        if self.unwinds() && e.ty.is_ref() {
+            self.in_flight.push(v.clone());
+        }
+        Some((v, true))
     }
 
     /// Whether `e` is a local, or an item of a list in one, reached without
@@ -218,7 +227,11 @@ impl FnEmit<'_> {
             ("i64", Self::code(ty)),
             ("i32", line.to_string()),
         ];
-        self.call_rt(op.entry(), "i64", &args, false)
+        // Called with no unwind edge when it can't panic (decision 0160).
+        self.never_panics = op.never_panics();
+        let result = self.call_rt(op.entry(), "i64", &args, false);
+        self.never_panics = false;
+        result
     }
 
     /// Whether `t` is a map whose keys are integers, booleans or

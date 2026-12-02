@@ -353,7 +353,10 @@ fn run(id: TaskId, closure: i64, task: i64, ahead: bool) {
                 crate::rc::run_waiting_drops();
                 CANCELLING.set(was);
             }
-            Err(payload) => crate::rt_task_errors::panicked(task, payload),
+            Err(payload) => {
+                crate::rt_task_errors::panicked(task, payload);
+                crate::rt_task_errors::drops_after_panic();
+            }
         }
         // The thunk's body joined its own tasks; nothing is left.
         turn();

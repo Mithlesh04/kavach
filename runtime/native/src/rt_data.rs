@@ -214,7 +214,9 @@ pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line:
             0
         }
         RtOp::PanicText => {
+            // Let go of before the panic, which may unwind (decision 0160).
             let message = with_str(a, str::to_string);
+            release(a);
             panic_with(&message, line)
         }
         RtOp::StrLen => read(a, |s| s.chars().count()) as i64,

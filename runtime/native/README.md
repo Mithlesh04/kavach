@@ -60,6 +60,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/send.rs` | Deep copies of a value for a task that runs ahead on another thread; cells that copies share (`Shared`, channels, tasks) |
 | `src/send/crossed.rs` | Waiting for a `Shared` value's lock; `update`s that would wait for each other panic in the task whose wait closes the circle (spec 6.2, decision 0153) |
 | `src/live.rs` | Counting live objects for the leak check, per thread when tasks run at once |
+| `src/never_panic_tests.rs` | A test that the runtime calls KIR lists as never panicking (decision 0160) hold no panic |
 | `src/rt_regex.rs` | `std.regex`, with the engine from `runtime/core` |
 | `src/rt_json_decode.rs` | `json.decode<T>`: JSON into typed values by their shape, with record defaults passed in as templates; it tries `src/rt_json_pull.rs` first, which reads straight from the text |
 | `src/rt_json_fields.rs` | The fields of a record or variant read from JSON: from the text, the type's template of defaults, or `none` |

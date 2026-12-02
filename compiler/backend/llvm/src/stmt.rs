@@ -34,6 +34,13 @@ fn contains_loop(b: &Block) -> bool {
 
 impl FnEmit<'_> {
     pub(crate) fn stmt(&mut self, s: &Stmt) {
+        // A value on its way never outlives its statement (`unwind.rs`).
+        let on_way = self.in_flight.len();
+        self.statement(s);
+        self.in_flight.truncate(on_way);
+    }
+
+    fn statement(&mut self, s: &Stmt) {
         match s {
             // A capture a closure's function borrows: read in place.
             Stmt::Let(local, e) if self.borrowed[*local as usize] && self.is_place(e) => {

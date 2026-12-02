@@ -40,6 +40,7 @@ pub(crate) fn run(closure: i64, agent: i64, name: i64, line: i32) -> i64 {
             panicked.store(true, std::sync::atomic::Ordering::Relaxed);
             pop_to(running);
             crate::send::let_go_after_panic();
+            crate::rt_task_errors::drops_after_panic();
             let why = crate::rt_task_errors::panic_text(payload);
             crate::rt_agents::note(agent, &format!("{handler} {why}"));
             crate::rt_replays::handler_panicked();

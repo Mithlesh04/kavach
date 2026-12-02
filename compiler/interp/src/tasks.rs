@@ -379,7 +379,6 @@ impl<'a> Interp<'a> {
                 // A panic stops only this task (spec 9.1): printed now, and
                 // `.wait()` gets it as an error, printed nowhere else.
                 Err(Flow::Panic(message, at)) => {
-                    self.forget_drops(0);
                     let (path, line) = self.c.shown_location(at.start);
                     let shown = self.panic_lines(&message, at);
                     self.err.push_str(&shown);
@@ -387,7 +386,12 @@ impl<'a> Interp<'a> {
                     quiet.store(true, std::sync::atomic::Ordering::Relaxed);
                     let why = format!("panicked: {message} at {path}:{line}");
                     kavach_runtime_core::tasks::panic_shown(&why);
-                    Err(Flow::Fail(Value::BuiltinError(why.into())))
+                    // The `drop`s of what its frames held run now (5.6); one
+                    // that panics ends the program (decision 0160).
+                    match self.run_drops(span) {
+                        Err(f @ (Flow::Panic(..) | Flow::Exit(_))) => Err(f),
+                        _ => Err(Flow::Fail(Value::BuiltinError(why.into()))),
+                    }
                 }
                 other => other,
             };

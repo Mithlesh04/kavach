@@ -1,0 +1,30 @@
+// Rule: a `drop` that panics while its task unwinds from a panic ends the program with code 101, both panics printed.
+// Spec: 5.6, 6.1
+// expect output: dropping guard
+// expect exit: 101
+// expect stderr: panic: index 3 is out of range: the list has 1 item
+// expect stderr:   at a-drop-that-panics-while-unwinding-ends-the-program.kav:23
+// expect stderr: panic: index 7 is out of range: the list has 1 item
+// expect stderr:   at a-drop-that-panics-while-unwinding-ends-the-program.kav:16
+
+type Bad: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`dropping {self.name}`)
+        const xs = [1]
+        print(xs[self.name.len() + 2])
+    }
+}
+
+fn work(at: Int) -> Int {
+    const b = Bad(name: "guard")
+    const xs = [1]
+    xs[at] + b.name.len()
+}
+
+fn main() {
+    const t = spawn work(3)
+    const n = t.wait() catch _ => 0
+    print(`main goes on {n}`)
+}

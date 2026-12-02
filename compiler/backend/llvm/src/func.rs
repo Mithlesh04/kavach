@@ -51,6 +51,22 @@ pub(crate) struct FnEmit<'a> {
     /// For each enclosing `Fallback`'s fast block: the label of its slow
     /// block, where a failed check goes instead of panicking.
     pub(crate) fallbacks: Vec<String>,
+    /// Its calls unwind to a block that frees its heap locals, so a panic
+    /// lets go of what it held (decision 0160): every function but `main`
+    /// and quiet chunks that has a heap local.
+    unwind: bool,
+    /// Whether some call became an `invoke`, so the block is needed.
+    invoked: bool,
+    /// Last reads that keep their local until released (`unwind.rs`).
+    pub(crate) moving: Vec<(String, Local)>,
+    /// Values on their way (`unwind.rs`): made for a read that lets go of
+    /// them after it, or for a call that takes them.
+    pub(crate) in_flight: Vec<String>,
+    /// The blocks that release values on their way before the function's
+    /// own unwind block: each one's label and values (`unwind.rs`).
+    pub(crate) pads: Vec<(String, Vec<String>)>,
+    /// The next call carries out an op that never panics (`rt_op`).
+    pub(crate) never_panics: bool,
 }
 
 /// The name of program function `i`.
@@ -84,6 +100,12 @@ impl<'a> FnEmit<'a> {
             borrowed: vec![false; f.locals.len()],
             text_views: vec![false; f.locals.len()],
             fallbacks: Vec::new(),
+            unwind: !is_main && !quiet && f.locals.iter().any(|t| t.is_ref()),
+            invoked: false,
+            moving: Vec::new(),
+            in_flight: Vec::new(),
+            pads: Vec::new(),
+            never_panics: false,
         }
     }
 
@@ -124,6 +146,12 @@ impl<'a> FnEmit<'a> {
         if self.open {
             self.ins("unreachable".into());
         }
+        let personality = if self.invoked {
+            self.unwind = false;
+            self.cleanup()
+        } else {
+            String::new()
+        };
         // Unwind tables, so a panic can unwind through generated frames to
         // the start of its task (decision 0065); and before the entry,
         // Kavach's mark and the function's number, so a crash report can
@@ -139,7 +167,7 @@ impl<'a> FnEmit<'a> {
             _ => String::new(),
         };
         format!(
-            "define internal {} @{name}({}) uwtable{mark} {{\nentry:\n{}{}}}\n\n",
+            "define internal {} @{name}({}) uwtable{mark}{personality} {{\nentry:\n{}{}}}\n\n",
             ret_type(f.ret, f.fails),
             params.join(", "),
             self.slots,
@@ -161,11 +189,40 @@ impl<'a> FnEmit<'a> {
 
     /// One instruction.
     pub(crate) fn ins(&mut self, text: String) {
+        if self.unwind
+            && let Some(invoke) = crate::unwind::as_invoke(&text)
+            && !std::mem::take(&mut self.never_panics)
+            && !crate::unwind::callee(&text).is_some_and(|f| {
+                self.m.never_unwinds(f) || kavach_kir::RtOp::ENTRIES_THAT_NEVER_PANIC.contains(&f)
+            })
+        {
+            let next = self.label();
+            let pad = self.pad();
+            let _ = writeln!(self.out, "  {invoke} to label %{next} unwind label %{pad}");
+            let _ = writeln!(self.out, "{next}:");
+            self.invoked = true;
+            return;
+        }
         let ends = text.starts_with("br ") || text.starts_with("ret") || text == "unreachable";
         if ends {
             self.open = false;
         }
         let _ = writeln!(self.out, "  {text}");
+    }
+
+    /// A line of the body as it is (the unwind block's).
+    pub(crate) fn write(&mut self, line: &str) {
+        let _ = writeln!(self.out, "{line}");
+    }
+
+    /// Whether calls here unwind to a block that frees the heap locals.
+    pub(crate) fn unwinds(&self) -> bool {
+        self.unwind
+    }
+
+    /// Whether calls here unwind and local `l` holds its own reference.
+    pub(crate) fn unwind_here(&self, l: Local) -> bool {
+        self.unwind && !self.borrowed[l as usize]
     }
 
     /// An instruction that gives a value; returns its name.

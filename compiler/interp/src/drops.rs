@@ -90,26 +90,6 @@ impl<'a> Interp<'a> {
     }
 }
 
-impl<'a> Interp<'a> {
-    /// A panic runs no `drop` for what its task or handler held (spec 6.1,
-    /// decision 0065), as native code, whose unwound frames free nothing:
-    /// the values queued since `from` go without it. Each may hold more,
-    /// which queue as it goes.
-    pub(crate) fn forget_drops(&mut self, from: usize) {
-        loop {
-            let gone = {
-                let mut queue = self.drops.borrow_mut();
-                let from = from.min(queue.len());
-                queue.split_off(from)
-            };
-            if gone.is_empty() {
-                return;
-            }
-            drop(gone);
-        }
-    }
-}
-
 /// After `fields` changed: the value's identity keeps up. Changed in
 /// place (`new` false) and held by nobody else, it is the same value;
 /// otherwise it is a value of its own, with an identity of its own.

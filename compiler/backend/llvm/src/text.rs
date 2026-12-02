@@ -364,13 +364,13 @@ impl FnEmit<'_> {
             Pushed::Item(item, code) => (item, code),
             // Made an object after all: the runtime stores it.
             Pushed::Object(p) => {
-                let current = self.load_local(l).expect("a list");
+                let current = self.take_local(l);
                 let copy = self.rt_op(kavach_kir::RtOp::ListSet, &current, &index, &p, ty, line);
                 self.store_local(l, &copy);
                 return true;
             }
         };
-        let current = self.load_local(l).expect("a list");
+        let current = self.take_local(l);
         let result = self.slot(Type::I64);
         let (fast, old_long, store, rare, done) = (
             self.label(),

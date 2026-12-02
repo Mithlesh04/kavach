@@ -6,6 +6,7 @@
 
 mod codes;
 mod groups;
+mod never_panic;
 
 // `RtOp` and `RtOp::ALL`, made by `build.rs` from the op lists in
 // `rt_op/ops/`, one file per family.

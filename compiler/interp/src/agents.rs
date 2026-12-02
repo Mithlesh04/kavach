@@ -128,17 +128,20 @@ impl<'a> Interp<'a> {
         }
         agent.guard.borrow_mut().next_request();
         self.running.push(Rc::clone(&agent));
-        let queued = self.drops.borrow().len();
         let result = self.journaled_event(&agent, f, args, None, span);
         self.running.pop();
         // A handler that panics is stopped; the agent goes on serving, and
         // the send fails (5.6, decision 0076).
         match result {
             Err(Flow::Panic(message, at)) => {
-                self.forget_drops(queued);
                 let (path, line) = self.c.shown_location(at.start);
                 let shown = self.panic_lines(&message, at);
                 self.err.push_str(&shown);
+                // The `drop`s of what the handler held run now (5.6); one
+                // that panics ends the program (decision 0160).
+                if let Err(f @ (Flow::Panic(..) | Flow::Exit(_))) = self.run_drops(span) {
+                    return Err(f);
+                }
                 let why = format!("panicked: {message} at {path}:{line}");
                 kavach_runtime_core::tasks::panic_shown(&why);
                 let _ = agent.guard.borrow().note(&format!("{name} {why}"));

@@ -23,6 +23,15 @@ use std::process::Command;
 /// (spec 6.2, decision 0153).
 const TIMED: &[&str] = &["06-memory/crossed-updates-never-wait-for-ever.kav"];
 
+/// Programs whose spawned task panics and frees what it held, running its
+/// `drop`s (decision 0160): LLVM builds and the interpreter do, Cranelift's
+/// code doesn't yet, so their `run --native` isn't compared.
+const FREES_ON_PANIC: &[&str] = &[
+    "06-memory/drop-runs-as-a-panic-unwinds.kav",
+    "06-memory/a-drop-that-panics-while-unwinding-ends-the-program.kav",
+    "09-concurrency/a-panicking-task-frees-what-it-held.kav",
+];
+
 /// What checking one program found: `None` when the native compiler
 /// doesn't support it, else its name and how its native runs differ
 /// from the interpreter.
@@ -79,7 +88,13 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Checked {
         .args(&args)
         .output()
         .unwrap();
+    let frees = FREES_ON_PANIC
+        .iter()
+        .any(|t| name.replace('\\', "/").ends_with(t));
     for (how, native) in [("run --native", jit), ("build", executable)] {
+        if frees && how == "run --native" {
+            continue;
+        }
         let stdout = String::from_utf8_lossy(&native.stdout);
         let stderr = String::from_utf8_lossy(&native.stderr);
         let code = native.status.code().unwrap_or(-1);

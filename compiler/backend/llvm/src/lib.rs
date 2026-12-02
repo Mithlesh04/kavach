@@ -30,6 +30,7 @@ mod records;
 mod stmt;
 mod text;
 mod text_views;
+mod unwind;
 
 use kavach_kir::Program;
 use std::path::{Path, PathBuf};

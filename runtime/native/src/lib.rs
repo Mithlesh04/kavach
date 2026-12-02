@@ -25,6 +25,8 @@ pub mod heap;
 mod lib_calls;
 pub mod lists;
 mod live;
+#[cfg(test)]
+mod never_panic_tests;
 mod opaque;
 pub mod pool;
 pub mod radix;
@@ -208,9 +210,10 @@ pub fn run_entry(entry: *const u8, fails: bool) -> i32 {
     rt_stop::not_while_stopping(rt_end::run_free_at_end);
     // With KAVACH_CHECK_LEAKS=1, report `Shared` values a cycle kept
     // alive (spec 6.2), else objects reference counting missed. Not after
-    // a task panicked: what its frames held was never let go of (decision
-    // 0065), `Shared` values too, and no cycle keeps those.
-    let panicked = rt_task_errors::PANICKED.load(std::sync::atomic::Ordering::Relaxed);
+    // a task panicked in Cranelift's code: what its frames held is never
+    // let go of (decision 0160), `Shared` values too, and no cycle keeps
+    // those.
+    let panicked = rt_task_errors::leaks_after_panic();
     let cycles = if check_leaks && !panicked {
         send::leaked_shared()
     } else {

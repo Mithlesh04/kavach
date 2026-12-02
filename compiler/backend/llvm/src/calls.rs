@@ -39,12 +39,9 @@ impl FnEmit<'_> {
             }
             _ => args,
         };
-        for a in rest {
-            if let Some(v) = self.expr(a) {
-                list.push(format!("{} {v}", llvm_type(a.ty)));
-            }
-        }
+        let handed = self.arguments(rest, &mut list);
         self.stack_check(line);
+        self.hand_over(handed);
         // `notail`: LLVM must not turn recursion into a loop, so running
         // out of stack stays a panic (spec 3.8) instead of a loop forever.
         let ret = crate::module::ret_type(ty, self.m.fails[f]);
@@ -79,14 +76,11 @@ impl FnEmit<'_> {
         // the call when it was made for it.
         let (f, made) = self.callee(callee, args)?;
         let mut list = vec![format!("i64 {f}")];
-        for a in args {
-            if let Some(v) = self.expr(a) {
-                list.push(format!("{} {v}", llvm_type(a.ty)));
-            }
-        }
+        let handed = self.arguments(args, &mut list);
         let addr = self.load_item_at(&f, FIELDS);
         let target = self.val(format!("inttoptr i64 {addr} to ptr"));
         self.stack_check(line);
+        self.hand_over(handed);
         let ret = crate::module::ret_type(ty, fails);
         let call = format!("notail call {ret} {target}({})", list.join(", "));
         let result = if ret == "void" {

@@ -143,6 +143,8 @@ fn run() -> i64 {
             continue;
         };
         DROPPING.with(|d| d.borrow_mut().insert(p));
+        // Set back however `drop` ends: a panic in it unwinds past here.
+        let _floor = Floor(floor);
         FLOOR.set(PENDING.with(|q| q.borrow().len()));
         // The closure's function borrows the closure (`kavach_kir::borrows`)
         // and takes the value, owned.
@@ -156,7 +158,15 @@ fn run() -> i64 {
         #[allow(unsafe_code)]
         let f: extern "C-unwind" fn(i64, i64) = unsafe { crate::shapes::closure_fn(closure) };
         f(closure, p);
-        FLOOR.set(floor);
+    }
+}
+
+/// Puts `FLOOR` back to what it was when dropped.
+struct Floor(usize);
+
+impl Drop for Floor {
+    fn drop(&mut self) {
+        FLOOR.set(self.0);
     }
 }
 
