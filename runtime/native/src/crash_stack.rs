@@ -11,30 +11,38 @@
 //! `MAGIC` and the function's number: that takes no function's address,
 //! so the optimizer is free as before. Nothing runs until a panic.
 
+use std::borrow::Cow;
 use std::sync::OnceLock;
 
 /// What LLVM writes before each function's entry, with its number.
 pub const MAGIC: u32 = 0x4356_414B;
 
-/// Every function by number: its name and the program line it starts on;
-/// and, when they are known, function starts and their numbers.
+/// Every function by number, as the text `set_functions` takes; and, when
+/// they are known, function starts and their numbers.
 struct Table {
-    names: Vec<(String, i32)>,
+    names: Cow<'static, str>,
     starts: Vec<(usize, usize)>,
+}
+
+impl Table {
+    /// Function `n`'s name and the program line it starts on.
+    fn name(&self, n: usize) -> Option<(&str, i32)> {
+        let l = self.names.lines().nth(n)?;
+        Some(match l.rsplit_once('\t') {
+            Some((name, line)) => (name, line.parse().unwrap_or(0)),
+            None => (l, 0),
+        })
+    }
 }
 
 static TABLE: OnceLock<Table> = OnceLock::new();
 
 /// Sets the functions: `names` has a line `name<TAB>line` for each, by
 /// number; `starts` the address of each, or none (LLVM's `prefix` data).
-pub fn set_functions(names: &str, starts: &[usize]) {
-    let names = names
-        .lines()
-        .map(|l| match l.rsplit_once('\t') {
-            Some((name, line)) => (name.to_string(), line.parse().unwrap_or(0)),
-            None => (l.to_string(), 0),
-        })
-        .collect();
+/// The names are kept as they are and read only when a crash report names
+/// a frame, so a program's start does no work per function.
+pub fn set_functions(names: impl Into<Cow<'static, str>>, starts: &[usize]) {
+    let names = names.into();
     let mut starts: Vec<(usize, usize)> = starts.iter().copied().zip(0..).collect();
     starts.sort_unstable();
     let _ = TABLE.set(Table { names, starts });
@@ -64,7 +72,8 @@ pub unsafe extern "C-unwind" fn kv_set_functions(
             .collect()
     };
     // SAFETY: the caller's promise above.
-    set_functions(unsafe { crate::rt::text(names, names_len) }, &starts);
+    let names: &'static str = unsafe { crate::rt::text(names, names_len) };
+    set_functions(names, &starts);
 }
 
 /// The Kavach functions running now, innermost first, each as `name
@@ -87,8 +96,8 @@ pub fn running() -> Vec<String> {
             Err(_) if table.starts.is_empty() && Some(base) == mine => prefix_number(start),
             Err(_) => None,
         };
-        if let Some((name, line)) = number.and_then(|n| table.names.get(n)) {
-            let (path, line) = crate::rt::location(*line);
+        if let Some((name, line)) = number.and_then(|n| table.name(n)) {
+            let (path, line) = crate::rt::location(line);
             out.push(format!("{name} ({path}:{line})"));
         }
     }

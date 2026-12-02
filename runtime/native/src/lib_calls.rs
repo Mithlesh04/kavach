@@ -77,7 +77,7 @@ unsafe fn begin(path: *const u8, path_len: usize, shapes: *const u8, shapes_len:
         let path = path.to_string();
         let shapes =
             kavach_kir::decode_shapes(shapes).expect("the compiler wrote a valid shape table");
-        crate::start(&path, &shapes);
+        crate::start(&path, shapes);
     });
     enter_stack();
 }

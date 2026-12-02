@@ -91,7 +91,7 @@ pub fn run_with_args(program: &Program, args: &[String]) -> Result<i32, String> 
 
 fn run_here(program: &Program) -> Result<i32, String> {
     let mut clock = kavach_times::Clock::start();
-    runtime::start(&program.path, &program.shapes);
+    runtime::start(&program.path, program.shapes.as_slice());
     let isa = new_isa(false, true)?;
     // Each C function of the system's C library must be found here: one
     // that isn't is an error, not a crash (spec 10.7).
@@ -163,7 +163,7 @@ fn run_here(program: &Program) -> Result<i32, String> {
         })
         .collect();
     let names = runtime::crash_stack::names_text(&program.functions);
-    runtime::crash_stack::set_functions(&names, &starts);
+    runtime::crash_stack::set_functions(names, &starts);
     let code = module.get_finalized_function(entry);
     clock.lap("codegen");
     let main = &program.functions[program.entry as usize];

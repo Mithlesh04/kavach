@@ -14,15 +14,17 @@ static SHAPES: OnceLock<Vec<Shape>> = OnceLock::new();
 /// For each heap type: whether its objects can hold references.
 static HOLDS_REFS: OnceLock<Vec<bool>> = OnceLock::new();
 
-pub fn set_shapes(shapes: &[Shape]) {
-    let _ = SHAPES.set(shapes.to_vec());
-    crate::flat::set_widths(shapes);
+/// Sets the program's heap types: a table given whole (a built program's,
+/// read at its start) is kept as it is, not copied.
+pub fn set_shapes(shapes: impl Into<Vec<Shape>>) {
+    let shapes: Vec<Shape> = shapes.into();
+    crate::flat::set_widths(&shapes);
     let refs = shapes
         .iter()
         .enumerate()
         .map(|(id, s)| match s {
             // A flat list holds only numbers (`flat.rs`).
-            Shape::List(_) if kavach_kir::flat_width(shapes, Type::Ref(id as u32)) > 0 => false,
+            Shape::List(_) if kavach_kir::flat_width(&shapes, Type::Ref(id as u32)) > 0 => false,
             Shape::List(t) | Shape::Shared(t) | Shape::Set(t) | Shape::Optional(t) => t.is_ref(),
             Shape::Map(k, v) => k.is_ref() || v.is_ref(),
             Shape::Tuple(ts) | Shape::Closure(ts) => ts.iter().any(|t| t.is_ref()),
@@ -35,6 +37,7 @@ pub fn set_shapes(shapes: &[Shape]) {
         })
         .collect();
     let _ = HOLDS_REFS.set(refs);
+    let _ = SHAPES.set(shapes);
 }
 
 /// The first heap type with this shape, such as the program's text type.

@@ -289,7 +289,7 @@ Ranked by benefit for its cost. "6.1 risk" is the risk of breaking spec 6.1's "N
 | 8 | **Checked sums in blocks** (vector add with a bounds test, the checked loop as fallback) | high for sums and fused chains | medium (KIR pass on `Fallback`, LLVM backend) | medium: must panic at the same item; the fallback re-runs the block from its start | IR check `<2 x i64>`; overflow-mid-block conformance test; `math` `sum` 1-core row |
 | 9 | **Attributes on runtime declarations** where they are true (`willreturn`, `memory(...)`; for allocators `allockind` and `noalias`, after #10) | medium: LLVM deletes dead allocations and keeps values in registers across calls | small per function, but each must be proven | medium: a wrong attribute is a silent miscompile | IR check: the chain probe's `kv_record` disappears once its result is unused |
 | 10 | **Pointers as `ptr`, not `i64`**, with `noalias` or alias scopes for lists | medium: better alias analysis and vectorization | large (the whole LLVM backend) | low | vectorizer remarks on two-list loops |
-| 11 | **Lazy crash-name table; binary shape table** | small, and grows with program size | small | none | a start-up row in `everyday` |
+| 11 | **Partly done 2026-12-02** (the binary table left out). **Lazy crash-name table; binary shape table** | small, and grows with program size | small | none | a start-up row in `everyday` |
 | 12 | **Pair-cancel retain/release** on one local with nothing between | small-medium | small | low | IR check |
 
 ## Built: items 1 to 5 (2026-12-02)
@@ -331,6 +331,10 @@ Measured on Windows with release compilers of the same tree, before (commit `953
    | `n.pow(5)` | 1,338,368 | 796,160 | `kv_rt_numbers` |
 
    The numbers entry is the largest: it holds every float function of `std.math` and `BigInt`'s `pow`, which is the same op as `Int`'s.
+
+11. **Lazy crash-name table; the shape table not copied.** `crash_stack.rs` keeps the name table as the program gives it (its own constant) and finds a function's name and line only when a crash report names it; the start made a `String` per function before. `shapes::set_shapes` keeps the decoded shape table instead of copying it. On a program with 2,000 types and 2,058 functions, timed in process (best of 200): reading the names took 95 µs, the copy 276 µs, decoding the shape table 472 µs. Start-up, the `everyday` `startup` row: hello world 7.70 → 7.44 ms (C++ 6.70 ms; 300 runs each), the 2,000-type program 9.27 → 8.95 ms (1,000 runs each). Starting a process on Windows is most of it.
+
+   **Left out: the binary shape table.** Decoding costs 0.47 ms for 2,000 types, about 5% of that program's start, and microseconds for a small one. Reading a binary table in place means every use of `shape()` in the runtime (a `&Shape` holding `Vec`s and `String`s) reads a view instead: a change across the runtime, not the small one the table above assumed.
 
 ## Needs a decision record
 

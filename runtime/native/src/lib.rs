@@ -172,7 +172,7 @@ pub const STACK_SIZE: usize = 512 * 1024 * 1024;
 
 /// Sets what the runtime must know before a program runs: its file path
 /// (for panic messages) and the layout of its heap types.
-pub fn start(path: &str, shapes: &[kavach_kir::Shape]) {
+pub fn start(path: &str, shapes: impl Into<Vec<kavach_kir::Shape>>) {
     rt::set_path(path);
     heap::set_shapes(shapes);
 }
@@ -307,7 +307,7 @@ pub unsafe extern "C-unwind" fn kv_main(
     let (path, shapes) = unsafe { (rt::text(path, path_len), rt::text(shapes, shapes_len)) };
     let path = path.to_string();
     let shapes = kavach_kir::decode_shapes(shapes).expect("the compiler wrote a valid shape table");
-    start(&path, &shapes);
+    start(&path, shapes);
     // Raw pointers can't cross threads; the address can.
     let entry = entry as usize;
     let run = std::thread::Builder::new()
