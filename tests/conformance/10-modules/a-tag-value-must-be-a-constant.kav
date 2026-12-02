@@ -6,7 +6,7 @@ pub type Style {
     pub rules: {String: String}
 }
 
-pub literal css: Style check read_css        // error: a constant can't hold a `{String: String}`
+pub literal css: Style check read_css        // error: a constant can't hold `{String: String}`
 
 fn read_css(text: String) -> Style ! [LiteralProblem] {
     Style(rules: {"text": text})
