@@ -14,11 +14,12 @@ use kavach_resolver::DefKind;
 use serde_json::Value;
 
 /// A catalog type as Kavach writes it; `args` names the receiver's type
-/// arguments.
-fn show(t: &Tpl, args: &[&str]) -> String {
+/// arguments and `fresh` the letters of the types a call settles, as the
+/// catalog's line writes them (`F` for a float).
+fn show(t: &Tpl, args: &[&str], fresh: &str) -> String {
     let all = |ts: &[Tpl]| {
         ts.iter()
-            .map(|t| show(t, args))
+            .map(|t| show(t, args, fresh))
             .collect::<Vec<_>>()
             .join(", ")
     };
@@ -26,13 +27,13 @@ fn show(t: &Tpl, args: &[&str]) -> String {
         Tpl::Named(n, []) => n.to_string(),
         Tpl::Named(n, ts) => format!("{n}<{}>", all(ts)),
         Tpl::Arg(i) => args.get(*i).unwrap_or(&"T").to_string(),
-        Tpl::Fresh(i) => ["U", "W", "X"].get(*i).unwrap_or(&"U").to_string(),
-        Tpl::List(t) => format!("[{}]", show(t, args)),
-        Tpl::Map(k, v) => format!("{{{}: {}}}", show(k, args), show(v, args)),
-        Tpl::Optional(t) => format!("{}?", show(t, args)),
+        Tpl::Fresh(i) => fresh.chars().nth(*i).unwrap_or('U').to_string(),
+        Tpl::List(t) => format!("[{}]", show(t, args, fresh)),
+        Tpl::Map(k, v) => format!("{{{}: {}}}", show(k, args, fresh), show(v, args, fresh)),
+        Tpl::Optional(t) => format!("{}?", show(t, args, fresh)),
         Tpl::Tuple(ts) => format!("({})", all(ts)),
-        Tpl::Fn(ps, r) => format!("fn({}) -> {}", all(ps), show(r, args)),
-        Tpl::Fails(t, e) => format!("{} ! {}", show(t, args), show(e, args)),
+        Tpl::Fn(ps, r) => format!("fn({}) -> {}", all(ps), show(r, args, fresh)),
+        Tpl::Fails(t, e) => format!("{} ! {}", show(t, args, fresh), show(e, args, fresh)),
         Tpl::Unit => "nothing".to_string(),
     }
 }
@@ -44,11 +45,12 @@ pub(crate) fn signature(b: &Builtin) -> String {
         "Set" => ("Set<T>".into(), &["T"]),
         "Optional" => ("T?".into(), &["T"]),
         "Map" => ("{K: V}".into(), &["K", "V"]),
+        r @ ("Ring" | "Shared" | "Weak") => (format!("{r}<T>"), &["T"]),
         r => (r.to_string(), &["T"]),
     };
-    let mut params: Vec<String> = b.params.iter().map(|t| show(t, args)).collect();
+    let mut params: Vec<String> = b.params.iter().map(|t| show(t, args, b.fresh)).collect();
     params.extend(b.named.iter().map(|(n, t, default)| {
-        let t = show(t, args);
+        let t = show(t, args, b.fresh);
         if *default {
             format!("{n}: {t} = …")
         } else {
@@ -57,7 +59,7 @@ pub(crate) fn signature(b: &Builtin) -> String {
     }));
     let ret = match b.ret {
         Tpl::Unit => String::new(),
-        ref r => format!(" -> {}", show(r, args)),
+        ref r => format!(" -> {}", show(r, args, b.fresh)),
     };
     format!("{recv}.{}({}){ret}", b.name, params.join(", "))
 }
@@ -154,6 +156,8 @@ mod tests {
         );
         assert_eq!(sig("Map", "get"), "{K: V}.get(K) -> V?");
         assert_eq!(sig("String", "len"), "String.len() -> Int");
+        assert_eq!(sig("math", "sqrt"), "math.sqrt(x: F) -> F");
+        assert_eq!(sig("Ring", "first"), "Ring<T>.first() -> T?");
     }
 
     /// Hover on a built-in method or a standard library function shows
