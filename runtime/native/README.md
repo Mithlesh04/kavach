@@ -30,6 +30,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_text.rs` | More methods of text and lists: `replace`, `sort`, `join`, … (spec 14.2) |
 | `src/rt_text_methods.rs` | Text methods from `runtime/core`: `capitalize`, `title`, `words`, padding and the rest (spec 14.2), an entry of their own |
 | `src/rt_std.rs` | `std.fs` (atomic writes), `std.time`, `std.math`, `std.io`, `std.cli` |
+| `src/rt_fine_clock.rs` | `time.monotonic_ns` (spec 14.4): the CPU's time-stamp counter where it runs at a steady rate, measured once against the system's clock; the system's clock elsewhere |
 | `src/rt_memory.rs` | The global allocator: an allocation the system refuses is a panic, `panic: out of memory` with exit code 101 (spec 5.6), not Rust's abort |
 | `src/rt_stop.rs` | Ctrl+C, `SIGTERM` and closing the console (spec 5.8, decision 0063): the finishing end hooks run (`rt_end`), then exit code 130 or 143; a second one ends at once |
 | `src/rt_zone.rs` | Time zones (spec 14.4): `time.zone_offset` through `runtime/core`; its own entry, so only programs that use zones link `jiff` and the zone data |

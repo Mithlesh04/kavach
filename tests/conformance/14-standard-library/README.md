@@ -198,6 +198,7 @@ The tests are listed in five files, by area:
 | 14.4 | [durations-are-written-with-units.kav](durations-are-written-with-units.kav) | A whole number followed by `ms`, `seconds`, `minutes`, `hours` or `days` is a `Duration`; `time.sleep` and `time.every` take one. | runs |
 | 14.4 | [durations-have-no-months.kav](durations-have-no-months.kav) | A whole number takes only the units of a `Duration`: `2.months` is a compile error, since a month has no fixed length. | compile error |
 | 14.4 | [timers-call-a-function-later.kav](timers-call-a-function-later.kav) | `time.after(d, f)` is a task that calls `f` after `d`, cancelled when the function that made it returns. | runs |
+| 14.4 | [time-monotonic-ns-never-goes-back.kav](time-monotonic-ns-never-goes-back.kav) | `time.monotonic_ns()` never goes back, and counts at least the nanoseconds a `time.sleep_ns` it times waited. | runs |
 | 14.4 | [zones-show-local-time.kav](zones-show-local-time.kav) | A `Zone` from `time.zone(name)` gives the date and time its clocks show at a moment, daylight saving time included. | runs |
 | 14.4 | [zones-move-a-skipped-time-later.kav](zones-move-a-skipped-time-later.kav) | A time of day the clocks skipped when daylight saving time began moves later by the gap, as RFC 5545 does; `resolve` gives both moments. | runs |
 | 14.4 | [zones-take-a-repeated-time-earlier.kav](zones-take-a-repeated-time-earlier.kav) | A time of day the clocks showed twice when daylight saving time ended is its earlier moment, as RFC 5545 does; `resolve` gives both. | runs |

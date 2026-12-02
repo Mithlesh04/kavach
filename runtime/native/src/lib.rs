@@ -61,6 +61,7 @@ mod rt_exact;
 mod rt_families;
 mod rt_file_info;
 mod rt_files;
+mod rt_fine_clock;
 mod rt_font;
 mod rt_gpu;
 mod rt_image;

@@ -1,0 +1,22 @@
+// Rule: `time.monotonic_ns()` never goes back, and it counts at least the nanoseconds a `time.sleep_ns` it times waited.
+// Spec: 14.4
+// expect output: never back: true
+// expect output: waited: true
+
+use std.time
+
+fn main() uses Clock {
+    let last = time.monotonic_ns()
+    let back = false
+    for _ in 0..100_000 {
+        const now = time.monotonic_ns()
+        if now < last {
+            back = true
+        }
+        last = now
+    }
+    print(`never back: {not back}`)
+    const start = time.monotonic_ns()
+    time.sleep_ns(2_000_000)
+    print(`waited: {time.monotonic_ns() - start >= 2_000_000}`)
+}
