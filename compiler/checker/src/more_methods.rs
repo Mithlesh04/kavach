@@ -152,26 +152,11 @@ impl Checker<'_> {
                 "add" | "sub" | "mul" | "div" | "rem" => sig(vec![t.clone()], t.clone()),
                 "neg" => sig(vec![], t.clone()),
                 "compare" => sig(vec![t.clone()], Ty::Prim(Prim::Int)),
-                "bits" if *t == Ty::Prim(Prim::Float) => sig(vec![], Ty::Prim(Prim::UInt64)),
-                "fract" if matches!(t, Ty::Prim(Prim::Float | Prim::Float32)) => {
-                    sig(vec![], t.clone())
-                }
-                "is_nan" | "is_finite" | "is_infinite"
-                    if matches!(t, Ty::Prim(Prim::Float | Prim::Float32)) =>
-                {
-                    sig(vec![], Ty::Prim(Prim::Bool))
-                }
-                "near" if matches!(t, Ty::Prim(Prim::Float | Prim::Float32)) => {
-                    sig(vec![t.clone()], Ty::Prim(Prim::Bool))
-                }
                 "min" | "max" => sig(vec![t.clone()], t.clone()),
                 "clamp" => sig(vec![t.clone(), t.clone()], t.clone()),
                 // Decision 0051.
                 "div_floor" | "mod" if matches!(t, Ty::Prim(p) if p.is_int()) => {
                     sig(vec![t.clone()], t.clone())
-                }
-                "round" | "round_even" if *t == Ty::Prim(Prim::Decimal) => {
-                    sig(vec![Ty::Prim(Prim::Int)], t.clone())
                 }
                 // The bit operators' methods, for whole numbers (spec 2.16).
                 "bit_and" | "bit_or" if matches!(t, Ty::Prim(p) if p.is_int()) => {
@@ -185,12 +170,6 @@ impl Checker<'_> {
                 "count_ones" | "leading_zeros" | "trailing_zeros" if sized_int(t) => {
                     sig(vec![], int.clone())
                 }
-                _ => None,
-            },
-            // `Bool` meets `BitAnd`, `BitOr` and `BitNot` (spec 2.16).
-            Ty::Prim(Prim::Bool) => match name {
-                "bit_and" | "bit_or" => sig(vec![boolean.clone()], boolean),
-                "bit_not" => sig(vec![], boolean),
                 _ => None,
             },
             Ty::List(t) => {

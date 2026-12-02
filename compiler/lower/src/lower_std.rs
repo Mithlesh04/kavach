@@ -217,16 +217,6 @@ impl<'a> Lowerer<'a> {
         if numeric && matches!(name, "abs" | "min" | "max" | "clamp") {
             return Some(Ok(self.number_method(name, values, line)));
         }
-        if recv.is_float() && name == "near" {
-            // Passed as `Float`s (a `Float32` widens exactly), with a third
-            // operand saying which tolerance (spec 14.2).
-            let mut wide: Vec<ir::Expr> = values
-                .into_iter()
-                .map(|v| self.at(K::Convert(Box::new(v), false), Type::F64, line))
-                .collect();
-            wide.push(self.at(K::Int(i128::from(recv == Type::F32)), Type::I64, line));
-            return Some(Ok(self.at(K::Rt(RtOp::FloatNear, wide), ty, line)));
-        }
         if recv.is_int()
             && let Some(e) = self.whole_bits(name, &values, line)
         {
@@ -235,10 +225,6 @@ impl<'a> Lowerer<'a> {
         if recv.is_int() && matches!(name, "div_floor" | "mod") {
             return Some(Ok(self.floor_method(name, values, line)));
         }
-        if matches!(shape, Some(Shape::Decimal)) && matches!(name, "round" | "round_even") {
-            values.push(self.at(K::Int(i128::from(name == "round_even")), Type::I64, line));
-            return Some(Ok(self.at(K::Rt(RtOp::DecRound, values), ty, line)));
-        }
         if recv.is_float() && matches!(name, "is_nan" | "is_finite" | "is_infinite") {
             let x = values.pop().expect("the receiver");
             return Some(Ok(self.float_check(name, x, line)));
@@ -246,9 +232,6 @@ impl<'a> Lowerer<'a> {
         if recv.is_float() && name == "fract" {
             let x = values.pop().expect("the receiver");
             return Some(Ok(self.fract(x, line)));
-        }
-        if recv == Type::F64 && name == "bits" {
-            return Some(Ok(self.at(K::Rt(RtOp::FloatBits, values), ty, line)));
         }
         // A program's own type with `Comparable` (spec 1.8, 2.16).
         let own = match (&shape, name) {

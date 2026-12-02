@@ -81,6 +81,7 @@ StrBytes,
 /// A `Float`'s IEEE 754 bits and back (spec 14.2): the slot already
 /// holds them, so the runtime gives its operand back.
 FloatBits,
+    Float.bits() -> UInt64
 FloatFromBits,
 /// `panic(message)` with a message computed while the program runs
 /// (spec 5.6); a written-out message is `ExprKind::Panic`.
@@ -90,12 +91,16 @@ PanicText,
 IntPow,
 /// `a.near(b)` on floats (spec 14.2).
 FloatNear,
+    Float.near(Float) -> Bool
+    Float32.near(Float32) -> Bool
 /// The NaN watch (spec 5.9, `nan_watch.rs`): float operator or
 /// `std.math` function `c` of `a` (and `b`), panicking when it gives NaN.
 NanWatch,
 /// `d.round(places)` (`c` is 0) and `d.round_even(places)` (`c` is 1)
 /// on a `Decimal` (spec 14.2).
 DecRound,
+    Decimal.round(Int) -> Decimal
+    Decimal.round_even(Int) -> Decimal
 /// `match` on an `Error` (spec 5.5): the error it holds, past any
 /// `context`, as the optional of the result's type: `none` when it is
 /// of another type.
@@ -209,3 +214,18 @@ CheckedPow,
 /// `x.count_ones()`, `leading_zeros()` and `trailing_zeros()` (spec
 /// 14.2): the whole number, its width in bits, and 0, 1 or 2 for which.
 IntBitCount,
+// Lowered without an op of their own (`compiler/lower/src/lower_std.rs`,
+// `lower_ops.rs`): a float's checks and `fract`, and `Bool`'s bit
+// operators' methods, `and`, `or` and `not` (spec 2.16).
+_,
+    Float.fract() -> Float
+    Float32.fract() -> Float32
+    Float.is_nan() -> Bool
+    Float32.is_nan() -> Bool
+    Float.is_finite() -> Bool
+    Float32.is_finite() -> Bool
+    Float.is_infinite() -> Bool
+    Float32.is_infinite() -> Bool
+    Bool.bit_and(Bool) -> Bool
+    Bool.bit_or(Bool) -> Bool
+    Bool.bit_not() -> Bool

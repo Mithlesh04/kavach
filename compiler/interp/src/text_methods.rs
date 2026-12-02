@@ -7,7 +7,7 @@
 //! out: text (spec 14.2), with `kavach_runtime_core::text_methods` for
 //! the methods that came from `std.text`, a `Char`'s kind checks, and
 //! dicts and sets, and `Shared` and `Weak`; `Bytes` are in `bytes.rs`,
-//! lists in `more_methods.rs`.
+//! lists in `more_methods.rs`, numbers in `numbers.rs`.
 
 use crate::interp::Interp;
 use crate::value::{Eval, Value};
@@ -30,6 +30,9 @@ pub(crate) fn catalog_op(recv: &Value<'_>, name: &str) -> Option<RtOp> {
             return kavach_kir::catalog::op("List", name)
                 .or_else(|| kavach_kir::catalog::op("Ring", name));
         }
+        Value::Float(_) => "Float",
+        Value::Float32(_) => "Float32",
+        Value::Decimal(_) | Value::BigDecimal(_) => "Decimal",
         Value::Shared(_) => "Shared",
         Value::Weak(_) => "Weak",
         _ => return None,
@@ -55,6 +58,9 @@ impl<'a> Interp<'a> {
             Value::Str(s) => self.text_op(op, &s.clone(), name, args, span),
             Value::Bytes(b) => self.bytes_op(op, &b.clone(), name, args, span),
             Value::List(items) => self.list_op(op, &items.clone(), name, args, span),
+            Value::Float(_) | Value::Float32(_) | Value::Decimal(_) | Value::BigDecimal(_) => {
+                self.number_op(op, recv, name, args, span)
+            }
             // A back-link that doesn't keep its `Shared` alive (spec 6.2).
             Value::Shared(cell) if op == RtOp::SharedGet => Ok(cell.borrow().clone()),
             Value::Shared(cell) if op == RtOp::WeakMake => Ok(Value::Weak(Rc::downgrade(cell))),

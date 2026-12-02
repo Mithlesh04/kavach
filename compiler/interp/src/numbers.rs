@@ -2,13 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Methods of numbers (spec 14.2): `abs`, `near`, `bits`, `min`, `max`,
-//! `clamp`, and `div_floor`, `mod`, `round`, `round_even` (decision 0051).
+//! Methods of numbers (spec 14.2): `abs`, `min`, `max`, `clamp`, and
+//! `div_floor` and `mod` (decision 0051); and by op from the catalog,
+//! `near`, `bits`, `round` and `round_even`.
 
 use crate::interp::Interp;
-use crate::value::{Flow, Value};
+use crate::value::{Eval, Flow, Value};
 use kavach_ast::Span;
 use kavach_checker::Prim;
+use kavach_kir::RtOp;
 
 impl<'a> Interp<'a> {
     /// A method of a number, or `None` if `recv` and `name` aren't one.
@@ -113,15 +115,6 @@ impl<'a> Interp<'a> {
             (Value::Float32(f), "is_nan") => Value::Bool(f.is_nan()),
             (Value::Float32(f), "is_finite") => Value::Bool(f.is_finite()),
             (Value::Float32(f), "is_infinite") => Value::Bool(f.is_infinite()),
-            (Value::Float32(f), "near") => match arg(0) {
-                Value::Float32(g) => Value::Bool(kavach_runtime_core::float32_near(*f, g)),
-                _ => Value::Bool(false),
-            },
-            (Value::Float(f), "near") => match arg(0) {
-                Value::Float(g) => Value::Bool(kavach_runtime_core::float_near(*f, g)),
-                _ => Value::Bool(false),
-            },
-            (Value::Float(f), "bits") => Value::Int(i128::from(f.to_bits()), Prim::UInt64),
             // Rounded down, through `/` and `%`, so a 0 or an overflow
             // panics as they do (decision 0051).
             (Value::Int(..), "div_floor" | "mod") => {
@@ -142,21 +135,6 @@ impl<'a> Interp<'a> {
                     (_, true) => Value::Int(r + n, p),
                     (_, false) => Value::Int(r, p),
                 }
-            }
-            (Value::Decimal(_) | Value::BigDecimal(_), "round" | "round_even") => {
-                let places = match arg(0) {
-                    Value::Int(n, _) => n,
-                    _ => 0,
-                };
-                if places < 0 {
-                    return Err(self.panic(
-                        format!("can't round to {places} places: give 0 or more"),
-                        span,
-                    ));
-                }
-                let d = crate::bigint::any_decimal(recv).expect("a decimal");
-                let places = u32::try_from(places).unwrap_or(u32::MAX);
-                crate::bigint::decimal_value(d.round(places, name == "round_even"))
             }
             (Value::Decimal(d), "abs") => Value::Decimal(if d.mantissa < 0 { d.neg() } else { *d }),
             (Value::BigInt(n), "abs") if **n < kavach_runtime_core::BigInt::from(0) => {
@@ -206,6 +184,47 @@ impl<'a> Interp<'a> {
             }
             _ => return Ok(None),
         }))
+    }
+
+    /// A number's method the catalog gives op `op` (spec 14.2).
+    pub(crate) fn number_op(
+        &mut self,
+        op: RtOp,
+        recv: &Value<'a>,
+        name: &str,
+        args: &[Value<'a>],
+        span: Span,
+    ) -> Eval<'a> {
+        let arg = args.first().cloned().unwrap_or(Value::Unit);
+        Ok(match (op, recv) {
+            (RtOp::FloatNear, Value::Float32(f)) => match arg {
+                Value::Float32(g) => Value::Bool(kavach_runtime_core::float32_near(*f, g)),
+                _ => Value::Bool(false),
+            },
+            (RtOp::FloatNear, Value::Float(f)) => match arg {
+                Value::Float(g) => Value::Bool(kavach_runtime_core::float_near(*f, g)),
+                _ => Value::Bool(false),
+            },
+            (RtOp::FloatBits, Value::Float(f)) => {
+                Value::Int(i128::from(f.to_bits()), Prim::UInt64)
+            }
+            (RtOp::DecRound, _) => {
+                let places = match arg {
+                    Value::Int(n, _) => n,
+                    _ => 0,
+                };
+                if places < 0 {
+                    return Err(self.panic(
+                        format!("can't round to {places} places: give 0 or more"),
+                        span,
+                    ));
+                }
+                let d = crate::bigint::any_decimal(recv).expect("a decimal");
+                let places = u32::try_from(places).unwrap_or(u32::MAX);
+                crate::bigint::decimal_value(d.round(places, name == "round_even"))
+            }
+            _ => return Err(self.panic(format!("{} has no method `{name}`", recv.display()), span)),
+        })
     }
 }
 

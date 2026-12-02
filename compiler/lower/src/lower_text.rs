@@ -8,7 +8,8 @@
 //! space when `fill:` isn't given; a `Char`'s kind check passes which
 //! check; `s.contains(c)` with a `Char` passes its text; a set's `add`
 //! passes nothing as the value; a list's `push` gives its item the
-//! list's own shape.
+//! list's own shape; a float's `near` passes `Float`s and which
+//! tolerance; a `Decimal`'s `round_even` says so.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_kir::RtOp;
@@ -22,6 +23,9 @@ impl Lowerer<'_> {
         let recv = match (self.shapes.shape(recv), recv) {
             (Some(Shape::Str), _) => "String",
             (None, Type::Char) => "Char",
+            (None, Type::F64) => "Float",
+            (None, Type::F32) => "Float32",
+            (Some(Shape::Decimal), _) => "Decimal",
             (Some(Shape::Bytes), _) => "Bytes",
             (Some(Shape::Map(..)), _) => "Map",
             (Some(Shape::Set(_)), _) => "Set",
@@ -72,6 +76,19 @@ impl Lowerer<'_> {
             }
             // A set is a dict whose values are nothing.
             RtOp::MapInsert => values.push(self.nothing(line)),
+            // Passed as `Float`s (a `Float32` widens exactly), with a third
+            // operand saying which tolerance (spec 14.2).
+            RtOp::FloatNear => {
+                let narrow = values[0].ty == Type::F32;
+                values = (values.into_iter())
+                    .map(|v| self.at(K::Convert(Box::new(v), false), Type::F64, line))
+                    .collect();
+                values.push(self.at(K::Int(i128::from(narrow)), Type::I64, line));
+            }
+            RtOp::DecRound => {
+                let even = name == "round_even";
+                values.push(self.at(K::Int(i128::from(even)), Type::I64, line));
+            }
             // An item as the list holds it.
             RtOp::ListPush => {
                 if let Some(Shape::List(item)) = self.shapes.shape(values[0].ty).cloned() {
