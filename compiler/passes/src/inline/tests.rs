@@ -282,3 +282,78 @@ fn a_recursion_turned_loop_is_inlined_as_its_loop() {
         &mut |x| matches!(x.kind, ExprKind::Fallback(..))
     ));
 }
+
+/// A function of one `Int` parameter whose body is `value` (reading the
+/// parameter as local 0).
+fn unary(name: &str, value: Expr) -> Function {
+    Function {
+        name: name.into(),
+        params: vec![0],
+        ret: Type::I64,
+        locals: vec![Type::I64],
+        body: Block {
+            stmts: Vec::new(),
+            value: Some(Box::new(value)),
+        },
+        line: 1,
+        fails: false,
+        external: None,
+        variadic: false,
+    }
+}
+
+fn plus(a: Expr, b: Expr) -> Expr {
+    e(
+        ExprKind::Binary(BinOp::Add, Box::new(a), Box::new(b)),
+        Type::I64,
+    )
+}
+
+fn call(f: FuncId, arg: Expr) -> Expr {
+    e(ExprKind::Call(f, vec![arg]), Type::I64)
+}
+
+fn calls_left(f: &Function) -> usize {
+    let mut n = 0;
+    kavach_kir::walk::any_in_block(&f.body, &mut |x| {
+        n += matches!(x.kind, ExprKind::Call(..)) as usize;
+        false
+    });
+    n
+}
+
+/// `a(x) = b(x) + 1`, `b(x) = c(x) + 2`, `c(x) = x * 2`, listed callers
+/// first: `a` ends with no call, as callees are inlined first.
+#[test]
+fn a_chain_of_calls_flattens() {
+    let mut functions = vec![
+        unary("a", plus(call(1, local(0)), int(1))),
+        unary("b", plus(call(2, local(0)), int(2))),
+        unary(
+            "c",
+            e(
+                ExprKind::Binary(BinOp::Mul, Box::new(local(0)), Box::new(int(2))),
+                Type::I64,
+            ),
+        ),
+    ];
+    inline_calls(&mut functions, &[]);
+    assert_eq!(calls_left(&functions[0]), 0);
+    assert_eq!(calls_left(&functions[1]), 0);
+}
+
+/// `big(x)`, over the usual size, is inlined where it is called from one
+/// place only; called from two places, it stays a call.
+#[test]
+fn a_function_called_once_is_inlined_up_to_a_larger_size() {
+    let big = || {
+        let value = (0..30).fold(local(0), |acc, k| plus(acc, int(k)));
+        unary("big", value)
+    };
+    let mut once = vec![big(), unary("main", call(0, int(1)))];
+    inline_calls(&mut once, &[]);
+    assert_eq!(calls_left(&once[1]), 0);
+    let mut twice = vec![big(), unary("main", plus(call(0, int(1)), call(0, int(2))))];
+    inline_calls(&mut twice, &[]);
+    assert_eq!(calls_left(&twice[1]), 2);
+}

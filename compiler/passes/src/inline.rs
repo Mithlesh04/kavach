@@ -9,6 +9,12 @@
 //! are computed once and in order, each check keeps its line, and panics
 //! read the same.
 //!
+//! Functions are visited callees first (`order.rs`), so what is copied
+//! into a caller already has its own calls inlined: in `a → b → c`, `a`
+//! ends with no call at all, and the passes after (`sroa` above all) see
+//! the whole chain. A function called from one place only is inlined up
+//! to a larger size, as the call was its only use.
+//!
 //! A recursive function is inlined into itself: `fib(n - 1)` becomes a
 //! copy of `fib`'s body, which still calls `fib`. Each level halves the
 //! real calls without changing what is computed. A small recursive
@@ -47,52 +53,90 @@ const RECURSION_SIZE: usize = 400;
 /// `stacks` benchmark: 190 → 113 ms (C++ 96).
 const MAX_LOOP_SIZE: usize = 120;
 
-/// What inlining a function needs: its parameters, locals and body.
-type Inlinable = (Vec<Local>, Vec<Type>, Block);
+/// The size up to which a function called from one place only, and not
+/// from inside a recursion, is inlined: the call was its only use, so
+/// the program gets no bigger.
+const MAX_ONCE_SIZE: usize = 400;
+
+/// What inlining a function needs: its parameters, locals and body, the
+/// body's size, and the size it may have to be inlined everywhere.
+struct Inlinable {
+    params: Vec<Local>,
+    locals: Vec<Type>,
+    body: Block,
+    size: usize,
+    limit: usize,
+}
 
 pub fn inline_calls(functions: &mut [Function], shapes: &[Shape]) {
     for f in functions.iter_mut() {
         let ret = f.ret;
         lift_returns(&mut f.body, ret);
     }
-    // The bodies as they are before any inlining: each call is inlined one
-    // level, so recursion stops.
-    let bodies: Vec<Option<Inlinable>> =
-        (functions.iter().enumerate())
-            .map(|(id, f)| match loop_half(f, id as FuncId) {
-                Some(body) => (size(&body) <= MAX_LOOP_SIZE)
-                    .then(|| (f.params.clone(), f.locals.clone(), body)),
-                None => (inlinable(f, shapes))
-                    .then(|| (f.params.clone(), f.locals.clone(), f.body.clone())),
-            })
-            .collect();
-    for (id, f) in functions.iter_mut().enumerate() {
+    // Callees before their callers: a function in no cycle of calls is
+    // copied with its own calls already inlined, so `a → b → c`
+    // flattens. A recursion keeps its body as it was before inlining, so
+    // each call in it is inlined one level and recursion stops.
+    let (order, cyclic) = order::callees_first(functions);
+    let once = order::called_once(functions);
+    let mut bodies: Vec<Option<Inlinable>> = (functions.iter().enumerate())
+        .map(|(id, f)| candidate(f, id as FuncId, shapes))
+        .collect();
+    let unrolls: Vec<bool> = (bodies.iter())
+        .map(|b| b.as_ref().is_some_and(|b| b.size <= b.limit))
+        .collect();
+    for id in order {
+        let f = &mut functions[id];
         let looped = loop_half(f, id as FuncId).is_some();
         let locals = &mut f.locals;
         exprs_mut(&mut f.body, &mut |e| {
             let ExprKind::Call(callee, _) = &e.kind else {
                 return;
             };
+            let c = *callee as usize;
             // Never a recursion turned loop into its own code as written:
             // each level would run the loop again.
-            if looped && *callee as usize == id {
+            if looped && c == id {
                 return;
             }
-            let Some((params, callee_locals, body)) = &bodies[*callee as usize] else {
+            let Some(b) = &bodies[c] else {
                 return;
             };
+            let only_use = once[c] && !cyclic[c] && !cyclic[id] && b.size <= MAX_ONCE_SIZE;
+            if b.size > b.limit && !only_use {
+                return;
+            }
             let ExprKind::Call(_, args) = std::mem::replace(&mut e.kind, ExprKind::None) else {
                 unreachable!("a call");
             };
-            e.kind = ExprKind::Block(copy_in(locals, params, callee_locals, body, args));
+            e.kind = ExprKind::Block(copy_in(locals, &b.params, &b.locals, &b.body, args));
         });
+        if !cyclic[id] {
+            bodies[id] = candidate(&functions[id], id as FuncId, shapes);
+        }
     }
     for (id, f) in functions.iter_mut().enumerate() {
-        if bodies[id].is_some() {
+        if unrolls[id] {
             unroll(f, id as FuncId);
         }
     }
     guard::add_guards(functions);
+}
+
+/// What inlining `f` (number `id`) would copy, if it may be inlined at
+/// all: the loop half of a recursion turned loop, or the body.
+fn candidate(f: &Function, id: FuncId, shapes: &[Shape]) -> Option<Inlinable> {
+    let (body, limit) = match loop_half(f, id) {
+        Some(body) => (body, MAX_LOOP_SIZE),
+        None => (f.body.clone(), inlinable(f, shapes)?),
+    };
+    Some(Inlinable {
+        params: f.params.clone(),
+        locals: f.locals.clone(),
+        size: size(&body),
+        body,
+        limit,
+    })
 }
 
 /// Inlines the function `f` (number `id`) into its own calls, level by
@@ -272,15 +316,17 @@ fn has_loop(body: &Block) -> bool {
         })
 }
 
-/// Whether `f` can be inlined: small (bigger when it takes or gives a
-/// record or tuple), can't fail, and has no `return` or
-/// `fail` left after `lift_returns`.
-fn inlinable(f: &Function, shapes: &[Shape]) -> bool {
+/// Whether `f` can be inlined: it can't fail, and has no `return` or
+/// `fail` left after `lift_returns`. Gives the size it may have (bigger
+/// when it takes or gives a record or tuple).
+fn inlinable(f: &Function, shapes: &[Shape]) -> Option<usize> {
     // A C function's code is in its library, not here.
     if f.fails || f.external.is_some() || has_return(&f.body) {
-        return false;
+        return None;
     }
-    let fails = any_in_block(&f.body, &mut |e| matches!(e.kind, ExprKind::Fail(_)));
+    if any_in_block(&f.body, &mut |e| matches!(e.kind, ExprKind::Fail(_))) {
+        return None;
+    }
     let fixed = |t: Type| {
         matches!(t, Type::Ref(id) if matches!(
             shapes.get(id as usize),
@@ -288,12 +334,11 @@ fn inlinable(f: &Function, shapes: &[Shape]) -> bool {
         ))
     };
     let takes_fixed = fixed(f.ret) || f.params.iter().any(|p| fixed(f.locals[*p as usize]));
-    let max = if takes_fixed {
+    Some(if takes_fixed {
         MAX_FIXED_SIZE
     } else {
         MAX_SIZE
-    };
-    size(&f.body) <= max && !fails
+    })
 }
 
 fn has_return(block: &Block) -> bool {
@@ -370,5 +415,6 @@ fn early_return(s: &Stmt) -> bool {
 }
 
 mod guard;
+mod order;
 #[cfg(test)]
 mod tests;

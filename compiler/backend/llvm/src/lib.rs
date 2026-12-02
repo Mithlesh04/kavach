@@ -19,6 +19,8 @@ mod expr;
 mod func;
 mod heap;
 mod inout;
+#[cfg(test)]
+mod ir_checks;
 mod json;
 pub mod library;
 mod lists;

@@ -5,7 +5,8 @@
 use kavach_kir::RtOp;
 use kavach_kir::ir::{ExprKind, Program, Shape, Type};
 
-/// `body` ends `step` with enough `if`s that it is too big to inline.
+/// `body` ends `step` with enough `if`s that it is too big to inline
+/// where it is called from more than one place.
 fn padded(body: &str, var: &str) -> String {
     let ifs: String = (0..14)
         .map(|i| format!("    if by == {} {{\n        {var} += {i}\n    }}\n", 40 + i))
@@ -49,7 +50,8 @@ fn main() {
             even += 1
         }
     }
-    print(`{r.count} {even}`)
+    const last = step(r, 10)
+    print(`{r.count} {even} {last}`)
 }
 "#,
         "r.count",
@@ -141,6 +143,8 @@ fn main() {
             print(n)
         }
     }
+    const last = step(n, 1)
+    print(last)
 }
 "#,
         "n",
