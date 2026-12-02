@@ -65,7 +65,7 @@ impl FnEmit<'_> {
         self.m.declare("kv_release", "void", &["i64"], false);
         // Windows: a funclet for each block, unwinding to the function's.
         // Elsewhere: a landing pad each, joined in one block.
-        let mut from = vec![("kv_unwind".to_string(), "%kv_pad0".to_string())];
+        let mut from = vec![("kv_unwind".to_string(), "%kv_unwind_t".to_string())];
         let pads = std::mem::take(&mut self.pads);
         for (label, values) in &pads {
             let token = format!("%{label}_t");
@@ -94,7 +94,7 @@ impl FnEmit<'_> {
             self.write("  %kv_pad = cleanuppad within none []");
             " [ \"funclet\"(token %kv_pad) ]"
         } else {
-            self.write("  %kv_pad0 = landingpad { ptr, i32 } cleanup");
+            self.write("  %kv_unwind_t = landingpad { ptr, i32 } cleanup");
             self.write("  br label %kv_unwind_all");
             self.write("kv_unwind_all:");
             let incoming: Vec<String> = (from.iter())
