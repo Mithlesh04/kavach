@@ -1,0 +1,21 @@
+// Rule: A function whose example calls a function that uses nothing uses nothing itself, so a contract may call it.
+// Spec: 7.6, 8.1
+// expect output: 2
+
+fn twice(x: Int) -> Int { x * 2 }
+
+fn dark(x: Int) -> Bool
+    example dark(twice(1)) == true
+{
+    x > 0
+}
+
+fn half(n: Int) -> Int
+    require dark(n)
+{
+    n / 2
+}
+
+fn main() {
+    print(half(4))
+}

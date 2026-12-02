@@ -1,0 +1,21 @@
+// Rule: What an example calls doesn't count toward its function's `uses`: a capability an example uses is refused at the example, and a contract may still call the function.
+// Spec: 7.6, 8.1
+// expect compile error
+
+use std.input
+
+fn dark(x: Int) -> Bool
+    example dark(input.pads().len()) == false   // error: a contract can't call `pads`
+{
+    x > 0
+}
+
+fn half(n: Int) -> Int
+    require dark(n)
+{
+    n / 2
+}
+
+fn main() uses Input {
+    print(half(4))
+}

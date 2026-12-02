@@ -24,6 +24,8 @@ Conformance tests for spec chapter [7. Contracts](../../../docs/spec/07-contract
 | 7.6 | [wrong-example-fails-tests.kav](wrong-example-fails-tests.kav) | A false example makes `kavach test` fail. | kavach test |
 | 7.6 | [wrong-method-example-fails-tests.kav](wrong-method-example-fails-tests.kav) | A false example on a method makes `kavach test` fail. | kavach test |
 | 7.6 | [examples-see-a-frozen-clock.kav](examples-see-a-frozen-clock.kav) | An example sees the clock a generated case does, 2026-01-01 00:00 UTC, frozen. | kavach test |
+| 7.6, 8.1 | [what-an-example-calls-is-not-in-its-functions-uses.kav](what-an-example-calls-is-not-in-its-functions-uses.kav) | What an example calls doesn't count toward its function's `uses`: a capability an example uses is refused at the example, and a contract may still call the function. | compile error |
+| 7.6, 8.1 | [a-function-whose-example-calls-a-pure-function-stays-pure.kav](a-function-whose-example-calls-a-pure-function-stays-pure.kav) | A function whose example calls a function that uses nothing uses nothing itself, so a contract may call it. | runs |
 | 7.7 | [a-result-that-always-breaks-an-ensure.kav](a-result-that-always-breaks-an-ensure.kav) | A known value a function returns that makes an `ensure` false is a compile error. | compile error |
 | 7.7 | [a-result-the-compiler-cant-know-is-checked-when-it-runs.kav](a-result-the-compiler-cant-know-is-checked-when-it-runs.kav) | An `ensure` is checked at the run for what the compiler can't know; a known result that keeps it is no error. | panic |
 | 7.7 | [a-call-that-always-breaks-a-require.kav](a-call-that-always-breaks-a-require.kav) | A call whose known arguments make a `require` false is a compile error: it would always panic. | compile error |

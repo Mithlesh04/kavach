@@ -34,6 +34,8 @@ pub(crate) struct NeedAt {
     pub(crate) need: Need,
     pub(crate) span: Span,
     pub(crate) in_contract: bool,
+    /// In an `example`: it doesn't count toward the function's `uses`.
+    pub(crate) in_example: bool,
 }
 
 /// A `test` block's uses (spec 11.8): it may use what `uses` and `with`
@@ -87,25 +89,28 @@ impl Checker<'_> {
             let at = self.lambda_needs.entry((l.start, l.end)).or_default();
             at.push(need.clone());
         }
-        let in_contract = self.in_contract;
+        let (in_contract, in_example) = (self.in_contract, self.in_example);
         if let Some(key) = self.caps.outside.clone() {
             let at = self.caps.outside_needs.entry(key).or_default();
             at.push(NeedAt {
                 need,
                 span,
                 in_contract,
+                in_example,
             });
         } else if let Some(f) = self.current_fn {
             self.needs.entry(f).or_default().push(NeedAt {
                 need,
                 span,
                 in_contract,
+                in_example,
             });
         } else if let Some(t) = self.current_test {
             self.test_needs[t].needs.push(NeedAt {
                 need,
                 span,
                 in_contract: false,
+                in_example: false,
             });
         }
     }
@@ -241,8 +246,10 @@ impl Checker<'_> {
             })
         });
         let outside = std::mem::take(&mut self.caps.outside_needs);
+        // A function's examples are not part of it (spec 7.5).
         let needed = |f: DefId, eff: &HashMap<DefId, BTreeSet<String>>| -> BTreeSet<String> {
             (needs.get(&f).into_iter().flatten())
+                .filter(|n| !n.in_example)
                 .flat_map(|n| caps_of(&n.need, eff, &outside, 0))
                 .collect()
         };
