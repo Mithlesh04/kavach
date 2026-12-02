@@ -1,0 +1,48 @@
+// Rule: a gRPC status message travels in `grpc-message` percent-encoded, each byte of its UTF-8 outside printable ASCII and `%` itself as `%` and two hex digits, so a CR or LF can't add a line; the client's `Status` holds the message as it was.
+// Spec: 14.14
+// expect output: grpc-message: 7%0D%0Ax-admin: yes, x-admin: none
+// expect output: grpc-message: 100%25 denied: %C3%BC, x-admin: none
+// expect output: Status(code: 7, message: "7\r\nx-admin: yes")
+// expect output: Status(code: 7, message: "100% denied: ü")
+
+use std.grpc
+use std.http.h2
+use std.net
+
+pub type Ask {
+    n: Int
+}
+
+fn refuse(call: GrpcCall) -> GrpcReply {
+    if call.method == "/test.Refuse/Split" {
+        return grpc.failed(7, `7\u{D}\nx-admin: yes`)
+    }
+    grpc.failed(7, "100% denied: ü")
+}
+
+fn main() ! Error uses Net, Console {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, refuse)
+    const methods = ["/test.Refuse/Split", "/test.Refuse/Plain"]
+    // The trailers as they come on the wire.
+    for method in methods {
+        const conn = try net.connect(listener.address())
+        const reply = try h2.request(conn, [
+            Header(name: ":method", value: "POST"),
+            Header(name: ":scheme", value: "http"),
+            Header(name: ":authority", value: "localhost"),
+            Header(name: ":path", value: method),
+            Header(name: "content-type", value: "application/grpc"),
+            Header(name: "te", value: "trailers"),
+        ], Bytes([]))
+        conn.close()
+        print(`grpc-message: {reply.headers.get("grpc-message") ?? "none"}, x-admin: {reply.headers.get("x-admin") ?? "none"}`)
+    }
+    const target = `http://{listener.address()}`
+    for method in methods {
+        match grpc.call<Ask, Ask>(target, method, Ask(n: 1)) {
+            ok(a) => print(`answered {a.n}`),
+            err(e) => print(e),
+        }
+    }
+}

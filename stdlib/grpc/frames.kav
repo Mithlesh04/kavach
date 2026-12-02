@@ -8,6 +8,7 @@
 // server; programs use std.grpc.
 
 use std.http.h2
+use std.http.message
 
 /// Why a gRPC call failed: `Status` is the server's answer.
 pub type GrpcError = Network(error: NetError) |
@@ -15,12 +16,13 @@ pub type GrpcError = Network(error: NetError) |
     BadMessage(reason: String) |
     Status(code: Int, message: String)
 
-/// The trailers that carry a call's gRPC status.
-pub fn status_trailers(code: Int, message: String) -> [Header] {
+/// The trailers that carry a call's gRPC status, the message
+/// percent-encoded (spec 14.14).
+pub fn status_trailers(code: Int, text: String) -> [Header] {
     if code == 0 {
         return [Header(name: "grpc-status", value: "0")]
     }
-    [Header(name: "grpc-status", value: `{code}`), Header(name: "grpc-message", value: message)]
+    [Header(name: "grpc-status", value: `{code}`), Header(name: "grpc-message", value: percent_encoded(text))]
 }
 
 /// Fails with the server's status unless it is OK.
@@ -28,8 +30,62 @@ pub fn check_status(trailers: {String: String}) ! GrpcError {
     const status = trailers.get("grpc-status") ?? fail GrpcError.Protocol(reason: "no grpc-status in the answer")
     const code = Int(status) catch e => fail GrpcError.Protocol(reason: `grpc-status \`{status}\``)
     if code != 0 {
-        fail GrpcError.Status(code: code, message: trailers.get("grpc-message") ?? "")
+        fail GrpcError.Status(code: code, message: percent_decoded(trailers.get("grpc-message") ?? ""))
     }
+}
+
+/// `text` as `grpc-message` carries it (gRPC's own rule): each byte of
+/// its UTF-8 outside printable ASCII, and `%`, as `%` and two hex
+/// digits, so a CR or LF can't add a line (spec 14.14).
+pub fn percent_encoded(text: String) -> String
+    example percent_encoded("no order #7") == "no order #7"
+    example percent_encoded("100% ü") == "100%25 %C3%BC"
+    example percent_encoded(`a\u{D}\nb`) == "a%0D%0Ab"
+{
+    const digits = "0123456789ABCDEF"
+    let parts: [String] = []
+    for c in text.chars() {
+        const n = Int(c)
+        if n >= 32 and n < 127 and c != '%' {
+            parts.push(`{c}`)
+        } else {
+            for b in `{c}`.bytes().to_list() {
+                parts.push(`%{digits[Int(b) / 16]}{digits[Int(b) % 16]}`)
+            }
+        }
+    }
+    parts.join("")
+}
+
+/// A `grpc-message` as sent, each `%` and two hex digits turned back
+/// into its byte; as sent when the bytes aren't UTF-8 (gRPC's own rule:
+/// a message is never lost to a bad encoding).
+pub fn percent_decoded(sent: String) -> String
+    example percent_decoded("100%25 %C3%BC") == "100% ü"
+    example percent_decoded("a%0D%0Ab") == `a\u{D}\nb`
+    example percent_decoded("50% off") == "50% off"
+    example percent_decoded("%FF") == "%FF"
+{
+    if not sent.contains("%") {
+        return sent
+    }
+    const data = sent.bytes()
+    let out: [UInt8] = []
+    let at = 0
+    while at < data.len() {
+        if data[at] == 37 and at + 2 < data.len() {
+            if let high = message.hex_digit(data[at + 1]) {
+                if let low = message.hex_digit(data[at + 2]) {
+                    out.push(UInt8(high * 16 + low))
+                    at += 3
+                    continue
+                }
+            }
+        }
+        out.push(data[at])
+        at += 1
+    }
+    Bytes(out).text() ?? sent
 }
 
 /// Whole messages at the start of `pending`, and the bytes after them.
