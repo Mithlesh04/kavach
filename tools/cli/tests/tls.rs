@@ -8,7 +8,9 @@
 //! certificates are made for the test with `openssl`, so no private key
 //! is kept in the repository. The server reads the names on the client's
 //! certificate (decision 0099). And TLS begins on a plain connection, as
-//! PostgreSQL's `SSLRequest` does: `start_tls` and `accept_tls`.
+//! PostgreSQL's `SSLRequest` does: `start_tls` and `accept_tls`. With the
+//! same certificates, `http.serve` answers HTTP/3 over QUIC beside its TCP
+//! side (spec 14.11), hostile requests included.
 
 use std::path::Path;
 use std::process::Command;
@@ -187,15 +189,15 @@ fn certificates(dir: &Path) {
     }
 }
 
-#[test]
-fn servers_and_clients_prove_who_they_are() {
-    let dir = std::env::temp_dir().join(format!("kavach-tls-{}", std::process::id()));
+/// Runs `program` with the test's certificates, in the interpreter and
+/// natively, and checks what it prints.
+fn run_with_certificates(name: &str, program: &str, expected: &str) {
+    let dir = std::env::temp_dir().join(format!("kavach-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     certificates(&dir);
-    let file = dir.join("tls.kav");
-    std::fs::write(&file, PROGRAM).unwrap();
-    let expected = "hello, client from kavach-client [\"orders.shop\"] [\"spiffe://shop/orders\"]\nkv\ntrue\nrefused\nserver not trusted\nS\nover tls: hi\ntrue\n";
+    let file = dir.join(format!("{name}.kav"));
+    std::fs::write(&file, program).unwrap();
     for native in [false, true] {
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
         cmd.arg("run");
@@ -204,16 +206,105 @@ fn servers_and_clients_prove_who_they_are() {
         }
         let started = std::time::Instant::now();
         let out = cmd.arg(&file).arg(&dir).output().unwrap();
-        // A handshake that blocked would wait for the silent client's
-        // 30-second deadline.
+        // A handshake that blocked would wait for a 30-second deadline.
         let took = started.elapsed();
         assert!(took.as_secs() < 15, "native: {native}: {took:?}");
         let said = String::from_utf8_lossy(&out.stderr);
         assert_eq!(
             String::from_utf8_lossy(&out.stdout),
             expected,
-            "native: {native}\n{said}"
+            "native: {native}
+{said}"
         );
     }
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn servers_and_clients_prove_who_they_are() {
+    let expected = "hello, client from kavach-client [\"orders.shop\"] [\"spiffe://shop/orders\"]
+kv
+true
+refused
+server not trusted
+S
+over tls: hi
+true
+";
+    run_with_certificates("tls", PROGRAM, expected);
+}
+
+/// One handler answers HTTP/1.1 on TCP, saying where HTTP/3 is
+/// (`alt-svc`), and HTTP/3 on the same port number over QUIC; damaged
+/// HTTP/3 requests are answered or their stream ended, and the server
+/// goes on (to-do item 11).
+const HTTP3: &str = r#"use std.cli
+use std.fs
+use std.http
+use std.http.h3
+use std.net
+
+fn hello(r: Request) -> Response {
+    http.text(200, `{r.method} {r.path}: {r.body.len()} bytes`)
+}
+
+/// `len` bytes made from `seed`.
+fn junk(seed: Int, len: Int) -> Bytes {
+    let xs: [UInt8] = []
+    let s = seed
+    for i in 0..len {
+        s = (s * 48271) % 2147483647
+        xs.push(UInt8(s % 256))
+    }
+    Bytes(xs)
+}
+
+fn ask(address: String, ca: String, method: String, path: String, body: Bytes) -> String ! H3Error uses Net {
+    const conn = net.connect_quic(address, ["h3"], roots: ca) catch e => fail H3Error.Network(error: e)
+    const reply = try h3.request(conn, [
+        Header(name: ":method", value: method),
+        Header(name: ":scheme", value: "https"),
+        Header(name: ":authority", value: address),
+        Header(name: ":path", value: path),
+    ], body)
+    conn.close()
+    `{reply.headers.get(":status") ?? "-"} {reply.body.text() ?? "?"}`
+}
+
+fn main() ! Error {
+    const dir = cli.args()[0]
+    const ca = try fs.read_text(`{dir}/ca.pem`)
+    const cert = try fs.read_text(`{dir}/server.pem`)
+    const key = try fs.read_text(`{dir}/server.key`)
+    const listener = try net.listen("127.0.0.1:0")
+    const address = listener.address()
+    const port = address.split(":")[1]
+    const server = spawn http.serve(listener, hello, cert: cert, key: key, http3: true)
+    const page = try http.get(`http://{address}/one`)
+    print(page.body.text() ?? "?")
+    print((page.header("alt-svc") ?? "") == `h3=":{port}"`)
+    print(try ask(address, ca, "GET", "/two", Bytes([])))
+    print(try ask(address, ca, "POST", "/three", "hello".bytes()))
+    for seed in 1..30 {
+        const conn = try net.connect_quic(address, ["h3"], roots: ca)
+        const s = try conn.open_stream(true)
+        try conn.write_stream(s, junk(seed, seed * 13), true)
+        while true {
+            const _ = (conn.read_stream(s) catch e => none) ?? break
+        }
+        conn.close()
+    }
+    print(try ask(address, ca, "GET", "/again", Bytes([])))
+}
+"#;
+
+#[test]
+fn one_handler_answers_http3_beside_tcp() {
+    let expected = "GET /one: 0 bytes
+true
+200 GET /two: 0 bytes
+200 POST /three: 5 bytes
+200 GET /again: 0 bytes
+";
+    run_with_certificates("http3", HTTP3, expected);
 }

@@ -1,0 +1,32 @@
+// Rule: `net.listen_quic` needs a certificate and key that prove the server's identity: without them listening fails, and a client whose `roots` aren't certificates fails before it sends anything.
+// Spec: 14.10
+// expect output: listen: key
+// expect output: connect: roots
+
+use std.net
+
+fn why(e: NetError) -> String {
+    match e {
+        NetError.Failed(_, reason) => reason.split(":")[0],
+        _ => "another error",
+    }
+}
+
+fn main() uses Net, Console {
+    const listened = match net.listen_quic("127.0.0.1:0", "not a certificate", "not a key", protocols: ["h3"]) {
+        ok(l) => {
+            l.close()
+            "listening"
+        }
+        err(e) => why(e),
+    }
+    print(`listen: {listened}`)
+    const connected = match net.connect_quic("127.0.0.1:9", ["h3"], roots: "not a certificate") {
+        ok(c) => {
+            c.close()
+            "connected"
+        }
+        err(e) => why(e),
+    }
+    print(`connect: {connected}`)
+}

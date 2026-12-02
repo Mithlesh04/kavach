@@ -1,0 +1,34 @@
+// Rule: `http.serve(…, http3: true)` without `cert:` and `key:` fails at once, before anything is served, saying why: QUIC always runs over TLS.
+// Spec: 14.11
+// expect output: HTTP/3 needs `cert:` and `key:`: QUIC always runs over TLS
+// expect output: at the listener's address: true
+// expect output: HTTP/3 needs `cert:` and `key:`: QUIC always runs over TLS
+
+use std.http
+use std.net
+
+fn hello(r: Request) -> Response {
+    http.text(200, "hello")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    match http.serve(listener, hello, http3: true) {
+        ok(_) => print("served"),
+        err(e) => match e {
+            NetError.Failed(address, reason) => {
+                print(reason)
+                print(`at the listener's address: {address == listener.address()}`)
+            }
+            _ => print("another error"),
+        },
+    }
+    // A certificate alone is not enough.
+    match http.serve(listener, hello, cert: "a certificate", http3: true) {
+        ok(_) => print("served"),
+        err(e) => match e {
+            NetError.Failed(_, reason) => print(reason),
+            _ => print("another error"),
+        },
+    }
+}
