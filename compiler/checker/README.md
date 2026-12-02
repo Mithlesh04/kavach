@@ -102,7 +102,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/std_table.rs` | `std.table`'s rules that need types (spec 14.34): a row type's fields are cells, and `t["name"]` is typed by its field |
 | `src/std_tensor.rs` | What the checker knows of `std.tensor` (spec 14.33): items are numbers or `Bool`s, `Tensor<U>(t)`, and numbers given where a tensor is asked for |
 | `src/grouped_sums.rs` | Whether a call is `xs.group_by(key).map_values(g => g.sum(f))`, a sum per key run in one pass (spec 14.2), so the interpreter and lowering decide alike |
-| `src/more_methods.rs` | More methods of built-in types: text, lists, maps, numbers (spec 14.2) |
+| `src/more_methods.rs` | More methods of built-in types the catalog doesn't have: `Bytes`' typed reads, lists' with type conditions, numbers', regular expressions' (spec 14.2) |
 | `src/order.rs` | Which values have an order (spec 1.8), and the waits refused inside `Shared.update` (spec 6.2) |
 | `src/method_names.rs` | The name of every built-in method, the catalog's and those typed by hand, for `builtin_methods` (code completion); a test keeps it in step with the hand-written tables |
 | `src/processes.rs` | `spawn process` (spec 9.8): a call of a named, non-generic function whose arguments, result and error JSON can carry |

@@ -61,10 +61,10 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/statics.rs` | Functions of built-in types called on the type's name: `Bytes.of`, `Bytes.of_list`, `Float.from_bits`, `TextBuilder.capacity`, `Set.of`, `capacity` |
 | `src/std_lib.rs` | The standard library's `std` modules (spec 14) |
 | `src/std_ops.rs` | Standard library functions the catalog gives an op (decision 0168), carried out by op: files, the console, the command line, regular expressions |
-| `src/more_methods.rs` | More methods of built-in types: of text, lists, regular expressions and sets (spec 14.2) |
+| `src/more_methods.rs` | More methods of built-in types: of text, lists, regular expressions and sets (spec 14.2); lists' and rings' by op from the catalog |
 | `src/std_agents.rs` | Approval requests answered in code: `agents.waiting` and `answer` (spec 14.16) |
 | `src/std_devices.rs` | The clipboard and serial ports (spec 14.17, 14.18) |
-| `src/numbers.rs` | Methods of numbers: `abs`, `near`, `min`, `max`, `clamp`, `div_floor`, `mod`, `round`, `round_even` (spec 14.2) |
+| `src/numbers.rs` | Methods of numbers: `abs`, `min`, `max`, `clamp`, `div_floor`, `mod`; by op from the catalog, `near`, `bits`, `round`, `round_even` (spec 14.2) |
 | `src/std_time.rs` | `std.time` (spec 14.4): clocks, sleeping, intervals, `time.after` |
 | `src/json_decode.rs` | `json.decode<T>`: JSON into typed values, with defaults and exact error paths |
 | `src/json_dates.rs` | `std.time`'s `Date`, `Time` and `DateTime` read by `json.decode` from their ISO 8601 text (spec 2.12) |
@@ -103,7 +103,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/std_app.rs` | `std.app` (spec 14.30): folders, crash reports and dialogs; under `kavach test`, fake folders |
 | `src/std_math.rs` | `std.math`'s functions of floats (spec 14.5): a `Float32` worked out as a `Float` and rounded once |
 | `src/std_matrix.rs` | `matrix.product_id`, behind `std.tensor`'s `@` (spec 14.33), through `kavach_runtime_matrix` as native code does |
-| `src/text_methods.rs` | Built-in methods the catalog gives an op (decision 0168), carried out by op: text (spec 14.2, with `runtime/core`'s text methods) and a `Char`'s kind checks |
+| `src/text_methods.rs` | Built-in methods the catalog gives an op (decision 0168), carried out by op: text (spec 14.2, with `runtime/core`'s text methods), a `Char`'s kind checks, dicts, sets, `Shared` and `Weak` |
 | [src/testing/](src/testing/README.md) | Generated tests: values, shrinking, found cases, fix suggestions (spec 11) |
 | `src/tests.rs` | Tests of whole programs run by the interpreter: speed traps, and what `kavach test` finds |
 
