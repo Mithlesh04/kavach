@@ -1,0 +1,1 @@
+error: `../secrets.txt` leaves the package: paths stay inside the package's root, the folder with `kavach.toml` (spec 10.16)

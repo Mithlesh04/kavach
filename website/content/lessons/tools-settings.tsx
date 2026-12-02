@@ -66,6 +66,12 @@ export const settingsDoc: LessonDoc = {
       <CodeBlock code={typo.files[0].code} file="kavach.toml" lang="toml" output={typo.output} outcome="refused" />
       <SettingsTables />
       <P>Paths in <C>kavach.toml</C> are relative to the folder it is in.</P>
+      <P>
+        How <C>[build]</C> is used: <C>version_flag</C>, <C>icon</C> and <C>console</C> in{" "}
+        <Link href="/docs/tools/the-kavach-command/build/">kavach build</Link>; <C>display_name</C>, <C>company</C>,{" "}
+        <C>copyright</C>, <C>categories</C>, <C>identifier</C> and the <C>[package]</C> <C>description</C> in{" "}
+        <Link href="/docs/tools/shipping-an-app/">Shipping an App</Link>.
+      </P>
       <H2>Environment variables</H2>
       <P>Set in the shell before running a program, for one run, instead of in a file:</P>
       <Table {...envTable(0)} />

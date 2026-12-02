@@ -1,7 +1,7 @@
 use std.math
 
-// C's math library, libm, has erf: the error function. Kavach's std.math
-// doesn't, so the program calls C for it.
+// C's math library, libm, has erf: the error function. std.math has it too
+// (math.erf); this guide calls C's to show how a call into C works.
 extern c "m" {
     fn erf(x: Float) -> Float
 }

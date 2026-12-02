@@ -1,0 +1,4 @@
+// The same kind of path as in main.kav: it starts at the package's root.
+pub fn title() -> String {
+    embed_text("assets/name.txt").trim()
+}

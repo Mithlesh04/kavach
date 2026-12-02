@@ -27,7 +27,9 @@ export const guideCDoc: LessonDoc = {
       <P>
         The task: given an exam&apos;s scores, with a mean of 60 and a standard deviation of 10, say what share of
         students each score beats. That takes the normal distribution, which needs <C>erf</C>, the error function.
-        C&apos;s math library has it; <C>std.math</C> doesn&apos;t.
+        C&apos;s math library has it. So does <C>std.math</C>, as{" "}
+        <Link href="/docs/basics/math/logarithms-and-exponents/">math.erf</Link>, and a real program would use that;
+        this guide calls C&apos;s to show each step of calling C on a function you know.
       </P>
       <H2>1. The package says it uses unsafe code</H2>
       <P>

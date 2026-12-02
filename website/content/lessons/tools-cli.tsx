@@ -20,9 +20,10 @@ const today: [cmd: string, does: string][] = [
   ["kavach run [file.kav] [-- args]", "check and run a file, or the project's src/main.kav"],
   ["kavach run --dry-run", "run without making any capability call"],
   ["kavach run --native", "compile to machine code first"],
-  ["kavach run --watch", "run, and run again each time a .kav file or kavach.toml of the project changes"],
+  ["kavach run --watch", "run, and run again each time a .kav file, kavach.toml, an embedded file or a file the program read changes"],
   ["kavach run --hot", "run, and swap in each function changed in a .kav file while the program goes on, keeping its values"],
   ["kavach build [file.kav] [-o out]", "write an executable"],
+  ["kavach build --bundle", "write the program as an app for this system, with its menu entry or app folder and its icon"],
   ["kavach build --compress [=max]", "write a smaller executable, packed without losing anything; it unpacks itself when it starts"],
   ["kavach build --lib lib.kav", "write a shared library and a C header, for other languages"],
   ["kavach run --tracy, kavach build --tracy", "run or build with Tracy's client, so the Tracy profiler shows spans, tasks and GPU work live"],
@@ -86,24 +87,10 @@ export const commandDoc: LessonDoc = {
       </P>
       <Terminal session={unknown.output ?? ""} />
       <P>
-        <C>kavach run --watch</C> looks at the project&apos;s <C>src/</C> folder (or the folder of the one file given)
-        and its <C>kavach.toml</C>. When one changes, it stops the running program, prints{" "}
-        <C>-- changed: src/orders.kav, running again</C>, and starts it again. Ctrl+C stops it. It is for working on a
-        program, not for running one in production.
+        <C>kavach run --watch</C> runs the program again each time a file it uses changes, and{" "}
+        <C>kavach run --hot</C> swaps in changed functions while it runs, keeping its values. Each time, it says why:
+        see <Link href="/docs/tools/the-kavach-command/watch-and-hot/">watch and hot</Link>.
       </P>
-      <P>
-        <C>kavach run --hot</C> goes further: when a <C>.kav</C> file changes, it swaps in the new functions without
-        stopping the program, and keeps every value it has. A game keeps its level, its player and its window while you
-        change how it moves:
-      </P>
-      <Terminal session={specBlockWith("10-modules-and-packages/05-command-line.md", "10.5", "kavach run --hot game.kav")} />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>Each call made after the change runs the new code. A loop in <C>main</C> that calls <C>update(state)</C> each frame runs the new <C>update</C> from the next frame on.</li>
-        <li>Only function bodies may change. A change to a type, a function&apos;s parameters or result, an agent, a capability or a <C>use</C> can&apos;t keep the values, so the program runs again from its start, as with <C>--watch</C>, printing <C>-- changed: game.kav, the program&apos;s types changed: running again</C>.</li>
-        <li>A change with errors is shown, and the program goes on with the code it had.</li>
-        <li>Tasks already running go on with their code; tasks started later run the new code.</li>
-        <li>It runs the program in the interpreter only, and is for working on a program.</li>
-      </ul>
       <H2>What the machine does</H2>
       <P>
         <C>run</C>, <C>run --native</C> and <C>build</C> start the same way: the file is read and checked. Then
@@ -120,7 +107,6 @@ export const commandDoc: LessonDoc = {
       <Note>Coming later, as spec 10.5 describes: {later.join(", ")}. Until then, each says it is not built yet.</Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · command line" />
-        <SrcRef file="tools/cli/tests/hot.rs" label="--hot, tested" />
         <SrcRef file="tools/cli/tests/usage.rs" symbol="an_unknown_command_names_the_closest" line={33} label="unknown commands, tested" />
       </div>
     </>
@@ -256,7 +242,8 @@ export const buildDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The path is relative to <C>kavach.toml</C>. A file that isn&apos;t a PNG, or one larger than 256 × 256, is an error that says so.</li>
         <li>Kavach writes the Windows resources itself, so no Windows SDK is needed.</li>
-        <li>Other systems give a program its icon outside the executable, as a <C>.desktop</C> file on Linux or an app bundle on macOS, so there the setting is checked but not used.</li>
+        <li>Other systems give a program its icon outside the executable, as a <C>.desktop</C> file on Linux or an app bundle on macOS, which <C>kavach build --bundle</C> writes. A plain <C>kavach build</C> there checks the setting but doesn&apos;t use it.</li>
+        <li>The version information Explorer shows beside the icon, and app bundles: <Link href="/docs/tools/shipping-an-app/">Shipping an App</Link>.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · a program's version" />
@@ -279,7 +266,7 @@ export const buildDoc: LessonDoc = {
           <Link href="/docs/standard-library/desktop-apps/#crash-reports">crash reports</Link> of <C>std.app</C> when
           the program asks for them.
         </li>
-        <li>The default is <C>true</C>. Other systems have no such kind of program, so there the setting is checked but not used.</li>
+        <li>The default is <C>true</C>. Other systems have no such kind of program, so there the setting is checked, and used only in a Linux bundle&apos;s <C>.desktop</C> file.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · no console window" />

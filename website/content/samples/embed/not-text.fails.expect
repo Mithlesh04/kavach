@@ -1,0 +1,1 @@
+error: `embed` reads its file when the program is compiled: the path must be written as text, such as `embed("assets/logo.png")` (spec 10.16)

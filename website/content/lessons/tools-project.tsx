@@ -50,7 +50,7 @@ export const useDoc: LessonDoc = {
       />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Names are looked up in your own modules first, then <C>std</C>, then dependencies.</li>
-        <li>Some names need no <C>use</C> at all: the built-in types, <C>print</C>, <C>debug</C>, <C>ask</C>, <C>panic</C>, <C>env</C>, <C>Shared</C> and <C>Channel</C>.</li>
+        <li>Some names need no <C>use</C> at all: the built-in types, <C>print</C>, <C>debug</C>, <C>ask</C>, <C>panic</C>, <C>env</C>, <Link href="/docs/tools/embedded-files/"><C>embed</C>, <C>embed_text</C>, <C>embed_dir</C></Link>, <C>Shared</C> and <C>Channel</C>.</li>
         <li>A dependency is used by its name the same way: see <Link href="/docs/tools/packages/">Packages</Link>.</li>
         <li><C>{"use std.time.{Date, utc}"}</C> names a standard module&apos;s types and functions that are written in Kavach. A function the runtime provides can&apos;t be named alone, and the message says what to write:</li>
       </ul>

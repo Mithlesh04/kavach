@@ -1,0 +1,6 @@
+const name = "logo.svg"
+const logo = embed(`assets/{name}`)
+
+fn main() {
+    print(`{logo.len()} bytes`)
+}

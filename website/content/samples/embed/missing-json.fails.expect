@@ -1,0 +1,2 @@
+$ kavach check --format json src/main.kav
+{"file":"src/main.kav","line":1,"col":20,"severity":"error","code":"embedded-file","message":"there is no `assets/logo.png` in `.`: paths start at the package's root, the folder with `kavach.toml` (spec 10.16)"}

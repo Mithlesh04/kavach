@@ -1,0 +1,2 @@
+Type a product's name to find it.
+Press q to quit.

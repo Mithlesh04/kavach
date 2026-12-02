@@ -1,0 +1,12 @@
+use ui.header.{title}
+
+const help = embed_text("assets/help.txt")
+const logo = embed("assets/logo.svg")
+const icons = embed_dir("assets/icons")
+
+fn main() {
+    print(title())
+    print(help)
+    print(`the logo is {logo.len()} bytes`)
+    print(icons.keys())
+}

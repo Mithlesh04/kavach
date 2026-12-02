@@ -1,0 +1,1 @@
+error: there is no `assets/logo.png` in `.`: paths start at the package's root, the folder with `kavach.toml` (spec 10.16)

@@ -1,0 +1,5 @@
+const key = embed_text("../secrets.txt")
+
+fn main() {
+    print(key.len())
+}

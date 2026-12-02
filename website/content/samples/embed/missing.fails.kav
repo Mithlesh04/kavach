@@ -1,0 +1,5 @@
+const logo = embed("assets/logo.png")
+
+fn main() {
+    print(`{logo.len()} bytes`)
+}

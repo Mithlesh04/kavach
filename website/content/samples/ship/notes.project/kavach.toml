@@ -1,0 +1,12 @@
+[package]
+name = "notes"
+version = "1.2.0"
+description = "Write and find notes"
+
+[build]
+console = false
+display_name = "Notes"
+company = "Example Ltd"
+copyright = "Copyright 2026 Example Ltd"
+categories = ["Office", "Utility"]
+identifier = "com.example.notes"

@@ -1,0 +1,6 @@
+[package]
+name = "notes"
+version = "1.2.0"
+
+[build]
+display_name = "Notes/Pro"

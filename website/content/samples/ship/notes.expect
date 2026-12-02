@@ -1,0 +1,2 @@
+$ kavach build --bundle
+built .kavach/bundle/notes.exe

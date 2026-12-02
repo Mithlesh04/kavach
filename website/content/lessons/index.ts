@@ -11,6 +11,9 @@ import { changeDoc, constDoc, destructuringDoc, letDoc, moduleConstDoc, tupleAss
 import { firstProgramDoc, homeDoc, smartDoc } from "./start";
 import { editionsDoc, envDoc, layoutDoc, settingsDoc } from "./tools-settings";
 import { taggedLiteralsDoc } from "./tools-literals";
+import { embedDoc } from "./tools-embed";
+import { shipDoc } from "./tools-ship";
+import { watchDoc as kavachWatchDoc } from "./tools-watch";
 import { limitsDoc } from "./limits";
 import { chainsDoc, classesDoc, extendDoc } from "./types-oop";
 import { ownOperatorsDoc } from "./types-operators";
@@ -464,13 +467,16 @@ export const lessons: Record<string, LessonDoc> = {
   "tools/packages": packagesDoc,
   "tools/workspaces": workspacesDoc,
   "tools/tagged-literals": taggedLiteralsDoc,
+  "tools/embedded-files": embedDoc,
   "tools/the-kavach-command": commandDoc,
   "tools/the-kavach-command/new": newDoc,
   "tools/the-kavach-command/run": runDoc,
+  "tools/the-kavach-command/watch-and-hot": kavachWatchDoc,
   "tools/the-kavach-command/build": kavachBuildDoc,
   "tools/the-kavach-command/test": testDoc,
   "tools/the-kavach-command/check": checkDoc,
   "tools/the-kavach-command/fix": fixDoc,
+  "tools/shipping-an-app": shipDoc,
   "tools/formatter": formatterDoc,
   "tools/editor-setup": editorDoc,
   "tools/small-files": smallFilesDoc,
