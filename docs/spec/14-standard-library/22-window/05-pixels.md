@@ -1,6 +1,6 @@
 # 14.22.5 Pixels without a GPU
 
-`win.present(pixels, width, height)` shows a picture the program made itself, pixel by pixel, in the window. It needs no GPU at all: the system copies the pixels into the window (GDI on Windows, X11's or Wayland's shared memory on Linux, CoreGraphics on macOS), through the `softbuffer` crate ([decision 0157](../../../decisions/0157-drawing-without-a-usable-gpu.md)). So it works on remote desktops, in virtual machines, on CI machines with a display, and on machines with no GPU and no software one.
+`win.present(pixels, width, height)` shows a picture the program made itself, pixel by pixel, in the window. It needs no GPU at all: the system copies the pixels into the window (GDI on Windows, Wayland's shared memory on Linux, CoreGraphics on macOS), through the `softbuffer` crate ([decision 0157](../../../decisions/0157-drawing-without-a-usable-gpu.md)). So it works on remote desktops, in virtual machines, on CI machines with a display, and on machines with no GPU and no software one. On an X11 session `present` gives `Unavailable`: showing pixels there would load X11's library in every program at its start, so a maintainer left X11 out (2026-12-02); a `gpu.screen` still draws there.
 
 | Method | Gives |
 |---|---|

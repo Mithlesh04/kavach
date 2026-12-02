@@ -3,8 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! A window's own pixels, shown with no GPU (spec 14.22.5, decision
-//! 0157), through `softbuffer`: GDI on Windows, X11 or Wayland shared
-//! memory on Linux, CoreGraphics on macOS.
+//! 0157), through `softbuffer`: GDI on Windows, Wayland shared
+//! memory on Linux (X11 gives `Unavailable`), CoreGraphics on macOS.
 //!
 //! The pixels are turned into `softbuffer`'s form on the program's
 //! thread. Each window's surface lives on the event loop's thread, beside

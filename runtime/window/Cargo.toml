@@ -13,7 +13,7 @@ winit = "0.30"
 # A window's pixels shown with no GPU (spec 14.22.5, decision 0157):
 # GDI, X11 or Wayland shared memory, CoreGraphics. Without its `kms`
 # feature, which draws on Linux with no window system.
-softbuffer = { version = "0.4", default-features = false, features = ["x11", "x11-dlopen", "wayland", "wayland-dlopen"] }
+softbuffer = { version = "0.4", default-features = false, features = ["wayland", "wayland-dlopen"] }
 # The desktop's preferences, only read (spec 14.22.4, decision 0155).
 kavach-runtime-process = { path = "../process" }
 
