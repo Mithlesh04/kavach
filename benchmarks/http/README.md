@@ -121,6 +121,71 @@ Kavach now reads and writes sockets on Windows the way Go does: an overlapped ca
 
 **What the numbers say.** Completions took a little CPU off, but not the gap to Go. One core at 10,000/s: 11.6–11.8 s against 12.1–13.0, about 39 µs a request against 40–43, and Go's 26–28. On eight CPUs, 4–15% less; on all 24, 10–15% less. The one-core p99 at 10,000/s moved from 4.6–5.5 to 4.0–4.6 ms, against Go's 2.1–2.7; the other tails are level within the spread of the runs. So the system calls of each wait were not most of the gap: what is left is in the runtime and the server's own work per request.
 
+### CPU per request, profiled (2026-12-02)
+
+**The profile.** `wpr` needs an administrator, so a small sampler of our own (not in the repository) suspended the server's threads about 500 times a second, copied each one's stack, let it go on and walked the copy with Windows' `dbghelp`; a thread sleeping in the system was left out. The server was built with symbols kept: the runtime with line tables, linked with `/DEBUG`. One core, 5,000 requests a second, 3,137 samples while the server ran, 44.7 µs of CPU a request:
+
+| Where the CPU went | Share | µs a request |
+|---|---|---|
+| `WSASend`: on loopback, the send does the receiving side's work too. Go's sends cost about as much: they were the largest part of its profile | 34% | 15 |
+| Waits on the completion port that returned at once: the look before sleeping (`LOOK`) and the poll before that. At most: the sampler could not always tell such a wait from one that slept | ≤12% | ≤5.5 |
+| The scheduler: switching coroutines, their maps and thread-locals, timers; no part above 2% | 11% | 4.9 |
+| The server's own code: parsing (`message.parse`, `head_end`) 3.4, answering 3.6, reading 3.3, the head 1.4, the route 1.6 | 30% | 13 |
+| Of which: each free asking a hashed set whether its type has a `drop` | 5% | 2 |
+| Of which: `head_end`'s loop, a byte a round, with a stop point (spec 9.6) each round | 5% | 2 |
+| `WSARecv` | 4% | 1.7 |
+
+At 10,000 a second the shares were alike, but for the look (5%: the worker seldom has nothing to do).
+
+**The three fixes.** The look ([commit](#commits)): with the completion port, a completion wakes the sleeping thread about as soon as a look would have found it, so on Windows the worker no longer looks ([measured here](../../docs/architecture/tasks-on-all-cores.md)). The `drop` check: by type number, without a hash. `head_end`: one `Bytes.index_of`. Measured 2026-12-02 on a quiet machine (4.6–5.2 GB free, 0–32% CPU load before each run), with the method above, every server in turns. *Before* is Kavach at 554bf7dd; each row after adds one fix; *now* has all three. CPU in seconds over the 30-second run, and in µs a request.
+
+#### One core each
+
+| Server | Rate /s | p95 | p99 | p99.9 | max | failed | CPU s | µs |
+|---|---|---|---|---|---|---|---|---|
+| Go | 5,000 | <0.5 | 1.00–1.27 | 4.2–5.7 | 9–13 | 0 | 4.7–5.6 | 31–37 |
+| Kavach before | 5,000 | <0.5 | 0.61–0.84 | 3.2–5.9 | 8–17 | 0 | 6.6–7.1 | 44–47 |
+| + no look | 5,000 | <0.5 | 0.60–0.72 | 3.7–5.0 | 11–12 | 0 | 7.0–7.1 | 47 |
+| + `drop` check | 5,000 | <0.5 | 0.56–0.72 | 4.6–5.7 | 9–15 | 0 | 6.1–6.7 | 41–45 |
+| Kavach now | 5,000 | <0.5 | 0.54–1.14 | 3.3–7.2 | 7–13 | 0 | 5.9–6.8 | 39–45 |
+| Go | 10,000 | <0.5–0.67 | 1.96–4.74 | 21.2–24.8 | 43–72 | 0.14–0.25% | 8.4–9.4 | 28–31 |
+| Kavach before | 10,000 | <0.5 | 4.11–5.69 | 24.4–30.9 | 47–64 | 0.18–0.23% | 11.6–12.2 | 39–41 |
+| + no look | 10,000 | <0.5–0.51 | 3.17–5.26 | 27.1–34.0 | 49–60 | 0.17–0.22% | 11.8–12.4 | 39–41 |
+| + `drop` check | 10,000 | <0.5 | 3.44–4.57 | 29.6–37.8 | 42–98 | 0.14–0.35% | 11.4–11.9 | 38–40 |
+| Kavach now | 10,000 | <0.5 | 3.40–3.70 | 29.0–33.3 | 37–67 | 0.14–0.24% | 11.2–11.9 | 37–40 |
+
+#### Eight CPUs each (4 fast cores)
+
+| Server | Rate /s | p95 | p99 | p99.9 | max | failed | CPU s | µs |
+|---|---|---|---|---|---|---|---|---|
+| Go | 5,000 | <0.5 | 0.50–0.51 | 1.6–2.1 | 9–15 | 0 | 11.0–11.5 | 73–77 |
+| Kavach before | 5,000 | <0.5 | 0.54–0.58 | 2.0–4.9 | 12 | 0 | 12.0–12.6 | 80–84 |
+| + no look | 5,000 | <0.5 | 0.53–0.55 | 1.8–3.0 | 10–14 | 0 | 9.8–10.3 | 65–69 |
+| + `drop` check | 5,000 | <0.5 | 0.51–0.53 | 1.5–3.0 | 7–11 | 0 | 10.1–11.3 | 67–75 |
+| Kavach now | 5,000 | <0.5 | 0.53–0.65 | 2.4–3.4 | 8–27 | 0 | 9.8–11.3 | 65–75 |
+| Go | 10,000 | <0.5 | 0.61–0.65 | 12.0–23.4 | 48–71 | 0.16–0.19% | 17.8–20.1 | 59–67 |
+| Kavach before | 10,000 | <0.5 | 1.00 | 17.3–25.7 | 39–58 | 0.10–0.19% | 25.9–28.4 | 86–95 |
+| + no look | 10,000 | <0.5 | 1.00 | 8.1–11.0 | 40–61 | 0.12–0.20% | 18.4–19.8 | 61–66 |
+| + `drop` check | 10,000 | <0.5 | 1.00 | 6.5–15.7 | 23–76 | 0.06–0.26% | 17.6–18.8 | 59–63 |
+| Kavach now | 10,000 | <0.5 | 0.61–1.00 | 4.5–10.4 | 61–65 | 0.21–0.23% | 17.2–19.8 | 57–66 |
+
+#### All 24 CPUs each (nothing pinned)
+
+| Server | Rate /s | p95 | p99 | p99.9 | max | failed | CPU s | µs |
+|---|---|---|---|---|---|---|---|---|
+| Go | 5,000 | <0.5 | 0.52 | 3.5–3.6 | 8–9 | 0 | 12.5–14.4 | 83–96 |
+| Kavach before | 5,000 | <0.5 | 0.48–0.51 | 1.8–2.0 | 7–9 | 0 | 12.1–13.7 | 81–91 |
+| + no look | 5,000 | <0.5 | 0.49–0.51 | 1.3–2.0 | 7–8 | 0 | 11.3–12.1 | 75–81 |
+| + `drop` check | 5,000 | <0.5 | 0.48–0.52 | 1.2–2.0 | 6–7 | 0 | 10.6–11.5 | 71–77 |
+| Kavach now | 5,000 | <0.5 | 0.48–0.51 | 1.0–2.5 | 7–10 | 0 | 10.4–11.1 | 69–74 |
+| Go | 10,000 | <0.5 | 1.00–1.01 | 23.8–30.3 | 48–86 | 0.19–0.29% | 26.4–28.7 | 88–96 |
+| Kavach before | 10,000 | <0.5 | 0.56–0.62 | 8.1–10.2 | 32–40 | 0.11–0.15% | 28.6–29.4 | 95–98 |
+| + no look | 10,000 | <0.5 | 0.56–0.71 | 6.0–13.2 | 36–58 | 0.11–0.19% | 25.0–26.5 | 83–88 |
+| + `drop` check | 10,000 | <0.5 | 0.61–0.66 | 10.0–19.1 | 35–47 | 0.10–0.13% | 23.8–25.8 | 79–86 |
+| Kavach now | 10,000 | <0.5 | 0.55–0.60 | 6.5–10.9 | 34–58 | 0.12–0.21% | 22.0–25.4 | 73–85 |
+
+**What the numbers say.** Without the look, Kavach on eight CPUs uses 30% less CPU at 10,000/s (25.9–28.4 → 18.4–19.8 s), now as little as Go; on all 24, 10% less, and less than Go at both rates. Its tails there stay below Go's. On one core the look cost little, and the other two fixes took 1–3 µs off a request: 37–40 µs at 10,000/s against 39–41 before, and Go's 28–31. The one-core p99 at 10,000/s is 3.4–3.7 ms against 4.1–5.7 before, and Go's 2.0–4.7. Each of the `drop` check and `head_end` alone is within the spread of the runs; together they are not.
+
 ### What made the tail, and what changed
 
 Each change was measured on its own, against the build before it ([commits](#commits)):
@@ -134,8 +199,8 @@ Looked at and not the cause: Nagle's delay (`TCP_NODELAY` is set on every connec
 
 ### What is left
 
-- **CPU per request.** About 39 µs on one core against Go's 26–28 (2026-12-02). Completion-based reads and writes, as Go does them, cut a read that waits from four system calls to two, but saved only 1–4 µs a request ([above](#completion-based-reads-and-writes-on-windows-2026-12-02)). The rest needs a profile of the runtime's path per request: the scheduler's turn and wait, the task per request, and the server's parsing and encoding.
-- **The one-core tail at 10,000/s**: 4.0–4.6 ms against 2.1–2.7, which follows from the CPU above.
+- **CPU per request on one core.** 37–40 µs at 10,000/s against Go's 28–31 (2026-12-02, [profiled above](#cpu-per-request-profiled-2026-12-02)). What is left is spread thin: the scheduler's coroutine switches, maps and thread-locals (about 4 µs, no part above 2%); the server's own code, mostly making and freeing small values (parsing, the `Request`, the head; about 10 µs); and a poll of the completion port before each sleep (about 1 µs). The send itself costs about as much as Go's. On eight CPUs and all 24, Kavach now uses no more CPU than Go.
+- **The one-core tail at 10,000/s**: 3.4–3.7 ms against Go's 2.0–4.7, which follows from the CPU above.
 - **A busy machine.** Each connection stays on the worker that first ran it; when the system takes that worker's core for another program, its connections wait, while Go moves goroutines to any free thread. Not measured here, as the other team's work has priority on this machine.
 - **Linux** was not measured (no WSL on this machine for now). Change 2 applies there too: on Linux a socket also reports writable after the peer acknowledges data.
 
@@ -148,3 +213,6 @@ Looked at and not the cause: Nagle's delay (`TCP_NODELAY` is set on every connec
 | e34635a | Skip the watch for handlers that answer at once |
 | 67d6ddd | Parse a request without a body once |
 | 3d4427ec3 | Read and write sockets through IOCP completions on Windows (decision 0159) |
+| a07864969 | Don't look at the completion port before sleeping |
+| 17841ce07 | Check for a type's drop without hashing |
+| 54480b14c | Find the end of an HTTP head in one search |
