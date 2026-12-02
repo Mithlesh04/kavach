@@ -100,6 +100,16 @@ The rules that keep the usual date mistakes out:
 
 Waits (`sleep`, `every`, `after`, timeouts) and `monotonic_ms` use the operating system's clock that never jumps, as Rust, Go, Java and Python do: changing the clock or the time zone doesn't move them. Whether time the machine slept counts is the system's own rule: it doesn't on Linux and macOS, and it does on Windows ([decision 0062](../../decisions/0062-crashes-restarts-and-clocks.md)). In a durable agent handler a wait carries on across a restart (8.5).
 
+`monotonic_ns` counts true nanoseconds where the processor has a counter that runs at one rate and stays in step across its cores, as x86-64 processors with an invariant time-stamp counter do: a read then costs a few nanoseconds, cheap enough to time each request of a server. The first read measures the counter against the system's clock, which takes about 10 ms. Elsewhere, and in the interpreter, it reads the system's clock: about 30 ns a read, in steps of 100 ns on Windows. Either way it never goes back, and `sleep_ns` waits on the same clock, so a wait it times is never short.
+
+```kavach
+use std.time
+
+const start = time.monotonic_ns()
+handle(request)
+print(`took {time.monotonic_ns() - start} ns`)
+```
+
 There is no wait until a time of day and no cron schedule, as in the standard libraries of most languages: a job at 09:00 every day belongs to the operating system's scheduler (cron, systemd timers, Task Scheduler), which starts the program.
 
 ## Time zones
@@ -261,6 +271,6 @@ test "a trial ends after 30 days" {
 }
 ```
 
-Calling `time.freeze` again makes the clock jump, forward or back, as when a person changes the machine's clock. `monotonic_ms` doesn't jump: on a frozen clock it counts only what the test slept, as a real one counts only time that passed (decision 0062).
+Calling `time.freeze` again makes the clock jump, forward or back, as when a person changes the machine's clock. `monotonic_ms` doesn't jump: on a frozen clock it counts only what the test slept, as a real one counts only time that passed (decision 0062). `monotonic_ns` is then `monotonic_ms` times 1,000,000, and `sleep_ns` moves the clock on by whole milliseconds, rounded up.
 
 `time.freeze` is only for tests: anywhere but directly in a `test` block it is a compile error. Generated tests (11.5) need no call: their clock is already frozen, at 2026-01-01 00:00 UTC.
