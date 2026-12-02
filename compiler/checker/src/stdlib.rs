@@ -12,7 +12,7 @@ use kavach_ast::{Arg, Code, File, ItemKind, Span, TypeExpr};
 use kavach_resolver::DefId;
 
 /// The modules of spec 14, and the capability each one needs.
-pub(crate) const MODULES: &[(&str, Option<&str>)] = &[
+pub const MODULES: &[(&str, Option<&str>)] = &[
     ("fs", Some("Fs")),
     ("time", Some("Clock")),
     ("math", None),

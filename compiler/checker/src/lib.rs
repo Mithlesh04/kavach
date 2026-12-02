@@ -150,6 +150,7 @@ pub use methods::{changes_in_place, changes_some_receiver};
 pub use reflect::{show_type, type_member_lines};
 pub use size_calls::Settled;
 use std::collections::{HashMap, HashSet};
+pub use stdlib::MODULES as STD_MODULES;
 pub use tagged_templates::{Hole, ParamConv};
 pub use ty::{Prim, SizeKind, Ty};
 pub use type_of::{TypeName, TypeOf};

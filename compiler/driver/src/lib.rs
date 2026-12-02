@@ -239,6 +239,19 @@ impl Compiled {
     }
 }
 
+/// Every standard library module's name (`std.fs`), for editors: those
+/// written in Kavach and those built in.
+pub fn std_module_names() -> Vec<String> {
+    let built_in = kavach_checker::STD_MODULES
+        .iter()
+        .map(|(m, _)| format!("std.{m}"));
+    let written = std_table::BUILTIN.iter().map(|(_, m, _)| m.to_string());
+    let mut all: Vec<String> = built_in.chain(written).collect();
+    all.sort();
+    all.dedup();
+    all
+}
+
 /// Checks one file. Later stages run even after errors, so one run reports
 /// as many problems as possible.
 pub fn compile(src: &str, path: &str, options: Options) -> Compiled {

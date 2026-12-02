@@ -6,7 +6,7 @@
 //! types, and a warning for names that mix look-alike scripts.
 
 /// The `snake_case` spelling of `name`, if it isn't already snake_case.
-pub(crate) fn snake_case_fix(name: &str) -> Option<String> {
+pub fn snake_case_fix(name: &str) -> Option<String> {
     if !name.chars().any(char::is_uppercase) {
         return None;
     }
@@ -26,7 +26,7 @@ pub(crate) fn snake_case_fix(name: &str) -> Option<String> {
 
 /// The `PascalCase` spelling of `name`, if it isn't already PascalCase.
 /// Scripts without capital letters (such as Devanagari) are accepted.
-pub(crate) fn pascal_case_fix(name: &str) -> Option<String> {
+pub fn pascal_case_fix(name: &str) -> Option<String> {
     let starts_lower = name.chars().next().is_some_and(char::is_lowercase);
     if !starts_lower && !name.contains('_') {
         return None;

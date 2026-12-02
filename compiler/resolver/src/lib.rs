@@ -15,6 +15,7 @@ mod decls;
 pub use decls::module_const;
 mod modules;
 mod naming;
+pub use naming::{pascal_case_fix, snake_case_fix};
 mod offered;
 mod plain_strings;
 mod prelude;
