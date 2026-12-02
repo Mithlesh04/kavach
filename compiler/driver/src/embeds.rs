@@ -35,6 +35,8 @@ pub const LARGE: usize = 16 << 20;
 pub(crate) struct Found {
     pub(crate) embedded: HashMap<(u32, u32), Embedded>,
     pub(crate) files: Vec<PathBuf>,
+    /// Each path's span and the file or folder it names, for editors.
+    pub(crate) links: Vec<(Span, PathBuf)>,
     pub(crate) errors: Vec<(Span, Refused)>,
     pub(crate) warnings: Vec<(Span, String)>,
 }
@@ -46,7 +48,7 @@ pub(crate) fn read<'p>(uses: &[EmbedUse], file_of: impl Fn(u32) -> &'p str) -> F
     for u in uses {
         let root = root_of(Path::new(file_of(u.at.start)));
         match read_one(u, &root, &mut found.files) {
-            Ok(data) => {
+            Ok((data, real)) => {
                 let size = match &data {
                     Embedded::Bytes(b) => b.len(),
                     Embedded::Text(t) => t.len(),
@@ -56,6 +58,7 @@ pub(crate) fn read<'p>(uses: &[EmbedUse], file_of: impl Fn(u32) -> &'p str) -> F
                     found.warnings.push((u.at, large(&u.path, size)));
                 }
                 found.embedded.insert(u.call, data);
+                found.links.push((u.at, real));
             }
             Err(why) => found.errors.push((u.at, why)),
         }
@@ -126,7 +129,12 @@ struct Package<'r> {
     read: &'r mut Vec<PathBuf>,
 }
 
-fn read_one(u: &EmbedUse, root: &Path, read: &mut Vec<PathBuf>) -> Result<Embedded, Refused> {
+/// The call's data, and the file or folder it read.
+fn read_one(
+    u: &EmbedUse,
+    root: &Path,
+    read: &mut Vec<PathBuf>,
+) -> Result<(Embedded, PathBuf), Refused> {
     let path = &u.path;
     let target = parts(path)?
         .iter()
@@ -148,7 +156,7 @@ fn read_one(u: &EmbedUse, root: &Path, read: &mut Vec<PathBuf>) -> Result<Embedd
     };
     p.inside(&real, path)?;
     let is_dir = real.is_dir();
-    match u.kind {
+    let data = match u.kind {
         EmbedKind::Dir if !is_dir => Err(format!(
             "`{path}` is a file: `embed_dir` takes a folder; read one file with `embed` (spec 10.16)"
         )),
@@ -169,7 +177,9 @@ fn read_one(u: &EmbedUse, root: &Path, read: &mut Vec<PathBuf>) -> Result<Embedd
                 e.utf8_error().valid_up_to()
             )),
         },
-    }
+    }?;
+    // As written from the root: `canonicalize` gives `\\?\` paths on Windows.
+    Ok((data, target))
 }
 
 impl Package<'_> {

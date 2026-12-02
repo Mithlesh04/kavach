@@ -106,6 +106,9 @@ pub struct Compiled {
     /// (spec 10.16).
     pub embedded: HashMap<(u32, u32), Embedded>,
     pub embedded_files: Vec<std::path::PathBuf>,
+    /// Each embedded path's span and the file or folder it names, which
+    /// an editor shows as a link.
+    pub embed_links: Vec<(Span, std::path::PathBuf)>,
     /// The capabilities each function uses, written or inferred (spec 8.1).
     pub uses: HashMap<kavach_resolver::DefId, Vec<String>>,
     /// The functions that read the clock, directly or through calls.
@@ -445,6 +448,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         reflect_bools: checked.reflect_bools,
         embedded: embeds.embedded,
         embedded_files: embeds.files,
+        embed_links: embeds.links,
         uses: checked.uses,
         reads_clock: checked.reads_clock,
         field_types: checked.field_types,
