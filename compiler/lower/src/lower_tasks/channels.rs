@@ -186,9 +186,7 @@ impl<'a> Lowerer<'a> {
             "put" => RtOp::ChanPutFor,
             "accept" | "read" | "write" | "send" | "receive" | "read_stream" | "write_stream"
             | "connect" | "connect_tls" | "connect_quic" | "start_tls" | "accept_tls"
-            | "accept_stream" => {
-                RtOp::NetDeadline
-            }
+            | "accept_stream" => RtOp::NetDeadline,
             _ => return Ok(None),
         };
         let Some(d) = args.first() else {

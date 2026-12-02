@@ -41,7 +41,9 @@ fn a_connection_closed_by_the_program_is_gone() {
     // so the connection is made by hand, as `connect` makes it.
     let socket = std::net::UdpSocket::bind("127.0.0.1:0").expect("binds");
     socket.set_nonblocking(true).expect("doesn't block");
-    let config = crate::net::tls::quic_config(&[], "").expect("settings");
+    let Ok(config) = crate::net::tls::quic_config(&[], "") else {
+        panic!("no TLS settings");
+    };
     let crypto = quinn_proto::crypto::rustls::QuicClientConfig::try_from(config).expect("TLS 1.3");
     let config = quinn_proto::ClientConfig::new(std::sync::Arc::new(crypto));
     let ep = std::sync::Arc::new(quinn_proto::EndpointConfig::default());

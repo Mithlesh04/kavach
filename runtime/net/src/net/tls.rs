@@ -143,7 +143,10 @@ pub(super) fn server_config(
 
 /// The TLS settings inside QUIC (decision 0022): TLS 1.3 only, the same
 /// roots and those in `extra` (PEM), offering `protocols` (ALPN).
-pub(super) fn quic_config(protocols: &[String], extra: &str) -> Result<rustls::ClientConfig, NetFail> {
+pub(super) fn quic_config(
+    protocols: &[String],
+    extra: &str,
+) -> Result<rustls::ClientConfig, NetFail> {
     let mut config = rustls::ClientConfig::builder_with_provider(provider())
         .with_protocol_versions(&[&rustls::version::TLS13])
         .expect("rustls supports TLS 1.3")

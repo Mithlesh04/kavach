@@ -144,7 +144,9 @@ impl Place {
             };
             let mut response = Vec::new();
             let data = BytesMut::from(&buf[..n]);
-            let event = self.endpoint.handle(now, from, None, None, data, &mut response);
+            let event = self
+                .endpoint
+                .handle(now, from, None, None, data, &mut response);
             match event {
                 Some(DatagramEvent::ConnectionEvent(h, e)) => {
                     if let Some(l) = self.links.get_mut(&h) {
