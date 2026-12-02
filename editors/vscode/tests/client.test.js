@@ -4,7 +4,7 @@
 
 // Drives the real `kavach lsp` through client/, as the extension does:
 // an error comes back as a diagnostic with its code, and hover, go to
-// definition, completion, quick fixes and colors answer; saving a file
+// definition, references, completion, quick fixes and colors answer; saving a file
 // checks the whole program again. Plain Node, no packages:
 //
 //   node editors/vscode/tests/client.test.js target/debug/kavach
@@ -60,6 +60,9 @@ async function main() {
   const found = await c.request('textDocument/definition', at);
   const place = Array.isArray(found) ? found[0] : found;
   assert.strictEqual(place.range.start.line, 0, JSON.stringify(found));
+  // Its declaration and its one use.
+  const uses = await c.request('textDocument/references', { ...at, context: { includeDeclaration: true } });
+  assert.deepStrictEqual(uses.map((u) => u.range.start.line), [0, 6], JSON.stringify(uses));
   // After `dou` in `print(dou)`, once typed.
   c.notify('textDocument/didChange', {
     textDocument: { uri, version: 2 },
@@ -69,7 +72,8 @@ async function main() {
     textDocument: { uri },
     position: { line: 6, character: 13 },
   });
-  assert.deepStrictEqual(done.items.map((i) => i.label), ['double'], JSON.stringify(done));
+  // Every name with those letters in order; `double` among them.
+  assert.ok(done.items.some((i) => i.label === 'double'), JSON.stringify(done));
   await c.stop();
 }
 

@@ -4,7 +4,8 @@
 
 // The VS Code side of the Kavach language server (`kavach lsp`, spec 10.5
 // and 13.12): errors as you type, hover, go to definition, completion,
-// quick fixes and colors for `.kav` files. The messages go through
+// quick fixes, colors, references, "N uses" above declarations, links on
+// embedded paths, the call hierarchy and rename for `.kav` files. The messages go through
 // `client/rpc.js`, and the ones a test also sends are built in
 // `client/protocol.js`; nothing else is needed, so the extension installs
 // without any npm packages.
@@ -40,6 +41,43 @@ function position(document, at) {
 }
 
 const isKavach = (document) => document.languageId === 'kavach';
+
+/** LSP locations as VS Code `Location`s. */
+function locations(found) {
+  return (found || []).map((p) => new vscode.Location(vscode.Uri.parse(p.uri), range(p.range)));
+}
+
+/** An LSP workspace edit (a fix's, a rename's) as a VS Code one. */
+function workspaceEdit(lsp) {
+  const edit = new vscode.WorkspaceEdit();
+  for (const [uri, edits] of protocol.edits(lsp)) {
+    for (const e of edits) edit.replace(vscode.Uri.parse(uri), range(e.range), e.newText);
+  }
+  return edit;
+}
+
+/** A call hierarchy item from the server, kept whole to send back. */
+function callItem(i) {
+  const uri = vscode.Uri.parse(i.uri);
+  const item = new vscode.CallHierarchyItem(
+    vscode.SymbolKind.Function, i.name, '', uri, range(i.range), range(i.selectionRange),
+  );
+  item.lsp = i;
+  return item;
+}
+
+/** A completion item from the server, with its signature, docs and `use` line. */
+function completionItem(i) {
+  const label = i.labelDetails ? { label: i.label, description: i.labelDetails.description } : i.label;
+  // LSP numbers the kinds from 1, VS Code from 0.
+  const item = new vscode.CompletionItem(label, i.kind - 1);
+  item.detail = i.detail;
+  if (i.documentation) item.documentation = new vscode.MarkdownString(i.documentation.value);
+  item.sortText = i.sortText;
+  item.additionalTextEdits = (i.additionalTextEdits || [])
+    .map((e) => new vscode.TextEdit(range(e.range), e.newText));
+  return item;
+}
 
 /** A diagnostic from the server as VS Code shows it, with its code (13.6). */
 function diagnostic(d) {
@@ -151,17 +189,14 @@ async function activate(context) {
     vscode.languages.registerCompletionItemProvider('kavach', {
       async provideCompletionItems(document, at) {
         const found = await connection.request('textDocument/completion', position(document, at));
-        if (!found) return [];
-        // LSP numbers the kinds from 1, VS Code from 0.
-        return found.items.map((i) => new vscode.CompletionItem(i.label, i.kind - 1));
+        return found ? found.items.map(completionItem) : [];
       },
     }, '.'),
     vscode.languages.registerDefinitionProvider('kavach', {
       async provideDefinition(document, at) {
         const found = await connection.request('textDocument/definition', position(document, at));
         if (!found) return null;
-        const places = Array.isArray(found) ? found : [found];
-        return places.map((p) => new vscode.Location(vscode.Uri.parse(p.uri), range(p.range)));
+        return locations(Array.isArray(found) ? found : [found]);
       },
     }),
     vscode.languages.registerCodeActionsProvider('kavach', {
@@ -172,10 +207,7 @@ async function activate(context) {
         return (found || []).map((a) => {
           const action = new vscode.CodeAction(a.title, vscode.CodeActionKind.QuickFix);
           action.isPreferred = Boolean(a.isPreferred);
-          action.edit = new vscode.WorkspaceEdit();
-          for (const [uri, edits] of protocol.edits(a.edit)) {
-            for (const e of edits) action.edit.replace(vscode.Uri.parse(uri), range(e.range), e.newText);
-          }
+          action.edit = workspaceEdit(a.edit);
           return action;
         });
       },
@@ -186,6 +218,66 @@ async function activate(context) {
         return new vscode.SemanticTokens(new Uint32Array((found && found.data) || []));
       },
     }, new vscode.SemanticTokensLegend(legend.tokenTypes, legend.tokenModifiers)),
+    vscode.languages.registerReferenceProvider('kavach', {
+      async provideReferences(document, at, context) {
+        const declaration = { includeDeclaration: context.includeDeclaration };
+        const params = { ...position(document, at), context: declaration };
+        return locations(await connection.request('textDocument/references', params));
+      },
+    }),
+    vscode.languages.registerDocumentLinkProvider('kavach', {
+      async provideDocumentLinks(document) {
+        const params = { textDocument: { uri: document.uri.toString() } };
+        const found = await connection.request('textDocument/documentLink', params);
+        return (found || []).map((l) => new vscode.DocumentLink(range(l.range), vscode.Uri.parse(l.target)));
+      },
+    }),
+    // "N uses" above each declaration; a click lists them.
+    vscode.languages.registerCodeLensProvider('kavach', {
+      async provideCodeLenses(document) {
+        const params = { textDocument: { uri: document.uri.toString() } };
+        const found = await connection.request('textDocument/codeLens', params);
+        return (found || []).map((l) => {
+          const at = range(l.range).start;
+          const command = { title: l.command.title, command: 'kavach.showUses', arguments: [document.uri, at] };
+          return new vscode.CodeLens(range(l.range), command);
+        });
+      },
+    }),
+    vscode.commands.registerCommand('kavach.showUses', async (uri, at) => {
+      const params = {
+        textDocument: { uri: uri.toString() },
+        position: { line: at.line, character: at.character },
+        context: { includeDeclaration: false },
+      };
+      const found = await connection.request('textDocument/references', params);
+      await vscode.commands.executeCommand('editor.action.showReferences', uri, at, locations(found));
+    }),
+    vscode.languages.registerRenameProvider('kavach', {
+      async prepareRename(document, at) {
+        const found = await connection.request('textDocument/prepareRename', position(document, at));
+        if (!found) throw new Error("This name can't be renamed: it is built in, or not the program's own.");
+        return { range: range(found.range), placeholder: found.placeholder };
+      },
+      async provideRenameEdits(document, at, newName) {
+        const params = { ...position(document, at), newName };
+        return workspaceEdit(await connection.request('textDocument/rename', params));
+      },
+    }),
+    vscode.languages.registerCallHierarchyProvider('kavach', {
+      async prepareCallHierarchy(document, at) {
+        const found = await connection.request('textDocument/prepareCallHierarchy', position(document, at));
+        return (found || []).map(callItem);
+      },
+      async provideCallHierarchyIncomingCalls(item) {
+        const found = await connection.request('callHierarchy/incomingCalls', { item: item.lsp });
+        return (found || []).map((c) => new vscode.CallHierarchyIncomingCall(callItem(c.from), c.fromRanges.map(range)));
+      },
+      async provideCallHierarchyOutgoingCalls(item) {
+        const found = await connection.request('callHierarchy/outgoingCalls', { item: item.lsp });
+        return (found || []).map((c) => new vscode.CallHierarchyOutgoingCall(callItem(c.to), c.fromRanges.map(range)));
+      },
+    }),
   );
 }
 
