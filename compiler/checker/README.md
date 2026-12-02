@@ -94,7 +94,8 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/frozen_sealed.rs` | Where a sealed value, `(value, key)` while running, is read as its value (spec 2.20) |
 | `src/loop_place.rs` | `on cores` and `on threads` loops (spec 4.9): each round writes only its own slot or adds whole numbers, and does no I/O on cores |
 | `src/builtins.rs` | Prelude functions |
-| `src/builtin_methods.rs` | Methods of built-in types, and `x.timeout(d)` |
+| `src/builtin_methods.rs` | Methods of built-in types the catalog doesn't have, and `x.timeout(d)` |
+| `src/catalog.rs` | Methods of built-in types from the built-in catalog (`kavach_kir::catalog`, decision 0168), their signatures made into types for one receiver |
 | `src/stdlib.rs` | The standard library: `Set`, `use std.<module>` and its functions (spec 14) |
 | `src/std_caps.rs` | The capability each call into the standard library needs (spec 8.1) |
 | `src/std_matrix.rs` | The signature of `matrix.product_id<T>`, behind `std.tensor`'s `@` (spec 14.33); only the standard library may use it |
@@ -103,7 +104,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/grouped_sums.rs` | Whether a call is `xs.group_by(key).map_values(g => g.sum(f))`, a sum per key run in one pass (spec 14.2), so the interpreter and lowering decide alike |
 | `src/more_methods.rs` | More methods of built-in types: text, lists, maps, numbers (spec 14.2) |
 | `src/order.rs` | Which values have an order (spec 1.8), and the waits refused inside `Shared.update` (spec 6.2) |
-| `src/method_names.rs` | The name of every built-in method, for `builtin_methods` (code completion); a test keeps it in step with the method tables |
+| `src/method_names.rs` | The name of every built-in method, the catalog's and those typed by hand, for `builtin_methods` (code completion); a test keeps it in step with the hand-written tables |
 | `src/processes.rs` | `spawn process` (spec 9.8): a call of a named, non-generic function whose arguments, result and error JSON can carry |
 | `src/json.rs` | `Json` (spec 2.12): literals that become one where it is expected, and which types can be encoded |
 | `src/json_texts.rs` | `json.decode_texts<T>` and `json.encode_texts` (spec 2.12): a record as one text for each field, as a CSV row has them |

@@ -2,66 +2,149 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Text methods (spec 14.2) from `kavach_runtime_core::text_methods`, as
-//! native code calls them: `capitalize`, `title`, `words`, padding and
-//! the rest of the methods that came from `std.text`, and those added
-//! with them.
+//! Built-in methods the catalog gives an op (decision 0168,
+//! `kavach_kir::catalog`), carried out by op as native code carries them
+//! out: text (spec 14.2), with `kavach_runtime_core::text_methods` for
+//! the methods that came from `std.text`, and a `Char`'s kind checks.
 
 use crate::interp::Interp;
 use crate::value::{Eval, Value};
 use kavach_ast::Span;
 use kavach_checker::Prim;
+use kavach_kir::RtOp;
 use kavach_runtime_core::text_methods as tm;
 use std::rc::Rc;
 
+/// The op the catalog has for built-in `name` of `recv`, if it has one.
+pub(crate) fn catalog_op(recv: &Value<'_>, name: &str) -> Option<RtOp> {
+    let recv = match recv {
+        Value::Str(_) => "String",
+        Value::Char(_) => "Char",
+        _ => return None,
+    };
+    kavach_kir::catalog::op(recv, name)
+}
+
 impl<'a> Interp<'a> {
-    /// `s.name(args)` when it is one of these methods; `None` otherwise.
-    pub(crate) fn text_method(
+    /// `recv.name(args)`, carried out by `op`.
+    pub(crate) fn catalog_call(
         &mut self,
+        op: RtOp,
+        recv: &Value<'a>,
+        name: &str,
+        args: &[Value<'a>],
+        span: Span,
+    ) -> Eval<'a> {
+        match recv {
+            Value::Char(c) => {
+                let check = tm::CHAR_CHECKS.iter().position(|n| *n == name);
+                Ok(Value::Bool(tm::char_check(*c, check.unwrap_or(0))))
+            }
+            Value::Str(s) => self.text_op(op, &s.clone(), name, args, span),
+            other => Err(self.panic(format!("{} has no method `{name}`", other.display()), span)),
+        }
+    }
+
+    fn text_op(
+        &mut self,
+        op: RtOp,
         s: &str,
         name: &str,
         args: &[Value<'a>],
         span: Span,
-    ) -> Option<Eval<'a>> {
+    ) -> Eval<'a> {
         let text = |i: usize| args.get(i).map(Value::display).unwrap_or_default();
+        // Text given as text, and nothing else.
+        let given = |i: usize| match args.get(i) {
+            Some(Value::Str(t)) => t.to_string(),
+            _ => String::new(),
+        };
         let int = |i: usize| match args.get(i) {
             Some(Value::Int(n, _)) => *n,
             _ => 0,
         };
         let number = |n: usize| Value::Int(n as i128, Prim::Int);
-        Some(Ok(match name {
-            "trim_start" => self.str_value(s.trim_start()),
-            "trim_end" => self.str_value(s.trim_end()),
-            "capitalize" => self.str_value(&tm::capitalize(s)),
-            "title" => self.str_value(&tm::title(s)),
-            "is_blank" => Value::Bool(tm::is_blank(s)),
-            "words" => {
+        Ok(match op {
+            RtOp::StrLen => number(s.chars().count()),
+            RtOp::StrIsEmpty => Value::Bool(s.is_empty()),
+            RtOp::StrUpper => self.str_value(&s.to_uppercase()),
+            RtOp::StrLower => self.str_value(&s.to_lowercase()),
+            RtOp::StrTrim => self.str_value(s.trim()),
+            RtOp::StrContains => Value::Bool(
+                kavach_runtime_core::files::find_bytes(s.as_bytes(), text(0).as_bytes()).is_some(),
+            ),
+            RtOp::StrStartsWith => Value::Bool(s.starts_with(&text(0))),
+            RtOp::StrEndsWith => Value::Bool(s.ends_with(&text(0))),
+            RtOp::StrSplit => {
+                let sep = text(0);
+                if sep.is_empty() {
+                    return Err(self.panic("`split(\"\")` has no separator to split at: use `chars()` for the characters (spec 14.2)", span));
+                }
+                Value::List(Rc::new(s.split(&sep).map(|p| self.str_value(p)).collect()))
+            }
+            RtOp::StrRepeat => match args.first() {
+                Some(Value::Int(n, _)) => {
+                    let n = usize::try_from(*n).unwrap_or(0);
+                    // Big text costs time: one step of the test budget per
+                    // kilobyte (spec 11.9).
+                    if self.step_limit.is_some() {
+                        let kilobytes = s.len().saturating_mul(n) / 1024;
+                        self.steps = self.steps.saturating_add(kilobytes as u64);
+                        self.step(span)?;
+                    }
+                    match kavach_runtime_core::repeat(s, n) {
+                        Ok(text) => self.str_value(&text),
+                        Err(message) => return Err(self.panic(message, span)),
+                    }
+                }
+                _ => self.str_value(""),
+            },
+            RtOp::StrBytes => Value::Bytes(s.as_bytes().into()),
+            RtOp::StrReplace => self.str_value(&s.replace(&given(0), &given(1))),
+            RtOp::StrLines => Value::List(Rc::new(s.lines().map(|l| self.str_value(l)).collect())),
+            RtOp::StrChars => Value::List(Rc::new(s.chars().map(Value::Char).collect())),
+            RtOp::StrIndexOf => self.index_of(s, &given(0)),
+            RtOp::TextTrimStart => self.str_value(s.trim_start()),
+            RtOp::TextTrimEnd => self.str_value(s.trim_end()),
+            RtOp::TextCapitalize => self.str_value(&tm::capitalize(s)),
+            RtOp::TextTitle => self.str_value(&tm::title(s)),
+            RtOp::TextIsBlank => Value::Bool(tm::is_blank(s)),
+            RtOp::TextWords => {
                 let all = tm::words(s)
                     .into_iter()
                     .map(|w| self.str_value(w))
                     .collect();
                 Value::List(Rc::new(all))
             }
-            "last_index_of" => match tm::last_index_of(s, &text(0)) {
+            RtOp::TextLastIndexOf => match tm::last_index_of(s, &text(0)) {
                 Some(at) => number(at),
                 None => Value::None,
             },
-            "count" => number(tm::count(s, &text(0))),
-            "remove_prefix" => self.str_value(tm::remove_prefix(s, &text(0))),
-            "remove_suffix" => self.str_value(tm::remove_suffix(s, &text(0))),
-            "pad_left" | "pad_right" => {
+            RtOp::TextCount => number(tm::count(s, &text(0))),
+            RtOp::TextRemovePrefix => self.str_value(tm::remove_prefix(s, &text(0))),
+            RtOp::TextRemoveSuffix => self.str_value(tm::remove_suffix(s, &text(0))),
+            RtOp::TextPadLeft | RtOp::TextPadRight => {
                 let width = int(0).max(0);
                 if width > i128::from(tm::MOST_WIDTH) {
                     let why = format!("`{name}` takes a width from 0 to {}", tm::MOST_WIDTH);
-                    return Some(Err(self.panic(why, span)));
+                    return Err(self.panic(why, span));
                 }
                 let fill = match args.get(1) {
                     Some(Value::Char(c)) => *c,
                     _ => ' ',
                 };
-                self.str_value(&tm::pad(s, width as usize, fill, name == "pad_left"))
+                let left = op == RtOp::TextPadLeft;
+                self.str_value(&tm::pad(s, width as usize, fill, left))
             }
-            _ => return None,
-        }))
+            _ => return Err(self.panic(format!("text has no method `{name}`"), span)),
+        })
+    }
+
+    /// Where `part` first is in `s`, by characters, or `none`.
+    pub(crate) fn index_of(&self, s: &str, part: &str) -> Value<'a> {
+        match s.find(part) {
+            Some(byte) => Value::Int(s[..byte].chars().count() as i128, Prim::Int),
+            None => Value::None,
+        }
     }
 }

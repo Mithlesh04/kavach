@@ -4,10 +4,27 @@
 
 //! The name of every built-in method (spec 14.2), so tools such as code
 //! completion can list what a value has: [`crate::builtin_methods`] keeps
-//! the names the checker accepts for a type. A test below checks this
-//! list against the methods `builtins.rs` and `stdlib.rs` type.
+//! the names the checker accepts for a type. The catalog's names
+//! (`kavach_kir::catalog`) and those of the methods typed by hand, which
+//! a test below checks against the checker's match arms.
 
-pub(crate) const NAMES: &[&str] = &[
+use std::sync::OnceLock;
+
+/// Every built-in method's name, sorted.
+pub(crate) fn all() -> &'static [&'static str] {
+    static ALL: OnceLock<Vec<&'static str>> = OnceLock::new();
+    ALL.get_or_init(|| {
+        let catalog = kavach_kir::catalog::BUILTINS.iter().map(|b| b.name);
+        let mut all: Vec<&str> = NAMES.iter().copied().chain(catalog).collect();
+        all.sort_unstable();
+        all.dedup();
+        all
+    })
+}
+
+/// The methods typed by hand (`builtin_methods.rs`, `more_methods.rs`,
+/// `enums.rs`, `text_views.rs`).
+const NAMES: &[&str] = &[
     "abs",
     "accept",
     "accept_tls",
@@ -21,10 +38,9 @@ pub(crate) const NAMES: &[&str] = &[
     "bit_or",
     "bits",
     "bytes",
+    "call",
     "cancel",
-    "capitalize",
     "captures",
-    "chars",
     "checked_add",
     "checked_div",
     "checked_mul",
@@ -39,6 +55,7 @@ pub(crate) const NAMES: &[&str] = &[
     "contains_key",
     "count",
     "count_ones",
+    "crc32c",
     "div",
     "div_floor",
     "ends_with",
@@ -55,33 +72,24 @@ pub(crate) const NAMES: &[&str] = &[
     "get",
     "index_of",
     "insert",
-    "is_alphanumeric",
-    "is_blank",
-    "is_digit",
     "is_empty",
     "is_even",
     "is_finite",
     "is_full",
     "is_infinite",
-    "is_letter",
-    "is_lower",
     "is_match",
     "is_nan",
     "is_none",
     "is_odd",
     "is_some",
-    "is_upper",
-    "is_whitespace",
     "join",
     "join_multicast",
     "keys",
     "last",
-    "last_index_of",
     "leading_zeros",
     "leave_multicast",
     "len",
     "lines",
-    "lower",
     "map",
     "max",
     "max_by",
@@ -94,8 +102,6 @@ pub(crate) const NAMES: &[&str] = &[
     "near",
     "neg",
     "open_stream",
-    "pad_left",
-    "pad_right",
     "parallel_map",
     "peer",
     "peer_certificate",
@@ -111,9 +117,6 @@ pub(crate) const NAMES: &[&str] = &[
     "receive",
     "rem",
     "remove",
-    "remove_prefix",
-    "remove_suffix",
-    "repeat",
     "replace",
     "replace_all",
     "round",
@@ -131,7 +134,6 @@ pub(crate) const NAMES: &[&str] = &[
     "swap",
     "take",
     "text",
-    "title",
     "to_list",
     "to_string",
     "trailing_zeros",
@@ -142,13 +144,11 @@ pub(crate) const NAMES: &[&str] = &[
     "unwrap",
     "update",
     "update_with",
-    "upper",
     "value",
     "values",
     "view",
     "wait",
     "weak",
-    "words",
     "wrapping_add",
     "wrapping_mul",
     "wrapping_sub",
@@ -166,8 +166,11 @@ mod tests {
     fn arms(src: &str, name: &str) -> Vec<String> {
         let start = src.find(&format!("fn {name}(")).expect("the function");
         let body = &src[start..];
-        let end = body[1..]
-            .find("\n    pub(crate) fn ")
+        // To the next function, `pub(crate)` or not.
+        let end = ["\n    pub(crate) fn ", "\n    fn "]
+            .iter()
+            .filter_map(|f| body[1..].find(f))
+            .min()
             .map_or(body.len(), |e| e + 1);
         let mut out = Vec::new();
         for line in body[..end].lines() {
@@ -190,7 +193,7 @@ mod tests {
 
     #[test]
     fn every_built_in_method_is_listed() {
-        let found = arms(include_str!("builtin_methods.rs"), "builtin_method")
+        let found = arms(include_str!("builtin_methods.rs"), "core_method")
             .into_iter()
             .chain(arms(include_str!("more_methods.rs"), "more_methods"))
             .chain(arms(include_str!("enums.rs"), "enum_method"))

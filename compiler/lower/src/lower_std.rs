@@ -200,16 +200,6 @@ impl<'a> Lowerer<'a> {
     ) -> Option<Lowered<ir::Expr>> {
         let recv = values[0].ty;
         let shape = self.shapes.shape(recv).cloned();
-        if matches!(shape, Some(Shape::Str))
-            && let Some(e) = self.text_method(name, values.clone(), ty, line)
-        {
-            return Some(Ok(e));
-        }
-        if recv == Type::Char
-            && let Some(e) = self.char_check(name, values.clone(), ty, line)
-        {
-            return Some(Ok(e));
-        }
         if recv == Type::Bool
             && let Some(e) = self.bool_op(name, values.clone(), line)
         {
@@ -283,11 +273,6 @@ impl<'a> Lowerer<'a> {
             return Some(Ok(self.at(K::Block(Block { stmts, value }), ty, line)));
         }
         let op = match (shape, name) {
-            (Some(Shape::Str), "replace") => RtOp::StrReplace,
-            (Some(Shape::Str), "lines") => RtOp::StrLines,
-            (Some(Shape::Str), "split") => RtOp::StrSplit,
-            (Some(Shape::Str), "chars") => RtOp::StrChars,
-            (Some(Shape::Str), "index_of") => RtOp::StrIndexOf,
             (Some(Shape::List(_)), "join") => RtOp::ListJoin,
             (Some(Shape::List(_)), "sort") => RtOp::ListSort,
             (Some(Shape::List(_)), "index_of") => RtOp::ListIndexOf,

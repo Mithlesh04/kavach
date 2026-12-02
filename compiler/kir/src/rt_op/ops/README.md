@@ -2,6 +2,8 @@
 
 The built-in operations (`RtOp`), one list per family. `compiler/kir/build.rs` reads them in the order below and makes the `RtOp` enum and `RtOp::ALL` from them: an op's code, which native code passes to the runtime, is its place in these lists. Each op is a line `Name,`, after its doc comment (`///`). A new op goes at the end of its family's list.
 
+These lists are also the built-in catalog ([decision 0168](../../../../../docs/decisions/0168-one-built-in-catalog.md)). The indented lines under an op name the built-in methods it carries out, as Kavach writes types: `String.pad_left(Int, fill: Char) -> String`. A receiver's letters (`[T]`, `{K: V}`, `Shared<T>`) are its type arguments; other capital letters are types the call settles; `fill: Char` is given by name and has a default; `X ! E` can fail with `E`; no `->` gives nothing. Built-ins lowered without an op of their own go under a line `_,`. `build.rs` makes them into `kavach_kir::catalog`, which the checker, lowering and the interpreter read: a new built-in method is a line here and its runtime.
+
 The runtime entry that carries out an op is chosen by its name's first word (`RtOp::entry` in `../groups.rs`), not by its file.
 
 | File | Ops |

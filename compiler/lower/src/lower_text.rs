@@ -2,59 +2,61 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Text methods (spec 14.2) that each lower to one op: those that came
-//! from `std.text` (`capitalize`, `words`, padding, …) and those added
-//! with them. `pad_left` and `pad_right` fill with a space when `fill:`
-//! isn't given. Also a `Char`'s kind checks.
+//! Built-in methods the catalog gives an op (decision 0168,
+//! `kavach_kir::catalog`): one op each, with the few operands the
+//! catalog doesn't spell out. `pad_left` and `pad_right` fill with a
+//! space when `fill:` isn't given; a `Char`'s kind check passes which
+//! check; `s.contains(c)` with a `Char` passes its text.
 
 use crate::lower::Lowerer;
 use kavach_kir::RtOp;
-use kavach_kir::ir::{self, ExprKind as K, Type};
+use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
 use kavach_runtime_core::text_methods::CHAR_CHECKS;
 
 impl Lowerer<'_> {
-    /// `s.name(…)` on text, with `values` the text then the arguments;
-    /// `None` when `name` isn't one of these methods.
-    pub(crate) fn text_method(
-        &mut self,
-        name: &str,
-        mut values: Vec<ir::Expr>,
-        ty: Type,
-        line: u32,
-    ) -> Option<ir::Expr> {
-        let op = match name {
-            "trim_start" => RtOp::TextTrimStart,
-            "trim_end" => RtOp::TextTrimEnd,
-            "capitalize" => RtOp::TextCapitalize,
-            "title" => RtOp::TextTitle,
-            "is_blank" => RtOp::TextIsBlank,
-            "words" => RtOp::TextWords,
-            "last_index_of" => RtOp::TextLastIndexOf,
-            "count" => RtOp::TextCount,
-            "remove_prefix" => RtOp::TextRemovePrefix,
-            "remove_suffix" => RtOp::TextRemoveSuffix,
-            "pad_left" => RtOp::TextPadLeft,
-            "pad_right" => RtOp::TextPadRight,
+    /// The op the catalog has for built-in `name` of a receiver of type
+    /// `recv`, if it has one.
+    pub(crate) fn catalog_op(&self, recv: Type, name: &str) -> Option<RtOp> {
+        let recv = match (self.shapes.shape(recv), recv) {
+            (Some(Shape::Str), _) => "String",
+            (None, Type::Char) => "Char",
             _ => return None,
         };
-        if matches!(op, RtOp::TextPadLeft | RtOp::TextPadRight) && values.len() == 2 {
-            values.push(self.at(K::Char(' '), Type::Char, line));
-        }
-        Some(self.at(K::Rt(op, values), ty, line))
+        kavach_kir::catalog::op(recv, name)
     }
 
-    /// `c.is_digit()` and the other kind checks of a `Char` (spec 14.2,
-    /// *Characters*), with `values` the character; `None` when `name`
-    /// isn't one of them.
-    pub(crate) fn char_check(
+    /// `name(…)` carried out by `op`, with `values` the receiver then
+    /// the arguments.
+    pub(crate) fn catalog_call(
         &mut self,
+        op: RtOp,
         name: &str,
         mut values: Vec<ir::Expr>,
         ty: Type,
         line: u32,
-    ) -> Option<ir::Expr> {
-        let check = CHAR_CHECKS.iter().position(|n| *n == name)?;
-        values.push(self.at(K::Int(check as i128), Type::I64, line));
-        Some(self.at(K::Rt(RtOp::TextCharIs, values), ty, line))
+    ) -> ir::Expr {
+        match op {
+            RtOp::StrContains if values.len() == 2 && values[1].ty == Type::Char => {
+                let part = values.pop().expect("a part");
+                let text = self.str_type();
+                values.push(self.at(K::Format(vec![part]), text, line));
+            }
+            RtOp::TextPadLeft | RtOp::TextPadRight if values.len() == 2 => {
+                values.push(self.at(K::Char(' '), Type::Char, line));
+            }
+            RtOp::TextCharIs => {
+                let check = CHAR_CHECKS.iter().position(|n| *n == name).unwrap_or(0);
+                values.push(self.at(K::Int(check as i128), Type::I64, line));
+            }
+            _ => {}
+        }
+        // A method that changes its receiver gives back the changed value,
+        // which the caller stores (`lower_stmt.rs`).
+        let ty = if op.changes_receiver() {
+            values[0].ty
+        } else {
+            ty
+        };
+        self.at(K::Rt(op, values), ty, line)
     }
 }

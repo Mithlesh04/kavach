@@ -1621,6 +1621,7 @@ version = "0.2.0"
 dependencies = [
  "kavach-ast",
  "kavach-driver",
+ "kavach-kir",
  "kavach-parser",
  "kavach-resolver",
  "num-bigint",
@@ -1676,6 +1677,7 @@ dependencies = [
  "kavach-ast",
  "kavach-checker",
  "kavach-driver",
+ "kavach-kir",
  "kavach-resolver",
  "kavach-runtime-audio",
  "kavach-runtime-core",

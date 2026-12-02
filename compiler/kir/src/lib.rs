@@ -9,6 +9,7 @@
 
 pub mod borrows;
 pub mod c_abi;
+pub mod catalog;
 mod encode;
 pub mod ir;
 mod list_layout;

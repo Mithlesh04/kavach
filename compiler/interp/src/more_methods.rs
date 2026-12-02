@@ -72,15 +72,11 @@ impl<'a> Interp<'a> {
             _ => String::new(),
         };
         Some(match name {
-            "replace" => self.str_value(&s.replace(&text(0), &text(1))),
-            "lines" => Value::List(Rc::new(s.lines().map(|l| self.str_value(l)).collect())),
-            "chars" => Value::List(Rc::new(s.chars().map(Value::Char).collect())),
             // `s.view()`: all of it; a view is its text here (spec 2.18).
             "view" | "to_string" if args.is_empty() => self.str_value(s),
-            "index_of" | "find" => match s.find(&text(0)) {
-                Some(byte) => int(s[..byte].chars().count()),
-                None => Value::None,
-            },
+            // A view's `find` (spec 2.18); text's `index_of` is in the
+            // catalog.
+            "find" => self.index_of(s, &text(0)),
             _ => return None,
         })
     }

@@ -12,7 +12,8 @@ use kavach_ast::{Arg, Code, Expr, ExprKind, Span};
 impl Checker<'_> {
     /// Methods of built-in types, with fresh types for generic results.
     pub(crate) fn builtin_method(&mut self, recv: &Ty, name: &str) -> Option<MethodSig> {
-        self.core_method(recv, name)
+        self.catalog_method(recv, name)
+            .or_else(|| self.core_method(recv, name))
             .or_else(|| self.more_methods(recv, name))
             .or_else(|| self.enum_method(recv, name))
             .or_else(|| self.view_method(recv, name))
@@ -171,37 +172,6 @@ impl Checker<'_> {
                     _ => None,
                 }
             }
-            Ty::Prim(Prim::String) => match name {
-                "len" => sig(vec![], int),
-                "is_empty" => sig(vec![], boolean),
-                "upper" | "lower" | "trim" | "trim_start" | "trim_end" | "capitalize" | "title" => {
-                    sig(vec![], string)
-                }
-                "contains" | "starts_with" | "ends_with" => sig(vec![string], boolean),
-                "is_blank" => sig(vec![], boolean),
-                // `Comparable` (spec 2.16): below 0 when `s` comes first.
-                "compare" => sig(vec![string.clone()], int.clone()),
-                "words" => sig(vec![], list(string.clone())),
-                "last_index_of" => sig(vec![string], opt(int)),
-                "count" => sig(vec![string], int),
-                "remove_prefix" | "remove_suffix" => sig(vec![string.clone()], string),
-                // `fill` is a `Char`, a space when not given (spec 14.2).
-                "pad_left" | "pad_right" => Some(MethodSig {
-                    params: vec![int],
-                    ret: string,
-                    named: vec![("fill", Ty::Prim(Prim::Char))],
-                }),
-                "split" => sig(vec![string.clone()], list(string)),
-                "repeat" => sig(vec![int], string),
-                "bytes" => sig(vec![], Ty::Prim(Prim::Bytes)),
-                _ => None,
-            },
-            // Spec 14.2, *Characters*.
-            Ty::Prim(Prim::Char) => match name {
-                "is_digit" | "is_letter" | "is_alphanumeric" | "is_whitespace" | "is_upper"
-                | "is_lower" => sig(vec![], boolean),
-                _ => None,
-            },
             // Spec 2.13.
             Ty::Prim(Prim::Bytes) => {
                 let byte = Ty::Prim(Prim::UInt8);

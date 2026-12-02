@@ -1,13 +1,22 @@
 // RtOp, text: Text, numbers, regular expressions, panics, `std.base64` and `std.compress`. Read by `compiler/kir/build.rs`.
 StrLen,
+    String.len() -> Int
 StrIsEmpty,
+    String.is_empty() -> Bool
 StrUpper,
+    String.upper() -> String
 StrLower,
+    String.lower() -> String
 StrTrim,
+    String.trim() -> String
 StrContains,
+    String.contains(String) -> Bool
 StrStartsWith,
+    String.starts_with(String) -> Bool
 StrEndsWith,
+    String.ends_with(String) -> Bool
 StrRepeat,
+    String.repeat(Int) -> String
 WrappingAdd,
 WrappingSub,
 WrappingMul,
@@ -20,9 +29,13 @@ CheckedDiv,
 CheckedFits,
 /// More methods of text and lists (spec 14.2).
 StrReplace,
+    String.replace(String, String) -> String
 StrLines,
+    String.lines() -> [String]
 StrChars,
+    String.chars() -> [Char]
 StrIndexOf,
+    String.index_of(String) -> Int?
 StrSlice,
 MathSqrt,
 MathPow,
@@ -60,7 +73,9 @@ RegexReplace,
 RegexReplaceAll,
 RegexSplit,
 StrSplit,
+    String.split(String) -> [String]
 StrBytes,
+    String.bytes() -> Bytes
 /// A `Float`'s IEEE 754 bits and back (spec 14.2): the slot already
 /// holds them, so the runtime gives its operand back.
 FloatBits,
@@ -98,21 +113,43 @@ CompressDecode,
 /// on the text in `a` (owned): `b` a `String` (owned) or an `Int`, and
 /// for padding `c` the fill `Char`.
 TextTrimStart,
+    String.trim_start() -> String
 TextTrimEnd,
+    String.trim_end() -> String
 TextCapitalize,
+    String.capitalize() -> String
 TextTitle,
+    String.title() -> String
 TextIsBlank,
+    String.is_blank() -> Bool
 TextWords,
+    String.words() -> [String]
 TextLastIndexOf,
+    String.last_index_of(String) -> Int?
 TextCount,
+    String.count(String) -> Int
 TextRemovePrefix,
+    String.remove_prefix(String) -> String
 TextRemoveSuffix,
+    String.remove_suffix(String) -> String
 TextPadLeft,
+    String.pad_left(Int, fill: Char) -> String
 TextPadRight,
+    String.pad_right(Int, fill: Char) -> String
 /// A `Char`'s kind check (spec 14.2, *Characters*): the character's
 /// code point in `a`, and in `b` the check's place in
 /// `kavach_runtime_core::text_methods::CHAR_CHECKS`.
 TextCharIs,
+    Char.is_digit() -> Bool
+    Char.is_letter() -> Bool
+    Char.is_alphanumeric() -> Bool
+    Char.is_whitespace() -> Bool
+    Char.is_upper() -> Bool
+    Char.is_lower() -> Bool
+// Lowered without an op of its own: as a number's `compare`
+// (`compiler/lower/src/lower_ops.rs`).
+_,
+    String.compare(String) -> Int
 /// `s[a:b:step]` (spec 2.19): the text, and a list of the slice's four
 /// words, as `ListSlicePart`; by characters.
 StrSlicePart,

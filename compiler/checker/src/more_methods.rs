@@ -194,13 +194,6 @@ impl Checker<'_> {
                 "bit_not" => sig(vec![], boolean),
                 _ => None,
             },
-            Ty::Prim(Prim::String) => match name {
-                "replace" => sig(vec![string.clone(), string.clone()], string),
-                "lines" => sig(vec![], list(string)),
-                "chars" => sig(vec![], list(Ty::Prim(Prim::Char))),
-                "index_of" => sig(vec![string], opt(int)),
-                _ => None,
-            },
             Ty::List(t) => {
                 let t = (**t).clone();
                 let item = self.inf.resolve(&t);

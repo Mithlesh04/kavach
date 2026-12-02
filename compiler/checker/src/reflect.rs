@@ -163,7 +163,7 @@ impl Checker<'_> {
     fn type_rows(&mut self, ty: &Ty) -> Vec<Row> {
         let mut rows = Vec::new();
         let ty = self.inf.resolve(ty);
-        for name in crate::method_names::NAMES {
+        for name in crate::method_names::all() {
             if let Some(m) = self.builtin_method(&ty, name) {
                 let names = (b'a'..=b'z').map(|c| (c as char).to_string());
                 let mut params: Vec<(String, String)> = names

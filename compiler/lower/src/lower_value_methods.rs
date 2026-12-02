@@ -42,28 +42,11 @@ impl<'a> Lowerer<'a> {
                 line,
             });
         }
+        // Text and the others the catalog gives an op (decision 0168).
+        if let Some(op) = self.catalog_op(values[0].ty, name) {
+            return Ok(self.catalog_call(op, name, values, ty, line));
+        }
         let op = match (shape, name) {
-            (Some(Shape::Str), "len") => RtOp::StrLen,
-            (Some(Shape::Str), "is_empty") => RtOp::StrIsEmpty,
-            (Some(Shape::Str), "upper") => RtOp::StrUpper,
-            (Some(Shape::Str), "lower") => RtOp::StrLower,
-            (Some(Shape::Str), "trim") => RtOp::StrTrim,
-            (Some(Shape::Str), "contains") => {
-                // `s.contains(c)` with a `Char`: its text (spec 14.2).
-                let part = values.pop().expect("a part");
-                values.push(match part.ty {
-                    Type::Char => ir::Expr {
-                        kind: K::Format(vec![part]),
-                        ty: self.str_type(),
-                        line,
-                    },
-                    _ => part,
-                });
-                RtOp::StrContains
-            }
-            (Some(Shape::Str), "starts_with") => RtOp::StrStartsWith,
-            (Some(Shape::Str), "ends_with") => RtOp::StrEndsWith,
-            (Some(Shape::Str), "repeat") => RtOp::StrRepeat,
             (Some(Shape::List(_)), "enumerate") if values.len() == 1 => {
                 let list = values.pop().expect("the list");
                 return Ok(self.enumerated(list, ty, line));
@@ -108,7 +91,6 @@ impl<'a> Lowerer<'a> {
                 RtOp::ChanTryPut
             }
             (Some(Shape::Channel(_)), "close") => RtOp::ChanClose,
-            (Some(Shape::Str), "bytes") => RtOp::StrBytes,
             (Some(Shape::Bytes), "len") => RtOp::BytesLen,
             (Some(Shape::Socket), "accept") => RtOp::NetAccept,
             (Some(Shape::Socket), "address") => RtOp::NetAddress,

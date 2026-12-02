@@ -18,6 +18,7 @@ mod ask_calls;
 mod builtin_methods;
 mod builtins;
 mod c_functions;
+mod catalog;
 mod call_args;
 mod calls;
 mod cap_parts;
@@ -294,7 +295,7 @@ pub struct Checked {
 /// such as code completion.
 pub fn builtin_methods(t: &Ty, resolution: &Resolution) -> Vec<&'static str> {
     let mut checker = checker::Checker::new(resolution, Options::default());
-    method_names::NAMES
+    method_names::all()
         .iter()
         .copied()
         .filter(|name| checker.builtin_method(t, name).is_some())

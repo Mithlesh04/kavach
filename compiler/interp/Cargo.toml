@@ -22,6 +22,8 @@ kavach-runtime-matrix = { path = "../../runtime/matrix" }
 kavach-runtime-gpu = { path = "../../runtime/gpu" }
 kavach-ast = { path = "../ast" }
 kavach-checker = { path = "../checker" }
+# The built-in catalog (decision 0168).
+kavach-kir = { path = "../kir" }
 kavach-driver = { path = "../driver" }
 kavach-resolver = { path = "../resolver" }
 

@@ -64,7 +64,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_power.rs` | `a ** b` (spec 1.8): floats through `math.pow`'s op, whole numbers through `IntPow`, which panics when the result doesn't fit |
 | `src/lower_ops.rs` | The operator interfaces' methods on numbers and text (spec 2.16): a generic `a + b` is one instruction in each copy |
 | `src/lower_convert.rs` | `Int(text)` and the other conversions from text (spec 2.1): a checked literal becomes its value, other text is read while running |
-| `src/lower_text.rs` | Text methods that are one op each: `capitalize`, `words`, padding and the rest (spec 14.2) |
+| `src/lower_text.rs` | Built-in methods the catalog gives an op (decision 0168): finding the op, and the operands the catalog doesn't spell out |
 | `src/lower_views.rs` | Text views and builders (spec 2.18): text in native code for now; a builder's `push` grows it in place, `insert`, `replace` and `remove` join the parts around the change |
 | `src/lower_ext.rs` | A method's `self` type, and methods added to lists, maps, sets and rings with `extend<T> [T]` (spec 2.5), made once per item type |
 | `src/lower_consts.rs` | Module constants (spec 1.13): a function each, called at each read and all at the program's start |

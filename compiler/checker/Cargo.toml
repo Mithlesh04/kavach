@@ -10,6 +10,8 @@ publish = false
 [dependencies]
 kavach-ast = { path = "../ast" }
 kavach-resolver = { path = "../resolver" }
+# The built-in catalog (decision 0168).
+kavach-kir = { path = "../kir" }
 # Constants worked out exactly (decision 0041).
 num-bigint = "0.4"
 

@@ -10,7 +10,6 @@ use crate::ops::{fits, int_range};
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{BinaryOp, Span};
 use kavach_checker::Prim;
-use kavach_runtime_core::text_methods as tm;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -186,9 +185,6 @@ impl<'a> Interp<'a> {
         if let Value::Bytes(b) = &recv {
             return self.bytes_method(b, name, &args, span);
         }
-        if let (Value::Str(s), "bytes") = (&recv, name) {
-            return Ok(Value::Bytes(s.as_bytes().into()));
-        }
         if let (Value::Task(t), "wait") = (&recv, name) {
             return self.wait_task(t, None, span);
         }
@@ -213,17 +209,9 @@ impl<'a> Interp<'a> {
             (Value::Channel(c, Some(_)), "take") => return self.channel_take(c, None, span),
             _ => {}
         }
-        // A `Char`'s kind checks (spec 14.2, *Characters*).
-        if let Value::Char(c) = &recv
-            && let Some(i) = tm::CHAR_CHECKS.iter().position(|n| *n == name)
-        {
-            return Ok(Value::Bool(tm::char_check(*c, i)));
-        }
-        // Text methods that came from `std.text` (spec 14.2).
-        if let Value::Str(s) = &recv
-            && let Some(v) = self.text_method(&s.clone(), name, &args, span)
-        {
-            return v;
+        // Text and the others the catalog gives an op (decision 0168).
+        if let Some(op) = crate::text_methods::catalog_op(&recv, name) {
+            return self.catalog_call(op, &recv, name, &args, span);
         }
         if let Some(v) = self.more_method(&recv, name, &args, span)? {
             return Ok(v);
@@ -393,44 +381,10 @@ impl<'a> Interp<'a> {
         })
     }
 
+    /// `s.compare(t)` (spec 2.16), and a panic for any other name.
     fn string_method(&mut self, s: &str, name: &str, arg: &Value<'a>, span: Span) -> Eval<'a> {
-        let text = || arg.display();
         Ok(match name {
-            "len" => Value::Int(s.chars().count() as i128, Prim::Int),
-            "is_empty" => Value::Bool(s.is_empty()),
-            "upper" => self.str_value(&s.to_uppercase()),
-            "lower" => self.str_value(&s.to_lowercase()),
-            "trim" => self.str_value(s.trim()),
-            "contains" => Value::Bool(
-                kavach_runtime_core::files::find_bytes(s.as_bytes(), text().as_bytes()).is_some(),
-            ),
-            "starts_with" => Value::Bool(s.starts_with(&text())),
-            "compare" => Value::Int(s.cmp(text().as_str()) as i8 as i128, Prim::Int),
-            "ends_with" => Value::Bool(s.ends_with(&text())),
-            "split" => {
-                let sep = text();
-                if sep.is_empty() {
-                    return Err(self.panic("`split(\"\")` has no separator to split at: use `chars()` for the characters (spec 14.2)", span));
-                }
-                Value::List(Rc::new(s.split(&sep).map(|p| self.str_value(p)).collect()))
-            }
-            "repeat" => match arg {
-                Value::Int(n, _) => {
-                    let n = usize::try_from(*n).unwrap_or(0);
-                    // Big text costs time: one step of the test budget per
-                    // kilobyte (spec 11.9).
-                    if self.step_limit.is_some() {
-                        let kilobytes = s.len().saturating_mul(n) / 1024;
-                        self.steps = self.steps.saturating_add(kilobytes as u64);
-                        self.step(span)?;
-                    }
-                    match kavach_runtime_core::repeat(s, n) {
-                        Ok(text) => self.str_value(&text),
-                        Err(message) => return Err(self.panic(message, span)),
-                    }
-                }
-                _ => self.str_value(""),
-            },
+            "compare" => Value::Int(s.cmp(arg.display().as_str()) as i8 as i128, Prim::Int),
             _ => return Err(self.panic(format!("text has no method `{name}`"), span)),
         })
     }
