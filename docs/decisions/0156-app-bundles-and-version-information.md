@@ -28,7 +28,7 @@ A maintainer was away and asked for the choices to be made and recorded for revi
 ## Consequences
 
 - An app built with Kavach shows its name, version and company in Explorer, and can be put in a Linux menu or the macOS Applications folder, with nothing else installed.
-- The bundle code is plain file writing (`compiler/backend/cranelift/src/bundle.rs`), so unit tests check the Linux and macOS files on any system. The macOS bundle has not been opened on a Mac yet, and the Linux one not on a Linux desktop.
+- The bundle code is plain file writing (`compiler/link/src/bundle.rs`), so unit tests check the Linux and macOS files on any system. The macOS bundle has not been opened on a Mac yet, and the Linux one not on a Linux desktop.
 - Not done: signing (macOS and Windows), notarizing, an icon with several sizes, AppImage, Flatpak and `.deb` packages, and a Windows installer. Each waits for a need, and is listed in chapter 10's open questions.
 
 ## Alternatives considered

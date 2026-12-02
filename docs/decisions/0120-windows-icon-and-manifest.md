@@ -11,7 +11,7 @@ A game or desktop tool built with `kavach build` showed Windows' default icon, a
 
 - `kavach build` on Windows writes a resource file (`.res`) and gives it to the linker with the program. It always holds a manifest: run as the user who starts it, per-monitor DPI awareness, long paths, Windows 10 and later.
 - With `[build] icon = "file.png"` in `kavach.toml` it also holds the icon. Windows has read PNG icons since Vista, so the PNG goes in as it is: an icon resource and the group that names it. The PNG is checked: its signature, and a size of at most 256 × 256.
-- The `.res` format is written by Kavach's own code (`compiler/backend/cranelift/src/resources.rs`), so no Windows SDK and no new dependency is needed; `link.exe` turns it into the executable's resources.
+- The `.res` format is written by Kavach's own code (`compiler/link/src/resources.rs`), so no Windows SDK and no new dependency is needed; `link.exe` turns it into the executable's resources.
 
 ## Consequences
 

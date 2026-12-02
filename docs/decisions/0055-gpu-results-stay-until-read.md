@@ -21,7 +21,7 @@ for _ in 0..100 {
 print(xs[7])                    // the one copy back
 ```
 
-- The compiler does it (`compiler/kir/src/gpu_stay.rs`). A local that a GPU `map` sets gets a fetch before every other read of it. The fetch is one call, and does nothing for a list already on the CPU. A `map` of the local reads it on the GPU, with no fetch.
+- The compiler does it (`compiler/passes/src/gpu_stay.rs`). A local that a GPU `map` sets gets a fetch before every other read of it. The fetch is one call, and does nothing for a list already on the CPU. A `map` of the local reads it on the GPU, with no fetch.
 - A loop that reads such a local but doesn't set it gets one fetch before the loop, not one each round.
 - **Panics stay where they are.** A `map` still waits for the GPU, but reads back only the 20 bytes of its stop flag, not the list. A panic is reported at the `map`, with the line inside the `gpu fn`, as before.
 - The runtime keeps up to four lists in GPU memory (`runtime/native/src/rt_gpu.rs`). To make room, it copies a list back first, unless nothing else holds it.
