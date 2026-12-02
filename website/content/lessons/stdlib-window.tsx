@@ -10,7 +10,10 @@ import { ModuleTable } from "./spec-table";
 // The examples open real windows, so this site shows them from the spec
 // and runs only the ones the compiler refuses.
 
-const FILE = "14-standard-library/22-window.md";
+const DIR = "14-standard-library/22-window";
+const FILE = `${DIR}/README.md`;
+const WAKING = `${DIR}/01-waking.md`;
+const TEXT = `${DIR}/02-text-input.md`;
 
 export const windowDoc: LessonDoc = {
   lead: "std.window opens windows on the screen and reads the keyboard, mouse, touch and gamepad input that comes to them: the start of games, tools, charts and user interfaces.",
@@ -46,14 +49,14 @@ export const windowDoc: LessonDoc = {
         window.
       </P>
       <H2>Every function and method</H2>
-      <ModuleTable file="22-window.md" number="14.22" first="Function or method" />
+      <ModuleTable file={FILE} number="14.22" first="Function or method" />
       <H2>Events</H2>
       <P>
         <C>Event</C> is a union. The variants from <C>Key</C> on come only after <C>listen_input()</C>, which
         needs <C>Input</C>. Gamepad events come to every window that listens to input; see{" "}
         <Link href="/docs/standard-library/gamepads/">Gamepads</Link>:
       </P>
-      <ModuleTable file="22-window.md" number="14.22" first="`Event`" />
+      <ModuleTable file={FILE} number="14.22" first="`Event`" />
       <Note>
         <C>Key</C> names a key&apos;s place, not its letter: <C>KeyW</C> is the same key on every keyboard layout, as a
         game wants. For text a person types, read <C>Text</C>, which follows their layout.
@@ -69,7 +72,7 @@ export const windowDoc: LessonDoc = {
         while nothing does. Other tasks run while it waits. When one of them has something to show, it calls{" "}
         <C>win.wake()</C>, and the waiting <C>events()</C> gives <C>Woken</C>:
       </P>
-      <SpecCode file={FILE} number="14.22.1" text={'window.open("Clock"'} />
+      <SpecCode file={WAKING} number="14.22.1" text={'window.open("Clock"'} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>wake()</C> may be called from any task, even one on another core. On a closed window it does nothing.</li>
         <li>Several wakes before the events are taken give one <C>Woken</C>, and several <C>Redraw</C>s give one: each means &quot;look again&quot;, not how many times.</li>
@@ -83,7 +86,7 @@ export const windowDoc: LessonDoc = {
         double clicks, and the text an input method composes before it is typed. All of it comes in the one{" "}
         <C>Event</C> stream:
       </P>
-      <SpecCode file={FILE} number="14.22.2" text={"fn edit(box: TextBox, e: Event)"} />
+      <SpecCode file={TEXT} number="14.22.2" text={"fn edit(box: TextBox, e: Event)"} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><strong className="text-ink">Places and names.</strong> <C>key</C> is the key&apos;s place, for games and shortcuts by place. <C>name</C> is what the keyboard layout makes of it, for shortcuts by letter: Ctrl+Z is the key named <C>z</C>, wherever the layout puts it. Typed text comes as <C>Text</C>, never from <C>name</C>.</li>
         <li><strong className="text-ink">Repeats.</strong> A held key gives <C>Key</C> events with <C>repeat</C> true, with no key-up between them, and a <C>Text</C> each time when it types.</li>
@@ -109,8 +112,8 @@ export const windowDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.22 · std.window" />
-        <SrcRef file={`docs/spec/${FILE}`} label="spec 14.22.1 · waking" />
-        <SrcRef file={`docs/spec/${FILE}`} label="spec 14.22.2 · text input" />
+        <SrcRef file={`docs/spec/${WAKING}`} label="spec 14.22.1 · waking" />
+        <SrcRef file={`docs/spec/${TEXT}`} label="spec 14.22.2 · text input" />
         <SrcRef file="tests/conformance/14-standard-library/windows-open-or-say-why.kav" label="open, tested" />
         <SrcRef file="tests/conformance/14-standard-library/window-input-needs-input.kav" label="Input, tested" />
         <SrcRef file="stdlib/window/window.kav" line={187} symbol="set_text_input" />

@@ -15,7 +15,7 @@ import { ModuleTable, Table } from "./spec-table";
 // nothing runs them. The dropped-files sample runs: it makes its events
 // by hand and opens no window.
 
-const FILE = "14-standard-library/22-window.md";
+const FILE = "14-standard-library/22-window/03-windows-for-applications.md";
 const TESTS = "tests/conformance/14-standard-library";
 const STD = "stdlib/window/window.kav";
 const RT = "runtime/window/src";
