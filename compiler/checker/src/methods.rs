@@ -151,7 +151,8 @@ impl Checker<'_> {
             r => self.collection_ext(r, &name.name),
         };
         if let Some((sig, subst)) = found {
-            self.method_calls.extend(sig.def.map(|d| (name.span.start, d)));
+            self.method_calls
+                .extend(sig.def.map(|d| (name.span.start, d)));
             if let Ty::Adt(owner, _) = &recv {
                 self.check_method_access(*owner, &sig, name);
                 let n = (self.chosen.get(&(name.span.start, name.span.end)).cloned())

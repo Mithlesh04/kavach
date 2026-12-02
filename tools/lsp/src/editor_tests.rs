@@ -347,7 +347,10 @@ fn a_method_call_is_a_use_of_its_method() {
         ],
     );
     assert_eq!(found[0]["uri"], p.uri("src/main.kav"));
-    assert_eq!(found[0]["range"]["start"], json!({"line": 3, "character": 7}));
+    assert_eq!(
+        found[0]["range"]["start"],
+        json!({"line": 3, "character": 7})
+    );
     let hover = found[1]["contents"]["value"].as_str().unwrap_or("");
     for part in ["fn label(self) -> String", "1 use"] {
         assert!(hover.contains(part), "{part} in {hover}");
@@ -356,7 +359,9 @@ fn a_method_call_is_a_use_of_its_method() {
         .map(|l| &l["range"]["start"]["line"])
         .collect();
     assert_eq!(lines, [3, 10], "the declaration, then the call");
-    let edits = found[3]["changes"][p.uri("src/main.kav")].as_array().unwrap();
+    let edits = found[3]["changes"][p.uri("src/main.kav")]
+        .as_array()
+        .unwrap();
     assert_eq!(edits.len(), 2, "{}", found[3]);
     assert_eq!(found[4][0]["name"], "label");
     let calls = p.ask(

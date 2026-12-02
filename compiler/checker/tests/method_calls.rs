@@ -72,7 +72,10 @@ fn each_method_call_records_the_method_it_reached() {
     let asked_area = declared("fn area(self) -> Int\n");
     assert_eq!(reached("sq.area()", 3), Some(own_area));
     assert_eq!(reached("Square.make(3)", 7), Some(declared("fn make(")));
-    assert_eq!(reached("Door.Open.label()", 10), Some(declared("fn label(")));
+    assert_eq!(
+        reached("Door.Open.label()", 10),
+        Some(declared("fn label("))
+    );
     assert_eq!(reached("n.twice()", 2), Some(declared("fn twice(")));
     assert_eq!(reached("shape.area()", 6), Some(asked_area));
     assert_eq!(reached("item.area()", 5), Some(asked_area));
