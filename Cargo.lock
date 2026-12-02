@@ -1729,6 +1729,8 @@ dependencies = [
  "kavach-ast",
  "kavach-checker",
  "kavach-driver",
+ "kavach-kir",
+ "kavach-lexer",
  "kavach-parser",
  "kavach-pipeline",
  "kavach-resolver",

@@ -8,15 +8,22 @@
 //! declared. It uses the same compiler driver as the CLI, so the
 //! messages are the same everywhere.
 
+mod answers;
+mod builtins;
+mod calls;
 mod checking;
 mod complete;
+mod decl;
 mod deprecated;
 mod diagnostics;
 mod fixes;
+mod hover;
+mod imports;
 mod names;
 mod navigate;
 mod position;
 mod quick;
+mod rename;
 mod rpc;
 mod suggest;
 mod tokens;
@@ -163,6 +170,11 @@ impl Server {
                         "completionProvider": {"triggerCharacters": ["."]},
                         "semanticTokensProvider": {"legend": tokens::legend(), "full": true},
                         "codeActionProvider": true,
+                        "referencesProvider": true,
+                        "documentLinkProvider": {"resolveProvider": false},
+                        "codeLensProvider": {"resolveProvider": false},
+                        "callHierarchyProvider": true,
+                        "renameProvider": {"prepareProvider": true},
                     },
                     "serverInfo": {"name": "kavach", "version": env!("CARGO_PKG_VERSION")},
                 }))
@@ -171,11 +183,11 @@ impl Server {
                 self.shut_down = true;
                 Ok(Value::Null)
             }
-            "textDocument/hover" | "textDocument/definition" => Ok(self.navigate(method, params)),
-            "textDocument/completion" => Ok(self.complete(params)),
             "textDocument/semanticTokens/full" => Ok(self.tokens(params)),
             "textDocument/codeAction" => Ok(self.code_actions(params)),
-            _ => Err((-32601, format!("unknown method `{method}`"))),
+            // Hover, definition, completion and the others (`answers.rs`).
+            _ => (self.answer(method, params))
+                .unwrap_or_else(|| Err((-32601, format!("unknown method `{method}`")))),
         }
     }
 
@@ -385,56 +397,6 @@ impl Server {
         out
     }
 
-    /// Hover or go to definition in an open, saved document: from the
-    /// same compile as its diagnostics.
-    fn navigate(&self, method: &str, params: &Value) -> Value {
-        let uri = params["textDocument"]["uri"].as_str().unwrap_or("");
-        let at = &params["position"];
-        let Some(doc) = self.docs.get(uri) else {
-            return Value::Null;
-        };
-        let Some(path) = &doc.path else {
-            return Value::Null;
-        };
-        let checked = self.checked(path, &doc.text);
-        let compiled = &checked.0;
-        if method == "textDocument/hover" {
-            return navigate::hover(compiled, path, &doc.text, at);
-        }
-        match navigate::definition(compiled, path, &doc.text, at) {
-            Some((file, range)) => {
-                let file_uri = match self.open(&file) {
-                    _ if file == *path => uri.to_string(),
-                    Some((u, _)) => u.clone(),
-                    None => uri::from_path(&file),
-                };
-                json!({"uri": file_uri, "range": range})
-            }
-            None => Value::Null,
-        }
-    }
-
-    /// Code completion in an open, saved document.
-    fn complete(&self, params: &Value) -> Value {
-        let uri = params["textDocument"]["uri"].as_str().unwrap_or("");
-        let Some(doc) = self.docs.get(uri) else {
-            return Value::Null;
-        };
-        let Some(path) = &doc.path else {
-            return Value::Null;
-        };
-        let check = |text: &str| {
-            diagnostics::check(
-                path,
-                text,
-                |p| self.open(p).map(|(_, d)| d.text.clone()),
-                None,
-            )
-            .0
-        };
-        complete::complete(path, &doc.text, &params["position"], check)
-    }
-
     /// Semantic tokens for an open, saved document (`tokens.rs`).
     fn tokens(&self, params: &Value) -> Value {
         let uri = params["textDocument"]["uri"].as_str().unwrap_or("");
@@ -461,6 +423,8 @@ fn publish(uri: &str, diagnostics: Vec<Value>) -> Value {
     })
 }
 
+#[cfg(test)]
+mod editor_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

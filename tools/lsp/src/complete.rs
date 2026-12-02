@@ -3,32 +3,76 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Code completion. After a `.`, the fields and methods of what is before
-//! it; anywhere else, the names in scope: the program's declarations, the
-//! enclosing function's parameters and the locals before the cursor, and
-//! the built-ins. Only those starting with what is typed so far.
+//! it, or a module's `pub` names; on a `use` line, modules and their names
+//! (`imports.rs`); anywhere else, the names in scope: the module's
+//! declarations and imports, the enclosing function's parameters and the
+//! locals before the cursor, and the built-ins, then the `pub` names of
+//! other modules, which add their `use` line when picked. A name matches
+//! when it has the letters typed, in order (`tot` finds `order_total`);
+//! locals come first. Each item has its signature or type, and its docs.
 //!
 //! A half-typed `order.` doesn't parse, so it is checked without the `.`
 //! and what follows it on the line: then `order` has a type.
 
+use crate::decl::{Index, shown};
+use crate::imports;
 use crate::position::offset;
 use kavach_ast::{FnDecl, ItemKind, TypeBody, TypeKind};
 use kavach_checker::Ty;
 use kavach_driver::Compiled;
-use kavach_resolver::DefKind;
+use kavach_resolver::{DefId, DefKind};
 use serde_json::{Value, json};
 
 /// LSP completion item kinds.
 const METHOD: u64 = 2;
 const FUNCTION: u64 = 3;
 const FIELD: u64 = 5;
-const VARIABLE: u64 = 6;
+pub(crate) const VARIABLE: u64 = 6;
 const CLASS: u64 = 7;
 const INTERFACE: u64 = 8;
-const MODULE: u64 = 9;
+pub(crate) const MODULE: u64 = 9;
 const ENUM_MEMBER: u64 = 20;
+const CONSTANT: u64 = 21;
 
-fn item(label: &str, kind: u64) -> Value {
+pub(crate) fn item(label: &str, kind: u64) -> Value {
     json!({"label": label, "kind": kind})
+}
+
+/// The completion kind of a declaration of `kind`, for names other than
+/// locals and built-ins.
+pub(crate) fn kind_of(kind: DefKind) -> Option<u64> {
+    Some(match kind {
+        DefKind::Fn => FUNCTION,
+        DefKind::Type | DefKind::Agent | DefKind::Literal => CLASS,
+        DefKind::Variant { .. } => ENUM_MEMBER,
+        DefKind::Interface | DefKind::Capability => INTERFACE,
+        DefKind::Import | DefKind::Module => MODULE,
+        DefKind::Local { .. } => CONSTANT,
+        _ => return None,
+    })
+}
+
+/// Item `label` for definition `def`, with its signature and docs.
+pub(crate) fn described(c: &Compiled, index: &Index, def: DefId, kind: u64) -> Value {
+    let mut out = item(&c.resolution.defs[def].name, kind);
+    if let Some(s) = shown(c, index, def) {
+        // A signature on one line; a type by its first line.
+        out["detail"] = match s.code.contains('{') {
+            true => s.code.lines().next().unwrap_or("").into(),
+            false => s
+                .code
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ")
+                .into(),
+        };
+        if !s.docs.is_empty() {
+            out["documentation"] = json!({"kind": "markdown", "value": s.docs});
+        }
+    } else if let Some(ty) = c.local_types.get(&def) {
+        out["detail"] = crate::hover::show(c, ty).into();
+    }
+    out
 }
 
 /// `textDocument/completion` at `at` in `text`, the file at `path`;
@@ -42,30 +86,75 @@ pub fn complete(path: &str, text: &str, at: &Value, check: impl Fn(&str) -> Comp
             .len();
     let prefix = &before[cursor - typed..];
     let head = &before[..cursor - typed];
-    let items = match head.strip_suffix('.') {
-        Some(receiver) => {
-            let line_end = text[cursor..].find('\n').map_or(text.len(), |i| cursor + i);
-            let without = format!("{receiver}{}", &text[line_end..]);
-            members(&check(&without), path, receiver.len())
+    let line_start = head.rfind('\n').map_or(0, |i| i + 1);
+    let line_end = text[cursor..].find('\n').map_or(text.len(), |i| cursor + i);
+    let items = if let Some(written) = imports::use_line(&head[line_start..]) {
+        // A half-written `use` doesn't parse: checked without it.
+        let without = format!("{}{}", &text[..line_start], &text[line_end..]);
+        imports::after_use(&check(&without), written)
+    } else {
+        match head.strip_suffix('.') {
+            Some(receiver) => {
+                let without = format!("{receiver}{}", &text[line_end..]);
+                let c = check(&without);
+                imports::module_members(&c, path, receiver)
+                    .unwrap_or_else(|| members(&c, path, receiver.len()))
+            }
+            None => {
+                let c = check(text);
+                let mut all = names(&c, path, cursor - typed);
+                all.extend(imports::auto(&c, path, cursor - typed));
+                all
+            }
         }
-        None => names(&check(text), path, cursor - typed),
     };
     let mut seen = std::collections::HashSet::new();
     let items: Vec<Value> = items
         .into_iter()
         .filter(|i| {
             let label = i["label"].as_str().unwrap_or("");
-            label.starts_with(prefix) && seen.insert(label.to_string())
+            matches(prefix, label) && seen.insert(label.to_string())
+        })
+        .map(|mut i| {
+            // Locals first, other modules' names last.
+            let rank = match (i["kind"].as_u64(), i.get("additionalTextEdits")) {
+                (_, Some(_)) => 2,
+                (Some(VARIABLE), _) => 0,
+                _ => 1,
+            };
+            i["sortText"] = format!("{rank}{}", i["label"].as_str().unwrap_or("")).into();
+            i
         })
         .collect();
     json!({"isIncomplete": false, "items": items})
 }
 
+/// Whether `label` has the letters of `typed` in order, in any case, the
+/// first one starting a word of it: `tot` matches `order_total`, but `do`
+/// doesn't match `random`.
+fn matches(typed: &str, label: &str) -> bool {
+    let Some(first) = typed.chars().next() else {
+        return true;
+    };
+    let chars: Vec<char> = label.chars().collect();
+    let starts = (0..chars.len()).filter(|&i| {
+        let at_word = i == 0 || chars[i - 1] == '_' || chars[i].is_uppercase();
+        at_word && chars[i].to_lowercase().eq(first.to_lowercase())
+    });
+    starts.into_iter().any(|i| {
+        let mut rest = chars[i + 1..].iter().flat_map(|c| c.to_lowercase());
+        (typed.chars().skip(1))
+            .flat_map(char::to_lowercase)
+            .all(|t| rest.any(|l| l == t))
+    })
+}
+
 /// Where byte `at` of the file at `path` is in the combined source.
-fn global(c: &Compiled, path: &str, at: usize) -> Option<u32> {
-    let file = c.files.iter().find(|f| {
-        f.path == path || std::fs::canonicalize(&f.path).ok() == std::fs::canonicalize(path).ok()
-    })?;
+pub(crate) fn global(c: &Compiled, path: &str, at: usize) -> Option<u32> {
+    let file = c
+        .files
+        .iter()
+        .find(|f| crate::navigate::same_file(&f.path, path))?;
     Some(file.start + at as u32)
 }
 
@@ -92,9 +181,13 @@ fn members(c: &Compiled, path: &str, end: usize) -> Vec<Value> {
     };
     let mut out: Vec<Value> = c
         .field_types
-        .keys()
-        .filter(|(d, _)| d == def)
-        .map(|(_, name)| item(name, FIELD))
+        .iter()
+        .filter(|((d, _), _)| d == def)
+        .map(|((_, name), ty)| {
+            let mut i = item(name, FIELD);
+            i["detail"] = crate::hover::show(c, ty).into();
+            i
+        })
         .collect();
     out.sort_by(|a, b| a["label"].as_str().cmp(&b["label"].as_str()));
     let declared = c.resolution.defs[*def].span.map(|s| s.start);
@@ -119,7 +212,12 @@ fn members(c: &Compiled, path: &str, end: usize) -> Vec<Value> {
             if let ItemKind::Fn(f) = &m.kind
                 && has_self(f)
             {
-                out.push(item(&f.name.name, METHOD));
+                let mut i = item(&f.name.name, METHOD);
+                let sig = &c.src[f.name.span.start as usize..];
+                let end = f.body.as_ref().map_or(m.span.end, |b| b.span.start);
+                let sig = &sig[..(end - f.name.span.start) as usize];
+                i["detail"] = sig.split_whitespace().collect::<Vec<_>>().join(" ").into();
+                out.push(i);
             }
         }
     }
@@ -169,10 +267,14 @@ fn names(c: &Compiled, path: &str, at: usize) -> Vec<Value> {
             .iter()
             .any(|t| t.start <= s.start && s.end <= t.end)
     };
+    // The module around the cursor, and the names it brings in.
+    let module = c.resolution.module_at(at);
+    let imported = imports::imported(c, module);
+    let index = Index::new(c);
     let mut out = Vec::new();
-    for d in &c.resolution.defs {
+    for (id, d) in c.resolution.defs.iter().enumerate() {
         let kind = match d.kind {
-            DefKind::Param | DefKind::Local { .. } => {
+            DefKind::Param | DefKind::Local { .. } if !c.resolution.module_consts.contains(&id) => {
                 let inside = d
                     .span
                     .zip(around)
@@ -188,14 +290,20 @@ fn names(c: &Compiled, path: &str, at: usize) -> Vec<Value> {
             },
             _ if !d.span.is_some_and(|s| c.is_own(s.start)) => continue,
             DefKind::Fn if d.span.is_some_and(is_method) => continue,
-            DefKind::Fn => FUNCTION,
-            DefKind::Type | DefKind::Agent => CLASS,
-            DefKind::Variant { .. } => ENUM_MEMBER,
-            DefKind::Interface | DefKind::Capability => INTERFACE,
-            DefKind::Import | DefKind::Module => MODULE,
-            _ => continue,
+            // Another module's names, unless this one brings them in.
+            _ if d
+                .span
+                .is_some_and(|s| c.resolution.module_at(s.start) != module)
+                && !imported.contains(&id) =>
+            {
+                continue;
+            }
+            k => match kind_of(k) {
+                Some(kind) => kind,
+                None => continue,
+            },
         };
-        out.push(item(&d.name, kind));
+        out.push(described(c, &index, id, kind));
     }
     out
 }

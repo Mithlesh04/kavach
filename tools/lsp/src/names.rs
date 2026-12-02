@@ -22,7 +22,8 @@ use kavach_resolver::DefKind;
 use std::collections::HashMap;
 
 /// One declaration to rename, and where its name is written: byte
-/// offsets in its own file.
+/// offsets in its own file (`renames`) or in the combined source
+/// (`places`).
 pub(crate) struct Rename {
     pub(crate) old: String,
     pub(crate) new: String,
@@ -37,31 +38,48 @@ pub(crate) fn renames(c: &Compiled, path: &str, src: &str) -> (Vec<Rename>, Vec<
         return (Vec::new(), left);
     };
     let (base, end) = (file.start, file.start as usize + src.len());
-    let here = |at: u32| (at >= base && (at as usize) < end).then(|| (at - base) as usize);
+    let here = |at: usize| (at >= base as usize && at < end).then(|| at - base as usize);
+    let members = members(c);
+    let mut wanted = Vec::new();
+    for (span, fixed) in &c.resolution.name_fixes {
+        if here(span.start as usize).is_none() {
+            continue; // another file's, or the standard library's
+        }
+        let member = members.get(&span.start);
+        if member.map_or(is_pub(&c.file.items, *span), |m| m.is_pub) {
+            let old = &c.src[span.start as usize..span.end as usize];
+            left.push(format!("`{old}` is `pub`: rename it to `{fixed}` by hand"));
+            continue;
+        }
+        wanted.push((*span, fixed.clone()));
+    }
+    let mut groups = places(c, &wanted);
+    for g in &mut groups {
+        g.at = g.at.iter().filter_map(|a| here(*a)).collect();
+    }
+    (groups, left)
+}
+
+/// Every place the declarations whose names are at `wanted` are written,
+/// with their new names: byte offsets in the combined source. For `kavach
+/// fix`, and the editor's rename.
+pub(crate) fn places(c: &Compiled, wanted: &[(Span, String)]) -> Vec<Rename> {
     let members = members(c);
     let params = params(&c.file.items, c);
     let mut groups: Vec<Rename> = Vec::new();
     // Fields and methods by (type, old name); parameters by (function,
     // old name): their group.
     let (mut member_groups, mut param_groups) = (HashMap::new(), HashMap::new());
-    for (span, fixed) in &c.resolution.name_fixes {
-        let Some(start) = here(span.start) else {
-            continue; // another file's, or the standard library's
-        };
-        let old = src[start..start + (span.end - span.start) as usize].to_string();
+    for (span, new) in wanted {
+        let old = c.src[span.start as usize..span.end as usize].to_string();
         let member = members.get(&span.start);
         let def = c.resolution.defs.iter().position(|d| d.span == Some(*span));
-        let public = member.map_or(is_pub(&c.file.items, *span), |m| m.is_pub);
-        if public {
-            left.push(format!("`{old}` is `pub`: rename it to `{fixed}` by hand"));
-            continue;
-        }
-        let mut at = vec![start];
+        let mut at = vec![span.start as usize];
         if let (None, Some(def)) = (member, def) {
             at.extend(
                 (c.resolution.uses.iter())
                     .filter(|(_, d)| **d == def)
-                    .filter_map(|(a, _)| here(*a)),
+                    .map(|(a, _)| *a as usize),
             );
         }
         if let Some(m) = member {
@@ -72,7 +90,7 @@ pub(crate) fn renames(c: &Compiled, path: &str, src: &str) -> (Vec<Rename>, Vec<
         }
         groups.push(Rename {
             old,
-            new: fixed.clone(),
+            new: new.clone(),
             at,
         });
     }
@@ -84,9 +102,9 @@ pub(crate) fn renames(c: &Compiled, path: &str, src: &str) -> (Vec<Rename>, Vec<
     };
     visit::walk_file(&mut finder, &mut c.file.clone());
     for (g, at) in finder.found {
-        groups[g].at.extend(here(at));
+        groups[g].at.push(at as usize);
     }
-    (groups, left)
+    groups
 }
 
 /// `src`, the text of the file at `path`, with its names fixed, for

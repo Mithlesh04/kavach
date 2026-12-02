@@ -2,18 +2,23 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Hover and go to definition. Both come from the compile that gives the
-//! diagnostics: the checker's type of every expression, and the resolver's
-//! definition of every name.
+//! Go to definition, references, the "N uses" above declarations, and
+//! links on embedded paths. All come from the compile that gives the
+//! diagnostics: the resolver's definition of every name, and the modules
+//! of the program.
 
 use crate::position::{offset, position};
-use kavach_checker::Ty;
+use kavach_ast::ItemKind;
 use kavach_driver::Compiled;
+use kavach_resolver::{DefId, DefKind, Module};
 use serde_json::{Value, json};
+
+/// A place in a file: its path and an LSP range.
+pub(crate) type Place = (String, Value);
 
 /// Where `at` (an LSP position in `text`, the file at `path`) is in the
 /// compiled program's combined source.
-fn global(c: &Compiled, path: &str, text: &str, at: &Value) -> Option<u32> {
+pub(crate) fn global(c: &Compiled, path: &str, text: &str, at: &Value) -> Option<u32> {
     let file = c.files.iter().find(|f| same_file(&f.path, path))?;
     Some(file.start + offset(text, at) as u32)
 }
@@ -27,91 +32,195 @@ pub(crate) fn same_file(a: &str, b: &str) -> bool {
 }
 
 /// The file holding byte `at` of the combined source, and `at` within it.
-fn local(c: &Compiled, at: u32) -> Option<(&str, u32)> {
+pub(crate) fn local(c: &Compiled, at: u32) -> Option<(&str, u32)> {
     let file = c.files.iter().rev().find(|f| f.start <= at)?;
     Some((file.path.as_str(), at - file.start))
 }
 
-/// `textDocument/hover`: the type of the smallest expression under the
-/// cursor (a name's, with the name), or `null`.
-pub fn hover(c: &Compiled, path: &str, text: &str, at: &Value) -> Value {
-    let Some(at) = global(c, path, text, at) else {
-        return Value::Null;
-    };
-    let found = c
-        .expr_types
-        .iter()
-        .filter(|((start, end), _)| *start <= at && at < *end)
-        .min_by_key(|((start, end), _)| end - start);
-    let Some(((start, end), ty)) = found else {
-        return Value::Null;
-    };
-    let code = &c.src[*start as usize..*end as usize];
-    let shown = show(c, ty);
-    let is_name = !code.is_empty() && code.chars().all(|ch| ch.is_alphanumeric() || ch == '_');
-    let value = if is_name {
-        format!("{code}: {shown}")
-    } else {
-        shown
-    };
-    let file_start = *start - local(c, *start).map_or(0, |(_, l)| l);
-    let file_text = &c.src[file_start as usize..];
-    json!({
-        "contents": {"kind": "markdown", "value": format!("```kavach\n{value}\n```")},
-        "range": {
-            "start": position(file_text, (*start - file_start) as usize),
-            "end": position(file_text, (*end - file_start) as usize),
-        },
-    })
+/// The text of the file holding byte `at`, and where it starts.
+pub(crate) fn file_text(c: &Compiled, at: u32) -> (&str, u32) {
+    let i = c.files.partition_point(|f| f.start <= at).saturating_sub(1);
+    let start = c.files.get(i).map_or(0, |f| f.start);
+    let end = c.files.get(i + 1).map_or(c.src.len() as u32, |f| f.start);
+    (&c.src[start as usize..end as usize], start)
 }
 
-/// `textDocument/definition`: where the name under the cursor is declared,
-/// as `{uri, range}` with the file's path; `null` for built-ins and
-/// anything else.
-pub fn definition(c: &Compiled, path: &str, text: &str, at: &Value) -> Option<(String, Value)> {
-    let at = global(c, path, text, at)?;
-    let res = &c.resolution;
-    let (_, def) = res.uses.iter().find(|(start, def)| {
-        let len = res.defs[**def].name.len() as u32;
-        **start <= at && at < **start + len.max(1)
-    })?;
-    let span = res.defs[*def].span?;
-    let (file, start) = local(c, span.start)?;
-    let file_start = span.start - start;
-    let file_text = &c.src[file_start as usize..];
+/// Bytes `start..end` of the combined source, as a file and an LSP range.
+pub(crate) fn place(c: &Compiled, start: u32, end: u32) -> Option<Place> {
+    let (file, _) = local(c, start)?;
+    let (text, from) = file_text(c, start);
     let range = json!({
-        "start": position(file_text, start as usize),
-        "end": position(file_text, (span.end - file_start) as usize),
+        "start": position(text, (start - from) as usize),
+        "end": position(text, (end - from) as usize),
     });
     Some((file.to_string(), range))
 }
 
-/// A type as people write it: `[Int]`, `Order?`, `Receipt ! PaymentError`.
-/// The checker's display, so messages, hovers and `kavach query type`
-/// show a type alike; a call that can fail shows its error too.
-pub fn show(c: &Compiled, ty: &Ty) -> String {
-    match ty {
-        Ty::Result(ok, err) => format!("{} ! {}", show(c, ok), show(c, err)),
-        _ => kavach_driver::show_type(ty, &c.resolution),
+/// The definition of the name at byte `at`, used or declared there, and
+/// where the name starts.
+pub(crate) fn def_at(c: &Compiled, at: u32) -> Option<(DefId, u32)> {
+    let res = &c.resolution;
+    let used = res.uses.iter().find(|(start, def)| {
+        let len = res.defs[**def].name.len() as u32;
+        **start <= at && at < **start + len.max(1)
+    });
+    if let Some((start, def)) = used {
+        return Some((*def, *start));
     }
+    let declared = res.defs.iter().position(|d| {
+        d.span
+            .is_some_and(|s| s.start <= at && at < s.end && d.kind != DefKind::Builtin)
+    })?;
+    Some((declared, res.defs[declared].span?.start))
 }
 
-#[cfg(test)]
-mod tests {
-    use serde_json::json;
-
-    /// A hover shows a type as the checker's messages do: an optional
-    /// function type in parentheses, the way code writes it.
-    #[test]
-    fn a_hover_shows_an_optional_function_as_code_writes_it() {
-        let text = "fn one() -> Int {\n    1\n}\n\nfn main() {\n    const f: (fn() -> Int)? = one\n    if let g = f {\n        print(g())\n    }\n}\n";
-        let c = kavach_driver::compile(text, "hover.kav", Default::default());
-        // `f` in `if let g = f`.
-        let at = json!({"line": 6, "character": 15});
-        let hover = super::hover(&c, "hover.kav", text, &at);
-        assert_eq!(
-            hover["contents"]["value"],
-            "```kavach\nf: (fn() -> Int)?\n```"
-        );
+/// `textDocument/definition`: where the name under the cursor is
+/// declared. A module goes to its file; a folder in a `use` path, to
+/// every module in it. Nothing for built-ins and the standard library.
+pub fn definition(c: &Compiled, path: &str, text: &str, at: &Value) -> Vec<Place> {
+    let Some(at) = global(c, path, text, at) else {
+        return Vec::new();
+    };
+    if let Some(found) = use_path(c, at) {
+        return found;
     }
+    let Some((def, _)) = def_at(c, at) else {
+        return Vec::new();
+    };
+    let res = &c.resolution;
+    if res.defs[def].kind == DefKind::Module {
+        let module = res.module_defs.get(&def).map(|&m| &res.modules[m]);
+        return module.and_then(|m| module_file(c, m)).into_iter().collect();
+    }
+    let Some(span) = res.defs[def].span else {
+        return Vec::new();
+    };
+    place(c, span.start, span.end).into_iter().collect()
+}
+
+/// The start of a module's file; `None` for the standard library's.
+fn module_file(c: &Compiled, m: &Module) -> Option<Place> {
+    if m.name.starts_with("std.") {
+        return None;
+    }
+    let file = c.files.iter().find(|f| f.start == m.start)?;
+    let start = json!({"line": 0, "character": 0});
+    Some((file.path.clone(), json!({"start": start, "end": start})))
+}
+
+/// Byte `at` is in a `use` path: the module a part names, or the modules
+/// in the folder it names. `None` when it names neither (a module's item,
+/// found as any other name).
+fn use_path(c: &Compiled, at: u32) -> Option<Vec<Place>> {
+    for item in &c.file.items {
+        let ItemKind::Use(u) = &item.kind else {
+            continue;
+        };
+        let segs = &u.path.segments;
+        let Some(i) = segs
+            .iter()
+            .position(|s| s.span.start <= at && at < s.span.end)
+        else {
+            continue;
+        };
+        if segs[0].name == "std" {
+            return Some(Vec::new());
+        }
+        let name: Vec<&str> = segs[..=i].iter().map(|s| s.name.as_str()).collect();
+        let name = name.join(".");
+        let modules = &c.resolution.modules;
+        if let Some(m) = modules.iter().find(|m| m.name == name) {
+            return Some(module_file(c, m).into_iter().collect());
+        }
+        let folder = format!("{name}.");
+        let inside: Vec<Place> = (modules.iter())
+            .filter(|m| m.name.starts_with(&folder))
+            .filter_map(|m| module_file(c, m))
+            .collect();
+        return (!inside.is_empty()).then_some(inside);
+    }
+    None
+}
+
+/// The places that use definition `def`, in source order.
+pub(crate) fn uses_of(c: &Compiled, def: DefId) -> Vec<u32> {
+    let mut at: Vec<u32> = (c.resolution.uses.iter())
+        .filter(|(_, d)| **d == def)
+        .map(|(start, _)| *start)
+        .collect();
+    at.sort_unstable();
+    at
+}
+
+/// `textDocument/references`: every use of the name under the cursor,
+/// and its declaration when `declaration` says.
+pub fn references(
+    c: &Compiled,
+    path: &str,
+    text: &str,
+    at: &Value,
+    declaration: bool,
+) -> Vec<Place> {
+    let Some((def, _)) = global(c, path, text, at).and_then(|at| def_at(c, at)) else {
+        return Vec::new();
+    };
+    let d = &c.resolution.defs[def];
+    let len = d.name.len() as u32;
+    let declared = d.span.filter(|_| declaration).map(|s| s.start);
+    (declared.into_iter().chain(uses_of(c, def)))
+        .filter_map(|start| place(c, start, start + len))
+        .collect()
+}
+
+/// `textDocument/codeLens`: "N uses" above each declaration of the file
+/// at `path`.
+pub fn lenses(c: &Compiled, path: &str) -> Vec<Value> {
+    let Some(file) = c.files.iter().find(|f| same_file(&f.path, path)) else {
+        return Vec::new();
+    };
+    let (text, from) = file_text(c, file.start);
+    let end = from + text.len() as u32;
+    let res = &c.resolution;
+    let mut out = Vec::new();
+    for (def, d) in res.defs.iter().enumerate() {
+        let Some(span) = d.span.filter(|s| from <= s.start && s.start < end) else {
+            continue;
+        };
+        let top = matches!(
+            d.kind,
+            DefKind::Fn
+                | DefKind::Type
+                | DefKind::Interface
+                | DefKind::Capability
+                | DefKind::Agent
+                | DefKind::Literal
+        ) || res.module_consts.contains(&def);
+        if !top {
+            continue;
+        }
+        let n = uses_of(c, def).len();
+        let title = if n == 1 {
+            "1 use".into()
+        } else {
+            format!("{n} uses")
+        };
+        if let Some((_, range)) = place(c, span.start, span.end) {
+            out.push(json!({"range": range, "command": {"title": title, "command": ""}}));
+        }
+    }
+    out
+}
+
+/// `textDocument/documentLink`: each embedded path of the file at
+/// `path`, a link to the file or folder it names (spec 10.16).
+pub fn links(c: &Compiled, path: &str) -> Vec<Value> {
+    (c.embed_links.iter())
+        .filter_map(|(span, target)| {
+            let (file, range) = place(c, span.start, span.end)?;
+            same_file(&file, path).then(|| {
+                let target = crate::uri::from_path(&target.to_string_lossy());
+                json!({"range": range, "target": target})
+            })
+        })
+        .collect()
 }

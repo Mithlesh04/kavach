@@ -6,7 +6,7 @@ use super::*;
 
 /// Runs the server on `messages` and returns everything it sent, and
 /// whether it was asked to shut down before it stopped.
-fn run(messages: &[Value]) -> (Vec<Value>, bool) {
+pub(crate) fn run(messages: &[Value]) -> (Vec<Value>, bool) {
     let mut input = Vec::new();
     for m in messages {
         rpc::write(&mut input, m).unwrap();
@@ -21,11 +21,11 @@ fn run(messages: &[Value]) -> (Vec<Value>, bool) {
     (sent, clean)
 }
 
-fn request(id: u64, method: &str, params: Value) -> Value {
+pub(crate) fn request(id: u64, method: &str, params: Value) -> Value {
     json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params})
 }
 
-fn notify(method: &str, params: Value) -> Value {
+pub(crate) fn notify(method: &str, params: Value) -> Value {
     json!({"jsonrpc": "2.0", "method": method, "params": params})
 }
 
@@ -280,7 +280,7 @@ fn hover_shows_the_type_under_the_cursor() {
     let hover = sent.iter().find(|m| m["id"] == 2).unwrap();
     assert_eq!(
         hover["result"]["contents"]["value"],
-        "```kavach\ntotal: Int\n```"
+        "```kavach\ntotal: Int\n```\n\n1 use"
     );
     assert_eq!(
         hover["result"]["range"],
@@ -377,7 +377,11 @@ fn completion_offers_the_names_in_scope() {
     ]);
     let completion = &sent[0]["result"]["capabilities"]["completionProvider"];
     assert_eq!(completion["triggerCharacters"], json!(["."]));
-    assert_eq!(labels(&sent, 2), ["double"]);
+    assert_eq!(
+        labels(&sent, 2),
+        ["Drop", "double"],
+        "letters in order, from a word's start"
+    );
     let all = labels(&sent, 3);
     for name in ["order", "total", "double", "main", "Order", "print"] {
         assert!(all.iter().any(|l| l == name), "{name} in {all:?}");
