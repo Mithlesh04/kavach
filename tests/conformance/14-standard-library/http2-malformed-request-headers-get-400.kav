@@ -1,0 +1,95 @@
+// Rule: over HTTP/2, a request with a header whose name isn't an HTTP token in lower case (a pseudo-header's after its `:`), or whose value holds a CR, LF or NUL, is malformed: `http.serve` answers it with 400 and never runs the handler.
+// Spec: 14.11
+// expect output: a CR and LF in a value: 400
+// expect output: a NUL in a value: 400
+// expect output: a name that isn't a token: 400
+// expect output: an LF in :path: 400
+// expect output: well formed: 200
+// expect output: a name in upper case: 400
+// expect output: a name in lower case: 200
+
+use std.http
+use std.http.h2
+use std.net
+
+/// Answers 200 to anything it sees, so a 400 comes from the server.
+fn handle(r: Request) -> Response {
+    http.text(200, "the handler ran")
+}
+
+/// The status `http.serve` gives a request sent with `h2.request`, which
+/// writes names in lower case: `extra` is added to `GET path`.
+fn status(address: String, path: String, extra: [Header]) -> String ! NetError uses Net {
+    let headers = [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: path),
+    ]
+    for h in extra {
+        headers.push(h)
+    }
+    const conn = try net.connect(address)
+    const reply = h2.request(conn, headers, Bytes([])) catch e => {
+        conn.close()
+        return `{e}`
+    }
+    conn.close()
+    reply.headers.get(":status") ?? "?"
+}
+
+/// The status `http.serve` gives a raw `GET /` with header `name: 7`
+/// written out as given, so the name keeps its case. The rest is HPACK's
+/// static table, and `:authority: x`.
+fn raw_status(address: String, name: String) -> String ! NetError uses Net {
+    const preface = `PRI * HTTP/2.0\u{D}\n\u{D}\nSM\u{D}\n\u{D}\n`.bytes()
+    const block = Bytes([0x82, 0x86, 0x84, 0x41, 1, 0x78, 0, UInt8(name.len())]) + name.bytes() + Bytes([1, 0x37])
+    // An empty SETTINGS frame, then a HEADERS frame on stream 1 that ends it.
+    const frames = Bytes([0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, UInt8(block.len()), 1, 5, 0, 0, 0, 1]) + block
+    const conn = try net.connect(address)
+    try conn.write(preface + frames)
+    let got = Bytes([])
+    while true {
+        // Each frame: a 3-byte length, its type, flags and a 4-byte stream.
+        let at = 0
+        while at + 9 < got.len() {
+            const n = Int(got[at]) << 16 | Int(got[at + 1]) << 8 | Int(got[at + 2])
+            if got[at + 3] == 1 and got[at + 8] == 1 {
+                conn.close()
+                // `:status` first, from the static table: 200 is 0x88, 400 0x8C.
+                const first = Int(got[at + 9])
+                return if first == 0x88 { "200" } else if first == 0x8C { "400" } else { `index {first}` }
+            }
+            at += 9 + n
+        }
+        const more = (try conn.read()) ?? break
+        got = got + more
+    }
+    conn.close()
+    "closed"
+}
+
+fn main() ! Error uses Net, Console {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, handle)
+    const at = listener.address()
+    const split = Header(name: "x-id", value: `7\u{D}\nx-admin: yes`)
+    const nul = Header(name: "x-id", value: `7\u{0}`)
+    const spaced = Header(name: "x id", value: "7")
+    const fine = Header(name: "x-id", value: "7")
+    const path = `/a\nb`
+    const a = try status(at, "/", [split])
+    print(`a CR and LF in a value: {a}`)
+    const b = try status(at, "/", [nul])
+    print(`a NUL in a value: {b}`)
+    const c = try status(at, "/", [spaced])
+    print(`a name that isn't a token: {c}`)
+    const d = try status(at, path, [])
+    print(`an LF in :path: {d}`)
+    const e = try status(at, "/", [fine])
+    print(`well formed: {e}`)
+    const f = try raw_status(at, "X-Id")
+    print(`a name in upper case: {f}`)
+    const g = try raw_status(at, "x-id")
+    print(`a name in lower case: {g}`)
+}

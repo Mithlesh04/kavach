@@ -74,9 +74,15 @@ pub fn serve(conn: Connection, data: Bytes, handler: fn(Request) -> Response, fo
     }
 }
 
-/// Answers stream `m` with `handler` (500 when it panics), then gives the
-/// stream's slot back. A connection that broke ends the reading task too.
+/// Answers stream `m` with `handler` (500 when it panics; 400, without
+/// the handler, when its headers are malformed), then gives the stream's
+/// slot back. A connection that broke ends the reading task too.
 fn answer(out: Out, conn: Connection, m: H2Message, handler: fn(Request) -> Response, slot_back: Sender<Bool>, follow: Bool) uses Net {
+    if message.malformed(m.headers) {
+        respond(out, m.stream, http.text(400, message.reason(400)), false) catch _ => {}
+        slot_back.put(true)
+        return
+    }
     const request = Request(
         method: m.headers.get(":method") ?? "GET",
         path: m.headers.get(":path") ?? "/",

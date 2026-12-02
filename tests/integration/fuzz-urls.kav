@@ -5,13 +5,15 @@
 // names whose request line and headers hold nothing the URL added: never
 // a panic, a hang, or a CR or LF from the URL. Hostile methods and
 // headers go to `http.request`, and hostile response headers to
-// `http.serve`, the same way: each is refused or sent exactly as meant.
+// `http.serve`, the same way: each is refused or sent exactly as meant;
+// hostile HTTP/2 request headers get 400 from `http.serve`, and only they.
 // Only `127.0.0.1` is ever contacted. Deterministic, so a failure
 // reproduces.
 
 use std.net
 use std.http
 use std.http.client
+use std.http.h2
 
 /// A Lehmer step: deterministic, and no overflow.
 fn next(seed: Int) -> Int
@@ -296,7 +298,7 @@ test "hostile response headers never add a line to an answer" uses Net {
         const lines = (data.text() ?? "").split(`{crlf}{crlf}`)[0].split(crlf)
         assert lines.len() == 4
         if token(h.name) and sendable(h.value) {
-            assert lines[0] == "HTTP/1.1 200 OK" and lines[1] == `{h.name}: {h.value}`
+            assert lines[0] == "HTTP/1.1 200 OK" and lines[1] == `{h.name.lower()}: {h.value}`
             sent = sent + 1
         } else {
             assert lines[0] == "HTTP/1.1 500 Internal Server Error" and lines[1] == "content-type: text/plain; charset=utf-8"
@@ -304,4 +306,44 @@ test "hostile response headers never add a line to an answer" uses Net {
         }
     }
     assert sent > 0 and refused > 0
+}
+
+/// Answers every request it sees with 200, so a 400 comes from the server.
+fn fine(r: Request) -> Response {
+    http.text(200, "ok")
+}
+
+test "hostile HTTP/2 request headers get 400, and only they" uses Net {
+    const listener = net.listen("127.0.0.1:0") catch e => panic("no listener")
+    const at = listener.address()
+    const server = spawn http.serve(listener, fine)
+    let seed = 47
+    let answered = 0
+    let refused = 0
+    for round in 0..60 {
+        seed = next(seed)
+        const made = soup(seed, round % 8, hostile_header())
+        const name = if round % 2 == 0 { made } else { "x-a" }
+        const value = if round % 2 == 1 { made } else { "1" }
+        // `h2.request` writes names in lower case.
+        const meant = token(name.lower()) and sendable(value)
+        const conn = net.connect(at) catch e => panic("no connection")
+        const reply = h2.request(conn, [
+            Header(name: ":method", value: "GET"),
+            Header(name: ":scheme", value: "http"),
+            Header(name: ":authority", value: "localhost"),
+            Header(name: ":path", value: "/"),
+            Header(name: name, value: value),
+        ], Bytes([])) catch e => panic(`round {round}: {e}`)
+        conn.close()
+        const status = reply.headers.get(":status") ?? "?"
+        if meant {
+            assert status == "200"
+            answered = answered + 1
+        } else {
+            assert status == "400"
+            refused = refused + 1
+        }
+    }
+    assert answered > 0 and refused > 0
 }

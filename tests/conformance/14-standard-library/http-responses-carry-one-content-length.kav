@@ -1,0 +1,32 @@
+// Rule: `http.serve` sends a response's header names in lower case, so a handler's `Content-Length` is its `content-length`: a plain body's answer carries the body's own length once, over HTTP/1.1 and HTTP/2 alike.
+// Spec: 14.11
+// expect output: HTTP/1.1: content-length ["5"], content-type text/plain, hello
+// expect output: HTTP/2: content-length 5, content-type text/plain
+
+use std.http
+use std.http.h2
+use std.net
+
+/// A handler that writes its headers' names in another case, its length wrong.
+fn handle(r: Request) -> Response {
+    Response(status: 200, headers: [
+        Header(name: "Content-Length", value: "99"),
+        Header(name: "Content-Type", value: "text/plain"),
+    ], body: "hello".bytes())
+}
+
+fn main() ! Error uses Net, Console {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, handle)
+    const r = try http.get(`http://{listener.address()}/`)
+    print(`HTTP/1.1: content-length {r.headers_named("content-length")}, content-type {r.header("content-type") ?? "none"}, {r.body.text() ?? "?"}`)
+    const conn = try net.connect(listener.address())
+    const reply = try h2.request(conn, [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/"),
+    ], Bytes([]))
+    conn.close()
+    print(`HTTP/2: content-length {reply.headers.get("content-length") ?? "none"}, content-type {reply.headers.get("content-type") ?? "none"}`)
+}

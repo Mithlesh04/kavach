@@ -239,6 +239,19 @@ match http.request("GET", "http://127.0.0.1:8080/", headers: [Header(name: "x-id
 
 **What a response may hold.** `http.serve` holds a handler's response to the same rule, so text a handler copies into a header (a name from the request, a redirect's `location`) can't add a line to its answer (response splitting). A response with a header whose name isn't a token, or whose value holds a CR, LF or NUL, is not sent: the client gets 500 in its place, over HTTP/1.1 and HTTP/2 alike, as for a handler that panics. The server logs why at `error` (14.12), as `BadResponse(reason: "the value of header location holds a CR, LF or NUL")`.
 
+The server sends a response's header names in lower case, whatever case the handler wrote them in. So a `Content-Length` from a handler is its `content-length`, and the answer still carries one length at most (*`HEAD` and the length*, above).
+
+**What a request to a server may hold.** Over HTTP/2, a request with a header whose name isn't an HTTP token in lower case (a pseudo-header's, such as `:path`, after its `:`), or whose value holds a CR, LF or NUL, is malformed (RFC 9113 8.2.1). `http.serve` answers it with 400 and never runs the handler, as it answers an HTTP/1.1 request it can't read.
+
+```kavach
+const reply = try h2.request(conn, [
+    Header(name: ":method", value: "GET"), Header(name: ":scheme", value: "http"),
+    Header(name: ":authority", value: "localhost"), Header(name: ":path", value: "/"),
+    Header(name: "x-id", value: `7\u{D}\nx-admin: yes`),
+], Bytes([]))
+print(reply.headers.get(":status") ?? "?")    // 400
+```
+
 **A client's limits.** A server can be broken or hostile too: one that sends headers or a body without end would make a client read until its memory runs out. So every response a client reads is held to `FetchLimits`, whose fields have safe defaults, as a server is held to `ServeLimits`: `http.get(url)` is already protected. `http.request` and `http.open` take `limits:` for the calls that need more; `http.get`, `http.post` and the JSON calls use the defaults. A maintainer kept these defaults (2026-11-29).
 
 ```kavach

@@ -90,6 +90,20 @@ pub fn bad_header(headers: [Header]) -> String? {
     none
 }
 
+/// Whether the headers of an HTTP/2 request are malformed (RFC 9113
+/// 8.2.1, spec 14.11): a name that isn't a token in lower case (a
+/// pseudo-header's after its `:`), or a value with a CR, LF or NUL.
+pub fn malformed(headers: {String: String}) -> Bool {
+    let all: [Header] = []
+    for (name, value) in headers {
+        if name != name.lower() {
+            return true
+        }
+        all.push(Header(name: if name.starts_with(":") { name[1:] } else { name }, value: value))
+    }
+    bad_header(all) != none
+}
+
 /// Logged when `http.serve` answers 500 in place of a handler's response
 /// that could add a line to the answer (spec 14.11).
 pub type BadResponse: LogEvent {
@@ -98,10 +112,19 @@ pub type BadResponse: LogEvent {
 
 /// A handler's `response`, or 500 in its place when one of its headers
 /// could add a line to the answer, with the reason logged (spec 14.11).
+/// Header names come out in lower case, so the server's own
+/// `content-length` replaces a `Content-Length` too.
 pub fn checked(response: Response) -> Response {
-    const why = bad_header(response.headers) ?? return response
-    log.error(BadResponse(reason: why))
-    http.text(500, "the handler's response can't be sent")
+    if let why = bad_header(response.headers) {
+        log.error(BadResponse(reason: why))
+        return http.text(500, "the handler's response can't be sent")
+    }
+    if response.headers.all(h => h.name == h.name.lower()) {
+        return response
+    }
+    let lowered = response
+    lowered.headers = response.headers.map(h => Header(name: h.name.lower(), value: h.value))
+    lowered
 }
 
 /// HTTP/2 headers without the pseudo-headers (`:status`, `:path`, …).
