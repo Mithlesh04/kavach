@@ -18,7 +18,7 @@ use std::collections::HashMap;
 /// A function that keeps eight values alive across a call, so it saves
 /// callee-saved registers: its prologue as Cranelift describes it.
 fn prologue_of_a_busy_function() -> Vec<(u32, UnwindInst)> {
-    let isa = crate::new_isa(false).unwrap();
+    let isa = crate::new_isa(false, false).unwrap();
     let builder = ObjectBuilder::new(isa, "t", default_libcall_names()).unwrap();
     let mut module = ObjectModule::new(builder);
     let mut sig = module.make_signature();

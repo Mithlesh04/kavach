@@ -22,7 +22,7 @@ use std::path::Path;
 pub fn build(program: &Program, out: &Path, exe: link::Exe) -> Result<(), String> {
     let mut clock = kavach_times::Clock::start();
     // Executables on Linux and macOS are position-independent.
-    let isa = new_isa(!cfg!(windows))?;
+    let isa = new_isa(!cfg!(windows), false)?;
     let builder = ObjectBuilder::new(isa.clone(), "kavach_program", default_libcall_names())
         .map_err(|e| e.to_string())?;
     let mut module = ObjectModule::new(builder);
@@ -174,4 +174,28 @@ fn function_table(module: &mut ObjectModule, program: &Program) -> Result<DataId
     }
     module.define_data(id, &data).map_err(|e| e.to_string())?;
     Ok(id)
+}
+
+#[cfg(all(test, target_arch = "x86_64"))]
+mod tests {
+    /// An object file targets plain x86-64, whatever this machine has, so
+    /// the executable runs on an older CPU too; only the JIT, which runs
+    /// here, uses this CPU's own features.
+    #[test]
+    fn object_files_use_no_feature_past_the_baseline() {
+        let isa = crate::new_isa(!cfg!(windows), false).unwrap();
+        let newer = [
+            "has_sse41",
+            "has_popcnt",
+            "has_avx",
+            "has_avx2",
+            "has_fma",
+            "has_bmi1",
+        ];
+        for flag in isa.isa_flags() {
+            if newer.contains(&flag.name) {
+                assert_eq!(flag.as_bool(), Some(false), "{} is on", flag.name);
+            }
+        }
+    }
 }

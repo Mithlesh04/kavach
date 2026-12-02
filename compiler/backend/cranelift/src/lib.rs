@@ -92,7 +92,7 @@ pub fn run_with_args(program: &Program, args: &[String]) -> Result<i32, String> 
 fn run_here(program: &Program) -> Result<i32, String> {
     let mut clock = kavach_times::Clock::start();
     runtime::start(&program.path, &program.shapes);
-    let isa = new_isa(false)?;
+    let isa = new_isa(false, true)?;
     // Each C function of the system's C library must be found here: one
     // that isn't is an error, not a crash (spec 10.7).
     for f in program
@@ -170,8 +170,12 @@ fn run_here(program: &Program) -> Result<i32, String> {
     Ok(runtime::run_entry(code, main.fails))
 }
 
-/// The machine this compiler runs on, as a code generation target.
-pub(crate) fn new_isa(pic: bool) -> Result<OwnedTargetIsa, String> {
+/// The kind of machine this compiler runs on, as a code generation
+/// target. With `host`, code may use every feature of this very CPU (for
+/// the JIT, which runs here); without it, only the architecture's
+/// baseline (x86-64 with SSE2, as LLVM builds target), so an object file
+/// built here runs on any machine of the kind.
+pub(crate) fn new_isa(pic: bool, host: bool) -> Result<OwnedTargetIsa, String> {
     let mut flags = settings::builder();
     let pic = if pic { "true" } else { "false" };
     for (key, value) in [
@@ -181,7 +185,7 @@ pub(crate) fn new_isa(pic: bool) -> Result<OwnedTargetIsa, String> {
     ] {
         flags.set(key, value).map_err(|e| e.to_string())?;
     }
-    cranelift_native::builder()
+    cranelift_native::builder_with_options(host)
         .map_err(|e| e.to_string())?
         .finish(settings::Flags::new(flags))
         .map_err(|e| e.to_string())

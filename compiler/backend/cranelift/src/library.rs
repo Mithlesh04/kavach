@@ -33,7 +33,7 @@ pub fn build_library(
     last_error_name: &str,
 ) -> Result<(), String> {
     // A shared library on Linux and macOS is position-independent.
-    let isa = new_isa(!cfg!(windows))?;
+    let isa = new_isa(!cfg!(windows), false)?;
     let builder = ObjectBuilder::new(isa, "kavach_library", default_libcall_names())
         .map_err(|e| e.to_string())?;
     let mut module = ObjectModule::new(builder);

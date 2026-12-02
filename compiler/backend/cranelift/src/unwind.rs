@@ -260,7 +260,7 @@ mod tests {
     /// fills in; on Windows a `.pdata` entry (start, end, codes).
     #[test]
     fn a_compiled_function_gets_an_unwind_entry() {
-        let isa = crate::new_isa(!cfg!(windows)).unwrap();
+        let isa = crate::new_isa(!cfg!(windows), false).unwrap();
         let builder = ObjectBuilder::new(isa.clone(), "t", default_libcall_names()).unwrap();
         let mut module = ObjectModule::new(builder);
         let mut sig = module.make_signature();
