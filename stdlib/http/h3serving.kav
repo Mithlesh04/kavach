@@ -30,8 +30,8 @@ type Load {
 type Got = Ready(message: H3Message) | Refused(status: Int) | Gone
 
 /// Serves HTTP/3 on `listener`, from `net.listen_quic`, until a stop is
-/// asked; then it refuses new clients and waits while the connections
-/// finish the requests under way.
+/// asked; then it closes new connections at once while the others finish
+/// the requests under way, as the TCP side answers 503.
 pub fn serve(listener: Listener, handler: fn(Request) -> Response, limits: ServeLimits, connections: Shared<Int>, in_flight: Shared<Int>, stop: StopHold) uses Net {
     const load = Load(connections: connections, in_flight: in_flight, stop: stop)
     while not stop.asked() {
@@ -42,10 +42,14 @@ pub fn serve(listener: Listener, handler: fn(Request) -> Response, limits: Serve
         load.connections.update(n => n + 1)
         const _ = spawn cores answer(conn, handler, limits, load)
     }
-    listener.close()
     while load.connections.get() > 0 {
-        time.sleep(20.ms)
+        const late = listener.accept().timeout(50.ms) catch e => match e {
+            NetError.TimedOut(_) => continue,
+            _ => break,
+        }
+        late.close()
     }
+    listener.close()
 }
 
 /// Serves the QUIC connection `conn`: the server's SETTINGS, then each
@@ -61,13 +65,24 @@ fn answer(conn: Connection, handler: fn(Request) -> Response, limits: ServeLimit
     conn.write_stream(control, Bytes([UInt8(0)]) + h3.frame(4, Bytes([])), false) catch e => {
         return finish(conn, load)
     }
-    // How many streams are being answered, and when the last one ended.
-    const open = Shared(0)
-    const quiet = Shared(time.monotonic_ms())
+    // Each stream's task says when it is done: how many are being
+    // answered, and when the last one ended.
+    const (done, ended) = Channel<Bool>(capacity: 128)
+    let open = 0
+    let quiet = time.monotonic_ms()
     while not load.stop.asked() {
+        while open > 0 {
+            match ended.take().timeout(0.ms) {
+                ok(_) => {
+                    open -= 1
+                    quiet = time.monotonic_ms()
+                }
+                err(_) => break,
+            }
+        }
         const got = conn.accept_stream().timeout(200.ms) catch e => match e {
             NetError.TimedOut(_) => {
-                if open.get() == 0 and time.monotonic_ms() - quiet.get() >= limits.idle_timeout.ms {
+                if open == 0 and time.monotonic_ms() - quiet >= limits.idle_timeout.ms {
                     break
                 }
                 continue
@@ -75,12 +90,12 @@ fn answer(conn: Connection, handler: fn(Request) -> Response, limits: ServeLimit
             _ => break,
         }
         const stream = got ?? break
-        open.update(n => n + 1)
-        const _ = spawn answer_stream(conn, stream, handler, limits, load, open, quiet)
+        open += 1
+        const _ = spawn answer_stream(conn, stream, handler, limits, load, done)
     }
     // The requests under way finish first.
-    while open.get() > 0 {
-        time.sleep(10.ms)
+    for _ in 0..open {
+        const _ = ended.take()
     }
     finish(conn, load)
 }
@@ -91,9 +106,8 @@ fn finish(conn: Connection, load: Load) uses Net {
     load.connections.update(n => n - 1)
 }
 
-/// Reads the request on `stream`, answers it, and counts the stream
-/// done.
-fn answer_stream(conn: Connection, stream: Int, handler: fn(Request) -> Response, limits: ServeLimits, load: Load, open: Shared<Int>, quiet: Shared<Int>) uses Net {
+/// Reads the request on `stream`, answers it, and says it is done.
+fn answer_stream(conn: Connection, stream: Int, handler: fn(Request) -> Response, limits: ServeLimits, load: Load, done: Sender<Bool>) uses Net {
     match read_request(conn, stream, limits) {
         Got.Ready(m) => respond(conn, stream, m, handler, limits, load),
         Got.Refused(status) => {
@@ -101,8 +115,7 @@ fn answer_stream(conn: Connection, stream: Int, handler: fn(Request) -> Response
         }
         Got.Gone => {}
     }
-    quiet.update(_ => time.monotonic_ms())
-    open.update(n => n - 1)
+    done.put(true)
 }
 
 /// The request on `stream`, held to `limits`: its frames counted as
