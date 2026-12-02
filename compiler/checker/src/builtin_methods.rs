@@ -141,11 +141,6 @@ impl Checker<'_> {
                     _ => None,
                 }
             }
-            Ty::Optional(t) => match name {
-                "unwrap" => sig(vec![], (**t).clone()),
-                "is_none" | "is_some" => sig(vec![], boolean),
-                _ => None,
-            },
             Ty::Builtin("Shared", args) => {
                 let t = args.first().cloned().unwrap_or(Ty::Error);
                 match name {

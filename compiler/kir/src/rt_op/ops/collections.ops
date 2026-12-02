@@ -226,7 +226,7 @@ PtrReadText16,
 // Lowered without an op of their own: `b.is_empty()` is `b.len() == 0`;
 // a set's walks are loops (`compiler/lower/src/lower_set_loops.rs`), and
 // so are a list's (`lower_lambda.rs`); `pop`, `enumerate` and
-// `parallel_map` are lowered by hand.
+// `parallel_map` are lowered by hand, and so are an optional's methods.
 _,
     Bytes.is_empty() -> Bool
     Set<T>.any(fn(T) -> Bool) -> Bool
@@ -251,3 +251,6 @@ _,
     [T].count(fn(T) -> Bool) -> Int
     [T].enumerate() -> [(Int, T)]
     [T].parallel_map(fn(T) -> U, max: Int = default) -> [U]
+    T?.unwrap() -> T
+    T?.is_none() -> Bool
+    T?.is_some() -> Bool
