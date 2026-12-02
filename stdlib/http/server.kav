@@ -185,6 +185,9 @@ fn read_request(conn: Connection, data: Bytes, limits: ServeLimits, stop: StopHo
         }
     }
     const head = message.parse(all) ?? return Got.Refused(status: 400)
+    if head.malformed {
+        return Got.Refused(status: 400)
+    }
     const given = message.content_length(head.headers) catch e => return Got.Refused(status: 400)
     const length = given ?? 0
     if length > limits.max_body_bytes {

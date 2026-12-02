@@ -236,8 +236,8 @@ true
 
 /// One handler answers HTTP/1.1 on TCP, saying where HTTP/3 is
 /// (`alt-svc`), and HTTP/3 on the same port number over QUIC; damaged
-/// HTTP/3 requests are answered or their stream ended, and the server
-/// goes on (to-do item 11).
+/// HTTP/3 requests are answered or their stream ended, malformed headers
+/// get 400, and the server goes on (to-do item 11).
 const HTTP3: &str = r#"use std.cli
 use std.fs
 use std.http
@@ -271,6 +271,20 @@ fn ask(address: String, ca: String, method: String, path: String, body: Bytes) -
     `{reply.headers.get(":status") ?? "-"} {reply.body.text() ?? "?"}`
 }
 
+/// The status the server answers header block `block` with, sent as is.
+fn raw(address: String, ca: String, block: Bytes) -> String ! H3Error uses Net {
+    const conn = net.connect_quic(address, ["h3"], roots: ca) catch e => fail H3Error.Network(error: e)
+    const s = conn.open_stream(true) catch e => fail H3Error.Network(error: e)
+    conn.write_stream(s, h3.frame(1, block), true) catch e => fail H3Error.Network(error: e)
+    let got = Bytes([])
+    while true {
+        got = got + ((conn.read_stream(s) catch e => none) ?? break)
+    }
+    conn.close()
+    const reply = try h3.read_message(got)
+    reply.headers.get(":status") ?? "-"
+}
+
 fn main() ! Error {
     const dir = cli.args()[0]
     const ca = try fs.read_text(`{dir}/ca.pem`)
@@ -294,6 +308,16 @@ fn main() ! Error {
         }
         conn.close()
     }
+    // Malformed headers get 400: a CR and LF in a value, and a name in
+    // upper case, written out (a literal name of 4 bytes).
+    const good = [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "https"),
+        Header(name: ":authority", value: address),
+        Header(name: ":path", value: "/bad"),
+    ]
+    print(try raw(address, ca, h3.encode(good + [Header(name: "x-id", value: `7\r\nx-admin: yes`)])))
+    print(try raw(address, ca, h3.encode(good) + Bytes([0x24]) + "X-Id".bytes() + Bytes([1, 0x37])))
     print(try ask(address, ca, "GET", "/again", Bytes([])))
 }
 "#;
@@ -304,6 +328,8 @@ fn one_handler_answers_http3_beside_tcp() {
 true
 200 GET /two: 0 bytes
 200 POST /three: 5 bytes
+400
+400
 200 GET /again: 0 bytes
 ";
     run_with_certificates("http3", HTTP3, expected);

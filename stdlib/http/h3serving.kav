@@ -142,6 +142,9 @@ fn read_request(conn: Connection, stream: Int, limits: ServeLimits) -> Got uses 
         got = got + (data ?? break)
     }
     const m = h3.read_message(got) catch e => return Got.Refused(status: 400)
+    if message.malformed(m.headers) {
+        return Got.Refused(status: 400)
+    }
     Got.Ready(message: m)
 }
 

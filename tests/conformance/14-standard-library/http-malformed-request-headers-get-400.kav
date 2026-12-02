@@ -1,0 +1,48 @@
+// Rule: over HTTP/1.1, a request with a header line that has whitespace before its colon or at its start, or a lone CR or LF or a NUL in its value, is malformed: `http.serve` answers it with 400 and never runs the handler.
+// Spec: 14.11
+// expect output: a space before the colon: HTTP/1.1 400 Bad Request
+// expect output: a line starting with a space: HTTP/1.1 400 Bad Request
+// expect output: a lone CR in a value: HTTP/1.1 400 Bad Request
+// expect output: a lone LF in a value: HTTP/1.1 400 Bad Request
+// expect output: a NUL in a value: HTTP/1.1 400 Bad Request
+// expect output: well formed: HTTP/1.1 200 OK
+
+use std.http
+use std.net
+
+/// Answers 200 to anything it sees, so a 400 comes from the server.
+fn handle(r: Request) -> Response {
+    http.text(200, "the handler ran")
+}
+
+/// The status line `http.serve` answers `GET /` with, `line` added to
+/// its headers as written.
+fn status(address: String, line: String) -> String ! NetError uses Net {
+    const crlf = `\r\n`
+    const conn = try net.connect(address)
+    try conn.write(`GET / HTTP/1.1{crlf}host: x{crlf}connection: close{crlf}{line}{crlf}{crlf}`.bytes())
+    let got = Bytes([])
+    while true {
+        got = got + ((try conn.read()) ?? break)
+    }
+    conn.close()
+    (got.text() ?? "").split(crlf)[0]
+}
+
+fn main() ! Error uses Net, Console {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, handle)
+    const at = listener.address()
+    const cases = [
+        ("a space before the colon", "x-id : 7"),
+        ("a line starting with a space", " x-id: 7"),
+        ("a lone CR in a value", `x-id: 7\rx-admin: yes`),
+        ("a lone LF in a value", `x-id: 7\nx-admin: yes`),
+        ("a NUL in a value", `x-id: 7\u{0}`),
+        ("well formed", "x-id: 7"),
+    ]
+    for (what, line) in cases {
+        const s = try status(at, line)
+        print(`{what}: {s}`)
+    }
+}

@@ -19,6 +19,9 @@ pub type Message {
     pub first: String
     pub headers: [Header]
     pub body: Bytes
+    /// A header line had whitespace before its colon or at its start, or
+    /// a CR, LF or NUL in its value (RFC 9112 5): `http.serve` answers 400.
+    pub malformed: Bool = false
 }
 
 /// The value of the first header named `name` (in lower case), if any.
@@ -54,13 +57,19 @@ pub fn parse(data: Bytes) -> Message? {
     const head = data[:end].text() ?? return none
     const lines = head.split(`\u{D}\n`)
     let headers: [Header] = []
+    let malformed = false
     for line in lines[1:] {
         const colon = line.index_of(":") ?? continue
-        const name = line[:colon].trim().lower()
-        headers.push(Header(name: name, value: line[colon + 1:].trim()))
+        const raw = line[:colon]
+        const name = raw.trim()
+        const rest = line[colon + 1:]
+        if name.len() != raw.len() or rest.contains(`\u{D}`) or rest.contains(`\n`) or rest.contains(`\u{0}`) {
+            malformed = true
+        }
+        headers.push(Header(name: name.lower(), value: rest.trim()))
     }
     const body = data[end + 4:]
-    Message(first: lines.first() ?? "", headers: headers, body: body)
+    Message(first: lines.first() ?? "", headers: headers, body: body, malformed: malformed)
 }
 
 /// Whether `s` is an HTTP token (RFC 9110 5.6.2), as a method and a
@@ -90,8 +99,8 @@ pub fn bad_header(headers: [Header]) -> String? {
     none
 }
 
-/// Whether the headers of an HTTP/2 request are malformed (RFC 9113
-/// 8.2.1, spec 14.11): a name that isn't a token in lower case (a
+/// Whether the headers of an HTTP/2 or HTTP/3 request are malformed
+/// (RFC 9113 8.2.1, spec 14.11): a name that isn't a token in lower case (a
 /// pseudo-header's after its `:`), or a value with a CR, LF or NUL.
 pub fn malformed(headers: {String: String}) -> Bool {
     let all: [Header] = []

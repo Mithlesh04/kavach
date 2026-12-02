@@ -241,7 +241,7 @@ match http.request("GET", "http://127.0.0.1:8080/", headers: [Header(name: "x-id
 
 The server sends a response's header names in lower case, whatever case the handler wrote them in. So a `Content-Length` from a handler is its `content-length`, and the answer still carries one length at most (*`HEAD` and the length*, above).
 
-**What a request to a server may hold.** Over HTTP/2, a request with a header whose name isn't an HTTP token in lower case (a pseudo-header's, such as `:path`, after its `:`), or whose value holds a CR, LF or NUL, is malformed (RFC 9113 8.2.1). `http.serve` answers it with 400 and never runs the handler, as it answers an HTTP/1.1 request it can't read.
+**What a request to a server may hold.** Over HTTP/2 and HTTP/3, a request with a header whose name isn't an HTTP token in lower case (a pseudo-header's, such as `:path`, after its `:`), or whose value holds a CR, LF or NUL, is malformed (RFC 9113 8.2.1, RFC 9114 4.2). `http.serve` answers it with 400 and never runs the handler.
 
 ```kavach
 const reply = try h2.request(conn, [
@@ -250,6 +250,12 @@ const reply = try h2.request(conn, [
     Header(name: "x-id", value: `7\u{D}\nx-admin: yes`),
 ], Bytes([]))
 print(reply.headers.get(":status") ?? "?")    // 400
+```
+
+Over HTTP/1.1 a CR and LF together end a header line. A header line with whitespace before its colon or at its start, or with a lone CR or LF or a NUL in its value, is malformed too (RFC 9112 5.1, 5.5). `http.serve` answers that with 400, and the handler never runs. It does the same for a request it can't read at all.
+
+```kavach
+conn.write(`GET / HTTP/1.1\r\nhost: x\r\nx-id : 7\r\n\r\n`.bytes())   // HTTP/1.1 400 Bad Request
 ```
 
 **A client's limits.** A server can be broken or hostile too: one that sends headers or a body without end would make a client read until its memory runs out. So every response a client reads is held to `FetchLimits`, whose fields have safe defaults, as a server is held to `ServeLimits`: `http.get(url)` is already protected. `http.request` and `http.open` take `limits:` for the calls that need more; `http.get`, `http.post` and the JSON calls use the defaults. A maintainer kept these defaults (2026-11-29).
