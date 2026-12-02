@@ -9,6 +9,7 @@ Conformance tests for spec chapter [6. Memory](../../../docs/spec/06-memory.md).
 | 6.1 | [a-dict-keeps-the-value-it-was-given.kav](a-dict-keeps-the-value-it-was-given.kav) | A dict holds the value it was given: changing the variable afterwards leaves the dict alone, and the other way round. | runs |
 | 6.1 | [passing-a-value-copies-it.kav](passing-a-value-copies-it.kav) | Passing a value to a function never shares it. | runs |
 | 6.1 | [text-grows-in-place-copies-stay.kav](text-grows-in-place-copies-stay.kav) | Text with one holder grows in place under `+=`; a copy taken before keeps its old value. | runs |
+| 6.1 | [a-text-written-in-a-loop-is-new-each-round.kav](a-text-written-in-a-loop-is-new-each-round.kav) | Text written in a loop is that text each round: a change to it in one round is never seen in the next, nor by a copy kept from before. | runs |
 | 6.1 | [an-index-worked-out-by-a-call-reads-the-list-as-it-is.kav](an-index-worked-out-by-a-call-reads-the-list-as-it-is.kav) | A list read at an index that a call works out is the list as it is: the call's own copy, changed, leaves it alone. | runs |
 | 6.1 | [early-exits-free-values.kav](early-exits-free-values.kav) | Values made for an expression that leaves early (`??`, `try`, `return`, `continue`) are still freed. | runs |
 | 6.2 | [shared-state-is-shared.kav](shared-state-is-shared.kav) | Shared<T> is shared: every copy sees the same value. | runs |

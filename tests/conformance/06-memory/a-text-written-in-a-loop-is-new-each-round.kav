@@ -1,0 +1,28 @@
+// Rule: Text written in a loop is that text each round: a change to it in one round is never seen in the next, nor by a copy kept from before.
+// Spec: 6.1
+// expect output: ab
+// expect output: ab
+// expect output: ab
+// expect output: ["ab0", "ab1", "ab2"]
+// expect output: ab!-ab!-ab!
+
+type Named {
+    name: String
+    n: Int
+}
+
+fn main() {
+    let kept: [String] = []
+    let named: [Named] = []
+    for i in 0..3 {
+        let s = "ab"
+        s += `{i}`
+        kept.push(s)
+        let r = Named(name: "ab", n: i)
+        r.name += "!"
+        named.push(r)
+        print(Named(name: "ab", n: i).name)
+    }
+    print(kept)
+    print(`{named[0].name}-{named[1].name}-{named[2].name}`)
+}

@@ -31,6 +31,7 @@ pub mod prune;
 pub mod ranges;
 pub mod sroa;
 pub mod stop_points;
+pub mod text_consts;
 pub mod tuple_lets;
 pub mod unrecurse;
 pub mod unused;

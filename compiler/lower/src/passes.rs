@@ -149,6 +149,9 @@ pub(crate) fn finish(
         if on("loop_lens") {
             kavach_passes::loop_lens::hoist_loop_lens(f);
         }
+        if on("text_consts") {
+            kavach_passes::text_consts::hoist_text_consts(f);
+        }
         if on("jam") {
             kavach_passes::jam::jam_loops(f);
         }

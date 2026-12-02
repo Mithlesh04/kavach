@@ -17,7 +17,7 @@
 //! that grows a list takes quadratic time. `-moves` turns it off too.
 
 /// The passes that only make a program faster, in the order they run.
-pub const OPTIONAL: [&str; 20] = [
+pub const OPTIONAL: [&str; 21] = [
     "unrecurse",
     "inline",
     "inout_stash",
@@ -31,6 +31,7 @@ pub const OPTIONAL: [&str; 20] = [
     "sroa",
     "coalesce",
     "loop_lens",
+    "text_consts",
     "jam",
     "fuse",
     "version",

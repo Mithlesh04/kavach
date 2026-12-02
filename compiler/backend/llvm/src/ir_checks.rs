@@ -130,3 +130,12 @@ fn a_for_loop_that_pushes_reserves_first() {
     assert_eq!(ir.matches("call void @kv_list_reserve(").count(), 2, "{ir}");
     assert!(ir.contains("fmul <2 x double>"), "{ir}");
 }
+
+/// A text constant read in a loop is made once, before it.
+#[test]
+fn a_text_constant_in_a_loop_is_made_once() {
+    let src = "type Named {\n    name: String\n    n: Int\n}\n\nfn main() {\n    let t = 0\n    for i in 0..1000 {\n        let r = Named(name: \"a\", n: i)\n        t += r.n\n    }\n    print(t)\n}\n";
+    let Some(ir) = optimized(src) else { return };
+    assert!(ir.contains("@kv_str_new("), "{ir}");
+    assert!(!called_in_loop(&ir, "kv_str_new"), "{ir}");
+}
