@@ -46,8 +46,9 @@ pub struct Builtin {
     /// a function's, and a method's given by name (each with a default).
     pub named: &'static [(&'static str, Tpl, bool)],
     pub ret: Tpl,
-    /// How many `Fresh` types the signature has.
-    pub fresh: usize,
+    /// The letters of the signature's `Fresh` types, in order: `F` is a
+    /// float's type, `Float` or `Float32`; any other, any type.
+    pub fresh: &'static str,
     /// The op that carries it out; `None` for one lowered by hand.
     pub op: Option<RtOp>,
 }

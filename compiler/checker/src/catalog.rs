@@ -8,6 +8,7 @@
 
 use crate::builtins::MethodSig;
 use crate::checker::Checker;
+use crate::infer::VarKind;
 use crate::ty::{Prim, Ty};
 use kavach_kir::catalog::{self, Tpl};
 
@@ -29,7 +30,7 @@ impl Checker<'_> {
             _ => return None,
         };
         let b = catalog::builtin(head, name)?;
-        let fresh: Vec<Ty> = (0..b.fresh).map(|_| self.fresh()).collect();
+        let fresh: Vec<Ty> = self.fresh_types(b.fresh);
         let ty = |t: &Tpl| self.tpl(t, &args, &fresh);
         Some(MethodSig {
             params: b.params.iter().map(ty).collect(),
@@ -43,12 +44,23 @@ impl Checker<'_> {
     /// and the result.
     pub(crate) fn catalog_function(&mut self, module: &str, name: &str) -> Option<Signature> {
         let b = catalog::builtin(module, name)?;
-        let fresh: Vec<Ty> = (0..b.fresh).map(|_| self.fresh()).collect();
+        let fresh: Vec<Ty> = self.fresh_types(b.fresh);
         let ty = |t: &Tpl| self.tpl(t, &[], &fresh);
         let params = (b.named.iter())
             .map(|(n, t, default)| (n.to_string(), ty(t), *default))
             .collect();
         Some((params, ty(&b.ret)))
+    }
+
+    /// A new type for each letter: `F`, a float's, is a float literal's
+    /// (`Float` or `Float32`, `Float` when nothing settles it, spec 14.5).
+    fn fresh_types(&mut self, letters: &str) -> Vec<Ty> {
+        (letters.chars())
+            .map(|c| match c {
+                'F' => self.inf.fresh(VarKind::FloatLiteral),
+                _ => self.fresh(),
+            })
+            .collect()
     }
 
     /// `t` with the receiver's type arguments `args` and the call's new

@@ -169,8 +169,12 @@ impl<'a> Interp<'a> {
         if module == "fs" && crate::std_fs::DETAILS.contains(&name) {
             return self.fs_details_call(name, &args);
         }
-        // In the catalog (decision 0168): by op, as native code.
-        if let Some(op) = kavach_kir::catalog::op(module, name) {
+        // In the catalog (decision 0168): by op, as native code. `std.math`'s
+        // functions of floats are worked out below, by the names
+        // `kavach_runtime_core::math` gives them.
+        if let Some(op) = kavach_kir::catalog::op(module, name)
+            && module != "math"
+        {
             return self.std_op(op, module, name, &path, &args, span);
         }
         Ok(match (module, name) {

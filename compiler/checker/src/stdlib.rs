@@ -124,10 +124,6 @@ impl Checker<'_> {
         let fs_fails = |t: Ty| Ty::Result(Box::new(t), Box::new(fs_error.clone()));
         // Any value that can be encoded as JSON (checked after the call).
         let any = self.fresh();
-        // `math.sqrt` and friends take a `Float` or a `Float32` and give
-        // the same (spec 14.5): a float literal's variable, settled by the
-        // argument.
-        let real = self.inf.fresh(crate::infer::VarKind::FloatLiteral);
         let catalog = self.catalog_function(&module, name);
         let (params, ret) = match (module.as_str(), name) {
             // In the catalog (decision 0168).
@@ -251,7 +247,6 @@ impl Checker<'_> {
                 self.writer_signature(name)?
             }
             ("clipboard", _) => self.clipboard_signature(name)?,
-            ("math", n) if let Some(s) = self.math_signature(n, &real) => s,
             // Holds on the program's stop, for `cli.on_stop` in
             // `std/cli.kav` (decision 0088).
             ("cli", "stop_hold" | "stop_asked" | "stop_done") => {
@@ -389,7 +384,10 @@ impl Checker<'_> {
             &format!("`{module}.{name}`"),
             "argument",
         );
-        if module == "math" && self.inf.resolve(&real) == Ty::Prim(Prim::Decimal) {
+        // `math.sqrt` and friends take a `Float` or a `Float32` and give
+        // the same (spec 14.5): `F` in the catalog, a float literal's
+        // variable, settled by the argument.
+        if module == "math" && self.inf.resolve(&ret) == Ty::Prim(Prim::Decimal) {
             self.error(
                 span,
                 Code::Arguments, format!("`math.{name}` takes a `Float` or a `Float32`, not a `Decimal`: convert with `Float(x)`"),

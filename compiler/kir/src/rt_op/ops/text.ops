@@ -38,29 +38,49 @@ StrIndexOf,
     String.index_of(String) -> Int?
 StrSlice,
 MathSqrt,
+    math.sqrt(x: F) -> F
 MathPow,
+    math.pow(x: F, y: F) -> F
 MathFloor,
+    math.floor(x: F) -> F
 MathCeil,
+    math.ceil(x: F) -> F
 MathRound,
+    math.round(x: F, places: Int = default) -> F
 /// `math.sin` and the other angle functions, `exp` and `ln` (spec 14.5),
 /// on `Float`s; `MathAtan2` takes `y`, then `x`.
 MathSin,
+    math.sin(x: F) -> F
 MathCos,
+    math.cos(x: F) -> F
 MathTan,
+    math.tan(x: F) -> F
 MathAsin,
+    math.asin(x: F) -> F
 MathAcos,
+    math.acos(x: F) -> F
 MathAtan,
+    math.atan(x: F) -> F
 MathAtan2,
+    math.atan2(y: F, x: F) -> F
 MathExp,
+    math.exp(x: F) -> F
 MathLn,
+    math.ln(x: F) -> F
 /// `math.log10`, `cbrt`, `hypot`, `remainder`, `erfc` and `lgamma` (spec
 /// 14.5) on `Float`s; `hypot` and `remainder` take `x`, then `y`.
 MathLog10,
+    math.log10(x: F) -> F
 MathCbrt,
+    math.cbrt(x: F) -> F
 MathHypot,
+    math.hypot(x: F, y: F) -> F
 MathRemainder,
+    math.remainder(x: F, y: F) -> F
 MathErfc,
+    math.erfc(x: F) -> F
 MathLgamma,
+    math.lgamma(x: F) -> F
 /// `std.regex` (spec 14.8). Compiling can fail.
 RegexNew,
     regex.new(pattern: String) -> Regex ! RegexError
@@ -182,30 +202,49 @@ CallLineSet,
 /// `Float`s, in the order of `kavach_runtime_core::math::FUNCTIONS`;
 /// `log` takes `x`, then the base.
 MathLog2,
+    math.log2(x: F) -> F
 MathLog,
+    math.log(x: F, base: F) -> F
 MathLog1p,
+    math.log1p(x: F) -> F
 MathExpm1,
+    math.expm1(x: F) -> F
 MathExp2,
+    math.exp2(x: F) -> F
 MathErf,
+    math.erf(x: F) -> F
 MathGamma,
+    math.gamma(x: F) -> F
 /// `math.sinh`, `cosh`, `tanh`, `asinh`, `acosh` and `atanh` (spec 14.5),
 /// on `Float`s, after the functions above in `FUNCTIONS`.
 MathSinh,
+    math.sinh(x: F) -> F
 MathCosh,
+    math.cosh(x: F) -> F
 MathTanh,
+    math.tanh(x: F) -> F
 MathAsinh,
+    math.asinh(x: F) -> F
 MathAcosh,
+    math.acosh(x: F) -> F
 MathAtanh,
+    math.atanh(x: F) -> F
 /// `math.trunc`, `sign`, `copysign`, `to_radians` and `to_degrees` (spec
 /// 14.5), on `Float`s, after the functions above in `FUNCTIONS`;
 /// `copysign` takes `x`, then the number whose sign it gets.
 MathTrunc,
+    math.trunc(x: F) -> F
 MathSign,
+    math.sign(x: F) -> F
 MathCopysign,
+    math.copysign(x: F, y: F) -> F
 MathToRadians,
+    math.to_radians(x: F) -> F
 MathToDegrees,
+    math.to_degrees(x: F) -> F
 /// `math.fma(a, b, c)` (spec 14.5) on `Float`s: `a * b + c` rounded once.
 MathFma,
+    math.fma(a: F, b: F, c: F) -> F
 /// `math.round(x, places)` (spec 14.5): `x` as a `Float`, the places, and
 /// 1 when the result is a `Float32`. Places below 0 panic.
 FloatRoundTo,

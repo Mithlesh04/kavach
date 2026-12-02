@@ -257,12 +257,12 @@ pub fn generate(builtins: &[Builtin]) -> String {
         let _ = std::fmt::Write::write_fmt(
             &mut table,
             format_args!(
-                "    Builtin {{ recv: {:?}, name: {:?}, params: &[{}], named: &[{}], ret: {ret}, fresh: {}, op: {op} }},\n",
+                "    Builtin {{ recv: {:?}, name: {:?}, params: &[{}], named: &[{}], ret: {ret}, fresh: {:?}, op: {op} }},\n",
                 b.recv,
                 b.name,
                 params.join(", "),
                 named.join(", "),
-                fresh.len(),
+                fresh.iter().collect::<String>(),
             ),
         );
         arms += &format!("        ({:?}, {:?}) => {i},\n", b.recv, b.name);
