@@ -60,6 +60,7 @@ const MAX_ONCE_SIZE: usize = 400;
 
 /// What inlining a function needs: its parameters, locals and body, the
 /// body's size, and the size it may have to be inlined everywhere.
+#[derive(Clone)]
 struct Inlinable {
     params: Vec<Local>,
     locals: Vec<Type>,
@@ -68,7 +69,12 @@ struct Inlinable {
     limit: usize,
 }
 
-pub fn inline_calls(functions: &mut [Function], shapes: &[Shape]) {
+/// Inlines calls in `functions`. A function `gpu` marks (a `gpu fn`,
+/// which the WGSL backend writes for the GPU) has calls inlined as they
+/// were before callees-first order: one level, and never a function only
+/// because it is called once. The backend gives some calls in it the
+/// GPU's own operations (`Texture.sample`, `std.vec`), so they stay calls.
+pub fn inline_calls(functions: &mut [Function], shapes: &[Shape], gpu: &[bool]) {
     for f in functions.iter_mut() {
         let ret = f.ret;
         lift_returns(&mut f.body, ret);
@@ -85,7 +91,13 @@ pub fn inline_calls(functions: &mut [Function], shapes: &[Shape]) {
     let unrolls: Vec<bool> = (bodies.iter())
         .map(|b| b.as_ref().is_some_and(|b| b.size <= b.limit))
         .collect();
+    let first = gpu.contains(&true).then(|| bodies.clone());
     for id in order {
+        let on_gpu = gpu.get(id).copied().unwrap_or(false);
+        let source = match &first {
+            Some(first) if on_gpu => first,
+            _ => &bodies,
+        };
         let f = &mut functions[id];
         let looped = loop_half(f, id as FuncId).is_some();
         let locals = &mut f.locals;
@@ -99,10 +111,11 @@ pub fn inline_calls(functions: &mut [Function], shapes: &[Shape]) {
             if looped && c == id {
                 return;
             }
-            let Some(b) = &bodies[c] else {
+            let Some(b) = &source[c] else {
                 return;
             };
-            let only_use = once[c] && !cyclic[c] && !cyclic[id] && b.size <= MAX_ONCE_SIZE;
+            let only_use =
+                !on_gpu && once[c] && !cyclic[c] && !cyclic[id] && b.size <= MAX_ONCE_SIZE;
             if b.size > b.limit && !only_use {
                 return;
             }

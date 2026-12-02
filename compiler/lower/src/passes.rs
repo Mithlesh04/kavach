@@ -63,7 +63,10 @@ pub(crate) fn finish(
         }
     }
     if passes.on("inline") {
-        kavach_passes::inline::inline_calls(&mut functions, &l.shapes.list);
+        let gpu: Vec<bool> = (l.fns.iter())
+            .map(|(decl, _)| matches!(decl, Some(d) if d.is_gpu))
+            .collect();
+        kavach_passes::inline::inline_calls(&mut functions, &l.shapes.list, &gpu);
     }
     // Functions with `inout` parameters that can't fail, and how many.
     let inout = (l.fns.iter().enumerate())

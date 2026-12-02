@@ -81,7 +81,7 @@ fn an_early_return_becomes_if_else() {
 #[test]
 fn a_recursive_function_is_inlined_into_itself_two_levels() {
     let mut functions = vec![fib()];
-    inline_calls(&mut functions, &[]);
+    inline_calls(&mut functions, &[], &[]);
     let f = &functions[0];
     // Each level replaces every call with a copy of the body as it is so
     // far: 2 calls become 4, then 16. Each call left is behind its own
@@ -125,7 +125,7 @@ fn a_quick_exit_that_could_panic_is_not_copied() {
         Type::Bool,
     );
     let mut functions = vec![f];
-    inline_calls(&mut functions, &[]);
+    inline_calls(&mut functions, &[], &[]);
     assert_eq!(guarded_calls(&functions[0]), 0);
 }
 
@@ -195,7 +195,7 @@ fn inlined_lets(functions: &[Function]) -> usize {
 #[test]
 fn a_constant_argument_is_written_in_place_of_the_parameter() {
     let mut functions = twice_of(int(21));
-    inline_calls(&mut functions, &[]);
+    inline_calls(&mut functions, &[], &[]);
     assert_eq!(inlined_lets(&functions), 0);
 }
 
@@ -203,7 +203,7 @@ fn a_constant_argument_is_written_in_place_of_the_parameter() {
 fn text_read_twice_keeps_its_let() {
     // Each read of a text constant would make a new text object.
     let mut functions = twice_of(e(ExprKind::Str("ab".into()), Type::Ref(0)));
-    inline_calls(&mut functions, &[]);
+    inline_calls(&mut functions, &[], &[]);
     assert_eq!(inlined_lets(&functions), 1);
 }
 
@@ -262,7 +262,7 @@ fn down_and_main() -> Vec<Function> {
 #[test]
 fn a_recursion_turned_loop_is_inlined_as_its_loop() {
     let mut fs = down_and_main();
-    inline_calls(&mut fs, &[]);
+    inline_calls(&mut fs, &[], &[]);
     let fallback = |f: &Function| match f.body.value.as_deref().map(|v| &v.kind) {
         Some(ExprKind::Block(b)) => match b.value.as_deref().map(|v| &v.kind) {
             Some(ExprKind::Fallback(fast, slow)) => Some((fast.clone(), slow.clone())),
@@ -337,7 +337,7 @@ fn a_chain_of_calls_flattens() {
             ),
         ),
     ];
-    inline_calls(&mut functions, &[]);
+    inline_calls(&mut functions, &[], &[]);
     assert_eq!(calls_left(&functions[0]), 0);
     assert_eq!(calls_left(&functions[1]), 0);
 }
@@ -351,9 +351,13 @@ fn a_function_called_once_is_inlined_up_to_a_larger_size() {
         unary("big", value)
     };
     let mut once = vec![big(), unary("main", call(0, int(1)))];
-    inline_calls(&mut once, &[]);
+    inline_calls(&mut once, &[], &[]);
     assert_eq!(calls_left(&once[1]), 0);
     let mut twice = vec![big(), unary("main", plus(call(0, int(1)), call(0, int(2))))];
-    inline_calls(&mut twice, &[]);
+    inline_calls(&mut twice, &[], &[]);
     assert_eq!(calls_left(&twice[1]), 2);
+    // A `gpu fn` keeps it a call: the GPU's backend may know it.
+    let mut on_gpu = vec![big(), unary("shade", call(0, int(1)))];
+    inline_calls(&mut on_gpu, &[], &[false, true]);
+    assert_eq!(calls_left(&on_gpu[1]), 1);
 }
