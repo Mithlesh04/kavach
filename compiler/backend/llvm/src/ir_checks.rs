@@ -119,3 +119,14 @@ fn an_index_that_reads_its_list_borrows_it() {
     let Some(ir) = optimized(&src) else { return };
     assert!(!called_in_loop(&ir, "kv_free"), "{ir}");
 }
+
+/// `for x in xs { ys.push(x * k) }`: room is reserved once, the pushes are
+/// plain stores, and the loop is vectorized. (A copy of the loop as
+/// written stays, for a list that is shared or has a limit.)
+#[test]
+fn a_for_loop_that_pushes_reserves_first() {
+    let src = "fn main() {\n    let xs: [Float] = []\n    for i in 0..1000 {\n        xs.push(Float(i))\n    }\n    let k = 2.5\n    let ys: [Float] = []\n    for x in xs {\n        ys.push(x * k)\n    }\n    print(ys[999])\n}\n";
+    let Some(ir) = optimized(src) else { return };
+    assert_eq!(ir.matches("call void @kv_list_reserve(").count(), 2, "{ir}");
+    assert!(ir.contains("fmul <2 x double>"), "{ir}");
+}

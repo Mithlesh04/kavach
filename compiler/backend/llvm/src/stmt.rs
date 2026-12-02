@@ -174,17 +174,7 @@ impl FnEmit<'_> {
             // The pushes run once per round, so the loop must count up.
             let counts = self.val(format!("icmp sle i64 {s}, {e}"));
             ok = self.val(format!("and i1 {ok}, {counts}"));
-            for &list in &pushes {
-                let value = self.load_local(list).expect("a list");
-                let rc = self.load_at(&value, RC);
-                let alone = self.val(format!("icmp eq i64 {rc}, 1"));
-                ok = self.val(format!("and i1 {ok}, {alone}"));
-                // A list with a limit checks each push (spec 2.2).
-                let at = self.addr(&value, LIMIT);
-                let limit = self.val(format!("load i32, ptr {at}"));
-                let none = self.val(format!("icmp eq i32 {limit}, 0"));
-                ok = self.val(format!("and i1 {ok}, {none}"));
-            }
+            ok = self.pushes_alone(&pushes, ok);
         }
         let (fast, slow, done) = (self.label(), self.label(), self.label());
         self.cond_br(&ok, &fast, &slow);
@@ -192,31 +182,13 @@ impl FnEmit<'_> {
         // Room for the whole loop once; then the stores need no checks,
         // and the length is written once at the end.
         let count = self.val(format!("sub i64 {e}, {s}"));
-        let mut grown = Vec::new();
-        for &list in &pushes {
-            self.m
-                .declare("kv_list_reserve", "void", &["i64", "i64"], false);
-            let value = self.load_local(list).expect("a list");
-            self.ins(format!(
-                "call void @kv_list_reserve(i64 {value}, i64 {count})"
-            ));
-            let ptr = self.load_at(&value, PTR);
-            let len0 = self.load_at(&value, LEN);
-            let off = self.val(format!("sub i64 {len0}, {s}"));
-            let after = self.val(format!("add i64 {len0}, {count}"));
-            self.raw_pushes.push((list, var, ptr, off));
-            grown.push((value, after));
-        }
+        let grown = self.reserve_pushes(&pushes, var, &s, &count);
         let before = self.unchecked.len();
         self.unchecked.extend(safe.iter().map(|&l| (l, var)));
         let before_raw = self.raw_sets.len();
         self.raw_sets.extend(raw);
-        let before_push = self.raw_pushes.len() - pushes.len();
         self.range_loop(var, &last, ty, inclusive, body);
-        self.raw_pushes.truncate(before_push);
-        for (value, after) in grown {
-            self.store_at(&after, &value, LEN);
-        }
+        self.end_pushes(grown);
         self.raw_sets.truncate(before_raw);
         self.unchecked.truncate(before);
         self.br(&done);
@@ -303,6 +275,39 @@ impl FnEmit<'_> {
         self.store_local(index, "0");
         let l = self.load_local(list).expect("a list");
         let view = (self.load_at(&l, PTR), self.load_at(&l, LEN));
+        // A list the body grows by one push a round gets room for every
+        // round once, as in `for_range`: the length is known already.
+        let pushes = self.raw_push_targets(index, body);
+        if pushes.is_empty() {
+            return self.each_loop(var, index, list, &view, body);
+        }
+        let ok = self.pushes_alone(&pushes, "true".into());
+        let (fast, slow, done) = (self.label(), self.label(), self.label());
+        self.cond_br(&ok, &fast, &slow);
+        self.start(&fast);
+        let grown = self.reserve_pushes(&pushes, index, "0", &view.1);
+        self.each_loop(var, index, list, &view, body);
+        self.end_pushes(grown);
+        self.br(&done);
+        self.start(&slow);
+        self.each_loop(var, index, list, &view, body);
+        self.br(&done);
+        self.start(&done);
+    }
+
+    /// The loop of `for var in list`, over the list's buffer and length
+    /// `view`, counting rounds in `index` (0 already).
+    fn each_loop(
+        &mut self,
+        var: Local,
+        index: Local,
+        list: Local,
+        view: &(String, String),
+        body: &Block,
+    ) {
+        let ty = self.f.locals[var as usize];
+        let width = self.flat_width(self.f.locals[list as usize]);
+        let text = self.text_list(self.f.locals[list as usize]);
         let (body_label, step, exit) = (self.label(), self.label(), self.label());
         let any = self.val(format!("icmp slt i64 0, {}", view.1));
         self.cond_br(&any, &body_label, &exit);

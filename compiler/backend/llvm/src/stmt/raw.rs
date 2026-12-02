@@ -133,6 +133,62 @@ impl FnEmit<'_> {
         });
         ours
     }
+
+    /// `ok`, and also whether each list of `pushes` is unshared and has no
+    /// limit (a list with a limit checks each push, spec 2.2): then its
+    /// pushes may store straight into room reserved before the loop.
+    pub(super) fn pushes_alone(&mut self, pushes: &[Local], mut ok: String) -> String {
+        for &list in pushes {
+            let value = self.load_local(list).expect("a list");
+            let rc = self.load_at(&value, RC);
+            let alone = self.val(format!("icmp eq i64 {rc}, 1"));
+            ok = self.val(format!("and i1 {ok}, {alone}"));
+            let at = self.addr(&value, LIMIT);
+            let limit = self.val(format!("load i32, ptr {at}"));
+            let none = self.val(format!("icmp eq i32 {limit}, 0"));
+            ok = self.val(format!("and i1 {ok}, {none}"));
+        }
+        ok
+    }
+
+    /// Room for `count` more items in each list of `pushes`, once: in the
+    /// loop counted by `var` from `start`, each push is then one store,
+    /// and the length is written once at the end (`end_pushes`). Gives
+    /// each list and its length after the loop.
+    pub(super) fn reserve_pushes(
+        &mut self,
+        pushes: &[Local],
+        var: Local,
+        start: &str,
+        count: &str,
+    ) -> Vec<(String, String)> {
+        let mut grown = Vec::new();
+        for &list in pushes {
+            self.m
+                .declare("kv_list_reserve", "void", &["i64", "i64"], false);
+            let value = self.load_local(list).expect("a list");
+            self.ins(format!(
+                "call void @kv_list_reserve(i64 {value}, i64 {count})"
+            ));
+            let ptr = self.load_at(&value, PTR);
+            let len0 = self.load_at(&value, LEN);
+            let off = self.val(format!("sub i64 {len0}, {start}"));
+            let after = self.val(format!("add i64 {len0}, {count}"));
+            self.raw_pushes.push((list, var, ptr, off));
+            grown.push((value, after));
+        }
+        grown
+    }
+
+    /// After the loop of `reserve_pushes`: its pushes are plain again, and
+    /// each list gets its new length.
+    pub(super) fn end_pushes(&mut self, grown: Vec<(String, String)>) {
+        let kept = self.raw_pushes.len() - grown.len();
+        self.raw_pushes.truncate(kept);
+        for (value, after) in grown {
+            self.store_at(&after, &value, LEN);
+        }
+    }
 }
 
 /// Whether `b` is straight-line code: `let`s, expressions and checks
