@@ -163,7 +163,10 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
                 .map_err(|f| fail(f, &address))
                 .ok()
         } else if op == RtOp::NetListen {
-            net::listen(&address).map_err(|f| fail(f, &address)).ok()
+            // `b` is `reuse_port` (decision 0167).
+            net::listen(&address, b != 0)
+                .map_err(|f| fail(f, &address))
+                .ok()
         } else if op == RtOp::NetBind {
             net::bind(&address).map_err(|f| fail(f, &address)).ok()
         } else {
@@ -246,6 +249,19 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
                     0
                 }
             }
+        }
+        // Socket options (decision 0167).
+        RtOp::NetSetNoDelay => {
+            s.set_no_delay(b != 0);
+            0
+        }
+        RtOp::NetJoinMulticast | RtOp::NetLeaveMulticast => {
+            let group = str_of(b);
+            release(b);
+            if let Err(f) = s.multicast(&group, op == RtOp::NetJoinMulticast) {
+                fail(f, &group);
+            }
+            0
         }
         RtOp::NetPeerCertificate => {
             let ty = match shape(type_of(code)) {

@@ -56,9 +56,10 @@ fn connect_with(address: &str, tls: Option<(Vec<String>, ClientTls)>) -> Connect
             connect_any(&addrs, DEADLINE).map_err(fail_of)
         });
         tcp.and_then(|s| {
+            // Every TCP connection sends each write at once (decision 0167).
+            let _ = s.set_nodelay(true);
             let Some((protocols, extra)) = &tls else {
                 s.set_nonblocking(true).map_err(fail_of)?;
-                let _ = s.set_nodelay(true);
                 return Ok(Socket::Stream(sock::TcpStream::from_std(s)));
             };
             let host = to.rsplit_once(':').map_or(to.as_str(), |(h, _)| h);

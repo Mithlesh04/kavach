@@ -62,23 +62,41 @@ pub(super) fn tcp_stream(s: sock::TcpStream, address: String) -> Shared {
     Shared::new(Socket::Stream(s), address)
 }
 
-/// `net.listen(address)`.
-pub fn listen(address: &str) -> Result<Shared, NetFail> {
-    let (l, address) = bind_listener(address).map_err(fail_of)?;
+/// `net.listen(address, reuse_port)`.
+pub fn listen(address: &str, reuse_port: bool) -> Result<Shared, NetFail> {
+    // Windows has no SO_REUSEPORT; its SO_REUSEADDR would let a second
+    // listener take the port without spreading connections (decision 0167).
+    if reuse_port && cfg!(windows) {
+        return Err(NetFail::Failed(
+            "`reuse_port` needs Linux or macOS: Windows has no SO_REUSEPORT".into(),
+        ));
+    }
+    let (l, address) = bind_listener(address, reuse_port).map_err(fail_of)?;
     Ok(Shared::new(Socket::Listener(l), address))
 }
 
-/// A listening socket at `address`, and the address it got. Connections
-/// not accepted yet wait in the longest queue the system allows (decision
-/// 0079): Rust's `bind` asks for 128 places, and the system drops those
-/// past it, which try again only after a second or more.
-pub(super) fn bind_listener(address: &str) -> std::io::Result<(sock::TcpListener, String)> {
+/// A listening socket at `address`, and the address it got; with
+/// `reuse_port`, others may listen there too (SO_REUSEPORT, decision
+/// 0167). Connections not accepted yet wait in the longest queue the
+/// system allows (decision 0079): Rust's `bind` asks for 128 places, and
+/// the system drops those past it, which try again only after a second
+/// or more.
+pub(super) fn bind_listener(
+    address: &str,
+    reuse_port: bool,
+) -> std::io::Result<(sock::TcpListener, String)> {
     use socket2::{Domain, Protocol, Socket as Raw, Type};
     let at = address_of(address)?;
     let raw = Raw::new(Domain::for_address(at), Type::STREAM, Some(Protocol::TCP))?;
     // As Rust's `bind` does: a port can be listened on again at once.
     #[cfg(unix)]
     raw.set_reuse_address(true)?;
+    #[cfg(unix)]
+    if reuse_port {
+        raw.set_reuse_port(true)?;
+    }
+    #[cfg(windows)]
+    let _ = reuse_port;
     raw.bind(&at.into())?;
     raw.listen(i32::MAX)?;
     raw.set_nonblocking(true)?;
@@ -118,7 +136,7 @@ pub fn listen_tls(
     clients: &str,
 ) -> Result<Shared, NetFail> {
     let config = tls::server_config(cert, key, protocols, clients)?;
-    let (l, address) = bind_listener(address).map_err(fail_of)?;
+    let (l, address) = bind_listener(address, false).map_err(fail_of)?;
     Ok(Shared::new(
         Socket::TlsListener(l, config, Vec::new()),
         address,

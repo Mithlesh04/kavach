@@ -4,7 +4,7 @@ TCP connections and UDP datagrams, behind the `Net` capability (8.1). Addresses 
 
 | Function or method | Gives |
 |---|---|
-| `net.listen(address) -> Listener ! NetError` | Listens for connections at `address` |
+| `net.listen(address, reuse_port: Bool = false) -> Listener ! NetError` | Listens for connections at `address`; with `reuse_port`, other listeners may listen there too ([Socket options](#socket-options)) |
 | `listener.address() -> String` | The address it listens at, with the port the system picked |
 | `listener.accept() -> Connection ! NetError` | Waits for the next connection |
 | `net.connect(address) -> Connection ! NetError` | A connection to `address` |
@@ -71,4 +71,38 @@ A failed network operation returns a `NetError`, from `std.net`:
 
 ```kavach
 pub type NetError = Refused(address: String) | TimedOut(address: String) | Failed(address: String, reason: String)
+```
+
+## Socket options
+
+Three settings tune a socket ([decision 0167](../../decisions/0167-socket-options.md)). For everything else, the system's defaults hold.
+
+| Function or method | Gives |
+|---|---|
+| `conn.set_no_delay(on: Bool)` | Whether each `write` goes out at once (`true`, the default) or a small one may wait to join the next |
+| `net.listen(address, reuse_port: true)` | A listener that shares its address with other listeners that asked for the same |
+| `sock.join_multicast(group) ! NetError` | The UDP socket receives the datagrams sent to the multicast group `group` |
+| `sock.leave_multicast(group) ! NetError` | It stops receiving them |
+
+**Each write goes out at once.** Every TCP connection starts with the system's delay for small writes (Nagle's algorithm) turned off, as in Go: those `net.connect` and `net.connect_tls` make, those a listener accepts, and so those `http.serve` answers on. A request or an answer is sent when it is written, not 40 ms later. A program that writes many tiny pieces and would rather send fewer packets turns the delay back on; `set_no_delay(true)` turns it off again. It does nothing on a QUIC connection, which has no TCP under it, or on a closed one.
+
+```kavach
+const conn = try net.connect("127.0.0.1:9000")
+conn.set_no_delay(false)    // the system may now join small writes
+```
+
+**Sharing a port.** With `reuse_port: true`, several listeners, each asking for it, may listen at the same address. On Linux the system spreads new connections across them, so a server can give each core its own listener and its own `accept` loop. macOS lets them share the address but doesn't promise to spread the connections. On Windows, `listen` with `reuse_port: true` fails with `Failed(address, reason)`: Windows has no such option, and its nearest one lets a second listener take the port while one of them gets every connection, so a server would seem to run on every core and use one.
+
+```kavach
+const first = try net.listen("0.0.0.0:8080", reuse_port: true)
+const second = try net.listen("0.0.0.0:8080", reuse_port: true)   // Linux, macOS
+```
+
+**Multicast groups.** `group` is an IPv4 multicast address (`224.0.0.0` to `239.255.255.255`) or an IPv6 one (`ff00::/8`), without a port; the group is joined on the system's default network interface. A text that is no such address fails with `Failed(address: group, reason: "not a multicast group")`, before the system is asked. An IPv4 group needs a socket bound to an IPv4 address, an IPv6 group an IPv6 one. A socket receives a group's datagrams sent to its own port, so bind it at that port on every address (`"0.0.0.0:5000"`). Sending to a group is a plain `send` to the group's address and port; datagrams sent from this machine come back to its own members too. Closing the socket leaves its groups.
+
+```kavach
+const sock = try net.bind("0.0.0.0:5000")
+try sock.join_multicast("239.1.2.3")
+const d = try sock.receive()            // sent to 239.1.2.3:5000
+try sock.leave_multicast("239.1.2.3")
 ```

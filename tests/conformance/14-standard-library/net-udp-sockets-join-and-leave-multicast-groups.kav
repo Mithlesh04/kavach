@@ -1,0 +1,14 @@
+// Rule: a UDP socket joins a multicast group with `sock.join_multicast(group)` and leaves it with `leave_multicast(group)`, on the system's default interface.
+// Spec: 14.10
+// expect output: joined
+// expect output: left
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("0.0.0.0:0")
+    try sock.join_multicast("239.255.71.68")
+    print("joined")
+    try sock.leave_multicast("239.255.71.68")
+    print("left")
+}

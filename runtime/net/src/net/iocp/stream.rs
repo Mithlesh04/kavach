@@ -71,6 +71,11 @@ impl Stream {
         self.socket().set_nodelay(on)
     }
 
+    #[cfg(test)]
+    pub fn nodelay(&self) -> io::Result<bool> {
+        self.socket().nodelay()
+    }
+
     /// Joins the port of this thread's worker at the first read or write
     /// (decision 0159 point 10); whether calls that finish at once skip
     /// the port.

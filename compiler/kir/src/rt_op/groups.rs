@@ -112,6 +112,8 @@ impl RtOp {
                 | RtOp::NetRead
                 | RtOp::NetWrite
                 | RtOp::NetSendFile
+                | RtOp::NetJoinMulticast
+                | RtOp::NetLeaveMulticast
                 | RtOp::ChanTakeFor
                 | RtOp::ChanPutFor
                 | RtOp::AiAsk

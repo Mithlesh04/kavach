@@ -1,0 +1,22 @@
+// Rule: `sock.join_multicast(group)` and `leave_multicast` take only a multicast address; any other text fails with `NetError.Failed` naming it, reason "not a multicast group".
+// Spec: 14.10
+// Checks: misuse
+// expect output: 127.0.0.1: not a multicast group
+// expect output: 239.1.2.3:5000: not a multicast group
+// expect output: ::1: not a multicast group
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("0.0.0.0:0")
+    for text in ["127.0.0.1", "239.1.2.3:5000"] {
+        sock.join_multicast(text) catch e => match e {
+            NetError.Failed(address, reason) => print(`{address}: {reason}`),
+            _ => print("another error"),
+        }
+    }
+    sock.leave_multicast("::1") catch e => match e {
+        NetError.Failed(address, reason) => print(`{address}: {reason}`),
+        _ => print("another error"),
+    }
+}

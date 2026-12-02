@@ -1,0 +1,20 @@
+// Rule: with `reuse_port: true`, listeners that each ask for it share one address on Linux and macOS; on Windows, which has no such option, `listen` refuses it with `NetError.Failed`.
+// Spec: 14.10
+// expect output: true
+
+use std.net
+use std.system
+
+fn shares() -> Bool ! NetError uses Net {
+    const first = try net.listen("127.0.0.1:0", reuse_port: true)
+    const second = try net.listen(first.address(), reuse_port: true)
+    second.address() == first.address()
+}
+
+fn main() {
+    const ok = shares() catch e => match e {
+        NetError.Failed(_, reason) => system.os().name == "windows" and reason.contains("SO_REUSEPORT"),
+        _ => false,
+    }
+    print(ok)
+}

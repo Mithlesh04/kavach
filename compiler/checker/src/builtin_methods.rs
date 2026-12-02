@@ -340,6 +340,8 @@ impl Checker<'_> {
                 match name {
                     "send" => sig(vec![Ty::Prim(Prim::Bytes), string], fails(Ty::Unit)),
                     "receive" => sig(vec![], fails(self.builtin_ty("Datagram"))),
+                    // Multicast groups (spec 14.10, decision 0167).
+                    "join_multicast" | "leave_multicast" => sig(vec![string], fails(Ty::Unit)),
                     "address" => sig(vec![], string),
                     "close" => sig(vec![], Ty::Unit),
                     _ => None,
@@ -352,6 +354,8 @@ impl Checker<'_> {
                     "read" => sig(vec![], fails(opt(bytes.clone()))),
                     "write" => sig(vec![bytes.clone()], fails(Ty::Unit)),
                     "protocol" => sig(vec![], opt(Ty::Prim(Prim::String))),
+                    // TCP_NODELAY (spec 14.10, decision 0167).
+                    "set_no_delay" => sig(vec![Ty::Prim(Prim::Bool)], Ty::Unit),
                     // The other side's address (spec 14.10).
                     "peer" => sig(vec![], Ty::Prim(Prim::String)),
                     // A client's certificate, with mutual TLS (decision 0099).

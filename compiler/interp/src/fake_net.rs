@@ -113,6 +113,7 @@ impl<'a> Interp<'a> {
                 conn.answered = None;
                 Value::Unit
             }
+            "set_no_delay" => Value::Unit,
             "address" | "peer" => self.str_value(&conn.address),
             "protocol" | "client_cert" | "peer_certificate" => Value::None,
             // The case's connection, as if TLS had begun on it.

@@ -206,6 +206,7 @@ impl Checker<'_> {
                         with_default("clients", &string),
                     ]),
                     "connect_quic" => params.push(p("protocols", &list)),
+                    "listen" => params.push(with_default("reuse_port", &Ty::Prim(Prim::Bool))),
                     _ => {}
                 }
                 (params, fails)

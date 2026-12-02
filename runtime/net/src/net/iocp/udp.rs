@@ -44,7 +44,8 @@ impl Udp {
         }
     }
 
-    fn socket(&self) -> &UdpSocket {
+    /// The standard socket, for its options (multicast groups).
+    pub fn socket(&self) -> &UdpSocket {
         self.sock.as_ref().expect("open until dropped")
     }
 

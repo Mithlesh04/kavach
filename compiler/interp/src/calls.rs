@@ -65,7 +65,9 @@ impl<'a> Interp<'a> {
                     return self.count_tokens(values, e);
                 }
                 let values = match (module.as_str(), name.name.as_str()) {
-                    ("net", "connect_tls" | "listen_tls") => self.tls_args(&name.name, values),
+                    ("net", "connect_tls" | "listen_tls" | "listen") => {
+                        self.tls_args(&name.name, values)
+                    }
                     // Named flags in their places; one left out is `Unit`.
                     ("base64", n) => {
                         let names: &[&str] = match n {

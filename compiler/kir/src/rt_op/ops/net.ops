@@ -58,3 +58,9 @@ NetStartTls,
 /// `conn.accept_tls(cert, key, …)`: TLS begun as a server; the protocols,
 /// then the cert, key and clients in a list.
 NetAcceptTls,
+/// `conn.set_no_delay(on)` (decision 0167): TCP_NODELAY.
+NetSetNoDelay,
+/// `sock.join_multicast(group)` and `sock.leave_multicast(group)` on a
+/// UDP socket (decision 0167). They can fail.
+NetJoinMulticast,
+NetLeaveMulticast,

@@ -122,7 +122,9 @@ impl<'a> Interp<'a> {
             _ => String::new(),
         };
         let socket = if name == "listen" {
-            net::listen(address).map_err(|f| self.net_error(f, address))?
+            // `(address, reuse_port)`, arranged by `tls_args`.
+            let reuse_port = matches!(args.get(1), Some(Value::Bool(true)));
+            net::listen(address, reuse_port).map_err(|f| self.net_error(f, address))?
         } else if name == "listen_tls" {
             // `(address, cert, key, protocols, clients)`, arranged by `tls_args`.
             let protocols = strings(args.get(3));
@@ -197,6 +199,20 @@ impl<'a> Interp<'a> {
             }
             "close" => {
                 s.close();
+                Value::Unit
+            }
+            // Socket options (decision 0167).
+            "set_no_delay" => {
+                s.set_no_delay(matches!(args.first(), Some(Value::Bool(true))));
+                Value::Unit
+            }
+            "join_multicast" | "leave_multicast" => {
+                let group = match args.first() {
+                    Some(Value::Str(g)) => g.to_string(),
+                    _ => String::new(),
+                };
+                s.multicast(&group, name == "join_multicast")
+                    .map_err(|f| self.net_error(f, &group))?;
                 Value::Unit
             }
             // QUIC streams.
@@ -344,11 +360,13 @@ fn strings(v: Option<&Value<'_>>) -> Vec<String> {
 }
 
 impl<'a> Interp<'a> {
-    /// The arguments of `net.connect_tls` or `net.listen_tls` in parameter
-    /// order, named ones in their place and missing ones as their default.
+    /// The arguments of `net.connect_tls`, `net.listen_tls` or
+    /// `net.listen` in parameter order, named ones in their place and
+    /// missing ones as their default.
     pub(crate) fn tls_args(&self, name: &str, args: crate::calls::Args<'a>) -> Vec<Value<'a>> {
         let names: &[&str] = match name {
             "listen_tls" => &["address", "cert", "key", "protocols", "clients"],
+            "listen" => &["address", "reuse_port"],
             // `conn.start_tls` and `conn.accept_tls` (spec 14.10).
             "start_tls" => &["host", "protocols", "roots", "cert", "key"],
             "accept_tls" => &["cert", "key", "protocols", "clients"],
@@ -360,6 +378,7 @@ impl<'a> Interp<'a> {
             .map(|(v, n)| match v {
                 Some(v) => v,
                 None if *n == "protocols" => Value::List(std::rc::Rc::new(Vec::new().into())),
+                None if *n == "reuse_port" => Value::Bool(false),
                 None => self.str_value(""),
             })
             .collect()

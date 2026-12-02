@@ -20,6 +20,7 @@ mod connect;
 #[cfg(windows)]
 mod iocp;
 mod listen;
+mod options;
 pub mod poller;
 mod quic;
 mod ready;

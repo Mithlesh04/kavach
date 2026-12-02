@@ -20,7 +20,8 @@ ring = "0.17"
 argon2 = { version = "0.5", default-features = false, features = ["alloc", "password-hash"] }
 # A client certificate's names, for mutual TLS (decision 0099).
 x509-cert = { version = "0.2", default-features = false }
-socket2 = "0.6"
+# `all` for SO_REUSEPORT (decision 0167).
+socket2 = { version = "0.6", features = ["all"] }
 webpki-roots = "0.26"
 
 # The I/O event loop (decision 0046): epoll and kqueue.
