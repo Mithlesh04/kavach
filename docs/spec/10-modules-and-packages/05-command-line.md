@@ -7,7 +7,7 @@
 | `kavach run --dry-run` | Run without executing capability calls |
 | `kavach run --watch` | Run, and run again each time a `.kav` file, `kavach.toml`, an embedded file or a file the program read changes: the running program is stopped first (below) |
 | `kavach run --hot` | Run, and swap in each function changed in a `.kav` file while the program goes on, keeping its values (below) |
-| `kavach build` | Compile to an executable file (a project, or one file: 10.9) |
+| `kavach build` | Compile to an executable file (a project, or one file: 10.9). The program may be running while it is built again: on Windows, whose running programs can't be overwritten, the old file is set aside and removed by a later build |
 | `kavach build --release` | Optimized build |
 | `--env-file <path>`, `--env NAME=value`, `--no-env-file` | On `run`, `test` and `build`: which `.env` file and which single variables the program gets (10.13) |
 | `kavach build --lib` | Compile a library into a shared library with a C header, for other languages (10.10) |

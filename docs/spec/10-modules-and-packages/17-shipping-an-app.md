@@ -49,7 +49,7 @@ Every executable `kavach build` writes on Windows carries version information. E
 | File version, product version | `version` |
 | Company | `company` |
 | Copyright | `copyright` |
-| Original file name | the executable's file name |
+| Original file name, internal name | the executable's file name |
 
 - A field whose setting has no value is left out.
 - Windows also keeps a version as four numbers. They are the leading numbers of `version`, split by `.`: `1.2.0-beta` is 1.2.0.0, and the text `1.2.0-beta` is shown as it is. A version with no leading number, or none at all, is 0.0.0.0.

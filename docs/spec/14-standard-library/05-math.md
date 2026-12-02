@@ -17,7 +17,7 @@
 | `math.asin(x)`, `math.acos(x)`, `math.atan(x)` | The same: the angle, in radians, whose sine, cosine or tangent is `x`; `asin` and `acos` of a number past -1 to 1 is `NaN` |
 | `math.atan2(y, x)` | The same: the angle, in radians from -π to π, of the point `(x, y)` from the x axis, as `atan(y / x)` in the right quarter |
 | `math.exp(x)`, `math.ln(x)` | The same: `e` to the power `x`, and the natural logarithm; `ln` of 0 is minus infinity, of a negative number `NaN` |
-| `math.log10(x)` | The same: the logarithm to base 10; `log10(1000.0)` is `3.0` |
+| `math.log10(x)` | The same: the logarithm to base 10; `log10(1000.0)` is `3.0`; of 0 it is minus infinity and of a negative number `NaN`, as for `ln`, and so for `log2` and `log` |
 | `math.cbrt(x)` | The same: the cube root, of a negative number too: `cbrt(-8.0)` is `-2.0` |
 | `math.hypot(x, y)` | The same: `sqrt(x * x + y * y)`, the length of the vector `(x, y)`, without the squares overflowing or vanishing on the way |
 | `math.remainder(x, y)` | The same: IEEE's remainder, `x - n * y` with `n` the whole number nearest `x / y` (an even one at a tie), so it lies between `-y / 2` and `y / 2`; unlike `%`, which keeps `x`'s sign |
