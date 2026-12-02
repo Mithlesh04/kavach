@@ -134,7 +134,12 @@ fn check_file(path: &Path) -> Option<String> {
     }
     let out = common::interpret(&compiled, path, &src, &e.args);
     let mut problems = Vec::new();
-    let got: Vec<&str> = out.stdout.lines().collect();
+    // A place in the test file shows as its name alone: `name.kav:9`.
+    let shown = kavach_driver::display_path(&path.to_string_lossy());
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let named = |text: &str| text.replace(&format!("{shown}:"), &format!("{name}:"));
+    let stdout = named(&out.stdout);
+    let got: Vec<&str> = stdout.lines().collect();
     if got != e.output {
         problems.push(format!("output\n  want: {:?}\n   got: {:?}", e.output, got));
     }
@@ -153,12 +158,7 @@ fn check_file(path: &Path) -> Option<String> {
             out.stderr
         ));
     }
-    // A place in the test file shows as its name alone: `name.kav:9`.
-    let shown = kavach_driver::display_path(&path.to_string_lossy());
-    let name = path.file_name().unwrap_or_default().to_string_lossy();
-    let stderr = out
-        .stderr
-        .replace(&format!("{shown}:"), &format!("{name}:"));
+    let stderr = named(&out.stderr);
     let got: Vec<&str> = stderr.lines().collect();
     if (e.no_stderr || !e.stderr.is_empty()) && got != e.stderr {
         problems.push(format!("stderr\n  want: {:?}\n   got: {:?}", e.stderr, got));
