@@ -294,6 +294,11 @@ pub(crate) const BUILTIN: &[(&str, &str, &str)] = &[
         include_str!("../../../stdlib/http/h3.kav"),
     ),
     (
+        "std/http/h3/serving.kav",
+        "std.http.h3.serving",
+        include_str!("../../../stdlib/http/h3serving.kav"),
+    ),
+    (
         "std/ai.kav",
         "std.ai",
         include_str!("../../../stdlib/ai/ai.kav"),

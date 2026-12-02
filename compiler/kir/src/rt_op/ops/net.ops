@@ -24,7 +24,7 @@ NetDeadline,
 /// `conn.protocol()`: what TLS agreed to speak (ALPN).
 NetProtocol,
 /// QUIC (spec 14.10, decision 0022): `net.connect_quic(address,
-/// protocols)`; a connection's `open_stream(two_way)`,
+/// protocols, roots)`, the roots in a list (`lower_tls.rs`); a connection's `open_stream(two_way)`,
 /// `write_stream(stream, data, done)` (the stream and `done` in one
 /// operand: `stream * 2 + done`) and `read_stream(stream)`. All wait
 /// and can fail.
@@ -64,3 +64,9 @@ NetSetNoDelay,
 /// UDP socket (decision 0167). They can fail.
 NetJoinMulticast,
 NetLeaveMulticast,
+/// QUIC servers (spec 14.10, decision 0022): `net.listen_quic`, the
+/// address, the protocols, and the certificate and key in a list
+/// (`lower_tls.rs`); and a connection's `accept_stream()`, which waits
+/// and gives an `Int?`. Both can fail.
+NetListenQuic,
+NetAcceptStream,

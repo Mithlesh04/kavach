@@ -27,6 +27,7 @@ pub(crate) fn all() -> &'static [&'static str] {
 const NAMES: &[&str] = &[
     "abs",
     "accept",
+    "accept_stream",
     "accept_tls",
     "add",
     "address",

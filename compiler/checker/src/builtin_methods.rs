@@ -38,6 +38,7 @@ impl Checker<'_> {
                 | "receive"
                 | "read_stream"
                 | "write_stream"
+                | "accept_stream"
                 | "connect"
                 | "connect_tls"
                 | "connect_quic"
@@ -80,6 +81,7 @@ impl Checker<'_> {
                         | "receive"
                         | "read_stream"
                         | "write_stream"
+                        | "accept_stream"
                         | "start_tls"
                         | "accept_tls"
                 )
@@ -256,6 +258,7 @@ impl Checker<'_> {
                         fails(Ty::Unit),
                     ),
                     "read_stream" => sig(vec![Ty::Prim(Prim::Int)], fails(opt(bytes.clone()))),
+                    "accept_stream" => sig(vec![], fails(opt(Ty::Prim(Prim::Int)))),
                     "close" => sig(vec![], Ty::Unit),
                     _ => None,
                 }

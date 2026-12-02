@@ -185,7 +185,8 @@ impl<'a> Lowerer<'a> {
             "take" => RtOp::ChanTakeFor,
             "put" => RtOp::ChanPutFor,
             "accept" | "read" | "write" | "send" | "receive" | "read_stream" | "write_stream"
-            | "connect" | "connect_tls" | "connect_quic" | "start_tls" | "accept_tls" => {
+            | "connect" | "connect_tls" | "connect_quic" | "start_tls" | "accept_tls"
+            | "accept_stream" => {
                 RtOp::NetDeadline
             }
             _ => return Ok(None),

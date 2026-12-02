@@ -130,6 +130,11 @@ impl<'a> Interp<'a> {
             let protocols = strings(args.get(3));
             net::listen_tls(address, &text(1), &text(2), &protocols, &text(4))
                 .map_err(|f| self.net_error(f, address))?
+        } else if name == "listen_quic" {
+            // `(address, cert, key, protocols)`, arranged by `tls_args`.
+            let protocols = strings(args.get(3));
+            net::listen_quic(address, &text(1), &text(2), &protocols)
+                .map_err(|f| self.net_error(f, address))?
         } else if name == "bind" {
             net::bind(address).map_err(|f| self.net_error(f, address))?
         } else {
@@ -142,7 +147,8 @@ impl<'a> Interp<'a> {
                     };
                     net::connect_tls(address, &protocols, &extra)
                 }
-                "connect_quic" => net::connect_quic(address, &protocols),
+                // `(address, protocols, roots, …)`, arranged by `tls_args`.
+                "connect_quic" => net::connect_quic(address, &protocols, &text(2)),
                 _ => net::connect(address),
             };
             let deadline = Some(Instant::now() + limit.unwrap_or(net::DEADLINE));
@@ -164,7 +170,8 @@ impl<'a> Interp<'a> {
         span: Span,
     ) -> Eval<'a> {
         let deadline = Some(Instant::now() + limit.unwrap_or(net::DEADLINE));
-        // `accept` and `receive` wait for as long as it takes, unless told.
+        // `accept`, `accept_stream` and `receive` wait for as long as it
+        // takes, unless told.
         let open = limit.map(|d| Instant::now() + d);
         let address = s.address.clone();
         Ok(match name {
@@ -222,6 +229,14 @@ impl<'a> Interp<'a> {
                     s.open_stream(two_way)
                 })?;
                 Value::Int(i128::from(n), kavach_checker::Prim::Int)
+            }
+            "accept_stream" => {
+                let got = self.net_wait(open, &address, span, (&**s, Want::Any), || {
+                    s.accept_stream()
+                })?;
+                got.map_or(Value::None, |n| {
+                    Value::Int(i128::from(n), kavach_checker::Prim::Int)
+                })
             }
             "write_stream" | "read_stream" => {
                 let stream = match args.first() {
@@ -366,6 +381,7 @@ impl<'a> Interp<'a> {
     pub(crate) fn tls_args(&self, name: &str, args: crate::calls::Args<'a>) -> Vec<Value<'a>> {
         let names: &[&str] = match name {
             "listen_tls" => &["address", "cert", "key", "protocols", "clients"],
+            "listen_quic" => &["address", "cert", "key", "protocols"],
             "listen" => &["address", "reuse_port"],
             // `conn.start_tls` and `conn.accept_tls` (spec 14.10).
             "start_tls" => &["host", "protocols", "roots", "cert", "key"],

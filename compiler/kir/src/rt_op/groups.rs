@@ -122,6 +122,8 @@ impl RtOp {
                 | RtOp::NetOpenStream
                 | RtOp::NetWriteStream
                 | RtOp::NetReadStream
+                | RtOp::NetListenQuic
+                | RtOp::NetAcceptStream
                 | RtOp::ProcessRun
                 | RtOp::AgentRun
         )

@@ -44,6 +44,7 @@ impl<'a> Interp<'a> {
                 | "receive"
                 | "read_stream"
                 | "write_stream"
+                | "accept_stream"
                 | "connect"
                 | "connect_tls"
                 | "connect_quic"

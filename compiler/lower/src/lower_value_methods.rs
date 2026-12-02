@@ -74,6 +74,7 @@ impl<'a> Lowerer<'a> {
             (Some(Shape::Socket), "peer_certificate") => RtOp::NetPeerCertificate,
             (Some(Shape::Socket), "open_stream") => RtOp::NetOpenStream,
             (Some(Shape::Socket), "read_stream") => RtOp::NetReadStream,
+            (Some(Shape::Socket), "accept_stream") => RtOp::NetAcceptStream,
             (Some(Shape::Socket), "write_stream") if values.len() == 4 => {
                 // Three operands at most: the stream and `done` in one.
                 let done = values.pop().expect("done");

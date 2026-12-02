@@ -328,6 +328,7 @@ mod tests {
                     "std.http.h2",
                     "std.http.h2.serving",
                     "std.http.h3",
+                    "std.http.h3.serving",
                 ],
             ),
             // Public types and variants are seen everywhere (spec 14).

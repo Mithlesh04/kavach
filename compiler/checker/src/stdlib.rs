@@ -167,10 +167,11 @@ impl Checker<'_> {
             }
             (
                 "net",
-                "listen" | "listen_tls" | "connect" | "connect_tls" | "connect_quic" | "bind",
+                "listen" | "listen_tls" | "connect" | "connect_tls" | "connect_quic" | "bind"
+                | "listen_quic",
             ) => {
                 let made = match name {
-                    "listen" | "listen_tls" => "Listener",
+                    "listen" | "listen_tls" | "listen_quic" => "Listener",
                     "bind" => "UdpSocket",
                     _ => "Connection",
                 };
@@ -193,7 +194,15 @@ impl Checker<'_> {
                         with_default("protocols", &list),
                         with_default("clients", &string),
                     ]),
-                    "connect_quic" => params.push(p("protocols", &list)),
+                    "connect_quic" => {
+                        params.extend([p("protocols", &list), with_default("roots", &string)]);
+                    }
+                    // QUIC always runs over TLS 1.3 (decision 0022).
+                    "listen_quic" => params.extend([
+                        p("cert", &string),
+                        p("key", &string),
+                        with_default("protocols", &list),
+                    ]),
                     "listen" => params.push(with_default("reuse_port", &Ty::Prim(Prim::Bool))),
                     _ => {}
                 }

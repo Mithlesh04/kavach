@@ -17,7 +17,6 @@ pub(crate) fn std_op(module: &str, name: &str) -> Option<RtOp> {
     Some(match (module, name) {
         ("net", "listen") => RtOp::NetListen,
         ("net", "connect") => RtOp::NetConnect,
-        ("net", "connect_quic") => RtOp::NetConnectQuic,
         ("net", "bind") => RtOp::NetBind,
         ("net", "send_file") => RtOp::NetSendFile,
         ("fs", "stat") => RtOp::FileInfoStat,

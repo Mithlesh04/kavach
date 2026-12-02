@@ -96,7 +96,7 @@ impl<'a> Lowerer<'a> {
                 return Ok(self.round_to(x, places, ty, line));
             }
             _ if simple.is_some() => simple.expect("just checked"),
-            ("net", "connect_tls" | "listen_tls") => {
+            ("net", "connect_tls" | "listen_tls" | "connect_quic" | "listen_quic") => {
                 return self.tls_call(name, args, ty, line, span);
             }
             ("crypto", "rsa_verify") => return self.rsa_verify(args, ty, line, span),

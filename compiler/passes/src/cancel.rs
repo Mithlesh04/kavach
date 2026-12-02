@@ -42,6 +42,7 @@ fn waits(op: RtOp) -> bool {
             | RtOp::NetOpenStream
             | RtOp::NetWriteStream
             | RtOp::NetReadStream
+            | RtOp::NetAcceptStream
             | RtOp::NetConnect
             | RtOp::NetConnectTls
             | RtOp::NetStartTls

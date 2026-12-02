@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `net.connect_tls` and `net.listen_tls` (spec 14.10) in native code. A
-//! runtime op takes three operands, so the call becomes: the address, the
-//! protocols, and the other texts in a list (`roots`, `cert`, `key` for a
-//! client; `cert`, `key`, `clients` for a listener), each in its place
-//! however the call names them, and its default when left out.
+//! `net.connect_tls`, `net.listen_tls`, `net.connect_quic` and
+//! `net.listen_quic` (spec 14.10) in native code. A runtime op takes three
+//! operands, so the call becomes: the address, the protocols, and the
+//! other texts in a list (`roots`, `cert`, `key` for a TLS client; `cert`,
+//! `key`, `clients` for a TLS listener; `roots` for a QUIC client; `cert`,
+//! `key` for a QUIC listener), each in its place however the call names
+//! them, and its default when left out.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
@@ -22,26 +24,30 @@ impl<'a> Lowerer<'a> {
         line: u32,
         span: ast::Span,
     ) -> Lowered<ir::Expr> {
-        let (op, params): (RtOp, [&str; 5]) = if name == "listen_tls" {
-            (
+        let (op, params): (RtOp, &[&str]) = match name {
+            "listen_tls" => (
                 RtOp::NetListenTls,
-                ["address", "cert", "key", "protocols", "clients"],
-            )
-        } else {
-            (
+                &["address", "cert", "key", "protocols", "clients"],
+            ),
+            "listen_quic" => (
+                RtOp::NetListenQuic,
+                &["address", "cert", "key", "protocols"],
+            ),
+            "connect_quic" => (RtOp::NetConnectQuic, &["address", "protocols", "roots"]),
+            _ => (
                 RtOp::NetConnectTls,
-                ["address", "protocols", "roots", "cert", "key"],
-            )
+                &["address", "protocols", "roots", "cert", "key"],
+            ),
         };
         // Each argument in its parameter's place: positional, then named.
-        let mut given: [Option<&'a ast::Expr>; 5] = [None; 5];
+        let mut given: Vec<Option<&'a ast::Expr>> = vec![None; params.len()];
         for (i, a) in args.iter().enumerate() {
             let at = match &a.name {
                 Some(n) => params.iter().position(|p| *p == n.name),
                 None => Some(i),
             };
-            if let Some(at) = at.filter(|at| *at < 5) {
-                given[at] = Some(&a.value);
+            if let Some(slot) = at.and_then(|at| given.get_mut(at)) {
+                *slot = Some(&a.value);
             }
         }
         let at = |kind, ty| ir::Expr { kind, ty, line };
@@ -57,7 +63,8 @@ impl<'a> Lowerer<'a> {
             });
         }
         let address = values.remove(0);
-        let protocols = values.remove(if name == "listen_tls" { 2 } else { 0 });
+        let at_protocols = params.iter().position(|p| *p == "protocols");
+        let protocols = values.remove(at_protocols.expect("a protocols parameter") - 1);
         let rest = at(K::List(values), texts);
         Ok(at(K::Rt(op, vec![address, protocols, rest]), ty))
     }
