@@ -151,6 +151,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `tests/types.rs` | Valid programs pass; each mistake gets its message on the right line |
 | `tests/int_types.rs` | `Int<bits: n>`, `UInt<bits: n>` and `Int<range: a..=b>` (spec 2.1): right code passes, and each mistake gets its message |
 | `tests/std_messages.rs` | Messages in programs that use the standard library, compiled with it as the driver adds it |
+| `tests/clock_reads.rs` | Which functions read the clock, through what they call; a function's examples don't count (spec 7.6, 11.5) |
 | `tests/warnings.rs` | Warnings on the right line, and none where the code is fine (spec 1.8, 3.3, 5.2) |
 | `tests/from_other_languages.rs` | Habits from other languages (`===`, `null`, inheritance, `2nd_place`, …) get one clear error that says what Kavach does instead |
 | `tests/gpu_messages.rs` | A `gpu fn` calling a plain `fn` says whether it fits the GPU's rules, or what keeps it off; the checker lists each `gpu.pipeline` call (15.3) |

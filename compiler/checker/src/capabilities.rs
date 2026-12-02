@@ -289,7 +289,9 @@ impl Checker<'_> {
             for (f, ns) in &needs {
                 let calls =
                     |n: &NeedAt| matches!(n.need, Need::Fn(g) if self.reads_clock.contains(&g));
-                if !self.reads_clock.contains(f) && ns.iter().any(calls) {
+                // What its examples call is not part of it (spec 7.6).
+                let mut own = ns.iter().filter(|n| !n.in_example);
+                if !self.reads_clock.contains(f) && own.any(calls) {
                     self.reads_clock.insert(*f);
                 }
             }
