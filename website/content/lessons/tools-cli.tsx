@@ -192,6 +192,10 @@ export const buildDoc: LessonDoc = {
         <C>kavach build hello.kav</C>, becomes <C>hello</C> (<C>hello.exe</C> on Windows) in the current folder;{" "}
         <C>-o</C> names it. See <Link href="/docs/speed/native-executables/">Native Executables</Link>.
       </P>
+      <P>
+        The program may be running while it is built again. Windows can&apos;t overwrite a running program, so there
+        the old file is set aside, and a later build removes it.
+      </P>
       <H2>A smaller executable</H2>
       <Terminal commands session={"kavach build --compress hello.kav -o hello\n./hello"} />
       <P>

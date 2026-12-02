@@ -12,7 +12,7 @@ const noDelete: { want: string; write: React.ReactNode; why: React.ReactNode }[]
   { want: "Free a big value early", write: "just stop using it", why: "it is freed after its last use" },
   { want: "Free it, then keep the name", write: <C>rows = []</C>, why: "a new value drops the old one at once, unless something else still holds it" },
   { want: "Clean up a file, socket or lock at a known point", write: <>put it in an inner <C>{"{ … }"}</C> block</>, why: <>a value with <C>drop</C> lives to the end of its block, then <C>drop</C> runs</> },
-  { want: "Free many small values at once", write: <Link href="/docs/memory/arenas/"><C>arena {"{ … }"}</C></Link>, why: "everything made inside goes when the block ends; only its result is copied out" },
+  { want: "Free many small values at once", write: <Link href="/docs/memory/arenas/"><C>arena {"{ … }"}</C></Link>, why: "everything made inside goes when the block ends; only its result, or a return or fail, is copied out" },
   { want: "Manage raw memory yourself, like C", write: <Link href="/docs/memory/unsafe/"><C>free(p)</C> inside <C>unsafe</C></Link>, why: "nothing is checked, as in C" },
 ];
 
@@ -85,8 +85,9 @@ export const freedDoc: LessonDoc = {
         <li>Giving a variable a new value drops the old one there.</li>
         <li>Copies are one value: <C>drop</C> runs once, when the last holder&apos;s block ends.</li>
         <li>
-          A panic runs no <C>drop</C>. In the main task it ends the program; in another task, or in an agent&apos;s
-          handler, it stops just that, and what it held is never dropped.
+          A panic in a task, or in an agent&apos;s handler, runs the <C>drop</C>s of what the calls it stops held,
+          before the task ends: see <Link href="/docs/errors/panics/containing-a-panic/">Containing a panic</Link>. A
+          panic in the main task ends the program and runs none.
         </li>
       </ul>
       <P>A value bound by <C>if let</C> drops at the end of the <C>if let</C>&apos;s block, before the next statement:</P>

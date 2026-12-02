@@ -105,6 +105,7 @@ export const cUtf16Doc: LessonDoc = {
         <li>The copy is valid only during the call. A text with a zero character in it panics.</li>
         <li>The same parameter still takes a <C>Ptr&lt;UInt16&gt;</C>: a buffer the function fills, as <C>units</C> is here.</li>
         <li><C>units.text()</C> copies UTF-16 text back, up to the first zero unit. It gives <C>none</C> for a null pointer.</li>
+        <li>A function of a <Link href="/docs/other-languages/calling-c/libraries-loaded-while-running/">library loaded while running</Link> (<C>extern c library</C>) takes no <C>String</C> there yet: giving one is a compile error. Give it a <C>Ptr&lt;UInt16&gt;</C>.</li>
       </ul>
       <H2>Use case: Windows&apos; W functions</H2>
       <P>

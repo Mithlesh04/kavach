@@ -1,1 +1,1 @@
-error: `Float` has no method `pow`
+error: `Float` has no method `pow`: write `x ** y`, or `math.pow(x, y)` with `use std.math`

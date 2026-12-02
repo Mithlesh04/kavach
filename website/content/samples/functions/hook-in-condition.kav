@@ -1,0 +1,11 @@
+hook fn use_count() -> Int {
+    site_id()
+}
+
+fn render() -> String {
+    if use_count() > 0 { "shown" } else { "hidden" }
+}
+
+fn main() {
+    print(render())
+}

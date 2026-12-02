@@ -2,4 +2,4 @@
 1 passed, 0 failed
 seed 7
 0 functions   0 ✓   0 ✗   0 weakly tested
-  not generated: paint: takes values that can't be generated yet
+  not generated: paint: takes a `Frame`, which holds something open (it has a `drop`)

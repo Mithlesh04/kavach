@@ -280,7 +280,7 @@ export const fastDoc: LessonDoc = {
 // ---------- Arenas ----------
 
 export const arenasDoc: LessonDoc = {
-  lead: "An arena frees every value made inside it together, when it ends. Only its block's value comes out.",
+  lead: "An arena frees every value made inside it together, when it ends. Its block's value, and a return or fail inside it, are copied out.",
   simple: <>Like paper plates at a big party: you hand out many, then throw them all away together at the end, instead of washing each one.</>,
   minutes: 4,
   before: ["memory/automatic-memory"],
@@ -292,20 +292,27 @@ export const arenasDoc: LessonDoc = {
         total, comes out. A value made inside can&apos;t be kept outside, and the compiler checks that:
       </P>
       <Ex name="memory/arena-escape.fails" />
-      <H2>What may leave</H2>
+      <H2>The ways out</H2>
       <P>
-        Numbers, <C>Bool</C> and <C>Char</C> are copied, so they may leave by any way, and so may new text built
-        only from them. Here the longest word&apos;s length goes out, and so does <C>summary</C>, as only{" "}
-        <C>words.len()</C> in it comes from the arena:
+        A value leaves an arena in three ways, and each copies it out: as the block&apos;s value, with{" "}
+        <C>return</C>, or with <C>fail</C>. Here the first word leaves with <C>return</C>, and the error&apos;s text
+        with <C>fail</C>:
+      </P>
+      <Ex name="memory/arena-return" />
+      <H2>What may be assigned out</H2>
+      <P>
+        Numbers, <C>Bool</C> and <C>Char</C> are copied, so they may be assigned to a variable outside. So may a
+        literal, such as <C>&quot;done&quot;</C>, which no run of the arena makes. Text built inside goes out as the
+        block&apos;s value:
       </P>
       <Ex name="memory/arena-numbers" />
       <P>
-        A value that holds memory and is made from a variable declared in the arena may not: the variable itself, a
-        part of it, a call&apos;s result on it, or a lambda or task that uses it. It can&apos;t be assigned or stored
-        into anything declared before the arena (a variable, a list, a <C>Shared</C>, an <C>inout</C> argument),
-        nor leave with <C>return</C> or <C>fail</C>:
+        Any other value made inside that holds memory (text, a list, a dict, a set, a record, a union,{" "}
+        <C>Bytes</C>, a lambda, a task) can&apos;t be assigned or stored into anything declared before the arena: a
+        variable, a list, a <C>Shared</C>, an <C>inout</C> argument. That holds even for text built only from
+        numbers:
       </P>
-      <Ex name="memory/arena-return.fails" />
+      <Ex name="memory/arena-text.fails" />
       <Ex name="memory/arena-lambda.fails" />
       <P>That holds for every arena the code is in, not only the innermost:</P>
       <Ex name="memory/arena-nested.fails" />
@@ -321,6 +328,10 @@ export const arenasDoc: LessonDoc = {
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/06-memory.md" label="spec 6.3 · arenas" />
+        <SrcRef file="compiler/checker/src/arena_escape.rs" line={19} symbol="fn check_arena_store" label="the check" />
+        <SrcRef file="tests/conformance/06-memory/arena-return-and-fail-copy-their-value-out.kav" label="return and fail, tested" />
+        <SrcRef file="tests/conformance/06-memory/arena-copied-parts-may-leave.kav" label="what may be assigned out, tested" />
+        <SrcRef file="tests/conformance/06-memory/arena-built-text-cannot-escape.kav" label="built text, tested" />
       </div>
     </>
   ),

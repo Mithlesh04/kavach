@@ -1,0 +1,8 @@
+fn main() {
+    let summary = ""
+    arena {
+        const words = "the quick brown fox".split(" ")
+        summary = `found {words.len()} words`
+    }
+    print(summary)
+}

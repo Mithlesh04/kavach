@@ -463,8 +463,8 @@ export const timeoutsDoc: LessonDoc = {
       </P>
       <Ex name="tasks/cancel-cleanup" />
       <P>
-        A panic is the exception: it runs no <C>drop</C>, and what the task held is never dropped. See{" "}
-        <Link href="/docs/memory/automatic-memory/freed-immediately/#cleanup-of-your-own-drop">Drop</Link>.
+        A panic runs them too, as it stops the task: see{" "}
+        <Link href="/docs/errors/panics/containing-a-panic/">Containing a panic</Link>.
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/09-concurrency/cancelled-tasks-run-their-cleanup.kav" label="tested" />

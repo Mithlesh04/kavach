@@ -1,0 +1,1 @@
+error: the checker of `css` gives its value, which goes into the program as a constant, and a constant can't hold a `{String: String}`: use whole numbers, `Float`, `Float32`, `Bool`, `Char`, `String`, lists, and records and unions of these (spec 10.15)

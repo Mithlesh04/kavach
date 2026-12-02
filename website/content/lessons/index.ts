@@ -110,6 +110,9 @@ import {
 } from "./functions";
 import { inoutDoc } from "./functions-inout";
 import { orderDoc } from "./functions-order";
+import { containDoc } from "./errors-contain";
+import { hooksDoc } from "./functions-hooks";
+import { providedDoc } from "./functions-provide";
 import { errorsIntroDoc, installDoc, programDoc, terminalDoc } from "./start-first-steps";
 import { askNumberDoc, askPasswordDoc, askTextDoc, inputDoc } from "./basics-input";
 import { bigintDoc, boolDoc, charDoc, convertDoc, dataTypesDoc, decimalDoc, floatDoc, intDoc, sizedDoc } from "./basics-types";
@@ -248,6 +251,8 @@ export const lessons: Record<string, LessonDoc> = {
   "functions/recursion": recursionDoc,
   "functions/inout-parameters": inoutDoc,
   "functions/evaluation-order": orderDoc,
+  "functions/hooks": hooksDoc,
+  "functions/provided-values": providedDoc,
   "functions/signatures": signatureDoc,
   "functions/deprecating-a-function": deprecateDoc,
 
@@ -315,6 +320,7 @@ export const lessons: Record<string, LessonDoc> = {
   "errors/panics": panicsDoc,
   "errors/panics/panics": panicsWhatDoc,
   "errors/panics/when-a-program-stops": stopsDoc,
+  "errors/panics/containing-a-panic": containDoc,
   "errors/watching-for-nan": nanDoc,
   "errors/contracts": contractsDoc,
   "errors/contracts/require": requireDoc,

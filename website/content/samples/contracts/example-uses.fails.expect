@@ -1,0 +1,1 @@
+error: a contract can't call `fs.read_text`: it uses Fs.read, and contracts must be pure (spec 7.5)

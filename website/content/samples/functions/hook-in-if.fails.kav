@@ -1,0 +1,16 @@
+hook fn use_label(name: String) -> String {
+    `{name}#{site_id()}`
+}
+
+fn render(big: Bool) -> [String] {
+    const title = use_label("title")
+    let items = [title]
+    if big {
+        items.push(use_label("extra"))
+    }
+    items
+}
+
+fn main() {
+    print(render(true))
+}

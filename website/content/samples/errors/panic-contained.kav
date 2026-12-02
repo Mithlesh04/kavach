@@ -1,0 +1,22 @@
+type Panel {
+    name: String
+    items: [String]
+}
+
+fn render(panel: Panel) -> String {
+    `{panel.name}: {panel.items[0]}`
+}
+
+fn show(panel: Panel) -> String {
+    const drawing = spawn render(panel)
+    drawing.wait() catch e => {
+        print(`{panel.name} failed: {e}`)
+        "This part couldn't be shown."
+    }
+}
+
+fn main() {
+    print(show(Panel(name: "news", items: ["rain today"])))
+    print(show(Panel(name: "mail", items: [])))
+    print("the rest goes on")
+}

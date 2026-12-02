@@ -1,0 +1,1 @@
+error: `use_label` is a hook, so it can't be called inside a lambda: a hook's call runs every time the code around it runs (spec 3.11)

@@ -1,0 +1,19 @@
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn work(at: Int) -> Int {
+    const g = Guard(name: "work")
+    const xs = [1]
+    xs[at] + g.name.len()
+}
+
+fn main() {
+    const t = spawn work(3)
+    const n = t.wait() catch _ => 0
+    print(n)
+}

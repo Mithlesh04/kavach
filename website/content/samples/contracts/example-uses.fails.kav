@@ -1,0 +1,12 @@
+use std.fs
+
+fn words(text: String) -> Int
+    example words("a b c") == 3
+    example words(fs.read_text("notes.txt")) > 0
+{
+    text.split(" ").len()
+}
+
+fn main() {
+    print(words("the quick fox"))
+}

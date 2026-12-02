@@ -29,7 +29,7 @@ export const taggedLiteralsDoc: LessonDoc = {
       </P>
       <Files name="literals/sql" first={["pg/src/lib.kav", "src/main.kav"]} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><C>T</C> is a record whose first field is a <C>String</C>. The literal&apos;s value is a <C>T</C> holding its text; its other fields take their defaults.</li>
+        <li><C>T</C> is a record whose first field is a <C>String</C>. The literal&apos;s value is a <C>T</C> holding its text; its other fields take their defaults. A checker that gives the value (below) may make any <C>T</C>.</li>
         <li>The tag is written right before the quote, with no space: <C>sql&quot;…&quot;</C> after <C>{"use pg.{sql}"}</C>, or <C>pg.sql&quot;…&quot;</C> through the package.</li>
         <li><C>language &quot;sql&quot;</C> is optional. It tells editors which language to colour inside the literal, as the window above does.</li>
       </ul>
@@ -47,8 +47,8 @@ export const taggedLiteralsDoc: LessonDoc = {
         <li>In a literal over lines, <C>at</C> counts the text the checker gets, with the indentation the lines share removed. The problem is shown on its own line, as <C>updte</C> is above.</li>
         <li>
           The checker runs while the program is compiled, so it must be pure: <C>fn(text: String) -&gt; [LiteralProblem]</C>,
-          with no <C>!</C> and no <C>uses</C> (<Link href="/docs/agents/capabilities/">capabilities</Link>). One that
-          reads a file is refused.
+          with no <C>!</C> and no <C>uses</C> (<Link href="/docs/agents/capabilities/">capabilities</Link>), or one that
+          gives the value (below). One that reads a file is refused.
         </li>
         <li>A checker that panics or runs longer than a second is a compile error that names the tag.</li>
       </ul>
@@ -116,6 +116,36 @@ export const taggedLiteralsDoc: LessonDoc = {
         <SrcRef file="tests/conformance/10-modules/tagged-templates-read-escapes.kav" label="escapes, tested" />
         <SrcRef file="tests/conformance/10-modules/quoted-tagged-literals-stay-raw.kav" label="quotes stay raw, tested" />
         <SrcRef file="docs/decisions/0142-tagged-template-parameters.md" label="decision 0142" />
+      </div>
+      <H2>A checker that gives the value</H2>
+      <P>
+        A checker may also read the text and give the literal&apos;s value itself:{" "}
+        <C>fn(text: String) -&gt; T ! [LiteralProblem]</C>. It runs once for each literal, when the program is
+        compiled, and its value goes into the program as a constant. When the program runs, the text isn&apos;t read
+        again and the checker doesn&apos;t run. Here <C>size&quot;1280x720&quot;</C> is a <C>Size</C> made while compiling:
+      </P>
+      <Ex name="literals/value" />
+      <P>The problems the checker fails with are compile errors, at their place in the literal:</P>
+      <Ex name="literals/value-bad.fails" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>T</C> needn&apos;t hold the text, as the record of a plain checker must.</li>
+        <li>Every problem is an error, even one marked <C>warning</C>, as the literal then has no value.</li>
+        <li>Such a tag takes no <C>param</C>, as its value can&apos;t hold values known only when the program runs.</li>
+        <li>
+          <C>T</C> must be a type a constant can be made of: whole numbers, <C>Float</C>, <C>Float32</C>, <C>Bool</C>,{" "}
+          <C>Char</C>, <C>String</C>, lists of these, and records and unions (not generic ones) of these. A map, an
+          optional, <C>Bytes</C>, <C>Decimal</C> or a function is refused at the tag:
+        </li>
+      </ul>
+      <Ex name="literals/value-not-constant.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/${LITERALS}`} line={55} label="spec 10.15 · a checker that gives the value" />
+        <SrcRef file="docs/decisions/0163-tagged-literals-give-values.md" label="decision 0163" />
+        <SrcRef file="compiler/checker/src/literal_values.rs" line={25} symbol="fn check_value_tag" label="what T may be" />
+        <SrcRef file="compiler/interp/src/literal_values.rs" line={62} symbol="fn constant" label="the value as a constant" />
+        <SrcRef file="tests/conformance/10-modules/a-tag-checker-can-give-the-value.kav" label="tested" />
+        <SrcRef file="tests/conformance/10-modules/a-failed-value-checker-is-an-error.kav" label="a failed checker, tested" />
+        <SrcRef file="tests/conformance/10-modules/a-tag-value-must-be-a-constant.kav" label="constants only, tested" />
       </div>
       <H2>Text known only when the program runs</H2>
       <P>

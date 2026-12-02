@@ -1,0 +1,18 @@
+type ParseError = Empty(text: String)
+
+fn first_word(text: String) -> String ! ParseError {
+    arena {
+        const words = text.split(" ").filter(w => not w.is_empty())
+        if words.is_empty() {
+            fail ParseError.Empty(text: `no words in {text.len()} characters`)
+        }
+        return words[0].upper()
+    }
+}
+
+fn main() {
+    print(first_word("hello there") catch "-")
+    print(first_word("   ") catch e => match e {
+        ParseError.Empty(text) => text,
+    })
+}

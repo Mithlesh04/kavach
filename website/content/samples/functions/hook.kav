@@ -1,0 +1,14 @@
+hook fn use_label(name: String) -> String {
+    `{name}#{site_id()}`
+}
+
+fn header() -> [String] {
+    const title = use_label("title")
+    const subtitle = use_label("subtitle")
+    [title, subtitle]
+}
+
+fn main() {
+    print(header())
+    print(header())
+}

@@ -1,0 +1,11 @@
+type Theme {
+    dark: Bool
+}
+
+fn is_dark() -> Bool {
+    Theme.current().dark
+}
+
+fn main() {
+    print(is_dark())
+}

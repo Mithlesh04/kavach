@@ -1,0 +1,15 @@
+hook fn use_label(name: String) -> String {
+    `{name}#{site_id()}`
+}
+
+hook fn use_pair() -> (String, String) {
+    (use_label("a"), use_label("b"))
+}
+
+fn main() {
+    const (first, second) = use_pair()
+    const (third, fourth) = use_pair()
+    print(first == second)
+    print(first == third)
+    print(second == fourth)
+}

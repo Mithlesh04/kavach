@@ -1,13 +1,16 @@
 fn main() {
     let longest = 0
-    let summary = ""
-    arena {
+    let seen = false
+    let state = "idle"
+    const summary = arena {
         const words = "the quick brown fox".split(" ")
         for w in words {
             longest = longest.max(w.len())
         }
-        summary = `found {words.len()} words`
+        seen = words.contains("fox")
+        state = "done"
+        `found {words.len()} words`
     }
-    print(longest)
+    print(`{longest} {seen} {state}`)
     print(summary)
 }

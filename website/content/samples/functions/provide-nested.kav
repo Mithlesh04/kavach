@@ -1,0 +1,21 @@
+type Locale = distinct String
+
+fn greet() -> String {
+    const locale = Locale.current() ?? Locale("en")
+    match locale.value {
+        "fr" => "bonjour",
+        "hi" => "namaste",
+        _ => "hello",
+    }
+}
+
+fn main() {
+    provide Locale = Locale("fr") {
+        print(greet())
+        provide Locale = Locale("hi") {
+            print(greet())
+        }
+        print(greet())
+    }
+    print(greet())
+}

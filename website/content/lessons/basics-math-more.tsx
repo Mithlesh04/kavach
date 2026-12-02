@@ -75,7 +75,7 @@ export const logsDoc: LessonDoc = {
           <C>log(x, base)</C> to base 2 or 10 is <C>log2</C> or <C>log10</C> itself. Any other base is{" "}
           <C>ln(x) / ln(base)</C>, two roundings, so it may be one unit in the last place off.
         </li>
-        <li><C>ln</C> of a number below 0 is <C>NaN</C>, and of 0 minus infinity.</li>
+        <li><C>ln</C>, <C>log2</C>, <C>log10</C> and <C>log</C> of a number below 0 are <C>NaN</C>, and of 0 minus infinity.</li>
       </ul>
       <H2>Exact near zero</H2>
       <P>

@@ -1,0 +1,11 @@
+hook fn use_label(name: String) -> String {
+    `{name}#{site_id()}`
+}
+
+fn rows(names: [String]) -> [String] {
+    names.map(n => use_label(n))
+}
+
+fn main() {
+    print(rows(["a", "b"]))
+}

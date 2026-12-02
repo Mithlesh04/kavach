@@ -1,0 +1,1 @@
+error: only a type the program declares can be provided, and `String` isn't one (spec 3.12)

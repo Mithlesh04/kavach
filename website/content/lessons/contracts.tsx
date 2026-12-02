@@ -216,7 +216,14 @@ export const exampleDoc: LessonDoc = {
         the clock gives the same result on any day:
       </P>
       <Ex name="testing/example-clock.test" />
+      <P>
+        An example is a contract, so it must be pure: it can&apos;t read a file, open a window or use any other{" "}
+        <Link href="/docs/agents/capabilities/">capability</Link>. The error points at the example, and the function
+        itself stays pure, so other contracts may still call it:
+      </P>
+      <Ex name="contracts/example-uses.fails" />
       <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/07-contracts/what-an-example-calls-is-not-in-its-functions-uses.kav" label="an example's capability, tested" />
         <SrcRef file="tests/conformance/07-contracts/wrong-method-example-fails-tests.kav" label="examples on methods, tested" />
         <SrcRef file="tests/conformance/07-contracts/examples-see-a-frozen-clock.kav" label="a frozen clock, tested" />
       </div>

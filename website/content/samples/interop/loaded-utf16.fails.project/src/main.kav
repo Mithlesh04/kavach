@@ -1,0 +1,10 @@
+extern c library Notes {
+    fn note_count(name: Ptr<UInt16>) -> Int32
+}
+
+fn main() ! LibraryError {
+    unsafe {
+        const lib = try Notes.open("notes")
+        print(lib.note_count("inbox"))
+    }
+}

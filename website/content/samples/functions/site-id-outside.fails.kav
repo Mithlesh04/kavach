@@ -1,0 +1,7 @@
+fn label(name: String) -> String {
+    `{name}#{site_id()}`
+}
+
+fn main() {
+    print(label("title"))
+}

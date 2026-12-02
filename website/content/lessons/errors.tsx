@@ -256,6 +256,10 @@ export const panicsDoc: LessonDoc = {
           <Link href="/docs/agents/running-an-agent/">Running an Agent</Link>.
         </li>
       </ul>
+      <P>
+        Running a part in a task on purpose, to keep its bug from stopping the rest, and what a panic lets go of:{" "}
+        <Link href="/docs/errors/panics/containing-a-panic/">Containing a panic</Link>.
+      </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/decisions/0065-a-panic-stops-only-its-task.md" label="decision 0065 · a panic stops only its task" />
         <SrcRef file="tests/conformance/09-concurrency/a-panic-stops-only-its-task.kav" label="a panic in a task, tested" />

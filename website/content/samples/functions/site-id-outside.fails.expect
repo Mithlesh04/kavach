@@ -1,0 +1,1 @@
+error: `site_id()` is only for a hook's own body (spec 3.11)

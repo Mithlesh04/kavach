@@ -1,0 +1,20 @@
+type Theme {
+    dark: Bool
+}
+
+fn label(text: String) -> String {
+    const theme = Theme.current() ?? Theme(dark: false)
+    if theme.dark { `[{text}]` } else { text }
+}
+
+fn page() -> String {
+    label("home")
+}
+
+fn main() {
+    print(page())
+    provide Theme = Theme(dark: true) {
+        print(page())
+    }
+    print(page())
+}

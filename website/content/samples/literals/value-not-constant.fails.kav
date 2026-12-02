@@ -1,0 +1,13 @@
+type Style {
+    rules: {String: String}
+}
+
+literal css: Style check read_css
+
+fn read_css(text: String) -> Style ! [LiteralProblem] {
+    Style(rules: {"text": text})
+}
+
+fn main() {
+    print(css"color: red".rules)
+}

@@ -1,0 +1,23 @@
+type Size {
+    width: Int
+    height: Int
+}
+
+literal size: Size check read_size
+
+fn read_size(text: String) -> Size ! [LiteralProblem] {
+    const parts = text.split("x")
+    if parts.len() != 2 {
+        fail [LiteralProblem(at: 0, length: text.len(), message: "a size is `width x height`", hint: "1280x720")]
+    }
+    const width = Int(parts[0]) catch _ => fail [LiteralProblem(at: 0, message: "the width isn't a number")]
+    const height = Int(parts[1]) catch _ => fail [LiteralProblem(at: parts[0].len() + 1, message: "the height isn't a number")]
+    Size(width: width, height: height)
+}
+
+const window = size"1280x720"
+
+fn main() {
+    print(window)
+    print(size"640".width)
+}
