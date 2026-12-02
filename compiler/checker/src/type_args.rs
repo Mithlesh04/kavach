@@ -9,7 +9,7 @@
 use crate::checker::Checker;
 use crate::infer::VarKind;
 use crate::ty::Ty;
-use kavach_ast::{TypeExpr, TypeKind};
+use kavach_ast::{Code, TypeExpr, TypeKind};
 use kavach_resolver::{DefId, DefKind};
 use std::collections::HashSet;
 
@@ -48,7 +48,7 @@ impl Checker<'_> {
                 let fill = vec!["Int"; missing.len()].join(", ");
                 self.error(
                     t.span,
-                    format!("`{name}` needs its type {what} {list}: write `{name}<{fill}>`, or the function's own type parameter, as `{name}<T>` (spec 2.9)"),
+                    Code::Arguments, format!("`{name}` needs its type {what} {list}: write `{name}<{fill}>`, or the function's own type parameter, as `{name}<T>` (spec 2.9)"),
                 );
             }
             TypeKind::List(x) | TypeKind::Optional(x) | TypeKind::WithNums(x, _) => {
@@ -99,7 +99,7 @@ impl Checker<'_> {
                 let message = format!(
                     "nothing here says what `{name}` of `{f}` is: write it at the call, as `{f}<Int>(…)` (spec 2.9)"
                 );
-                self.error(span, message);
+                self.error(span, Code::Arguments, message);
             }
         }
     }

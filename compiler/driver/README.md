@@ -19,7 +19,6 @@ It also reads `kavach.toml` (spec 10.4; every key in 10.11), found in the file's
 | `src/lib.rs` | `compile`, `compile_sources`, `Compiled` (tree, resolution, the checker's tables, file table, `kavach.toml`, messages); adds the standard library modules the program uses after its own files, and shows only syntax errors when there are any (spec 13.6) |
 | `src/render.rs` | Messages rendered for a terminal (`render`), and source files' paths as messages show them (`display_path`) |
 | `src/options.rs` | `Options`: what the compiler is told about a file, from `kavach.toml` |
-| `src/codes.rs` | The stable code of each message (spec 13.6), for tools and AI assistants that act on the kind of mistake |
 | `src/agent_config.rs` | Agents' and `ask` calls' settings as a run uses them: `agent_config`, `agents_folder`, `ask_model`, the default model (spec 8.4, 8.5) |
 | `src/project.rs` | Projects: every file of `src/`, parsed as one source; `orders.total` rewritten to the name it links to |
 | `src/deps.rs` | Dependencies (spec 10.12): `[dependencies]` by path or git, and each dependency's files as modules of its package |
@@ -44,7 +43,7 @@ It also reads `kavach.toml` (spec 10.4; every key in 10.11), found in the file's
 | `src/version.rs` | What built a program (spec 10.5): the compiler's version and commit (from `build.rs`), the text each executable carries, and finding it again |
 | `build.rs` | Records the commit the compiler is built from |
 | `src/schema.rs` | The JSON Schema of a type: what `ask<T>` sends the model (spec 8.4) and `json.schema<T>()` gives (2.12), for the interpreter and native code |
-| `tests/codes.rs` | Every message has a code, and the table knows the kind of every error the conformance tests expect (spec 13.6) |
+| `tests/codes.rs` | Every message has the code it was made with (spec 13.6, decision 0165), and no error the conformance tests expect is the catch-all `check` |
 | `tests/fuzz.rs` | The compiler never panics on hostile input: seeded random and broken programs and `kavach.toml` files |
 | `tests/settings.rs` | Spec 10.11's list of settings matches the code, and `kavach.toml` is read once, when compiling |
 | `tests/syntax_first.rs` | A file with syntax errors gets only those (spec 13.6) |

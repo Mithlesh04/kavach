@@ -10,6 +10,7 @@
 
 use crate::checker::{Checker, FnSig};
 use crate::ty::Ty;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefKind;
 use std::collections::HashMap;
@@ -78,7 +79,7 @@ impl Checker<'_> {
                 let field = parent.to_lowercase();
                 self.error(
                     i.span,
-                    format!("`{name}` can't extend `{parent}`: `{parent}` is a type, not an interface, and Kavach has no inheritance (decision 0029). Give `{name}` a field `{field}: {parent}`, or make `{parent}` an interface"),
+                    Code::NotKavach, format!("`{name}` can't extend `{parent}`: `{parent}` is a type, not an interface, and Kavach has no inheritance (decision 0029). Give `{name}` a field `{field}: {parent}`, or make `{parent}` an interface"),
                 );
                 continue;
             }
@@ -106,7 +107,7 @@ impl Checker<'_> {
                 let Some(have) = methods.get(&method) else {
                     self.error(
                         i.span,
-                        format!("`{name}` says it implements `{iface_name}`, so it needs the method `{method}`"),
+                        Code::TypeMismatch, format!("`{name}` says it implements `{iface_name}`, so it needs the method `{method}`"),
                     );
                     continue;
                 };
@@ -123,7 +124,7 @@ impl Checker<'_> {
                 if have.params.len() != want.params.len() {
                     self.error(
                         i.span,
-                        format!(
+                        Code::Arguments, format!(
                             "{what} takes {} values, and `{iface_name}.{method}` takes {}: they must match",
                             have.params.len(),
                             want.params.len()
@@ -136,7 +137,7 @@ impl Checker<'_> {
                         let (is, not) = if w.inout { ("", "not ") } else { ("not ", "") };
                         self.error(
                             i.span,
-                            format!(
+                            Code::CannotChange, format!(
                                 "`{}` of {what} is {not}`inout`, and in `{iface_name}.{method}` it is {is}`inout`: they must match",
                                 h.name
                             ),
@@ -153,6 +154,7 @@ impl Checker<'_> {
                     };
                     self.error(
                         i.span,
+                        Code::CanFail,
                         format!(
                             "{what} {can} fail, and `{iface_name}.{method}` {cant}: they must match"
                         ),
@@ -176,6 +178,7 @@ impl Checker<'_> {
         if have.generics.len() != want.generics.len() {
             self.error(
                 span,
+                Code::Arguments,
                 format!(
                     "{what} has {} type parameters, and {theirs} has {}: they must match",
                     have.generics.len(),
@@ -201,20 +204,27 @@ impl Checker<'_> {
             };
             self.error(
                 span,
-                format!("{yes} returns a secret (`-> secret …`) and {no} doesn't: they must agree (spec 8.7)"),
+                Code::Check, format!("{yes} returns a secret (`-> secret …`) and {no} doesn't: they must agree (spec 8.7)"),
             );
         }
-        let mut pairs: Vec<(String, String, &Ty, &Ty)> = Vec::new();
+        let mut pairs: Vec<(Code, String, String, &Ty, &Ty)> = Vec::new();
         for (h, w) in have.params.iter().zip(&want.params) {
             let mine = format!("`{}` of {what} is", h.name);
-            pairs.push((mine, format!("in {theirs} it is"), &h.ty, &w.ty));
+            pairs.push((
+                Code::Check,
+                mine,
+                format!("in {theirs} it is"),
+                &h.ty,
+                &w.ty,
+            ));
         }
         let gives = (format!("{what} gives"), format!("{theirs} gives"));
-        pairs.push((gives.0, gives.1, &have.ret, &want.ret));
+        pairs.push((Code::TypeMismatch, gives.0, gives.1, &have.ret, &want.ret));
         if let (Some(h), Some(w)) = (&have.errors, &want.errors) {
-            pairs.push((format!("{what} fails with"), format!("{theirs} with"), h, w));
+            let fails = (format!("{what} fails with"), format!("{theirs} with"));
+            pairs.push((Code::CanFail, fails.0, fails.1, h, w));
         }
-        for (mine, them, h, w) in pairs {
+        for (code, mine, them, h, w) in pairs {
             let (h, w) = (self.inf.subst(h, &own), self.inf.subst(w, &subst));
             let (h, w) = (self.inf.resolve(&h), self.inf.resolve(&w));
             if h == w || unknown(&h) || unknown(&w) {
@@ -223,6 +233,7 @@ impl Checker<'_> {
             let (hs, ws) = (self.show(&h), self.show(&w));
             self.error(
                 span,
+                code,
                 format!("{mine} `{hs}`, and {them} `{ws}`: they must match"),
             );
         }

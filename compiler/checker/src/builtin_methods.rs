@@ -7,7 +7,7 @@
 use crate::builtins::MethodSig;
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Arg, Expr, ExprKind, Span};
+use kavach_ast::{Arg, Code, Expr, ExprKind, Span};
 
 impl Checker<'_> {
     /// Methods of built-in types, with fresh types for generic results.
@@ -97,6 +97,7 @@ impl Checker<'_> {
             }
             _ => self.error(
                 span,
+                Code::Arguments,
                 "`timeout` takes how long to wait: `.timeout(5.seconds)`",
             ),
         }

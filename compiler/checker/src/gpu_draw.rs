@@ -10,6 +10,7 @@
 use crate::checker::{Checker, Shape};
 use crate::gpu::vector;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 
@@ -82,20 +83,25 @@ impl Checker<'_> {
         let name = &f.name.name;
         if f.gpu_stage == GpuStage::Vertex {
             if !(1..=3).contains(&params.len()) || !params.iter().all(|t| self.draw_input(t)) {
-                self.error(f.name.span, TAKES);
+                self.error(f.name.span, Code::Gpu, TAKES);
             }
             let count = |t: &Ty| self.record_fields(t).map_or(0, |fs| fs.len());
             let read: usize = params.iter().take(2).map(count).sum();
             if read > ATTRIBUTES {
-                self.error(f.name.span, format!("a vertex and an instance have at most {ATTRIBUTES} fields between them, and `{name}` takes {read}: a GPU reads at most {ATTRIBUTES} for each corner (spec 15.3)"));
+                self.error(f.name.span, Code::Gpu, format!("a vertex and an instance have at most {ATTRIBUTES} fields between them, and `{name}` takes {read}: a GPU reads at most {ATTRIBUTES} for each corner (spec 15.3)"));
             }
             if !self.corner(&ret) {
-                self.error(f.name.span, format!("`{name}` must give {CORNER}"));
+                self.error(
+                    f.name.span,
+                    Code::Gpu,
+                    format!("`{name}` must give {CORNER}"),
+                );
             }
         } else {
             if params.is_empty() || !self.corner(&params[0]) {
                 self.error(
                     f.name.span,
+                    Code::Gpu,
                     format!("a `gpu fragment fn` takes what the vertex fn gives: {CORNER}"),
                 );
             }
@@ -109,10 +115,10 @@ impl Checker<'_> {
                 .skip(1 + usize::from(shared))
                 .any(|t| *t != texture)
             {
-                self.error(f.name.span, "after what the vertex fn gives, a `gpu fragment fn` takes the value shared by the draw, if it reads it, then only `Texture`s (spec 15.3)");
+                self.error(f.name.span, Code::Gpu, "after what the vertex fn gives, a `gpu fragment fn` takes the value shared by the draw, if it reads it, then only `Texture`s (spec 15.3)");
             }
             if !self.four_floats(&ret) {
-                self.error(f.name.span, format!("`{name}` must give the pixel's color: `(Float32, Float32, Float32, Float32)`, red, green, blue and opacity, each from 0 to 1 (spec 15.3)"));
+                self.error(f.name.span, Code::Gpu, format!("`{name}` must give the pixel's color: `(Float32, Float32, Float32, Float32)`, red, green, blue and opacity, each from 0 to 1 (spec 15.3)"));
             }
         }
     }
@@ -128,9 +134,9 @@ impl Checker<'_> {
         for a in all.iter().filter(|a| a.name.is_some()) {
             let literal = matches!(a.value.kind, ExprKind::Bool(_));
             if a.name.as_ref().is_some_and(|n| n.name == "depth") && !literal {
-                self.error(a.value.span, "`depth:` is written `true` or `false`: it is part of the pipeline, compiled before it draws (spec 15.3)");
+                self.error(a.value.span, Code::Gpu, "`depth:` is written `true` or `false`: it is part of the pipeline, compiled before it draws (spec 15.3)");
             } else if !literal {
-                self.error(a.value.span, "`gpu.pipeline` takes a `gpu vertex fn`, a `gpu fragment fn` and `depth:` (spec 15.3)");
+                self.error(a.value.span, Code::Gpu, "`gpu.pipeline` takes a `gpu vertex fn`, a `gpu fragment fn` and `depth:` (spec 15.3)");
             }
         }
         let stage = |c: &Self, a: &Arg| match &a.value.kind {
@@ -146,7 +152,7 @@ impl Checker<'_> {
             _ => (None, None),
         };
         let (Some((vd, GpuStage::Vertex)), Some((fd, GpuStage::Fragment))) = found else {
-            self.error(span, "`gpu.pipeline` takes a `gpu vertex fn` and a `gpu fragment fn`, by name: `gpu.pipeline(place, glow)` (spec 15.3)");
+            self.error(span, Code::Gpu, "`gpu.pipeline` takes a `gpu vertex fn` and a `gpu fragment fn`, by name: `gpu.pipeline(place, glow)` (spec 15.3)");
             return Ty::Error;
         };
         let (Some(vs), Some(fs)) = (self.fns.get(&vd).cloned(), self.fns.get(&fd).cloned()) else {
@@ -160,7 +166,7 @@ impl Checker<'_> {
                 self.show(&gives),
                 takes.map_or(String::new(), |t| self.show(&t)),
             );
-            self.error(args[1].value.span, format!("`{f}` takes a `{takes}`, and `{v}` gives a `{gives}`: a fragment fn takes what the vertex fn gives (spec 15.3)"));
+            self.error(args[1].value.span, Code::Gpu, format!("`{f}` takes a `{takes}`, and `{v}` gives a `{gives}`: a fragment fn takes what the vertex fn gives (spec 15.3)"));
         }
         self.pipelines.insert((span.start, span.end), (vd, fd));
         let nothing = self.builtin_ty("NoInput");
@@ -185,7 +191,7 @@ impl Checker<'_> {
                 inputs[2] = shared.clone();
             } else if inputs[2] != *shared {
                 let (v, s) = (self.show(&inputs[2]), self.show(shared));
-                self.error(args[1].value.span, format!("the vertex fn takes a shared `{v}` and the fragment fn a `{s}`: a draw has one value shared by both (spec 15.3)"));
+                self.error(args[1].value.span, Code::Gpu, format!("the vertex fn takes a shared `{v}` and the fragment fn a `{s}`: a draw has one value shared by both (spec 15.3)"));
             }
         }
         inputs.push(match after.contains(&texture) {
@@ -213,7 +219,7 @@ impl Checker<'_> {
             if inputs.get(k).is_some_and(|t| *t != nothing) && !given {
                 let t = self.show(&inputs[k]);
                 let who = if k == 3 { "fragment" } else { "vertex" };
-                self.error(span, format!("this pipeline's {who} fn takes a `{t}` too: give it as `{name}:` (spec 15.3)"));
+                self.error(span, Code::Gpu, format!("this pipeline's {who} fn takes a `{t}` too: give it as `{name}:` (spec 15.3)"));
             }
         }
     }

@@ -7,7 +7,7 @@
 use crate::naming::{mixed_scripts, pascal_case_fix, snake_case_fix};
 use crate::prelude;
 use crate::{Def, DefId, DefKind, Diagnostic, Resolution};
-use kavach_ast::{Arg, Expr, ExprKind, Ident, Span};
+use kavach_ast::{Arg, Code, Expr, ExprKind, Ident, Span};
 use std::collections::HashMap;
 
 pub(crate) struct Resolver {
@@ -129,8 +129,9 @@ impl Resolver {
         self.res.defs.len() - 1
     }
 
-    pub(crate) fn error(&mut self, span: Span, message: impl Into<String>) {
+    pub(crate) fn error(&mut self, span: Span, code: Code, message: impl Into<String>) {
         self.res.errors.push(Diagnostic {
+            code,
             message: message.into(),
             span,
         });
@@ -166,18 +167,19 @@ impl Resolver {
         let earlier = self.scopes.last().unwrap().get(&ident.name).copied();
         if let Some(e) = earlier {
             let name = &ident.name;
-            let message = if kind == DefKind::Fn && self.res.defs[e].kind == DefKind::Fn {
+            if kind == DefKind::Fn && self.res.defs[e].kind == DefKind::Fn {
                 // `fn area(r)` and `fn area(w, h)`: calls keep the first.
-                format!(
+                self.error(ident.span, Code::NotKavach, format!(
                     "Kavach has no overloading: a second function can't be named `{name}`; give it another name, or give the first a default argument (spec 3.2) or a union parameter (2.6)"
-                )
+                ));
             } else {
-                format!("`{name}` is already declared in this scope")
-            };
-            self.error(ident.span, message);
+                let message = format!("`{name}` is already declared in this scope");
+                self.error(ident.span, Code::Duplicate, message);
+            }
         }
         if let Some((a, b)) = mixed_scripts(&ident.name) {
             self.res.warnings.push(Diagnostic {
+                code: Code::Check,
                 message: format!(
                     "`{}` mixes {a} and {b} letters; look-alike letters can hide mistakes or attacks",
                     ident.name
@@ -241,7 +243,7 @@ impl Resolver {
             Some(ids) if !ids.is_empty() => {
                 self.res.ambiguous.insert(ident.span.start, ids.to_vec());
             }
-            _ => self.unknown(ident, "is not defined"),
+            _ => self.unknown(ident, Code::UnknownName, "is not defined"),
         }
     }
 
@@ -259,45 +261,55 @@ impl Resolver {
                 ) {
                     self.error(
                         ident.span,
+                        Code::Check,
                         format!("`{}` is a value, not a type", ident.name),
                     );
                 }
                 self.res.uses.insert(ident.span.start, id);
             }
-            None => self.unknown(ident, "is not a known type"),
+            None => self.unknown(ident, Code::TypeMismatch, "is not a known type"),
         }
     }
 
-    pub(crate) fn unknown(&mut self, ident: &Ident, what: &str) {
+    /// `ident` is not a name here: the message says `what`, and has `code`,
+    /// unless the name is a habit from another language or is known later.
+    pub(crate) fn unknown(&mut self, ident: &Ident, code: Code, what: &str) {
         let name = &ident.name;
-        let message = if matches!(
+        if matches!(
             name.as_str(),
             "null" | "nil" | "undefined" | "None" | "NULL"
         ) {
-            format!(
+            return self.error(ident.span, Code::NotKavach, format!(
                 "Kavach has no `{name}`: a value that may be missing has an optional type (`String?`), and the missing value is `none` (spec 2.7)"
-            )
-        } else if self.later.iter().any(|names| names.contains(name)) {
-            format!("`{name}` is used before its `let`: move the declaration above this line")
+            ));
+        }
+        let known_later = if self.later.iter().any(|names| names.contains(name)) {
+            Some(format!(
+                "`{name}` is used before its `let`: move the declaration above this line"
+            ))
         } else if name == "Matrix" {
-            "`Matrix` is gone: a matrix is a `Tensor<T, dims: 2>`, from `use std.tensor` (spec 2.17)".to_string()
+            Some("`Matrix` is gone: a matrix is a `Tensor<T, dims: 2>`, from `use std.tensor` (spec 2.17)".to_string())
         } else if name == "_" {
-            "`_` throws a value away, so it can't be read: give the value a name, such as `_t` (spec 1.4)".to_string()
+            Some("`_` throws a value away, so it can't be read: give the value a name, such as `_t` (spec 1.4)".to_string())
         } else if self.top_lets.contains(name) {
-            format!(
+            Some(format!(
                 "`{name}` is a `let` of the program's top-level code, a variable of `main` that functions can't read: make it a `const`, or pass it as an argument (spec 1.13)"
-            )
+            ))
         } else if self.top_parts.contains(name) {
-            format!(
+            Some(format!(
                 "`{name}` is taken apart by the program's top-level code, a variable of `main` that functions can't read: pass it as an argument (spec 1.13)"
-            )
+            ))
         } else {
-            match self.suggest(name) {
-                Some(s) => format!("`{name}` {what}; did you mean `{s}`?"),
-                None => format!("`{name}` {what}"),
-            }
+            None
         };
-        self.error(ident.span, message);
+        let (code, message) = match known_later {
+            Some(message) => (Code::UnknownName, message),
+            None => match self.suggest(name) {
+                Some(s) => (code, format!("`{name}` {what}; did you mean `{s}`?")),
+                None => (code, format!("`{name}` {what}")),
+            },
+        };
+        self.error(ident.span, code, message);
     }
 
     /// `len(xs)`, Python's way, for what Kavach writes as a method or a
@@ -332,6 +344,7 @@ impl Resolver {
         };
         self.error(
             ident.span,
+            Code::NotKavach,
             format!("Kavach has no `{name}` function: it is a method, so write {fix}"),
         );
         true
@@ -341,6 +354,7 @@ impl Resolver {
         let name = &ident.name;
         self.error(
             ident.span,
+            Code::NotKavach,
             format!("Kavach has no `{name}` function: write `{ty}({first})` (spec 2.1)"),
         );
         true
@@ -367,6 +381,7 @@ impl Resolver {
         if let Some(fixed) = snake_case_fix(&ident.name) {
             self.error(
                 ident.span,
+                Code::Style,
                 format!("{what} use snake_case: write `{fixed}`"),
             );
             self.res.name_fixes.push((ident.span, fixed));
@@ -377,6 +392,7 @@ impl Resolver {
         if let Some(fixed) = pascal_case_fix(&ident.name) {
             self.error(
                 ident.span,
+                Code::Style,
                 format!("{what} use PascalCase: write `{fixed}`"),
             );
             self.res.name_fixes.push((ident.span, fixed));

@@ -19,6 +19,7 @@ use crate::checker::Checker;
 use crate::op_impls::Impl;
 use crate::ty::{Prim, Ty};
 use crate::user_index::at;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 use std::collections::HashMap;
@@ -161,6 +162,7 @@ impl Checker<'_> {
         }
         self.error(
             index.span,
+            Code::Check,
             format!(
                 "this key is {}, but `{ty}` is indexed with {takes} (spec 2.16)",
                 crate::op_impls::a_shown(&shown)
@@ -244,6 +246,7 @@ impl Checker<'_> {
             let takes = self.shown_impls(&chosen, subst);
             self.error(
                 value.span,
+                Code::Check,
                 format!(
                     "this value is {}, but `{ty}` is set with {takes} for this key (spec 2.16)",
                     crate::op_impls::a_shown(&shown)

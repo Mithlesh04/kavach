@@ -7,6 +7,7 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
+use kavach_ast::Code;
 use kavach_resolver::DefId;
 use std::collections::HashMap;
 
@@ -54,6 +55,7 @@ impl Checker<'_> {
             };
             self.error(
                 span,
+                Code::Arguments,
                 format!("`{name}` takes {takes}, not {}", written.len()),
             );
         } else {

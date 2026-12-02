@@ -8,7 +8,7 @@
 use crate::builtins::MethodSig;
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
-use kavach_ast::Arg;
+use kavach_ast::{Arg, Code};
 
 /// `StrView`.
 pub(crate) fn view_ty() -> Ty {
@@ -105,6 +105,7 @@ impl Checker<'_> {
             let shown = self.show(&found);
             self.error(
                 text.span,
+                Code::Arguments,
                 format!(
                     "`{name}` takes a `String` or a `StrView`, but this is `{shown}` (spec 2.18)"
                 ),

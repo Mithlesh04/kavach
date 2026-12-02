@@ -5,7 +5,7 @@
 //! The token cursor and helpers shared by every part of the parser.
 
 use crate::SyntaxError;
-use kavach_ast::{Ident, Path, Span};
+use kavach_ast::{Code, Ident, Path, Span};
 use kavach_lexer::{Keyword, Token, TokenKind};
 
 pub(crate) struct Parser<'a> {
@@ -115,7 +115,7 @@ impl<'a> Parser<'a> {
             TokenKind::Int(n) => Some(n),
             _ => {
                 self.error_here(
-                    "`gpu(n) fn` takes a device's number written in the code, 0 or more: `gpu(1) fn` (spec 15.6)",
+                    Code::Syntax, "`gpu(n) fn` takes a device's number written in the code, 0 or more: `gpu(1) fn` (spec 15.6)",
                 );
                 None
             }
@@ -171,7 +171,7 @@ impl<'a> Parser<'a> {
     pub(crate) fn expect(&mut self, kind: &TokenKind, what: &str) -> bool {
         let found = self.eat(kind);
         if !found {
-            self.error_here(format!("expected {what}"));
+            self.error_here(Code::Syntax, format!("expected {what}"));
         }
         found
     }
@@ -180,31 +180,32 @@ impl<'a> Parser<'a> {
         if self.at_word(word) {
             self.bump();
         } else {
-            self.error_here(format!("expected `{word}`"));
+            self.error_here(Code::Syntax, format!("expected `{word}`"));
         }
     }
 
     pub(crate) fn expect_kw(&mut self, keyword: Keyword) {
         if !self.eat_kw(keyword) {
-            self.error_here(format!("expected `{}`", keyword.as_str()));
+            self.error_here(Code::Syntax, format!("expected `{}`", keyword.as_str()));
         }
     }
 
     /// Records an error, keeping only the first one at any position so a
     /// single mistake doesn't produce a cascade.
-    pub(crate) fn error(&mut self, span: Span, message: impl Into<String>) {
+    pub(crate) fn error(&mut self, span: Span, code: Code, message: impl Into<String>) {
         if self.errors.iter().any(|e| e.span.start == span.start) {
             return;
         }
         self.errors.push(SyntaxError {
+            code,
             message: message.into(),
             span,
         });
     }
 
-    pub(crate) fn error_here(&mut self, message: impl Into<String>) {
+    pub(crate) fn error_here(&mut self, code: Code, message: impl Into<String>) {
         let span = self.span();
-        self.error(span, message);
+        self.error(span, code, message);
     }
 
     pub(crate) fn skip_newlines(&mut self) {
@@ -231,14 +232,14 @@ impl<'a> Parser<'a> {
         } else if let TokenKind::Keyword(k) = *self.kind() {
             // `fn while()`: one error at the name, then read on as if it
             // were one, so nothing further on fails because of it (1.6).
-            self.error_here(keyword_as_name(k.as_str(), what));
+            self.error_here(Code::Syntax, keyword_as_name(k.as_str(), what));
             self.bump();
             Ident {
                 name: String::new(),
                 span,
             }
         } else {
-            self.error_here(format!("expected {what}"));
+            self.error_here(Code::Syntax, format!("expected {what}"));
             Ident {
                 name: String::new(),
                 span: Span {
@@ -316,7 +317,7 @@ impl<'a> Parser<'a> {
                 token.kind = TokenKind::Gt;
                 token.span.start += 1;
             }
-            _ => self.error_here("expected `>`"),
+            _ => self.error_here(Code::Syntax, "expected `>`"),
         }
     }
 }

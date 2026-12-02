@@ -7,7 +7,6 @@
 //! language server all use this, so messages look the same everywhere.
 
 mod agent_config;
-pub mod codes;
 mod config;
 mod default_caps;
 pub mod deps;
@@ -40,7 +39,7 @@ pub use config::{
     AgentConfig, AgentMode, AiConfig, Config, Level, Limits, TestConfig, relative_path,
 };
 pub use embeds::{Embedded, LARGE};
-use kavach_ast::{File, Item, Span};
+use kavach_ast::{Code, File, Item, Span};
 pub use kavach_checker::{AiModel, Prim, Ty, show_type, type_member_lines};
 use kavach_resolver::Resolution;
 pub use literal_values::Constant;
@@ -65,7 +64,8 @@ pub enum Severity {
 #[derive(Clone, Debug)]
 pub struct Message {
     pub severity: Severity,
-    /// Its kind, stable for tools (spec 13.6): `unknown-name`, `syntax`, …
+    /// Its kind, stable for tools (spec 13.6): `unknown-name`, `syntax`, …,
+    /// the `Code` it was made with (decision 0165).
     pub code: &'static str,
     pub text: String,
     pub span: Span,
@@ -329,24 +329,17 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
     frozen::lower(&mut parsed.file, &mut checked);
     clock.lap("rewrites");
 
-    let error = |text: &String, span: Span| Message {
+    let error = |code: Code, text: &String, span: Span| Message {
         severity: Severity::Error,
-        code: codes::of(text),
+        code: code.as_str(),
         text: text.clone(),
         span,
     };
     let mut messages: Vec<Message> = (parsed.errors.iter())
-        .map(|e| Message {
-            // A habit from another language keeps its own code.
-            code: match codes::of(&e.message) {
-                "not-kavach" => "not-kavach",
-                _ => "syntax",
-            },
-            ..error(&e.message, e.span)
-        })
+        .map(|e| error(e.code, &e.message, e.span))
         .collect();
     let syntax_errors = messages.len();
-    messages.extend(resolution.errors.iter().map(|e| error(&e.message, e.span)));
+    messages.extend((resolution.errors.iter()).map(|e| error(e.code, &e.message, e.span)));
     // A test file with no module beside it (spec 11.8).
     for (f, s) in files.iter().zip(&sources) {
         let Some(stem) = s.path.strip_suffix(".test.kav") else {
@@ -360,25 +353,27 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         }
         let name = stem.rsplit(['/', '\\']).next().unwrap_or(stem);
         messages.push(error(
+            Code::EmbeddedFile,
             &format!("`{name}.test.kav` holds the tests of `{name}.kav`, but there is no `{name}.kav` beside it: name it after the module it tests (spec 11.8)"),
             Span::new(f.start as usize, f.start as usize),
         ));
     }
-    messages.extend(checked.errors.iter().map(|e| error(&e.message, e.span)));
+    messages.extend((checked.errors.iter()).map(|e| error(e.code, &e.message, e.span)));
     // Embedded files, read now, from each file's package (spec 10.16).
     let file_of = |at: u32| {
         let i = files.partition_point(|f| f.start <= at).saturating_sub(1);
         files[i].path.as_str()
     };
     let embeds = embeds::read(&checked.embeds, file_of);
-    messages.extend(embeds.errors.iter().map(|(span, why)| error(why, *span)));
+    messages.extend((embeds.errors.iter()).map(|(span, (code, why))| error(*code, why, *span)));
     messages.extend(embeds.warnings.iter().map(|(span, why)| Message {
         severity: Severity::Warning,
-        ..error(why, *span)
+        ..error(Code::Check, why, *span)
     }));
     for s in checked.agent_settings.values() {
         if s.audit.as_ref().is_some_and(|a| a.otlp) && !options.log_otlp {
             messages.push(error(
+                Code::Check,
                 &"`otlp: true` sends the audit log to a collector: add a `[log.otlp]` section with its `endpoint` to `kavach.toml` (spec 8.6, 14.12)".to_string(),
                 Span::new(s.span.0 as usize, s.span.1 as usize),
             ));
@@ -396,7 +391,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         .chain(&checked.warnings);
     messages.extend(warnings.map(|w| Message {
         severity: Severity::Warning,
-        code: codes::of(&w.message),
+        code: w.code.as_str(),
         text: w.message.clone(),
         span: w.span,
     }));

@@ -7,6 +7,7 @@
 use crate::checker::Checker;
 use crate::infer::VarKind;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 
 const BOOL: Ty = Ty::Prim(Prim::Bool);
@@ -39,7 +40,7 @@ impl Checker<'_> {
                 } else {
                     format!("{what} can fail: handle the error with `try`, `catch` or `match`")
                 };
-                self.error(e.span, message);
+                self.error(e.span, Code::CanFail, message);
                 *ok
             }
             t => t,
@@ -96,7 +97,7 @@ impl Checker<'_> {
                         {
                             self.warn(
                                 x.span,
-                                "this `{…}` holds only text, so the template goes on past it: write `\\{` for a brace, or the text in quotes (spec 1.7)",
+                                Code::Check, "this `{…}` holds only text, so the template goes on past it: write `\\{` for a brace, or the text in quotes (spec 1.7)",
                             );
                         }
                         self.value(x, None);
@@ -150,7 +151,11 @@ impl Checker<'_> {
                     Ty::Error | Ty::Var(_) => Ty::Error,
                     other => {
                         let shown = self.show(&other);
-                        self.error(e.span, format!("`{shown}` has no element {index}"));
+                        self.error(
+                            e.span,
+                            Code::TypeMismatch,
+                            format!("`{shown}` has no element {index}"),
+                        );
                         Ty::Error
                     }
                 }
@@ -257,6 +262,7 @@ impl Checker<'_> {
         let union = self.def_name(of).to_string();
         self.error(
             id.span,
+            Code::Variant,
             format!(
                 "`{}` is a variant of `{union}`: write `{union}.{}` (decision 0070)",
                 id.name, id.name
@@ -304,7 +310,7 @@ impl Checker<'_> {
         };
         if !ok && let Ty::Param(_) = self.inf.resolve(t) {
             let name = self.show(t);
-            self.error(e.span, format!("`{name}` isn't known to be a number: write `{name}: Number` (spec 2.9), or an operator's bound, as `{name}: Add` (spec 2.16)"));
+            self.error(e.span, Code::TypeMismatch, format!("`{name}` isn't known to be a number: write `{name}: Number` (spec 2.9), or an operator's bound, as `{name}: Add` (spec 2.16)"));
             return ok;
         }
         if !ok {
@@ -317,7 +323,11 @@ impl Checker<'_> {
                 }
                 _ => "",
             };
-            self.error(e.span, format!("expected {what}, found `{shown}`{hint}"));
+            self.error(
+                e.span,
+                Code::TypeMismatch,
+                format!("expected {what}, found `{shown}`{hint}"),
+            );
         }
         ok
     }
@@ -366,7 +376,7 @@ impl Checker<'_> {
             Default if matches!(l.kind, ExprKind::Binary(Range | RangeInclusive, ..)) => {
                 self.error(
                     l.span,
-                    "`??` binds looser than `..`, so this range is on its left: put the `??` in parentheses, as in `0..(xs.max() ?? 0)`",
+                    Code::Check, "`??` binds looser than `..`, so this range is on its left: put the `??` in parentheses, as in `0..(xs.max() ?? 0)`",
                 );
                 Ty::Error
             }
@@ -393,7 +403,7 @@ impl Checker<'_> {
                     self.value(r, None);
                     if !matches!(self.inf.resolve(&lt), Ty::Error) {
                         let shown = self.show(&lt);
-                        self.error(l.span, format!("`@` is the matrix product, for a `Tensor` (spec 14.33) or a type with `MatMul` (2.16), and this is `{shown}`: multiply numbers with `*`"));
+                        self.error(l.span, Code::TypeMismatch, format!("`@` is the matrix product, for a `Tensor` (spec 14.33) or a type with `MatMul` (2.16), and this is `{shown}`: multiply numbers with `*`"));
                     }
                     return Ty::Error;
                 }

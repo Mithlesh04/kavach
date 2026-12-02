@@ -12,7 +12,7 @@
 use crate::checker::Checker;
 use crate::ty::Ty;
 use kavach_ast::visit::{VisitMut, walk_expr};
-use kavach_ast::{Expr, ExprKind, File, ItemKind, Stmt, StmtKind};
+use kavach_ast::{Code, Expr, ExprKind, File, ItemKind, Stmt, StmtKind};
 use kavach_resolver::DefId;
 
 /// Finds a `try` in a constant's value.
@@ -89,7 +89,7 @@ impl Checker<'_> {
                 let name = &self.res.defs[d].name;
                 self.error(
                     span,
-                    format!("`{name}` is a module constant, worked out before `main` starts, so it can't use a capability, and this uses `{first}` (spec 1.13): declare it with `let`, or work it out in `main`"),
+                    Code::Capability, format!("`{name}` is a module constant, worked out before `main` starts, so it can't use a capability, and this uses `{first}` (spec 1.13): declare it with `let`, or work it out in `main`"),
                 );
             }
         }
@@ -112,7 +112,7 @@ impl Checker<'_> {
             };
             self.error(
                 span,
-                format!("`{name}` is worked out by the script's own code, as it uses a capability or `try`, so a function can't read it (spec 1.13): pass it as an argument"),
+                Code::Capability, format!("`{name}` is worked out by the script's own code, as it uses a capability or `try`, so a function can't read it (spec 1.13): pass it as an argument"),
             );
         }
     }

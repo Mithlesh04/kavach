@@ -7,11 +7,13 @@
 //! [`lex`] never fails. It returns every token it could read plus a list of
 //! errors, so later stages can report many problems in one run.
 
+mod code;
 mod lexer;
 mod literals;
 mod strings;
 mod token;
 
+pub use code::Code;
 pub use lexer::block_comment_len;
 pub use token::{Keyword, Span, Token, TokenKind};
 
@@ -19,6 +21,9 @@ pub use token::{Keyword, Span, Token, TokenKind};
 /// unterminated string.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LexError {
+    /// Its kind (spec 13.6): `syntax`, or `not-kavach` for a habit from
+    /// another language.
+    pub code: Code,
     pub message: String,
     pub span: Span,
 }

@@ -9,6 +9,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use num_bigint::BigInt;
 
@@ -64,7 +65,11 @@ impl Checker<'_> {
     pub(crate) fn convert(&mut self, p: Prim, args: &[Arg], span: Span) -> Ty {
         let name = p.name();
         if args.len() != 1 {
-            self.error(span, format!("`{name}` takes one argument"));
+            self.error(
+                span,
+                Code::Arguments,
+                format!("`{name}` takes one argument"),
+            );
         }
         let Some(arg) = args.first() else {
             return Ty::Error;
@@ -95,7 +100,11 @@ impl Checker<'_> {
         };
         if !ok {
             let shown = self.show(&t);
-            self.error(span, format!("can't convert `{shown}` to `{name}`"));
+            self.error(
+                span,
+                Code::Check,
+                format!("can't convert `{shown}` to `{name}`"),
+            );
         }
         Ty::Prim(p)
     }
@@ -107,7 +116,7 @@ impl Checker<'_> {
             if !reads_as(&literal, p) {
                 self.error(
                     text.span,
-                    format!("`{literal}` is not a valid {name}, so `{name}(\"{literal}\")` would always fail"),
+                    Code::TypeMismatch, format!("`{literal}` is not a valid {name}, so `{name}(\"{literal}\")` would always fail"),
                 );
             }
             return Ty::Prim(p);

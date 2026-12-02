@@ -9,6 +9,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
@@ -86,6 +87,7 @@ impl Checker<'_> {
                         .map_or("24".to_string(), |v| v.to_string());
                     self.error(
                         n.span,
+                        Code::TypeMismatch,
                         format!(
                             "a number in a type has a name: write `{what}<bits: {v}>` (spec 2.9)"
                         ),
@@ -98,6 +100,7 @@ impl Checker<'_> {
         if named.len() > 1 {
             self.error(
                 span,
+                Code::Arguments,
                 format!("`{what}` takes one number: `bits` or `range` (spec 2.1)"),
             );
             return fallback;
@@ -111,6 +114,7 @@ impl Checker<'_> {
             ("range", _) => {
                 self.error(
                     name.span,
+                    Code::Style,
                     "a range is written on `Int`: `Int<range: 0..=4095>` (spec 2.1)",
                 );
                 None
@@ -118,6 +122,7 @@ impl Checker<'_> {
             (other, _) => {
                 self.error(
                     name.span,
+                    Code::Arguments,
                     format!(
                         "`{what}` has no number `{other}`: it takes `bits` or `range` (spec 2.1)"
                     ),
@@ -141,6 +146,7 @@ impl Checker<'_> {
         let Some(n) = self.const_num(value) else {
             self.error(
                 value.span,
+                Code::Check,
                 "a width is a whole-number literal or a constant known while compiling (spec 2.9)",
             );
             return None;
@@ -148,6 +154,7 @@ impl Checker<'_> {
         if !(1..=65_535).contains(&n) {
             self.error(
                 value.span,
+                Code::TypeMismatch,
                 format!("a width is from 1 to 65,535 bits, not {n} (spec 2.1)"),
             );
             return None;
@@ -161,6 +168,7 @@ impl Checker<'_> {
         else {
             self.error(
                 value.span,
+                Code::Check,
                 "a range in a type has both its ends: `Int<range: 1..=65535>` (spec 2.1)",
             );
             return None;
@@ -168,7 +176,7 @@ impl Checker<'_> {
         let (Some(lo), Some(end)) = (self.const_num(l), self.const_num(r)) else {
             self.error(
                 value.span,
-                "a range's ends are whole-number literals or constants known while compiling (spec 2.1)",
+                Code::Check, "a range's ends are whole-number literals or constants known while compiling (spec 2.1)",
             );
             return None;
         };
@@ -183,6 +191,7 @@ impl Checker<'_> {
                 let text = format!("{lo}{dots}{end}");
                 self.error(
                     value.span,
+                    Code::TypeMismatch,
                     format!("the range `{text}` is empty: a value could never be in it (spec 2.1)"),
                 );
                 None
@@ -207,6 +216,7 @@ impl Checker<'_> {
             if !matches!(g.kind, TypeKind::Num { .. }) {
                 self.error(
                     g.span,
+                    Code::Arguments,
                     format!("`{name}` takes no type: write `{name}<bits: 24>` (spec 2.1)"),
                 );
             }
@@ -245,6 +255,17 @@ impl Checker<'_> {
             }
             other => Some(other),
         }
+    }
+
+    /// A built-in type whose numbers are not built yet (decision 0137).
+    pub(crate) fn not_built_numbers(&mut self, what: &str, span: Span) {
+        let (code, message) = match what {
+            "Int" | "UInt" => (Code::Check, "`Int<bits: n>`, `UInt<bits: n>` and `Int<range: …>` are not built yet: use `Int8` … `UInt64` (spec 2.1)".to_string()),
+            "Decimal" => (Code::TypeMismatch, "`Decimal<digits: …, places: …>` is not built yet: use `Decimal` (spec 2.1)".to_string()),
+            "Tensor" => (Code::Check, "a tensor's `dims` and `shape` in its type are not built yet (spec 14.33)".to_string()),
+            _ => (Code::Arguments, format!("`{what}` takes no numbers (spec 2.9)")),
+        };
+        self.error(span, code, message);
     }
 }
 
@@ -289,7 +310,7 @@ impl Checker<'_> {
         };
         self.error(
             e.span,
-            format!("`{op}` works on bits, and `{name}` is a range: convert it first, as `{first}`, or use an `Int<bits: n>` (spec 2.1)"),
+            Code::TypeMismatch, format!("`{op}` works on bits, and `{name}` is a range: convert it first, as `{first}`, or use an `Int<bits: n>` (spec 2.1)"),
         );
         true
     }
@@ -308,6 +329,7 @@ impl Checker<'_> {
     pub(crate) fn bare_uint(&mut self, span: Span) -> Ty {
         self.error(
             span,
+            Code::Style,
             "`UInt` is written with its width: `UInt<bits: 32>`, or `UInt32` (spec 2.1)",
         );
         Ty::Prim(Prim::UInt64)

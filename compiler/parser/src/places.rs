@@ -7,7 +7,7 @@
 //! Kavach writes it.
 
 use crate::parser::Parser;
-use kavach_ast::{AssignOp, Expr, ExprKind, UnaryOp};
+use kavach_ast::{AssignOp, Code, Expr, ExprKind, UnaryOp};
 use kavach_lexer::TokenKind;
 
 impl Parser<'_> {
@@ -16,7 +16,7 @@ impl Parser<'_> {
         if matches!(target.kind, ExprKind::Tuple(_)) && op != AssignOp::Set {
             self.error(
                 target.span,
-                "only `=` sets several places at once: write each `op=` on its own line (spec 1.14)",
+                Code::Syntax, "only `=` sets several places at once: write each `op=` on its own line (spec 1.14)",
             );
         }
         self.check_place(target);
@@ -32,7 +32,11 @@ impl Parser<'_> {
             | ExprKind::Index { .. }
             | ExprKind::Unary(UnaryOp::Deref, _)
             | ExprKind::Error => {}
-            _ => self.error(e.span, "only a variable, field or index can be assigned to"),
+            _ => self.error(
+                e.span,
+                Code::Syntax,
+                "only a variable, field or index can be assigned to",
+            ),
         }
     }
 
@@ -55,7 +59,7 @@ impl Parser<'_> {
             message +=
                 &format!("; two items of a list also swap with `{list}.swap(i, j)` (spec 2.2)");
         }
-        self.error(target.span, message);
+        self.error(target.span, Code::NotKavach, message);
         self.recover_line();
         true
     }

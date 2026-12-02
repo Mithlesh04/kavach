@@ -8,7 +8,7 @@
 use crate::checker::{Checker, Shape};
 use crate::stdlib::number;
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Arg, Span, TypeExpr};
+use kavach_ast::{Arg, Code, Span, TypeExpr};
 
 impl Checker<'_> {
     /// `cli.parse<T>()`: `T` must be a record of options, or a union of
@@ -16,11 +16,12 @@ impl Checker<'_> {
     pub(crate) fn cli_parse(&mut self, generics: &[TypeExpr], args: &[Arg], span: Span) -> Ty {
         self.note_cap("Env", span);
         if !args.is_empty() {
-            self.error(span, "`cli.parse` takes no arguments: write the options as a record type, `cli.parse<Args>()`");
+            self.error(span, Code::Arguments, "`cli.parse` takes no arguments: write the options as a record type, `cli.parse<Args>()`");
         }
         let Some(t) = generics.first().map(|g| self.lower(g, None)) else {
             self.error(
                 span,
+                Code::TypeMismatch,
                 "`cli.parse` needs the type to parse into: `cli.parse<Args>()`",
             );
             return Ty::Error;
@@ -36,7 +37,7 @@ impl Checker<'_> {
                 variants.iter().flat_map(|v| v.fields.clone()).collect()
             }
             _ => {
-                self.error(span, "`cli.parse` needs a record whose fields are the options, or a union whose variants are the commands");
+                self.error(span, Code::TypeMismatch, "`cli.parse` needs a record whose fields are the options, or a union whose variants are the commands");
                 Vec::new()
             }
         };
@@ -47,7 +48,7 @@ impl Checker<'_> {
             };
             if !(number(&inner) || matches!(inner, Ty::Prim(Prim::String | Prim::Bool))) {
                 let shown = self.show(&f.ty);
-                self.error(span, format!("option `{}` is `{shown}`: options can be text, numbers, `Bool` or optionals of these", f.name));
+                self.error(span, Code::TypeMismatch, format!("option `{}` is `{shown}`: options can be text, numbers, `Bool` or optionals of these", f.name));
             }
         }
         Ty::Result(Box::new(t), Box::new(Ty::Builtin("CliError", Vec::new())))

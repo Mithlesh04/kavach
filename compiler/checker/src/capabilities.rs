@@ -17,7 +17,7 @@
 
 use crate::cap_parts::caps_of;
 use crate::checker::Checker;
-use kavach_ast::{AgentMember, File, FnDecl, ItemKind, Span, TypeBody};
+use kavach_ast::{AgentMember, Code, File, FnDecl, ItemKind, Span, TypeBody};
 use kavach_resolver::DefId;
 use std::collections::{BTreeSet, HashMap};
 
@@ -310,7 +310,7 @@ impl Checker<'_> {
         // A contract uses nothing, also through what it calls: direct and
         // written uses are reported where the call is checked; here what a
         // function or field default uses without writing it (spec 7.5).
-        let contract_error = |n: &NeedAt| -> Option<(Span, String)> {
+        let contract_error = |n: &NeedAt| -> Option<(Span, Code, String)> {
             let cap = caps_of(&n.need, &effective, &outside, 0)
                 .into_iter()
                 .next()?;
@@ -332,7 +332,7 @@ impl Checker<'_> {
                     }
                 }
             };
-            Some((n.span, text))
+            Some((n.span, Code::Contract, text))
         };
         // An invariant's needs, kept under its type.
         for ((_, field), at) in &outside {
@@ -386,7 +386,7 @@ impl Checker<'_> {
                             "`{name}` is `pub`, so it must say what it uses: add `uses {cap}`{via} (spec 8.1)"
                         )
                     };
-                    errors.push((n.span, text));
+                    errors.push((n.span, Code::Capability, text));
                 }
             }
         }
@@ -422,6 +422,7 @@ impl Checker<'_> {
                 }
                 errors.push((
                     info.decl.name.span,
+                    Code::Capability,
                     format!(
                         "`{}` in the package `{package}` uses {shown}, which the package isn't granted: add \"{shown}\" to `can` in its entry in kavach.toml, and in the entry of each package it comes through, if you trust them (spec 10.12)",
                         info.decl.name.name
@@ -441,7 +442,7 @@ impl Checker<'_> {
                     {
                         continue;
                     }
-                    errors.push((n.span, format!("this test uses {cap}, but a test runs with no capabilities unless given some: write `uses {base}` after its name, or give it a fake with `with` (spec 11.8)")));
+                    errors.push((n.span, Code::Capability, format!("this test uses {cap}, but a test runs with no capabilities unless given some: write `uses {base}` after its name, or give it a fake with `with` (spec 11.8)")));
                 }
             }
         }
@@ -451,12 +452,23 @@ impl Checker<'_> {
             .filter(|(_, i)| i.iface.is_some())
             .map(|(d, _)| (*d, effective[d].clone()))
             .collect();
-        errors.extend(self.implementations_overreach(&effective, &allowed));
+        let capability = |(span, text)| (span, Code::Capability, text);
+        errors.extend(
+            (self
+                .implementations_overreach(&effective, &allowed)
+                .into_iter())
+            .map(capability),
+        );
         let lambdas = std::mem::take(&mut self.lambda_needs);
-        errors.extend(self.limits_broken(&effective, &outside, &lambdas));
-        errors.sort_by_key(|(s, _)| s.start);
-        for (span, text) in errors {
-            self.error(span, text);
+        errors.extend(
+            (self
+                .limits_broken(&effective, &outside, &lambdas)
+                .into_iter())
+            .map(capability),
+        );
+        errors.sort_by_key(|(s, ..)| s.start);
+        for (span, code, text) in errors {
+            self.error(span, code, text);
         }
     }
 }

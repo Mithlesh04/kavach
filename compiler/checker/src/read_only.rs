@@ -7,6 +7,7 @@
 //! invariants. A change elsewhere is a compile error that says so.
 
 use crate::checker::Checker;
+use kavach_ast::Code;
 use kavach_ast::*;
 
 impl Checker<'_> {
@@ -34,7 +35,7 @@ impl Checker<'_> {
         if self.read_only_uses.contains(&name.span.start) {
             self.error(
                 name.span,
-                format!("`{}` is `pub(read)`: other modules read it, but only the module that declares its type changes it, so it can't be {how} here (spec 10.1)", name.name),
+                Code::Private, format!("`{}` is `pub(read)`: other modules read it, but only the module that declares its type changes it, so it can't be {how} here (spec 10.1)", name.name),
             );
         }
     }

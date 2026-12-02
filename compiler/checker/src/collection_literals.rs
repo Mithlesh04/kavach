@@ -9,6 +9,7 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
+use kavach_ast::Code;
 use kavach_ast::*;
 
 impl Checker<'_> {
@@ -33,7 +34,7 @@ impl Checker<'_> {
                 let (want, got) = (self.show(&want), self.show(&got));
                 self.error(
                     x.span,
-                    format!("expected `{want}`, found `{got}`: a list holds one type; to mix numbers and lists, use a union (2.6) or `Json` (2.12)"),
+                    Code::TypeMismatch, format!("expected `{want}`, found `{got}`: a list holds one type; to mix numbers and lists, use a union (2.6) or `Json` (2.12)"),
                 );
             } else {
                 self.mismatch(x, &item, &actual);
@@ -97,6 +98,7 @@ impl Checker<'_> {
             if fs.iter().any(|(n, _)| *n == name.name) {
                 self.error(
                     name.span,
+                    Code::Style,
                     format!("the field `{}` is written twice", name.name),
                 );
                 continue;
@@ -105,5 +107,14 @@ impl Checker<'_> {
         }
         fs.sort_by(|a, b| a.0.cmp(&b.0));
         Ty::Anon(fs)
+    }
+
+    /// `Set.of(a, b, …)`.
+    pub(crate) fn set_of(&mut self, args: &[Arg]) -> Ty {
+        let item = self.fresh();
+        for a in args {
+            self.check_expect(&a.value, &item);
+        }
+        Ty::Set(Box::new(item))
     }
 }

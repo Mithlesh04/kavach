@@ -26,7 +26,7 @@ mod unused;
 mod unused_params;
 mod walk;
 
-use kavach_ast::{File, Span};
+use kavach_ast::{Code, File, Span};
 pub use modules::Module;
 pub use prelude::{CAPABILITIES, TYPES as PRELUDE_TYPES};
 use std::collections::HashMap;
@@ -74,6 +74,8 @@ pub enum DefKind {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Diagnostic {
+    /// Its kind (spec 13.6), set where the message is made.
+    pub code: Code,
     pub message: String,
     pub span: Span,
 }

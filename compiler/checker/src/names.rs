@@ -8,6 +8,7 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefKind;
 
@@ -31,6 +32,7 @@ impl Checker<'_> {
                 .collect();
             self.error(
                 id.span,
+                Code::Variant,
                 format!(
                     "`{}` is a variant of several types: write {}",
                     id.name,
@@ -57,7 +59,7 @@ impl Checker<'_> {
                 Some(sig) if sig.params.iter().any(|p| p.inout) => {
                     self.error(
                         id.span,
-                        format!("`{}` has `inout` parameters, so it can't be a function value (spec 3.9)", id.name),
+                        Code::Arguments, format!("`{}` has `inout` parameters, so it can't be a function value (spec 3.9)", id.name),
                     );
                     Ty::Error
                 }
@@ -92,6 +94,7 @@ impl Checker<'_> {
                     let union = self.def_name(of).to_string();
                     self.error(
                         id.span,
+                        Code::Check,
                         format!(
                             "`{}` has fields: write `{union}.{}(…)` with them",
                             id.name, id.name
@@ -105,6 +108,7 @@ impl Checker<'_> {
             DefKind::Type | DefKind::Interface | DefKind::Capability | DefKind::Agent => {
                 self.error(
                     id.span,
+                    Code::Check,
                     format!(
                         "`{}` is a type, not a value: create one with `{}(…)`",
                         id.name, id.name
@@ -115,6 +119,7 @@ impl Checker<'_> {
             DefKind::Module => {
                 self.error(
                     id.span,
+                    Code::WrongPlace,
                     format!(
                         "`{0}` is a module, not a value: use one of its names, like `{0}.name`",
                         id.name
@@ -138,7 +143,7 @@ impl Checker<'_> {
             DefKind::GenericParam => {
                 self.error(
                     id.span,
-                    format!(
+                    Code::WrongPlace, format!(
                         "`{}` is a type parameter, not a value: it names the type a call gives it (spec 2.9)",
                         id.name
                     ),
@@ -152,6 +157,7 @@ impl Checker<'_> {
             {
                 self.error(
                     id.span,
+                    Code::WrongPlace,
                     format!(
                         "`{0}` is a module, not a value: use one of its names, like `{0}.name`",
                         id.name
@@ -164,7 +170,7 @@ impl Checker<'_> {
             DefKind::Builtin | DefKind::Import => Ty::Error,
             // A tag goes right before its text (spec 10.15).
             DefKind::Literal => {
-                self.error(id.span, format!("`{0}` is a tag for literals: write the text right after it, `{0}\"…\"` (spec 10.15)", id.name));
+                self.error(id.span, Code::Check, format!("`{0}` is a tag for literals: write the text right after it, `{0}\"…\"` (spec 10.15)", id.name));
                 Ty::Error
             }
         }

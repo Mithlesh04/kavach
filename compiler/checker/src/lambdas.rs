@@ -7,6 +7,7 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 
@@ -129,6 +130,7 @@ impl Checker<'_> {
                     let (want, got) = (self.show(&own_ret), self.show(&t));
                     self.error(
                         body.span,
+                        Code::TypeMismatch,
                         format!(
                             "this lambda's `return` gives `{want}`, but its last value is `{got}`"
                         ),

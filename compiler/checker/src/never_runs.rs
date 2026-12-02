@@ -9,6 +9,7 @@
 //! code that can run.
 
 use crate::checker::Checker;
+use kavach_ast::Code;
 use kavach_ast::visit::{VisitMut, walk_expr, walk_file, walk_stmt};
 use kavach_ast::*;
 use kavach_resolver::{DefKind, Resolution};
@@ -28,7 +29,7 @@ impl Checker<'_> {
         };
         walk_file(&mut found, &mut file.clone());
         for (span, message) in found.found {
-            self.warn(span, &message);
+            self.warn(span, Code::Check, &message);
         }
     }
 }

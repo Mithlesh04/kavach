@@ -10,6 +10,7 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 use std::collections::{HashMap, HashSet};
@@ -118,7 +119,7 @@ impl Checker<'_> {
                 Some("nested") if !unfreeze => match a.value.kind {
                     ExprKind::Bool(b) => nested = b,
                     _ => {
-                        self.error(a.value.span, "`nested:` is written `true` or `false`, as it is part of the frozen value's type (spec 2.20)");
+                        self.error(a.value.span, Code::Style, "`nested:` is written `true` or `false`, as it is part of the frozen value's type (spec 2.20)");
                         self.value(&a.value, None);
                     }
                 },
@@ -127,7 +128,11 @@ impl Checker<'_> {
                         true => "`unfreeze` takes only `key:`",
                         false => "`freeze` takes only `nested:` and `key:`",
                     };
-                    self.error(a.value.span, format!("{takes} (spec 2.20)"));
+                    self.error(
+                        a.value.span,
+                        Code::Arguments,
+                        format!("{takes} (spec 2.20)"),
+                    );
                     self.value(&a.value, None);
                 }
             }
@@ -143,7 +148,11 @@ impl Checker<'_> {
         );
         if !unfreeze {
             if let Ty::Frozen(..) = self.inf.shallow_keep(&recv) {
-                self.error(name.span, format!("{who} is already frozen (spec 2.20)"));
+                self.error(
+                    name.span,
+                    Code::CannotChange,
+                    format!("{who} is already frozen (spec 2.20)"),
+                );
             }
             let key = key.map(|k| Box::new(self.value(k, None)));
             self.frozen
@@ -157,7 +166,7 @@ impl Checker<'_> {
                 if !matches!(other, Ty::Error | Ty::Var(_) | Ty::Never) {
                     self.error(
                         name.span,
-                        format!("{who} is not frozen: `unfreeze()` gives a copy of a `Frozen<T>` that can change (spec 2.20)"),
+                        Code::TypeMismatch, format!("{who} is not frozen: `unfreeze()` gives a copy of a `Frozen<T>` that can change (spec 2.20)"),
                     );
                 }
                 if let Some(k) = key {
@@ -168,12 +177,12 @@ impl Checker<'_> {
         };
         match (sealed, key) {
             (None, Some(k)) => {
-                self.error(k.span, format!("{who} isn't sealed with a key: write {plain} (spec 2.20)"));
+                self.error(k.span, Code::TypeMismatch, format!("{who} isn't sealed with a key: write {plain} (spec 2.20)"));
                 self.value(k, None);
             }
             (Some(_), None) => self.error(
                 name.span,
-                format!("{who} is sealed with a key: only {sealed_fix}, with the key it was frozen with, opens it (spec 2.20)"),
+                Code::CannotChange, format!("{who} is sealed with a key: only {sealed_fix}, with the key it was frozen with, opens it (spec 2.20)"),
             ),
             (Some(want), Some(k)) => {
                 self.check_expect(k, &want);
@@ -204,7 +213,7 @@ impl Checker<'_> {
         let name = self.def_name(def).to_string();
         self.error(
             at,
-            format!("only module `{module}` can unfreeze this value: its key's type `{name}` is private there (spec 2.20)"),
+            Code::Private, format!("only module `{module}` can unfreeze this value: its key's type `{name}` is private there (spec 2.20)"),
         );
     }
 
@@ -258,7 +267,12 @@ impl Checker<'_> {
     }
 
     /// The message for a value that doesn't fit, when one side is frozen.
-    pub(crate) fn frozen_mismatch(&self, e: &Expr, expected: &Ty, actual: &Ty) -> Option<String> {
+    pub(crate) fn frozen_mismatch(
+        &self,
+        e: &Expr,
+        expected: &Ty,
+        actual: &Ty,
+    ) -> Option<(Code, String)> {
         let (want, got) = (self.show(expected), self.show(actual));
         match (
             self.inf.shallow_keep(actual),
@@ -272,14 +286,20 @@ impl Checker<'_> {
                     "this value" => "this value".to_string(),
                     n => format!("`{n}`"),
                 };
-                Some(format!(
-                    "{name} is {}, which never changes, so it can't go where {} is: call {fix} for a copy that can change (spec 2.20)",
-                    crate::op_impls::a_shown(&got),
-                    crate::op_impls::a_shown(&want)
+                Some((
+                    Code::CannotChange,
+                    format!(
+                        "{name} is {}, which never changes, so it can't go where {} is: call {fix} for a copy that can change (spec 2.20)",
+                        crate::op_impls::a_shown(&got),
+                        crate::op_impls::a_shown(&want)
+                    ),
                 ))
             }
-            (_, Ty::Frozen(..)) => Some(format!(
-                "expected `{want}`, found `{got}`: call `.freeze()` on the value to make one (spec 2.20)"
+            (_, Ty::Frozen(..)) => Some((
+                Code::TypeMismatch,
+                format!(
+                    "expected `{want}`, found `{got}`: call `.freeze()` on the value to make one (spec 2.20)"
+                ),
             )),
             _ => None,
         }
@@ -290,11 +310,11 @@ impl Checker<'_> {
     /// `whole` when it is given a new value with `=`. An error when it is
     /// frozen, or inside a frozen value: all the way down, or only as one
     /// of its own fields and items when frozen with `nested: false`
-    /// (spec 2.20).
+    /// (spec 2.20). The error has `code`.
     pub(crate) fn check_frozen_target(
         &mut self,
         target: &Expr,
-        how: &str,
+        (code, how): (Code, &str),
         slot: bool,
         whole: bool,
     ) {
@@ -328,7 +348,7 @@ impl Checker<'_> {
                 let down = if i > 1 { ", all the way down" } else { "" };
                 self.error(
                     target.span,
-                    format!("`{name}` is frozen{down}, so it can't be {how}: call {fix} for a copy that can change (spec 2.20)"),
+                    code, format!("`{name}` is frozen{down}, so it can't be {how}: call {fix} for a copy that can change (spec 2.20)"),
                 );
                 return;
             }
@@ -341,7 +361,12 @@ impl Checker<'_> {
             Some(bin) => format!("changed with `{}=`", bin.as_str()),
             None => "assigned".to_string(),
         };
-        self.check_frozen_target(target, &how, true, op == AssignOp::Set);
+        self.check_frozen_target(
+            target,
+            (Code::TypeMismatch, &how),
+            true,
+            op == AssignOp::Set,
+        );
     }
 
     /// `x`, compared with a value of type `t`: reading, so a frozen `x`
@@ -373,7 +398,7 @@ impl Checker<'_> {
             .filter(|a| matches!(a.pattern.kind, PatternKind::Binding(_)))
             .count();
         if key.is_some() && named > 0 && named < arms.len() {
-            self.error(at, "a sealed value's `match` either reads its parts or names the whole value, not both: name it in every arm, or unfreeze it first (spec 2.20)");
+            self.error(at, Code::CannotChange, "a sealed value's `match` either reads its parts or names the whole value, not both: name it in every arm, or unfreeze it first (spec 2.20)");
         }
         *inner
     }

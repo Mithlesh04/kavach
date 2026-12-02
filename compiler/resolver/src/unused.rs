@@ -9,6 +9,7 @@
 
 use crate::resolver::Resolver;
 use crate::{DefKind, Diagnostic};
+use kavach_ast::Code;
 use std::collections::HashSet;
 
 impl Resolver {
@@ -80,7 +81,11 @@ impl Resolver {
                     d.name
                 )
             };
-            found.push(Diagnostic { message, span });
+            found.push(Diagnostic {
+                code: Code::Unused,
+                message,
+                span,
+            });
         }
         self.res.warnings.extend(found);
     }

@@ -10,6 +10,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 use std::collections::HashMap;
@@ -36,7 +37,7 @@ impl Checker<'_> {
         }
         let Some(Ty::Adt(owner, params)) = self_ty else {
             let span = f.where_bounds[0].name.span;
-            self.error(span, "only a method of a generic type has `where`: a function writes its bounds in `<T: …>` (spec 2.9)");
+            self.error(span, Code::Check, "only a method of a generic type has `where`: a function writes its bounds in `<T: …>` (spec 2.9)");
             return;
         };
         let mut found = Vec::new();
@@ -50,7 +51,7 @@ impl Checker<'_> {
                     "`{}` is not a parameter of this type: `where` bounds the type's own parameters (spec 2.9)",
                     w.name.name
                 );
-                self.error(w.name.span, message);
+                self.error(w.name.span, Code::Arguments, message);
                 continue;
             };
             for b in &w.bounds {
@@ -64,7 +65,7 @@ impl Checker<'_> {
                     Some(bound) => found.push((param, bound)),
                     None => self.error(
                         b.span,
-                        "a `where` bound is `Number`, `Floating` or an operator's interface, as `BitAnd` (spec 2.9)",
+                        Code::TypeMismatch, "a `where` bound is `Number`, `Floating` or an operator's interface, as `BitAnd` (spec 2.9)",
                     ),
                 }
             }
@@ -164,7 +165,7 @@ impl Checker<'_> {
                 let message = format!(
                     "`{method}` needs `{name}: {iface}`, and `{name}` is `{shown}` here (spec 2.9)"
                 );
-                self.error(span, message);
+                self.error(span, Code::TypeMismatch, message);
             }
             return;
         }
@@ -192,7 +193,7 @@ impl Checker<'_> {
             let message = format!(
                 "`{method}` needs `{name}: {bound}`, and `{name}` is `{shown}` here (spec 2.9)"
             );
-            self.error(span, message);
+            self.error(span, Code::TypeMismatch, message);
         }
     }
 }

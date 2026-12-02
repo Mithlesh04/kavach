@@ -7,6 +7,7 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use std::collections::HashMap;
 
@@ -238,7 +239,7 @@ impl Checker<'_> {
             };
             // `prices.sum()`: say what the call takes.
             if let Some(hint) = takes(&recv, &name.name, args.len(), m.params.len()) {
-                self.error(e.span, hint);
+                self.error(e.span, Code::Arguments, hint);
                 for a in args {
                     self.value(&a.value, None);
                 }
@@ -351,6 +352,7 @@ impl Checker<'_> {
                 .or_else(|| self.order_hint(&recv, &name.name));
             self.error(
                 name.span,
+                Code::NoMethod,
                 match (kavach_name(&recv, &name.name).or(self.numpy_name(&recv, &name.name)))
                     .or(crate::table_methods::table_name(&recv, &name.name))
                 {

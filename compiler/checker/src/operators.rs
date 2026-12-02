@@ -8,6 +8,7 @@
 use crate::checker::{Checker, Shape};
 use crate::infer::VarKind;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 use std::collections::HashSet;
@@ -23,7 +24,7 @@ impl Checker<'_> {
             Ty::Error => return self.value(r, None),
             other => {
                 let shown = self.show(&other);
-                self.error(l.span, format!("`??` needs an optional value on the left, but this is `{shown}`, which is never `none`"));
+                self.error(l.span, Code::TypeMismatch, format!("`??` needs an optional value on the left, but this is `{shown}`, which is never `none`"));
                 return self.value(r, None);
             }
         };
@@ -46,6 +47,7 @@ impl Checker<'_> {
         }
         self.error(
             e.span,
+            Code::Check,
             "`**` works on whole numbers and floats, not on `Decimal`: multiply instead",
         );
         false
@@ -132,7 +134,7 @@ impl Checker<'_> {
             let o = op.as_str();
             self.warn(
                 l.span,
-                &format!("`{o}` on floats compares every bit, and rounding makes most computed values differ (`0.1 + 0.2` worked out while running isn't `0.3`): use `a.near(b)`, or `Decimal` for exact amounts"),
+                Code::TypeMismatch, &format!("`{o}` on floats compares every bit, and rounding makes most computed values differ (`0.1 + 0.2` worked out while running isn't `0.3`): use `a.near(b)`, or `Decimal` for exact amounts"),
             );
         }
         let signed = matches!(
@@ -154,7 +156,7 @@ impl Checker<'_> {
             let o = op.as_str();
             self.warn(
                 l.span,
-                &format!("`x % 2 {o} 1` is wrong for a negative odd `x`, since `-3 % 2` is `-1`: write `{fix}`"),
+                Code::Check, &format!("`x % 2 {o} 1` is wrong for a negative odd `x`, since `-3 % 2` is `-1`: write `{fix}`"),
             );
         }
     }
@@ -181,6 +183,7 @@ impl Checker<'_> {
         };
         self.error(
             l.span,
+            Code::Operators,
             format!("{what}\nhelp: compare a key or a name that stands for each function instead"),
         );
     }

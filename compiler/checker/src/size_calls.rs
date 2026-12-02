@@ -9,6 +9,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, SizeKind, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 use std::collections::HashMap;
@@ -59,6 +60,7 @@ impl Checker<'_> {
         let [arg] = args else {
             self.error(
                 span,
+                Code::Arguments,
                 format!("`{}` takes one value: the one to check", self.show(&target)),
             );
             for a in args {
@@ -100,7 +102,7 @@ impl Checker<'_> {
             match expected.map(|t| self.inf.shallow_keep(t)) {
                 Some(t @ Ty::Sized(..)) => t,
                 _ => {
-                    self.error(span, "a ring's type says how many items it keeps: `Ring<Float, max: 100>()`, or `Ring.capacity(n)` for a number known only while running (spec 2.2)");
+                    self.error(span, Code::Check, "a ring's type says how many items it keeps: `Ring<Float, max: 100>()`, or `Ring.capacity(n)` for a number known only while running (spec 2.2)");
                     for a in args {
                         self.value(&a.value, None);
                     }
@@ -132,6 +134,7 @@ impl Checker<'_> {
             _ => {
                 self.error(
                     span,
+                    Code::Arguments,
                     "a ring takes its first items as one list: `Ring<T, max: n>(items)` (spec 2.2)",
                 );
                 for a in args {
@@ -162,7 +165,7 @@ impl Checker<'_> {
         let n = match &target {
             Ty::Sized(_, SizeKind::Len, n) => (**n).clone(),
             _ => {
-                self.error(span, "`filled` makes a list of fixed length: write its length, as `List<Float, len: 3>.filled(0.0)` (spec 2.2)");
+                self.error(span, Code::Check, "`filled` makes a list of fixed length: write its length, as `List<Float, len: 3>.filled(0.0)` (spec 2.2)");
                 for a in args {
                     self.value(&a.value, None);
                 }
@@ -174,7 +177,7 @@ impl Checker<'_> {
                 self.check_expect(&a.value, &item);
             }
             _ => {
-                self.error(span, "`filled` takes the value every item has: `List<Float, len: 3>.filled(0.0)` (spec 2.2)");
+                self.error(span, Code::Arguments, "`filled` takes the value every item has: `List<Float, len: 3>.filled(0.0)` (spec 2.2)");
                 for a in args {
                     self.value(&a.value, None);
                 }
@@ -217,7 +220,7 @@ impl Checker<'_> {
                         }
                         None => {
                             let name = self.def_name(g).to_string();
-                            self.error(span, format!("nothing here says what the number `{name}` is: write it at the call, as `{called}<{name}: 4>(…)` (spec 2.9)"));
+                            self.error(span, Code::Arguments, format!("nothing here says what the number `{name}` is: write it at the call, as `{called}<{name}: 4>(…)` (spec 2.9)"));
                             Ty::Error
                         }
                     },

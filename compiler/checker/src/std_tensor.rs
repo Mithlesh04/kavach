@@ -14,6 +14,7 @@
 use crate::checker::Checker;
 use crate::infer::VarKind;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 
@@ -59,6 +60,7 @@ impl Checker<'_> {
                 let shown = self.show(&other);
                 self.error(
                     a.value.span,
+                    Code::TypeMismatch,
                     format!(
                         "`Tensor<U>(t)` converts a tensor's numbers, and this is {} (spec 14.33)",
                         crate::op_impls::a_shown(&shown)
@@ -70,7 +72,7 @@ impl Checker<'_> {
         for t in [&from, &to] {
             if !self.is_number(t) && !matches!(self.inf.resolve(t), Ty::Var(_) | Ty::Error) {
                 let shown = self.show(t);
-                self.error(span, format!("`Tensor<U>(t)` converts numbers, as `U(x)` does, and `{shown}` is not a number type (`T: Number`, spec 14.33)"));
+                self.error(span, Code::TypeMismatch, format!("`Tensor<U>(t)` converts numbers, as `U(x)` does, and `{shown}` is not a number type (`T: Number`, spec 14.33)"));
             }
         }
         self.tensor_casts.insert((span.start, span.end));
@@ -130,7 +132,7 @@ impl Checker<'_> {
                 continue;
             }
             told.push(shown.clone());
-            self.error(span, format!("a tensor holds numbers or `Bool`s, so `Tensor<{shown}>` is not a type: its item type is a number type (`T: Number`) or `Bool` (spec 14.33)"));
+            self.error(span, Code::TypeMismatch, format!("a tensor holds numbers or `Bool`s, so `Tensor<{shown}>` is not a type: its item type is a number type (`T: Number`) or `Bool` (spec 14.33)"));
         }
     }
 
@@ -177,7 +179,7 @@ impl Checker<'_> {
                 && let ExprKind::Unary(UnaryOp::Neg, x) = &a.value.kind
                 && matches!(x.kind, ExprKind::Int(_))
             {
-                self.error(a.value.span, "axes count from 0, and a written negative axis is not one: the last axis is `t.dims() - 1` (spec 14.33)");
+                self.error(a.value.span, Code::TypeMismatch, "axes count from 0, and a written negative axis is not one: the last axis is `t.dims() - 1` (spec 14.33)");
             }
         }
     }

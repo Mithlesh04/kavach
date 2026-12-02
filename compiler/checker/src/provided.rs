@@ -10,7 +10,7 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::Ty;
-use kavach_ast::{Arg, Block, Expr, ExprKind, Ident};
+use kavach_ast::{Arg, Block, Code, Expr, ExprKind, Ident};
 use kavach_resolver::{DefId, DefKind};
 
 impl Checker<'_> {
@@ -45,22 +45,32 @@ impl Checker<'_> {
     fn providable(&mut self, name: &Ident) -> Option<DefId> {
         let def = *self.res.uses.get(&name.span.start)?;
         let shown = &name.name;
-        let why = match (self.res.defs[def].kind, self.types.get(&def)) {
-            (DefKind::Type, Some(info)) if !info.generics.is_empty() => {
-                format!("`{shown}` has type parameters, so it can't be provided (spec 3.12)")
-            }
-            (DefKind::Type, Some(info)) if matches!(info.shape, Shape::Other) => format!(
-                "`{shown}` is another name for a type, so it can't be provided (spec 3.12)\nhelp: make it a type of its own, as `type {shown} = distinct String`"
+        let (code, why) = match (self.res.defs[def].kind, self.types.get(&def)) {
+            (DefKind::Type, Some(info)) if !info.generics.is_empty() => (
+                Code::Arguments,
+                format!("`{shown}` has type parameters, so it can't be provided (spec 3.12)"),
             ),
-            (DefKind::Type, Some(_)) if self.own_current(def) => format!(
-                "`{shown}` has its own `current` function, so it can't be provided (spec 3.12)"
+            (DefKind::Type, Some(info)) if matches!(info.shape, Shape::Other) => (
+                Code::TypeMismatch,
+                format!(
+                    "`{shown}` is another name for a type, so it can't be provided (spec 3.12)\nhelp: make it a type of its own, as `type {shown} = distinct String`"
+                ),
+            ),
+            (DefKind::Type, Some(_)) if self.own_current(def) => (
+                Code::TypeMismatch,
+                format!(
+                    "`{shown}` has its own `current` function, so it can't be provided (spec 3.12)"
+                ),
             ),
             (DefKind::Type, Some(_)) => return Some(def),
-            _ => format!(
-                "only a type the program declares can be provided, and `{shown}` isn't one (spec 3.12)\nhelp: declare one, as `type Locale = distinct String`"
+            _ => (
+                Code::TypeMismatch,
+                format!(
+                    "only a type the program declares can be provided, and `{shown}` isn't one (spec 3.12)\nhelp: declare one, as `type Locale = distinct String`"
+                ),
             ),
         };
-        self.error(name.span, why);
+        self.error(name.span, code, why);
         None
     }
 
@@ -97,11 +107,15 @@ impl Checker<'_> {
                 "`{}` has type parameters, so it can't be provided or read with `current()` (spec 3.12)",
                 id.name
             );
-            self.error(id.span, message);
+            self.error(id.span, Code::Arguments, message);
             return Some(Ty::Error);
         }
         if !args.is_empty() {
-            self.error(e.span, "`current()` takes no arguments (spec 3.12)");
+            self.error(
+                e.span,
+                Code::Arguments,
+                "`current()` takes no arguments (spec 3.12)",
+            );
         }
         self.provided.insert((e.span.start, e.span.end), def as i64);
         Some(Ty::Optional(Box::new(Ty::Adt(def, Vec::new()))))

@@ -9,7 +9,7 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
-use kavach_ast::{Arg, Expr, ExprKind};
+use kavach_ast::{Arg, Code, Expr, ExprKind};
 
 impl Checker<'_> {
     /// `device`, given to `owner` (`gpu.on` or `on:`): a `GpuDevice` of
@@ -29,7 +29,7 @@ impl Checker<'_> {
             let shown = self.show(&t);
             self.error(
                 device.span,
-                format!("{owner} takes a `GpuDevice`, one of `gpu.devices()`, not {} (spec 15.6); write `on gpu(n)` before the value to choose by number", crate::op_impls::a_shown(&shown)),
+                Code::Gpu, format!("{owner} takes a `GpuDevice`, one of `gpu.devices()`, not {} (spec 15.6); write `on gpu(n)` before the value to choose by number", crate::op_impls::a_shown(&shown)),
             );
         }
         self.note_cap("Gpu", device.span);
@@ -61,7 +61,7 @@ impl Checker<'_> {
         if let Some((m, other)) = found.iter().find(|(m, _)| *m != n) {
             self.error(
                 f.span,
-                format!("this runs `gpu({n}) fn {name}` and `gpu({m}) fn {other}`, and one `map` runs on one GPU: give both the same number, or map them apart (spec 15.6)"),
+                Code::Gpu, format!("this runs `gpu({n}) fn {name}` and `gpu({m}) fn {other}`, and one `map` runs on one GPU: give both the same number, or map them apart (spec 15.6)"),
             );
         }
     }

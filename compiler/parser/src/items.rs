@@ -6,6 +6,7 @@
 //! agents, `use` and `test`. Functions are in `fns.rs`.
 
 use crate::parser::Parser;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_lexer::{Keyword, TokenKind};
 
@@ -146,6 +147,7 @@ impl Parser<'_> {
                 let constant = self.at_kw(Keyword::Const);
                 if is_pub && !constant {
                     self.error_here(
+                        Code::Syntax,
                         "`pub` only goes before a declaration such as `fn`, `type` or `const`",
                     );
                 }
@@ -157,6 +159,7 @@ impl Parser<'_> {
                 ItemKind::Fn(f) => f.deprecated = Some(d),
                 _ => self.error(
                     d.span,
+                    Code::Syntax,
                     "`deprecated` only goes before a function (spec 12.6)",
                 ),
             }
@@ -164,7 +167,7 @@ impl Parser<'_> {
         if is_out && matches!(kind, ItemKind::Extend(_) | ItemKind::Test(_)) {
             self.error(
                 start,
-                "`pub(out)` goes before `fn`, `type`, `const`, `interface`, `capability`, `agent`, `literal` or `use` (spec 10.1)",
+                Code::Syntax, "`pub(out)` goes before `fn`, `type`, `const`, `interface`, `capability`, `agent`, `literal` or `use` (spec 10.1)",
             );
         }
         Item {
@@ -213,7 +216,7 @@ impl Parser<'_> {
                 "`pub(…)` takes only `out`: `pub(out)` offers a name to other packages (spec 10.1)"
             }
         };
-        self.error_here(message);
+        self.error_here(Code::Syntax, message);
         while !self.at(&TokenKind::RParen)
             && !self.at(&TokenKind::Newline)
             && !self.at(&TokenKind::Eof)
@@ -241,7 +244,7 @@ impl Parser<'_> {
                     span: p.span_from(start),
                 });
             } else {
-                p.error_here("expected `fn`");
+                p.error_here(Code::Syntax, "expected `fn`");
                 p.recover_line();
             }
         });
@@ -330,7 +333,10 @@ impl Parser<'_> {
                     members.push(AgentMember::Settings(p.expr()));
                 }
                 _ => {
-                    p.error_here("expected `model`, `settings`, `can`, `limit`, `approve` or `on`");
+                    p.error_here(
+                        Code::Syntax,
+                        "expected `model`, `settings`, `can`, `limit`, `approve` or `on`",
+                    );
                     p.recover_line();
                 }
             }
@@ -386,6 +392,7 @@ impl Parser<'_> {
             _ => {
                 self.error(
                     start,
+                    Code::Syntax,
                     "write the library's name in quotes: `extern c \"m\"`",
                 );
                 String::new()
@@ -394,6 +401,7 @@ impl Parser<'_> {
         if lang.name != "c" {
             self.error(
                 lang.span,
+                Code::Syntax,
                 format!(
                     "`extern {}` comes in Phase 3; `extern c` works now (spec 10.7)",
                     lang.name
@@ -410,6 +418,7 @@ impl Parser<'_> {
                 if f.body.is_some() {
                     self.error(
                         f.name.span,
+                        Code::Syntax,
                         "a C function has no body here: its code is in the library",
                     );
                 }
@@ -434,7 +443,7 @@ impl Parser<'_> {
                 span: self.span_from(name_start),
             }
         } else {
-            self.error_here("expected the test's name in quotes");
+            self.error_here(Code::Syntax, "expected the test's name in quotes");
             Expr {
                 kind: ExprKind::Error,
                 span: name_start,

@@ -20,6 +20,7 @@ assert!(parsed.errors.is_empty());
 | `src/stmts.rs` | Blocks, `const`/`let`, assignment, `for`, `while`, `assert` |
 | `src/places.rs` | What an assignment can set (spec 1.4, 1.14): a place or a tuple of places; Python's `a, b = b, a` gets a message showing how Kavach writes it |
 | `src/exprs.rs` | Operator precedence (spec 1.8), `try`/`catch`/`fail`, calls, fields, `with` |
+| `src/optional_calls.rs` | `base?.name(args)` (spec 2.7), written as an `if let` |
 | `src/index.rs` | What is written inside `x[ … ]` (spec 2.19): an index, `#k` from the end, a slice `start:end:step`, or one part per dimension |
 | `src/primary.rs` | Literals, strings, lambdas, lists, `if`, `match` |
 | `src/maps.rs` | Dict literals with braces, `{"a": 1}`, `{name: x}`, `{[key]: x}`, `{:}`, told apart from blocks (decisions 0129, 0130) |

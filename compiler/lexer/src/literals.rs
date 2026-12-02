@@ -4,6 +4,7 @@
 
 //! Number and character literals, and the escapes shared with strings (spec 1.7).
 
+use crate::Code;
 use crate::lexer::{Lexer, is_ident_continue};
 use crate::token::TokenKind;
 
@@ -12,7 +13,7 @@ impl Lexer<'_> {
     /// expression around it is checked as usual and gives no second,
     /// wrong error (`print(0o8)` still takes one argument).
     fn bad_number(&mut self, start: usize, why: String) {
-        self.error(start, self.pos, why);
+        self.error(start, self.pos, Code::Syntax, why);
         self.push(TokenKind::Int(0), start);
     }
 
@@ -79,7 +80,7 @@ impl Lexer<'_> {
             self.error(
                 start,
                 self.pos,
-                format!("a name can't start with a digit (spec 1.5): start it with a letter, as `{better}`"),
+                Code::Syntax, format!("a name can't start with a digit (spec 1.5): start it with a letter, as `{better}`"),
             );
             return self.push(TokenKind::Ident, start);
         }
@@ -101,12 +102,17 @@ impl Lexer<'_> {
         self.pos += 1;
         let value = match self.peek() {
             None | Some('\n') => {
-                return self.error_token(start, "this character literal is never closed with `'`");
+                return self.error_token(
+                    start,
+                    Code::Syntax,
+                    "this character literal is never closed with `'`",
+                );
             }
             Some('\'') => {
                 self.pos += 1;
                 return self.error_token(
                     start,
+                    Code::Syntax,
                     "empty character literal: a Char holds exactly one character",
                 );
             }
@@ -130,6 +136,7 @@ impl Lexer<'_> {
         }
         self.error_token(
             start,
+            Code::Syntax,
             "a Char holds exactly one character; use \"…\" for text",
         );
     }
@@ -145,6 +152,7 @@ impl Lexer<'_> {
                 self.error(
                     start,
                     self.pos,
+                    Code::Syntax,
                     "unfinished escape: `\\` needs a character after it",
                 );
                 return None;
@@ -161,7 +169,12 @@ impl Lexer<'_> {
             '\'' if quote == '\'' => c,
             'u' => return self.unicode_escape(start),
             _ => {
-                self.error(start, self.pos, format!("unknown escape `\\{c}`"));
+                self.error(
+                    start,
+                    self.pos,
+                    Code::Syntax,
+                    format!("unknown escape `\\{c}`"),
+                );
                 return None;
             }
         };
@@ -185,6 +198,7 @@ impl Lexer<'_> {
                     self.error(
                         start,
                         self.pos,
+                        Code::Syntax,
                         format!("U+{digits} is not a valid Unicode character"),
                     );
                 }
@@ -194,6 +208,7 @@ impl Lexer<'_> {
         self.error(
             start,
             self.pos,
+            Code::Syntax,
             "write Unicode escapes as \\u{1F600}: 1 to 6 hex digits in braces",
         );
         None

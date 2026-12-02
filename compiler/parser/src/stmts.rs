@@ -5,7 +5,7 @@
 //! Blocks and statements (spec 1.4, 4.4, 4.5).
 
 use crate::parser::Parser;
-use kavach_ast::{AssignOp, Block, ExprKind, Ident, Stmt, StmtKind};
+use kavach_ast::{AssignOp, Block, Code, ExprKind, Ident, Stmt, StmtKind};
 use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
@@ -43,7 +43,7 @@ impl Parser<'_> {
             // `greet("Asha") { … }`: a block after a call (spec 4.8).
             if self.at(&TokenKind::LBrace) && self.previous() == Some(&TokenKind::RParen) {
                 self.error_here(
-                    "only `log.span(name)`, `random.seeded(seed)` and `gpu.on(device)` take a block after them (spec 4.8): start the block on a new line, or call one of them",
+                    Code::Syntax, "only `log.span(name)`, `random.seeded(seed)` and `gpu.on(device)` take a block after them (spec 4.8): start the block on a new line, or call one of them",
                 );
                 self.recover_line();
                 return;
@@ -52,12 +52,15 @@ impl Parser<'_> {
             // (spec 2.2), so the `:` comes where the statement should end.
             if self.at(&TokenKind::Colon) {
                 self.error_here(
-                    "expected the end of the statement, found `:`: a dict key worked out by code goes in brackets, `{[k()]: 1}` (spec 2.2)",
+                    Code::Syntax, "expected the end of the statement, found `:`: a dict key worked out by code goes in brackets, `{[k()]: 1}` (spec 2.2)",
                 );
                 self.recover_line();
                 return;
             }
-            self.error_here("expected the end of the statement: start a new line");
+            self.error_here(
+                Code::Syntax,
+                "expected the end of the statement: start a new line",
+            );
             self.recover_line();
         }
     }
@@ -68,14 +71,14 @@ impl Parser<'_> {
             TokenKind::Keyword(Keyword::Const | Keyword::Let | Keyword::Var) => {
                 // `const` never changes, `let` may; `var` is gone (decision 0034).
                 if self.at_kw(Keyword::Var) {
-                    self.error_here("`var` is not Kavach: write `let` for a variable, or `const` for a value that never changes");
+                    self.error_here(Code::NotKavach, "`var` is not Kavach: write `let` for a variable, or `const` for a value that never changes");
                 }
                 let mutable = !self.at_kw(Keyword::Const);
                 self.bump();
                 // `let mut x`, Rust's way: say so, and read on as `let x`.
                 if self.at_word("mut") && *self.nth(1) == TokenKind::Ident {
                     let name = self.nth_text(1);
-                    self.error_here(format!(
+                    self.error_here(Code::NotKavach, format!(
                         "Kavach has no `let mut`: a `let` can already change, so write `let {name}`"
                     ));
                     self.bump();
@@ -130,6 +133,7 @@ impl Parser<'_> {
         let value = self.expr();
         if assign_op(self.kind()).is_some() {
             self.error_here(
+                Code::Syntax,
                 "assignment is a statement, not an expression: put each assignment on its own line",
             );
             self.recover_line();
@@ -233,7 +237,10 @@ impl Parser<'_> {
             _ => match count(self) {
                 Some(n) => kavach_ast::ValuePlace::Gpu(n),
                 None => {
-                    self.error_here("`on gpu` names its GPU: `on gpu(1) xs.map(f)` (spec 4.9)");
+                    self.error_here(
+                        Code::Syntax,
+                        "`on gpu` names its GPU: `on gpu(1) xs.map(f)` (spec 4.9)",
+                    );
                     kavach_ast::ValuePlace::Cpu
                 }
             },
@@ -259,7 +266,10 @@ impl Parser<'_> {
             n
         });
         if !self.at_kw(Keyword::For) {
-            self.error_here("`on cores` and `on threads` go right before a `for` (spec 4.9)");
+            self.error_here(
+                Code::Syntax,
+                "`on cores` and `on threads` go right before a `for` (spec 4.9)",
+            );
         }
         Some(kavach_ast::LoopPlace {
             threads,

@@ -9,6 +9,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, SizeKind, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 
 /// The methods that change how many items a list holds (spec 2.2).
@@ -38,6 +39,7 @@ impl Checker<'_> {
                 let shown = self.show(&want);
                 self.error(
                     e.span,
+                    Code::TypeMismatch,
                     format!(
                         "{} doesn't fit `{shown}`: it holds at most {v} (spec 2.2)",
                         entries(e, count)
@@ -48,6 +50,7 @@ impl Checker<'_> {
                 let shown = self.show(&want);
                 self.error(
                     e.span,
+                    Code::TypeMismatch,
                     format!(
                         "{} doesn't fit `{shown}`: it holds exactly {v} (spec 2.2)",
                         entries(e, count)
@@ -59,7 +62,7 @@ impl Checker<'_> {
                 let p = self.def_name(*p).to_string();
                 self.error(
                     e.span,
-                    format!("`{p}` is known only for each call, so a literal can't be checked against `{shown}`: make the list with `List<T, len: {p}>.filled(v)`, or with `try` (spec 2.9)"),
+                    Code::CanFail, format!("`{p}` is known only for each call, so a literal can't be checked against `{shown}`: make the list with `List<T, len: {p}>.filled(v)`, or with `try` (spec 2.9)"),
                 );
             }
             _ => {}
@@ -195,6 +198,7 @@ impl Checker<'_> {
             };
             self.error(
                 index.span,
+                Code::AlwaysFails,
                 format!(
                     "index {k} is past `{shown}`: its indexes are 0 to {} (spec {spec})",
                     len - 1
@@ -215,7 +219,7 @@ impl Checker<'_> {
             let n = self.show(&n);
             self.error(
                 span,
-                format!("a `{shown}` always holds {n} items, so `{what}` can't change how many: set an item in place, or use `[T]<max: {n}>` (spec 2.2)"),
+                Code::CannotChange, format!("a `{shown}` always holds {n} items, so `{what}` can't change how many: set an item in place, or use `[T]<max: {n}>` (spec 2.2)"),
             );
         }
     }
@@ -246,8 +250,18 @@ impl Checker<'_> {
         {
             self.error(
                 a.value.span,
-                format!("the limit is known while compiling: write it in the type, `{what}<max: {n}>`, and make the value as a literal (spec 2.2)"),
+                Code::TypeMismatch, format!("the limit is known while compiling: write it in the type, `{what}<max: {n}>`, and make the value as a literal (spec 2.2)"),
             );
+        }
+    }
+
+    /// The type of a variable with no written type, from its value's: a
+    /// `let`, which may change, takes it without the collection's own
+    /// number (`let out = Bytes([])` may grow); a `const` keeps it.
+    pub(crate) fn let_type(&self, actual: Ty, mutable: bool) -> Ty {
+        match (mutable, self.inf.shallow_keep(&actual)) {
+            (true, Ty::Sized(..)) => self.inf.shallow(&actual),
+            _ => actual,
         }
     }
 }

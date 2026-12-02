@@ -8,6 +8,7 @@
 //! a `const` set to one, can be; anything else is an error that says so.
 
 use crate::checker::Checker;
+use kavach_ast::Code;
 use kavach_ast::visit::{VisitMut, walk_file, walk_stmt};
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
@@ -147,12 +148,12 @@ impl Checker<'_> {
                 asks.insert(call, model);
             }
         }
-        for (span, why) in wrong {
-            self.error(span, why);
+        for (span, (code, why)) in wrong {
+            self.error(span, code, why);
         }
         for (span, model) in &checked {
             if let Some(why) = refused(model) {
-                self.error(*span, why);
+                self.error(*span, Code::Check, why);
             }
         }
         AiModels {
@@ -197,13 +198,13 @@ impl Checker<'_> {
         e: &Expr,
         consts: &HashMap<DefId, Expr>,
         providers: &mut HashMap<(u32, u32), Expr>,
-    ) -> Result<Vec<AiModel>, Option<&'static str>> {
+    ) -> Result<Vec<AiModel>, Option<(Code, &'static str)>> {
         let one = |e: &Expr, providers: &mut HashMap<(u32, u32), Expr>| {
             self.model_of(e, consts, 0, providers)
         };
-        let why = |m: &Expr| (!self.not_a_model(m)).then_some(NOT_KNOWN);
+        let why = |m: &Expr| (!self.not_a_model(m)).then_some((Code::Arguments, NOT_KNOWN));
         match &e.kind {
-            ExprKind::List(items) if items.is_empty() => Err(Some(EMPTY)),
+            ExprKind::List(items) if items.is_empty() => Err(Some((Code::TypeMismatch, EMPTY))),
             ExprKind::List(items) => (items.iter())
                 .map(|m| one(m, providers).ok_or_else(|| why(m)))
                 .collect(),

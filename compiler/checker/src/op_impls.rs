@@ -12,7 +12,7 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
-use kavach_ast::{Arg, Span};
+use kavach_ast::{Arg, Code, Span};
 use kavach_resolver::DefId;
 use std::collections::HashMap;
 
@@ -155,7 +155,7 @@ impl Checker<'_> {
                 |(p, w, _): &Impl| self.inf.resolve(p) == o && (!pair || self.inf.resolve(w) == v);
             if impls[..i].iter().any(same) {
                 let (ty, shown) = (self.res.defs[def].name.clone(), self.show(&o));
-                self.error(*span, format!("`{ty}` implements `{iface}` twice for {} {what}: each implementation takes another type (spec 2.16)", a_shown(&shown)));
+                self.error(*span, Code::Arguments, format!("`{ty}` implements `{iface}` twice for {} {what}: each implementation takes another type (spec 2.16)", a_shown(&shown)));
             }
         }
     }

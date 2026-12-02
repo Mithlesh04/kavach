@@ -9,6 +9,7 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
+use kavach_ast::Code;
 use kavach_ast::visit::{VisitMut, walk_expr, walk_item};
 use kavach_ast::*;
 use std::collections::HashSet;
@@ -37,7 +38,7 @@ impl Checker<'_> {
         }
         for span in found.spans {
             if !self.errors.iter().any(|d| d.span == span) {
-                self.warn(span, UNWRAP);
+                self.warn(span, Code::Check, UNWRAP);
             }
         }
     }

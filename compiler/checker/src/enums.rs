@@ -11,7 +11,7 @@
 use crate::builtins::MethodSig;
 use crate::checker::{Checker, Shape, VariantInfo};
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Arg, Ident, Span, TypeDecl, VariantValue};
+use kavach_ast::{Arg, Code, Ident, Span, TypeDecl, VariantValue};
 use kavach_resolver::DefId;
 
 impl Checker<'_> {
@@ -58,12 +58,12 @@ impl Checker<'_> {
         if generic || vs.iter().any(|v| !v.fields.is_empty()) {
             self.error(
                 name.span,
-                format!("`{type_name}.{}` is for enums: unions whose variants carry no fields (spec 2.6)", name.name),
+                Code::Variant, format!("`{type_name}.{}` is for enums: unions whose variants carry no fields (spec 2.6)", name.name),
             );
         } else if name.name == "from" && vs.iter().any(|v| v.value.is_none()) {
             self.error(
                 name.span,
-                format!("`{type_name}.from` needs values on the variants: `Ok = 200` or `Get = \"GET\"` (spec 2.6)"),
+                Code::TypeMismatch, format!("`{type_name}.from` needs values on the variants: `Ok = 200` or `Get = \"GET\"` (spec 2.6)"),
             );
         }
         let params: Vec<(String, Ty, bool)> = param
@@ -109,10 +109,11 @@ impl Checker<'_> {
             .filter(|v| matches!(v.value, Some(VariantValue::Text(_))))
             .count();
         if vs.iter().any(|v| !v.fields.is_empty()) {
-            self.error(t.name.span, format!("`{name}` has variants with fields: only an enum's variants have values (spec 2.6)"));
+            self.error(t.name.span, Code::Variant, format!("`{name}` has variants with fields: only an enum's variants have values (spec 2.6)"));
         } else if let Some(bare) = vs.iter().find(|v| v.value.is_none()) {
             self.error(
                 t.name.span,
+                Code::Variant,
                 format!(
                     "`{}` has no value: give every variant of `{name}` a value, or none (spec 2.6)",
                     bare.name
@@ -121,7 +122,7 @@ impl Checker<'_> {
         } else if texts != 0 && texts != valued {
             self.error(
                 t.name.span,
-                format!("`{name}` mixes numbers and text: its variants' values are all numbers or all text (spec 2.6)"),
+                Code::Variant, format!("`{name}` mixes numbers and text: its variants' values are all numbers or all text (spec 2.6)"),
             );
         }
         let mut seen: Vec<&VariantValue> = Vec::new();
@@ -130,7 +131,7 @@ impl Checker<'_> {
                 if seen.contains(&value) {
                     self.error(
                         t.name.span,
-                        format!("two variants of `{name}` have the value {}: each needs its own (spec 2.6)", value.shown()),
+                        Code::Duplicate, format!("two variants of `{name}` have the value {}: each needs its own (spec 2.6)", value.shown()),
                     );
                 }
                 seen.push(value);

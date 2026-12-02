@@ -15,6 +15,7 @@ mod items;
 mod literals;
 mod loaded;
 mod maps;
+mod optional_calls;
 mod parser;
 mod patterns;
 mod places;
@@ -23,10 +24,13 @@ mod stmts;
 mod type_decls;
 mod types;
 
-use kavach_ast::{File, Span};
+use kavach_ast::{Code, File, Span};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SyntaxError {
+    /// Its kind (spec 13.6): `syntax`, or `not-kavach` for a habit from
+    /// another language.
+    pub code: Code,
     pub message: String,
     pub span: Span,
 }
@@ -44,6 +48,7 @@ pub fn parse(src: &str) -> Parsed {
         .errors
         .into_iter()
         .map(|e| SyntaxError {
+            code: e.code,
             message: e.message,
             span: e.span,
         })

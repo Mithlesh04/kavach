@@ -12,7 +12,7 @@
 use crate::capabilities::{Need, NeedAt};
 use crate::checker::{Checker, FieldInfo};
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Arg, Expr, Field, Span};
+use kavach_ast::{Arg, Code, Expr, Field, Span};
 use kavach_resolver::DefId;
 use std::collections::{BTreeSet, HashMap};
 
@@ -140,7 +140,7 @@ impl Checker<'_> {
         let pure = self.show(&Ty::Fn(params.clone(), ret.clone(), Some(Vec::new())));
         self.error(
             span,
-            format!("{callee} may use capabilities, and contracts must be pure: give it the type `{pure}` (spec 7.5)"),
+            Code::Contract, format!("{callee} may use capabilities, and contracts must be pure: give it the type `{pure}` (spec 7.5)"),
         );
     }
 

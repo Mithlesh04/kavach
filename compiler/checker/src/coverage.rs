@@ -9,6 +9,7 @@
 
 use crate::checker::{Checker, FieldInfo, Shape};
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 
@@ -26,6 +27,7 @@ impl Checker<'_> {
         if matches!(self.inf.resolve(ty), Ty::Builtin("Error", _)) {
             self.error(
                 span,
+                Code::TypeMismatch,
                 "a `match` on an `Error` needs a `_ => …` arm: an `Error` can hold any error type",
             );
             return;
@@ -95,7 +97,11 @@ impl Checker<'_> {
                 .map(|m| format!("`{m}`"))
                 .collect::<Vec<_>>()
                 .join(", ");
-            self.error(span, format!("this `match` does not cover {list}"));
+            self.error(
+                span,
+                Code::NotCovered,
+                format!("this `match` does not cover {list}"),
+            );
         }
     }
 

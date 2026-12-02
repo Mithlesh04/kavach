@@ -11,6 +11,7 @@
 //! While an interpolation is open, the main loop reads its tokens; the `}`
 //! that closes it hands control back to `string_body`.
 
+use crate::Code;
 use crate::lexer::{Delim, Lexer, StrKind};
 use crate::token::{Token, TokenKind};
 
@@ -43,7 +44,7 @@ impl Lexer<'_> {
         let message = format!(
             "Kavach has no `{tag}\"\"\"`: write the text in backticks, `` {tag}`…` ``, and write `\\{{` for a brace, `` \\` `` for a backtick and `\\\\` for a backslash (spec 1.7)"
         );
-        self.error(start, self.pos + 3, message);
+        self.error(start, self.pos + 3, Code::NotKavach, message);
         self.open_string(StrKind::RawMulti, 3);
     }
 
@@ -99,7 +100,7 @@ impl Lexer<'_> {
                             if self.goes_on_over_lines() {
                                 // Read on to its backtick as text over
                                 // lines, so the mistake is reported once.
-                                self.error(self.pos, self.pos, message);
+                                self.error(self.pos, self.pos, Code::Syntax, message);
                                 self.pos += 1;
                                 self.multiline.push(MultiLine {
                                     lines: Vec::new(),
@@ -244,7 +245,7 @@ impl Lexer<'_> {
     /// Ends a string that was never closed, keeping the token structure whole
     /// (a zero-width StrEnd) so the parser can continue.
     fn unterminated(&mut self, kind: StrKind, message: &str) {
-        self.error(self.pos, self.pos, message);
+        self.error(self.pos, self.pos, Code::Syntax, message);
         self.push(TokenKind::StrEnd, self.pos);
         self.in_string = None;
         if kind.is_multi() {

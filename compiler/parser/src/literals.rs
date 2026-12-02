@@ -6,6 +6,7 @@
 //! `` sql`…` `` or `pg.sql"…"`, a name written right before a string.
 
 use crate::parser::Parser;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_lexer::TokenKind;
 
@@ -44,7 +45,10 @@ impl Parser<'_> {
         if self.at_word("check") {
             self.bump();
         } else {
-            self.error_here("`check` and the function that checks the text: `check check_sql`");
+            self.error_here(
+                Code::Syntax,
+                "`check` and the function that checks the text: `check check_sql`",
+            );
         }
         let check = self.ident("the function that checks the text");
         let param = self.at_word("param").then(|| {
@@ -59,7 +63,10 @@ impl Parser<'_> {
             {
                 language = Some(t.clone());
             } else {
-                self.error_here("the language's name, as text: `language \"sql\"`");
+                self.error_here(
+                    Code::Syntax,
+                    "the language's name, as text: `language \"sql\"`",
+                );
             }
         }
         LiteralDecl {

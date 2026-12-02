@@ -8,7 +8,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Arg, File, ItemKind, Span, TypeExpr};
+use kavach_ast::{Arg, Code, File, ItemKind, Span, TypeExpr};
 use kavach_resolver::DefId;
 
 /// The modules of spec 14, and the capability each one needs.
@@ -70,6 +70,7 @@ impl Checker<'_> {
             if !in_kavach && !MODULES.iter().any(|(m, _)| m == module) {
                 self.error(
                     u.path.span,
+                    Code::UnknownName,
                     format!("`std.{module}` is not a standard library module (spec 14)"),
                 );
                 continue;
@@ -80,23 +81,6 @@ impl Checker<'_> {
             if let Some(&def) = self.decl.get(&name.span.start) {
                 self.std_modules.insert(def, module.to_string());
             }
-        }
-    }
-
-    /// `Set.of(a, b, …)`.
-    pub(crate) fn set_of(&mut self, args: &[Arg]) -> Ty {
-        let item = self.fresh();
-        for a in args {
-            self.check_expect(&a.value, &item);
-        }
-        Ty::Set(Box::new(item))
-    }
-
-    /// `module.name` for a constant, such as `math.pi`.
-    pub(crate) fn std_constant(&mut self, module_def: DefId, name: &str) -> Option<Ty> {
-        match (self.std_modules.get(&module_def)?.as_str(), name) {
-            ("math", "pi" | "e" | "tau" | "inf" | "nan") => Some(Ty::Prim(Prim::Float)),
-            _ => None,
         }
     }
 
@@ -164,6 +148,7 @@ impl Checker<'_> {
                 if !module.starts_with("std.") {
                     self.error(
                         span,
+                        Code::Check,
                         "this is for the standard library: use `http.file` (spec 14.11)",
                     );
                 }
@@ -182,6 +167,7 @@ impl Checker<'_> {
                 if !module.starts_with("std.") {
                     self.error(
                         span,
+                        Code::Check,
                         "this is for the standard library: use `http.websocket` (spec 14.11)",
                     );
                 }
@@ -249,6 +235,7 @@ impl Checker<'_> {
                 if !module.starts_with("std.") {
                     self.error(
                         span,
+                        Code::WrongPlace,
                         "`fs.stat` is for `std.fs`: use `fs.info(path)` (spec 14.3)",
                     );
                 }
@@ -353,6 +340,7 @@ impl Checker<'_> {
                 if !module.starts_with("std.") {
                     self.error(
                         span,
+                        Code::Check,
                         "this is for the standard library: use `cli.on_stop(grace)` (spec 14.6)",
                     );
                 }
@@ -395,11 +383,15 @@ impl Checker<'_> {
             ),
             ("json", "schema") => {
                 let Some(t) = generics.first().map(|g| self.lower(g, None)) else {
-                    self.error(span, "`json.schema` needs a type: `json.schema<Order>()`");
+                    self.error(
+                        span,
+                        Code::TypeMismatch,
+                        "`json.schema` needs a type: `json.schema<Order>()`",
+                    );
                     return Some(Ty::Error);
                 };
                 if let Some(why) = self.no_schema(&t) {
-                    self.error(span, why);
+                    self.error(span, Code::TypeMismatch, why);
                 }
                 (Vec::new(), json)
             }
@@ -411,12 +403,13 @@ impl Checker<'_> {
                 let Some(t) = generics.first().map(|g| self.lower(g, None)) else {
                     self.error(
                         span,
+                        Code::TypeMismatch,
                         format!("`json.{name}` needs the type to read: `json.{name}<Order>(…)`"),
                     );
                     return Some(Ty::Error);
                 };
-                if let Some(why) = self.not_decodable(&t) {
-                    self.error(span, why);
+                if let Some((code, why)) = self.not_decodable(&t) {
+                    self.error(span, code, why);
                 }
                 self.check_decode_access(&t, span, &format!("`json.{name}`"));
                 self.json_reads.push((self.current_fn, t.clone(), span));
@@ -445,15 +438,20 @@ impl Checker<'_> {
                 };
                 // Now list methods (decision 0135).
                 let gone = crate::table_methods::now_a_method(&module, name);
-                let message = match renamed {
-                    Some(new) => format!(
-                        "`term.{name}` is now `term.{new}`: `ask` is the AI's call (decision 0053)"
+                let (code, message) = match (renamed, gone) {
+                    (Some(new), _) => (
+                        Code::NotKavach,
+                        format!(
+                            "`term.{name}` is now `term.{new}`: `ask` is the AI's call (decision 0053)"
+                        ),
                     ),
-                    None => gone.unwrap_or_else(|| {
-                        format!("`std.{module}` has no function `{name}` (spec 14)")
-                    }),
+                    (None, Some(gone)) => (Code::NotKavach, gone),
+                    (None, None) => (
+                        Code::TypeMismatch,
+                        format!("`std.{module}` has no function `{name}` (spec 14)"),
+                    ),
                 };
-                self.error(span, message);
+                self.error(span, code, message);
                 return Some(Ty::Error);
             }
         };
@@ -480,7 +478,7 @@ impl Checker<'_> {
         if module == "math" && self.inf.resolve(&real) == Ty::Prim(Prim::Decimal) {
             self.error(
                 span,
-                format!("`math.{name}` takes a `Float` or a `Float32`, not a `Decimal`: convert with `Float(x)`"),
+                Code::Arguments, format!("`math.{name}` takes a `Float` or a `Float32`, not a `Decimal`: convert with `Float(x)`"),
             );
         }
         Some(ret)

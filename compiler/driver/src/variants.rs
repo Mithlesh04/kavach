@@ -13,7 +13,7 @@
 //! (`compiler/checker/src/op_impls.rs`). Any other name written twice is
 //! an error.
 
-use kavach_ast::{File, Item, ItemKind, Span, TypeBody};
+use kavach_ast::{Code, File, Item, ItemKind, Span, TypeBody};
 use kavach_resolver::Diagnostic;
 use std::collections::HashMap;
 
@@ -78,6 +78,7 @@ fn rename(
                 format!(" of `{owner}`")
             };
             errors.push(Diagnostic {
+                code: Code::Style,
                 message: format!("the method `{name}`{of} is written twice: only an operator's or indexing method may be, once for each type it takes (spec 2.16)"),
                 span: Span::new(f.name.span.start as usize, f.name.span.end as usize),
             });

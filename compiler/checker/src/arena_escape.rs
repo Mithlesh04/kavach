@@ -11,8 +11,12 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefKind;
+
+/// Methods that store their argument inside the receiver (spec 6.3).
+const STORING: &[&str] = &["push", "insert", "put", "append", "set", "update"];
 
 impl Checker<'_> {
     /// `target = value`, or `value` stored into `target` (`push`, `update`).
@@ -20,7 +24,7 @@ impl Checker<'_> {
         for arena in self.arenas.clone() {
             if self.declared_in(root_of(target), arena) == Some(false) && self.made_in(value, arena)
             {
-                self.error(value.span, "this value was made inside the `arena` and can't be stored outside it: give it back as the arena's value, or with `return` or `fail`, instead (spec 6.3)");
+                self.error(value.span, Code::WrongPlace, "this value was made inside the `arena` and can't be stored outside it: give it back as the arena's value, or with `return` or `fail`, instead (spec 6.3)");
                 return;
             }
         }
@@ -32,7 +36,7 @@ impl Checker<'_> {
         for arena in self.arenas.clone() {
             if self.declared_in(root_of(target), arena) == Some(false) && self.made_in(value, arena)
             {
-                self.error(value.span, "this value was made inside the `arena`, and the `inout` argument could keep it outside: give it back as the arena's value, or with `return` or `fail`, instead (spec 6.3)");
+                self.error(value.span, Code::WrongPlace, "this value was made inside the `arena`, and the `inout` argument could keep it outside: give it back as the arena's value, or with `return` or `fail`, instead (spec 6.3)");
                 return;
             }
         }
@@ -81,6 +85,25 @@ impl Checker<'_> {
                     || self.made_in(base, arena)
             }
             _ => true,
+        }
+    }
+
+    /// Inside an `arena`, storing a value made there into something from
+    /// outside (`outside.push(value)`) is an error (spec 6.3).
+    pub(crate) fn check_arena_call(&mut self, base: &Expr, method: &Ident, args: &[Arg]) {
+        if STORING.contains(&method.name.as_str()) {
+            for a in args {
+                let value = match &a.value.kind {
+                    // `update` runs its lambda and stores what it gives back.
+                    ExprKind::Lambda { body, .. } | ExprKind::DotLambda(body)
+                        if method.name == "update" =>
+                    {
+                        body
+                    }
+                    _ => &a.value,
+                };
+                self.check_arena_store(base, value);
+            }
         }
     }
 }

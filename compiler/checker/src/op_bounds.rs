@@ -10,6 +10,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 
@@ -139,7 +140,7 @@ impl Checker<'_> {
             if self.has_operator(t, m) == Some(false) {
                 let (shown, name) = (self.show(t), &self.res.defs[g].name);
                 let iface = bound_interface(m);
-                self.error(span, format!("`{shown}` doesn't implement `{iface}`, which `{name}` needs here (spec 2.16)"));
+                self.error(span, Code::TypeMismatch, format!("`{shown}` doesn't implement `{iface}`, which `{name}` needs here (spec 2.16)"));
             }
         }
     }

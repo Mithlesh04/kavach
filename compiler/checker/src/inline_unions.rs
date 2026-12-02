@@ -12,7 +12,7 @@
 use crate::checker::Checker;
 use crate::infer::VarKind;
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Span, TypeExpr, TypeKind};
+use kavach_ast::{Code, Span, TypeExpr, TypeKind};
 use kavach_resolver::DefId;
 use std::collections::{HashMap, HashSet};
 
@@ -105,6 +105,7 @@ impl Checker<'_> {
                 let shown = self.show(&ty);
                 self.error(
                     m.span,
+                    Code::TypeMismatch,
                     format!("`{shown}` is in this union twice: write each member once (spec 2.6)"),
                 );
             }
@@ -112,7 +113,11 @@ impl Checker<'_> {
         }
         let ty = match members.len() {
             0 if none => {
-                self.error(t.span, "a union needs a type besides `none` (spec 2.6)");
+                self.error(
+                    t.span,
+                    Code::TypeMismatch,
+                    "a union needs a type besides `none` (spec 2.6)",
+                );
                 Ty::Error
             }
             0 => Ty::Error,
@@ -143,7 +148,7 @@ impl Checker<'_> {
             }
             Ty::Param(_) => self.error(
                 span,
-                "a type parameter in an inline union is not built yet: declare a union with variants (spec 2.6)",
+                Code::Arguments, "a type parameter in an inline union is not built yet: declare a union with variants (spec 2.6)",
             ),
             t if members.contains(&t) => {}
             t => members.push(t),
@@ -237,7 +242,7 @@ impl Checker<'_> {
                 if let Some(at) = self.unions.fit_at {
                     self.error(
                         Span { start: at.0, end: at.1 },
-                        format!(
+                        Code::TypeMismatch, format!(
                             "this value could be {}: give it its type first, as `const items: [Int] = []`, so its member is known (spec 2.6)",
                             shown.join(" or ")
                         ),

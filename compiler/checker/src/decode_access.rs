@@ -10,7 +10,7 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::Ty;
-use kavach_ast::Span;
+use kavach_ast::{Code, Span};
 use kavach_resolver::DefId;
 
 impl Checker<'_> {
@@ -18,7 +18,7 @@ impl Checker<'_> {
     /// `t` that only its own module may make.
     pub(crate) fn check_decode_access(&mut self, t: &Ty, span: Span, call: &str) {
         if let Some(why) = self.made_elsewhere(t, span, &mut Vec::new()) {
-            self.error(span, format!("{call} can't make {why}"));
+            self.error(span, Code::Private, format!("{call} can't make {why}"));
         }
     }
 

@@ -15,6 +15,7 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
+use kavach_ast::Code;
 use kavach_resolver::DefId;
 use std::collections::{HashMap, HashSet};
 
@@ -55,7 +56,7 @@ impl Checker<'_> {
                     "this call gives `{f}` `{t}` for `{p}`, and the calls come back here, so each round needs new copies of these functions, and the copies never end (spec 2.9)"
                 ),
             };
-            self.error(span, message);
+            self.error(span, Code::TypeMismatch, message);
         }
     }
 }

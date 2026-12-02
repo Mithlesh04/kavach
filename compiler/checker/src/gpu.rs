@@ -7,6 +7,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
 use std::collections::{HashMap, HashSet};
@@ -123,7 +124,7 @@ impl Checker<'_> {
                 walk.block(self, body);
             }
             for (span, message) in walk.errors {
-                self.error(span, message);
+                self.error(span, Code::Gpu, message);
             }
             calls.insert(def, walk.calls);
         }
@@ -168,7 +169,7 @@ impl Checker<'_> {
         if !f.generics.is_empty() || f.errors.is_some() || !f.uses.is_empty() {
             self.error(
                 f.name.span,
-                "a `gpu fn` can't be generic, fail (`!`) or use capabilities: on the GPU it runs alone, item by item (spec 15.1)",
+                Code::Gpu, "a `gpu fn` can't be generic, fail (`!`) or use capabilities: on the GPU it runs alone, item by item (spec 15.1)",
             );
         }
         // A draw's corners and pixels (spec 15.3).
@@ -185,6 +186,7 @@ impl Checker<'_> {
                 let shown = self.show(&t);
                 self.error(
                     p.name.span,
+                    Code::Gpu,
                     format!(
                         "`{}` is {}, and {WHY}",
                         p.name.name,
@@ -199,7 +201,7 @@ impl Checker<'_> {
         if let Some(p) = inout {
             self.error(
                 p.name.span,
-                format!(
+                Code::Gpu, format!(
                     "a `gpu fn` can't take `inout` parameters: give the new value back instead, as `gpu fn {}({}: Float32) -> Float32` (spec 15.1)",
                     f.name.name, p.name.name
                 ),
@@ -210,6 +212,7 @@ impl Checker<'_> {
             let shown = self.show(&ret);
             self.error(
                 f.name.span,
+                Code::Gpu,
                 format!(
                     "`{}` gives {}, and {WHY}",
                     f.name.name,
@@ -248,7 +251,7 @@ impl Checker<'_> {
                 if d == start {
                     self.error(
                         f.name.span,
-                        format!("`{}` calls itself, directly or through other `gpu fn`s: a GPU has no call stack (spec 15.1)", f.name.name),
+                        Code::Gpu, format!("`{}` calls itself, directly or through other `gpu fn`s: a GPU has no call stack (spec 15.1)", f.name.name),
                     );
                     break;
                 }
@@ -291,7 +294,7 @@ impl Checker<'_> {
                     let base = shown.split('.').next().unwrap_or(shown);
                     self.warn(
                         span,
-                        &format!("this runs on the CPU, not the GPU: it reads `{shown}`, a field of the captured record `{base}`, and a GPU `map` takes only captured numbers (spec 15.2); copy it into a `const` first and use that"),
+                        Code::Gpu, &format!("this runs on the CPU, not the GPU: it reads `{shown}`, a field of the captured record `{base}`, and a GPU `map` takes only captured numbers (spec 15.2); copy it into a `const` first and use that"),
                     );
                 }
                 fits && fields.is_empty()

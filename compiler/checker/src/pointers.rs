@@ -8,6 +8,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 
 impl Checker<'_> {
@@ -24,6 +25,7 @@ impl Checker<'_> {
                 let shown = self.show(&other);
                 self.error(
                     x.span,
+                    Code::TypeMismatch,
                     format!("`*` reads through a pointer, and this is `{shown}`"),
                 );
                 Ty::Error
@@ -98,6 +100,10 @@ impl Checker<'_> {
             }
             _ => return,
         };
-        self.error(root.span, format!("`{}` {why}", id.name));
+        self.error(
+            root.span,
+            Code::CannotChange,
+            format!("`{}` {why}", id.name),
+        );
     }
 }

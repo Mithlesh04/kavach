@@ -9,6 +9,7 @@
 use crate::checker::{Checker, Shape};
 use crate::inline_unions::TypeTest;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::visit::{VisitMut, walk_stmt};
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
@@ -35,21 +36,21 @@ impl Checker<'_> {
                 want
             }
             Some(members) => {
-                let message = match want {
-                    Ty::Union(_) => "an arm takes one member: write an arm for each, as `s: String => …` (spec 2.6)".to_string(),
-                    _ => format!(
+                let (code, message) = match want {
+                    Ty::Union(_) => (Code::Arguments, "an arm takes one member: write an arm for each, as `s: String => …` (spec 2.6)".to_string()),
+                    _ => (Code::TypeMismatch, format!(
                         "`{}` is not a member of `{}` (spec 2.6)",
                         self.show(&want),
                         self.show(&Ty::Union(members))
-                    ),
+                    )),
                 };
-                self.error(t.span, message);
+                self.error(t.span, code, message);
                 Ty::Error
             }
             None if matches!(self.inf.shallow(ty), Ty::Error) => Ty::Error,
             None => {
                 let shown = self.show(ty);
-                self.error(p.span, format!("`{}: {}` matches a member of an inline union, and this value is `{shown}` (spec 2.6)", name.name, self.show(&want)));
+                self.error(p.span, Code::Check, format!("`{}: {}` matches a member of an inline union, and this value is `{shown}` (spec 2.6)", name.name, self.show(&want)));
                 Ty::Error
             }
         };
@@ -101,7 +102,7 @@ impl Checker<'_> {
                     self.show(&want),
                     self.show(&Ty::Union(members.clone()))
                 );
-                self.error(t.span, message);
+                self.error(t.span, Code::TypeMismatch, message);
             }
             _ if interface && self.implements_interface(&want, &inner) => {
                 self.unions.facts.tests.insert(at, TypeTest::Type(want));
@@ -112,7 +113,7 @@ impl Checker<'_> {
                     self.show(&want),
                     self.show(&inner)
                 );
-                self.warn(span, &message);
+                self.warn(span, Code::TypeMismatch, &message);
                 self.unions.facts.tests.insert(at, TypeTest::Always(false));
             }
             _ if optional => {
@@ -121,7 +122,7 @@ impl Checker<'_> {
                     self.checked_value(x),
                     crate::op_impls::a_shown(&self.show(&Ty::Optional(Box::new(inner.clone()))))
                 );
-                self.error(span, message);
+                self.error(span, Code::TypeMismatch, message);
             }
             _ => {
                 let always = inner == want;
@@ -130,7 +131,7 @@ impl Checker<'_> {
                     self.checked_value(x),
                     crate::op_impls::a_shown(&self.show(&inner))
                 );
-                self.warn(span, &message);
+                self.warn(span, Code::Check, &message);
                 self.unions.facts.tests.insert(at, TypeTest::Always(always));
             }
         }

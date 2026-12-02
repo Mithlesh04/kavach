@@ -7,6 +7,7 @@
 //! else in the call, so the function never sees two names for one value.
 
 use crate::checker::{Checker, FnSig};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
 
@@ -37,14 +38,15 @@ impl Checker<'_> {
                     self.check_read_only_target(&a.value, "passed to an `inout` parameter");
                     self.check_frozen_target(
                         &a.value,
-                        "passed to an `inout` parameter",
+                        (Code::Arguments, "passed to an `inout` parameter"),
                         true,
                         false,
                     );
                     roots.push((i, def));
                 }
-                Err(why) => self.error(
+                Err((code, why)) => self.error(
                     a.value.span,
+                    code,
                     format!("`{}` is `inout`, so {why} (spec 3.9)", p.name),
                 ),
             }
@@ -72,7 +74,7 @@ impl Checker<'_> {
                     };
                     self.error(
                         other.value.span,
-                        format!("`{name}` is given as `inout` in this call, so it can't be another argument too (spec 3.9){hint}"),
+                        Code::Arguments, format!("`{name}` is given as `inout` in this call, so it can't be another argument too (spec 3.9){hint}"),
                     );
                 }
             }
@@ -81,31 +83,35 @@ impl Checker<'_> {
 
     /// The variable at the root of place `e` (`count`, `user.age`,
     /// `scores[0]`), or why `e` isn't a place an `inout` parameter can take.
-    fn place_root(&self, e: &Expr) -> Result<DefId, String> {
+    fn place_root(&self, e: &Expr) -> Result<DefId, (Code, String)> {
         match &e.kind {
             ExprKind::Name(id) => {
                 let Some(&def) = self.res.uses.get(&id.span.start) else {
-                    return Err("its argument must be a variable".into());
+                    return Err((Code::Arguments, "its argument must be a variable".into()));
                 };
                 match self.res.defs[def].kind {
                     DefKind::Local { mutable: true } => Ok(def),
-                    DefKind::Local { mutable: false } => Err(format!(
+                    DefKind::Local { mutable: false } => Err((Code::CannotChange, format!(
                         "`{}` must be able to change: declare it with `let`, not `const`",
                         id.name
-                    )),
-                    _ => Err(format!(
+                    ))),
+                    _ => Err((Code::Arguments, format!(
                         "its argument must be a `let` variable, and `{}` is not one",
                         id.name
-                    )),
+                    ))),
                 }
             }
             // A dict's entry may be missing, so reading it gives an
             // optional: there is no place to write back to (spec 3.9).
-            ExprKind::Index { base, .. } if self.is_dict(base) => Err(
+            ExprKind::Index { base, .. } if self.is_dict(base) => Err((
+                Code::Arguments,
                 "a dict's entry can't be its argument, as it may be missing: change the dict itself, as `ages[k] = (ages[k] ?? 0) + 1`".into(),
-            ),
+            )),
             ExprKind::Field { base, .. } | ExprKind::Index { base, .. } => self.place_root(base),
-            _ => Err("its argument must be a `let` variable, or a field or item of one".into()),
+            _ => Err((
+                Code::Arguments,
+                "its argument must be a `let` variable, or a field or item of one".into(),
+            )),
         }
     }
 

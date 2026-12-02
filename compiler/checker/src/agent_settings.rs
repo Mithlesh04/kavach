@@ -9,6 +9,7 @@
 
 use crate::ai_models::text;
 use crate::checker::Checker;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 use std::collections::HashMap;
@@ -64,7 +65,7 @@ impl Checker<'_> {
             }
         }
         for span in wrong {
-            self.error(span, NOT_KNOWN);
+            self.error(span, Code::Arguments, NOT_KNOWN);
         }
         out
     }

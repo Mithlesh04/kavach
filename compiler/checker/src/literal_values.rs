@@ -9,7 +9,7 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::{Prim, Ty};
-use kavach_ast::LiteralDecl;
+use kavach_ast::{Code, LiteralDecl};
 use kavach_resolver::DefId;
 
 impl Checker<'_> {
@@ -25,10 +25,10 @@ impl Checker<'_> {
     pub(crate) fn check_value_tag(&mut self, l: &LiteralDecl, ty: &Ty) {
         if let Some(wrong) = self.not_constant(ty, &mut Vec::new()) {
             let wrong = self.show(&wrong);
-            self.error(l.ty.span, format!("the checker of `{}` gives its value, which goes into the program as a constant, and a constant can't hold a `{wrong}`: use whole numbers, `Float`, `Float32`, `Bool`, `Char`, `String`, lists, and records and unions of these (spec 10.15)", l.name.name));
+            self.error(l.ty.span, Code::TypeMismatch, format!("the checker of `{}` gives its value, which goes into the program as a constant, and a constant can't hold a `{wrong}`: use whole numbers, `Float`, `Float32`, `Bool`, `Char`, `String`, lists, and records and unions of these (spec 10.15)", l.name.name));
         }
         if let Some(p) = &l.param {
-            self.error(p.span, format!("the checker of `{}` gives its value when the program is compiled, so the tag takes no `param`: a parameter's value is known only when the program runs (spec 10.15)", l.name.name));
+            self.error(p.span, Code::Arguments, format!("the checker of `{}` gives its value when the program is compiled, so the tag takes no `param`: a parameter's value is known only when the program runs (spec 10.15)", l.name.name));
         }
     }
 

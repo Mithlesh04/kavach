@@ -5,7 +5,7 @@
 //! Patterns for `match`, `let` and `for` (spec 4.3).
 
 use crate::parser::{Parser, keyword_as_name};
-use kavach_ast::{FieldPattern, ListItem, MapKey, Pattern, PatternKind, RecordFieldPattern};
+use kavach_ast::{Code, FieldPattern, ListItem, MapKey, Pattern, PatternKind, RecordFieldPattern};
 use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
@@ -65,12 +65,12 @@ impl Parser<'_> {
             }
             // `const match = 3`: a keyword where a name goes (spec 1.6).
             TokenKind::Keyword(k) => {
-                self.error_here(keyword_as_name(k.as_str(), "a variable name"));
+                self.error_here(Code::Syntax, keyword_as_name(k.as_str(), "a variable name"));
                 self.bump();
                 PatternKind::Wildcard
             }
             _ => {
-                self.error_here("expected a pattern");
+                self.error_here(Code::Syntax, "expected a pattern");
                 if !self.at_end_of_line() && !self.at(&TokenKind::FatArrow) {
                     self.bump();
                 }
@@ -92,7 +92,7 @@ impl Parser<'_> {
             if self.eat(&TokenKind::Ellipsis) {
                 rest = Some(self.ident("a name for the rest of the list"));
                 if !self.at(&TokenKind::RBracket) {
-                    self.error_here("`...rest` comes last in a list pattern");
+                    self.error_here(Code::Syntax, "`...rest` comes last in a list pattern");
                     // The items after it, skipped to the `]`: one mistake,
                     // one message.
                     while !self.at(&TokenKind::RBracket) && !self.at_end_of_line() {

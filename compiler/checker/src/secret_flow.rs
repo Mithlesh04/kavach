@@ -9,6 +9,7 @@
 //! the places a variable went that a secret may not are reported then.
 
 use crate::checker::Checker;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 use std::collections::HashSet;
@@ -176,7 +177,7 @@ impl Checker<'_> {
         let mut told = HashSet::new();
         for (def, span, message) in std::mem::take(&mut self.secret_flow.reaches) {
             if self.secret_defs.contains(&def) && told.insert((span.start, message.clone())) {
-                self.error(span, message);
+                self.error(span, Code::Secret, message);
             }
         }
     }

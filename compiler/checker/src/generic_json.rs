@@ -29,10 +29,10 @@ impl Checker<'_> {
             if params.is_empty() {
                 // Known only now, after the call was checked.
                 let t = self.inf.resolve(&ty);
-                if let Some(why) = self.not_decodable(&t)
+                if let Some((code, why)) = self.not_decodable(&t)
                     && !self.errors.iter().any(|e| e.span == span)
                 {
-                    self.error(span, why);
+                    self.error(span, code, why);
                 }
             }
             reads.entry(f).or_default().extend(params);
@@ -60,7 +60,7 @@ impl Checker<'_> {
                         let call = format!("`{name}`, which reads its type from JSON,");
                         self.check_decode_access(&t, *span, &call);
                     }
-                    let Some(why) = self.not_decodable(&t) else {
+                    let Some((code, why)) = self.not_decodable(&t) else {
                         continue;
                     };
                     if reported.insert((span.start, *param)) {
@@ -70,7 +70,7 @@ impl Checker<'_> {
                         );
                         self.error(
                             *span,
-                            format!("`{name}` reads its `{param_name}` from JSON, and here that is `{}`: {why}", self.show(&t)),
+                            code, format!("`{name}` reads its `{param_name}` from JSON, and here that is `{}`: {why}", self.show(&t)),
                         );
                     }
                 }

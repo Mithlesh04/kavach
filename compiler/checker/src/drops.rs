@@ -7,7 +7,7 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::Ty;
-use kavach_ast::Span;
+use kavach_ast::{Code, Span};
 use kavach_resolver::DefId;
 use std::collections::HashSet;
 
@@ -71,7 +71,7 @@ impl Checker<'_> {
         if matches!(pattern.kind, kavach_ast::PatternKind::Wildcard) && self.holds_drop(&ty) {
             self.warn(
                 pattern.span,
-                "`_` names nothing, so this value drops here, at the end of the statement: name it `_guard` to keep it to the end of the block (spec 6.1)",
+                Code::Check, "`_` names nothing, so this value drops here, at the end of the statement: name it `_guard` to keep it to the end of the block (spec 6.1)",
             );
         }
     }

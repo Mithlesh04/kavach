@@ -9,7 +9,7 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
-use kavach_ast::{Expr, ExprKind, Span};
+use kavach_ast::{Code, Expr, ExprKind, Span};
 use kavach_resolver::DefKind;
 
 /// The built-in error types, which carry their message across.
@@ -29,7 +29,7 @@ impl Checker<'_> {
         let ExprKind::Call { callee, args, .. } = &x.kind else {
             self.error(
                 x.span,
-                "`spawn process` takes a call of a function, not a block: put the block in a function and call it (spec 9.8)",
+                Code::Arguments, "`spawn process` takes a call of a function, not a block: put the block in a function and call it (spec 9.8)",
             );
             return;
         };
@@ -41,13 +41,14 @@ impl Checker<'_> {
         let Some(def) = named else {
             self.error(
                 callee.span,
-                "`spawn process` takes a call of a function by its name, such as `spawn process convert(file)` (spec 9.8)",
+                Code::Arguments, "`spawn process` takes a call of a function by its name, such as `spawn process convert(file)` (spec 9.8)",
             );
             return;
         };
         if self.fns.get(&def).is_some_and(|s| !s.generics.is_empty()) {
             self.error(
                 callee.span,
+                Code::Check,
                 "`spawn process` can't call a generic function yet",
             );
             return;
@@ -56,9 +57,10 @@ impl Checker<'_> {
             let why = self
                 .type_at(a.value.span)
                 .and_then(|t| self.not_decodable(&t));
-            if let Some(why) = why {
+            if let Some((code, why)) = why {
                 self.error(
                     a.value.span,
+                    code,
                     format!("{why}, so it can't go to another process (spec 9.8)"),
                 );
             }
@@ -82,9 +84,10 @@ impl Checker<'_> {
         {
             return;
         }
-        if let Some(why) = self.not_decodable(&t) {
+        if let Some((code, why)) = self.not_decodable(&t) {
             self.error(
                 span,
+                code,
                 format!("{why}, so {what} can't come back from another process (spec 9.8)"),
             );
         }

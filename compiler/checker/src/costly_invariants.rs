@@ -9,6 +9,7 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
+use kavach_ast::Code;
 use kavach_ast::visit::{VisitMut, walk_expr};
 use kavach_ast::*;
 
@@ -56,7 +57,7 @@ impl Checker<'_> {
                 && self.costly_invariants.contains(&def)
             {
                 let name = self.def_name(def).to_string();
-                self.warn(target.span, &format!("a `{name}` has an invariant that walks a collection, checked after every change (spec 7.3): changing one in a loop walks the collection each round; build the collection first, then make the `{name}` once"));
+                self.warn(target.span, Code::Check, &format!("a `{name}` has an invariant that walks a collection, checked after every change (spec 7.3): changing one in a loop walks the collection each round; build the collection first, then make the `{name}` once"));
                 return;
             }
             at = base;

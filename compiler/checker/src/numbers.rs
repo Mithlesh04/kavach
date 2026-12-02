@@ -9,6 +9,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
 
@@ -67,7 +68,7 @@ impl Checker<'_> {
             .iter()
             .any(|e| e.span == span && e.message == message)
         {
-            self.error(span, message);
+            self.error(span, Code::TypeMismatch, message);
         }
     }
 
@@ -124,6 +125,7 @@ impl Checker<'_> {
                 let what = format!("`{}(x)` takes one number", id.name);
                 self.error(
                     callee.span,
+                    Code::TypeMismatch,
                     format!("{what}, which it gives as a `{}` (spec 2.9)", id.name),
                 );
             }
@@ -141,7 +143,7 @@ impl Checker<'_> {
             return false;
         }
         let name = self.show(lt);
-        self.error(r.span, format!("a number with a fraction is a `{name}` only when `{name}` is `Floating`: write `{name}: Floating`, or a whole number (spec 2.9)"));
+        self.error(r.span, Code::TypeMismatch, format!("a number with a fraction is a `{name}` only when `{name}` is `Floating`: write `{name}: Floating`, or a whole number (spec 2.9)"));
         true
     }
 }
@@ -194,7 +196,7 @@ impl Checker<'_> {
             };
             self.error(
                 span,
-                format!("nothing here says what `{name}` of `{owner}` is: write it, as {example} (spec 2.9)"),
+                Code::Arguments, format!("nothing here says what `{name}` of `{owner}` is: write it, as {example} (spec 2.9)"),
             );
         }
     }
@@ -210,7 +212,7 @@ impl Checker<'_> {
         }
         if self.meets_number_bound(g, &ty) == Some(false) {
             let why = self.not_a_number(g, &ty);
-            self.error(span, why);
+            self.error(span, Code::TypeMismatch, why);
         }
     }
 }
@@ -227,7 +229,7 @@ impl Checker<'_> {
             if self.inf.resolve(ty) == float32 && wide.is_finite() && (wide as f32).is_infinite() {
                 self.error(
                     span,
-                    format!("`{text}` doesn't fit `Float32`, whose largest is about 3.4e38: it would be `inf` (spec 2.1)"),
+                    Code::TypeMismatch, format!("`{text}` doesn't fit `Float32`, whose largest is about 3.4e38: it would be `inf` (spec 2.1)"),
                 );
             }
         }

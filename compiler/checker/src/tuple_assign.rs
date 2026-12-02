@@ -8,6 +8,7 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
+use kavach_ast::Code;
 use kavach_ast::*;
 
 impl Checker<'_> {
@@ -50,7 +51,7 @@ impl Checker<'_> {
             _ => {
                 let shown = self.show(&got);
                 let n = places.len();
-                self.error(value.span, format!("the right side is a `{shown}`, not a tuple: give one value for each of the {n} places (spec 1.14)"));
+                self.error(value.span, Code::Check, format!("the right side is a `{shown}`, not a tuple: give one value for each of the {n} places (spec 1.14)"));
             }
         }
         for p in target.places() {
@@ -59,7 +60,7 @@ impl Checker<'_> {
     }
 
     fn count_mismatch(&mut self, places: usize, values: usize, span: Span) {
-        self.error(span, format!("the left side has {places} places and the right side {values} values: give one value for each place (spec 1.14)"));
+        self.error(span, Code::Arguments, format!("the left side has {places} places and the right side {values} values: give one value for each place (spec 1.14)"));
     }
 
     /// The type `target` takes: its place's, or a tuple of its places'.
@@ -82,7 +83,7 @@ impl Checker<'_> {
         if let ExprKind::Index { base, .. } = &target.kind
             && let Some(Ty::Adt(..)) = self.type_at(base.span).map(|b| self.inf.resolve(&b))
         {
-            self.error(target.span, "an item of a program's own type can't be one of several places set at once yet: set it on its own line (spec 1.14)");
+            self.error(target.span, Code::TypeMismatch, "an item of a program's own type can't be one of several places set at once yet: set it on its own line (spec 1.14)");
         }
         self.check_unsafe_index_target(target);
         self.check_slice_target(target, AssignOp::Set);

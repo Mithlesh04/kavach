@@ -8,7 +8,7 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
-use kavach_ast::{Expr, ExprKind, Ident};
+use kavach_ast::{Code, Expr, ExprKind, Ident};
 
 impl Checker<'_> {
     /// Checks the arguments of each `fake(...)` a test gives.
@@ -24,7 +24,7 @@ impl Checker<'_> {
                 let shown = &capability.name;
                 self.error(
                     value.span,
-                    format!("only `Window`'s fake takes arguments: write `with {shown} = fake` (spec 11.8)"),
+                    Code::Arguments, format!("only `Window`'s fake takes arguments: write `with {shown} = fake` (spec 11.8)"),
                 );
                 continue;
             }
@@ -37,6 +37,7 @@ impl Checker<'_> {
                     }
                     _ => self.error(
                         a.value.span,
+                        Code::Arguments,
                         "`fake` takes `events:`, a list of `std.window`'s `Event`s (spec 11.8)",
                     ),
                 }

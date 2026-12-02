@@ -18,6 +18,7 @@
 use crate::checker::Checker;
 use crate::constants::fits;
 use crate::ty::{Prim, SizeKind, Ty};
+use kavach_ast::Code;
 use kavach_ast::visit::{VisitMut, walk_expr, walk_item, walk_stmt};
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
@@ -63,10 +64,10 @@ impl Checker<'_> {
         let errors = std::mem::take(&mut found.errors);
         let warnings = std::mem::take(&mut found.warnings);
         for (span, message) in errors {
-            self.error(span, message);
+            self.error(span, Code::AlwaysFails, message);
         }
         for (span, message) in warnings {
-            self.warn(span, &message);
+            self.warn(span, Code::Check, &message);
         }
     }
 }

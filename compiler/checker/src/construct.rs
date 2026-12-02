@@ -7,6 +7,7 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::Ty;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 
@@ -56,6 +57,7 @@ impl Checker<'_> {
             (None, Some(Shape::Union(_))) => {
                 self.error(
                     span,
+                    Code::Check,
                     format!("`{name}` is a union: create one of its variants instead"),
                 );
                 return Ty::Error;
@@ -71,7 +73,7 @@ impl Checker<'_> {
         if distinct && (args.len() != 1 || args[0].name.is_some()) {
             self.error(
                 span,
-                format!("a distinct type is made from the value it holds alone: write `{name}(value)` (spec 2.21)"),
+                Code::Check, format!("a distinct type is made from the value it holds alone: write `{name}(value)` (spec 2.21)"),
             );
             for a in args {
                 self.value(&a.value, None);
@@ -86,6 +88,7 @@ impl Checker<'_> {
                 .join(", ");
             self.error(
                 span,
+                Code::Arguments,
                 format!("records are created with named arguments: write `{name}({example})`"),
             );
             for a in args {

@@ -7,10 +7,8 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
-
-/// Methods that store their argument inside the receiver (spec 6.3).
-const STORING: &[&str] = &["push", "insert", "put", "append", "set", "update"];
 
 impl Checker<'_> {
     pub(crate) fn field(&mut self, e: &Expr, base: &Expr, name: &Ident, optional: bool) -> Ty {
@@ -25,6 +23,7 @@ impl Checker<'_> {
                     None => {
                         self.error(
                             name.span,
+                            Code::TypeMismatch,
                             format!("`{}` has no constant `{}`", id.name, name.name),
                         );
                         Ty::Error
@@ -53,7 +52,7 @@ impl Checker<'_> {
                         id.name, name.name
                     )
                 };
-                self.error(name.span, message);
+                self.error(name.span, Code::TypeMismatch, message);
                 return Ty::Error;
             }
         }
@@ -74,6 +73,7 @@ impl Checker<'_> {
             if duration == Ty::Error {
                 self.error(
                     name.span,
+                    Code::Check,
                     format!(
                         "a number of `{}` is a `Duration`, from `std.time`: add `use std.time`",
                         name.name
@@ -87,6 +87,7 @@ impl Checker<'_> {
             Ty::Optional(_) => {
                 self.error(
                     e.span,
+                    Code::TypeMismatch,
                     format!(
                         "`{}` might be `none`: use `?.{}` or `if let`",
                         self.show(&t),
@@ -142,7 +143,7 @@ impl Checker<'_> {
                     ),
                     None => format!("`{shown}` has no field `{}`", name.name),
                 };
-                self.error(name.span, message);
+                self.error(name.span, Code::NoField, message);
                 Ty::Error
             }
         }
@@ -184,6 +185,7 @@ impl Checker<'_> {
                         let shown = self.show(&other);
                         self.error(
                             index.span,
+                            Code::Check,
                             format!("a `Json` is indexed with text or an `Int`, not `{shown}`"),
                         );
                     }
@@ -193,7 +195,11 @@ impl Checker<'_> {
             Ty::Error | Ty::Var(_) => Ty::Error,
             other => {
                 let shown = self.show(&other);
-                self.error(base.span, format!("`{shown}` can't be indexed with `[…]`"));
+                self.error(
+                    base.span,
+                    Code::TypeMismatch,
+                    format!("`{shown}` can't be indexed with `[…]`"),
+                );
                 Ty::Error
             }
         }
@@ -206,7 +212,7 @@ impl Checker<'_> {
         }
         let Ty::Adt(def, args) = self.inf.resolve(&t) else {
             if !matches!(self.inf.resolve(&t), Ty::Error | Ty::Var(_)) {
-                self.error(base.span, "`with` needs a record value");
+                self.error(base.span, Code::TypeMismatch, "`with` needs a record value");
             }
             return Ty::Error;
         };
@@ -228,11 +234,14 @@ impl Checker<'_> {
                 }
                 None => {
                     let owner = self.def_name(def);
-                    let message = gone_field(owner, &name.name).map_or_else(
-                        || format!("`{owner}` has no field `{}`", name.name),
-                        String::from,
-                    );
-                    self.error(name.span, message);
+                    let (code, message) = match gone_field(owner, &name.name) {
+                        Some(gone) => (Code::AgentSetting, gone.to_string()),
+                        None => (
+                            Code::NoField,
+                            format!("`{owner}` has no field `{}`", name.name),
+                        ),
+                    };
+                    self.error(name.span, code, message);
                     self.value(value, None);
                 }
             }
@@ -254,7 +263,11 @@ impl Checker<'_> {
                 }
                 None => {
                     let shown = self.show(&Ty::Anon(shape.clone()));
-                    self.error(name.span, format!("`{shown}` has no field `{}`", name.name));
+                    self.error(
+                        name.span,
+                        Code::NoField,
+                        format!("`{shown}` has no field `{}`", name.name),
+                    );
                     self.value(value, None);
                 }
             }
@@ -263,25 +276,6 @@ impl Checker<'_> {
         match self.inf.shallow_keep(t) {
             Ty::Frozen(..) => Ty::Anon(shape),
             _ => t.clone(),
-        }
-    }
-
-    /// Inside an `arena`, storing a value made there into something from
-    /// outside (`outside.push(value)`) is an error (spec 6.3).
-    pub(crate) fn check_arena_call(&mut self, base: &Expr, method: &Ident, args: &[Arg]) {
-        if STORING.contains(&method.name.as_str()) {
-            for a in args {
-                let value = match &a.value.kind {
-                    // `update` runs its lambda and stores what it gives back.
-                    ExprKind::Lambda { body, .. } | ExprKind::DotLambda(body)
-                        if method.name == "update" =>
-                    {
-                        body
-                    }
-                    _ => &a.value,
-                };
-                self.check_arena_store(base, value);
-            }
         }
     }
 
@@ -313,7 +307,7 @@ impl Checker<'_> {
         {
             self.error(
                 target.span,
-                "`Bytes` never change: make new bytes instead, such as with `slice` and `+` (spec 2.1)",
+                Code::CannotChange, "`Bytes` never change: make new bytes instead, such as with `slice` and `+` (spec 2.1)",
             );
         }
     }
@@ -340,6 +334,7 @@ impl Checker<'_> {
         };
         self.error(
             name.span,
+            Code::NoField,
             format!(
                 "{what} no field `{}`. The units that make a `Duration` are {}.{why}",
                 name.name,
@@ -386,7 +381,7 @@ impl Checker<'_> {
         let module = &self.res.modules[self.res.module_at(decl.start)].name;
         self.error(
             name.span,
-            format!(
+            Code::Private, format!(
                 "the field `{}` of `{}` is private to module `{module}`: mark it `pub` there to use it here (spec 10.1)",
                 f.name,
                 self.def_name(def)
@@ -434,7 +429,7 @@ impl Checker<'_> {
         };
         self.error(
             name.span,
-            format!(
+            Code::Private, format!(
                 "the method `{}` of `{}` is private to {home}: mark it `pub` there to call it here (spec 10.1)",
                 name.name,
                 self.def_name(owner)
@@ -465,7 +460,7 @@ impl Checker<'_> {
         let module = &self.res.modules[self.res.module_at(decl.start)].name;
         self.error(
             span,
-            format!(
+            Code::Private, format!(
                 "`{name}` has a {} field (`{}`), so only module `{module}` can create one: add a `pub fn` there that makes it (spec 10.1)",
                 if private.is_pub { "`pub(read)`" } else { "private" },
                 private.name

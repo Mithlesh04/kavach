@@ -8,7 +8,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Block, Expr, ExprKind, Span};
+use kavach_ast::{Block, Code, Expr, ExprKind, Span};
 
 /// A parameter: its name, type, and whether it has a default.
 type Param = (&'static str, Prim, bool);
@@ -50,7 +50,7 @@ impl Checker<'_> {
                 }
                 _ => self.error(
                     call.span,
-                    "`gpu.on` takes one device: `gpu.on(gpu.devices()[0]) { … }` (spec 15.6)",
+                    Code::Gpu, "`gpu.on` takes one device: `gpu.on(gpu.devices()[0]) { … }` (spec 15.6)",
                 ),
             },
             Some((module, name, given)) => {
@@ -64,7 +64,7 @@ impl Checker<'_> {
             }
             None => self.error(
                 call.span,
-                "only `log.span(name)`, `random.seeded(seed)` and `gpu.on(device)` take a block after them (spec 4.8)",
+                Code::Check, "only `log.span(name)`, `random.seeded(seed)` and `gpu.on(device)` take a block after them (spec 4.8)",
             ),
         }
     }
@@ -99,7 +99,7 @@ impl Checker<'_> {
         let param = params[0].0;
         self.error(
             span,
-            format!("`{m}.{n}` runs a block: write it after the call, `{m}.{n}({param}) {{ … }}` (spec 4.8)"),
+            Code::WrongPlace, format!("`{m}.{n}` runs a block: write it after the call, `{m}.{n}({param}) {{ … }}` (spec 4.8)"),
         );
         true
     }

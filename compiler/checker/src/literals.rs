@@ -9,6 +9,7 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
 
@@ -82,7 +83,7 @@ impl Checker<'_> {
         if gives {
             self.check_value_tag(l, &tag.ty);
         } else if !holds_text {
-            self.error(l.ty.span, format!("the tag `{}` makes a record whose first field is its text, a `String` (spec 10.15)", l.name.name));
+            self.error(l.ty.span, Code::Check, format!("the tag `{}` makes a record whose first field is its text, a `String` (spec 10.15)", l.name.name));
         }
         let problems = Ty::List(Box::new(self.builtin_ty("LiteralProblem")));
         let fits = tag.check.and_then(|c| {
@@ -101,7 +102,7 @@ impl Checker<'_> {
                 && sig.generics.is_empty()
         });
         if !fits {
-            self.error(l.check.span, format!("`{}` checks the text of `{}` literals: it must be `fn {}(text: String) -> [LiteralProblem]`, or `-> {} ! [LiteralProblem]` to give the value, with no `uses`, as it runs while the program is compiled (spec 10.15)", l.check.name, l.name.name, l.check.name, self.show(&tag.ty)));
+            self.error(l.check.span, Code::Capability, format!("`{}` checks the text of `{}` literals: it must be `fn {}(text: String) -> [LiteralProblem]`, or `-> {} ! [LiteralProblem]` to give the value, with no `uses`, as it runs while the program is compiled (spec 10.15)", l.check.name, l.name.name, l.check.name, self.show(&tag.ty)));
         }
         if let Some(p) = l.param.as_ref().filter(|_| !gives) {
             self.check_param(l, p, &tag);
@@ -118,7 +119,7 @@ impl Checker<'_> {
             def.and_then(|d| self.literal_tags.get(&d).cloned().map(|t| (d, t)))
         else {
             if def.is_some() {
-                self.error(last.span, format!("`{}` isn't a tag for literals: a package declares one with `literal` (spec 10.15)", last.name));
+                self.error(last.span, Code::TypeMismatch, format!("`{}` isn't a tag for literals: a package declares one with `literal` (spec 10.15)", last.name));
             }
             return Ty::Error;
         };

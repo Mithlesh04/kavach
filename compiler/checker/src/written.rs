@@ -8,6 +8,7 @@
 use crate::checker::Checker;
 use crate::collect::builtin_type;
 use crate::ty::Ty;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefKind;
 
@@ -29,7 +30,7 @@ impl Checker<'_> {
                     return t.clone();
                 }
                 if self.unions.aliases.contains(&def) {
-                    self.error(t.span, "an inline union that holds itself is not built yet: declare a union with variants, as `type Tree = Leaf(value: Int) | Node(items: [Tree])` (spec 2.6)");
+                    self.error(t.span, Code::TypeMismatch, "an inline union that holds itself is not built yet: declare a union with variants, as `type Tree = Leaf(value: Int) | Node(items: [Tree])` (spec 2.6)");
                     return Ty::Error;
                 }
                 let kind = self.res.defs[def].kind;
@@ -50,7 +51,7 @@ impl Checker<'_> {
                 match d.kind {
                     DefKind::Interface | DefKind::Capability | DefKind::Agent => Ty::Adt(def, args),
                     DefKind::GenericParam if self.is_num_param(def) => {
-                        self.error(t.span, format!("`{}` is a number, not a type: it goes in `<…>` with a name, as `[Float]<len: {0}>` (spec 2.9)", d.name));
+                        self.error(t.span, Code::Check, format!("`{}` is a number, not a type: it goes in `<…>` with a name, as `[Float]<len: {0}>` (spec 2.9)", d.name));
                         Ty::Error
                     }
                     DefKind::GenericParam => Ty::Param(def),
@@ -97,6 +98,7 @@ impl Checker<'_> {
                     if fs.iter().any(|(n, _)| *n == name.name) {
                         self.error(
                             name.span,
+                            Code::Style,
                             format!("the field `{}` is written twice", name.name),
                         );
                         continue;
@@ -144,19 +146,23 @@ impl Checker<'_> {
                 let nums: Vec<&TypeExpr> = nums.iter().collect();
                 for n in &nums {
                     if !matches!(n.kind, TypeKind::Num { .. }) {
-                        self.error(n.span, format!("a type in `<…>` after a {} type: write the item type inside it (spec 2.2)", if what == "Dict" { "dict's" } else { "list's" }));
+                        self.error(n.span, Code::Check, format!("a type in `<…>` after a {} type: write the item type inside it (spec 2.2)", if what == "Dict" { "dict's" } else { "list's" }));
                     }
                 }
                 self.sized_type(what, lowered, &nums)
             }
             // A number alone where a type goes.
             TypeKind::Num { .. } => {
-                self.error(t.span, "a number goes in `<…>` after the types (spec 2.9)");
+                self.error(
+                    t.span,
+                    Code::Check,
+                    "a number goes in `<…>` after the types (spec 2.9)",
+                );
                 Ty::Error
             }
             TypeKind::Union(members) => self.lower_union(t, members, self_ty),
             TypeKind::None => {
-                self.error(t.span, "`none` alone is not a type: write it in a union, `String | none`, or write an optional, `String?` (spec 2.6, 2.7)");
+                self.error(t.span, Code::TypeMismatch, "`none` alone is not a type: write it in a union, `String | none`, or write an optional, `String?` (spec 2.6, 2.7)");
                 Ty::Error
             }
             TypeKind::Error => Ty::Error,

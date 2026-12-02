@@ -2,12 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Every message has a code saying its kind (spec 13.6), and the table
-//! knows the kind of every error the conformance tests expect: a new
-//! message whose wording the table doesn't know fails here, not quietly
-//! as `check`.
+//! Every message has a code saying its kind (spec 13.6), given where the
+//! message is made (decision 0165). No error the conformance tests expect
+//! is the catch-all `check`: a new message names its kind.
 
-use kavach_driver::{Options, Severity, codes, compile};
+use kavach_driver::{Options, Severity, compile};
 use std::path::Path;
 
 /// The single-file conformance tests that expect a compile error.
@@ -43,14 +42,13 @@ fn every_expected_error_has_a_known_kind() {
         let Some(first) = c.messages.iter().find(|m| m.severity == Severity::Error) else {
             continue;
         };
-        assert!(codes::all().contains(&first.code), "{}", first.code);
         if first.code == "check" {
             unknown.push(format!("{name}: {}", first.text));
         }
     }
     assert!(
         unknown.is_empty(),
-        "add these messages' words to `compiler/driver/src/codes.rs`:\n{}",
+        "give these messages their kind where they are made:\n{}",
         unknown.join("\n")
     );
 }

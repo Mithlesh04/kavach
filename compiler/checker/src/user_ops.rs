@@ -11,6 +11,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 
@@ -95,13 +96,13 @@ impl Checker<'_> {
         };
         let Some(def) = owner else {
             let shown = self.show(self_ty);
-            self.error(i.span, format!("`{shown}` keeps its own operators: a built-in type can't implement `{iface}` (spec 2.16)"));
+            self.error(i.span, Code::Operators, format!("`{shown}` keeps its own operators: a built-in type can't implement `{iface}` (spec 2.16)"));
             return true;
         };
         let given: Vec<Ty> = args.iter().map(|a| self.lower(a, Some(self_ty))).collect();
         if iface == "Compare" {
             let [other, out] = given.as_slice() else {
-                self.error(i.span, "`Compare` is written `Compare<Other, Result>`: `Compare<Float, Bool>` (spec 2.16)");
+                self.error(i.span, Code::Style, "`Compare` is written `Compare<Other, Result>`: `Compare<Float, Bool>` (spec 2.16)");
                 return true;
             };
             for m in ["lt", "le", "gt", "ge"] {
@@ -120,7 +121,7 @@ impl Checker<'_> {
                 (other.clone(), out.clone())
             }
             _ => {
-                self.error(i.span, format!("`{iface}` takes too many type arguments: `{iface}`, `{iface}<Other>` or `{iface}<Other, Result>` (spec 2.16)"));
+                self.error(i.span, Code::Arguments, format!("`{iface}` takes too many type arguments: `{iface}`, `{iface}<Other>` or `{iface}<Other, Result>` (spec 2.16)"));
                 return true;
             }
         };
@@ -156,6 +157,7 @@ impl Checker<'_> {
             let Some(sig) = self.methods.get(&def).and_then(|m| m.get(&name)).cloned() else {
                 self.error(
                     span,
+                    Code::TypeMismatch,
                     format!("`{ty}` says it implements `{iface}`, so it needs the method `{want}`"),
                 );
                 continue;
@@ -170,6 +172,7 @@ impl Checker<'_> {
             if !fits {
                 self.error(
                     span,
+                    Code::TypeMismatch,
                     format!("`{ty}.{method}` must be `{want}` for `{iface}` (spec 2.16)"),
                 );
                 continue;
@@ -179,12 +182,12 @@ impl Checker<'_> {
                 .and_then(|d| self.fn_uses.get(&d))
                 .is_some_and(|u| !u.is_empty());
             if sig.errors.is_some() || !sig.uses.is_empty() || uses {
-                self.error(span, format!("`{ty}.{method}` gives an operator, so it can't use capabilities (`uses`) or fail (`!`): an operator never touches the outside world or fails (spec 2.16)"));
+                self.error(span, Code::Operators, format!("`{ty}.{method}` gives an operator, so it can't use capabilities (`uses`) or fail (`!`): an operator never touches the outside world or fails (spec 2.16)"));
             }
         }
         for (def, span) in both {
             let ty = self.res.defs[def].name.clone();
-            self.error(span, format!("`{ty}` has both `Comparable` and `Compare`, so `<` would have two meanings: keep one (spec 2.16)"));
+            self.error(span, Code::Operators, format!("`{ty}` has both `Comparable` and `Compare`, so `<` would have two meanings: keep one (spec 2.16)"));
         }
         let mut more: Vec<_> = self.more_impls.keys().copied().collect();
         more.sort();
@@ -215,7 +218,7 @@ impl Checker<'_> {
                 return None;
             }
             let ty = self.show(lt);
-            self.error(l.span, format!("a distinct type has no `{}`: work on `.value` and make a new one, as in `{ty}(n.value + 1)` (spec 2.21)", op.as_str()));
+            self.error(l.span, Code::TypeMismatch, format!("a distinct type has no `{}`: work on `.value` and make a new one, as in `{ty}(n.value + 1)` (spec 2.21)", op.as_str()));
             self.value(r, None);
             return Some(Ty::Error);
         }
@@ -231,6 +234,7 @@ impl Checker<'_> {
             let (ty, iface) = (self.show(lt), interface_of(method));
             self.error(
                 l.span,
+                Code::Operators,
                 format!(
                     "`{ty}` has no `{}`: give it one by implementing `{iface}` (spec 2.16)",
                     op.as_str()
@@ -252,6 +256,7 @@ impl Checker<'_> {
                 let takes = self.shown_impls(&impls, &subst);
                 self.error(
                     r.span,
+                    Code::TypeMismatch,
                     format!(
                         "`{ty}` has `{}` for {takes} on the right, and this is {} (spec 2.16)",
                         op.as_str(),
@@ -291,6 +296,7 @@ impl Checker<'_> {
             let op = if method == "neg" { "-" } else { "~" };
             self.error(
                 x.span,
+                Code::Operators,
                 format!("`{ty}` has no `{op}`: give it one by implementing `{iface}` (spec 2.16)"),
             );
             return Some(Ty::Error);
@@ -315,7 +321,7 @@ impl Checker<'_> {
         };
         if !matches!(result, Ty::Error) && self.inf.resolve(&result) != self.inf.resolve(t) {
             let (got, want) = (self.show(&result), self.show(t));
-            self.error(target.span, format!("`{}=` gives a `{got}` here, which can't be stored in this `{want}`: write `x = x {} v` into a new variable", op.as_str(), op.as_str()));
+            self.error(target.span, Code::TypeMismatch, format!("`{}=` gives a `{got}` here, which can't be stored in this `{want}`: write `x = x {} v` into a new variable", op.as_str(), op.as_str()));
         }
         if let Some(m) = self.user_ops.remove(&(target.span.start, value.span.end)) {
             self.user_assigns
@@ -345,7 +351,7 @@ impl Checker<'_> {
         };
         if own {
             let (ty, op) = (self.show(&rt), op.as_str());
-            self.error(r.span, format!("`{ty}` goes on the left of `{op}`: write `x {op} n`, not `n {op} x` (spec 2.16)"));
+            self.error(r.span, Code::Operators, format!("`{ty}` goes on the left of `{op}`: write `x {op} n`, not `n {op} x` (spec 2.16)"));
         } else {
             self.mismatch(r, lt, &rt);
         }
@@ -365,6 +371,7 @@ impl Checker<'_> {
         };
         self.error(
             e.span,
+            Code::Style,
             format!("`{op}` on a `Bool` is written `{word}` (spec 2.16)"),
         );
         true

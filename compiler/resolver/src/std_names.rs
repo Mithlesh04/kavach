@@ -7,7 +7,7 @@
 
 use crate::resolver::Resolver;
 use crate::{DefId, DefKind};
-use kavach_ast::Ident;
+use kavach_ast::{Code, Ident};
 use std::collections::HashMap;
 
 impl Resolver {
@@ -96,6 +96,7 @@ impl Resolver {
             let last = module.last().copied().unwrap_or("std");
             self.error(
                 n.span,
+                Code::UnknownName,
                 format!(
                     "`{}` can't be named alone: write `use {}` and `{last}.{}` (spec 14.1)",
                     n.name,

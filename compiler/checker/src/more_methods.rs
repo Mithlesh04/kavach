@@ -8,6 +8,7 @@
 use crate::builtins::MethodSig;
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 
 use crate::stdlib::number;
 
@@ -20,7 +21,11 @@ impl Checker<'_> {
         span: kavach_ast::Span,
     ) -> Ty {
         if !args.is_empty() {
-            self.error(span, "`as_list` takes no arguments: `b.as_list<Float32>()`");
+            self.error(
+                span,
+                Code::Arguments,
+                "`as_list` takes no arguments: `b.as_list<Float32>()`",
+            );
         }
         match self.fixed_number(generics, span, "as_list", "b.as_list<Float32>()") {
             Ty::Error => Ty::Error,
@@ -93,7 +98,11 @@ impl Checker<'_> {
         let item = match generics {
             [g] => self.lower(g, None),
             _ => {
-                self.error(span, format!("write the type of the numbers: `{how}`"));
+                self.error(
+                    span,
+                    Code::Check,
+                    format!("write the type of the numbers: `{how}`"),
+                );
                 return Ty::Error;
             }
         };
@@ -102,7 +111,7 @@ impl Checker<'_> {
         if !fixed && !matches!(item, Ty::Error) {
             self.error(
                 span,
-                format!("`{name}` reads numbers of a fixed size: `Int8`, `Int16`, `Int32`, `Int`, `UInt8`, `UInt16`, `UInt32`, `UInt64`, `Float32` or `Float`"),
+                Code::TypeMismatch, format!("`{name}` reads numbers of a fixed size: `Int8`, `Int16`, `Int32`, `Int`, `UInt8`, `UInt16`, `UInt32`, `UInt64`, `Float32` or `Float`"),
             );
             return Ty::Error;
         }

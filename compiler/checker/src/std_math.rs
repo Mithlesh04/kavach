@@ -8,7 +8,8 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Arg, Span};
+use kavach_ast::{Arg, Code, Span};
+use kavach_resolver::DefId;
 
 type Signature = (Vec<(String, Ty, bool)>, Ty);
 
@@ -112,10 +113,19 @@ impl Checker<'_> {
         if !literal && !crate::stdlib::number(&resolved) && resolved != Ty::Error {
             self.error(
                 span,
+                Code::Arguments,
                 format!("`math.{name}` takes numbers, as the method `{name}` does (spec 14.2)"),
             );
             return Some(Ty::Error);
         }
         Some(t)
+    }
+
+    /// `module.name` for a constant, such as `math.pi`.
+    pub(crate) fn std_constant(&mut self, module_def: DefId, name: &str) -> Option<Ty> {
+        match (self.std_modules.get(&module_def)?.as_str(), name) {
+            ("math", "pi" | "e" | "tau" | "inf" | "nan") => Some(Ty::Prim(Prim::Float)),
+            _ => None,
+        }
     }
 }

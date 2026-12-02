@@ -7,6 +7,7 @@
 
 use crate::checker::{Checker, FieldInfo, Shape};
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
 
@@ -31,7 +32,11 @@ impl Checker<'_> {
                 let parts: Vec<Ty> = items.iter().map(|_| self.fresh()).collect();
                 if !self.inf.unify(ty, &Ty::Tuple(parts.clone())) {
                     let shown = self.show(ty);
-                    self.error(p.span, format!("this tuple pattern can't match `{shown}`"));
+                    self.error(
+                        p.span,
+                        Code::TypeMismatch,
+                        format!("this tuple pattern can't match `{shown}`"),
+                    );
                 }
                 for (item, t) in items.iter().zip(&parts) {
                     self.bind(item, t);
@@ -43,6 +48,7 @@ impl Checker<'_> {
                     let shown = self.show(ty);
                     self.error(
                         p.span,
+                        Code::Check,
                         format!(
                             "`none` only matches an optional value, and `{shown}` is never `none`"
                         ),
@@ -54,6 +60,7 @@ impl Checker<'_> {
             PatternKind::List { .. } | PatternKind::Record(_) => {
                 self.error(
                     p.span,
+                    Code::WrongPlace,
                     "list and record patterns go in `const` and `let` (spec 1.12)",
                 );
             }
@@ -65,6 +72,7 @@ impl Checker<'_> {
                     _ => {
                         self.error(
                             p.span,
+                            Code::CanFail,
                             "`ok(…)` and `err(…)` only match a call that can fail",
                         );
                         self.bind(inner, &Ty::Error);
@@ -102,6 +110,7 @@ impl Checker<'_> {
                 .collect();
             self.error(
                 name.span,
+                Code::Variant,
                 format!(
                     "`{}` is a variant of several types: write {}",
                     name.name,
@@ -195,6 +204,7 @@ impl Checker<'_> {
             let union = self.def_name(of).to_string();
             self.error(
                 p.span,
+                Code::Check,
                 format!(
                     "an `Error` can hold any error type: write `{union}.{}`",
                     last.name
@@ -209,6 +219,7 @@ impl Checker<'_> {
             let union = self.def_name(of).to_string();
             self.error(
                 p.span,
+                Code::Variant,
                 format!(
                     "`{}` is a variant of `{union}`, but this value is `{shown}`",
                     last.name
@@ -237,6 +248,7 @@ impl Checker<'_> {
                 None => {
                     self.error(
                         fp.pattern.span,
+                        Code::UnknownName,
                         format!("`{}` has no such field", last.name),
                     );
                     self.bind(&fp.pattern, &Ty::Error);
@@ -354,6 +366,7 @@ impl Checker<'_> {
                         let shown = self.show(&other);
                         self.error(
                             value.span,
+                            Code::TypeMismatch,
                             format!("`if let` needs an optional value, but this is `{shown}`"),
                         );
                         Ty::Error
@@ -408,6 +421,7 @@ impl Checker<'_> {
                 let help = self.branches_help(&a, &b);
                 self.error(
                     e.span,
+                    Code::TypeMismatch,
                     format!("the branches give different types: `{a}` and `{b}`{help}"),
                 );
                 return Ty::Error;

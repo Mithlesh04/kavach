@@ -9,7 +9,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Span, TypeExpr};
+use kavach_ast::{Code, Span, TypeExpr};
 
 type Signature = (Vec<(String, Ty, bool)>, Ty);
 
@@ -27,6 +27,7 @@ impl Checker<'_> {
         let Some(t) = generics.first().map(|g| self.lower(g, None)) else {
             self.error(
                 span,
+                Code::TypeMismatch,
                 format!("`matrix.{name}` needs its item type: `matrix.{name}<T>(…)`"),
             );
             return Some((Vec::new(), Ty::Error));
@@ -46,7 +47,7 @@ impl Checker<'_> {
         if module != "matrix" || file.starts_with("std.") {
             return false;
         }
-        self.error(span, "`std.matrix` is gone: use `std.tensor`, where a matrix is a `Tensor<T, dims: 2>` (spec 2.17)");
+        self.error(span, Code::UnknownName, "`std.matrix` is gone: use `std.tensor`, where a matrix is a `Tensor<T, dims: 2>` (spec 2.17)");
         true
     }
 }

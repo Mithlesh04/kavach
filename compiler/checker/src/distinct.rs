@@ -9,7 +9,7 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::{Prim, Ty};
-use kavach_ast::{File, ItemKind, TypeDecl, TypeKind};
+use kavach_ast::{Code, File, ItemKind, TypeDecl, TypeKind};
 use kavach_resolver::DefId;
 
 /// Whether a distinct type may hold a value of type `t`: a built-in
@@ -41,14 +41,14 @@ impl Checker<'_> {
         self.distinct.insert(def);
         let name = &t.name.name;
         if !t.generics.is_empty() {
-            self.error(t.name.span, format!("a distinct type has no type parameters: declare one for each type it holds, as `type {name} = distinct Int` (spec 2.21)"));
+            self.error(t.name.span, Code::Arguments, format!("a distinct type has no type parameters: declare one for each type it holds, as `type {name} = distinct Int` (spec 2.21)"));
         }
         if let Some(i) = t.implements.first() {
-            self.error(i.span, format!("a distinct type implements no interfaces yet: use `{name}.value` where one is needed (spec 2.21)"));
+            self.error(i.span, Code::Check, format!("a distinct type implements no interfaces yet: use `{name}.value` where one is needed (spec 2.21)"));
         }
         if !can_hold(held) && !matches!(held, Ty::Error) {
             let shown = self.show(held);
-            self.error(t.name.span, format!("a distinct type holds a built-in number, `Bool`, `Char` or `String`, not `{shown}`: for more, declare a record (spec 2.21)"));
+            self.error(t.name.span, Code::TypeMismatch, format!("a distinct type holds a built-in number, `Bool`, `Char` or `String`, not `{shown}`: for more, declare a record (spec 2.21)"));
         }
     }
 
@@ -81,7 +81,7 @@ impl Checker<'_> {
                 .and_then(|s| self.res.uses.get(&s.span.start));
             if def.is_some_and(|d| self.distinct.contains(d)) {
                 let shown = &path.segments[path.segments.len() - 1].name;
-                self.error(e.target.span, format!("a distinct type has no methods yet: write a function that takes a `{shown}` (spec 2.21)"));
+                self.error(e.target.span, Code::NoMethod, format!("a distinct type has no methods yet: write a function that takes a `{shown}` (spec 2.21)"));
             }
         }
     }

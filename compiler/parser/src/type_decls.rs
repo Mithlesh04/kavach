@@ -6,6 +6,7 @@
 //! with fields, invariants and methods (spec 2.4-2.6, 7.3).
 
 use crate::parser::{Parser, keyword_as_name};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_lexer::{Keyword, TokenKind};
 
@@ -69,7 +70,7 @@ impl Parser<'_> {
         } else if self.at(&TokenKind::LBrace) {
             TypeBody::Record(self.record_body())
         } else {
-            self.error_here("expected `=` and variants, or `{` and fields");
+            self.error_here(Code::Syntax, "expected `=` and variants, or `{` and fields");
             TypeBody::Union(Vec::new())
         };
         TypeDecl {
@@ -177,7 +178,7 @@ impl Parser<'_> {
                         StrPart::Text(t) => text.push_str(&t),
                         StrPart::Expr(_) => {
                             let span = self.span_from(start);
-                            self.error(span, "a variant's text is fixed when compiling: write it without `{…}` (spec 2.6)");
+                            self.error(span, Code::Syntax, "a variant's text is fixed when compiling: write it without `{…}` (spec 2.6)");
                             return None;
                         }
                     }
@@ -185,7 +186,10 @@ impl Parser<'_> {
                 Some(VariantValue::Text(text))
             }
             _ => {
-                self.error_here("expected a whole number or text in quotes for the variant");
+                self.error_here(
+                    Code::Syntax,
+                    "expected a whole number or text in quotes for the variant",
+                );
                 None
             }
         }
@@ -203,7 +207,7 @@ impl Parser<'_> {
         let name = name_for(&text);
         self.error(
             span,
-            format!(
+            Code::Syntax, format!(
                 "`{text}` is not a variant name: a name is one word, with no dots or spaces. To keep this text, write `{name} = \"{text}\"` (spec 2.6)"
             ),
         );
@@ -227,7 +231,7 @@ impl Parser<'_> {
         let name = name_for(&text);
         self.error(
             span,
-            format!(
+            Code::Syntax, format!(
                 "a variant is a name, not text: to keep the text, write `{name} = \"{text}\"` (spec 2.6)"
             ),
         );
@@ -256,7 +260,7 @@ impl Parser<'_> {
                     "`{}?` already makes the field optional: write the type without `?`",
                     name.name
                 );
-                self.error(ty.span, message);
+                self.error(ty.span, Code::Syntax, message);
             } else {
                 let span = ty.span;
                 ty = TypeExpr {
@@ -269,7 +273,7 @@ impl Parser<'_> {
                     "`{0}?` is `none` when left out: for another default, write `{0}: T? = …`",
                     name.name
                 );
-                self.error(d.span, message);
+                self.error(d.span, Code::Syntax, message);
             }
             default = Some(Expr {
                 kind: ExprKind::None,
@@ -328,8 +332,10 @@ impl Parser<'_> {
                         _ => None,
                     };
                     match keyword {
-                        Some(k) => p.error_here(keyword_as_name(k, "a field name")),
-                        None => p.error_here("expected a field, a method or an invariant"),
+                        Some(k) => p.error_here(Code::Syntax, keyword_as_name(k, "a field name")),
+                        None => {
+                            p.error_here(Code::Syntax, "expected a field, a method or an invariant")
+                        }
                     }
                     p.recover_line();
                 }

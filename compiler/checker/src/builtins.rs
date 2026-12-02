@@ -7,7 +7,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Arg, Span, TypeExpr};
+use kavach_ast::{Arg, Code, Span, TypeExpr};
 
 pub(crate) struct MethodSig {
     pub(crate) params: Vec<Ty>,
@@ -39,7 +39,7 @@ impl Checker<'_> {
         }
         if let (true, Some((_, cap))) = (self.in_contract, IMPURE.iter().find(|(f, _)| *f == name))
         {
-            self.error(span, format!("a contract can't call `{name}`: it uses {cap}, and contracts must be pure (spec 7.5)"));
+            self.error(span, Code::Contract, format!("a contract can't call `{name}`: it uses {cap}, and contracts must be pure (spec 7.5)"));
         }
         if let Some(t) = self.sized_call(name, generics, args, span, expected) {
             return t;
@@ -50,7 +50,11 @@ impl Checker<'_> {
         let string = Ty::Prim(Prim::String);
         let one = |c: &mut Self, ty: Option<Ty>| -> Ty {
             if args.len() != 1 {
-                c.error(span, format!("`{name}` takes one argument"));
+                c.error(
+                    span,
+                    Code::Arguments,
+                    format!("`{name}` takes one argument"),
+                );
             }
             match (args.first(), ty) {
                 (Some(a), Some(t)) => c.check_expect(&a.value, &t),
@@ -82,7 +86,11 @@ impl Checker<'_> {
             // A hook's id (spec 3.11); `hooks.rs` checks where.
             "site_id" => {
                 if !args.is_empty() {
-                    self.error(span, "`site_id()` takes no arguments (spec 3.11)");
+                    self.error(
+                        span,
+                        Code::Arguments,
+                        "`site_id()` takes no arguments (spec 3.11)",
+                    );
                 }
                 Ty::Prim(Prim::Int)
             }
@@ -102,6 +110,7 @@ impl Checker<'_> {
                     None => {
                         self.error(
                             span,
+                            Code::Check,
                             "write the type of the values: `Channel<T>(capacity: n)`",
                         );
                         Ty::Error
@@ -113,6 +122,7 @@ impl Checker<'_> {
                     }
                     _ => self.error(
                         span,
+                        Code::Arguments,
                         "a channel takes its capacity: `Channel<T>(capacity: n)`",
                     ),
                 }
@@ -142,7 +152,7 @@ impl Checker<'_> {
                 if !module.starts_with("std.") {
                     self.error(
                         span,
-                        "`log_write` is for `std.log`: log an event with `log.info(event)` (spec 14.12)",
+                        Code::WrongPlace, "`log_write` is for `std.log`: log an event with `log.info(event)` (spec 14.12)",
                     );
                 }
                 let int = Ty::Prim(Prim::Int);
@@ -152,7 +162,11 @@ impl Checker<'_> {
                         self.check_expect(&line.value, &string);
                         self.value(&event.value, None);
                     }
-                    _ => self.error(span, "`log_write` takes a level, a line and the event"),
+                    _ => self.error(
+                        span,
+                        Code::Arguments,
+                        "`log_write` takes a level, a line and the event",
+                    ),
                 }
                 Ty::Unit
             }
@@ -163,6 +177,7 @@ impl Checker<'_> {
                 if !module.starts_with("std.") {
                     self.error(
                         span,
+                        Code::WrongPlace,
                         "`test_random` is for `std.test`: make values from a `Gen` (spec 14.7)",
                     );
                 }
@@ -171,7 +186,11 @@ impl Checker<'_> {
                     [n] => {
                         self.check_expect(&n.value, &int);
                     }
-                    _ => self.error(span, "`test_random` takes the largest number it may give"),
+                    _ => self.error(
+                        span,
+                        Code::Arguments,
+                        "`test_random` takes the largest number it may give",
+                    ),
                 }
                 int
             }
@@ -181,11 +200,11 @@ impl Checker<'_> {
                 if !module.starts_with("std.") {
                     self.error(
                         span,
-                        "`random_bits` is for `std.random`: use `random.int(from, until)` and the others (spec 14.15)",
+                        Code::WrongPlace, "`random_bits` is for `std.random`: use `random.int(from, until)` and the others (spec 14.15)",
                     );
                 }
                 if !args.is_empty() {
-                    self.error(span, "`random_bits` takes no arguments");
+                    self.error(span, Code::Arguments, "`random_bits` takes no arguments");
                 }
                 Ty::Prim(Prim::Int)
             }
@@ -195,7 +214,7 @@ impl Checker<'_> {
                 if !module.starts_with("std.") {
                     self.error(
                         span,
-                        "`random_ints` is for `std.tensor`: use `tensor.random_int(shape, from, until)` (spec 14.33)",
+                        Code::WrongPlace, "`random_ints` is for `std.tensor`: use `tensor.random_int(shape, from, until)` (spec 14.33)",
                     );
                 }
                 let int = Ty::Prim(Prim::Int);
@@ -205,7 +224,11 @@ impl Checker<'_> {
                             self.check_expect(&a.value, &int);
                         }
                     }
-                    _ => self.error(span, "`random_ints` takes how many, `from` and `until`"),
+                    _ => self.error(
+                        span,
+                        Code::Arguments,
+                        "`random_ints` takes how many, `from` and `until`",
+                    ),
                 }
                 Ty::List(Box::new(int))
             }
@@ -249,6 +272,7 @@ impl Checker<'_> {
                     };
                     self.error(
                         span,
+                        Code::TypeMismatch,
                         format!("`{name}` can't be called like a function{how} (spec 2.2)"),
                     );
                     Ty::Error
@@ -274,7 +298,11 @@ impl Checker<'_> {
                 }
                 Some(n) if n.name == "sep" || n.name == "end" => {
                     if given.contains(&n.name.as_str()) {
-                        self.error(n.span, format!("`{}` is given twice", n.name));
+                        self.error(
+                            n.span,
+                            Code::Duplicate,
+                            format!("`{}` is given twice", n.name),
+                        );
                     }
                     given.push(&n.name);
                     self.check_expect(&a.value, &Ty::Prim(Prim::String));
@@ -282,7 +310,7 @@ impl Checker<'_> {
                 Some(n) => {
                     self.error(
                         n.span,
-                        format!(
+                        Code::Arguments, format!(
                             "`{name}` has no parameter `{}`: it takes values, then `sep:` and `end:` (spec 1.10)",
                             n.name
                         ),

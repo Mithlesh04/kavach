@@ -7,6 +7,7 @@
 //! Which variables hold one is in `secret_flow.rs`.
 
 use crate::checker::Checker;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 
@@ -63,7 +64,7 @@ impl Checker<'_> {
     /// variable's secrecy is known when it is a variable (`secret_flow.rs`).
     pub(crate) fn report_secret(&mut self, hit: Hit, message: String) {
         match hit.var {
-            None => self.error(hit.span, message),
+            None => self.error(hit.span, Code::Secret, message),
             Some(def) => self.secret_flow.reaches.push((def, hit.span, message)),
         }
     }

@@ -8,6 +8,7 @@
 //! written, which the interpreter and KIR give the hook as its id.
 
 use crate::checker::Checker;
+use kavach_ast::Code;
 use kavach_ast::visit::{VisitMut, walk_block, walk_expr, walk_fn, walk_item, walk_stmt};
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
@@ -105,7 +106,7 @@ impl Walk<'_, '_> {
         match &mut item.kind {
             ItemKind::Fn(f) => {
                 if f.is_hook && f.name.name == "main" {
-                    self.c.error(f.name.span, "`hook` is only for functions the program calls, and the system calls `main` (spec 3.11)");
+                    self.c.error(f.name.span, Code::WrongPlace, "`hook` is only for functions the program calls, and the system calls `main` (spec 3.11)");
                 }
                 self.function(f);
             }
@@ -154,18 +155,18 @@ impl VisitMut for Walk<'_, '_> {
             ExprKind::Call { callee, args, .. } => match &callee.kind {
                 ExprKind::Name(id) if self.is_hook(id) => {
                     match self.under {
-                        Some((place, help)) => self.c.error(id.span, format!("`{}` is a hook, so it can't be called {place}: a hook's call runs every time the code around it runs (spec 3.11)\nhelp: {help}", id.name)),
+                        Some((place, help)) => self.c.error(id.span, Code::WrongPlace, format!("`{}` is a hook, so it can't be called {place}: a hook's call runs every time the code around it runs (spec 3.11)\nhelp: {help}", id.name)),
                         None => self.sites.push((span.start, span.end)),
                     }
                     args.iter_mut().for_each(|a| self.expr(&mut a.value));
                 }
                 ExprKind::Name(id) if self.is_site_id(id) && !in_hook => {
-                    self.c.error(id.span, "`site_id()` is only for a hook's own body (spec 3.11)\nhelp: mark the function `hook fn`; for a lambda inside a hook, keep the id in a `const` first");
+                    self.c.error(id.span, Code::WrongPlace, "`site_id()` is only for a hook's own body (spec 3.11)\nhelp: mark the function `hook fn`; for a lambda inside a hook, keep the id in a `const` first");
                     walk_expr(self, e);
                 }
                 _ => walk_expr(self, e),
             },
-            ExprKind::Name(id) if self.is_hook(id) => self.c.error(id.span, format!("`{}` is a hook, so it can't be a function value: a value could be called in a loop (spec 3.11)", id.name)),
+            ExprKind::Name(id) if self.is_hook(id) => self.c.error(id.span, Code::WrongPlace, format!("`{}` is a hook, so it can't be a function value: a value could be called in a loop (spec 3.11)", id.name)),
             ExprKind::If {
                 cond,
                 then,

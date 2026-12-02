@@ -10,6 +10,7 @@
 
 use crate::resolver::Resolver;
 use crate::{DefId, Diagnostic};
+use kavach_ast::Code;
 use kavach_ast::*;
 use std::collections::{HashMap, HashSet};
 
@@ -103,6 +104,7 @@ impl Resolver {
                 };
                 if !used.contains(id) {
                     found.push(Diagnostic {
+                        code: Code::Unused,
                         message: format!(
                             "`{name}` is never used: remove it, or name it `_{name}` if it must stay"
                         ),

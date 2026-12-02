@@ -9,6 +9,7 @@
 use crate::DefKind;
 use crate::prelude::LIMIT_FUNCTIONS;
 use crate::resolver::Resolver;
+use kavach_ast::Code;
 use kavach_ast::*;
 use std::collections::{HashMap, HashSet};
 
@@ -40,6 +41,7 @@ impl Resolver {
                             if own.contains_key(&v.name.name) {
                                 self.error(
                                     v.name.span,
+                                    Code::Check,
                                     format!(
                                         "`{}` is already a variant of `{}`",
                                         v.name.name, t.name.name
@@ -204,7 +206,7 @@ impl Resolver {
                 (Some(ty), Some(i), Some(own)) => self.extend_params.push((own, ty, i)),
                 _ => self.error(
                     g.name.span,
-                    format!("`{}` isn't one of the type's parameters: write it in the type, as `extend<{0}> App<{0}>` (spec 2.5)", g.name.name),
+                    Code::Arguments, format!("`{}` isn't one of the type's parameters: write it in the type, as `extend<{0}> App<{0}>` (spec 2.5)", g.name.name),
                 ),
             }
         }
@@ -247,7 +249,7 @@ impl Resolver {
         if !fits {
             self.error(
                 e.target.span,
-                "an extend of a list, dict, set or ring names each item type, so its methods work for every one: write `extend<T> [T]`, `extend<K, V> {K: V}`, `extend<T> Set<T>` or `extend<T> Ring<T>` (spec 2.5)".to_string(),
+                Code::WrongPlace, "an extend of a list, dict, set or ring names each item type, so its methods work for every one: write `extend<T> [T]`, `extend<K, V> {K: V}`, `extend<T> Set<T>` or `extend<T> Ring<T>` (spec 2.5)".to_string(),
             );
         }
     }
@@ -369,6 +371,7 @@ impl Resolver {
             if !seen.insert(f.name.name.clone()) {
                 self.error(
                     f.name.span,
+                    Code::Check,
                     format!("the field `{}` is declared twice", f.name.name),
                 );
             }

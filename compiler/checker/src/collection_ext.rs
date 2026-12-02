@@ -7,6 +7,7 @@
 
 use crate::checker::{Checker, FnSig};
 use crate::ty::Ty;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 use std::collections::HashMap;
@@ -82,6 +83,7 @@ impl Checker<'_> {
                     .unwrap_or(Span { start: 0, end: 0 });
                 self.error(
                     span,
+                    Code::Duplicate,
                     format!(
                         "`{}` already has a method `{name}`: give yours another name (spec 2.5)",
                         self.show(target)

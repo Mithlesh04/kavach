@@ -65,7 +65,7 @@ Cargo forbids cycles, so there are none. Four edges are surprising:
 - **Lexer, parser, resolver.** Each has one job. Parser recovery is simple and clear (section 3). The resolver names `std.` only to treat the standard library's modules specially (5 places). These stages are fine.
 - **Checker.** The checker decides a lot, but records only part of it: the types, by span (`expr_types: HashMap<(u32, u32), Ty>`), plus about 25 other tables. It does not record which method a call resolves to, where a value is wrapped in an optional or boxed into an interface, or the order operands run in. Later stages work these out again (section 2).
 - **Driver.** The driver does three jobs in one crate:
-  - **pipeline:** `lib.rs`, `std_modules.rs`, `std_table.rs`, `codes.rs`, `limits.rs`;
+  - **pipeline:** `lib.rs`, `std_modules.rs`, `std_table.rs`, `limits.rs`;
   - **packages and config:** `deps`, `git_fetch`, `lock_file`, `workspace`, `grants`, `fetch_checks`, `config`, `run_config`, `agent_config` (about 1,800 lines);
   - **rewriting the tree.** `variants::name_variants` runs before the resolver. `project::unqualify` runs between the resolver and the checker. After the checker, `operators`, `indexing`, `tensors`, `tables` and `frozen` change both the tree and the checker's tables (`lib.rs:293-311`).
 
@@ -151,7 +151,7 @@ What is missing:
 - **Most compile-error tests don't check the message.** The conformance runner checks only `has_errors()` for the 630 compile-error tests (`conformance.rs:96-99`). A test passes even if it fails for the wrong reason, such as a typo that makes a syntax error.
 - **The checker's `spec_sync` checks only the line.** It requires every error to be on the first `// error:` line (`checker/tests/spec_sync.rs:60-74`). It doesn't check how many errors there are, so two errors on the marked line pass. It doesn't compare the text after `// error:`. And it skips project folders (lines 14-16).
 - **Nothing removes duplicate messages.** The resolver's and the checker's messages are joined and sorted (`lib.rs:330-406`), with no step that drops a repeat. Whether repeats happen today is not measured.
-- **Message codes come from wording.** `codes.rs` picks a message's stable code (spec 13.6) by looking for words in its text, first match winning. Rewording a message can change its code without anyone noticing. `driver/tests/codes.rs` checks only that the first error of each test has some known code.
+- **Message codes come from wording.** `codes.rs` picks a message's stable code (spec 13.6) by looking for words in its text, first match winning. Rewording a message can change its code without anyone noticing. `driver/tests/codes.rs` checks only that the first error of each test has some known code. **Done 2026-12-02** (R6).
 
 So "one mistake, one message" is followed in the code, but no test holds it in place. The cheapest strong check is to use the markers the tests already carry (cheap fix 2).
 
@@ -292,6 +292,7 @@ Inlining and `unrecurse` change frame sizes, so a program near the stack limit c
 - *Cost:* 2–3 weeks (at least 440 calls that make a message in the parser, resolver and checker).
 - *Risk:* low.
 - *Unblocks:* stable codes (spec 13.6) and tests per code.
+- **Done 2026-12-02** ([decision 0165](../decisions/0165-message-codes-carried-by-the-message.md)): `Code` in `kavach-lexer`, a `code` field on `LexError`, `SyntaxError` and `Diagnostic`, and every function that makes a message takes it. The word table is gone. Before it went, a check compared both codes over every conformance test and the compiler crates' tests: no message changed its code.
 
 **R7. Incremental compilation** (after R1).
 - *What:* file-relative spans, the standard library's tree cached, modules checked against interface summaries, and per-function object caches.

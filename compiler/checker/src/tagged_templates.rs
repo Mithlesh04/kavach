@@ -10,6 +10,7 @@
 use crate::checker::{Checker, Shape};
 use crate::literals::LiteralTag;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
 
@@ -50,10 +51,10 @@ impl Checker<'_> {
                 && sig.generics.is_empty()
         });
         if !fits {
-            self.error(p.span, format!("`{}` writes the n-th parameter of `{}` literals: it must be `fn {}(n: Int) -> String`, with no `!` and no `uses`, as it runs while the program is compiled (spec 10.15)", p.name, l.name.name, p.name));
+            self.error(p.span, Code::Capability, format!("`{}` writes the n-th parameter of `{}` literals: it must be `fn {}(n: Int) -> String`, with no `!` and no `uses`, as it runs while the program is compiled (spec 10.15)", p.name, l.name.name, p.name));
         }
         if self.params_item(&tag.ty).is_none() {
-            self.error(p.span, format!("a tag with `param` makes a record with a field `params: [P]`, which holds the values of its `{{…}}` in order: `{}` has none (spec 10.15)", self.show(&tag.ty)));
+            self.error(p.span, Code::Check, format!("a tag with `param` makes a record with a field `params: [P]`, which holds the values of its `{{…}}` in order: `{}` has none (spec 10.15)", self.show(&tag.ty)));
         }
     }
 
@@ -86,7 +87,7 @@ impl Checker<'_> {
                 None => {
                     self.value(x, None);
                     if tag.param.is_none() {
-                        self.error(x.span, format!("`{name}` takes no parameters, so a `{{…}}` can't go in its text: its `literal` names no `param` function. Write `\\{{` for a brace (spec 10.15)"));
+                        self.error(x.span, Code::Arguments, format!("`{name}` takes no parameters, so a `{{…}}` can't go in its text: its `literal` names no `param` function. Write `\\{{` for a brace (spec 10.15)"));
                     }
                     ParamConv::Same
                 }
@@ -137,10 +138,10 @@ impl Checker<'_> {
                     name: variant.clone(),
                 };
             }
-            [] => self.error(x.span, format!("this `{shown}` doesn't convert to `{want}`, the type of `{name}`'s parameters: give a `{want}`, or a value that one of its variants holds as its only field (spec 10.15)")),
+            [] => self.error(x.span, Code::Arguments, format!("this `{shown}` doesn't convert to `{want}`, the type of `{name}`'s parameters: give a `{want}`, or a value that one of its variants holds as its only field (spec 10.15)")),
             _ => {
                 let names: Vec<String> = fits.iter().map(|(_, v)| format!("`{want}.{v}`")).collect();
-                self.error(x.span, format!("this `{shown}` fits more than one variant of `{want}` ({}): give the `{want}` itself (spec 10.15)", names.join(", ")));
+                self.error(x.span, Code::Check, format!("this `{shown}` fits more than one variant of `{want}` ({}): give the `{want}` itself (spec 10.15)", names.join(", ")));
             }
         }
         ParamConv::Same

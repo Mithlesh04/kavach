@@ -7,6 +7,7 @@
 
 use crate::DefKind;
 use crate::resolver::Resolver;
+use kavach_ast::Code;
 use kavach_ast::*;
 
 impl Resolver {
@@ -31,35 +32,46 @@ impl Resolver {
         {
             root = base;
         }
-        let message = match &root.kind {
-            ExprKind::SelfValue => {
-                "`self` can't change: return an updated copy with `with` instead".to_string()
-            }
+        let (code, message) = match &root.kind {
+            ExprKind::SelfValue => (
+                Code::CannotChange,
+                "`self` can't change: return an updated copy with `with` instead".to_string(),
+            ),
             ExprKind::Name(ident) => match self.res.def_at(ident.span.start).map(|d| d.kind) {
                 Some(DefKind::Local { mutable: true }) | None => return,
                 Some(DefKind::Local { .. })
                     if (self.res.uses.get(&ident.span.start))
                         .is_some_and(|d| self.taken.contains(d)) =>
                 {
-                    format!(
-                        "`{}` is a name a `for` or `match` takes, so it can't change: work out the new value in a `let` of its own (spec 4.4)",
-                        ident.name
+                    (
+                        Code::CannotChange,
+                        format!(
+                            "`{}` is a name a `for` or `match` takes, so it can't change: work out the new value in a `let` of its own (spec 4.4)",
+                            ident.name
+                        ),
                     )
                 }
-                Some(DefKind::Local { mutable: false }) => {
+                Some(DefKind::Local { mutable: false }) => (
+                    Code::CannotChange,
                     format!(
                         "`{}` is a `const`, so it can't change: declare it with `let`",
                         ident.name
-                    )
-                }
-                Some(DefKind::Param) => format!(
-                    "`{}` is a parameter, so it can't change: copy it into a `let` first",
-                    ident.name
+                    ),
                 ),
-                Some(_) => format!("`{}` can't be assigned to", ident.name),
+                Some(DefKind::Param) => (
+                    Code::CannotChange,
+                    format!(
+                        "`{}` is a parameter, so it can't change: copy it into a `let` first",
+                        ident.name
+                    ),
+                ),
+                Some(_) => (
+                    Code::TypeMismatch,
+                    format!("`{}` can't be assigned to", ident.name),
+                ),
             },
             _ => return,
         };
-        self.error(root.span, message);
+        self.error(root.span, code, message);
     }
 }

@@ -7,6 +7,7 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 
 const STRING: Ty = Ty::Prim(Prim::String);
@@ -30,7 +31,7 @@ impl Checker<'_> {
                 self.value(x, None);
                 // In a `gpu fn`, the GPU's own message says why (spec 15.1).
                 if !self.in_gpu_fn() {
-                    self.error(e.span, format!("`fail` returns an error, but `{name}` has no `!` in its signature: add `! ErrorType`"));
+                    self.error(e.span, Code::TypeMismatch, format!("`fail` returns an error, but `{name}` has no `!` in its signature: add `! ErrorType`"));
                 }
             }
             None => {}
@@ -57,6 +58,7 @@ impl Checker<'_> {
                 let shown = self.show(&ret);
                 self.error(
                     e.span,
+                    Code::TypeMismatch,
                     format!("`return` needs a value of type `{shown}` here"),
                 );
             }
@@ -74,7 +76,11 @@ impl Checker<'_> {
             Ty::Result(ok, err) => (ok, err),
             Ty::Error => return Ty::Error,
             t => {
-                self.warn(expr.span, "`try` does nothing here: this can't fail");
+                self.warn(
+                    expr.span,
+                    Code::CanFail,
+                    "`try` does nothing here: this can't fail",
+                );
                 return t;
             }
         };
@@ -89,15 +95,15 @@ impl Checker<'_> {
             None if self.in_gpu_fn() => {}
             None if name == "a module constant" => self.error(
                 expr.span,
-                "a module constant can't fail, as it is worked out before `main`: handle the error with `catch` (spec 1.13)",
+                Code::CanFail, "a module constant can't fail, as it is worked out before `main`: handle the error with `catch` (spec 1.13)",
             ),
-            None => self.error(expr.span, format!(
+            None => self.error(expr.span, Code::CanFail, format!(
                 "`try` passes the error on, but `{name}` has no `!` in its signature: add `! {}`, or handle the error with `catch`",
                 self.show(&err)
             )),
             Some(own) if !self.error_fits(&err, &own) => {
                 let (e, o) = (self.show(&err), self.show(&own));
-                self.error(expr.span, format!("`try` can't pass on `{e}`: `{name}` only returns `! {o}`"));
+                self.error(expr.span, Code::CanFail, format!("`try` can't pass on `{e}`: `{name}` only returns `! {o}`"));
             }
             Some(_) => self.lambda_failed = true,
         }
@@ -132,20 +138,21 @@ impl Checker<'_> {
             false => self.opts.unsafe_packages.contains(package),
         };
         if !allowed {
-            self.error(span, "this package doesn't allow `unsafe`: set `unsafe = true` in kavach.toml to use it (spec 6.4)");
+            self.error(span, Code::Unsafe, "this package doesn't allow `unsafe`: set `unsafe = true` in kavach.toml to use it (spec 6.4)");
         }
     }
 }
 
 impl Checker<'_> {
     /// A warning at `span`, unless it is in the standard library.
-    pub(crate) fn warn(&mut self, span: Span, message: &str) {
+    pub(crate) fn warn(&mut self, span: Span, code: Code, message: &str) {
         // Warnings in a dependency are its authors' to fix (spec 10.12).
         let module = &self.res.modules[self.res.module_at(span.start)];
         if module.name.starts_with("std.") || !module.package.is_empty() {
             return;
         }
         self.warnings.push(crate::Diagnostic {
+            code,
             message: message.to_string(),
             span,
         });
@@ -172,7 +179,11 @@ impl Checker<'_> {
             }
             t => {
                 if t != Ty::Error {
-                    self.warn(expr.span, "`catch` does nothing here: this can't fail");
+                    self.warn(
+                        expr.span,
+                        Code::CanFail,
+                        "`catch` does nothing here: this can't fail",
+                    );
                 }
                 self.value(handler, None);
                 t

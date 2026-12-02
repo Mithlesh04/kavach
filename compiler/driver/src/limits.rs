@@ -7,7 +7,7 @@
 
 use crate::config::{Level, Limits};
 use crate::{Message, Severity};
-use kavach_ast::{Item, ItemKind, Span};
+use kavach_ast::{Code, Item, ItemKind, Span};
 
 /// The offset where line `line` (1-based) starts.
 fn line_start(src: &str, line: usize) -> u32 {
@@ -40,9 +40,7 @@ pub(crate) fn made_by_tools<'a>(
 /// Whether `w` is about an unused name (10.1) in a file a Kavach tool
 /// made, at `made`: such a name gets no warning (spec 12.1).
 pub(crate) fn unused_in(made: &[std::ops::Range<u32>], w: &kavach_resolver::Diagnostic) -> bool {
-    let unused = crate::codes::of(&w.message) == "unused"
-        || w.message.contains("nothing in this package uses it");
-    unused && made.iter().any(|r| r.contains(&w.span.start))
+    w.code == kavach_ast::Code::Unused && made.iter().any(|r| r.contains(&w.span.start))
 }
 
 /// Checks one file: `items` are its items, `text` its text, which starts
@@ -70,7 +68,7 @@ pub(crate) fn check(
                 Level::Warn => Severity::Warning,
                 _ => Severity::Error,
             },
-            code: "too-long",
+            code: Code::TooLong.as_str(),
             text: format!(
                 "{name} has {lines} lines (limit {}){}",
                 limits.file_lines,
@@ -110,7 +108,7 @@ pub(crate) fn check(
             if n > limits.fn_lines {
                 out.push(Message {
                     severity: Severity::Warning,
-                    code: "too-long",
+                    code: Code::TooLong.as_str(),
                     text: format!(
                         "`{}` has {n} lines (limit {}): consider moving a part into its own function",
                         f.name.name, limits.fn_lines

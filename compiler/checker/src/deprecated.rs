@@ -7,6 +7,7 @@
 //! the `fix` expression (`tools/lsp/src/fixes.rs`).
 
 use crate::checker::Checker;
+use kavach_ast::Code;
 use kavach_ast::visit::{VisitMut, walk_expr, walk_file};
 use kavach_ast::*;
 use kavach_resolver::DefId;
@@ -34,7 +35,7 @@ impl Checker<'_> {
         }
         walk_file(&mut found, &mut file.clone());
         for (span, message) in std::mem::take(&mut found.warnings) {
-            self.warn(span, &message);
+            self.warn(span, Code::Check, &message);
         }
     }
 }

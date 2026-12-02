@@ -8,7 +8,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Arg, ExprKind, Span, StrPart};
+use kavach_ast::{Arg, Code, ExprKind, Span, StrPart};
 
 /// What a call gives: `Bytes`, a `String`, or a folder's files.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -50,6 +50,7 @@ impl Checker<'_> {
             }
             self.error(
                 span,
+                Code::Arguments,
                 format!("`{name}` takes one argument: the path (spec 10.16)"),
             );
             return ty;
@@ -57,6 +58,7 @@ impl Checker<'_> {
         if let Some(n) = &arg.name {
             self.error(
                 n.span,
+                Code::Arguments,
                 format!("`{name}` takes the path alone, with no name (spec 10.16)"),
             );
         }
@@ -79,7 +81,7 @@ impl Checker<'_> {
             }),
             None => self.error(
                 arg.value.span,
-                format!("`{name}` reads its file when the program is compiled: the path must be written as text, such as `{name}(\"assets/logo.png\")` (spec 10.16)"),
+                Code::EmbeddedFile, format!("`{name}` reads its file when the program is compiled: the path must be written as text, such as `{name}(\"assets/logo.png\")` (spec 10.16)"),
             ),
         }
         ty

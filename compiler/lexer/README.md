@@ -12,6 +12,7 @@ let lexed = kavach_lexer::lex("let total = 1 +\n    2");
 | File | Job |
 |---|---|
 | `src/lib.rs` | Public API: `lex`, `Lexed`, `LexError` |
+| `src/code.rs` | `Code`, the stable code each message of every stage is made with (spec 13.6, decision 0165) |
 | `src/token.rs` | `Token`, `TokenKind`, `Keyword` (spec 1.6), punctuation table, line-continuation rule |
 | `src/lexer.rs` | Main loop: spaces, comments, line breaks (spec 1.1), names, punctuation, brackets |
 | `src/literals.rs` | Numbers, characters and escapes |

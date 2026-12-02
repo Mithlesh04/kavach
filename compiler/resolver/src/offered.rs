@@ -8,7 +8,7 @@
 
 use crate::DefId;
 use crate::resolver::Resolver;
-use kavach_ast::{Item, ItemKind};
+use kavach_ast::{Code, Item, ItemKind};
 
 impl Resolver {
     /// `pub(out)` in an application is an error: no package uses one.
@@ -25,7 +25,7 @@ impl Resolver {
                 };
                 self.error(
                     span,
-                    "`pub(out)` offers a name to other packages, but an application is used by no other package: write `pub` (spec 10.1)",
+                    Code::WrongPlace, "`pub(out)` offers a name to other packages, but an application is used by no other package: write `pub` (spec 10.1)",
                 );
             }
         }

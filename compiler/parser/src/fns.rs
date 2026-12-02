@@ -6,6 +6,7 @@
 //! fixed order (spec 3.5).
 
 use crate::parser::Parser;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_lexer::{Keyword, TokenKind};
 
@@ -32,10 +33,10 @@ impl Parser<'_> {
             self.skip_newlines();
             f.body = Some(self.block());
         } else if body_required {
-            self.error_here(format!(
-                "expected `{{` to start the body of `{}`",
-                f.name.name
-            ));
+            self.error_here(
+                Code::Syntax,
+                format!("expected `{{` to start the body of `{}`", f.name.name),
+            );
         }
         f
     }
@@ -82,7 +83,7 @@ impl Parser<'_> {
             if self.eat(&TokenKind::Ellipsis) {
                 rest = true;
                 if !self.at(&TokenKind::RParen) {
-                    self.error_here("`...` comes after the last parameter");
+                    self.error_here(Code::Syntax, "`...` comes after the last parameter");
                 }
                 break;
             } else if self.at_kw(Keyword::SelfValue) {
@@ -112,6 +113,7 @@ impl Parser<'_> {
                 } else {
                     self.error(
                         name.span,
+                        Code::Syntax,
                         format!(
                             "write the type of `{}`: parameters always have a type",
                             name.name
@@ -156,15 +158,18 @@ impl Parser<'_> {
             };
             self.skip_newlines();
             if rank < stage {
-                self.error_here(format!(
-                    "`{}` must come before `{}`",
-                    CLAUSES[rank], CLAUSES[stage]
-                ));
+                self.error_here(
+                    Code::Syntax,
+                    format!("`{}` must come before `{}`", CLAUSES[rank], CLAUSES[stage]),
+                );
             } else if rank == stage
                 && rank <= 2
                 && (f.ret.is_some() || f.errors.is_some() || !f.uses.is_empty())
             {
-                self.error_here(format!("a signature has only one `{}`", CLAUSES[rank]));
+                self.error_here(
+                    Code::Syntax,
+                    format!("a signature has only one `{}`", CLAUSES[rank]),
+                );
             }
             stage = stage.max(rank);
             self.bump();
@@ -237,7 +242,11 @@ impl Parser<'_> {
                 match (text, path.segments[0].name.as_str()) {
                     (Some(t), "Fs") => f.fs_scope = Some(t),
                     (Some(t), _) => f.process_scope = Some(t),
-                    (None, _) => self.error(start, format!("write {what} as plain text: {how}")),
+                    (None, _) => self.error(
+                        start,
+                        Code::Syntax,
+                        format!("write {what} as plain text: {how}"),
+                    ),
                 }
                 self.expect(&TokenKind::RParen, &format!("`)` after {what}"));
             }
@@ -263,6 +272,7 @@ impl Parser<'_> {
             _ => {
                 self.error(
                     start,
+                    Code::Syntax,
                     "say what to use instead, in quotes: `deprecated \"use refund_order instead\"`",
                 );
                 String::new()

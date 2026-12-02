@@ -10,6 +10,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{SizeKind, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
 use std::collections::HashMap;
@@ -100,6 +101,7 @@ impl Checker<'_> {
             } else if g.default.is_some() {
                 self.error(
                     g.name.span,
+                    Code::Arguments,
                     "only a number parameter has a default (spec 2.9)",
                 );
             }
@@ -168,14 +170,14 @@ impl Checker<'_> {
             {
                 self.error(
                     value.span,
-                    format!("`{}` is a type, and a type argument has no name: write it before the numbers, as `Grid<{}, width: 3>` (spec 2.9)", id.name, id.name),
+                    Code::Arguments, format!("`{}` is a type, and a type argument has no name: write it before the numbers, as `Grid<{}, width: 3>` (spec 2.9)", id.name, id.name),
                 );
                 return Ty::Error;
             }
         }
         self.error(
             value.span,
-            "a number in a type is a whole-number literal, a constant, or a number parameter: a number known only while running goes in `List.capacity(n)` (spec 2.9)",
+            Code::Arguments, "a number in a type is a whole-number literal, a constant, or a number parameter: a number known only while running goes in `List.capacity(n)` (spec 2.9)",
         );
         Ty::Error
     }
@@ -214,6 +216,7 @@ impl Checker<'_> {
                 };
                 self.error(
                     n.span,
+                    Code::TypeMismatch,
                     format!("a number in a type has a name: write `{first}: {v}` (spec 2.9)"),
                 );
                 continue;
@@ -224,6 +227,7 @@ impl Checker<'_> {
                 _ => {
                     self.error(
                         name.span,
+                        Code::Arguments,
                         format!(
                             "`{what}` has no number `{}`: it takes {takes} (spec 2.2)",
                             name.name
@@ -235,6 +239,7 @@ impl Checker<'_> {
             if !allowed.contains(&kind) {
                 self.error(
                     name.span,
+                    Code::Arguments,
                     format!("`{what}` takes {takes}, not `{}` (spec 2.2)", name.name),
                 );
                 continue;
@@ -242,6 +247,7 @@ impl Checker<'_> {
             if found.is_some() {
                 self.error(
                     n.span,
+                    Code::Check,
                     "a collection's type has one number: `max` or `len` (spec 2.2)",
                 );
                 continue;
@@ -252,6 +258,7 @@ impl Checker<'_> {
             {
                 self.error(
                     value.span,
+                    Code::TypeMismatch,
                     format!("a limit is from 0 to 4,294,967,294, not {x} (spec 2.2)"),
                 );
             }
@@ -261,17 +268,6 @@ impl Checker<'_> {
             Some((kind, n)) => Ty::Sized(Box::new(base), kind, Box::new(n)),
             None => base,
         }
-    }
-
-    /// A built-in type whose numbers are not built yet (decision 0137).
-    fn not_built_numbers(&mut self, what: &str, span: Span) {
-        let message = match what {
-            "Int" | "UInt" => "`Int<bits: n>`, `UInt<bits: n>` and `Int<range: …>` are not built yet: use `Int8` … `UInt64` (spec 2.1)".to_string(),
-            "Decimal" => "`Decimal<digits: …, places: …>` is not built yet: use `Decimal` (spec 2.1)".to_string(),
-            "Tensor" => "a tensor's `dims` and `shape` in its type are not built yet (spec 14.33)".to_string(),
-            _ => format!("`{what}` takes no numbers (spec 2.9)"),
-        };
-        self.error(span, message);
     }
 
     /// The arguments of a program's own type `def` written as `args`, in
@@ -304,13 +300,14 @@ impl Checker<'_> {
                 if seen_num {
                     self.error(
                         a.span,
-                        format!("the types come first, then the numbers with their names: `{owner}<Float, width: 3>` (spec 2.9)"),
+                        Code::Check, format!("the types come first, then the numbers with their names: `{owner}<Float, width: 3>` (spec 2.9)"),
                     );
                 }
                 match slots.get(next_type) {
                     Some(&i) => out[i] = Some(self.lower(a, self_ty)),
                     None => self.error(
                         a.span,
+                        Code::Arguments,
                         format!(
                             "`{owner}` takes {} type argument{}, not more",
                             slots.len(),
@@ -328,19 +325,27 @@ impl Checker<'_> {
                     .find(|i| self.is_num_param(generics[*i]) && out[*i].is_none()),
             };
             let Some(i) = place.filter(|i| self.is_num_param(generics[*i])) else {
-                let message = match (name, place) {
-                    (Some(n), Some(_)) => format!(
-                        "`{}` is a type parameter, and a type argument has no name: write the type before the numbers, as `{owner}<Float, …>` (spec 2.9)",
-                        n.name
+                let (code, message) = match (name, place) {
+                    (Some(n), Some(_)) => (
+                        Code::Arguments,
+                        format!(
+                            "`{}` is a type parameter, and a type argument has no name: write the type before the numbers, as `{owner}<Float, …>` (spec 2.9)",
+                            n.name
+                        ),
                     ),
-                    (Some(n), None) => format!(
-                        "`{owner}` has no number `{}`{} (spec 2.9)",
-                        n.name,
-                        self.numbers_named(&generics)
+                    (Some(n), None) => {
+                        let (code, named) = self.numbers_named(&generics);
+                        (
+                            code,
+                            format!("`{owner}` has no number `{}`{named} (spec 2.9)", n.name),
+                        )
+                    }
+                    (None, _) => (
+                        Code::Arguments,
+                        format!("`{owner}` takes no more numbers (spec 2.9)"),
                     ),
-                    (None, _) => format!("`{owner}` takes no more numbers (spec 2.9)"),
                 };
-                self.error(a.span, message);
+                self.error(a.span, code, message);
                 continue;
             };
             let pname = self.def_name(generics[i]).to_string();
@@ -351,7 +356,7 @@ impl Checker<'_> {
                 unnamed.push((a.span, format!("{pname}: {v}")));
             }
             if out[i].is_some() {
-                self.error(a.span, format!("`{pname}` is given twice"));
+                self.error(a.span, Code::Duplicate, format!("`{pname}` is given twice"));
                 continue;
             }
             out[i] = Some(self.num_arg(value));
@@ -361,6 +366,7 @@ impl Checker<'_> {
             let named: Vec<&str> = unnamed.iter().map(|(_, s)| s.as_str()).collect();
             self.error(
                 *at,
+                Code::Arguments,
                 format!(
                     "a number in a type has a name, as a named argument has: write `{}` (spec 2.9)",
                     named.join(", ")
@@ -379,7 +385,7 @@ impl Checker<'_> {
                         let pname = self.def_name(*g).to_string();
                         self.error(
                             span,
-                            format!("`{owner}` needs its number `{pname}`: write `{pname}: …` in `<…>` (spec 2.9)"),
+                            Code::TypeMismatch, format!("`{owner}` needs its number `{pname}`: write `{pname}: …` in `<…>` (spec 2.9)"),
                         );
                         Ty::Error
                     }
@@ -402,15 +408,19 @@ impl Checker<'_> {
         }
     }
 
-    /// ": its numbers are `width` and `height`", for messages.
-    fn numbers_named(&self, generics: &[DefId]) -> String {
+    /// ": its numbers are `width` and `height`", for messages, with the
+    /// code of the message it ends.
+    fn numbers_named(&self, generics: &[DefId]) -> (Code, String) {
         let names: Vec<String> = (generics.iter())
             .filter(|g| self.is_num_param(**g))
             .map(|g| format!("`{}`", self.def_name(*g)))
             .collect();
         match names.len() {
-            0 => ": it takes no numbers".to_string(),
-            _ => format!(": its numbers are {}", names.join(", ")),
+            0 => (Code::Arguments, ": it takes no numbers".to_string()),
+            _ => (
+                Code::TypeMismatch,
+                format!(": its numbers are {}", names.join(", ")),
+            ),
         }
     }
 
@@ -438,9 +448,10 @@ impl Checker<'_> {
                         out.insert(g, v);
                     }
                     _ => {
-                        let named = self.numbers_named(generics);
+                        let (code, named) = self.numbers_named(generics);
                         self.error(
                             n.span,
+                            code,
                             format!("`{name}` has no number `{}`{named} (spec 2.9)", n.name),
                         );
                     }
@@ -452,13 +463,17 @@ impl Checker<'_> {
                     let v = self
                         .const_num(value)
                         .map_or("…".to_string(), |v| v.to_string());
-                    let message = match first {
-                        Some(p) => {
-                            format!("a number in a type has a name: write `{p}: {v}` (spec 2.9)")
-                        }
-                        None => format!("`{name}` takes no numbers (spec 2.9)"),
+                    let (code, message) = match first {
+                        Some(p) => (
+                            Code::TypeMismatch,
+                            format!("a number in a type has a name: write `{p}: {v}` (spec 2.9)"),
+                        ),
+                        None => (
+                            Code::Arguments,
+                            format!("`{name}` takes no numbers (spec 2.9)"),
+                        ),
                     };
-                    self.error(w.span, message);
+                    self.error(w.span, code, message);
                 }
                 _ => {
                     if let Some(&g) = types.get(next) {
@@ -470,17 +485,5 @@ impl Checker<'_> {
             }
         }
         out
-    }
-}
-
-impl Checker<'_> {
-    /// The type of a variable with no written type, from its value's: a
-    /// `let`, which may change, takes it without the collection's own
-    /// number (`let out = Bytes([])` may grow); a `const` keeps it.
-    pub(crate) fn let_type(&self, actual: Ty, mutable: bool) -> Ty {
-        match (mutable, self.inf.shallow_keep(&actual)) {
-            (true, Ty::Sized(..)) => self.inf.shallow(&actual),
-            _ => actual,
-        }
     }
 }

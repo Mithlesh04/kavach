@@ -6,7 +6,7 @@
 //! name starts the type arguments of a call.
 
 use crate::parser::Parser;
-use kavach_ast::{Expr, ExprKind, GenericParam, Path, TypeExpr, TypeKind};
+use kavach_ast::{Code, Expr, ExprKind, GenericParam, Path, TypeExpr, TypeKind};
 use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
@@ -64,6 +64,7 @@ impl Parser<'_> {
                 let kind = if self.eat(&TokenKind::Colon) {
                     self.error(
                         open,
+                        Code::Syntax,
                         "a dict's type is written with braces: `{String: Int}` (spec 2.2)",
                     );
                     TypeKind::Map(item, Box::new(self.type_expr()))
@@ -85,7 +86,7 @@ impl Parser<'_> {
                     };
                     self.error(
                         at,
-                        format!("a list's numbers go after its type: write `[{item}]<{shown}>` (spec 2.2)"),
+                        Code::Syntax, format!("a list's numbers go after its type: write `[{item}]<{shown}>` (spec 2.2)"),
                     );
                 }
                 self.expect(&TokenKind::RBracket, "`]`");
@@ -122,7 +123,7 @@ impl Parser<'_> {
                 let params = if self.at(&TokenKind::LParen) {
                     self.type_list()
                 } else {
-                    self.error_here("expected `(` and parameter types after `fn`");
+                    self.error_here(Code::Syntax, "expected `(` and parameter types after `fn`");
                     Vec::new()
                 };
                 let ret = self
@@ -149,7 +150,7 @@ impl Parser<'_> {
                 TypeKind::Named { path, args }
             }
             _ => {
-                self.error_here("expected a type");
+                self.error_here(Code::Syntax, "expected a type");
                 if !self.at_end_of_line() {
                     self.bump();
                 }

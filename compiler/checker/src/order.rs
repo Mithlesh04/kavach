@@ -8,7 +8,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
-use kavach_ast::Span;
+use kavach_ast::{Code, Span};
 
 fn number(t: &Ty) -> bool {
     matches!(t, Ty::Prim(p) if p.is_int() || matches!(p, Prim::Float | Prim::Float32 | Prim::Decimal | Prim::BigInt))
@@ -37,7 +37,7 @@ impl Checker<'_> {
         if self.updating > 0 {
             self.error(
                 span,
-                format!("{what} waits, and the function given to `update` can't wait: the `Shared` value stays locked until it returns. Get what the update needs first, then update (spec 6.2)"),
+                Code::TypeMismatch, format!("{what} waits, and the function given to `update` can't wait: the `Shared` value stays locked until it returns. Get what the update needs first, then update (spec 6.2)"),
             );
         }
     }
@@ -108,7 +108,7 @@ impl Checker<'_> {
             };
             self.error(
                 span,
-                format!("{what} needs values with an order (numbers, text, characters, `Bool`, `Bytes`, text views, tuples, lists and rings of them, or a type with `Comparable`), and `{shown}` has none{hint}"),
+                Code::TypeMismatch, format!("{what} needs values with an order (numbers, text, characters, `Bool`, `Bytes`, text views, tuples, lists and rings of them, or a type with `Comparable`), and `{shown}` has none{hint}"),
             );
         }
     }

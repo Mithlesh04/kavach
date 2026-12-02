@@ -8,7 +8,7 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::{Prim, Ty};
-use kavach_ast::{AgentMember, Arg, File, ItemKind, Span, TypeKind};
+use kavach_ast::{AgentMember, Arg, Code, File, ItemKind, Span, TypeKind};
 use kavach_resolver::{DefId, DefKind};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -45,13 +45,14 @@ impl Checker<'_> {
             let Some(name) = &a.name else {
                 self.error(
                     a.value.span,
-                    "`start` takes each implementation by its capability's name: `start(Payments: …)`",
+                    Code::Capability, "`start` takes each implementation by its capability's name: `start(Payments: …)`",
                 );
                 continue;
             };
             let Some(&cap) = needs.get(&name.name) else {
                 self.error(
                     name.span,
+                    Code::Capability,
                     format!("`{agent_name}` can't use a capability `{}`", name.name),
                 );
                 continue;
@@ -65,6 +66,7 @@ impl Checker<'_> {
             if !ok {
                 self.error(
                     a.value.span,
+                    Code::TypeMismatch,
                     format!("this value doesn't implement `{}`", name.name),
                 );
             }
@@ -72,6 +74,7 @@ impl Checker<'_> {
         for name in needs.keys().filter(|n| !given.contains(*n)) {
             self.error(
                 span,
+                Code::TypeMismatch,
                 format!("`{agent_name}.start` needs an implementation of `{name}`: `{name}: …`"),
             );
         }
@@ -93,7 +96,7 @@ impl Checker<'_> {
                 let Some(errors) = &f.errors else {
                     self.error(
                         f.name.span,
-                        format!("{what} can be refused, so it needs an error type with a variant `Denied(reason: String)` (spec 8.2)"),
+                        Code::TypeMismatch, format!("{what} can be refused, so it needs an error type with a variant `Denied(reason: String)` (spec 8.2)"),
                     );
                     continue;
                 };
@@ -118,7 +121,7 @@ impl Checker<'_> {
                 if !has_denied {
                     self.error(
                         errors.span,
-                        format!("{what} can be refused, so its error type needs a variant `Denied(reason: String)` (spec 8.2)"),
+                        Code::TypeMismatch, format!("{what} can be refused, so its error type needs a variant `Denied(reason: String)` (spec 8.2)"),
                     );
                 }
             }
@@ -175,6 +178,7 @@ impl Checker<'_> {
                     for p in paths.iter().filter(|p| p.segments[0].name == "Approvals") {
                         self.error(
                             p.segments[0].span,
+                            Code::Capability,
                             "an agent can't answer approvals: `Approvals` can't be in `can` (8.3)",
                         );
                     }
@@ -204,7 +208,7 @@ impl Checker<'_> {
             if name == "held" {
                 self.error(
                     span,
-                    "`held` counts the calls under way now: it takes no window, so write the rule without `per` (spec 8.3)",
+                    Code::Arguments, "`held` counts the calls under way now: it takes no window, so write the rule without `per` (spec 8.3)",
                 );
             }
         }
@@ -221,7 +225,7 @@ impl Checker<'_> {
             if both {
                 self.error(
                     e.span,
-                    "a `limit Ai` rule reads `tokens` or `cost`, not both: write two rules (spec 8.3)",
+                    Code::AgentSetting, "a `limit Ai` rule reads `tokens` or `cost`, not both: write two rules (spec 8.3)",
                 );
             }
             return;
@@ -230,6 +234,7 @@ impl Checker<'_> {
             let what = if name == "cost" { "cost" } else { "took" };
             self.error(
                 span,
+                Code::AgentSetting,
                 format!(
                     "`{name}` counts what AI calls {what}: it is for `limit Ai` rules (spec 8.3)"
                 ),

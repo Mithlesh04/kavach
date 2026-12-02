@@ -9,7 +9,7 @@
 
 use crate::checker::Checker;
 use crate::stdlib::MODULES;
-use kavach_ast::Span;
+use kavach_ast::{Code, Span};
 
 impl Checker<'_> {
     /// Notes the capability `module.name` needs where it is called.
@@ -26,6 +26,7 @@ impl Checker<'_> {
         if module == "time" && name == "freeze" && !in_test {
             self.error(
                 span,
+                Code::WrongPlace,
                 "`time.freeze` is only for tests: call it directly in a `test` block (spec 14.4)",
             );
         }
@@ -33,7 +34,7 @@ impl Checker<'_> {
             self.reads_clock.insert(f);
         }
         if reads_clock && self.in_contract {
-            self.error(span, format!("a contract can't call `time.{name}`: it reads the clock, and contracts must give the same answer every time (spec 7.5)"));
+            self.error(span, Code::Contract, format!("a contract can't call `time.{name}`: it reads the clock, and contracts must give the same answer every time (spec 7.5)"));
         }
         // `std.agents` needs nothing, except to answer approvals (14.16).
         let answers = module == "agents" && matches!(name, "request_fields" | "answer_request");
@@ -85,7 +86,7 @@ impl Checker<'_> {
                 self.note_cap("Fs.read", span);
             }
             if self.in_contract {
-                self.error(span, format!("a contract can't call `{module}.{name}`: it uses {cap}, and contracts must be pure (spec 7.5)"));
+                self.error(span, Code::Contract, format!("a contract can't call `{module}.{name}`: it uses {cap}, and contracts must be pure (spec 7.5)"));
             }
         }
         // The fonts installed on the machine are its details (spec 14.31.1).

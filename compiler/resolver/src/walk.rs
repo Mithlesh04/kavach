@@ -6,6 +6,7 @@
 
 use crate::DefKind;
 use crate::resolver::Resolver;
+use kavach_ast::Code;
 use kavach_ast::*;
 
 impl Resolver {
@@ -335,7 +336,7 @@ impl Resolver {
             // Python's `f"hi {name}"`: a template is written in backticks.
             [name] if name.name == "f" && self.lookup("f").is_none() => self.error(
                 name.span,
-                "Kavach has no f-strings: a template that fills in `{…}` is written in backticks, `` `hi {name}` `` (spec 1.7)",
+                Code::NotKavach, "Kavach has no f-strings: a template that fills in `{…}` is written in backticks, `` `hi {name}` `` (spec 1.7)",
             ),
             [name] => self.use_name(name),
             [module, name] => {
@@ -378,6 +379,7 @@ impl Resolver {
                     }
                     None => self.error(
                         name.span,
+                        Code::TypeMismatch,
                         format!("module `{}` has no variant `{}`", first.name, name.name),
                     ),
                 }
@@ -391,6 +393,7 @@ impl Resolver {
                 }
                 None if union.is_some() => self.error(
                     name.span,
+                    Code::TypeMismatch,
                     format!("`{}` has no variant `{}`", first.name, name.name),
                 ),
                 None => {}
@@ -411,10 +414,10 @@ impl Resolver {
             let value = name.to_lowercase();
             self.error(
                 first.span,
-                format!("`{name}` is not a variant of any type: a name with a capital letter here is read as a variant; a value's name is snake_case, as `{value}` (spec 1.5)"),
+                Code::Style, format!("`{name}` is not a variant of any type: a name with a capital letter here is read as a variant; a value's name is snake_case, as `{value}` (spec 1.5)"),
             );
         } else {
-            self.unknown(first, "is not a variant of any type");
+            self.unknown(first, Code::TypeMismatch, "is not a variant of any type");
         }
     }
 }

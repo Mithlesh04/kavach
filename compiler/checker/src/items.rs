@@ -6,6 +6,7 @@
 
 use crate::checker::{Checker, Ctx, Shape};
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 
 const BOOL: Ty = Ty::Prim(Prim::Bool);
@@ -193,6 +194,7 @@ impl Checker<'_> {
                 let want = c.show(&sig.ret);
                 c.error(
                     f.name.span,
+                    Code::TypeMismatch,
                     format!("`{name}` must return `{want}`, but its last line has no value"),
                 );
             }
@@ -209,7 +211,11 @@ impl Checker<'_> {
                 self.check_expect(fails, &err);
             }
             Ty::Error => {}
-            _ => self.error(x.expr.span, "`fails` needs a call that can fail"),
+            _ => self.error(
+                x.expr.span,
+                Code::CanFail,
+                "`fails` needs a call that can fail",
+            ),
         }
     }
 
@@ -242,20 +248,29 @@ impl Checker<'_> {
                 let t = self.value(e, None);
                 if !self.is_nothing(&t) && !self.droppable(e) {
                     let ty = self.show(&t);
-                    let message = match (&e.kind, name) {
-                        (ExprKind::Call { .. }, "main") => format!(
-                            "the result of {} is unused: use it, or write `const _ = …` to throw it away",
-                            self.describe(e)
+                    let (code, message) = match (&e.kind, name) {
+                        (ExprKind::Call { .. }, "main") => (
+                            Code::Unused,
+                            format!(
+                                "the result of {} is unused: use it, or write `const _ = …` to throw it away",
+                                self.describe(e)
+                            ),
                         ),
-                        (ExprKind::Call { .. }, _) => format!(
-                            "the result of {} is unused: use it, write `const _ = …`, or add `-> {ty}` if `{name}` should return it",
-                            self.describe(e)
+                        (ExprKind::Call { .. }, _) => (
+                            Code::Unused,
+                            format!(
+                                "the result of {} is unused: use it, write `const _ = …`, or add `-> {ty}` if `{name}` should return it",
+                                self.describe(e)
+                            ),
                         ),
-                        _ => format!(
-                            "`{name}` has no `->`, so it returns nothing, but its last line is a value: write `-> {ty}`"
+                        _ => (
+                            Code::NoValue,
+                            format!(
+                                "`{name}` has no `->`, so it returns nothing, but its last line is a value: write `-> {ty}`"
+                            ),
                         ),
                     };
-                    self.error(e.span, message);
+                    self.error(e.span, code, message);
                 }
                 continue;
             }
@@ -284,6 +299,7 @@ impl Checker<'_> {
                     let what = self.describe(value);
                     self.error(
                         value.span,
+                        Code::NoValue,
                         format!("{what} returns nothing, so there is no value to keep"),
                     );
                 }
@@ -364,38 +380,12 @@ impl Checker<'_> {
         {
             self.error(
                     l.span,
-                    format!("a loop inside the loop `{0}` can't be named `{0}` too: give it a name of its own", l.name),
+                    Code::TypeMismatch, format!("a loop inside the loop `{0}` can't be named `{0}` too: give it a name of its own", l.name),
                 );
         }
         self.loops.push(label.as_ref().map(|l| l.name.clone()));
         self.block_stmt(body, None);
         self.loops.pop();
-    }
-
-    /// `break` or `continue` (`what`), maybe to the loop labeled `label`:
-    /// one must be around it, in this function (spec 4.6).
-    pub(crate) fn check_jump(&mut self, label: &Option<Ident>, what: &str, span: Span) {
-        let Some(l) = label else {
-            return;
-        };
-        if self.loops.iter().flatten().any(|n| *n == l.name) {
-            return;
-        }
-        let named: Vec<String> = self
-            .loops
-            .iter()
-            .flatten()
-            .map(|n| format!("`{n}`"))
-            .collect();
-        let around = match (named.len(), self.copies.is_empty()) {
-            (0, false) => "it is inside a lambda or `spawn`, whose body is a function of its own, so it can't leave a loop outside it".to_string(),
-            (0, true) => "no loop around it has a label".to_string(),
-            _ => format!("the loops around it are named {}", named.join(", ")),
-        };
-        self.error(
-            span,
-            format!("`{what} {}` names no loop around it: {around}. A label goes before its loop, as `{}: for … {{`, in the same function (spec 4.6)", l.name, l.name),
-        );
     }
 
     /// `counter.update(n => n + 1)`: the new value `update` gives may be
@@ -429,7 +419,7 @@ impl Checker<'_> {
                 ),
                 _ => "this value is unused".to_string(),
             };
-            self.error(e.span, message);
+            self.error(e.span, Code::Unused, message);
         }
     }
 
@@ -452,6 +442,7 @@ impl Checker<'_> {
                 let shown = self.show(&other);
                 self.error(
                     iter.span,
+                    Code::TypeMismatch,
                     format!("can't loop over `{shown}`: `for` needs a list, set, dict or range"),
                 );
                 Ty::Error
@@ -464,7 +455,7 @@ impl Checker<'_> {
         let t = self.value(cond, Some(&BOOL));
         if !self.fits(&t, &BOOL, crate::fits::Flow::Value(cond)) {
             let shown = self.show(&t);
-            self.error(cond.span, format!("conditions must be `Bool`, not `{shown}`: there is no truthiness, so compare explicitly (for example `!= 0`)"));
+            self.error(cond.span, Code::TypeMismatch, format!("conditions must be `Bool`, not `{shown}`: there is no truthiness, so compare explicitly (for example `!= 0`)"));
         }
     }
 }

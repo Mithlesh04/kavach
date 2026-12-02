@@ -10,6 +10,7 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::Ty;
+use kavach_ast::Code;
 use kavach_ast::*;
 
 impl Checker<'_> {
@@ -81,6 +82,7 @@ impl Checker<'_> {
             _ if nested => self.take_apart(pat, &ty, missing && default.is_none(), 0),
             _ => self.error(
                 pat.span,
+                Code::Check,
                 "a part is taken by a name, `_`, or a list, dict or record pattern (spec 1.12)",
             ),
         }
@@ -100,6 +102,7 @@ impl Checker<'_> {
             let shown = self.show(ty);
             self.error(
                 p.span,
+                Code::Arguments,
                 format!("a list pattern takes a list apart, and this is `{shown}`"),
             );
         }
@@ -109,7 +112,11 @@ impl Checker<'_> {
                     MapKey::Name(n) => n.span,
                     MapKey::Literal(e) => e.span,
                 };
-                self.error(at, "a key goes in a dict pattern, and this is a list");
+                self.error(
+                    at,
+                    Code::TypeMismatch,
+                    "a key goes in a dict pattern, and this is a list",
+                );
             }
             self.take_part(
                 &it.pattern,
@@ -138,7 +145,11 @@ impl Checker<'_> {
         missing: bool,
     ) {
         if let Some(r) = rest {
-            self.error(r.span, "a dict pattern has no `...rest` (spec 1.12)");
+            self.error(
+                r.span,
+                Code::TypeMismatch,
+                "a dict pattern has no `...rest` (spec 1.12)",
+            );
         }
         let _ = missing; // Every value of a map may be missing anyway.
         for it in items {
@@ -154,6 +165,7 @@ impl Checker<'_> {
                 None => {
                     self.error(
                         it.pattern.span,
+                        Code::TypeMismatch,
                         "this part of a dict pattern needs its key: `\"home\": [city]` (spec 1.12)",
                     );
                     continue;
@@ -167,7 +179,7 @@ impl Checker<'_> {
     fn text_key(&mut self, k: &Ty, span: Span) {
         if !self.inf.unify(k, &Ty::Prim(crate::ty::Prim::String)) {
             let shown = self.show(k);
-            self.error(span, format!("a name as a key is text, and this dict's keys are `{shown}`: write the key, `7: name` (spec 1.12)"));
+            self.error(span, Code::Check, format!("a name as a key is text, and this dict's keys are `{shown}`: write the key, `7: name` (spec 1.12)"));
         }
     }
 
@@ -209,6 +221,7 @@ impl Checker<'_> {
                     let shown = self.show(&ty);
                     self.error(
                         f.field.span,
+                        Code::NoField,
                         format!("`{shown}` has no field `{}`", f.field.name),
                     );
                 }
@@ -218,6 +231,7 @@ impl Checker<'_> {
             if f.default.is_some() && !optional_field && !missing {
                 self.error(
                     f.field.span,
+                    Code::TypeMismatch,
                     format!("`{}` is never `none`, so it needs no default", f.field.name),
                 );
             }
@@ -229,6 +243,7 @@ impl Checker<'_> {
         let shown = self.show(ty);
         self.error(
             p.span,
+            Code::Arguments,
             format!("a record pattern takes a record apart, and this is `{shown}`"),
         );
     }

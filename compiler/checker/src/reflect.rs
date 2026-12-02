@@ -10,7 +10,7 @@
 
 use crate::checker::{Checker, FnSig, Shape};
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Arg, Expr, ExprKind, Ident, Span, StrPart};
+use kavach_ast::{Arg, Code, Expr, ExprKind, Ident, Span, StrPart};
 use kavach_resolver::{DefId, DefKind};
 
 /// `text` as a JSON string.
@@ -89,7 +89,11 @@ impl Checker<'_> {
             _ => return None,
         };
         let Some(made) = self.res.builtin_type("std.reflect", "Member") else {
-            self.error(span, "this needs `std.reflect` (spec 14.32)");
+            self.error(
+                span,
+                Code::TypeMismatch,
+                "this needs `std.reflect` (spec 14.32)",
+            );
             return Some(Ty::Error);
         };
         self.reflect_texts
@@ -122,6 +126,7 @@ impl Checker<'_> {
         let Some(asked) = asked else {
             self.error(
                 call.span,
+                Code::Arguments,
                 "`has_member` takes the member's name as a text literal (spec 14.32)",
             );
             return Some(Ty::Prim(Prim::Bool));

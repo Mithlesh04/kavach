@@ -9,7 +9,7 @@
 
 use crate::Diagnostic;
 use crate::resolver::Resolver;
-use kavach_ast::{Span, StrPart};
+use kavach_ast::{Code, Span, StrPart};
 
 impl Resolver {
     pub(crate) fn plain_string_hint(&mut self, span: Span, parts: &[StrPart]) {
@@ -28,7 +28,11 @@ impl Resolver {
         } else {
             return;
         };
-        self.res.warnings.push(Diagnostic { message, span });
+        self.res.warnings.push(Diagnostic {
+            code: Code::Check,
+            message,
+            span,
+        });
     }
 
     /// The first `{name}` or `{name.field}`, not after a backslash, whose

@@ -8,6 +8,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use num_bigint::{BigInt, Sign};
 
@@ -147,6 +148,7 @@ impl Checker<'_> {
                 if let Prim::Ranged(..) = p {
                     self.error(
                         e.span,
+                        Code::TypeMismatch,
                         format!("`{v}` is not in `{name}`, which holds {lo} to {hi} (spec 2.1)"),
                     );
                     return Some(Ty::Prim(p));
@@ -154,6 +156,7 @@ impl Checker<'_> {
                 let fix = suggestion(&v, p);
                 self.error(
                     e.span,
+                    Code::TypeMismatch,
                     format!("`{v}` doesn't fit in `{name}`, which holds {lo} to {hi}: {fix}"),
                 );
                 return Some(Ty::Prim(p));

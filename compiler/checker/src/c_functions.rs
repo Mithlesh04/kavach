@@ -8,7 +8,7 @@
 use crate::checker::{Checker, FnSig, Shape};
 use crate::frozen::Callee;
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Arg, ExprKind};
+use kavach_ast::{Arg, Code, ExprKind};
 use kavach_resolver::{DefId, DefKind};
 
 impl Checker<'_> {
@@ -21,7 +21,7 @@ impl Checker<'_> {
                 let shown = self.show(&info.ty);
                 self.error(
                     p.name.span,
-                    format!("a C function takes numbers, booleans, `Ptr`s, records of those, `String`s, `Bytes`, `Shared`s and callbacks (for now), not `{shown}` (spec 10.7)"),
+                    Code::Arguments, format!("a C function takes numbers, booleans, `Ptr`s, records of those, `String`s, `Bytes`, `Shared`s and callbacks (for now), not `{shown}` (spec 10.7)"),
                 );
             }
         }
@@ -29,13 +29,13 @@ impl Checker<'_> {
             let shown = self.show(&sig.ret);
             self.error(
                 f.name.span,
-                format!("a C function gives a number, a boolean, a `Ptr`, a record of those, a `Shared` it was given (as `Shared<T>?`) or nothing (for now), not `{shown}` (spec 10.7)"),
+                Code::TypeMismatch, format!("a C function gives a number, a boolean, a `Ptr`, a record of those, a `Shared` it was given (as `Shared<T>?`) or nothing (for now), not `{shown}` (spec 10.7)"),
             );
         }
         if f.errors.is_some() || !f.uses.is_empty() || !f.generics.is_empty() {
             self.error(
                 f.name.span,
-                "a C function has no `!`, `uses` or type parameters: C has none of them (spec 10.7)",
+                Code::Capability, "a C function has no `!`, `uses` or type parameters: C has none of them (spec 10.7)",
             );
         }
     }
@@ -47,7 +47,7 @@ impl Checker<'_> {
             let shown = self.show(&sig.ret);
             self.error(
                 f.name.span,
-                format!("a C variable's name is its address: write a `Ptr` to its type, as in `const {}: Ptr<Int32>`, not `{shown}` (spec 10.7)", f.name.name),
+                Code::Check, format!("a C variable's name is its address: write a `Ptr` to its type, as in `const {}: Ptr<Int32>`, not `{shown}` (spec 10.7)", f.name.name),
             );
         }
     }
@@ -56,6 +56,7 @@ impl Checker<'_> {
     pub(crate) fn c_variable_called(&mut self, id: &kavach_ast::Ident, args: &[Arg]) -> Ty {
         self.error(
             id.span,
+            Code::Check,
             format!(
                 "`{}` is a C variable, not a function: `{}` is its address, a `Ptr` (spec 10.7)",
                 id.name, id.name
@@ -73,7 +74,7 @@ impl Checker<'_> {
         if self.in_unsafe == 0 {
             self.error(
                 span,
-                format!("`{name}` is a C variable: use it inside `unsafe {{ … }}`, in a safe function around it (spec 10.7)"),
+                Code::Unsafe, format!("`{name}` is a C variable: use it inside `unsafe {{ … }}`, in a safe function around it (spec 10.7)"),
             );
         }
     }
@@ -84,7 +85,7 @@ impl Checker<'_> {
         if self.in_unsafe == 0 && sig.def.is_some_and(|d| self.c_fns.contains_key(&d)) {
             self.error(
                 span,
-                format!("`{name}` is a C function: call it inside `unsafe {{ … }}`, in a safe function around it (spec 10.7)"),
+                Code::Unsafe, format!("`{name}` is a C function: call it inside `unsafe {{ … }}`, in a safe function around it (spec 10.7)"),
             );
         }
     }
@@ -112,12 +113,12 @@ impl Checker<'_> {
         if f.c_variadic && f.c_library.is_none() {
             self.error(
                 f.name.span,
-                "only a C function takes `...`: a Kavach function takes more values in a list (spec 3.1)",
+                Code::Arguments, "only a C function takes `...`: a Kavach function takes more values in a list (spec 3.1)",
             );
         } else if f.c_variadic && f.params.is_empty() {
             self.error(
                 f.name.span,
-                "C needs a parameter before `...`, as in `fn printf(format: String, ...)` (spec 10.7)",
+                Code::Arguments, "C needs a parameter before `...`, as in `fn printf(format: String, ...)` (spec 10.7)",
             );
         }
     }
@@ -145,6 +146,7 @@ impl Checker<'_> {
                 let shown = self.show(&t);
                 self.error(
                     a.value.span,
+                    Code::Arguments,
                     format!(
                         "C's `...` takes numbers, `Ptr`s and `String`s, not `{shown}` (spec 10.7)"
                     ),
@@ -184,7 +186,7 @@ impl Checker<'_> {
             if ok != Some(true) {
                 self.error(
                     arg.value.span,
-                    "C calls back only a named Kavach function that can't fail (no `!`): C has nowhere to keep what a lambda or closure captures (spec 10.7)",
+                    Code::CanFail, "C calls back only a named Kavach function that can't fail (no `!`): C has nowhere to keep what a lambda or closure captures (spec 10.7)",
                 );
             }
         }
@@ -213,7 +215,7 @@ impl Checker<'_> {
             && self.inf.shallow(actual) == Ty::Prim(Prim::String)
             && self.inf.shallow(want) == units;
         if text && loaded {
-            self.error(span, "a function of a library loaded while running takes a `Ptr<UInt16>`, not a `String`, for now: text goes as UTF-16 only to a function of `extern c \"name\"` (spec 10.7)");
+            self.error(span, Code::Arguments, "a function of a library loaded while running takes a `Ptr<UInt16>`, not a `String`, for now: text goes as UTF-16 only to a function of `extern c \"name\"` (spec 10.7)");
         }
         text
     }
@@ -229,7 +231,7 @@ impl Checker<'_> {
                 let shown = self.show(&t);
                 self.error(
                     span,
-                    format!("a `Ptr` points at memory C lays out: numbers, `Bool`, `Ptr`s or a record of those, or at a C function of C's types, not `{shown}` (spec 6.4)"),
+                    Code::Unsafe, format!("a `Ptr` points at memory C lays out: numbers, `Bool`, `Ptr`s or a record of those, or at a C function of C's types, not `{shown}` (spec 6.4)"),
                 );
             }
         }
@@ -340,7 +342,7 @@ impl Checker<'_> {
             let first = fields.first().map_or("field", |f| f.name.as_str());
             self.error(
                 span,
-                format!("a C union is made from one of its fields: write `{name}({first}: …)` (spec 10.7)"),
+                Code::Check, format!("a C union is made from one of its fields: write `{name}({first}: …)` (spec 10.7)"),
             );
             for a in args {
                 self.value(&a.value, None);
@@ -354,7 +356,7 @@ impl Checker<'_> {
     pub(crate) fn c_union_changed(&mut self, span: kavach_ast::Span, what: &str) {
         self.error(
             span,
-            format!("`{what}` is a C union, or a field of one: it isn't changed in place or copied `with` a new field; make a new one from one field (spec 10.7)"),
+            Code::TypeMismatch, format!("`{what}` is a C union, or a field of one: it isn't changed in place or copied `with` a new field; make a new one from one field (spec 10.7)"),
         );
     }
 
@@ -367,7 +369,7 @@ impl Checker<'_> {
         if self.c_unions.contains(&def) && self.in_unsafe == 0 {
             self.error(
                 field.span,
-                format!("`{}` is a field of a C union: reading it reads the union's bytes as its type, so read it inside `unsafe {{ … }}` (spec 10.7)", field.name),
+                Code::Unsafe, format!("`{}` is a field of a C union: reading it reads the union's bytes as its type, so read it inside `unsafe {{ … }}` (spec 10.7)", field.name),
             );
         }
     }

@@ -8,7 +8,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Span, TypeExpr};
+use kavach_ast::{Code, Span, TypeExpr};
 
 type Signature = (Vec<(String, Ty, bool)>, Ty);
 
@@ -29,12 +29,12 @@ impl Checker<'_> {
         let Some(t) = generics.first().map(|g| self.lower(g, None)) else {
             self.error(
                 span,
-                "`json.decode_texts` needs the type to read: `json.decode_texts<Order>(names, texts)`",
+                Code::TypeMismatch, "`json.decode_texts` needs the type to read: `json.decode_texts<Order>(names, texts)`",
             );
             return Some((Vec::new(), Ty::Error));
         };
-        if let Some(why) = self.not_decodable(&t) {
-            self.error(span, why);
+        if let Some((code, why)) = self.not_decodable(&t) {
+            self.error(span, code, why);
         }
         self.check_decode_access(&t, span, "`json.decode_texts`");
         self.json_reads.push((self.current_fn, t.clone(), span));

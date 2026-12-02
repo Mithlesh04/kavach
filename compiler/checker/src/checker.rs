@@ -8,7 +8,7 @@
 use crate::Options;
 use crate::infer::{Infer, VarKind};
 use crate::ty::Ty;
-use kavach_ast::{Expr, Span};
+use kavach_ast::{Code, Expr, Span};
 use kavach_resolver::{DefId, Diagnostic, Resolution};
 use std::collections::{HashMap, HashSet};
 
@@ -445,8 +445,9 @@ impl<'a> Checker<'a> {
         }
     }
 
-    pub(crate) fn error(&mut self, span: Span, message: impl Into<String>) {
+    pub(crate) fn error(&mut self, span: Span, code: Code, message: impl Into<String>) {
         self.errors.push(Diagnostic {
+            code,
             message: message.into(),
             span,
         });
@@ -457,6 +458,7 @@ impl<'a> Checker<'a> {
         if self.in_unsafe == 0 {
             self.error(
                 span,
+                Code::Unsafe,
                 format!("{what} works on raw memory: use it inside `unsafe {{ … }}` (spec 6.4)"),
             );
         }

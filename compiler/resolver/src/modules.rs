@@ -11,7 +11,7 @@
 
 use crate::resolver::Resolver;
 use crate::{DefId, DefKind, Resolution};
-use kavach_ast::{File, Ident, Item, ItemKind, Path, TypeBody};
+use kavach_ast::{Code, File, Ident, Item, ItemKind, Path, TypeBody};
 use std::collections::{HashMap, HashSet};
 
 /// One module: its name (`billing.invoice`), where its source is, and
@@ -127,7 +127,7 @@ impl Resolver {
                 {
                     self.error(
                         u.path.span,
-                        "`pub use` re-exports names, not a whole module: write `pub use module.{Name, …}` (spec 10.2)",
+                        Code::WrongPlace, "`pub use` re-exports names, not a whole module: write `pub use module.{Name, …}` (spec 10.2)",
                     );
                 }
                 if u.path.segments.first().is_some_and(|s| s.name != "std") {
@@ -189,14 +189,14 @@ impl Resolver {
             });
             let has_main = main.is_some();
             if let Some(f) = main.filter(|f| m == 0 && !f.params.is_empty()) {
-                self.error(f.name.span, "`main` takes no parameters (spec 1.3): read the program's arguments with `cli.args()` (14.6)");
+                self.error(f.name.span, Code::Arguments, "`main` takes no parameters (spec 1.3): read the program's arguments with `cli.args()` (14.6)");
             }
             if m == 0 && has_main {
                 // With `fn main`, a statement outside it would never run (1.3).
                 let (consts, others): (Vec<_>, Vec<_>) = stmts.into_iter().partition(is_const);
                 self.stmts(&consts);
                 if let Some(s) = others.first() {
-                    self.error(s.span, "this statement is outside `main`, so it would never run: this file has `fn main` (spec 1.3). Move it into `main`, or make it a `const`");
+                    self.error(s.span, Code::WrongPlace, "this statement is outside `main`, so it would never run: this file has `fn main` (spec 1.3). Move it into `main`, or make it a `const`");
                 }
             } else if m == 0 {
                 self.stmts(&stmts);
@@ -205,7 +205,7 @@ impl Resolver {
                 let (consts, others): (Vec<_>, Vec<_>) = stmts.into_iter().partition(is_const);
                 self.stmts(&consts);
                 if let Some(s) = others.first() {
-                    self.error(s.span, "only the entry file (`src/main.kav`) can have statements outside functions (spec 1.3); other files can have module constants, `const name = …` (1.13)");
+                    self.error(s.span, Code::WrongPlace, "only the entry file (`src/main.kav`) can have statements outside functions (spec 1.3); other files can have module constants, `const name = …` (1.13)");
                 }
             }
             if m > 0 {
@@ -215,6 +215,7 @@ impl Resolver {
                     {
                         self.error(
                             f.name.span,
+                            Code::WrongPlace,
                             "only the entry file (`src/main.kav`) can have `main` (spec 10.3)",
                         );
                     }
@@ -342,6 +343,7 @@ impl Resolver {
             }
             self.error(
                 name.span,
+                Code::TypeMismatch,
                 format!("module `{module}` has no `{}`", name.name),
             );
             return None;
@@ -349,11 +351,11 @@ impl Resolver {
         if m != self.modules.current && !self.modules.public.contains(&def) {
             self.error(
                 name.span,
-                format!("`{}` is private to module `{module}`: mark it `pub` there to use it here (spec 10.1)", name.name),
+                Code::Private, format!("`{}` is private to module `{module}`: mark it `pub` there to use it here (spec 10.1)", name.name),
             );
         } else if self.other_package(m) && !self.modules.offered.contains(&(m, name.name.clone())) {
             let message = self.not_offered(m, def, &name.name);
-            self.error(name.span, message);
+            self.error(name.span, Code::Private, message);
         }
         self.res.uses.insert(name.span.start, def);
         Some(def)
@@ -397,6 +399,7 @@ impl Resolver {
         let shown: Vec<&str> = segs.iter().map(|s| s.name.as_str()).collect();
         self.error(
             path.span,
+            Code::UnknownName,
             format!(
                 "there is no module `{}`: modules are the `.kav` files in `src/` (spec 10.1)",
                 shown.join(".")

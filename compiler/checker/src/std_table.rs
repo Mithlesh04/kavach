@@ -17,6 +17,7 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 use std::collections::HashSet;
@@ -118,7 +119,7 @@ impl Checker<'_> {
                 continue;
             }
             if let Some(why) = self.not_a_row(&row) {
-                self.error(span, why);
+                self.error(span, Code::TypeMismatch, why);
             }
         }
     }
@@ -134,13 +135,13 @@ impl Checker<'_> {
             [StrPart::Text(t)] => t.clone(),
             [] => String::new(),
             _ => {
-                self.error(index.span, "`t[\"name\"]` takes a column's name written in the code, not text made while the program runs (spec 14.34)");
+                self.error(index.span, Code::Arguments, "`t[\"name\"]` takes a column's name written in the code, not text made while the program runs (spec 14.34)");
                 return Some(Ty::Error);
             }
         };
         let Some(fields) = self.row_fields(&row) else {
             let shown = self.show(&row);
-            self.error(index.span, format!("`t[\"name\"]` needs a table whose row type is known, and this one's is `{shown}` (spec 14.34)"));
+            self.error(index.span, Code::TypeMismatch, format!("`t[\"name\"]` needs a table whose row type is known, and this one's is `{shown}` (spec 14.34)"));
             return Some(Ty::Error);
         };
         let Some((_, field)) = fields.iter().find(|(n, _)| *n == name) else {
@@ -148,6 +149,7 @@ impl Checker<'_> {
             let names: Vec<&str> = fields.iter().map(|(n, _)| n.as_str()).collect();
             self.error(
                 index.span,
+                Code::NoField,
                 format!(
                     "`{shown}` has no field `{name}`; it has {} (spec 14.34)",
                     names.join(", ")

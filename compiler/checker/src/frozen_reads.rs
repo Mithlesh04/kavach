@@ -9,13 +9,18 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
+use kavach_ast::Code;
 use kavach_ast::visit::{VisitMut, walk_expr, walk_stmt};
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
 use std::collections::{HashMap, HashSet};
 
 pub(crate) type Types = HashMap<(u32, u32), Ty>;
-type Memo = HashMap<(DefId, Option<usize>), Result<(), String>>;
+type Memo = HashMap<(DefId, Option<usize>), Result<(), Why>>;
+
+/// What a function does with a parameter other than read it, with the
+/// code a message that says so has.
+type Why = (Code, String);
 
 impl Checker<'_> {
     /// Every frozen value given where a `T` is written: an error unless
@@ -40,7 +45,8 @@ impl Checker<'_> {
         }
         let mut memo = Memo::new();
         for p in passed {
-            let Err(why) = only_reads(self, &fns, &types, &mut memo, p.callee, p.param) else {
+            let Err((why_code, why)) = only_reads(self, &fns, &types, &mut memo, p.callee, p.param)
+            else {
                 continue;
             };
             let callee = self.res.defs[p.callee].name.clone();
@@ -48,17 +54,28 @@ impl Checker<'_> {
                 true => format!("`{}.unfreeze(key: …)`", p.value),
                 false => format!("`{}.unfreeze()`", p.value),
             };
-            let message = match p.param {
-                None => format!(
-                    "`{}` is frozen, so its methods may only read `self`, and `{callee}` {why}: call it on {fix}, a copy that can change (spec 2.20)",
-                    p.value
+            let (code, message) = match p.param {
+                None => (
+                    why_code,
+                    format!(
+                        "`{}` is frozen, so its methods may only read `self`, and `{callee}` {why}: call it on {fix}, a copy that can change (spec 2.20)",
+                        p.value
+                    ),
                 ),
-                Some(_) => format!(
-                    "`{}` is frozen, so it goes where a plain type is written only to a function that only reads that parameter, and `{callee}` {why}: pass {fix}, or make the parameter a `Frozen<…>` (spec 2.20)",
-                    p.value
+                // "a plain type is written": `style`, unless the reason is
+                // about a name that isn't there.
+                Some(_) => (
+                    match why_code {
+                        Code::UnknownName => Code::UnknownName,
+                        _ => Code::Style,
+                    },
+                    format!(
+                        "`{}` is frozen, so it goes where a plain type is written only to a function that only reads that parameter, and `{callee}` {why}: pass {fix}, or make the parameter a `Frozen<…>` (spec 2.20)",
+                        p.value
+                    ),
                 ),
             };
-            self.error(p.span, message);
+            self.error(p.span, code, message);
         }
     }
 }
@@ -93,27 +110,28 @@ fn only_reads(
     memo: &mut Memo,
     def: DefId,
     param: Option<usize>,
-) -> Result<(), String> {
+) -> Result<(), Why> {
     if let Some(known) = memo.get(&(def, param)) {
         return known.clone();
     }
     memo.insert((def, param), Ok(()));
     let result = (|| {
-        let f = fns.get(&def).ok_or("is not known here")?;
-        let body = f.body.as_ref().ok_or("has no body here")?;
+        let f = (fns.get(&def)).ok_or((Code::TypeMismatch, "is not known here".to_string()))?;
+        let body = (f.body.as_ref()).ok_or((Code::TypeMismatch, "has no body here".to_string()))?;
         let target = match param {
             None => Target::SelfValue,
             Some(i) => {
                 let p = (f.params.iter().filter(|p| p.name.name != "self"))
                     .nth(i)
-                    .ok_or("has no such parameter")?;
+                    .ok_or((Code::UnknownName, "has no such parameter".to_string()))?;
                 if p.is_inout {
-                    return Err(format!("changes `{}`: it is `inout`", p.name.name));
+                    let why = format!("changes `{}`: it is `inout`", p.name.name);
+                    return Err((Code::Check, why));
                 }
                 Target::Param(
                     *c.decl
                         .get(&p.name.span.start)
-                        .ok_or("has no such parameter")?,
+                        .ok_or((Code::UnknownName, "has no such parameter".to_string()))?,
                 )
             }
         };
@@ -146,12 +164,12 @@ fn only_reads(
                 .why
                 .get(&bad.start)
                 .cloned()
-                .unwrap_or_else(|| format!("gives `{name}` back")));
+                .unwrap_or_else(|| (Code::TypeMismatch, format!("gives `{name}` back"))));
         }
         for (_, callee, p) in std::mem::take(&mut uses.calls) {
-            if let Err(why) = only_reads(c, fns, types, memo, callee, p) {
+            if let Err((code, why)) = only_reads(c, fns, types, memo, callee, p) {
                 let g = &c.res.defs[callee].name;
-                return Err(format!("passes `{name}` to `{g}`, which {why}"));
+                return Err((code, format!("passes `{name}` to `{g}`, which {why}")));
             }
         }
         Ok(())
@@ -173,7 +191,7 @@ struct Uses<'c, 'a> {
     name: String,
     all: Vec<Span>,
     ok: HashSet<u32>,
-    why: HashMap<u32, String>,
+    why: HashMap<u32, Why>,
     /// Uses passed on to another function's parameter, or as `self`.
     calls: Vec<(Span, DefId, Option<usize>)>,
     /// The `x.m` of each method call: the call decides about its `x`.
@@ -197,10 +215,10 @@ impl Uses<'_, '_> {
         }
     }
 
-    fn not(&mut self, e: &Expr, why: &str) {
+    fn not(&mut self, e: &Expr, (code, why): (Code, &str)) {
         if self.is(e) {
             let why = why.replace("{}", &self.name);
-            self.why.insert(e.span.start, why);
+            self.why.insert(e.span.start, (code, why));
         }
     }
 
@@ -258,9 +276,9 @@ impl Uses<'_, '_> {
                                 .unwrap_or_default();
                             self.args(args, def, &params);
                         }
-                        Some(_) => args
-                            .iter()
-                            .for_each(|a| self.not(&a.value, "puts `{}` in a new value")),
+                        Some(_) => args.iter().for_each(|a| {
+                            self.not(&a.value, (Code::Check, "puts `{}` in a new value"))
+                        }),
                         None => args.iter().for_each(|a| self.read(&a.value)),
                     }
                     return;
@@ -274,7 +292,7 @@ impl Uses<'_, '_> {
                     }
                     None => {
                         if matches!(name.name.as_str(), "freeze" | "unfreeze") {
-                            self.not(base, "makes a copy of `{}` with `freeze`");
+                            self.not(base, (Code::Check, "makes a copy of `{}` with `freeze`"));
                         } else {
                             self.read(base);
                         }
@@ -284,7 +302,7 @@ impl Uses<'_, '_> {
                             });
                         for a in args {
                             match changes {
-                                true => self.not(&a.value, "puts `{}` into a list"),
+                                true => self.not(&a.value, (Code::Check, "puts `{}` into a list")),
                                 false => self.read(&a.value),
                             }
                         }
@@ -302,14 +320,14 @@ impl Uses<'_, '_> {
                     let keeps = matches!(id.name.as_str(), "Shared" | "Weak");
                     for a in args {
                         match keeps {
-                            true => self.not(&a.value, "puts `{}` in a `Shared`"),
+                            true => self.not(&a.value, (Code::Check, "puts `{}` in a `Shared`")),
                             false => self.read(&a.value),
                         }
                     }
                 }
                 _ => {
                     for a in args {
-                        self.not(&a.value, "puts `{}` in a new value");
+                        self.not(&a.value, (Code::Check, "puts `{}` in a new value"));
                     }
                 }
             },
@@ -334,8 +352,8 @@ impl VisitMut for Uses<'_, '_> {
             }
             ExprKind::Unary(_, x) => self.read(x),
             ExprKind::Binary(BinaryOp::Default, l, r) => {
-                self.not(l, "gives `{}` back");
-                self.not(r, "gives `{}` back");
+                self.not(l, (Code::TypeMismatch, "gives `{}` back"));
+                self.not(r, (Code::TypeMismatch, "gives `{}` back"));
             }
             ExprKind::Binary(_, l, r) => {
                 let user = self.c.user_ops.get(&(l.span.start, r.span.end)).copied();
@@ -372,7 +390,13 @@ impl VisitMut for Uses<'_, '_> {
                     .iter()
                     .any(|a| matches!(a.pattern.kind, PatternKind::Binding(_)))
                 {
-                    self.not(scrutinee, "gives `{}` a name of its own in a `match`");
+                    self.not(
+                        scrutinee,
+                        (
+                            Code::TypeMismatch,
+                            "gives `{}` a name of its own in a `match`",
+                        ),
+                    );
                 } else {
                     self.read(scrutinee);
                 }
@@ -384,10 +408,12 @@ impl VisitMut for Uses<'_, '_> {
             }
             ExprKind::List(xs) | ExprKind::Tuple(xs) => {
                 for x in xs {
-                    self.not(x, "puts `{}` in a new value");
+                    self.not(x, (Code::Check, "puts `{}` in a new value"));
                 }
             }
-            ExprKind::Lambda { body, .. } => self.not(body, "gives `{}` back from a lambda"),
+            ExprKind::Lambda { body, .. } => {
+                self.not(body, (Code::TypeMismatch, "gives `{}` back from a lambda"))
+            }
             _ => {}
         }
         walk_expr(self, e);
@@ -396,10 +422,14 @@ impl VisitMut for Uses<'_, '_> {
     fn stmt(&mut self, s: &mut Stmt) {
         match &s.kind {
             StmtKind::Let { pattern, value, .. } => match pattern.kind {
-                PatternKind::Binding(_) => self.not(value, "puts `{}` in a variable"),
+                PatternKind::Binding(_) => {
+                    self.not(value, (Code::Check, "puts `{}` in a variable"))
+                }
                 _ => self.read(value),
             },
-            StmtKind::Assign { value, .. } => self.not(value, "puts `{}` in a variable"),
+            StmtKind::Assign { value, .. } => {
+                self.not(value, (Code::Check, "puts `{}` in a variable"))
+            }
             StmtKind::For { iter, .. } => self.read(iter),
             _ => {}
         }

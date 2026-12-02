@@ -10,7 +10,7 @@
 use crate::checker::Checker;
 use crate::infer::VarKind;
 use crate::ty::{Prim, Ty};
-use kavach_ast::Span;
+use kavach_ast::{Code, Span};
 use kavach_resolver::DefId;
 use std::collections::HashSet;
 
@@ -143,7 +143,7 @@ impl Checker<'_> {
                 .iter()
                 .any(|e| e.span == span && e.message == message)
             {
-                self.error(span, message);
+                self.error(span, Code::TypeMismatch, message);
             }
         }
     }

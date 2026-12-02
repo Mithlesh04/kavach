@@ -9,6 +9,7 @@
 //! can name), with `Name.open(path)` and one method per function.
 
 use crate::parser::Parser;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_lexer::{Keyword, TokenKind};
 
@@ -51,7 +52,10 @@ impl Parser<'_> {
                     body: TypeBody::Record(body),
                 })
             } else {
-                p.error_here("expected `fn`, `const` for a C variable, or `union`");
+                p.error_here(
+                    Code::Syntax,
+                    "expected `fn`, `const` for a C variable, or `union`",
+                );
                 p.recover_line();
                 return;
             };
@@ -105,6 +109,7 @@ impl Parser<'_> {
                 if f.body.is_some() {
                     self.error(
                         f.name.span,
+                        Code::Syntax,
                         "a C function has no body here: its code is in the library",
                     );
                 }

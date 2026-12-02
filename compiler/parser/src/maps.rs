@@ -9,6 +9,7 @@
 //! otherwise it starts a block.
 
 use crate::parser::Parser;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_lexer::{Keyword, TokenKind};
 
@@ -131,7 +132,7 @@ impl Parser<'_> {
             let key = self.expr();
             if self.at(&TokenKind::Comma) {
                 // `{["red", "big"]: 3}`: brackets hold one expression (2.2).
-                self.error_here("a key in brackets is the value of one expression: a list as a key goes in a second pair of brackets, `{[[\"red\", \"big\"]]: 3}` (spec 2.2)");
+                self.error_here(Code::Syntax, "a key in brackets is the value of one expression: a list as a key goes in a second pair of brackets, `{[[\"red\", \"big\"]]: 3}` (spec 2.2)");
                 self.skip_to_bracket();
             }
             self.expect(&TokenKind::RBracket, "`]` after a computed key");

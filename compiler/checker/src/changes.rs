@@ -6,6 +6,7 @@
 //! need `items` to be a `let`, as assignment does.
 
 use crate::checker::Checker;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefKind;
 
@@ -15,7 +16,8 @@ impl Checker<'_> {
         self.check_round_change(base, method);
         self.check_invariant_in_loop(base);
         self.check_read_only_target(base, &format!("changed with `{method}`"));
-        self.check_frozen_target(base, &format!("changed with `{method}`"), false, false);
+        let how = format!("changed with `{method}`");
+        self.check_frozen_target(base, (Code::TypeMismatch, &how), false, false);
         let mut root = base;
         while let ExprKind::Field { base, .. }
         | ExprKind::TupleField { base, .. }
@@ -29,7 +31,7 @@ impl Checker<'_> {
         if self.in_contract {
             self.error(
                 root.span,
-                format!("a contract can't change `{}` with `{method}`: contracts must be pure, and a check that changes what it checks hides the change (spec 7.5)", id.name),
+                Code::Contract, format!("a contract can't change `{}` with `{method}`: contracts must be pure, and a check that changes what it checks hides the change (spec 7.5)", id.name),
             );
             return;
         }
@@ -42,7 +44,7 @@ impl Checker<'_> {
         if id.name == "?" {
             self.error(
                 root.span,
-                format!("`?.{method}(…)` would change a copy of the value inside, not the value itself (spec 2.7): to change it only when it is there, test first, as `if d.contains_key(k) {{ d[k].{method}(…) }}` for a dict entry"),
+                Code::CannotChange, format!("`?.{method}(…)` would change a copy of the value inside, not the value itself (spec 2.7): to change it only when it is there, test first, as `if d.contains_key(k) {{ d[k].{method}(…) }}` for a dict entry"),
             );
             return;
         }
@@ -57,7 +59,7 @@ impl Checker<'_> {
             ),
             _ => return,
         };
-        self.error(root.span, message);
+        self.error(root.span, Code::CannotChange, message);
     }
 
     /// `count += 1` (or `log.push(x)`) inside a lambda or `spawn` block,
@@ -88,7 +90,7 @@ impl Checker<'_> {
                 "`{}` is a copy inside this {what}: the change doesn't reach the outside. Give the value back instead, or use `Shared` to share it (spec 3.3)",
                 id.name
             );
-            self.warn(target.span, &message);
+            self.warn(target.span, Code::Check, &message);
         }
     }
 }

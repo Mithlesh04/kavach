@@ -16,7 +16,7 @@ pub mod visit;
 pub use exprs::*;
 pub use gpu_numbers::{GpuNumberAt, highest_gpu};
 pub use items::*;
-pub use kavach_lexer::Span;
+pub use kavach_lexer::{Code, Span};
 pub use types::*;
 
 /// A name as written in the source.

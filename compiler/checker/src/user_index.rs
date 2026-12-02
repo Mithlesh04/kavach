@@ -23,6 +23,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 
@@ -56,7 +57,7 @@ impl Checker<'_> {
         let &(iface, method) = INDEXERS.iter().find(|(n, _)| *n == name)?;
         let Some(def) = owner else {
             let shown = self.show(self_ty);
-            self.error(i.span, format!("`{shown}` keeps its own indexing: a built-in type can't implement `{iface}` (spec 2.16)"));
+            self.error(i.span, Code::Check, format!("`{shown}` keeps its own indexing: a built-in type can't implement `{iface}` (spec 2.16)"));
             return Some(true);
         };
         let given: Vec<Ty> = args.iter().map(|a| self.lower(a, Some(self_ty))).collect();
@@ -72,7 +73,11 @@ impl Checker<'_> {
                         if method == "index" { "Out" } else { "Value" }
                     ),
                 };
-                self.error(i.span, format!("`{iface}` is written {want} (spec 2.16)"));
+                self.error(
+                    i.span,
+                    Code::Style,
+                    format!("`{iface}` is written {want} (spec 2.16)"),
+                );
                 return Some(true);
             }
         };
@@ -120,6 +125,7 @@ impl Checker<'_> {
             let Some(sig) = self.methods.get(&def).and_then(|m| m.get(&name)).cloned() else {
                 self.error(
                     span,
+                    Code::TypeMismatch,
                     format!("`{ty}` says it implements `{iface}`, so it needs the method `{want}`"),
                 );
                 continue;
@@ -140,13 +146,14 @@ impl Checker<'_> {
             if !fits {
                 self.error(
                     span,
+                    Code::TypeMismatch,
                     format!("`{ty}.{method}` must be `{want}` for `{iface}` (spec 2.16)"),
                 );
                 continue;
             }
             let uses = (sig.def.and_then(|d| self.fn_uses.get(&d))).is_some_and(|u| !u.is_empty());
             if sig.errors.is_some() || !sig.uses.is_empty() || uses {
-                self.error(span, format!("`{ty}.{method}` gives `[…]`, so it can't use capabilities (`uses`) or fail (`!`), as an operator can't (spec 2.16)"));
+                self.error(span, Code::Capability, format!("`{ty}.{method}` gives `[…]`, so it can't use capabilities (`uses`) or fail (`!`), as an operator can't (spec 2.16)"));
             }
         }
         // A read of a type that can only be set (`"set?"` and `"slice?"`,
@@ -163,7 +170,7 @@ impl Checker<'_> {
             } else {
                 "this type has `IndexSet` but no `Slice`: `x[a:b]` can be set but not read (spec 2.16)"
             };
-            self.error(span, message);
+            self.error(span, Code::Check, message);
         }
     }
 
@@ -211,6 +218,7 @@ impl Checker<'_> {
             let Some((want, me, _)) = slice_of else {
                 self.error(
                     index.span,
+                    Code::TypeMismatch,
                     format!(
                         "`{}` has no `Slice`, so it can't be sliced (spec 2.16)",
                         self.show(t)
@@ -229,6 +237,7 @@ impl Checker<'_> {
             (None, None) => {
                 self.error(
                     index.span,
+                    Code::TypeMismatch,
                     format!(
                         "`{}` has no `Index`, so it can't be indexed (spec 2.16)",
                         self.show(t)
@@ -241,7 +250,7 @@ impl Checker<'_> {
             self.check_expect(k, &INT);
             let has_len = (self.methods.get(&def)).is_some_and(|m| m.contains_key("len"));
             if !has_len {
-                self.error(index.span, format!("`#` counts from the end, so `{}` needs a method `fn len(self) -> Int` (spec 2.16)", self.show(t)));
+                self.error(index.span, Code::TypeMismatch, format!("`#` counts from the end, so `{}` needs a method `fn len(self) -> Int` (spec 2.16)", self.show(t)));
             }
             self.key_fits(index, &INT, &want);
             self.user_index
@@ -268,6 +277,7 @@ impl Checker<'_> {
                 ExprKind::FromEnd(_) => {
                     c.error(
                         p.span,
+                        Code::TypeMismatch,
                         "`#` in a key of many parts is not in the language yet (spec 2.16)",
                     );
                     Ty::Error
@@ -291,6 +301,7 @@ impl Checker<'_> {
             let (g, w) = (self.show(got), self.show(want));
             self.error(
                 index.span,
+                Code::Check,
                 format!(
                     "this key is {}, but the type is indexed with {} (spec 2.16)",
                     crate::op_impls::a_shown(&g),
@@ -316,7 +327,7 @@ impl Checker<'_> {
         let subst = self.subst_of(def, &targs);
         if self.has_many_keys(def) && matches!(note, "index" | "index[]" | "slice[]") {
             if op != AssignOp::Set {
-                self.error(target.span, "`x[k] op= v` is not for a program's own type: write `x[k] = x[k] op v` (spec 2.16)");
+                self.error(target.span, Code::TypeMismatch, "`x[k] op= v` is not for a program's own type: write `x[k] = x[k] op v` (spec 2.16)");
                 return true;
             }
             if self.many_index_set(def, &subst, target, value).is_some() {
@@ -326,6 +337,7 @@ impl Checker<'_> {
         let Some((set_key, want, _)) = self.operators.get(&(def, "index_set")).cloned() else {
             self.error(
                 target.span,
+                Code::TypeMismatch,
                 "this type has no `IndexSet`, so `x[k]` can't be set (spec 2.16)",
             );
             return true;
@@ -333,6 +345,7 @@ impl Checker<'_> {
         if matches!(index.kind, ExprKind::FromEnd(_)) {
             self.error(
                 target.span,
+                Code::TypeMismatch,
                 "`IndexSet` sets one key: `#k` of a program's own type can't be set (spec 2.16)",
             );
             return true;
@@ -340,7 +353,7 @@ impl Checker<'_> {
         // `x[a:b] = v`: `index_set` with the slice's key (spec 2.16).
         if matches!(note, "slice" | "slice?") {
             if op != AssignOp::Set {
-                self.error(target.span, "`x[k] op= v` is not for a program's own type: write `x[k] = x[k] op v` (spec 2.16)");
+                self.error(target.span, Code::TypeMismatch, "`x[k] op= v` is not for a program's own type: write `x[k] = x[k] op v` (spec 2.16)");
                 return true;
             }
             let Some(key_ty) = self.type_at(index.span) else {
@@ -360,7 +373,7 @@ impl Checker<'_> {
                 } else {
                     "Part".to_string()
                 };
-                self.error(target.span, format!("setting a slice calls `index_set` with {} key, and `{ty}` has no `IndexSet<{shown}, …>` (spec 2.16)", crate::op_impls::a_shown(&shown)));
+                self.error(target.span, Code::TypeMismatch, format!("setting a slice calls `index_set` with {} key, and `{ty}` has no `IndexSet<{shown}, …>` (spec 2.16)", crate::op_impls::a_shown(&shown)));
                 return true;
             };
             self.check_read_only_target(target, "assigned");
@@ -376,7 +389,7 @@ impl Checker<'_> {
             self.key_fits(index, &got, &set_key);
         }
         if op != AssignOp::Set {
-            self.error(target.span, "`x[k] op= v` is not for a program's own type: write `x[k] = x[k] op v` (spec 2.16)");
+            self.error(target.span, Code::TypeMismatch, "`x[k] op= v` is not for a program's own type: write `x[k] = x[k] op v` (spec 2.16)");
         }
         self.check_expect(value, &want);
         self.check_read_only_target(target, "assigned");

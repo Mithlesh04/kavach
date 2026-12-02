@@ -8,6 +8,7 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::Ty;
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 
@@ -31,6 +32,7 @@ impl Checker<'_> {
             let shown = self.show(ty);
             self.error(
                 p.span,
+                Code::Check,
                 format!(
                     "`{0}(…)` matches only values of type `{0}`, but this value is `{shown}`",
                     name.name
@@ -48,12 +50,18 @@ impl Checker<'_> {
                 (None, _) => infos.get(i),
             };
             let Some(info) = info else {
-                let message = match &fp.name {
-                    Some(n) => format!("`{}` has no field `{}`", name.name, n.name),
-                    None => format!("`{}` has no such field", name.name),
+                let (code, message) = match &fp.name {
+                    Some(n) => (
+                        Code::NoField,
+                        format!("`{}` has no field `{}`", name.name, n.name),
+                    ),
+                    None => (
+                        Code::UnknownName,
+                        format!("`{}` has no such field", name.name),
+                    ),
                 };
                 let at = fp.name.as_ref().map_or(fp.pattern.span, |n| n.span);
-                self.error(at, message);
+                self.error(at, code, message);
                 self.bind(&fp.pattern, &Ty::Error);
                 continue;
             };

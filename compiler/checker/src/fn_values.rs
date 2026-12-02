@@ -10,7 +10,7 @@ use crate::capabilities::Need;
 use crate::checker::Checker;
 use crate::fits::Way;
 use crate::ty::Ty;
-use kavach_ast::{Expr, ExprKind, Span};
+use kavach_ast::{Code, Expr, ExprKind, Span};
 use kavach_resolver::{DefId, DefKind};
 use std::collections::{BTreeSet, HashMap};
 
@@ -76,7 +76,7 @@ impl Checker<'_> {
         for e in &errors[1..] {
             if !self.inf.unify(e, &first) {
                 let (a, b) = (self.show(&first), self.show(e));
-                self.error(span, format!("the functions given here fail with `{a}` and `{b}`: give them one error type (spec 5.2)"));
+                self.error(span, Code::Check, format!("the functions given here fail with `{a}` and `{b}`: give them one error type (spec 5.2)"));
             }
         }
         Ty::Result(Box::new(ret), Box::new(first))
@@ -193,6 +193,7 @@ impl Checker<'_> {
             }
             self.error(
                 span,
+                Code::Arguments,
                 "`json.describe` takes a function: `json.describe(create)` (spec 2.12)",
             );
             return fn_schema;
@@ -201,7 +202,7 @@ impl Checker<'_> {
             return fn_schema;
         };
         if !sig.generics.is_empty() {
-            self.error(at, "a generic function has no one description: describe a function that calls it with the types it takes (spec 2.12)");
+            self.error(at, Code::Arguments, "a generic function has no one description: describe a function that calls it with the types it takes (spec 2.12)");
             return fn_schema;
         }
         let mut parts: Vec<Ty> = sig.params.iter().map(|p| p.ty.clone()).collect();
@@ -213,7 +214,7 @@ impl Checker<'_> {
                 || matches!(&t, Ty::Map(k, _) if **k != Ty::Prim(crate::Prim::String))
             {
                 let shown = self.show(&t);
-                self.error(at, format!("`{shown}` has no JSON Schema, so this function can't be described (spec 2.12)"));
+                self.error(at, Code::TypeMismatch, format!("`{shown}` has no JSON Schema, so this function can't be described (spec 2.12)"));
             }
         }
         let t = self.fn_value_ty(&sig);

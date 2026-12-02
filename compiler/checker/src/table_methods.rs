@@ -9,7 +9,7 @@
 
 use crate::checker::{Checker, FnSig};
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Arg, ExprKind, Ident};
+use kavach_ast::{Arg, Code, ExprKind, Ident};
 
 /// The module that writes `mean` and `median`.
 const STATS: &str = "std.collections.stats";
@@ -76,7 +76,7 @@ impl Checker<'_> {
             self.value(&a.value, None);
         }
         let shown = self.show(recv);
-        self.error(name.span, format!("`{shown}`'s `join` joins text: Kavach writes a join on a key as `inner_join(other, key, other_key, row)`, or `left_join` to keep the items that match nothing (spec 14.2)"));
+        self.error(name.span, Code::NotKavach, format!("`{shown}`'s `join` joins text: Kavach writes a join on a key as `inner_join(other, key, other_key, row)`, or `left_join` to keep the items that match nothing (spec 14.2)"));
         Some(Ty::Error)
     }
 
@@ -148,7 +148,7 @@ impl Checker<'_> {
                 "`sum` adds numbers, and the function gives `{shown}`: give each item's number, as `words.sum(w => w.len())` (spec 14.2)"
             ),
         };
-        self.error(span, message);
+        self.error(span, Code::TypeMismatch, message);
     }
 
     /// A method added to a collection twice (spec 2.5): a program's own
@@ -182,6 +182,7 @@ impl Checker<'_> {
             let shown = self.show(target);
             self.error(
                 at,
+                Code::Duplicate,
                 format!(
                     "`{shown}` already has a method `{name}`: give yours another name (spec 2.5)"
                 ),

@@ -64,7 +64,8 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/tuple_assign.rs` | Tuple assignment, `(a, b) = (b, a)` (spec 1.14): each place checked as `=` checks it alone |
 | `src/collection_literals.rs` | List, dict, tuple and anonymous record literals: each part checked with `fits` where the literal's type is expected (spec 2.2, 2.3, 2.14) |
 | `src/failures.rs` | `try`, `fail`, `return`, error compatibility, `unsafe` |
-| `src/calls.rs` | Calls, static calls, arguments |
+| `src/calls.rs` | Calls and static calls |
+| `src/call_args.rs` | A call's arguments matched to its parameters (spec 3.2): in order, by name, each checked against its type |
 | `src/fn_values.rs` | Function values that can fail (spec 3.4, 5.2, decision 0085): a function's errors are part of its type |
 | `src/inout.rs` | `inout` arguments (spec 3.9, decision 0038): a place the caller could assign to, named nowhere else in the call |
 | `src/spawn_parts.rs` | The parts of a spawned call worked out before its task starts (spec 9.1), which the interpreter and lowering both read |

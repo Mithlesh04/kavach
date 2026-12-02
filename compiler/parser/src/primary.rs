@@ -6,7 +6,7 @@
 //! blocks, `if` and `match`.
 
 use crate::parser::Parser;
-use kavach_ast::{BinaryOp, Expr, ExprKind, LambdaParam, MatchArm, Span, StrPart};
+use kavach_ast::{BinaryOp, Code, Expr, ExprKind, LambdaParam, MatchArm, Span, StrPart};
 use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
@@ -102,22 +102,26 @@ impl Parser<'_> {
                     TokenKind::Ident => format!("not {}", self.nth_text(1)),
                     _ => "not (…)".to_string(),
                 };
-                self.error_here(format!(
-                    "Kavach has no `!` for \"not\": write `not`, as in `{shown}` (spec 1.8)"
-                ));
+                self.error_here(
+                    Code::NotKavach,
+                    format!(
+                        "Kavach has no `!` for \"not\": write `not`, as in `{shown}` (spec 1.8)"
+                    ),
+                );
                 self.bump();
                 ExprKind::Unary(kavach_ast::UnaryOp::Not, Box::new(self.unary()))
             }
             // `#k` outside `[ ]` (spec 2.19).
             TokenKind::Hash => {
                 self.error_here(
-                    "`#` counts from the end, and is written only inside `[ ]`: `xs[#1]` is the last item (spec 2.19)",
+                    Code::Syntax, "`#` counts from the end, and is written only inside `[ ]`: `xs[#1]` is the last item (spec 2.19)",
                 );
                 self.bump();
                 return self.unary();
             }
             TokenKind::Dot => {
                 self.error_here(
+                    Code::Syntax,
                     "a leading `.` only works as a function argument, like `items.filter(.paid)`",
                 );
                 self.bump();
@@ -125,7 +129,7 @@ impl Parser<'_> {
                 ExprKind::Error
             }
             _ => {
-                self.error_here("expected an expression");
+                self.error_here(Code::Syntax, "expected an expression");
                 if !self.at_end_of_line()
                     && !matches!(self.kind(), TokenKind::RParen | TokenKind::RBracket)
                 {
@@ -172,7 +176,7 @@ impl Parser<'_> {
                 }
                 TokenKind::Eof => break,
                 _ => {
-                    self.error_here("unexpected token inside a string");
+                    self.error_here(Code::Syntax, "unexpected token inside a string");
                     self.bump();
                 }
             }
@@ -205,7 +209,7 @@ impl Parser<'_> {
         let mut params = Vec::new();
         while !self.at(&TokenKind::RParen) && !self.at(&TokenKind::Eof) {
             if self.at_word("inout") && *self.nth(1) == TokenKind::Ident {
-                self.error_here("a lambda can't have `inout` parameters (spec 3.9): give the function a name, as `fn bump(inout n: Int) { … }`");
+                self.error_here(Code::Syntax, "a lambda can't have `inout` parameters (spec 3.9): give the function a name, as `fn bump(inout n: Int) { … }`");
                 self.bump();
             }
             let name = self.ident("a parameter name");
@@ -278,7 +282,11 @@ impl Parser<'_> {
         let open = self.span();
         self.bump();
         if self.at(&TokenKind::Colon) && *self.nth(1) == TokenKind::RBracket {
-            self.error(open, "an empty dict is written `{:}` (spec 2.2)");
+            self.error(
+                open,
+                Code::Syntax,
+                "an empty dict is written `{:}` (spec 2.2)",
+            );
             self.bump();
             self.bump();
             return ExprKind::Map(Vec::new());
@@ -290,6 +298,7 @@ impl Parser<'_> {
         let kind = if self.eat(&TokenKind::Colon) {
             self.error(
                 open,
+                Code::Syntax,
                 "a dict is written with braces: `{\"asha\": 31}` (spec 2.2)",
             );
             let mut entries = vec![(first, self.expr())];
@@ -342,7 +351,10 @@ impl Parser<'_> {
         if !self.at(&TokenKind::Eq) {
             return cond;
         }
-        self.error_here("`=` sets a variable: to compare, write `==` (spec 4.1)");
+        self.error_here(
+            Code::Syntax,
+            "`=` sets a variable: to compare, write `==` (spec 4.1)",
+        );
         self.bump();
         let right = self.expr();
         Expr {

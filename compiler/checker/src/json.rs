@@ -8,7 +8,7 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Expr, ExprKind, StrPart, UnaryOp};
+use kavach_ast::{Code, Expr, ExprKind, StrPart, UnaryOp};
 use kavach_resolver::DefId;
 
 const STRING: Ty = Ty::Prim(Prim::String);
@@ -74,12 +74,13 @@ impl Checker<'_> {
 
     /// Why values of type `t` can't be read from JSON, or `None` when they
     /// can (spec 2.12): a function, task, channel, file or socket is
-    /// written as its printed form, one way only (decision 0132).
-    pub(crate) fn not_decodable(&self, t: &Ty) -> Option<String> {
+    /// written as its printed form, one way only (decision 0132). With
+    /// the code of a message that says why.
+    pub(crate) fn not_decodable(&self, t: &Ty) -> Option<(Code, String)> {
         self.decodable_in(t, &mut Vec::new())
     }
 
-    fn decodable_in(&self, t: &Ty, seen: &mut Vec<DefId>) -> Option<String> {
+    fn decodable_in(&self, t: &Ty, seen: &mut Vec<DefId>) -> Option<(Code, String)> {
         let t = self.inf.resolve(t);
         match &t {
             Ty::Prim(_) | Ty::Param(_) | Ty::Error | Ty::Var(_) => None,
@@ -102,28 +103,37 @@ impl Checker<'_> {
                     Some(Shape::Union(variants)) => {
                         variants.iter().flat_map(|v| v.fields.clone()).collect()
                     }
-                    _ => return Some(format!("`{name}` can't be read from JSON (spec 2.12)")),
+                    _ => {
+                        let why = format!("`{name}` can't be read from JSON (spec 2.12)");
+                        return Some((Code::TypeMismatch, why));
+                    }
                 };
                 fields.iter().find_map(|f| self.decodable_in(&f.ty, seen))
             }
-            other => Some(format!(
-                "`{}` can't be read from JSON: it is written as its printed form, one way only (spec 2.12)",
-                self.show(other)
+            other => Some((
+                Code::Style,
+                format!(
+                    "`{}` can't be read from JSON: it is written as its printed form, one way only (spec 2.12)",
+                    self.show(other)
+                ),
             )),
         }
     }
 
     /// Two members of an inline union whose JSON looks the same, so
     /// `json.decode` can't tell them apart (spec 2.6).
-    fn json_alike(&self, members: &[Ty]) -> Option<String> {
+    fn json_alike(&self, members: &[Ty]) -> Option<(Code, String)> {
         let forms: Vec<String> = members.iter().map(|m| self.json_form(m)).collect();
         let (i, j) = (0..forms.len())
             .flat_map(|i| (i + 1..forms.len()).map(move |j| (i, j)))
             .find(|&(i, j)| forms[i] == forms[j])?;
-        Some(format!(
-            "`{}` and `{}` look the same in JSON, so `json.decode` can't tell them apart: keep one of them in the union (spec 2.6)",
-            self.show(&members[i]),
-            self.show(&members[j])
+        Some((
+            Code::TypeMismatch,
+            format!(
+                "`{}` and `{}` look the same in JSON, so `json.decode` can't tell them apart: keep one of them in the union (spec 2.6)",
+                self.show(&members[i]),
+                self.show(&members[j])
+            ),
         ))
     }
 

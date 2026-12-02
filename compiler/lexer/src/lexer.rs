@@ -7,7 +7,7 @@
 
 use crate::strings::MultiLine;
 use crate::token::{Keyword, PUNCTUATION, Span, Token, TokenKind, continues_line};
-use crate::{LexError, Lexed};
+use crate::{Code, LexError, Lexed};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum StrKind {
@@ -100,7 +100,7 @@ impl<'a> Lexer<'a> {
             self.error(
                 at,
                 at + 1,
-                "this `{` is never closed: write `\\{` for a brace in a template, or write the text in quotes (spec 1.7)",
+                Code::Syntax, "this `{` is never closed: write `\\{` for a brace in a template, or write the text in quotes (spec 1.7)",
             );
         }
         let end = self.src.len();
@@ -157,16 +157,23 @@ impl<'a> Lexer<'a> {
         });
     }
 
-    pub(crate) fn error(&mut self, start: usize, end: usize, message: impl Into<String>) {
+    pub(crate) fn error(
+        &mut self,
+        start: usize,
+        end: usize,
+        code: Code,
+        message: impl Into<String>,
+    ) {
         self.errors.push(LexError {
+            code,
             message: message.into(),
             span: Span::new(start, end),
         });
     }
 
     /// Reports an error and adds an `Error` token from `start` to here.
-    pub(crate) fn error_token(&mut self, start: usize, message: impl Into<String>) {
-        self.error(start, self.pos, message);
+    pub(crate) fn error_token(&mut self, start: usize, code: Code, message: impl Into<String>) {
+        self.error(start, self.pos, code, message);
         self.push(TokenKind::Error, start);
     }
 
@@ -236,7 +243,7 @@ impl<'a> Lexer<'a> {
                 self.error(
                     start,
                     start + 1,
-                    "a string in quotes is exactly what is written already: drop the `r` (spec 1.7)",
+                    Code::Syntax, "a string in quotes is exactly what is written already: drop the `r` (spec 1.7)",
                 );
                 self.open_string(StrKind::Raw, 1);
             }
@@ -277,6 +284,7 @@ impl<'a> Lexer<'a> {
             self.pos += 1;
             self.error_token(
                 start,
+                Code::NotKavach,
                 "Kavach has no semicolons: a statement ends at the end of its line",
             );
         } else if rest.starts_with("===") || rest.starts_with("!==") {
@@ -290,7 +298,7 @@ impl<'a> Lexer<'a> {
             self.error(
                 start,
                 self.pos,
-                format!("Kavach has no `{op}`: write `{fix}`, which compares values by their contents (spec 1.8)"),
+                Code::NotKavach, format!("Kavach has no `{op}`: write `{fix}`, which compares values by their contents (spec 1.8)"),
             );
             self.punctuation(kind, start);
         } else if rest.starts_with("&&") || rest.starts_with("||") {
@@ -304,6 +312,7 @@ impl<'a> Lexer<'a> {
             self.error(
                 start,
                 self.pos,
+                Code::NotKavach,
                 format!("Kavach has no `{op}`: write `{word}` (spec 1.8)"),
             );
             self.punctuation(TokenKind::Keyword(kind), start);
@@ -312,7 +321,7 @@ impl<'a> Lexer<'a> {
             self.punctuation(kind.clone(), start);
         } else {
             self.pos += c.len_utf8();
-            self.error_token(start, format!("unexpected character `{c}`"));
+            self.error_token(start, Code::Syntax, format!("unexpected character `{c}`"));
         }
     }
 
@@ -327,6 +336,7 @@ impl<'a> Lexer<'a> {
                 self.error(
                     start,
                     start + 2,
+                    Code::Syntax,
                     "this `/*` comment is never closed with `*/`",
                 );
             }
@@ -369,6 +379,7 @@ impl<'a> Lexer<'a> {
             self.error(
                 start,
                 self.pos,
+                Code::Syntax,
                 format!("unexpected `{text}`: nothing here to close"),
             );
         }
@@ -388,7 +399,7 @@ impl<'a> Lexer<'a> {
             self.error(
                 at,
                 at + 1,
-                "this `{` is never closed: write `\\{` for a brace in a template, or write the text in quotes (spec 1.7)",
+                Code::Syntax, "this `{` is never closed: write `\\{` for a brace in a template, or write the text in quotes (spec 1.7)",
             );
             self.push(TokenKind::InterpEnd, self.pos);
             self.push(TokenKind::StrEnd, self.pos);
@@ -404,12 +415,17 @@ impl<'a> Lexer<'a> {
             .iter()
             .rposition(|(d, _)| matches!(d, Delim::Brace | Delim::Interp(_)));
         let Some(index) = found else {
-            self.error(start, self.pos, "unexpected `}`: nothing here to close");
+            self.error(
+                start,
+                self.pos,
+                Code::Syntax,
+                "unexpected `}`: nothing here to close",
+            );
             return false;
         };
         let unclosed: Vec<usize> = self.delims.drain(index + 1..).map(|(_, at)| at).collect();
         for at in unclosed {
-            self.error(at, at + 1, "this bracket is never closed");
+            self.error(at, at + 1, Code::Syntax, "this bracket is never closed");
         }
         match self.delims.pop() {
             Some((Delim::Interp(kind), _)) => {

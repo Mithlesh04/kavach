@@ -7,31 +7,43 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
-use kavach_ast::{Expr, ExprKind};
+use kavach_ast::{Code, Expr, ExprKind};
 
 impl Checker<'_> {
     pub(crate) fn mismatch(&mut self, e: &Expr, expected: &Ty, actual: &Ty) {
         if let Some(message) = self.sized_mismatch(expected, actual) {
-            return self.error(e.span, message);
+            return self.error(e.span, Code::CanFail, message);
         }
-        if let Some(message) = self.frozen_mismatch(e, expected, actual) {
-            return self.error(e.span, message);
+        if let Some((code, message)) = self.frozen_mismatch(e, expected, actual) {
+            return self.error(e.span, code, message);
         }
         let (want, got) = (self.show(expected), self.show(actual));
         let (we, ga) = (self.inf.resolve(expected), self.inf.resolve(actual));
-        let message = match (&we, &ga, &e.kind) {
-            (_, _, ExprKind::None) => format!(
-                "`{want}` can't hold `none`: write `{want}?` for a value that may be missing"
+        let (code, message) = match (&we, &ga, &e.kind) {
+            (_, _, ExprKind::None) => (
+                Code::TypeMismatch,
+                format!(
+                    "`{want}` can't hold `none`: write `{want}?` for a value that may be missing"
+                ),
             ),
-            (Ty::Prim(p), Ty::Prim(q), _) if p.is_numeric() && q.is_numeric() => format!(
-                "there are no implicit number conversions: expected `{want}`, found `{got}`; convert with `{want}(…)`"
+            (Ty::Prim(p), Ty::Prim(q), _) if p.is_numeric() && q.is_numeric() => (
+                Code::TypeMismatch,
+                format!(
+                    "there are no implicit number conversions: expected `{want}`, found `{got}`; convert with `{want}(…)`"
+                ),
             ),
-            (_, Ty::Unit, _) => format!("expected `{want}`, but this returns nothing"),
+            (_, Ty::Unit, _) => (
+                Code::NoValue,
+                format!("expected `{want}`, but this returns nothing"),
+            ),
             (Ty::Fn(_, w, _), Ty::Fn(_, g, _), _)
                 if matches!(**g, Ty::Result(..)) && !matches!(**w, Ty::Result(..)) =>
             {
-                format!(
-                    "`{got}` can fail, so it doesn't fit `{want}`: handle the error inside it, or write `! ErrorType` in the function type (spec 3.4)"
+                (
+                    Code::CanFail,
+                    format!(
+                        "`{got}` can fail, so it doesn't fit `{want}`: handle the error inside it, or write `! ErrorType` in the function type (spec 3.4)"
+                    ),
                 )
             }
             (Ty::Builtin(a, x), Ty::Builtin(b, y), _)
@@ -39,16 +51,25 @@ impl Checker<'_> {
                     && *b == "Shared"
                     && matches!(x.first(), Some(Ty::Optional(t)) if Some(&**t) == y.first()) =>
             {
-                format!(
-                    "expected `{want}`, found `{got}`: every copy of a `Shared` sees one value, so its type can't change; make it as `{want}` from the start"
+                (
+                    Code::CannotChange,
+                    format!(
+                        "expected `{want}`, found `{got}`: every copy of a `Shared` sees one value, so its type can't change; make it as `{want}` from the start"
+                    ),
                 )
             }
-            _ if self.only_limits_differ(&we, &ga) => format!(
-                "expected `{want}`, found `{got}`: the `uses` limits of the functions in them don't fit, as a function may use only what its type's `uses` lists (spec 3.4)"
+            _ if self.only_limits_differ(&we, &ga) => (
+                Code::Capability,
+                format!(
+                    "expected `{want}`, found `{got}`: the `uses` limits of the functions in them don't fit, as a function may use only what its type's `uses` lists (spec 3.4)"
+                ),
             ),
-            _ => format!("expected `{want}`, found `{got}`"),
+            _ => (
+                Code::TypeMismatch,
+                format!("expected `{want}`, found `{got}`"),
+            ),
         };
-        self.error(e.span, message);
+        self.error(e.span, code, message);
     }
 
     /// Whether `expected` and `actual` are one type but for the `uses`

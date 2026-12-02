@@ -10,6 +10,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
 
@@ -54,6 +55,7 @@ impl Checker<'_> {
                 let what = if place.threads { "thread" } else { "core" };
                 self.error(
                     n.span,
+                    Code::WrongPlace,
                     format!("a loop runs on at least one {what}: give 1 or more (spec 4.9)"),
                 );
             }
@@ -160,6 +162,7 @@ impl Checker<'_> {
                 if matches!(n.kind, ExprKind::Int(0) | ExprKind::Unary(UnaryOp::Neg, _)) {
                     self.error(
                         n.span,
+                        Code::WrongPlace,
                         "work runs on at least one core: give 1 or more (spec 4.9)",
                     );
                 }
@@ -169,7 +172,7 @@ impl Checker<'_> {
                 if matches!(n.kind, ExprKind::Unary(UnaryOp::Neg, _)) {
                     self.error(
                         n.span,
-                        "GPUs are numbered from 0, as `system.gpus()` lists them: give 0 or more (spec 15.6)",
+                        Code::Gpu, "GPUs are numbered from 0, as `system.gpus()` lists them: give 0 or more (spec 15.6)",
                     );
                 }
                 // Choosing a GPU needs `uses Gpu` (spec 15.6).
@@ -235,10 +238,10 @@ impl Checker<'_> {
             if whole {
                 return;
             }
-            self.error(target.span, format!("`{name} +=` in an `on cores` loop adds in a different order on each run, which changes a float's last bits: add whole numbers, or collect each round's value in its own slot and add them after (spec 4.9)"));
+            self.error(target.span, Code::WrongPlace, format!("`{name} +=` in an `on cores` loop adds in a different order on each run, which changes a float's last bits: add whole numbers, or collect each round's value in its own slot and add them after (spec 4.9)"));
             return;
         }
-        self.error(target.span, format!("this changes `{name}`, which every round shares: a round may write only its own slot of a list (`out[i]`, with the loop's name), its own row (`grid[i * w + j]` in `for j in 0..w`), or add whole numbers into a `let` (`total += n`, `total = (total + n) % m`) (spec 4.9)"));
+        self.error(target.span, Code::WrongPlace, format!("this changes `{name}`, which every round shares: a round may write only its own slot of a list (`out[i]`, with the loop's name), its own row (`grid[i * w + j]` in `for j in 0..w`), or add whole numbers into a `let` (`total += n`, `total = (total + n) % m`) (spec 4.9)"));
     }
 
     /// Notes that the round writes `list` as its slot (`row` `None`) or
@@ -253,7 +256,7 @@ impl Checker<'_> {
         match round.written.iter().find(|(d, _)| *d == def) {
             Some((_, before)) if *before != row => {
                 let name = &list.name;
-                self.error(list.span, format!("`{name}` is written two ways in an `on cores` loop, so two rounds could reach the same item: write each round's own slot (`{name}[i]`) or its own row (`{name}[i * w + j]`), one of them, with one `w` (spec 4.9)"));
+                self.error(list.span, Code::WrongPlace, format!("`{name}` is written two ways in an `on cores` loop, so two rounds could reach the same item: write each round's own slot (`{name}[i]`) or its own row (`{name}[i * w + j]`), one of them, with one `w` (spec 4.9)"));
             }
             Some(_) => {}
             None => round.written.push((def, row)),
@@ -263,15 +266,41 @@ impl Checker<'_> {
     /// `xs.push(…)` and the other changing methods in a round.
     pub(crate) fn check_round_change(&mut self, base: &Expr, method: &str) {
         if let Some((_, name)) = self.outside_round(base) {
-            self.error(base.span, format!("`{method}` changes `{name}`, which every round shares: write each round's value into its own slot instead (spec 4.9)"));
+            self.error(base.span, Code::WrongPlace, format!("`{method}` changes `{name}`, which every round shares: write each round's value into its own slot instead (spec 4.9)"));
         }
     }
 
     /// `what` does I/O: not in an `on cores` round, whose order would show.
     pub(crate) fn check_round_effect(&mut self, what: &str, span: Span) {
         if self.rounds.last().is_some_and(|r| !r.threads) {
-            self.error(span, format!("{what} in an `on cores` loop would happen in a different order on each run: collect what to show in each round's slot, then show it after the loop, or use `on threads` for waiting work (spec 4.9)"));
+            self.error(span, Code::WrongPlace, format!("{what} in an `on cores` loop would happen in a different order on each run: collect what to show in each round's slot, then show it after the loop, or use `on threads` for waiting work (spec 4.9)"));
         }
+    }
+
+    /// `break` or `continue` (`what`), maybe to the loop labeled `label`:
+    /// one must be around it, in this function (spec 4.6).
+    pub(crate) fn check_jump(&mut self, label: &Option<Ident>, what: &str, span: Span) {
+        let Some(l) = label else {
+            return;
+        };
+        if self.loops.iter().flatten().any(|n| *n == l.name) {
+            return;
+        }
+        let named: Vec<String> = self
+            .loops
+            .iter()
+            .flatten()
+            .map(|n| format!("`{n}`"))
+            .collect();
+        let around = match (named.len(), self.copies.is_empty()) {
+            (0, false) => "it is inside a lambda or `spawn`, whose body is a function of its own, so it can't leave a loop outside it".to_string(),
+            (0, true) => "no loop around it has a label".to_string(),
+            _ => format!("the loops around it are named {}", named.join(", ")),
+        };
+        self.error(
+            span,
+            Code::WrongPlace, format!("`{what} {}` names no loop around it: {around}. A label goes before its loop, as `{}: for … {{`, in the same function (spec 4.6)", l.name, l.name),
+        );
     }
 }
 

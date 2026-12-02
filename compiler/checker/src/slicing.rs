@@ -8,6 +8,7 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
+use kavach_ast::Code;
 use kavach_ast::*;
 
 const INT: Ty = Ty::Prim(Prim::Int);
@@ -64,19 +65,23 @@ impl Checker<'_> {
                 for p in parts {
                     self.part_types(p);
                 }
-                let message = match &t {
+                let (code, message) = match &t {
                     Ty::List(_) => {
                         let at: Vec<String> = parts.iter().map(|_| "[…]".to_string()).collect();
-                        format!(
+                        let message = format!(
                             "a list has one dimension: write one index at a time, as `{}{}` (spec 2.19)",
                             shown(base),
                             at.concat()
-                        )
+                        );
+                        (Code::NotKavach, message)
                     }
                     Ty::Error => return Some(Ty::Error),
-                    other => format!("`{}` can't be indexed with commas", self.show(other)),
+                    other => (
+                        Code::TypeMismatch,
+                        format!("`{}` can't be indexed with commas", self.show(other)),
+                    ),
                 };
-                self.error(index.span, message);
+                self.error(index.span, code, message);
                 Some(Ty::Error)
             }
             ExprKind::FromEnd(k) => {
@@ -129,7 +134,11 @@ impl Checker<'_> {
                 if let Some(s) = step {
                     self.check_expect(s, &INT);
                     if matches!(s.kind, ExprKind::Int(0)) {
-                        self.error(s.span, "the step of a slice can't be 0 (spec 2.19)");
+                        self.error(
+                            s.span,
+                            Code::TypeMismatch,
+                            "the step of a slice can't be 0 (spec 2.19)",
+                        );
                     }
                 }
             }
@@ -149,18 +158,27 @@ impl Checker<'_> {
             return;
         };
         let name = shown(base);
-        let message = match place {
-            "index" => format!(
-                "Kavach counts from the end with `#`: write `{name}[#{n}]`; a plain number always counts from the start (spec 2.19)"
+        let (code, message) = match place {
+            "index" => (
+                Code::NotKavach,
+                format!(
+                    "Kavach counts from the end with `#`: write `{name}[#{n}]`; a plain number always counts from the start (spec 2.19)"
+                ),
             ),
-            "#" => format!(
-                "`#-{n}` is past the end: `#k` already counts from the end, so write `#{n}` or a plain number (spec 2.19)"
+            "#" => (
+                Code::Check,
+                format!(
+                    "`#-{n}` is past the end: `#k` already counts from the end, so write `#{n}` or a plain number (spec 2.19)"
+                ),
             ),
-            _ => format!(
-                "Kavach counts from the end with `#`: write `#{n}` for `-{n}` in `{name}[…]`, as `{name}[#{n}:]`; a plain number always counts from the start (spec 2.19)"
+            _ => (
+                Code::NotKavach,
+                format!(
+                    "Kavach counts from the end with `#`: write `#{n}` for `-{n}` in `{name}[…]`, as `{name}[#{n}:]`; a plain number always counts from the start (spec 2.19)"
+                ),
             ),
         };
-        self.error(x.span, message);
+        self.error(x.span, code, message);
     }
 
     fn not_positional(&mut self, t: &Ty, index: &Expr, what: &str) -> Ty {
@@ -171,7 +189,7 @@ impl Checker<'_> {
             ),
             other => format!("`{}` can't be {what} (spec 2.19)", self.show(other)),
         };
-        self.error(index.span, message);
+        self.error(index.span, Code::TypeMismatch, message);
         Ty::Error
     }
 
@@ -189,6 +207,7 @@ impl Checker<'_> {
         if matches!(t, Ty::Prim(Prim::String) | Ty::Builtin("StrView", _)) {
             self.error(
                 target.span,
+                Code::CannotChange,
                 "text never changes in place (spec 1.7): make new text, as `s[:i] + c + s[i + 1:]`",
             );
             return;
@@ -199,6 +218,7 @@ impl Checker<'_> {
                 let shown = self.show(&t);
                 self.error(
                     target.span,
+                    Code::Check,
                     format!(
                         "only a list's slice can be set, not {}'s (spec 2.19)",
                         crate::op_impls::a_shown(&shown)
@@ -210,7 +230,7 @@ impl Checker<'_> {
         if slice && op != AssignOp::Set {
             self.error(
                 target.span,
-                "a slice is set with `=` and as many items (spec 2.19): to add items, use `+=` on the list",
+                Code::Check, "a slice is set with `=` and as many items (spec 2.19): to add items, use `+=` on the list",
             );
         }
     }
@@ -251,6 +271,7 @@ impl Checker<'_> {
         }
         self.error(
             name.span,
+            Code::NotKavach,
             format!(
                 "`{}` is gone: write the slice `{form}` (spec 2.19)",
                 name.name
