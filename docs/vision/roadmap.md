@@ -69,7 +69,7 @@ Each phase ends with a clear **exit test**. We move on only when it passes. No d
 
 - WASM target (browser and edge)
 - `std.ui`: native UI toolkit, desktop first, then web and mobile
-- Android (NDK), RISC-V
+- Android (NDK), iOS, RISC-V
 - Kernels and bare metal: a freestanding profile, interrupt handlers, inline assembly, drivers and kernel modules
 - Generated plans: agents emit Kavach code that is verified before it runs
 - Static contract proving (SMT solver) for critical code
