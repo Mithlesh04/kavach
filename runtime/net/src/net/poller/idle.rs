@@ -14,7 +14,18 @@ use std::time::{Duration, Instant};
 /// before it sleeps on it. Measured on 100 clients and on a mostly idle
 /// server (`docs/architecture/tasks-on-all-cores.md`): longer gains little
 /// and costs an idle server's CPU.
+#[cfg(not(windows))]
 const LOOK: Duration = Duration::from_micros(100);
+
+/// None on Windows: a completion wakes the thread sleeping on its port
+/// about as soon as a look would have found it, so a look only costs CPU
+/// there. An HTTP client sending each request when the last answer came
+/// took 72–76 µs of the server's CPU a request with the look, 30–34
+/// without, for 5% fewer requests a second; tasks talking to each other
+/// in one program (`benchmarks/net`) took the same time either way
+/// (`docs/architecture/tasks-on-all-cores.md`).
+#[cfg(windows)]
+const LOOK: Duration = Duration::ZERO;
 
 /// A look that keeps finding nothing costs CPU and saves nothing: replies
 /// come later than it lasts. After this many in a row, the worker sleeps
