@@ -10,12 +10,14 @@
 //! value (spec 6.1): a change to a copy copies first, so nothing the
 //! program sees changes.
 //!
-//! Only reads that make an object are replaced. A constant the native
-//! code reads in place stays as it is: a part of `"…{x}…"`, a map or
-//! JSON key, a short item pushed or stored into a list of text, the
-//! name of a C symbol, and the value of a block or branch.
+//! Only constants given as plain values are replaced: a `let`'s or an
+//! assignment's value, a call's argument, a field, an item of a list or
+//! tuple, an operand of an operator. An operand of a built-in method
+//! stays as it is: native code reads many in place (a part of
+//! `` `…{x}…` ``, a map or JSON key, a short item pushed into a list of
+//! text, a C name, a GPU module's text), and so does the value of a
+//! block or branch.
 
-use kavach_kir::RtOp;
 use kavach_kir::ir::*;
 use kavach_kir::walk::{Part, parts, stmt_parts};
 
@@ -96,8 +98,8 @@ fn loop_part(p: Part<'_>, made: &mut Made, locals: &mut Vec<Type>) {
     }
 }
 
-/// The operands of `e` that are read as text objects when they are
-/// constants; `None` when a backend reads some constant operand in place.
+/// The operands of `e` that are plain values, which a text constant
+/// given there becomes an object for.
 fn operands(e: &mut Expr) -> Option<Vec<&mut Expr>> {
     Some(match &mut e.kind {
         ExprKind::Assign(_, x) | ExprKind::Some(x) => vec![&mut **x],
@@ -107,24 +109,8 @@ fn operands(e: &mut Expr) -> Option<Vec<&mut Expr>> {
         | ExprKind::Call(_, items)
         | ExprKind::CallValue(_, items)
         | ExprKind::Record { fields: items, .. } => items.iter_mut().collect(),
-        ExprKind::Rt(op, items) if !in_place(*op) => items.iter_mut().collect(),
         _ => return None,
     })
-}
-
-/// Ops a backend gives some text constant operand to without making an
-/// object of it.
-fn in_place(op: RtOp) -> bool {
-    matches!(
-        op,
-        RtOp::CVariable
-            | RtOp::CallC
-            | RtOp::JsonGet
-            | RtOp::MapGet
-            | RtOp::MapGetOr
-            | RtOp::ListPush
-            | RtOp::ListSet
-    )
 }
 
 /// `e`, when it is a text constant, becomes a read of a local made once.
