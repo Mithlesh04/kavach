@@ -1,0 +1,186 @@
+// Hostile URLs never crash the HTTP client or change its request (to-do
+// item 11, spec 14.11): byte soup and damaged real URLs given to the URL
+// reader under `http.get`, and to `http.get` itself against a local
+// server. Each ends in `BadUrl`, or in a request to the server the URL
+// names whose request line and headers hold nothing the URL added: never
+// a panic, a hang, or a CR or LF from the URL. Only `127.0.0.1` is ever
+// contacted. Deterministic, so a failure reproduces.
+
+use std.net
+use std.http
+use std.http.client
+
+/// A Lehmer step: deterministic, and no overflow.
+fn next(seed: Int) -> Int
+    require seed >= 0 and seed < 2147483647
+{
+    (seed * 48271) % 2147483647
+}
+
+/// Text of at most `count` pieces picked from `seed`.
+fn soup(seed: Int, count: Int, pieces: [String]) -> String
+    require seed >= 0 and seed < 2147483647
+    require count >= 0 and count <= 100
+    require pieces.len() > 0
+{
+    let parts: [String] = []
+    let s = seed
+    for i in 0..count {
+        s = next(s)
+        parts.push(pieces[s % pieces.len()])
+    }
+    parts.join("")
+}
+
+/// Characters a hostile URL is made of.
+fn hostile() -> [String] {
+    const crlf = `\u{D}\n`
+    [
+        crlf, `\u{D}`, `\n`, `\u{0}`, `\t`, " ", `\u{7F}`, "@", ":", "[", "]", "%", "%0d%0a", "/", "?", "#",
+        ".", "..", "é", "日", "-", "_", "9", "0", "65536", "99999999999999999999", "x-evil: 1", " HTTP/1.1",
+    ]
+}
+
+/// `good` with a few of its characters replaced, or with hostile text
+/// put between them, from `seed`.
+fn damaged(seed: Int, good: String) -> String
+    require seed >= 0 and seed < 2147483647
+    require good.len() > 0
+{
+    const bad = hostile()
+    let xs = good.chars().map(c => `{c}`)
+    let s = seed
+    for i in 0..(1 + seed % 6) {
+        s = next(s)
+        const at = s % xs.len()
+        s = next(s)
+        xs[at] = if s % 2 == 0 { bad[s % bad.len()] } else { xs[at] + bad[s % bad.len()] }
+    }
+    xs.join("")
+}
+
+/// Whether `text` holds only what a request line or header may carry
+/// from a URL: ASCII past the space, no CR, LF, tab or NUL.
+fn plain(text: String) -> Bool {
+    text.chars().all(c => Int(c) > 32 and Int(c) < 127)
+}
+
+/// Whether `t` is a target spec 14.11 allows: a name with no user, a
+/// port from 1 to 65535, and a path to send as it is.
+fn clean(t: Target) -> Bool {
+    const port = t.host[t.name.len() + 1:]
+    const number = Int(port) catch e => 0
+    plain(t.name) and plain(t.host) and plain(t.path) and not t.name.contains("@") and
+        t.host == `{t.name}:{port}` and number >= 1 and number <= 65535 and
+        t.path.starts_with("/") and not t.path.contains("#")
+}
+
+/// Whether reading `url` ends in a clean target or in `BadUrl` holding it.
+fn read_well(url: String) -> Bool {
+    match client.split_url(url) {
+        ok(t) => clean(t),
+        err(e) => match e {
+            HttpError.BadUrl(u) => u == url,
+            _ => false,
+        },
+    }
+}
+
+/// Whether reading `url` fails.
+fn refused(url: String) -> Bool {
+    match client.split_url(url) {
+        ok(t) => false,
+        err(e) => true,
+    }
+}
+
+/// Real URLs, to damage.
+fn real() -> [String] {
+    [
+        "http://example.com/a/b?c=d#e",
+        "https://[2001:db8::1]:8443/x/y",
+        "http://user:pw@host.example:8080/p",
+        "https://a.b-c_d.example:443/%41/../x?y=1&z#top",
+        "http://127.0.0.1:65535",
+        "https://xn--bcher-kva.example/?q",
+    ]
+}
+
+test "hostile URLs read as BadUrl or a clean target" {
+    const pieces = ["http://", "https://", "ws://", "HTTP://", "h", "x.y", "127.0.0.1", "[::1]", "[", "]", ":", ":80", ":0", "@", "/", "?", "#"] + hostile()
+    let seed = 23
+    for round in 0..600 {
+        seed = next(seed)
+        const url = match round % 3 {
+            0 => soup(seed, round % 40, pieces),
+            1 => damaged(seed, real()[round % real().len()]),
+            _ => (if round % 2 == 0 { "http://" } else { "https://" }) + soup(seed, round % 30, pieces),
+        }
+        assert read_well(url)
+    }
+    // Huge ports, a host past 253 characters, a long path, an empty host.
+    for url in ["http://h:99999999999999999999/", "http://h:65536/", "http://h:-1/", "http://h:/", "http://" + "a".repeat(254) + "/",
+        "http://" + "a".repeat(100_000), "http://h/" + "a b".repeat(30_000), "https://", "http:///x", "http://[]/", "http://[::1"] {
+        assert read_well(url)
+    }
+}
+
+test "a URL never adds a line to a request" {
+    const crlf = `\u{D}\n`
+    for url in [`http://h/a{crlf}x-evil: 1`, `http://h{crlf}x: y/`, `http://h/a HTTP/1.1{crlf}x: y`, `http://h/\u{0}`, `http://h/a#{crlf}`] {
+        assert refused(url)
+    }
+    const t = client.split_url("http://h/a b/é?q=é#frag") catch e => panic("refused")
+    assert t.path == "/a%20b/%C3%A9?q=%C3%A9"
+    const v6 = client.split_url("http://[::1]/") catch e => panic("refused")
+    assert v6.name == "[::1]" and v6.host == "[::1]:80"
+}
+
+/// Answers each request whose head holds only what `http.get` writes
+/// (a `GET` line and its three headers) with 200, any other with 500.
+fn checker(listener: Listener) ! NetError uses Net {
+    const crlf = `\u{D}\n`
+    while true {
+        const conn = try listener.accept()
+        let data = Bytes([])
+        while data.index_of(`{crlf}{crlf}`.bytes()) == none {
+            const piece = (conn.read() catch e => none) ?? break
+            data = data + piece
+        }
+        const head = (data.text() ?? "").split(`{crlf}{crlf}`)[0]
+        const lines = head.split(crlf)
+        const first = lines[0].split(" ")
+        const good = lines.len() == 4 and first.len() == 3 and first[0] == "GET" and first[1].starts_with("/") and
+            plain(first[1]) and first[2] == "HTTP/1.1" and lines[1] == "host: 127.0.0.1" and
+            lines[2] == "content-length: 0" and lines[3] == "connection: close"
+        const status = if good { "200 OK" } else { "500 Bad" }
+        conn.write(`HTTP/1.1 {status}{crlf}content-length: 0{crlf}{crlf}`.bytes()) catch e => {}
+        conn.close()
+    }
+}
+
+test "hostile URLs to a local server never change the request" uses Net {
+    const listener = net.listen("127.0.0.1:0") catch e => panic("no listener")
+    const at = listener.address()
+    const server = spawn checker(listener)
+    const paths = ["/", "/a", "/a/b?c=d#e", "/../../etc/passwd", "/%2e%2e/x", "?q=1"] + hostile()
+    let seed = 31
+    let reached = 0
+    let refused = 0
+    for round in 0..120 {
+        seed = next(seed)
+        const tail = if round % 2 == 0 { soup(seed, round % 20, paths) } else { damaged(seed, "/a/b?c=d#e") }
+        const url = if round % 10 == 9 { `http://u:p@{at}{tail}` } else { `http://{at}{tail}` }
+        match http.get(url) {
+            ok(r) => {
+                assert r.status == 200
+                reached = reached + 1
+            }
+            err(e) => match e {
+                HttpError.BadUrl(u) => { refused = refused + 1 },
+                _ => { assert false },
+            },
+        }
+    }
+    assert reached > 0 and refused > 0 and reached + refused == 120
+}

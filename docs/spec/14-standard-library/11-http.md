@@ -218,6 +218,15 @@ api.close()
 
 A body's size comes from `content-length`, or the body comes in chunks (`transfer-encoding: chunked`, RFC 9112 7.1): requests and responses sent that way are read whole, chunk sizes and trailers left out. A response with neither runs until the server closes the connection, as HTTP/1.1 has it (RFC 9112 6.3); a request with neither has no body. An answer to `HEAD`, a `204` and a `304` have no body, whatever their headers say, and an interim answer (`103 Early Hints`) is skipped for the one after it. A chunked response cut off before its last chunk fails with `BadMessage`, and so does one cut off before its `content-length`. A response whose `content-length` isn't a number of bytes (digits only) fails with `BadMessage` too, its reason naming the header and the value: ``BadMessage(reason: "`content-length: abc` is not a length")``. It never counts as an empty body. `http.serve` answers such a request with 400. `https://` URLs go through `net.connect_tls`, offering `h2` and `http/1.1` (14.10): when the server chooses `h2`, the request goes over HTTP/2. Anything other than `http://` and `https://` gives `BadUrl`.
 
+**What a URL may hold.** A URL can come from outside, so the client takes only a plain one, and a URL can never add a line or a header to a request. After `http://` or `https://` comes the host: a name of ASCII letters, digits, `-`, `.` and `_`, at most 253 characters (a name past ASCII is written in its `xn--` form), or an IPv6 address in brackets, `http://[::1]:8080/`. Then an optional port, 1 to 65535 (80 or 443 when left out), then the path. Anything else gives `BadUrl` before anything is sent: a user and password before the host (`http://user:pw@host/`; send them in an `authorization` header), an empty or unreadable port, and a control character (a CR, LF, tab or NUL) anywhere in the URL. The path and its `?query` are sent as written, `..` included; a space and characters past ASCII are sent percent-encoded (`/a b` is sent as `/a%20b`), and the `#fragment` is not sent. `http.websocket_connect` takes `ws://` and `wss://` URLs by the same rules, and a session's `s.get(path)` and the other session calls take their `path` by the rules of a path.
+
+```kavach
+match http.get("http://user:pw@example.com/") {
+    ok(r) => print(r.status),
+    err(e) => print(e),        // BadUrl(url: "http://user:pw@example.com/")
+}
+```
+
 **A client's limits.** A server can be broken or hostile too: one that sends headers or a body without end would make a client read until its memory runs out. So every response a client reads is held to `FetchLimits`, whose fields have safe defaults, as a server is held to `ServeLimits`: `http.get(url)` is already protected. `http.request` and `http.open` take `limits:` for the calls that need more; `http.get`, `http.post` and the JSON calls use the defaults. A maintainer kept these defaults (2026-11-29).
 
 ```kavach

@@ -14,30 +14,94 @@ use std.log
 use std.net
 use std.time
 
-/// Where a URL points: its host (with the port), its path, and whether
-/// it is `https://`.
+/// Where a URL points (spec 14.11): the server's name, for the `host`
+/// header; the name with the port, to connect to; the path with its
+/// query, as sent; and whether it is `https://`.
 pub type Target {
+    pub name: String
     pub host: String
     pub path: String
     pub secure: Bool
 }
 
+/// The parts of `url`; `BadUrl` for anything but a plain `http://` or
+/// `https://` URL (spec 14.11), so a URL never adds a line to a request.
 pub fn split_url(url: String) -> Target ! HttpError {
+    const bad = HttpError.BadUrl(url: url)
     const secure = url.starts_with("https://")
     if not secure and not url.starts_with("http://") {
-        fail HttpError.BadUrl(url: url)
+        fail bad
+    }
+    if url.chars().any(c => Int(c) < 32 or Int(c) == 127) {
+        fail bad
     }
     const rest = url[if secure { 8 } else { 7 }:]
-    const slash = rest.index_of("/") ?? rest.len()
-    let host = rest[:slash]
-    if host.is_empty() {
-        fail HttpError.BadUrl(url: url)
+    let end = rest.len()
+    for mark in ["/", "?", "#"] {
+        end = end.min(rest.index_of(mark) ?? end)
     }
-    if not host.contains(":") {
-        host = host + if secure { ":443" } else { ":80" }
+    const authority = rest[:end]
+    let name = authority
+    let port = if secure { "443" } else { "80" }
+    const close = if authority.starts_with("[") { authority.index_of("]") ?? fail bad } else { -1 }
+    if let colon = authority[close + 1:].index_of(":") {
+        name = authority[:close + 1 + colon]
+        port = authority[close + 2 + colon:]
+    } else if close + 1 < authority.len() and close >= 0 {
+        fail bad
     }
-    const path = if slash < rest.len() { rest[slash:] } else { "/" }
-    Target(host: host, path: path, secure: secure)
+    if not host_name(name) or not port.chars().all(c => c.is_digit()) {
+        fail bad
+    }
+    const number = Int(port) catch e => fail bad
+    if number < 1 or number > 65_535 {
+        fail bad
+    }
+    const tail = rest[end:]
+    const path = tail[:tail.index_of("#") ?? tail.len()]
+    const sent = request_path(if path.starts_with("/") { path } else { "/" + path }) catch e => fail bad
+    Target(name: name, host: `{name}:{number}`, path: sent, secure: secure)
+}
+
+/// Whether `name` is a host name of ASCII letters, digits, `-`, `.` and
+/// `_`, at most 253 characters, or an IPv6 address in brackets.
+fn host_name(name: String) -> Bool
+    example host_name("example.com")
+    example host_name("[::1]")
+    example not host_name("user@example.com")
+{
+    if name.starts_with("[") {
+        return name.len() > 3 and name.ends_with("]") and name.contains(":") and
+            name[1:name.len() - 1].chars().all(c => c == ':' or c == '.' or c.is_digit() or "abcdefABCDEF".contains(c))
+    }
+    not name.is_empty() and name.len() <= 253 and
+        name.chars().all(c => Int(c) < 128 and (c.is_alphanumeric() or c == '-' or c == '.' or c == '_'))
+}
+
+/// `path` as a request line carries it: a space and characters past
+/// ASCII percent-encoded; `BadUrl` when it holds a control character.
+pub fn request_path(path: String) -> String ! HttpError
+    example request_path("/a b") == "/a%20b"
+{
+    if path.chars().all(c => Int(c) > 32 and Int(c) < 127) {
+        return path
+    }
+    const digits = "0123456789ABCDEF"
+    let parts: [String] = []
+    for c in path.chars() {
+        const n = Int(c)
+        if n < 32 or n == 127 {
+            fail HttpError.BadUrl(url: path)
+        }
+        if n > 32 and n < 127 {
+            parts.push(`{c}`)
+        } else {
+            for b in `{c}`.bytes().to_list() {
+                parts.push(`%{digits[Int(b) / 16]}{digits[Int(b) % 16]}`)
+            }
+        }
+    }
+    parts.join("")
 }
 
 /// `kind` is the body's `content-type` (none when empty).
@@ -72,7 +136,7 @@ pub fn own_header(name: String) -> Bool {
 pub fn call(method: String, url: String, given: [Header], body: Bytes, limits: FetchLimits) -> Response ! HttpError uses Net {
     const headers = traced(given)
     const target = try split_url(url)
-    const name = target.host[:target.host.index_of(":") ?? target.host.len()]
+    const name = target.name
     const conn = connect(target) catch e => {
         fail HttpError.Network(error: e)
     }

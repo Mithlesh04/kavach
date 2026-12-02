@@ -11,6 +11,7 @@
 // `net.websocket_mask`), which only the standard library calls.
 
 use std.http
+use std.http.client
 use std.http.hpack
 use std.http.message
 use std.net
@@ -299,14 +300,11 @@ pub fn connect(url: String) -> WebSocket ! HttpError uses Net {
     if not secure and not url.starts_with("ws://") {
         fail HttpError.BadUrl(url: url)
     }
-    const rest = url[if secure { 6 } else { 5 }:]
-    const slash = rest.index_of("/") ?? rest.len()
-    let host = rest[:slash]
-    const name = host[:host.index_of(":") ?? host.len()]
-    if not host.contains(":") {
-        host = host + if secure { ":443" } else { ":80" }
-    }
-    const path = if slash < rest.len() { rest[slash:] } else { "/" }
+    // `ws://` reads as `http://`, and `wss://` as `https://`.
+    const target = client.split_url("http" + url[2:]) catch e => fail HttpError.BadUrl(url: url)
+    const host = target.host
+    const name = target.name
+    const path = target.path
     const conn = if secure {
         net.connect_tls(host, protocols: ["http/1.1"]) catch e => fail HttpError.Network(error: e)
     } else {

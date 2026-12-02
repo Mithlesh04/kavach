@@ -1,0 +1,24 @@
+// Rule: a URL's path and query are sent as written, a space and characters past ASCII percent-encoded, and its fragment is not sent.
+// Spec: 14.11
+// expect output: /a%20b/%C3%A9?q=1
+// expect output: /?x
+// expect output: /a%20b
+
+use std.http
+use std.net
+
+fn echo(r: Request) -> Response {
+    http.text(200, r.path)
+}
+
+fn main() ! Error uses Net, Console {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn http.serve(listener, echo)
+    const at = listener.address()
+    for url in [`http://{at}/a b/é?q=1#top`, `http://{at}?x#y`] {
+        print((try http.get(url)).body.text() ?? "")
+    }
+    const s = try http.open(`http://{at}`)
+    print((try s.get("/a b")).body.text() ?? "")
+    s.close()
+}

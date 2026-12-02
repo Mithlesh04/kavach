@@ -1,0 +1,24 @@
+// Rule: a URL with a control character, a user and password, a host that isn't a plain name or a bracketed IPv6 address, or a port outside 1 to 65535 fails with `BadUrl` before anything is sent, so a URL never adds a line or a header to a request.
+// Spec: 14.11
+// expect output: BadUrl(url: "http://localhost/a\r\nx-evil: 1")
+// expect output: BadUrl(url: "http://user:pw@localhost/")
+// expect output: BadUrl(url: "http://local host/")
+// expect output: BadUrl(url: "http://localhost:65536/")
+// expect output: BadUrl(url: "http://[::1/")
+// expect output: BadUrl(url: "ws://localhost/\n")
+
+use std.http
+
+fn main() uses Net, Console {
+    const urls = [`http://localhost/a\u{D}\nx-evil: 1`, "http://user:pw@localhost/", "http://local host/", "http://localhost:65536/", "http://[::1/"]
+    for url in urls {
+        const _ = http.get(url) catch e => {
+            print(e)
+            Response(status: 0, headers: [], body: Bytes([]))
+        }
+    }
+    match http.websocket_connect(`ws://localhost/\n`) {
+        ok(ws) => ws.close(),
+        err(e) => print(e),
+    }
+}
