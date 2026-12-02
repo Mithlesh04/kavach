@@ -107,7 +107,7 @@ fn main() ! LibraryError {
 
 A system's own interfaces (Windows' functions, COM, Objective-C's run time, GTK) use a few more of C's forms. Each works as the rules above say, inside `unsafe`, in native code ([decision 0154](../../decisions/0154-c-for-system-apis.md)).
 
-**UTF-16 text.** Windows' own functions take text as UTF-16, a `const wchar_t*` (the `W` functions). A `Ptr<UInt16>` parameter of a C function also takes a `String`: C gets a copy of the text in UTF-16, ending in a zero unit, valid only during the call; a text with a zero character in it panics. `p.text()` on a `Ptr<UInt16>` copies UTF-16 text back, up to the first zero unit (6.4). A `Ptr<UInt16>` parameter still takes a `Ptr<UInt16>` too, for memory the program keeps.
+**UTF-16 text.** Windows' own functions take text as UTF-16, a `const wchar_t*` (the `W` functions). A `Ptr<UInt16>` parameter of a C function also takes a `String`: C gets a copy of the text in UTF-16, ending in a zero unit, valid only during the call; a text with a zero character in it panics. `p.text()` on a `Ptr<UInt16>` copies UTF-16 text back, up to the first zero unit (6.4). A `Ptr<UInt16>` parameter still takes a `Ptr<UInt16>` too, for memory the program keeps. A function of a library loaded while running (`extern c library`) takes no `String` there yet: giving one is a compile error, and it takes a `Ptr<UInt16>` only.
 
 ```kavach
 extern c "user32" {

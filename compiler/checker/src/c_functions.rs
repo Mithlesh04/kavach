@@ -192,14 +192,30 @@ impl Checker<'_> {
 
     /// A `String` given for a `Ptr<UInt16>` parameter of a C function
     /// goes as UTF-16 text (spec 10.7): Windows' `W` functions take it.
-    pub(crate) fn c_utf16(&mut self, callee: Callee, actual: &Ty, want: &Ty) -> bool {
-        let to_c = match callee {
-            Callee::Fn(d) => self.c_fns.contains_key(&d) && self.res.defs[d].kind == DefKind::Fn,
-            _ => self.c_through,
+    /// Not yet to a library loaded while running (its functions are
+    /// methods, not in `fns`): that is an error of its own.
+    pub(crate) fn c_utf16(
+        &mut self,
+        callee: Callee,
+        actual: &Ty,
+        want: &Ty,
+        span: kavach_ast::Span,
+    ) -> bool {
+        let (to_c, loaded) = match callee {
+            Callee::Fn(d) => (
+                self.c_fns.contains_key(&d) && self.res.defs[d].kind == DefKind::Fn,
+                !self.fns.contains_key(&d),
+            ),
+            _ => (self.c_through, false),
         };
         let units = Ty::Builtin("Ptr", vec![Ty::Prim(Prim::UInt16)]);
-        to_c && self.inf.shallow(actual) == Ty::Prim(Prim::String)
-            && self.inf.shallow(want) == units
+        let text = to_c
+            && self.inf.shallow(actual) == Ty::Prim(Prim::String)
+            && self.inf.shallow(want) == units;
+        if text && loaded {
+            self.error(span, "a function of a library loaded while running takes a `Ptr<UInt16>`, not a `String`, for now: text goes as UTF-16 only to a function of `extern c \"name\"` (spec 10.7)");
+        }
+        text
     }
 
     /// What a `Ptr` may point to (spec 6.4): a number, a `Bool`, a `Ptr`,

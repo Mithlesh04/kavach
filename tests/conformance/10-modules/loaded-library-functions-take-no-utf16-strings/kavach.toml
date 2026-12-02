@@ -1,0 +1,3 @@
+[package]
+name = "loaded-library-functions-take-no-utf16-strings"
+unsafe = true

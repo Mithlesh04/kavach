@@ -332,7 +332,7 @@ impl Checker<'_> {
             self.frozen.at_name = crate::frozen::shown(&a.value);
             let fits = self.fits(&actual, want, crate::fits::Flow::Value(&a.value))
                 || self.number_as_tensor(&a.value, &actual, want)
-                || self.c_utf16(callee, &actual, want);
+                || self.c_utf16(callee, &actual, want, a.value.span);
             self.frozen.at = None;
             if !fits {
                 self.mismatch(&a.value, want, &actual);
