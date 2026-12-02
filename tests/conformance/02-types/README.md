@@ -20,7 +20,7 @@ The tests are listed in two files, by section:
 | 2.2 | [maps-keep-insertion-order.kav](maps-keep-insertion-order.kav) | Maps keep insertion order when iterated. | runs |
 | 2.2 | [map-keys-read-from-lists-of-text.kav](map-keys-read-from-lists-of-text.kav) | A map with text keys finds a key read from a list of text, short or long. | runs |
 | 2.2 | [map-keys-set-from-lists-of-text.kav](map-keys-set-from-lists-of-text.kav) | `m[xs[i]] = v` with a key read from a list of text sets a key already there and adds a new one, short or long, leaving the list and copies of the map as they were. | runs |
-| 2.2 | [filter-keeps-text-items.kav](filter-keeps-text-items.kav) | `filter` over a list of text keeps the items its test holds for, as they are, short or long, ASCII or not. | runs |
+| 2.2 | [filter-keeps-text-items.kav](filter-keeps-text-items.kav) | `filter` over a list of text keeps the items its test holds for, as they are, short or long, ASCII or not; `count` and `any` test each item the same way, with `starts_with`, `ends_with`, `contains`, `==` and `!=`. | runs |
 | 2.16 | [matmul-calls-the-types-own-method.kav](matmul-calls-the-types-own-method.kav) | `a @ b` calls `matmul` of a type with `MatMul`; `@=` too. | runs |
 | 2.17 | [matmul-is-not-for-numbers.kav](matmul-is-not-for-numbers.kav) | `@` on numbers is a compile error that says to use `*`. | compile error |
 | 2.17 | [std-matrix-is-gone.kav](std-matrix-is-gone.kav) | `use std.matrix` is a compile error that names `std.tensor`. | compile error |

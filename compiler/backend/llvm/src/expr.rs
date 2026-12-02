@@ -27,6 +27,9 @@ impl FnEmit<'_> {
         if let Some(v) = self.inout_slot(e) {
             return v;
         }
+        if let Some(v) = self.view_expr(e) {
+            return v;
+        }
         match &e.kind {
             // In two's complement at the type's width, as LLVM reads it.
             ExprKind::Int(n) => {
@@ -71,9 +74,6 @@ impl FnEmit<'_> {
                 Some(self.ref_binary(*op, l.ty, &a, &b))
             }
             ExprKind::Rt(kavach_kir::RtOp::StrLen, args) => self.str_len(&args[0]),
-            ExprKind::Rt(kavach_kir::RtOp::StrIsEmpty, args) if self.is_text_view(&args[0]) => {
-                self.view_is_empty(&args[0])
-            }
             ExprKind::Rt(kavach_kir::RtOp::BytesLen, args) => self.bytes_len(&args[0]),
             ExprKind::Rt(kavach_kir::RtOp::BytesData, args) => self.embedded_bytes(&args[0], e.ty),
             ExprKind::Rt(kavach_kir::RtOp::BytesAt, args) => {

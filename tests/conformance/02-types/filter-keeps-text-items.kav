@@ -1,8 +1,13 @@
-// Rule: `filter` over a list of text keeps the items its test holds for, as they are, short or long, ASCII or not, and leaves the list as it was.
+// Rule: `filter` over a list of text keeps the items its test holds for, as they are, short or long, ASCII or not, and leaves the list as it was; `count` and `any` test each item the same way.
 // Spec: 2.2
 // expect output: ["$var", "wire", "1", "a much longer word than fifteen", "wörld"]
 // expect output: 8 5
 // expect output: ["", "a much longer word than fifteen"]
+// expect output: ["#a", "#"]
+// expect output: 2 ["#a", "wörld", "a much longer word than fifteen", "#", ""]
+// expect output: true true false
+// expect output: ["wörld", "a much longer word than fifteen"]
+// expect output: ["x", "a much longer word than fifteen", "x", "#"]
 
 fn main() {
     const line = "$var  wire 1  a much longer word than fifteen wörld "
@@ -15,4 +20,18 @@ fn main() {
     print(kept)
     print(`{ws.len()} {kept.len()}`)
     print(ws.filter(w => w.is_empty() or w.len() > 15)[1:3])
+    // Tests that read each item's text: `starts_with`, `==` and the rest.
+    const names = ["x", "#a", "wörld", "a much longer word than fifteen", "x", "#", ""]
+    print(names.filter(n => n.starts_with("#")))
+    const xs = names.count(n => n == "x")
+    const others = names.filter(n => n != "x")
+    print(`{xs} {others}`)
+    const ends = names.any(n => n.ends_with("fifteen"))
+    const umlaut = names.any(n => n.contains("ö"))
+    const y = names.any(n => "y" == n)
+    print(`{ends} {umlaut} {y}`)
+    const prefix = "a much"
+    print(names.filter(n => n.starts_with(prefix) or n.contains("rl")))
+    const ys = ["#", "x", "a much longer word than fifteen"]
+    print(names.filter(a => ys.any(b => b == a)))
 }
