@@ -292,10 +292,12 @@ unsafe fn fan_out(
         return 1;
     }
     let p = pool();
-    // More cores asked than the program may use: all it may (spec 4.9).
+    // More cores asked than the program may use: all it may (spec 4.9),
+    // under the `on cores(n)` around the value being worked out.
+    let all = p.workers.min(kavach_runtime_core::cores());
     let workers = match cores {
-        1.. => p.workers.min(cores as usize),
-        _ => p.workers,
+        1.. => all.min(cores as usize),
+        _ => all,
     };
     if workers < 2 {
         return 1;
