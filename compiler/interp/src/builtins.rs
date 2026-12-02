@@ -285,21 +285,6 @@ impl<'a> Interp<'a> {
     ) -> Eval<'a> {
         let int = |n: usize| Value::Int(n as i128, Prim::Int);
         Ok(match name {
-            "len" => int(items.len()),
-            "is_empty" => Value::Bool(items.is_empty()),
-            "is_full" => Value::Bool(items.is_full()),
-            // A ring's items as a list, with no limit (spec 2.2).
-            "to_list" => Value::List(Rc::new(items.to_vec().into())),
-            "get" => match arg {
-                Value::Int(i, _) => usize::try_from(i)
-                    .ok()
-                    .and_then(|i| items.get(i).cloned())
-                    .unwrap_or(Value::None),
-                _ => Value::None,
-            },
-            "first" => items.first().cloned().unwrap_or(Value::None),
-            "last" => items.last().cloned().unwrap_or(Value::None),
-            "contains" => Value::Bool(items.contains(&arg)),
             "enumerate" => Value::List(Rc::new(
                 items
                     .iter()

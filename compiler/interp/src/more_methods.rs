@@ -10,6 +10,7 @@ use crate::map::MapValue;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::Span;
 use kavach_checker::Prim;
+use kavach_kir::RtOp;
 use kavach_runtime_core::regex::Pattern;
 use std::rc::Rc;
 
@@ -118,49 +119,6 @@ impl<'a> Interp<'a> {
                 xs.sort_by(order);
                 list(xs)
             }
-            "sort_by" => {
-                let mut keyed = Vec::new();
-                for x in items.iter() {
-                    keyed.push((
-                        self.call_value(arg.clone(), vec![x.clone()], span)?,
-                        x.clone(),
-                    ));
-                }
-                let keys: Vec<Value<'a>> = keyed.iter().map(|(k, _)| k.clone()).collect();
-                if self.own_order(&keys) {
-                    let at = self.sorted_positions(&keys, span)?;
-                    return Ok(Some(list(
-                        at.into_iter().map(|i| keyed[i].1.clone()).collect(),
-                    )));
-                }
-                keyed.sort_by(|a, b| order(&a.0, &b.0));
-                list(keyed.into_iter().map(|(_, x)| x).collect())
-            }
-            // The first item of the smallest key, or of the largest, in
-            // the order `sort_by` uses (spec 14.2).
-            "min_by" | "max_by" => {
-                let mut keys = Vec::new();
-                for x in items.iter() {
-                    keys.push(self.call_value(arg.clone(), vec![x.clone()], span)?);
-                }
-                if self.own_order(&keys) {
-                    let best = self.best_position(&keys, name == "max_by", span)?;
-                    return Ok(Some(
-                        best.map_or(Value::None, |i| items.to_vec()[i].clone()),
-                    ));
-                }
-                let mut best: Option<(Value<'a>, Value<'a>)> = None;
-                for (x, k) in items.iter().zip(keys) {
-                    let better = best.as_ref().is_none_or(|(b, _)| match name {
-                        "min_by" => order(&k, b).is_lt(),
-                        _ => order(&k, b).is_gt(),
-                    });
-                    if better {
-                        best = Some((k, x.clone()));
-                    }
-                }
-                best.map_or(Value::None, |(_, x)| x)
-            }
             "find" | "count" => {
                 let mut found = Vec::new();
                 for x in items.iter() {
@@ -173,10 +131,6 @@ impl<'a> Interp<'a> {
                     _ => int(found.len()),
                 }
             }
-            "index_of" => items
-                .iter()
-                .position(|x| *x == arg)
-                .map_or(Value::None, int),
             "min" | "max" if self.own_order(&items.to_vec()) => {
                 let xs = items.to_vec();
                 let best = self.best_position(&xs, name == "max", span)?;
@@ -194,6 +148,84 @@ impl<'a> Interp<'a> {
                 .unwrap_or(Value::None),
             _ => return Ok(None),
         }))
+    }
+
+    /// A method of a list or ring the catalog gives op `op` (spec 2.2,
+    /// 14.2).
+    pub(crate) fn list_op(
+        &mut self,
+        op: RtOp,
+        items: &Rc<crate::items::Items<'a>>,
+        name: &str,
+        args: &[Value<'a>],
+        span: Span,
+    ) -> Eval<'a> {
+        let order = crate::ops::list_order;
+        let arg = args.first().cloned().unwrap_or(Value::Unit);
+        let list = |xs: Vec<Value<'a>>| Value::List(Rc::new(xs.into()));
+        Ok(match op {
+            RtOp::ListLen => int(items.len()),
+            RtOp::ListIsEmpty => Value::Bool(items.is_empty()),
+            RtOp::ListIsFull => Value::Bool(items.is_full()),
+            // A ring's items as a list, with no limit (spec 2.2).
+            RtOp::ListNoLimit => list(items.to_vec()),
+            RtOp::ListGet => match arg {
+                Value::Int(i, _) => usize::try_from(i)
+                    .ok()
+                    .and_then(|i| items.get(i).cloned())
+                    .unwrap_or(Value::None),
+                _ => Value::None,
+            },
+            RtOp::ListFirst => items.first().cloned().unwrap_or(Value::None),
+            RtOp::ListLast => items.last().cloned().unwrap_or(Value::None),
+            RtOp::ListContains => Value::Bool(items.contains(&arg)),
+            RtOp::ListIndexOf => items
+                .iter()
+                .position(|x| *x == arg)
+                .map_or(Value::None, int),
+            RtOp::ListSortBy => {
+                let mut keyed = Vec::new();
+                for x in items.iter() {
+                    keyed.push((
+                        self.call_value(arg.clone(), vec![x.clone()], span)?,
+                        x.clone(),
+                    ));
+                }
+                let keys: Vec<Value<'a>> = keyed.iter().map(|(k, _)| k.clone()).collect();
+                if self.own_order(&keys) {
+                    let at = self.sorted_positions(&keys, span)?;
+                    return Ok(list(
+                        at.into_iter().map(|i| keyed[i].1.clone()).collect(),
+                    ));
+                }
+                keyed.sort_by(|a, b| order(&a.0, &b.0));
+                list(keyed.into_iter().map(|(_, x)| x).collect())
+            }
+            // The first item of the smallest key, or of the largest, in
+            // the order `sort_by` uses (spec 14.2).
+            RtOp::ListMinBy | RtOp::ListMaxBy => {
+                let mut keys = Vec::new();
+                for x in items.iter() {
+                    keys.push(self.call_value(arg.clone(), vec![x.clone()], span)?);
+                }
+                if self.own_order(&keys) {
+                    let best = self.best_position(&keys, op == RtOp::ListMaxBy, span)?;
+                    return Ok(best.map_or(Value::None, |i| items.to_vec()[i].clone()));
+                }
+                let mut best: Option<(Value<'a>, Value<'a>)> = None;
+                for (x, k) in items.iter().zip(keys) {
+                    let better = best.as_ref().is_none_or(|(b, _)| match op {
+                        RtOp::ListMinBy => order(&k, b).is_lt(),
+                        _ => order(&k, b).is_gt(),
+                    });
+                    if better {
+                        best = Some((k, x.clone()));
+                    }
+                }
+                best.map_or(Value::None, |(_, x)| x)
+            }
+            _ => return Err(self.panic(format!("lists have no method `{name}`"), span)),
+        })
     }
 
     /// A method of a compiled regular expression (spec 14.8).

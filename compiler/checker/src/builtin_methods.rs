@@ -121,43 +121,8 @@ impl Checker<'_> {
             })
         };
         let f = |p: Ty, r: Ty| Ty::Fn(vec![p], Box::new(r), None);
-        let list = |t: Ty| Ty::List(Box::new(t));
         let opt = |t: Ty| Ty::Optional(Box::new(t));
         match recv {
-            Ty::List(t) => {
-                let t = (**t).clone();
-                let u = self.fresh();
-                match name {
-                    "len" => sig(vec![], int),
-                    "is_empty" => sig(vec![], boolean),
-                    "push" => sig(vec![t], Ty::Unit),
-                    // Made with `List.capacity(n)` and holding `n` (spec 2.2).
-                    "is_full" => sig(vec![], boolean),
-                    "get" => sig(vec![int], opt(t)),
-                    "first" | "last" => sig(vec![], opt(t.clone())),
-                    "pop" => sig(vec![], opt(t)),
-                    // Swaps two items in place (spec 2.2).
-                    "swap" => sig(vec![int.clone(), int], Ty::Unit),
-                    "contains" => sig(vec![t], boolean),
-                    "filter" => sig(vec![f(t.clone(), boolean)], list(t)),
-                    "any" | "all" => sig(vec![f(t, boolean.clone())], boolean),
-                    // Runs `f` on every item, in order, for what it does.
-                    "for_each" => sig(vec![f(t, u)], Ty::Unit),
-                    "find_index" | "find_last_index" => sig(vec![f(t, boolean)], opt(int)),
-                    "map" => sig(vec![f(t, u.clone())], list(u)),
-                    "flat_map" => sig(vec![f(t, list(u.clone()))], list(u)),
-                    "sum" => sig(vec![f(t, u.clone())], u),
-                    "enumerate" => sig(vec![], list(Ty::Tuple(vec![int.clone(), t]))),
-                    // Each item in a task of its own, at most `max` at a
-                    // time (0: no limit), results in order (spec 9.3).
-                    "parallel_map" => Some(MethodSig {
-                        params: vec![f(t, u.clone())],
-                        ret: list(u),
-                        named: vec![("max", int)],
-                    }),
-                    _ => None,
-                }
-            }
             Ty::Prim(p) if p.is_int() => {
                 let t = Ty::Prim(*p);
                 match name {
@@ -192,20 +157,6 @@ impl Checker<'_> {
                         sig(vec![f(t.clone(), Ty::Tuple(vec![t, r.clone()]))], r)
                     }
                     "weak" => sig(vec![], Ty::Builtin("Weak", vec![t])),
-                    _ => None,
-                }
-            }
-            // The last `n` items pushed, oldest first (spec 2.2).
-            Ty::Builtin("Ring", args) => {
-                let t = args.first().cloned().unwrap_or(Ty::Error);
-                match name {
-                    "push" => sig(vec![t], Ty::Unit),
-                    "len" => sig(vec![], int),
-                    "is_empty" | "is_full" => sig(vec![], boolean),
-                    "first" | "last" => sig(vec![], opt(t)),
-                    "get" => sig(vec![int], opt(t)),
-                    "contains" => sig(vec![t], boolean),
-                    "to_list" => sig(vec![], list(t)),
                     _ => None,
                 }
             }

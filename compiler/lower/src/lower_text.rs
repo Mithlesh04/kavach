@@ -7,7 +7,8 @@
 //! catalog doesn't spell out. `pad_left` and `pad_right` fill with a
 //! space when `fill:` isn't given; a `Char`'s kind check passes which
 //! check; `s.contains(c)` with a `Char` passes its text; a set's `add`
-//! passes nothing as the value.
+//! passes nothing as the value; a list's `push` gives its item the
+//! list's own shape.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_kir::RtOp;
@@ -24,6 +25,11 @@ impl Lowerer<'_> {
             (Some(Shape::Bytes), _) => "Bytes",
             (Some(Shape::Map(..)), _) => "Map",
             (Some(Shape::Set(_)), _) => "Set",
+            // A ring is a list with a limit (spec 2.2).
+            (Some(Shape::List(_)), _) => {
+                return kavach_kir::catalog::op("List", name)
+                    .or_else(|| kavach_kir::catalog::op("Ring", name));
+            }
             _ => return None,
         };
         kavach_kir::catalog::op(recv, name)
@@ -61,6 +67,13 @@ impl Lowerer<'_> {
             }
             // A set is a dict whose values are nothing.
             RtOp::MapInsert => values.push(self.nothing(line)),
+            // An item as the list holds it.
+            RtOp::ListPush => {
+                if let Some(Shape::List(item)) = self.shapes.shape(values[0].ty).cloned() {
+                    let v = values.pop().expect("an item");
+                    values.push(self.coerce(v, item)?);
+                }
+            }
             _ => {}
         }
         // A method that changes its receiver gives back the changed value,

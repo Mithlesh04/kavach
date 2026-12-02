@@ -51,20 +51,6 @@ impl<'a> Lowerer<'a> {
                 let list = values.pop().expect("the list");
                 return Ok(self.enumerated(list, ty, line));
             }
-            (Some(Shape::List(_)), "len") => RtOp::ListLen,
-            (Some(Shape::List(_)), "is_empty") => RtOp::ListIsEmpty,
-            (Some(Shape::List(_)), "is_full") => RtOp::ListIsFull,
-            // `ring.to_list()` (spec 2.2): a list, without the ring's limit.
-            (Some(Shape::List(_)), "to_list") => RtOp::ListNoLimit,
-            (Some(Shape::List(item)), "push") => {
-                let v = values.pop().expect("an item");
-                values.push(self.coerce(v, item)?);
-                RtOp::ListPush
-            }
-            (Some(Shape::List(_)), "get") => RtOp::ListGet,
-            (Some(Shape::List(_)), "first") => RtOp::ListFirst,
-            (Some(Shape::List(_)), "last") => RtOp::ListLast,
-            (Some(Shape::List(_)), "contains") => RtOp::ListContains,
             (Some(Shape::Shared(_)), "get") => RtOp::SharedGet,
             (Some(Shape::Shared(_)), "weak") => RtOp::WeakMake,
             (Some(Shape::Shared(_)), "shared") => RtOp::WeakShared,

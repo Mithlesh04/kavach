@@ -145,7 +145,6 @@ impl Checker<'_> {
         };
         let list = |t: Ty| Ty::List(Box::new(t));
         let opt = |t: Ty| Ty::Optional(Box::new(t));
-        let f = |p: Ty, r: Ty| Ty::Fn(vec![p], Box::new(r), None);
         match recv {
             t if number(t) => match name {
                 "abs" => sig(vec![], t.clone()),
@@ -206,18 +205,6 @@ impl Checker<'_> {
                     "sort" | "min" | "max" if self.ordered(&item) == Some(false) => None,
                     "sort" => sig(vec![], list(t)),
                     "min" | "max" => sig(vec![], opt(t)),
-                    "sort_by" => {
-                        let key = self.fresh();
-                        sig(vec![f(t.clone(), key)], list(t))
-                    }
-                    // The item of the smallest or largest key (spec 14.2).
-                    "min_by" | "max_by" => {
-                        let key = self.fresh();
-                        sig(vec![f(t.clone(), key)], opt(t))
-                    }
-                    "find" => sig(vec![f(t.clone(), boolean)], opt(t)),
-                    "count" => sig(vec![f(t, boolean)], int),
-                    "index_of" => sig(vec![t], opt(int)),
                     _ => None,
                 }
             }

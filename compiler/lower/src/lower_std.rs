@@ -275,11 +275,8 @@ impl<'a> Lowerer<'a> {
         let op = match (shape, name) {
             (Some(Shape::List(_)), "join") => RtOp::ListJoin,
             (Some(Shape::List(_)), "sort") => RtOp::ListSort,
-            (Some(Shape::List(_)), "index_of") => RtOp::ListIndexOf,
             (Some(Shape::List(_)), "min") => RtOp::ListMin,
             (Some(Shape::List(_)), "max") => RtOp::ListMax,
-            // Two items swapped in place (spec 2.2).
-            (Some(Shape::List(_)), "swap") => RtOp::ListSwap,
             (Some(Shape::Regex), "is_match") => RtOp::RegexIsMatch,
             (Some(Shape::Regex), "find") => RtOp::RegexFind,
             (Some(Shape::Regex), "find_all") => RtOp::RegexFindAll,
@@ -358,12 +355,8 @@ impl<'a> Lowerer<'a> {
 
 /// The op of a list method that works by keys from a lambda (spec 14.2).
 pub(crate) fn by_keys(method: &str) -> Option<RtOp> {
-    match method {
-        "sort_by" => Some(RtOp::ListSortBy),
-        "min_by" => Some(RtOp::ListMinBy),
-        "max_by" => Some(RtOp::ListMaxBy),
-        _ => None,
-    }
+    kavach_kir::catalog::op("List", method)
+        .filter(|op| matches!(op, RtOp::ListSortBy | RtOp::ListMinBy | RtOp::ListMaxBy))
 }
 
 pub(crate) fn wrap_value(e: ir::Expr) -> Block {
