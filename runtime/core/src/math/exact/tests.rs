@@ -200,3 +200,40 @@ fn a_compact_sum_gives_the_same_bits() {
     assert!(c.bins.is_none());
     assert!(same(c.value(), sum(xs.iter().copied())));
 }
+
+#[test]
+fn parts_merged_in_any_order_give_the_one_core_bits() {
+    // As `on cores xs.sum(f)` makes them: one part sum for each grab of
+    // the items, merged into an empty sum after every grab ended.
+    let mut g = Lcg(7);
+    let cases: Vec<Vec<f64>> = vec![
+        [vec![1e16], vec![1.0; 3000], vec![-1e16]].concat(),
+        vec![0.1; 10_000],
+        (0..5000).map(|_| g.float(300)).collect(),
+        vec![-0.0; 300],
+        vec![1.0, f64::INFINITY, 2.0, 3.0],
+        vec![1.0, f64::INFINITY, f64::NEG_INFINITY, 2.0],
+        vec![f64::MAX, f64::MAX, -f64::MAX],
+    ];
+    for xs in &cases {
+        let one = sum(xs.iter().copied());
+        for size in [1, 7, 64, 65, 1000] {
+            let parts: Vec<ExactSum> = xs
+                .chunks(size)
+                .map(|c| {
+                    let mut s = ExactSum::new();
+                    c.iter().for_each(|&x| s.add(x));
+                    s
+                })
+                .chain([ExactSum::new()])
+                .collect();
+            let mut forward = ExactSum::new();
+            parts.iter().for_each(|p| forward.merge(p));
+            let mut backward = ExactSum::new();
+            parts.iter().rev().for_each(|p| backward.merge(p));
+            let start = &xs[..xs.len().min(4)];
+            assert!(same(forward.value(), one), "{size}: {start:?}");
+            assert!(same(backward.value(), one), "{size}: {start:?}");
+        }
+    }
+}

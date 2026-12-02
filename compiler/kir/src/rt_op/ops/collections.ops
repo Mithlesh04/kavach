@@ -212,11 +212,15 @@ ListMaxBy,
 /// one and gives its address, a compact one when `a` is 1; `ExactAdd` adds the `Float` `b` to the sum
 /// at address `a`, and `ExactAddList` each `Float` of the list `b`;
 /// `ExactEnd` frees the sum at `a` and gives it rounded once to the
-/// result's type, `Float` or `Float32`.
+/// result's type, `Float` or `Float32`. `ExactMerge` adds the sum at
+/// `b` into the sum at `a` and frees the one at `b`; with `a` 0 it only
+/// frees it: the part sums of `on cores xs.sum(f)`, one for each grab
+/// (`compiler/passes/src/par/exact.rs`).
 ExactNew,
 ExactAdd,
 ExactAddList,
 ExactEnd,
+ExactMerge,
 /// An embedded file's bytes (spec 10.16): `a`, an `Int` constant, is a
 /// blob's index in the program's read-only data (`Program::blobs`), from
 /// which native code makes a new `Bytes` (`kv_bytes_data`).

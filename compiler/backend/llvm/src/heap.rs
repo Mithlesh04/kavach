@@ -267,7 +267,12 @@ impl FnEmit<'_> {
         ];
         // Called with no unwind edge when it can't panic (decision 0160).
         self.never_panics = op.never_panics();
+        // A quiet chunk calls the runtime only for an op that is safe on
+        // any thread (`RtOp::in_chunks`); any other call gives up the chunk.
+        let quiet = self.quiet;
+        self.quiet &= !op.in_chunks();
         let result = self.call_rt(op.entry(), "i64", &args, false);
+        self.quiet = quiet;
         self.never_panics = false;
         result
     }

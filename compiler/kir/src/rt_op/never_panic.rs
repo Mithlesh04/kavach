@@ -38,4 +38,12 @@ impl RtOp {
             RtOp::TaskCancelling | RtOp::TaskStopPoint | RtOp::CallLineSet | RtOp::CallLineSwap
         )
     }
+
+    /// Ops a quiet loop chunk may call (decision 0031): they never panic
+    /// and touch no state another thread shares, so chunks on several
+    /// cores call them at once. `on cores xs.sum(f)` of floats keeps an
+    /// exact sum in each chunk (spec 14.2).
+    pub fn in_chunks(self) -> bool {
+        matches!(self, RtOp::ExactNew | RtOp::ExactAdd)
+    }
 }

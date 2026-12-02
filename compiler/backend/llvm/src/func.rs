@@ -28,7 +28,7 @@ pub(crate) struct FnEmit<'a> {
     pub(crate) loops: Vec<(String, String)>,
     /// A quiet loop chunk (decision 0031): a failing check returns 1
     /// instead of panicking, and the caller re-runs the loop serially.
-    quiet: bool,
+    pub(crate) quiet: bool,
     /// (list, index) local pairs whose `list[index]` is known in range: in
     /// the copy of a loop that checked its bounds once (`stmt.rs`).
     pub(crate) unchecked: Vec<(Local, Local)>,
