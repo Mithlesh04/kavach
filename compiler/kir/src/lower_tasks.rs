@@ -425,6 +425,14 @@ fn around(
                 value: Some(Box::new(at(K::Int(0), Type::I64, line))),
             },
         );
+        // `TaskJoin`'s second operand lets the tasks finish (an arena's
+        // end, `lower_arena.rs`): a function cancels its tasks whether or
+        // not its body failed (spec 9.2).
+        let failed = if exit == RtOp::TaskJoin {
+            K::Int(0)
+        } else {
+            failed
+        };
         let leave = at(
             K::Rt(
                 exit,

@@ -18,6 +18,7 @@ Conformance tests for spec chapter [9. Concurrency](../../../docs/spec/09-concur
 | 9.1, 2.7 | [a-spawned-call-through-optional-runs-in-the-task.kav](a-spawned-call-through-optional-runs-in-the-task.kav) | A spawned call through `?.` runs whole in the task: its arguments are worked out there, and only when there is a value. | runs |
 | 9.1 | [a-spawned-function-is-worked-out-at-the-spawn.kav](a-spawned-function-is-worked-out-at-the-spawn.kav) | A spawned call whose function is worked out from an expression works it out at the spawn, before the arguments, as Go does. | runs |
 | 9.2 | [functions-wait-for-their-tasks.kav](functions-wait-for-their-tasks.kav) | When a function returns, its tasks are cancelled and waited for. | runs |
+| 9.2, 9.6 | [a-failing-function-cancels-its-tasks.kav](a-failing-function-cancels-its-tasks.kav) | A function that passes an error on with `try` cancels the tasks it spawned before it returns, as one that returns a value does. | runs |
 | 9.2 | [ended-tasks-are-let-go.kav](ended-tasks-are-let-go.kav) | A task that has ended is let go of while its function runs; a handle the program kept still gives the result. | runs |
 | 9.7 | [tasks-take-turns.kav](tasks-take-turns.kav) | A spawned task runs when the running one waits; ready tasks run in the order they became ready. | runs |
 | 9.7 | [sleeping-tasks-overlap.kav](sleeping-tasks-overlap.kav) | Other tasks run while one sleeps, so sleeps overlap; tasks wake in time order. | runs |

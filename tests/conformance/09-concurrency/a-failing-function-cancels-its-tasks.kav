@@ -1,0 +1,29 @@
+// Rule: a function that passes an error on with `try` cancels the tasks it spawned before it returns, as one that returns a value does.
+// Spec: 9.2, 9.6
+// expect output: waiting
+// expect output: failed
+
+use std.time
+
+type Stop = Now
+
+fn stop() -> Int ! Stop {
+    fail Stop.Now
+}
+
+fn serve() -> Int ! Stop {
+    const _waiter = spawn {
+        // Only a cancel ends this wait soon.
+        time.sleep_ms(5_000)
+        print("waited it out")
+    }
+    print("waiting")
+    try stop()
+}
+
+fn main() {
+    const n = serve() catch _ => -1
+    if n == -1 {
+        print("failed")
+    }
+}
