@@ -67,6 +67,9 @@ pub(crate) struct FnEmit<'a> {
     pub(crate) pads: Vec<(String, Vec<String>)>,
     /// The next call carries out an op that never panics (`rt_op`).
     pub(crate) never_panics: bool,
+    /// Retains not written yet (`heap.rs`): a release of the same value
+    /// before anything that could see or change a count cancels both.
+    pub(crate) retains: Vec<String>,
 }
 
 /// The name of program function `i`.
@@ -106,6 +109,7 @@ impl<'a> FnEmit<'a> {
             in_flight: Vec::new(),
             pads: Vec::new(),
             never_panics: false,
+            retains: Vec::new(),
         }
     }
 
@@ -189,6 +193,9 @@ impl<'a> FnEmit<'a> {
 
     /// One instruction.
     pub(crate) fn ins(&mut self, text: String) {
+        if !self.retains.is_empty() && !crate::heap::leaves_counts(&text) {
+            self.write_retains();
+        }
         if self.unwind
             && let Some(invoke) = crate::unwind::as_invoke(&text)
             && !std::mem::take(&mut self.never_panics)
@@ -212,6 +219,7 @@ impl<'a> FnEmit<'a> {
 
     /// A line of the body as it is (the unwind block's).
     pub(crate) fn write(&mut self, line: &str) {
+        self.write_retains();
         let _ = writeln!(self.out, "{line}");
     }
 
@@ -235,6 +243,7 @@ impl<'a> FnEmit<'a> {
     /// Starts block `label`. A block left open (code after a `return`,
     /// which nothing reaches) is closed by a jump to it.
     pub(crate) fn start(&mut self, label: &str) {
+        self.write_retains();
         if self.open {
             self.br(label);
         }

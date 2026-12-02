@@ -1,0 +1,36 @@
+// Rule: Reading a field of the value an interface value holds leaves that value as it is: what is made from the field is new.
+// Spec: 6.1
+// expect output: 3000
+// expect output: cb
+// expect output: c
+
+interface Named {
+    fn name(self) -> String
+}
+
+type Circle: Named {
+    label: String
+    fn name(self) -> String { self.label }
+}
+
+type Square: Named {
+    side: Float
+    fn name(self) -> String { "square" }
+}
+
+fn main() {
+    const shapes: [Named] = [Circle(label: "c"), Square(side: 2.0)]
+    let t = 0
+    let label = ""
+    for _ in 0..1000 {
+        for s in shapes {
+            if s is Circle {
+                t += s.label.len() * 3
+                label = s.label
+            }
+        }
+    }
+    print(t)
+    print(label + "b")
+    print(shapes[0].name())
+}

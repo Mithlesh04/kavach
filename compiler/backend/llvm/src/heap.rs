@@ -19,6 +19,25 @@ use kavach_runtime_native::heap::RC;
 pub(crate) const HEADER: &str = "!tbaa !3";
 pub(crate) const ITEM: &str = "!tbaa !5";
 
+/// Whether instruction `text` neither reads nor changes a reference count,
+/// nor frees, so a retain not written yet may wait past it: an address
+/// worked out, a conversion, or a load of a local, an item or a field.
+pub(crate) fn leaves_counts(text: &str) -> bool {
+    let Some((_, op)) = text.split_once(" = ") else {
+        return false;
+    };
+    let word = op.split(' ').next().unwrap_or("");
+    match word {
+        "inttoptr" | "getelementptr" | "bitcast" | "trunc" | "zext" | "sext" => true,
+        "load" => op.ends_with(ITEM) || op.split(", ptr %l").nth(1).is_some_and(is_number),
+        _ => false,
+    }
+}
+
+fn is_number(s: &str) -> bool {
+    !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())
+}
+
 impl FnEmit<'_> {
     /// The address `p + offset` as a pointer.
     pub(crate) fn addr(&mut self, p: &str, offset: i32) -> String {
@@ -54,20 +73,38 @@ impl FnEmit<'_> {
     }
 
     /// Takes a new reference to `p` (0 means `none`: nothing to count).
+    /// It is written just before the next instruction that could see or
+    /// change a count (`leaves_counts`); a release of `p` before then
+    /// cancels it, and the pair is never written.
     pub(crate) fn retain(&mut self, p: &str) {
-        let (count, done) = (self.label(), self.label());
-        let set = self.val(format!("icmp ne i64 {p}, 0"));
-        self.cond_br(&set, &count, &done);
-        self.start(&count);
-        let rc = self.load_at(p, RC);
-        let more = self.val(format!("add i64 {rc}, 1"));
-        self.store_at(&more, p, RC);
-        self.br(&done);
-        self.start(&done);
+        self.retains.push(p.to_string());
+    }
+
+    /// Writes the retains not written yet, in their order.
+    pub(crate) fn write_retains(&mut self) {
+        for p in std::mem::take(&mut self.retains) {
+            let (count, done) = (self.label(), self.label());
+            let set = self.val(format!("icmp ne i64 {p}, 0"));
+            self.cond_br(&set, &count, &done);
+            self.start(&count);
+            let rc = self.load_at(&p, RC);
+            let more = self.val(format!("add i64 {rc}, 1"));
+            self.store_at(&more, &p, RC);
+            self.br(&done);
+            self.start(&done);
+        }
     }
 
     /// Drops a reference to `p`, freeing it when it was the last one.
     pub(crate) fn release(&mut self, p: &str) {
+        // A retain of `p` not written yet: the two cancel. Nothing between
+        // them could free `p` or read a count (`leaves_counts`).
+        if let Some(i) = self.retains.iter().rposition(|r| r == p) {
+            self.retains.remove(i);
+            self.emptied_before_release(p);
+            self.in_flight.retain(|v| v != p);
+            return;
+        }
         self.emptied_before_release(p);
         self.in_flight.retain(|v| v != p);
         let (count, free, done) = (self.label(), self.label(), self.label());

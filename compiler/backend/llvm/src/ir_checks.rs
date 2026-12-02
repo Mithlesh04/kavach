@@ -139,3 +139,42 @@ fn a_text_constant_in_a_loop_is_made_once() {
     assert!(ir.contains("@kv_str_new("), "{ir}");
     assert!(!called_in_loop(&ir, "kv_str_new"), "{ir}");
 }
+
+/// Reading a text field of what an interface value holds takes a
+/// reference to the value inside and lets go of it with only reads
+/// between: the pair cancels, so the read adds no path to `kv_free`
+/// (the same program counting instead of reading has as many).
+#[test]
+fn a_retain_and_its_release_with_nothing_between_cancel() {
+    let src = "interface Named {
+    fn name(self) -> String
+}
+
+type Circle: Named {
+    label: String
+    fn name(self) -> String { \"circle\" }
+}
+
+type Square: Named {
+    side: Float
+    fn name(self) -> String { \"square\" }
+}
+
+fn main() {
+    const shapes: [Named] = [Circle(label: \"c\"), Square(side: 2.0)]
+    let t = 0
+    for i in 0..1000 {
+        for s in shapes {
+            if s is Circle {
+                t += s.label.len()
+            }
+        }
+    }
+    print(t)
+}
+";
+    let frees = |src: &str| optimized(src).map(|ir| ir.matches("@kv_free(").count());
+    let Some(reads) = frees(src) else { return };
+    let counts = frees(&src.replace("s.label.len()", "1")).unwrap();
+    assert_eq!(reads, counts);
+}

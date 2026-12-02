@@ -11,6 +11,7 @@ Conformance tests for spec chapter [6. Memory](../../../docs/spec/06-memory.md).
 | 6.1 | [text-grows-in-place-copies-stay.kav](text-grows-in-place-copies-stay.kav) | Text with one holder grows in place under `+=`; a copy taken before keeps its old value. | runs |
 | 6.1 | [a-text-written-in-a-loop-is-new-each-round.kav](a-text-written-in-a-loop-is-new-each-round.kav) | Text written in a loop is that text each round: a change to it in one round is never seen in the next, nor by a copy kept from before. | runs |
 | 6.1 | [an-index-worked-out-by-a-call-reads-the-list-as-it-is.kav](an-index-worked-out-by-a-call-reads-the-list-as-it-is.kav) | A list read at an index that a call works out is the list as it is: the call's own copy, changed, leaves it alone. | runs |
+| 6.1 | [a-field-read-through-an-interface-value-leaves-it-as-it-is.kav](a-field-read-through-an-interface-value-leaves-it-as-it-is.kav) | Reading a field of the value an interface value holds leaves that value as it is: what is made from the field is new. | runs |
 | 6.1 | [early-exits-free-values.kav](early-exits-free-values.kav) | Values made for an expression that leaves early (`??`, `try`, `return`, `continue`) are still freed. | runs |
 | 6.2 | [shared-state-is-shared.kav](shared-state-is-shared.kav) | Shared<T> is shared: every copy sees the same value. | runs |
 | 6.2 | [shared-updates-never-lose-one.kav](shared-updates-never-lose-one.kav) | `update` holds the `Shared` value's lock while its function runs, so updates from many tasks never lose one. | runs |
