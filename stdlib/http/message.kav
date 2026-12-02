@@ -41,16 +41,11 @@ pub fn all_headers(headers: [Header], name: String) -> [String] {
     out
 }
 
-/// Where the head of a message ends (its blank line), if it has.
+/// Where the head of a message ends (its blank line), if it has. One
+/// search in the runtime: a loop here, a byte a round, took 5% of a
+/// server's time.
 pub fn head_end(data: Bytes) -> Int? {
-    let i = 0
-    while i + 3 < data.len() {
-        if data[i] == 13 and data[i + 1] == 10 and data[i + 2] == 13 and data[i + 3] == 10 {
-            return i
-        }
-        i += 1
-    }
-    none
+    data.index_of(`\u{D}\n\u{D}\n`.bytes())
 }
 
 pub fn parse(data: Bytes) -> Message? {
