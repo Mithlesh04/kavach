@@ -141,6 +141,12 @@ print(self.name)
 const help = embed_text("assets/help.txt")
 //           ^^^^^^^^^^ support.function.builtin.kavach
 
+const logo = embed("assets/logo.png")
+//           ^^^^^ support.function.builtin.kavach
+
+const icons = embed_dir("assets/icons")
+//            ^^^^^^^^^ support.function.builtin.kavach
+
     flags <<= 2 ** n
 //        ^^^ keyword.operator.assignment.kavach
 //              ^^ keyword.operator.kavach

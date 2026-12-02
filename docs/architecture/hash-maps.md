@@ -14,10 +14,14 @@ How native Kavach stores `Map` and `Set` (spec 2.2), why, and what was compared 
 entries:  [k0 v0 k1 v1 k2 v2 …]     keys and values in insertion order
 hashes:   [h0 h1 h2 …]               one per entry, so growing never rehashes (not for integer keys)
 index:    [0 3 0 1 0 2 0 0 …]        entry number + 1 at each position; 0 = empty
+
+integer, boolean and character keys:
+fast:     [(k1 v1) (E _) (k0 v0) …]  16-byte buckets, key and value together; E = the empty key
+fast_e:   [2 0 1 …]                  each bucket's entry number + 1, used only when changing
 ```
 
 - The index uses open addressing with linear probing. Its size is a power of two, and it doubles when it is half full.
-- Integer, boolean and character keys are compared as slots, so a lookup reads only the index and the entry. Their hash is cheaper to compute again than to store, so such tables keep no `hashes`.
+- Integer, boolean and character keys are compared as slots and kept in `fast`, so a lookup reads one 16-byte bucket, the key and its value together. Their hash is cheaper to compute again than to store, so such tables keep no `hashes`.
 - Setting `m[k] = v` probes once: the probe ends at the key's entry (its value is replaced) or at the empty position where the new entry goes.
 
 ### Hashing integer keys: cheap first, strong when needed
