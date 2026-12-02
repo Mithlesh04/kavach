@@ -40,13 +40,26 @@ impl Lowerer<'_> {
         s
     }
 
+    /// Adds `value`, a `Float` or `Float32`, to the sum on its own: for
+    /// `on cores xs.sum(f)`, whose rounds `par.rs` spreads, each chunk
+    /// into a sum of its own (`par/exact.rs`).
+    pub(crate) fn exact_add_one(&mut self, s: ExactSum, value: ir::Expr, line: u32) -> ir::Expr {
+        let args = vec![self.local_expr(s.sum, line), self.widened(value, line)];
+        self.at(K::Rt(RtOp::ExactAdd, args), Type::Unit, line)
+    }
+
+    /// `value` as a `Float`.
+    fn widened(&self, value: ir::Expr, line: u32) -> ir::Expr {
+        match value.ty {
+            Type::F64 => value,
+            _ => self.at(K::Convert(Box::new(value), false), Type::F64, line),
+        }
+    }
+
     /// Adds `value`, a `Float` or `Float32`, to the sum.
     pub(crate) fn exact_add(&mut self, s: ExactSum, value: ir::Expr, line: u32) -> ir::Expr {
         let list = self.list_type(Type::F64);
-        let wide = match value.ty {
-            Type::F64 => value,
-            _ => self.at(K::Convert(Box::new(value), false), Type::F64, line),
-        };
+        let wide = self.widened(value, line);
         let int = |this: &Self, n: i128| this.at(K::Int(n), Type::I64, line);
         let pushed = K::Rt(RtOp::ListPush, vec![self.local_expr(s.batch, line), wide]);
         let count = || Box::new(self.local_expr(s.count, line));

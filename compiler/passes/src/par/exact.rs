@@ -1,0 +1,333 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! `on cores xs.sum(f)` of floats (spec 14.2, decision 0135), spread as
+//! a reduction is (`reduce.rs`), but each grab adds its rounds into an
+//! exact sum of its own (`ExactNew`, `ExactAdd`: ops a chunk may call,
+//! `RtOp::in_chunks`) and keeps its address in its slot. After the loop
+//! the caller merges every part into the loop's sum (`ExactMerge`). An
+//! exact sum has the same bits in any order, so the result is the one-core
+//! sum's. When a chunk gives up, the parts are freed instead, and the
+//! plain loop runs, as for every chunked loop.
+
+use crate::par::analyze::{RedPlan, value_ok};
+use crate::par::chunk::remap_expr;
+use crate::par::reduce::stmt_line;
+use crate::par::{SLOTS, loop_cores, scratch_lists};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{BinOp, Block, Expr, ExprKind, Function, Local, Shape, Stmt, Type};
+
+fn at(kind: ExprKind, ty: Type, line: u32) -> Expr {
+    Expr { kind, ty, line }
+}
+
+fn read(l: Local, ty: Type, line: u32) -> Expr {
+    at(ExprKind::Local(l), ty, line)
+}
+
+fn int(n: i128, line: u32) -> Expr {
+    at(ExprKind::Int(n), Type::I64, line)
+}
+
+/// `if a != 0 { stmts }`.
+fn if_set(a: Local, stmts: Vec<Stmt>, line: u32) -> Stmt {
+    let cond = at(
+        ExprKind::Binary(
+            BinOp::Ne,
+            Box::new(read(a, Type::I64, line)),
+            Box::new(int(0, line)),
+        ),
+        Type::Bool,
+        line,
+    );
+    let then = Block { stmts, value: None };
+    Stmt::Expr(at(
+        ExprKind::If(Box::new(cond), then, Block::default()),
+        Type::Unit,
+        line,
+    ))
+}
+
+/// The rounds of an exact sum: pure lets, then `ExactAdd(sum, value)`
+/// with `value` pure arithmetic, nothing else. Gives the sum's local and
+/// the captures.
+fn plan(body: &Block, loop_vars: &[Local], locals: &[Type]) -> Option<RedPlan> {
+    let (last, lets) = body.stmts.split_last()?;
+    if body.value.is_some() {
+        return None;
+    }
+    let mut temps = loop_vars.to_vec();
+    let mut caps = Vec::new();
+    for s in lets {
+        let Stmt::Let(l, e) = s else {
+            return None;
+        };
+        if e.ty.is_ref() || !value_ok(e, &temps, &[], &[], locals, &mut caps) {
+            return None;
+        }
+        temps.push(*l);
+    }
+    let Stmt::Expr(Expr {
+        kind: ExprKind::Rt(RtOp::ExactAdd, args),
+        ..
+    }) = last
+    else {
+        return None;
+    };
+    let [
+        Expr {
+            kind: ExprKind::Local(acc),
+            ..
+        },
+        value,
+    ] = args.as_slice()
+    else {
+        return None;
+    };
+    if !value_ok(value, &temps, &[], &[], locals, &mut caps)
+        || caps.contains(acc)
+        || temps.contains(acc)
+    {
+        return None;
+    }
+    Some(RedPlan {
+        acc: *acc,
+        caps,
+        modulus: None,
+    })
+}
+
+/// The call site and chunk of `for var in list { body }` (`index` its
+/// round), a walk over a list of numbers adding into an exact sum, when
+/// it qualifies; `before` is the block so far and `chunk` the new chunk's
+/// number.
+#[expect(clippy::too_many_arguments)]
+pub(super) fn spread(
+    [var, index, list]: [Local; 3],
+    body: &Block,
+    before: &[Stmt],
+    chunk: usize,
+    name: &str,
+    locals: &mut Vec<Type>,
+    shapes: &mut Vec<Shape>,
+    scratch: &mut Option<[Local; 3]>,
+) -> Option<(Vec<Stmt>, Function)> {
+    if !matches!(locals[var as usize], Type::I64 | Type::F64 | Type::F32) {
+        return None;
+    }
+    let mut plan = plan(body, &[var, index], locals)?;
+    // The list is one more capture seat; three are the slot lists.
+    if plan.caps.contains(&list) || plan.caps.len() >= 3 {
+        return None;
+    }
+    plan.caps.insert(0, list);
+    let s = &Stmt::ForEach {
+        var,
+        index,
+        list,
+        body: body.clone(),
+    };
+    let slots = scratch_lists(locals, shapes, scratch);
+    let line = body.stmts.first().map_or(0, stmt_line);
+    let list_ty = locals[list as usize];
+    let len = at(
+        ExprKind::Rt(RtOp::ListLen, vec![read(list, list_ty, line)]),
+        Type::I64,
+        line,
+    );
+    let cores = loop_cores(before, line);
+    let site = call_site(s, &plan, chunk, locals, slots, [int(0, line), len, cores]);
+    let made = make_chunk(s, &plan, locals, locals[slots[0] as usize], name);
+    Some((site, made))
+}
+
+/// Runs the chunks, then merges each grab's part into the loop's sum,
+/// or, when a chunk gave up, frees the parts and runs the plain loop.
+fn call_site(
+    loop_stmt: &Stmt,
+    plan: &RedPlan,
+    chunk: usize,
+    locals: &mut Vec<Type>,
+    slots: [Local; 3],
+    [start, end, cores]: [Expr; 3],
+) -> Vec<Stmt> {
+    let line = start.line;
+    let i64t = Type::I64;
+    let mut new = || {
+        locals.push(i64t);
+        (locals.len() - 1) as Local
+    };
+    let (flag, target, k, part) = (new(), new(), new(), new());
+    let list_ty = locals[slots[0] as usize];
+    let mut args = vec![start, end, int(chunk as i128, line), cores];
+    args.extend(
+        plan.caps
+            .iter()
+            .map(|c| read(*c, locals[*c as usize], line)),
+    );
+    args.extend(slots.iter().map(|s| read(*s, list_ty, line)));
+    let part_at = at(
+        ExprKind::Index(
+            Box::new(read(slots[0], list_ty, line)),
+            Box::new(read(k, i64t, line)),
+        ),
+        i64t,
+        line,
+    );
+    let merge = at(
+        ExprKind::Rt(
+            RtOp::ExactMerge,
+            vec![read(target, i64t, line), read(part, i64t, line)],
+        ),
+        Type::Unit,
+        line,
+    );
+    let none = at(
+        ExprKind::Assign(target, Box::new(int(0, line))),
+        Type::Unit,
+        line,
+    );
+    vec![
+        Stmt::Let(flag, at(ExprKind::Rt(RtOp::ParForRed, args), i64t, line)),
+        Stmt::Let(target, read(plan.acc, i64t, line)),
+        if_set(flag, vec![Stmt::Expr(none)], line),
+        Stmt::ForRange {
+            var: k,
+            start: int(0, line),
+            end: int(SLOTS as i128, line),
+            inclusive: false,
+            body: Block {
+                stmts: vec![
+                    Stmt::Let(part, part_at),
+                    if_set(part, vec![Stmt::Expr(merge)], line),
+                ],
+                value: None,
+            },
+        },
+        if_set(flag, vec![loop_stmt.clone()], line),
+    ]
+}
+
+/// The chunk: makes its part, keeps the part's address in its slot first
+/// (so a chunk that gives up still has it freed), then adds its rounds.
+fn make_chunk(
+    loop_stmt: &Stmt,
+    plan: &RedPlan,
+    locals: &[Type],
+    scratch_ty: Type,
+    name: &str,
+) -> Function {
+    let Stmt::ForEach {
+        var, index, body, ..
+    } = loop_stmt
+    else {
+        unreachable!("a walk over a list")
+    };
+    let line = body.stmts.first().map_or(0, stmt_line);
+    let i64t = Type::I64;
+    let mut chunk_locals = vec![i64t; 3];
+    let mut map: Vec<(Local, Local)> = Vec::new();
+    for (k, c) in plan.caps.iter().enumerate() {
+        map.push((*c, (k + 3) as Local));
+        chunk_locals.push(locals[*c as usize]);
+    }
+    let p_part = chunk_locals.len() as Local;
+    chunk_locals.extend([scratch_ty; 3]);
+    let params: Vec<Local> = (0..chunk_locals.len() as Local).collect();
+    let mut new = |ty: Type| {
+        chunk_locals.push(ty);
+        (chunk_locals.len() - 1) as Local
+    };
+    let item_ty = locals[*var as usize];
+    let (part, iv, item) = (new(i64t), new(i64t), new(item_ty));
+    // The list is the first capture.
+    let list_ty = locals[plan.caps[0] as usize];
+    let mut round = vec![Stmt::Let(
+        item,
+        at(
+            ExprKind::Index(
+                Box::new(read(3, list_ty, line)),
+                Box::new(read(iv, i64t, line)),
+            ),
+            item_ty,
+            line,
+        ),
+    )];
+    map.push((*var, item));
+    map.push((*index, iv));
+    let (last, lets) = body.stmts.split_last().expect("an eligible sum");
+    for s in lets {
+        let Stmt::Let(l, e) = s else {
+            unreachable!("an eligible sum")
+        };
+        let mut e = e.clone();
+        remap_expr(&mut e, &mut map);
+        let new_l = chunk_locals.len() as Local;
+        chunk_locals.push(locals[*l as usize]);
+        map.push((*l, new_l));
+        round.push(Stmt::Let(new_l, e));
+    }
+    let Stmt::Expr(Expr {
+        kind: ExprKind::Rt(RtOp::ExactAdd, args),
+        ..
+    }) = last
+    else {
+        unreachable!("an eligible sum")
+    };
+    let mut value = args[1].clone();
+    remap_expr(&mut value, &mut map);
+    let add = vec![read(part, i64t, line), value];
+    round.push(Stmt::Expr(at(
+        ExprKind::Rt(RtOp::ExactAdd, add),
+        Type::Unit,
+        line,
+    )));
+    let keep = at(
+        ExprKind::Rt(
+            RtOp::ListSet,
+            vec![
+                at(ExprKind::Move(p_part), scratch_ty, line),
+                read(2, i64t, line),
+                read(part, i64t, line),
+            ],
+        ),
+        scratch_ty,
+        line,
+    );
+    let stmts = vec![
+        Stmt::Let(
+            part,
+            at(ExprKind::Rt(RtOp::ExactNew, Vec::new()), i64t, line),
+        ),
+        Stmt::Expr(at(
+            ExprKind::Assign(p_part, Box::new(keep)),
+            Type::Unit,
+            line,
+        )),
+        Stmt::ForRange {
+            var: iv,
+            start: read(0, i64t, line),
+            end: read(1, i64t, line),
+            inclusive: false,
+            body: Block {
+                stmts: round,
+                value: None,
+            },
+        },
+    ];
+    Function {
+        name: format!("{name} exact sum chunk"),
+        params,
+        ret: i64t,
+        locals: chunk_locals,
+        body: Block {
+            stmts,
+            value: Some(Box::new(int(0, line))),
+        },
+        line,
+        fails: false,
+        external: None,
+        variadic: false,
+    }
+}

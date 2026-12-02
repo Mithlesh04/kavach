@@ -126,3 +126,34 @@ fn an_enumerate_loop_writing_its_slot_is_spread_when_written_on_cores() {
     assert!(spreads("on cores "));
     assert!(!spreads(""));
 }
+
+/// `on cores xs.sum(f)` of floats goes on all cores, each chunk with an
+/// exact sum of its own (`exact.rs`); a sum not written `on cores`
+/// doesn't, nor one whose lambda reads a float from outside (a capture
+/// travels as an `Int`).
+#[test]
+fn a_float_sum_is_spread_when_written_on_cores() {
+    let spreads = |sum: &str| {
+        let src = format!(
+            "fn total(xs: [Float]) -> Float {{\n    const k = xs[0]\n    return {sum}\n}}\n\nfn main() {{\n    print(total([0.1, 0.2, 0.3]))\n}}\n"
+        );
+        let c = kavach_driver::compile(&src, "t.kav", Default::default());
+        let p = kavach_lower::lower(&c).expect("lowers");
+        let chunk = p.functions.iter().any(|f| {
+            kavach_kir::walk::any_in_block(&f.body, &mut |e| {
+                matches!(e.kind, ExprKind::Rt(kavach_kir::RtOp::ExactNew, _))
+            }) && f.name.ends_with("exact sum chunk")
+        });
+        let merged = p.functions.iter().any(|f| {
+            kavach_kir::walk::any_in_block(&f.body, &mut |e| {
+                matches!(e.kind, ExprKind::Rt(kavach_kir::RtOp::ExactMerge, _))
+            })
+        });
+        assert_eq!(chunk, merged, "{sum}");
+        chunk
+    };
+    assert!(spreads("on cores xs.sum(x => x * 2.0)"));
+    assert!(spreads("on cores(2) xs.sum(x => x)"));
+    assert!(!spreads("xs.sum(x => x * 2.0)"));
+    assert!(!spreads("on cores xs.sum(x => x * k)"));
+}

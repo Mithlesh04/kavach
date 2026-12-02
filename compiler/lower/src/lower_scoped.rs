@@ -107,6 +107,17 @@ impl<'a> Lowerer<'a> {
         ty: Type,
         line: u32,
     ) -> Lowered<ir::Expr> {
+        // `on cores xs.sum(f)` (spec 14.2): the sum's loop is spread as an
+        // `on cores` loop is, when `f` only does arithmetic (`par.rs`).
+        if let ast::ValuePlace::Cores(_) = place
+            && let ast::ExprKind::Call { callee, args, .. } = &value.kind
+            && let ast::ExprKind::Field { name, .. } = &callee.kind
+            && name.name == "sum"
+            && args.len() == 1
+        {
+            self.spread_sum = Some(value.span);
+            self.on_cores.insert(self.line(value.span));
+        }
         // `b`: 1 for the CPU, 2 when a count is given.
         let (count, flags) = match place {
             ast::ValuePlace::Cores(Some(n)) => (self.expr(n)?, 2),

@@ -41,6 +41,7 @@ The passes over [KIR](../kir/README.md) after lowering. Each takes KIR and gives
 | `src/par/chunk.rs` | A plain loop's chunk function and call site; a grid's rows go to `kv_par_for_rows` with their width |
 | `src/par/rows.rs` | A grid's rows: `out[i * w + j]` in an inner `for j in 0..w`, also as the two copies `version.rs` makes under an `if` |
 | `src/par/reduce.rs` | A sum's chunk function and call site: partial sums per slot, with prefix bounds so an overflow still panics at its round |
+| `src/par/exact.rs` | `on cores xs.sum(f)` of floats: an exact sum for each grab, its address in its slot, merged after the loop (`ExactMerge`) |
 | `src/prune.rs` | Only functions reachable from the entry are kept (decision 0024) |
 | `src/unrecurse.rs` | Adding self-recursion as a bounded accumulator loop, the code as written as its fallback |
 | `src/unrecurse/counted.rs` | A recursion counting a parameter down by one to zero, as a counted `for` loop |

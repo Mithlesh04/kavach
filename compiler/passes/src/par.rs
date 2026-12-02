@@ -22,6 +22,7 @@ use kavach_kir::ir::{Block, Expr, ExprKind, FuncId, Function, Local, Shape, Stmt
 
 mod analyze;
 mod chunk;
+mod exact;
 mod reduce;
 mod rows;
 #[cfg(test)]
@@ -292,6 +293,24 @@ fn rewrite(
                         locals[slots[0] as usize],
                         name,
                     ));
+                    b.stmts.extend(stmts);
+                    continue;
+                }
+                // `on cores xs.sum(f)` of floats: an exact sum in each chunk.
+                let at = next + chunks.len();
+                if on_cores
+                    && let Some((stmts, chunk)) = exact::spread(
+                        [var, index, list],
+                        body,
+                        &b.stmts,
+                        at,
+                        name,
+                        locals,
+                        shapes,
+                        scratch,
+                    )
+                {
+                    chunks.push(chunk);
                     b.stmts.extend(stmts);
                     continue;
                 }

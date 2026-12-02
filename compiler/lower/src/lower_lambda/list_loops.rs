@@ -43,6 +43,14 @@ impl<'a> Lowerer<'a> {
             _ if matches!(self.shapes.shape(ty), Some(Shape::Decimal)) => K::Decimal("0".into()),
             _ => K::Int(0),
         };
+        // `on cores xs.sum(f)` (spec 14.2): each round a flat list of
+        // statements, so `par.rs` can spread it; on the list's line, the
+        // mark it looks for.
+        let spread = method == "sum" && self.spread_sum == Some(span);
+        let list = ir::Expr {
+            line: if spread { line } else { list.line },
+            ..list
+        };
         let mut stmts = vec![Stmt::Let(src, list), Stmt::Let(acc, at(start, ty))];
         // A sum of floats is exact, rounded once (spec 14.2): the runtime
         // keeps it, and is given the values a few thousand at a time.
@@ -56,6 +64,13 @@ impl<'a> Lowerer<'a> {
                 (value, round)
             }
             None => (self.inline_lambda(f, vec![item_value], line)?, Vec::new()),
+        };
+        let (value, round) = match value.kind {
+            K::Block(Block {
+                stmts,
+                value: Some(v),
+            }) if spread && round.is_empty() => (*v, stmts),
+            kind => (ir::Expr { kind, ..value }, round),
         };
         let body = match method {
             "filter" => {
@@ -119,6 +134,12 @@ impl<'a> Lowerer<'a> {
                     Type::Unit,
                 )
             }
+            "sum"
+                if let Some(sum) = exact
+                    && spread =>
+            {
+                self.exact_add_one(sum, value, line)
+            }
             "sum" if let Some(sum) = exact => self.exact_add(sum, value, line),
             "sum" => {
                 let total = self.local_expr(acc, line);
@@ -132,7 +153,10 @@ impl<'a> Lowerer<'a> {
             _ => self.flat_push(acc, value, line)?,
         };
         let mut each = round;
-        each.push(Stmt::Expr(body));
+        match body.kind {
+            K::Block(Block { stmts, value: None }) if spread => each.extend(stmts),
+            kind => each.push(Stmt::Expr(ir::Expr { kind, ..body })),
+        }
         stmts.push(Stmt::ForEach {
             var: item,
             index,
