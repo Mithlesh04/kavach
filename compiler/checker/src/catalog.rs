@@ -2,14 +2,18 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Built-in methods from the catalog (decision 0168,
-//! `kavach_kir::catalog`): a signature written once, in the op lists,
-//! made into types for one receiver.
+//! Built-in methods and standard library functions from the catalog
+//! (decision 0168, `kavach_kir::catalog`): a signature written once, in
+//! the op lists, made into types for one receiver.
 
 use crate::builtins::MethodSig;
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
 use kavach_kir::catalog::{self, Tpl};
+
+/// A function's parameters (name, type, whether it has a default) and
+/// result.
+type Signature = (Vec<(String, Ty, bool)>, Ty);
 
 impl Checker<'_> {
     /// Built-in `name` of `recv` from the catalog, with a new type for
@@ -30,8 +34,21 @@ impl Checker<'_> {
         Some(MethodSig {
             params: b.params.iter().map(ty).collect(),
             ret: ty(&b.ret),
-            named: b.named.iter().map(|(n, t)| (*n, ty(t))).collect(),
+            named: b.named.iter().map(|(n, t, _)| (*n, ty(t))).collect(),
         })
+    }
+
+    /// Function `name` of standard library module `module` from the
+    /// catalog: each parameter's name, type and whether it has a default,
+    /// and the result.
+    pub(crate) fn catalog_function(&mut self, module: &str, name: &str) -> Option<Signature> {
+        let b = catalog::builtin(module, name)?;
+        let fresh: Vec<Ty> = (0..b.fresh).map(|_| self.fresh()).collect();
+        let ty = |t: &Tpl| self.tpl(t, &[], &fresh);
+        let params = (b.named.iter())
+            .map(|(n, t, default)| (n.to_string(), ty(t), *default))
+            .collect();
+        Some((params, ty(&b.ret)))
     }
 
     /// `t` with the receiver's type arguments `args` and the call's new
@@ -44,6 +61,10 @@ impl Checker<'_> {
                 let mut ts: Vec<Ty> = all(ts);
                 if let Some(p) = Prim::from_name(n) {
                     return Ty::Prim(p);
+                }
+                // `cli.exit` never gives back.
+                if *n == "Never" {
+                    return Ty::Never;
                 }
                 if *n == "Set" {
                     return Ty::Set(Box::new(ts.pop().unwrap_or(Ty::Error)));

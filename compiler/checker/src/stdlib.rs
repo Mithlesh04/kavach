@@ -116,8 +116,6 @@ impl Checker<'_> {
             self.no_wait_in_update(span, &format!("`{module}.{name}`"));
         }
         let (int, string) = (Ty::Prim(Prim::Int), Ty::Prim(Prim::String));
-        let fails =
-            |t: Ty, e: &'static str| Ty::Result(Box::new(t), Box::new(Ty::Builtin(e, Vec::new())));
         let p = |n: &str, t: &Ty| (n.to_string(), t.clone(), false);
         let with_default = |n: &str, t: &Ty| (n.to_string(), t.clone(), true);
         let json = self.builtin_ty("Json");
@@ -130,16 +128,10 @@ impl Checker<'_> {
         // the same (spec 14.5): a float literal's variable, settled by the
         // argument.
         let real = self.inf.fresh(crate::infer::VarKind::FloatLiteral);
+        let catalog = self.catalog_function(&module, name);
         let (params, ret) = match (module.as_str(), name) {
-            ("fs", "read_text") => (vec![p("path", &string)], fs_fails(string.clone())),
-            ("fs", "write_text" | "append_text") => (
-                vec![p("path", &string), p("text", &string)],
-                fs_fails(Ty::Unit),
-            ),
-            ("fs", "exists") => (vec![p("path", &string)], Ty::Prim(Prim::Bool)),
-            ("fs", "read_bytes" | "map") => {
-                (vec![p("path", &string)], fs_fails(Ty::Prim(Prim::Bytes)))
-            }
+            // In the catalog (decision 0168).
+            _ if catalog.is_some() => catalog.expect("just checked"),
             // A WebSocket handshake's pieces, for `std/http/websocket.kav`.
             // `http.file`'s file, sent by the system (spec 14.11): for the
             // standard library, whose `http.file` was allowed to read it.
@@ -211,25 +203,6 @@ impl Checker<'_> {
                 }
                 (params, fails)
             }
-            ("fs", "lines") => (
-                vec![p("path", &string)],
-                fs_fails(Ty::Builtin("Lines", Vec::new())),
-            ),
-            ("fs", "chunks") => (
-                vec![p("path", &string), p("size", &int)],
-                fs_fails(Ty::Builtin("Chunks", Vec::new())),
-            ),
-            ("fs", "write_bytes" | "write_durable") => (
-                vec![p("path", &string), p("data", &Ty::Prim(Prim::Bytes))],
-                fs_fails(Ty::Unit),
-            ),
-            ("fs", "list") => (
-                vec![p("folder", &string)],
-                fs_fails(Ty::List(Box::new(string.clone()))),
-            ),
-            ("fs", "remove" | "create_dir" | "remove_all") => {
-                (vec![p("path", &string)], fs_fails(Ty::Unit))
-            }
             // A file's details as numbers, for `fs.info` in `std/fs.kav`.
             ("fs", "stat") => {
                 let module = &self.res.modules[self.res.module_at(span.start)].name;
@@ -243,36 +216,6 @@ impl Checker<'_> {
                 (
                     vec![p("path", &string)],
                     fs_fails(Ty::List(Box::new(int.clone()))),
-                )
-            }
-            ("fs", "set_read_only") => (
-                vec![p("path", &string), p("read_only", &Ty::Prim(Prim::Bool))],
-                fs_fails(Ty::Unit),
-            ),
-            ("fs", "set_permissions") => (
-                vec![p("path", &string), p("mode", &int)],
-                fs_fails(Ty::Unit),
-            ),
-            ("fs", "rename" | "copy") => (
-                vec![p("from", &string), p("to", &string)],
-                fs_fails(Ty::Unit),
-            ),
-            ("fs", "symlink") => (
-                vec![p("target", &string), p("link", &string)],
-                fs_fails(Ty::Unit),
-            ),
-            ("time", "now_ms" | "monotonic_ms" | "monotonic_ns") => (vec![], int.clone()),
-            ("time", "sleep_ns") => (vec![p("ns", &int)], Ty::Unit),
-            ("time", "sleep_ms" | "freeze") => (vec![p("ms", &int)], Ty::Unit),
-            ("agents", "call_key") => (vec![], Ty::Optional(Box::new(string.clone()))),
-            // Approvals answered in code (spec 14.16), behind `Approvals`:
-            // `std/agents.kav` gives them their types.
-            ("agents", "request_fields") => (vec![], Ty::List(Box::new(string.clone()))),
-            ("agents", "answer_request") => {
-                let e = self.builtin_ty("ApprovalError");
-                (
-                    vec![p("fields", &Ty::List(Box::new(string.clone())))],
-                    Ty::Result(Box::new(Ty::Unit), Box::new(e)),
                 )
             }
             // Serial ports (spec 14.18), behind `Serial`, by the port's number.
@@ -308,32 +251,7 @@ impl Checker<'_> {
                 self.writer_signature(name)?
             }
             ("clipboard", _) => self.clipboard_signature(name)?,
-            ("time", "zone_offset") => (
-                vec![p("name", &string), p("ms", &int)],
-                Ty::Optional(Box::new(int.clone())),
-            ),
-            ("time", "sleep") => (vec![p("d", &self.builtin_ty("Duration"))], Ty::Unit),
-            // `f` runs after `d`, in a task of the caller's (spec 14.4).
-            ("time", "after") => {
-                let t = self.fresh();
-                let f = Ty::Fn(Vec::new(), Box::new(t.clone()), None);
-                (
-                    vec![p("d", &self.builtin_ty("Duration")), p("f", &f)],
-                    Ty::Builtin("Task", vec![t]),
-                )
-            }
-            ("time", "every") => (
-                vec![p("d", &self.builtin_ty("Duration"))],
-                Ty::Builtin("Ticker", Vec::new()),
-            ),
             ("math", n) if let Some(s) = self.math_signature(n, &real) => s,
-            ("io", "read_line") => (vec![], Ty::Optional(Box::new(string.clone()))),
-            ("io", "read_hidden") => (vec![], Ty::Optional(Box::new(string.clone()))),
-            ("io", "is_terminal") => (vec![], Ty::Prim(Prim::Bool)),
-            ("io", "colors") => (vec![], Ty::Prim(Prim::Bool)),
-            ("io", "write") => (vec![p("text", &string)], Ty::Unit),
-            ("cli", "args") => (vec![], Ty::List(Box::new(string.clone()))),
-            ("cli", "exit") => (vec![p("code", &int)], Ty::Never),
             // Holds on the program's stop, for `cli.on_stop` in
             // `std/cli.kav` (decision 0088).
             ("cli", "stop_hold" | "stop_asked" | "stop_done") => {
@@ -351,11 +269,6 @@ impl Checker<'_> {
                     _ => (vec![p("id", &int)], Ty::Unit),
                 }
             }
-            ("time", "every_ms") => (vec![p("ms", &int)], Ty::Builtin("Ticker", Vec::new())),
-            ("regex", "new" | "advanced") => (
-                vec![p("pattern", &string)],
-                fails(Ty::Builtin("Regex", Vec::new()), "RegexError"),
-            ),
             ("cli", "parse") => return Some(self.cli_parse(generics, args, span)),
             ("json", "parse") => (
                 vec![

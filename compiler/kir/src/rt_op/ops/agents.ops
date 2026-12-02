@@ -47,13 +47,16 @@ AgentTokens,
 /// `agents.call_key()` (spec 14.16): the running call's idempotency
 /// key, or `none` (`runtime/native/src/rt_journal.rs`).
 JournalCallKey,
+    agents.call_key() -> String?
 /// `approve … within d`: the request may wait `d` (decision 0072).
 AgentWithin,
 /// `agents.request_fields()` and `agents.answer_request(fields)` (spec
 /// 14.16), with the project's agents folder first; answering can fail
 /// (`runtime/native/src/rt_approvals.rs`).
 AgentApprovals,
+    agents.request_fields() -> [String]
 AgentAnswer,
+    agents.answer_request(fields: [String]) -> nothing ! ApprovalError
 /// An event run again after a restart (decision 0072,
 /// `runtime/native/src/rt_replays.rs`): its task, from closure `a`,
 /// of agent `b`; `start` waits for it until it ends or asks a person.

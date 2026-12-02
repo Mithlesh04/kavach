@@ -8,44 +8,20 @@
 
 use kavach_kir::RtOp;
 
-/// The op for `module.name`, if it is one of these.
+/// The op for `module.name`, if it is one of these or the catalog
+/// (decision 0168) gives it one.
 pub(crate) fn std_op(module: &str, name: &str) -> Option<RtOp> {
+    if let Some(op) = kavach_kir::catalog::op(module, name) {
+        return Some(op);
+    }
     Some(match (module, name) {
-        ("fs", "read_text") => RtOp::FsReadText,
-        ("fs", "write_text") => RtOp::FsWriteText,
-        ("fs", "append_text") => RtOp::FsAppendText,
-        ("fs", "exists") => RtOp::FsExists,
-        ("fs", "read_bytes") => RtOp::FsReadBytes,
-        ("fs", "map") => RtOp::FsMap,
-        ("fs", "lines") => RtOp::FsLines,
         ("net", "listen") => RtOp::NetListen,
         ("net", "connect") => RtOp::NetConnect,
         ("net", "connect_quic") => RtOp::NetConnectQuic,
         ("net", "bind") => RtOp::NetBind,
         ("net", "send_file") => RtOp::NetSendFile,
-        ("fs", "chunks") => RtOp::FsChunks,
-        ("fs", "write_bytes") => RtOp::FsWriteBytes,
-        ("fs", "write_durable") => RtOp::FsWriteDurable,
-        ("fs", "list") => RtOp::FsList,
-        ("fs", "remove") => RtOp::FsRemove,
-        ("fs", "create_dir") => RtOp::FsCreateDir,
         ("fs", "stat") => RtOp::FileInfoStat,
-        ("fs", "set_read_only") => RtOp::FileInfoSetReadOnly,
-        ("fs", "set_permissions") => RtOp::FileInfoSetPermissions,
-        ("fs", "rename") => RtOp::FileInfoRename,
-        ("fs", "symlink") => RtOp::FileInfoSymlink,
-        ("fs", "copy") => RtOp::FileInfoCopy,
-        ("fs", "remove_all") => RtOp::FileInfoRemoveAll,
-        ("time", "now_ms") => RtOp::TimeNowMs,
-        ("time", "monotonic_ms") => RtOp::TimeMonotonicMs,
-        ("time", "sleep_ms") => RtOp::TimeSleepMs,
-        ("time", "monotonic_ns") => RtOp::TimeMonotonicNs,
-        ("time", "sleep_ns") => RtOp::TimeSleepNs,
-        ("time", "zone_offset") => RtOp::ZoneOffset,
-        ("agents", "call_key") => RtOp::JournalCallKey,
         ("ai", "spent_text") => RtOp::AiSpent,
-        ("agents", "request_fields") => RtOp::AgentApprovals,
-        ("agents", "answer_request") => RtOp::AgentAnswer,
         ("crypto", "ed25519_verify") => RtOp::CryptoEd25519Verify,
         ("crypto", "p256_verify") => RtOp::CryptoP256Verify,
         ("window", "open_id") => RtOp::WindowOpen,
@@ -193,18 +169,9 @@ pub(crate) fn std_op(module: &str, name: &str) -> Option<RtOp> {
         ("math", "to_radians") => RtOp::MathToRadians,
         ("math", "to_degrees") => RtOp::MathToDegrees,
         ("math", "fma") => RtOp::MathFma,
-        ("io", "read_line") => RtOp::IoReadLine,
-        ("io", "read_hidden") => RtOp::IoReadHidden,
-        ("io", "is_terminal") => RtOp::IoIsTerminal,
-        ("io", "colors") => RtOp::IoColors,
-        ("io", "write") => RtOp::IoWrite,
-        ("cli", "args") => RtOp::CliArgs,
-        ("cli", "exit") => RtOp::CliExit,
         ("cli", "stop_hold") => RtOp::CliStopHold,
         ("cli", "stop_asked") => RtOp::CliStopAsked,
         ("cli", "stop_done") => RtOp::CliStopDone,
-        ("regex", "new") => RtOp::RegexNew,
-        ("regex", "advanced") => RtOp::RegexAdvanced,
         _ => return None,
     })
 }

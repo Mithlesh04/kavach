@@ -87,6 +87,7 @@ mod std_lib;
 mod std_log;
 mod std_math;
 mod std_matrix;
+mod std_ops;
 mod std_process;
 mod std_random;
 mod std_time;

@@ -2,23 +2,38 @@
 /// `std.fs` (spec 14.3). The ones that can fail leave their error
 /// for `kv_take_error`, like `parse`.
 FsReadText,
+    fs.read_text(path: String) -> String ! FsError
 FsWriteText,
+    fs.write_text(path: String, text: String) -> nothing ! FsError
 FsAppendText,
+    fs.append_text(path: String, text: String) -> nothing ! FsError
 FsExists,
+    fs.exists(path: String) -> Bool
 FsList,
+    fs.list(folder: String) -> [String] ! FsError
 FsRemove,
+    fs.remove(path: String) -> nothing ! FsError
 FsCreateDir,
+    fs.create_dir(path: String) -> nothing ! FsError
 /// `std.time`, `std.math`, `std.io`, `std.cli` (spec 14.4–14.6).
 TimeNowMs,
+    time.now_ms() -> Int
 TimeMonotonicMs,
+    time.monotonic_ms() -> Int
 TimeSleepMs,
+    time.sleep_ms(ms: Int)
 /// `time.monotonic_ns` and `time.sleep_ns(ns)` (spec 14.4): nanoseconds,
 /// and a wait slept to a millisecond before, then spun.
 TimeMonotonicNs,
+    time.monotonic_ns() -> Int
 TimeSleepNs,
+    time.sleep_ns(ns: Int)
 IoReadLine,
+    io.read_line() -> String?
 CliArgs,
+    cli.args() -> [String]
 CliExit,
+    cli.exit(code: Int) -> Never
 /// `cli.parse<T>()`: the arguments as a tuple of optionals, one per
 /// field (`lower_cli.rs`).
 CliParse,
@@ -33,14 +48,20 @@ ProcessArgs,
 ProcessDone,
 ProcessFailed,
 FsReadBytes,
+    fs.read_bytes(path: String) -> Bytes ! FsError
 FsWriteBytes,
+    fs.write_bytes(path: String, data: Bytes) -> nothing ! FsError
 FsWriteDurable,
+    fs.write_durable(path: String, data: Bytes) -> nothing ! FsError
 /// `fs.map(path)` (spec 14.3): the file mapped into memory as `Bytes`.
 FsMap,
+    fs.map(path: String) -> Bytes ! FsError
 /// Streamed reads (spec 14.3): opening (which can fail), and the next
 /// line or piece, an optional.
 FsLines,
+    fs.lines(path: String) -> Lines ! FsError
 FsChunks,
+    fs.chunks(path: String, size: Int) -> Chunks ! FsError
 ReaderNext,
 /// `uses Fs("folder")` (spec 8.1): file access kept inside the folder
 /// until the matching leave; enter gives the depth to go back to.
@@ -48,8 +69,10 @@ FsScopeEnter,
 FsScopeLeave,
 /// `io.is_terminal()`: whether standard output is a terminal (spec 14.6).
 IoIsTerminal,
+    io.is_terminal() -> Bool
 /// `io.write(text)`: text without a line end, shown at once (14.6).
 IoWrite,
+    io.write(text: String)
 /// `std.log` (spec 14.12): the `[log]` settings, passed once at the
 /// start of `main`; a line at a level.
 LogConfigure,
@@ -62,11 +85,13 @@ OtlpExport,
 RandomBits,
 /// `io.colors()`: whether standard output shows colors (spec 14.6).
 IoColors,
+    io.colors() -> Bool
 /// The next item of a reader whose loop header has `try` or `catch`
 /// (spec 14.3): a failed read sets an `FsError` instead of panicking.
 ReaderTryNext,
 /// `io.read_hidden()` (spec 14.6): a line typed unseen.
 IoReadHidden,
+    io.read_hidden() -> String?
 /// `cli.stop_hold(grace_ms)`, `cli.stop_asked()` and `cli.stop_done(id)`
 /// in `std/cli.kav` (decision 0088): holds on the program's stop.
 CliStopHold,
@@ -75,6 +100,7 @@ CliStopDone,
 /// `time.zone_offset(name, ms)` (spec 14.4): seconds ahead of UTC, or
 /// `none` for an unknown zone (`runtime/native/src/rt_zone.rs`).
 ZoneOffset,
+    time.zone_offset(name: String, ms: Int) -> Int?
 /// `clipboard.read_text()` and `write_text(text)` (spec 14.17);
 /// both can fail (`runtime/native/src/rt_clipboard.rs`).
 ClipReadText,
@@ -87,10 +113,15 @@ EnvGet,
 /// contents (spec 14.3); all can fail (`runtime/native/src/rt_file_info.rs`).
 FileInfoStat,
 FileInfoSetReadOnly,
+    fs.set_read_only(path: String, read_only: Bool) -> nothing ! FsError
 FileInfoSetPermissions,
+    fs.set_permissions(path: String, mode: Int) -> nothing ! FsError
 FileInfoRename,
+    fs.rename(from: String, to: String) -> nothing ! FsError
 FileInfoCopy,
+    fs.copy(from: String, to: String) -> nothing ! FsError
 FileInfoRemoveAll,
+    fs.remove_all(path: String) -> nothing ! FsError
 /// Serial ports (spec 14.18), by number: the ports there are, open
 /// (can fail), read and write (can fail), close
 /// (`runtime/native/src/rt_serial.rs`).
@@ -106,6 +137,7 @@ CliVersion,
 /// `fs.symlink(target, link)` (spec 14.3): a symbolic link; can fail
 /// (`runtime/native/src/rt_file_info.rs`).
 FileInfoSymlink,
+    fs.symlink(target: String, link: String) -> nothing ! FsError
 /// `std.window` (spec 14.22), by the window's number: open (title and
 /// the list of settings, both owned; can fail), the events as numbers (wait), their texts,
 /// the size, the scale, listening to input, the title, full screen,
@@ -329,3 +361,10 @@ WindowPresent,
 /// value of type key `a`, as an optional of the result's type.
 ScopeProvide,
 ScopeProvided,
+// Lowered without an op of their own (`compiler/lower/src/lower_std.rs`).
+_,
+    time.freeze(ms: Int)
+    time.sleep(d: Duration)
+    time.after(d: Duration, f: fn() -> T) -> Task<T>
+    time.every(d: Duration) -> Ticker
+    time.every_ms(ms: Int) -> Ticker

@@ -63,7 +63,9 @@ MathErfc,
 MathLgamma,
 /// `std.regex` (spec 14.8). Compiling can fail.
 RegexNew,
+    regex.new(pattern: String) -> Regex ! RegexError
 RegexAdvanced,
+    regex.advanced(pattern: String) -> Regex ! RegexError
 RegexIsMatch,
 RegexFind,
 RegexFindAll,
@@ -133,9 +135,9 @@ TextRemovePrefix,
 TextRemoveSuffix,
     String.remove_suffix(String) -> String
 TextPadLeft,
-    String.pad_left(Int, fill: Char) -> String
+    String.pad_left(Int, fill: Char = default) -> String
 TextPadRight,
-    String.pad_right(Int, fill: Char) -> String
+    String.pad_right(Int, fill: Char = default) -> String
 /// A `Char`'s kind check (spec 14.2, *Characters*): the character's
 /// code point in `a`, and in `b` the check's place in
 /// `kavach_runtime_core::text_methods::CHAR_CHECKS`.

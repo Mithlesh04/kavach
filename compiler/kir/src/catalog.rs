@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! The built-in catalog (decision 0168): the built-in methods, each with
-//! its receiver, its signature and the op that carries it out, written
+//! The built-in catalog (decision 0168): the built-in methods and
+//! standard library functions, each with its receiver or module, its
+//! signature and the op that carries it out, written
 //! once in the op lists (`rt_op/ops/*.ops`) and made into a table by
 //! `build.rs`. The checker types calls from it; lowering and the
 //! interpreter find a call's op in it.
@@ -31,17 +32,19 @@ pub enum Tpl {
     Unit,
 }
 
-/// One built-in method: `recv.name(params, named…) -> ret`.
+/// One built-in method, `recv.name(params, named…) -> ret`, or one
+/// function of a standard library module, `fs.read_text(path) -> ret`.
 #[derive(Debug)]
 pub struct Builtin {
-    /// The receiver's type by name: `String`, `List`, `Map`, `Optional`,
-    /// `Shared`…
+    /// The receiver's type by name (`String`, `List`, `Map`, `Optional`,
+    /// `Shared`…), or the module's name (`fs`).
     pub recv: &'static str,
     pub name: &'static str,
-    /// The parameters given by place.
+    /// A method's parameters given by place.
     pub params: &'static [Tpl],
-    /// The parameters given by name, each with a default.
-    pub named: &'static [(&'static str, Tpl)],
+    /// The parameters with names, and whether each has a default: all of
+    /// a function's, and a method's given by name (each with a default).
+    pub named: &'static [(&'static str, Tpl, bool)],
     pub ret: Tpl,
     /// How many `Fresh` types the signature has.
     pub fresh: usize,
@@ -52,7 +55,7 @@ pub struct Builtin {
 include!(concat!(env!("OUT_DIR"), "/catalog.rs"));
 
 /// The op that carries out built-in `name` of a receiver whose type is
-/// named `recv`.
+/// named `recv`, or function `name` of module `recv`.
 pub fn op(recv: &str, name: &str) -> Option<RtOp> {
     builtin(recv, name)?.op
 }

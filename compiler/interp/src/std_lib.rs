@@ -9,9 +9,6 @@ use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{ItemKind, Span, TypeExpr};
 use kavach_checker::Prim;
-use kavach_runtime_core::regex::Pattern;
-use std::io::IsTerminal;
-use std::rc::Rc;
 
 /// The error a failed file operation gives: a clear message.
 /// Writes `text` to `path` through a temporary file that is then renamed,
@@ -172,78 +169,11 @@ impl<'a> Interp<'a> {
         if module == "fs" && crate::std_fs::DETAILS.contains(&name) {
             return self.fs_details_call(name, &args);
         }
+        // In the catalog (decision 0168): by op, as native code.
+        if let Some(op) = kavach_kir::catalog::op(module, name) {
+            return self.std_op(op, module, name, &path, &args, span);
+        }
         Ok(match (module, name) {
-            ("fs", "read_text") => self
-                .str_value(&std::fs::read_to_string(&path).map_err(|e| self.fs_error(&path, e))?),
-            ("fs", "lines") => return self.open_reader(&path, None),
-            ("fs", "chunks") => {
-                let size = match args.get(1) {
-                    Some(Value::Int(n, _)) => (*n).max(1) as usize,
-                    _ => 1,
-                };
-                return self.open_reader(&path, Some(size));
-            }
-            // The interpreter reads a mapped file whole (spec 14.3).
-            ("fs", "read_bytes" | "map") => {
-                let b = std::fs::read(&path).map_err(|e| self.fs_error(&path, e))?;
-                Value::Bytes(b.into())
-            }
-            ("fs", "write_bytes") => {
-                let data = match args.get(1) {
-                    Some(Value::Bytes(b)) => b.clone(),
-                    _ => Rc::from(Vec::new()),
-                };
-                write_atomically(&path, &*data).map_err(|e| self.fs_error(&path, e))?;
-                Value::Unit
-            }
-            ("fs", "write_durable") => {
-                let data = match args.get(1) {
-                    Some(Value::Bytes(b)) => b.clone(),
-                    _ => Rc::from(Vec::new()),
-                };
-                kavach_runtime_core::files::write_durably(&path, &data)
-                    .map_err(|e| self.fs_error(&path, e))?;
-                Value::Unit
-            }
-            ("fs", "write_text") => {
-                write_atomically(&path, text(1)).map_err(|e| self.fs_error(&path, e))?;
-                Value::Unit
-            }
-            ("fs", "append_text") => {
-                use std::io::Write;
-                let mut f = std::fs::OpenOptions::new()
-                    .create(true)
-                    .append(true)
-                    .open(&path)
-                    .map_err(|e| self.fs_error(&path, e))?;
-                f.write_all(text(1).as_bytes())
-                    .map_err(|e| self.fs_error(&path, e))?;
-                Value::Unit
-            }
-            ("fs", "exists") => Value::Bool(std::path::Path::new(&path).exists()),
-            ("fs", "list") => {
-                let mut names: Vec<String> = std::fs::read_dir(&path)
-                    .map_err(|e| self.fs_error(&path, e))?
-                    .flatten()
-                    .map(|e| e.file_name().to_string_lossy().to_string())
-                    .collect();
-                names.sort();
-                Value::List(Rc::new(names.iter().map(|n| self.str_value(n)).collect()))
-            }
-            ("fs", "remove") => {
-                let p = std::path::Path::new(&path);
-                let done = if p.is_dir() {
-                    std::fs::remove_dir(p)
-                } else {
-                    std::fs::remove_file(p)
-                };
-                done.map_err(|e| self.fs_error(&path, e))?;
-                Value::Unit
-            }
-            ("fs", "create_dir") => {
-                std::fs::create_dir_all(&path).map_err(|e| self.fs_error(&path, e))?;
-                Value::Unit
-            }
             // A `Float32` is worked out as a `Float`, then rounded once, as in
             // native code (spec 14.5).
             ("math", n)
@@ -281,47 +211,6 @@ impl<'a> Interp<'a> {
             ("math", "floor") => Value::Float(float(0).floor()),
             ("math", "ceil") => Value::Float(float(0).ceil()),
             ("math", "round") => Value::Float(float(0).round()),
-            ("io", "read_line" | "read_hidden") if self.testing => Value::None,
-            ("io", "read_hidden") => {
-                self.show_live();
-                match kavach_runtime_core::input::read_hidden() {
-                    Some(line) => self.str_value(&line),
-                    None => Value::None,
-                }
-            }
-            // Tests capture what is printed (spec 11.5): not a terminal.
-            ("io", "is_terminal") => Value::Bool(!self.testing && std::io::stdout().is_terminal()),
-            ("io", "colors") => Value::Bool(!self.testing && kavach_runtime_core::log::colors()),
-            ("io", "write") => {
-                if let Some(Value::Str(s)) = args.first() {
-                    self.out.push_str(s);
-                }
-                self.show_live();
-                Value::Unit
-            }
-            ("io", "read_line") => {
-                // A question printed first shows before the program waits.
-                self.show_live();
-                let mut line = String::new();
-                match std::io::stdin().read_line(&mut line) {
-                    Ok(0) | Err(_) => Value::None,
-                    Ok(_) => self.str_value(line.trim_end_matches(['\n', '\r'])),
-                }
-            }
-            ("cli", "args") => Value::List(Rc::new(
-                self.args
-                    .clone()
-                    .iter()
-                    .map(|a| self.str_value(a))
-                    .collect(),
-            )),
-            ("cli", "exit") => {
-                let code = match args.first() {
-                    Some(Value::Int(n, _)) => *n as i32,
-                    _ => 0,
-                };
-                return Err(Flow::Exit(code));
-            }
             ("cli", "parse") => return self.cli_parse(generics, span),
             ("cli", "stop_hold") => {
                 let ms = match args.first() {
@@ -339,11 +228,6 @@ impl<'a> Interp<'a> {
                     kavach_runtime_core::stop_holds::done(*n as i64);
                 }
                 Value::Unit
-            }
-            ("regex", "new" | "advanced") => {
-                let pattern = Pattern::new(&text(0), name == "advanced")
-                    .map_err(|e| Flow::Fail(Value::BuiltinError(e.into())))?;
-                Value::Regex(Rc::new(pattern))
             }
             _ => return Err(self.panic(format!("std.{module} has no function `{name}`"), span)),
         })

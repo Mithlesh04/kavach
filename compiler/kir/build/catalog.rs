@@ -26,7 +26,9 @@ pub struct Builtin {
     /// The letters the receiver's type arguments bind, in order.
     binds: Vec<char>,
     name: String,
-    params: Vec<(Option<String>, Ty)>,
+    /// Each parameter: its name, if it has one, its type, and whether it
+    /// has a default (`= default`).
+    params: Vec<(Option<String>, Ty, bool)>,
     ret: Option<Ty>,
     op: Option<String>,
 }
@@ -61,7 +63,25 @@ pub fn parse(line: &str, op: Option<String>) -> Result<Builtin, String> {
             }
             _ => None,
         };
-        params.push((named, p.ty()?));
+        let ty = p.ty()?;
+        let default = p.eat("=");
+        if default && p.word()? != "default" {
+            return Err("a default is written `= default`".into());
+        }
+        params.push((named, ty, default));
+    }
+    // A module's function (`fs.read_text(path: String)`) names each of
+    // its parameters; a method's named parameters have defaults.
+    let function = recv.starts_with(char::is_lowercase);
+    for (n, _, default) in &params {
+        match (function, n, default) {
+            (true, None, _) => return Err("a function's parameters have names".into()),
+            (false, Some(_), false) => {
+                return Err("a method's named parameter has a default".into());
+            }
+            (false, None, true) => return Err("a method's default is given by name".into()),
+            _ => {}
+        }
     }
     let ret = if p.eat("->") { Some(p.ty()?) } else { None };
     if p.at != p.tokens.len() {
@@ -100,7 +120,7 @@ fn tokens(line: &str) -> Result<Vec<String>, String> {
             out.push(word);
         } else if c == '-' && chars.next_if_eq(&'>').is_some() {
             out.push("->".into());
-        } else if ".(),:[]{}<>?!".contains(c) {
+        } else if ".(),:[]{}<>?!=".contains(c) {
             out.push(c.to_string());
         } else {
             return Err(format!("`{c}` isn't part of a built-in's line"));
@@ -224,14 +244,16 @@ pub fn generate(builtins: &[Builtin]) -> String {
         let mut fresh = Vec::new();
         let mut tpl = |t: &Ty| emit(t, &b.binds, &mut fresh);
         let params: Vec<String> = (b.params.iter())
-            .filter(|(n, _)| n.is_none())
-            .map(|(_, t)| tpl(t))
+            .filter(|(n, ..)| n.is_none())
+            .map(|(_, t, _)| tpl(t))
             .collect();
         let named: Vec<String> = (b.params.iter())
-            .filter_map(|(n, t)| Some(format!("({:?}, {})", n.as_ref()?, tpl(t))))
+            .filter_map(|(n, t, d)| Some(format!("({:?}, {}, {d})", n.as_ref()?, tpl(t))))
             .collect();
         let ret = b.ret.as_ref().map_or("Tpl::Unit".to_string(), &mut tpl);
-        let op = b.op.as_ref().map_or("None".into(), |o| format!("Some(RtOp::{o})"));
+        let op =
+            b.op.as_ref()
+                .map_or("None".into(), |o| format!("Some(RtOp::{o})"));
         let _ = std::fmt::Write::write_fmt(
             &mut table,
             format_args!(
@@ -271,6 +293,8 @@ fn emit(t: &Ty, binds: &[char], fresh: &mut Vec<char>) -> String {
         format!("&[{}]", parts.join(", "))
     };
     match t {
+        // What a function without `->` gives (spec 3.1).
+        Ty::Named(n, _) if n == "nothing" => "Tpl::Unit".to_string(),
         Ty::Named(n, args) => format!("Tpl::Named({n:?}, {})", all(args, fresh)),
         Ty::Var(c) => match binds.iter().position(|b| b == c) {
             Some(i) => format!("Tpl::Arg({i})"),
