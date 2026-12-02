@@ -257,6 +257,7 @@ Inlining and `unrecurse` change frame sizes, so a program near the stack limit c
 - *Cost:* 2–3 months.
 - *Risk:* medium, because every reader of `expr_types` changes.
 - *Unblocks:* option B, incremental compilation, language server features, and option C later.
+- **First slice done 2026-12-03:** the checker records the declared method each method call reaches (`Checked::method_calls`, by where the method's name starts), and the language server reads it as a use of that method. Built-in methods aren't recorded; lowering and the interpreter still find the method again.
 
 **R2. One built-in catalog.**
 - *What:* one declarative list, like `kir/src/rt_op/ops/*.ops`. For each built-in method and standard library function it gives the name, receiver type, signature, whether it changes the receiver, its capability, its `RtOp` and its interpreter entry. `build.rs` generates the checker's, the interpreter's and KIR's tables from it.
