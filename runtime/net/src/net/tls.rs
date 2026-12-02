@@ -142,18 +142,15 @@ pub(super) fn server_config(
 }
 
 /// The TLS settings inside QUIC (decision 0022): TLS 1.3 only, the same
-/// roots, offering `protocols` (ALPN).
-pub(super) fn quic_config(protocols: &[String]) -> rustls::ClientConfig {
-    let roots = rustls::RootCertStore {
-        roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
-    };
+/// roots and those in `extra` (PEM), offering `protocols` (ALPN).
+pub(super) fn quic_config(protocols: &[String], extra: &str) -> Result<rustls::ClientConfig, NetFail> {
     let mut config = rustls::ClientConfig::builder_with_provider(provider())
         .with_protocol_versions(&[&rustls::version::TLS13])
         .expect("rustls supports TLS 1.3")
-        .with_root_certificates(roots)
+        .with_root_certificates(roots(extra)?)
         .with_no_client_auth();
     config.alpn_protocols = protocols.iter().map(|p| p.as_bytes().to_vec()).collect();
-    config
+    Ok(config)
 }
 
 /// Runs the handshake of `tls` within the deadline; then its socket

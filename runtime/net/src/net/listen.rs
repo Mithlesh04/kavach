@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Listening (spec 14.10): TCP listeners, plain and TLS, and UDP
-//! sockets, made the same on every system; accepting with a TLS
+//! Listening (spec 14.10): TCP listeners, plain and TLS, QUIC listeners
+//! and UDP sockets, made the same on every system; accepting with a TLS
 //! handshake that doesn't block.
 
-use super::{DEADLINE, NetFail, Shared, Socket, Try, fail_of, poller, sock, tls};
+use super::{DEADLINE, NetFail, Shared, Socket, Try, fail_of, poller, quic, sock, tls};
 use std::io::ErrorKind;
 use std::net::{ToSocketAddrs, UdpSocket};
 use std::sync::Mutex;
@@ -141,4 +141,15 @@ pub fn listen_tls(
         Socket::TlsListener(l, config, Vec::new()),
         address,
     ))
+}
+
+/// `net.listen_quic(address, cert, key, protocols)` (decision 0022).
+pub fn listen_quic(
+    address: &str,
+    cert: &str,
+    key: &str,
+    protocols: &[String],
+) -> Result<Shared, NetFail> {
+    let (l, address) = quic::listen(address, cert, key, protocols)?;
+    Ok(Shared::new(Socket::QuicListener(Box::new(l)), address))
 }

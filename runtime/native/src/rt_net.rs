@@ -138,12 +138,14 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     let limit = net::take_next_deadline();
     crate::rt_tasks::turn();
     let deadline = Some(Instant::now() + limit.unwrap_or(net::DEADLINE));
-    // `accept` and `receive` wait for as long as it takes, unless told.
+    // `accept`, `accept_stream` and `receive` wait for as long as it
+    // takes, unless told.
     let open = limit.map(|d| Instant::now() + d);
     if matches!(
         op,
         RtOp::NetListen
             | RtOp::NetListenTls
+            | RtOp::NetListenQuic
             | RtOp::NetConnect
             | RtOp::NetConnectTls
             | RtOp::NetConnectQuic
@@ -151,8 +153,8 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     ) {
         let address = str_of(a);
         release(a);
-        // `listen_tls` and `connect_tls` bring their other texts in a list
-        // (`compiler/lower/src/lower_tls.rs`).
+        // `listen_tls`, `listen_quic`, `connect_tls` and `connect_quic`
+        // bring their other texts in a list (`compiler/lower/src/lower_tls.rs`).
         let texts = texts_of(c);
         release(c);
         let text = |i: usize| texts.get(i).cloned().unwrap_or_default();
@@ -160,6 +162,12 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             let protocols = texts_of(b);
             release(b);
             net::listen_tls(&address, &text(0), &text(1), &protocols, &text(2))
+                .map_err(|f| fail(f, &address))
+                .ok()
+        } else if op == RtOp::NetListenQuic {
+            let protocols = texts_of(b);
+            release(b);
+            net::listen_quic(&address, &text(0), &text(1), &protocols)
                 .map_err(|f| fail(f, &address))
                 .ok()
         } else if op == RtOp::NetListen {
@@ -174,7 +182,7 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
                 let protocols = texts_of(b);
                 release(b);
                 if op == RtOp::NetConnectQuic {
-                    net::connect_quic(&address, &protocols)
+                    net::connect_quic(&address, &protocols, &text(0))
                 } else {
                     let extra = net::ClientTls {
                         roots: text(0),
@@ -331,6 +339,12 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
                     crate::rt_bytes::new_bytes(data, item)
                 }
                 _ => 0,
+            }
+        }
+        RtOp::NetAcceptStream => {
+            match wait(open, &address, line, (&*s, Want::Any), || s.accept_stream()) {
+                Ok(n) => crate::rt_data::optional(n.map(|n| n as i64), code),
+                Err(()) => 0,
             }
         }
         RtOp::NetWriteStream => {

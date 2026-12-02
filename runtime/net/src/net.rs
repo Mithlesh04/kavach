@@ -13,7 +13,8 @@
 //! Connecting, which may also look the name up and do a TLS handshake
 //! (`net/tls.rs`, decision 0021), runs on a helper thread that the
 //! caller polls the same way. QUIC connections (`net/quic.rs`, decision
-//! 0022) carry streams instead of one byte stream.
+//! 0022) carry streams instead of one byte stream; a QUIC listener's
+//! connections share its UDP socket.
 
 pub mod cert;
 mod connect;
@@ -29,7 +30,7 @@ mod tls;
 mod upgrade;
 
 pub use connect::{Connecting, connect, connect_quic, connect_tls};
-pub use listen::{bind, listen, listen_tls};
+pub use listen::{bind, listen, listen_quic, listen_tls};
 pub use tls::ClientTls;
 pub use upgrade::{accept_tls, start_tls};
 
@@ -86,6 +87,8 @@ enum Socket {
     Stream(sock::TcpStream),
     Tls(Box<tls::Stream>),
     Quic(Box<quic::Conn>),
+    /// A QUIC listener: its connections share its UDP socket.
+    QuicListener(Box<quic::Listener>),
     Udp(sock::UdpSocket),
     Closed,
 }
@@ -257,6 +260,9 @@ impl Shared {
             Socket::TlsListener(l, config, pending) => {
                 listen::tls_accept(l, config, pending, token)
             }
+            Socket::QuicListener(l) => l
+                .accept()
+                .map(|(c, peer)| Shared::new(Socket::Quic(Box::new(c)), peer)),
             _ => Try::Fail(NetFail::Failed("not listening".into())),
         })
     }
@@ -365,6 +371,12 @@ impl Shared {
     /// side has ended the stream.
     pub fn read_stream(&self, stream: u64) -> Try<Option<Vec<u8>>> {
         self.quic(|q| q.read(stream))
+    }
+
+    /// One try at `conn.accept_stream()` (QUIC): the next two-way stream
+    /// the other side opened, or `None` once the connection has ended.
+    pub fn accept_stream(&self) -> Try<Option<u64>> {
+        self.quic(|q| q.accept_stream())
     }
 }
 

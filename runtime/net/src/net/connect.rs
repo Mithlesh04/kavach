@@ -34,12 +34,13 @@ pub fn connect_tls(address: &str, protocols: &[String], extra: &ClientTls) -> Co
     connect_with(address, Some((protocols.to_vec(), extra.clone())))
 }
 
-/// `net.connect_quic(address, protocols)`: QUIC with TLS 1.3, checked
-/// like `connect_tls`, offering `protocols` (ALPN, decision 0022).
-pub fn connect_quic(address: &str, protocols: &[String]) -> Connecting {
-    let (to, protocols) = (address.to_string(), protocols.to_vec());
+/// `net.connect_quic(address, protocols, roots)`: QUIC with TLS 1.3,
+/// checked like `connect_tls`, also against the PEM certificates in
+/// `roots`, offering `protocols` (ALPN, decision 0022).
+pub fn connect_quic(address: &str, protocols: &[String], roots: &str) -> Connecting {
+    let (to, protocols, roots) = (address.to_string(), protocols.to_vec(), roots.to_string());
     on_helper(address, move || {
-        quic::connect(&to, &protocols).map(|q| Socket::Quic(Box::new(q)))
+        quic::connect(&to, &protocols, &roots).map(|q| Socket::Quic(Box::new(q)))
     })
 }
 
