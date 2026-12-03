@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! The GPU runtime on a real GPU: skipped where there is none.
+//! The GPU runtime on a real GPU: skipped where there is none. How a
+//! read waits for its mapping needs no GPU.
 
 use super::*;
 
@@ -149,6 +150,70 @@ fn big_items_go_through_upload_buffers_used_in_turn() {
         read(results, &mut out).unwrap();
         let wrong = (0..n).find(|&i| word(&out, i) != 2 * (i as u32 ^ round as u32));
         assert_eq!(wrong, None, "round {round}");
+    }
+}
+
+/// A read waits for its mapping's callback, which another thread's poll
+/// may make late (`mapped`): only a failed mapping, a lost device or a
+/// callback that never comes is `Unavailable`. Needs no GPU; a fake
+/// clock moves on a second each poll.
+#[test]
+fn a_read_waits_for_a_late_callback_but_not_for_a_lost_device() {
+    use GpuError::Unavailable;
+    use std::time::Duration;
+    let (limit, never) = (NO_CALLBACK.as_secs(), u64::MAX);
+    // After which poll the callback says what (0: before the wait; `None`:
+    // wgpu dropped it); the poll that finds the device lost; the result;
+    // the polls made.
+    let cases = [
+        ("in time", Some((0, true)), None, Ok(()), 0),
+        ("late", Some((3, true)), None, Ok(()), 3),
+        (
+            "just in time",
+            Some((limit - 1, true)),
+            None,
+            Ok(()),
+            limit - 1,
+        ),
+        ("failed", Some((0, false)), None, Err(Unavailable), 0),
+        ("failed late", Some((2, false)), None, Err(Unavailable), 2),
+        (
+            "lost while waiting",
+            Some((never, true)),
+            Some(2),
+            Err(Unavailable),
+            2,
+        ),
+        ("dropped", None, None, Err(Unavailable), 0),
+        (
+            "never called back",
+            Some((never, true)),
+            None,
+            Err(Unavailable),
+            limit,
+        ),
+    ];
+    for (name, callback, lost, want, want_polls) in cases {
+        let (tell, told) = std::sync::mpsc::channel();
+        let mut tell = callback.map(|_| tell);
+        if let Some((0, ok)) = callback {
+            tell.take().unwrap().send(ok).unwrap();
+        }
+        let polls = std::cell::Cell::new(0);
+        let waited = || Duration::from_secs(polls.get());
+        let got = mapped(&told, Duration::ZERO, waited, || {
+            polls.set(polls.get() + 1);
+            if lost == Some(polls.get()) {
+                return Err(Unavailable);
+            }
+            if let Some((at, ok)) = callback
+                && at == polls.get()
+            {
+                tell.take().unwrap().send(ok).unwrap();
+            }
+            Ok(())
+        });
+        assert_eq!((got, polls.get()), (want, want_polls), "{name}");
     }
 }
 

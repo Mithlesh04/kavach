@@ -9,7 +9,9 @@
 //! captured values) and `stop` (set by the first item that panics: a
 //! flag, what happened, and its two operands).
 
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use std::sync::mpsc::{self, RecvTimeoutError};
+use std::time::{Duration, Instant};
 use wgpu::util::DeviceExt;
 
 mod background;
@@ -158,10 +160,9 @@ impl Gpu {
         mode: wgpu::MapMode,
         index: Option<wgpu::SubmissionIndex>,
     ) -> Result<(), GpuError> {
-        let ready = Arc::new(Mutex::new(None));
-        let done = ready.clone();
+        let (tell, told) = mpsc::channel();
         staging.slice(..).map_async(mode, move |r| {
-            *done.lock().unwrap_or_else(|e| e.into_inner()) = Some(r.is_ok());
+            let _ = tell.send(r.is_ok());
         });
         let wait = wgpu::PollType::Wait {
             submission_index: index,
@@ -170,10 +171,19 @@ impl Gpu {
         self.device.poll(wait).map_err(|_| GpuError::Unavailable)?;
         // The work is done, so its timer's results are in.
         timers::sent(&self.device, &self.queue, None);
-        match *ready.lock().unwrap_or_else(|e| e.into_inner()) {
-            Some(true) => Ok(()),
-            _ => Err(GpuError::Unavailable),
-        }
+        let start = Instant::now();
+        mapped(
+            &told,
+            Duration::from_millis(1),
+            || start.elapsed(),
+            || {
+                if self.is_lost() {
+                    return Err(GpuError::Unavailable);
+                }
+                let again = self.device.poll(wgpu::PollType::Poll);
+                again.map(drop).map_err(|_| GpuError::Unavailable)
+            },
+        )
     }
 
     /// One dispatch over the `n` items in buffer `input`, which fit the
@@ -337,6 +347,36 @@ struct Submitted {
     /// Counts it in the device's work until it is read.
     pending: Pending,
 }
+
+/// Waits for a buffer's mapping, which `told` reports. `wgpu` calls back
+/// on the thread whose poll or submit found the mapping done, once that
+/// call lets go of the device: with several threads on one device, the
+/// callback may still be on its way when this thread's own wait ends.
+/// So it is waited for, polling again each `step` (`poll_again`), and
+/// only a failed mapping or a lost device is `Unavailable`, never a slow
+/// callback. A callback that hasn't come `NO_CALLBACK` after the work
+/// finished (`waited`) never will: that is `Unavailable` too, so a
+/// program can't hang on it.
+fn mapped(
+    told: &mpsc::Receiver<bool>,
+    step: Duration,
+    mut waited: impl FnMut() -> Duration,
+    mut poll_again: impl FnMut() -> Result<(), GpuError>,
+) -> Result<(), GpuError> {
+    loop {
+        match told.recv_timeout(step) {
+            Ok(true) => return Ok(()),
+            Ok(false) | Err(RecvTimeoutError::Disconnected) => return Err(GpuError::Unavailable),
+            Err(RecvTimeoutError::Timeout) if waited() >= NO_CALLBACK => {
+                return Err(GpuError::Unavailable);
+            }
+            Err(RecvTimeoutError::Timeout) => poll_again()?,
+        }
+    }
+}
+
+/// How long `mapped` waits for a callback after the GPU's work is done.
+const NO_CALLBACK: Duration = Duration::from_secs(60);
 
 /// The workgroups for `n` items, as a grid: at most 65,535 across.
 fn dispatch(n: usize) -> (u32, u32) {
