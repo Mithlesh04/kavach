@@ -136,4 +136,12 @@ A sealed value carries its key while the program runs; a value frozen without a 
 - **Printing and JSON.** A frozen value prints and encodes as its `T`. Should it say it is frozen, as a debugger might?
 - **`T` into `Frozen<T>`.** Should a plain value be frozen where a `Frozen<T>` is written, without `.freeze()`?
 - **A wrong key at run time** panics. Should `unfreeze(key: …)` instead fail with an error a program handles (5.1)?
-- **Sealed values in generic code.** Code generic over `T`, given a sealed value, holds it with its key; it can't read the value's fields anyway, but `print` and `==` there see the key too.
+- **Where a sealed value shows its key.** The rule above, that a frozen value prints, compares and encodes as its `T`, is broken for sealed values, in the interpreter and in native code alike. While running, a sealed value is the pair `(value, key)`, so its key shows to `print`, text and `==`, and in JSON:
+  - in generic code: `fn show<T>(x: T)` prints `([1, 2], K(n: 1))`, and `a == b` there compares the keys too;
+  - inside other values: a record field, a list item or an optional prints the pair, and `[s] == [t]` is `false` for equal values sealed with different keys;
+  - in JSON: `json.stringify(s)` writes `[[1,2],{"n":1}]`, even outside generic code.
+
+  Fixing it gives a sealed value a type of its own while running. That changes how a sealed value is held ([decision 0141](../../decisions/0141-freeze.md)), so a maintainer chooses:
+  1. **(Recommended)** A hidden built-in record `Sealed<T, K>` holding the value and its key. `print`, text, `==`, comparisons, hashing and JSON of it use only the value.
+  2. The pair stays, and code generation gets a separate type for sealed values. This works like option 1, but more code has to handle the new type.
+  3. The spec changes instead: a sealed value shows its key in generic code, inside other values and in JSON. This lets the key out through `print` and JSON.
