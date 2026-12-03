@@ -7,10 +7,11 @@
 //! wait for a send, many connections, and peers that leave.
 
 use super::op::Phase;
-use super::{Listener, Stream, Udp};
+use super::{Listener, Stream, Udp, port};
 use crate::net::poller;
 use std::io::{ErrorKind, Read, Write};
 use std::net::{TcpListener, TcpStream, UdpSocket};
+use std::os::windows::io::AsRawSocket;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -59,7 +60,14 @@ fn read_now(s: &mut Stream) -> std::io::Result<Vec<u8>> {
 
 #[test]
 fn a_dropped_streams_read_buffer_lives_until_its_cancel_completes() {
-    let (mut s, _peer) = pair();
+    // On a port of its own: other tests take completions off worker 0's
+    // port, and could take this cancel's before it is counted below.
+    let (mut queue, registry) = port::make().unwrap();
+    let l = TcpListener::bind("127.0.0.1:0").unwrap();
+    let ours = TcpStream::connect(l.local_addr().unwrap()).unwrap();
+    let (_peer, _) = l.accept().unwrap();
+    registry.join(ours.as_raw_socket()).unwrap();
+    let mut s = Stream::from_std(ours);
     assert!(
         would_block(s.read(&mut [0; 16])),
         "nothing sent: the read is in flight"
@@ -69,10 +77,13 @@ fn a_dropped_streams_read_buffer_lives_until_its_cancel_completes() {
     // The system still holds the block, buffer and all, until the
     // cancel's completion comes off the port.
     assert_eq!(Arc::strong_count(&op), 2);
-    assert!(
-        until(|| Arc::strong_count(&op) == 1),
-        "the cancel completed"
-    );
+    let (end, mut seen) = (Instant::now() + Duration::from_secs(5), Vec::new());
+    while Arc::strong_count(&op) > 1 && Instant::now() < end {
+        queue
+            .wait(Some(Duration::from_millis(5)), &mut seen)
+            .unwrap();
+    }
+    assert_eq!(Arc::strong_count(&op), 1, "the cancel completed");
     assert!(matches!(op.take(), Phase::Done { status, .. } if status != 0));
 }
 
