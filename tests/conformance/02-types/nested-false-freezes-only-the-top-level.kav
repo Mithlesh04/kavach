@@ -2,6 +2,7 @@
 // Spec: 2.20
 // expect output: [[0, 5], [0, 0]]
 // expect output: Bag(items: [1, 2])
+// expect output: [[0, 7], [5]]
 
 type Bag {
     items: [Int]
@@ -14,4 +15,8 @@ fn main() {
     let bag = Bag(items: [1]).freeze(nested: false)
     bag.items.push(2)
     print(bag)
+    let sealed = [[0], [0]].freeze(nested: false, key: 1)
+    sealed[0].push(7)
+    sealed[1][0] = 5
+    print(sealed.unfreeze(key: 1))
 }
