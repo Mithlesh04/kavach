@@ -11,8 +11,11 @@
 
 use super::reduce::{combine, gave_value, plan};
 use super::{bring_back, fetch, message, slot, take_alone, with_kernel_bytes};
+use crate::heap::release;
 use crate::rt::{panic_with, type_of};
+use crate::rt_tasks::ME;
 use kavach_kir::{RtOp, Type};
+use kavach_runtime_core::tasks::TaskId;
 use kavach_runtime_gpu::{GpuError, Items, Later};
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
@@ -45,8 +48,9 @@ struct Work {
 }
 
 thread_local! {
-    /// The queues by number, each with something in it.
-    static QUEUES: RefCell<Vec<(i64, VecDeque<Round>)>> = const { RefCell::new(Vec::new()) };
+    /// The queues by number, with the task that made each, each with
+    /// something in it.
+    static QUEUES: RefCell<Vec<(i64, TaskId, VecDeque<Round>)>> = const { RefCell::new(Vec::new()) };
     static NEXT: Cell<i64> = const { Cell::new(0) };
     /// The round just made, for its queue.
     static MADE: RefCell<Option<Round>> = const { RefCell::new(None) };
@@ -110,15 +114,15 @@ pub(super) fn next(q: i64, all: i64) -> i64 {
     let made = MADE.with(|m| m.borrow_mut().take());
     let due = QUEUES.with(|queues| {
         let mut queues = queues.borrow_mut();
-        let at = match queues.iter().position(|(id, _)| *id == q) {
+        let at = match queues.iter().position(|(id, ..)| *id == q) {
             Some(at) => at,
             None if made.is_some() => {
-                queues.push((q, VecDeque::new()));
+                queues.push((q, ME.get(), VecDeque::new()));
                 queues.len() - 1
             }
             None => return None,
         };
-        let rounds = &mut queues[at].1;
+        let rounds = &mut queues[at].2;
         rounds.extend(made);
         let bytes: usize = rounds
             .iter()
@@ -141,6 +145,32 @@ pub(super) fn next(q: i64, all: i64) -> i64 {
             1
         }
         None => 0,
+    }
+}
+
+/// The number the next queue gets.
+pub(crate) fn made_so_far() -> i64 {
+    NEXT.get()
+}
+
+/// After a panic stopped the running task, or a handler it ran: lets go
+/// of the rounds that the loops it left still had under way, in the
+/// task's queues numbered `from` on (spec 15.2). Their statements never
+/// run, and the GPU's work is dropped unread.
+pub(crate) fn let_go_after_panic(from: i64) {
+    let me = ME.get();
+    let mut left = Vec::new();
+    QUEUES.with(|queues| {
+        queues.borrow_mut().retain_mut(|(id, task, rounds)| {
+            let theirs = *task == me && *id >= from;
+            if theirs {
+                left.extend(rounds.drain(..));
+            }
+            !theirs
+        });
+    });
+    for round in left {
+        release(round.list);
     }
 }
 
@@ -200,4 +230,56 @@ pub(super) fn value() -> i64 {
 /// `GpuLaterList`: the list, handed over.
 pub(super) fn list() -> i64 {
     GIVEN.get().1
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Puts a round that holds `list` into queue `id` of task `task`.
+    fn queue(id: i64, task: TaskId, list: i64) {
+        let round = Round {
+            list,
+            op: RtOp::GpuSum,
+            ty: Type::I32,
+            line: 0,
+            work: None,
+        };
+        QUEUES.with(|q| q.borrow_mut().push((id, task, VecDeque::from([round]))));
+    }
+
+    /// A panic lets go of the rounds its task's loops had under way, in the
+    /// queues from the one it names on, and of no other task's (spec
+    /// 15.2). They used to stay, with their lists, until the program ended.
+    #[test]
+    fn a_panic_lets_go_of_its_tasks_rounds() {
+        crate::send::tests::set_shapes();
+        // The test types' `Pair`, standing for each round's list; the test
+        // keeps a reference of its own to see the round's go.
+        let lists: Vec<i64> = (0..3)
+            .map(|_| crate::heap::alloc_fixed(Type::Ref(6), 0, 2))
+            .collect();
+        lists.iter().for_each(|l| crate::heap::retain(*l));
+        let held = || {
+            lists
+                .iter()
+                .map(|l| crate::heap::obj(*l).rc)
+                .collect::<Vec<_>>()
+        };
+        ME.set(7);
+        queue(0, 7, lists[0]);
+        queue(1, 8, lists[1]);
+        queue(2, 7, lists[2]);
+        // A handler's panic, the handler having made queue 2 on.
+        let_go_after_panic(2);
+        assert_eq!(held(), [2, 2, 1]);
+        // A task's panic: all its queues.
+        let_go_after_panic(0);
+        assert_eq!(held(), [1, 2, 1]);
+        ME.set(8);
+        let_go_after_panic(0);
+        assert_eq!(held(), [1, 1, 1]);
+        QUEUES.with(|q| assert!(q.borrow().is_empty()));
+        lists.iter().for_each(|l| release(*l));
+    }
 }

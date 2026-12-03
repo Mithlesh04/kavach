@@ -16,7 +16,7 @@ use kavach_runtime_core::format_float;
 mod choice;
 mod filter;
 mod kept;
-mod later;
+pub(crate) mod later;
 mod reduce;
 mod slice;
 

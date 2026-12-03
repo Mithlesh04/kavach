@@ -23,6 +23,7 @@ pub(crate) fn run(closure: i64, agent: i64, name: i64, line: i32) -> i64 {
     release(name);
     let marks = MARKS.with(|m| m.borrow().len());
     let running = running_depth();
+    let queues = crate::rt_gpu::later::made_so_far();
     EVENTS.with(|e| e.borrow_mut().push(None));
     // SAFETY: the code generator compiled an event's thunk as
     // `fn(closure)`, which borrows the closure.
@@ -34,12 +35,13 @@ pub(crate) fn run(closure: i64, agent: i64, name: i64, line: i32) -> i64 {
     match (ran, given) {
         (Err(payload), _) => {
             // What the handler's unwound frames left: their marks of spawned
-            // tasks, their agents and their `update`s.
+            // tasks, their agents, their `update`s and their GPU sums.
             MARKS.with(|m| m.borrow_mut().truncate(marks));
             let panicked = &crate::rt_task_errors::PANICKED;
             panicked.store(true, std::sync::atomic::Ordering::Relaxed);
             pop_to(running);
             crate::send::let_go_after_panic();
+            crate::rt_gpu::later::let_go_after_panic(queues);
             crate::rt_task_errors::drops_after_panic();
             let why = crate::rt_task_errors::panic_text(payload);
             crate::rt_agents::note(agent, &format!("{handler} {why}"));

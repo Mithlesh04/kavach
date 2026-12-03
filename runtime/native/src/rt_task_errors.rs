@@ -161,6 +161,7 @@ pub(crate) fn panicked(task: i64, payload: Box<dyn std::any::Any + Send>) {
     let why = panic_text(payload);
     crate::rt_tasks::MARKS.with(|m| m.borrow_mut().clear());
     crate::send::let_go_after_panic();
+    crate::rt_gpu::later::let_go_after_panic(0);
     crate::rt_tasks::CANCELLING.set(false);
     let text = crate::heap::first_of(&kavach_kir::Shape::Str);
     let error = crate::shapes::new_text(&why, text);
