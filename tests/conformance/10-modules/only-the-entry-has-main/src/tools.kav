@@ -1,2 +1,2 @@
-fn main() {
+fn main() {    // error: only the entry file (`src/main.kav`) can have `main`
 }

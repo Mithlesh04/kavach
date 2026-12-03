@@ -8,7 +8,7 @@ type User {
 }
 
 extern c "c" {
-    fn free(p: Ptr<User>)       // error: C has no `String` inside a struct
+    fn free(p: Ptr<User>)       // error: a `Ptr` points at memory C lays out: numbers, `Bool`, `Ptr`s or a record of those, or at a C function of C's types, not `User`
 }
 
 fn main() {

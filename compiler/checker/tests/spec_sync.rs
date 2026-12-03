@@ -4,14 +4,15 @@
 
 //! Every conformance test and example must type-check as the spec says.
 
-use kavach_driver::{Options, Severity, compile};
+use kavach_driver::{Config, Options, Severity, compile, compile_sources, project_sources};
 use std::fs;
 use std::path::{Path, PathBuf};
 
 fn kav_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    // Project folders (several modules) are checked by the conformance
-    // runner, which compiles them together.
+    // A project folder (with `kavach.toml` and `src/`) is one program: its
+    // `src/main.kav`, compiled with its other files and dependencies.
     if dir.join("kavach.toml").is_file() && dir.join("src").is_dir() {
+        out.push(dir.join("src").join("main.kav"));
         return;
     }
     for entry in fs::read_dir(dir).unwrap() {
@@ -78,15 +79,31 @@ fn conformance_tests_and_examples_check_on_a_deep_stack() {
 
     let mut problems = Vec::new();
     for path in &files {
-        let src = fs::read_to_string(path).unwrap();
-        // An error a tag's checker or a model's provider finds comes
-        // after this stage, when `kavach` runs Kavach code (spec 10.15,
-        // 8.4), marked `// error: from …`; the conformance runner checks
-        // those.
-        if src.contains("// error: from ") {
-            continue;
+        problems.extend(check_program(path));
+    }
+    assert!(files.len() > 100, "found only {} files", files.len());
+    assert!(
+        problems.is_empty(),
+        "{} files differ from their markers:\n{}",
+        problems.len(),
+        problems.join("\n")
+    );
+}
+
+/// What differs from the markers in the program `path`: a single file, or
+/// a project's files (its dependencies' too) checked together, each file
+/// against its own markers.
+fn check_program(path: &Path) -> Vec<String> {
+    let src = fs::read_to_string(path).unwrap();
+    let name = path.file_name().unwrap().to_string_lossy().to_string();
+    // An error a tag's checker or a model's provider finds comes after
+    // this stage, when `kavach` runs Kavach code (spec 10.15, 8.4), marked
+    // `// error: from …`; the conformance runner checks those.
+    let later = |text: &str| text.contains("// error: from ");
+    let Some(sources) = project_sources(path) else {
+        if later(&src) {
+            return Vec::new();
         }
-        let name = path.file_name().unwrap().to_string_lossy().to_string();
         // Compiled as a program is, with the standard library modules
         // every program has; only this file's errors count.
         let c = compile(&src, &name, Options::default());
@@ -96,16 +113,43 @@ fn conformance_tests_and_examples_check_on_a_deep_stack() {
             .filter(|m| m.severity == Severity::Error && c.is_own(m.span.start))
             .map(|m| (c.location(m.span.start).1, m.text.clone()))
             .collect();
-        let wrong = differences(&markers(&src), &errors);
-        if !wrong.is_empty() {
-            problems.push(format!("{name}:\n  {}", wrong.join("\n  ")));
-        }
+        return report(&name, &src, &errors).into_iter().collect();
+    };
+    if sources.iter().any(|s| later(&s.text)) {
+        return Vec::new();
     }
-    assert!(files.len() > 100, "found only {} files", files.len());
-    assert!(
-        problems.is_empty(),
-        "{} files differ from their markers:\n{}",
-        problems.len(),
-        problems.join("\n")
-    );
+    // With the project's own settings (`[capabilities]`, `unsafe`).
+    let options = Config::for_file(path).unwrap().options_for(path);
+    let c = compile_sources(sources.clone(), options);
+    let errors: Vec<(&str, usize, String)> = c
+        .messages
+        .iter()
+        .filter(|m| m.severity == Severity::Error && !c.in_std(m.span.start))
+        .map(|m| {
+            let (file, line) = c.location(m.span.start);
+            (file, line, m.text.clone())
+        })
+        .collect();
+    let project = path.parent().and_then(Path::parent).unwrap_or(path);
+    let project = project.file_name().unwrap().to_string_lossy();
+    let mut problems = Vec::new();
+    for s in &sources {
+        let here: Vec<(usize, String)> = (errors.iter())
+            .filter(|(f, ..)| *f == s.path)
+            .map(|(_, l, t)| (*l, t.clone()))
+            .collect();
+        // The file's path in the project folder: `mid/src/lib.kav`.
+        let path = s.path.replace('\\', "/");
+        let inside = path
+            .rsplit_once(&format!("{project}/"))
+            .map_or(&*path, |(_, p)| p);
+        problems.extend(report(&format!("{project}/{inside}"), &s.text, &here));
+    }
+    problems
+}
+
+/// The differences in the file `name`, if any, as one problem.
+fn report(name: &str, src: &str, errors: &[(usize, String)]) -> Option<String> {
+    let wrong = differences(&markers(src), errors);
+    (!wrong.is_empty()).then(|| format!("{name}:\n  {}", wrong.join("\n  ")))
 }

@@ -1,5 +1,5 @@
 use leaf
 
-pub(out) fn hello() uses Console, Net {
+pub(out) fn hello() uses Console, Net {    // error: `hello` in the package `mid` uses Net, which the package isn't granted
     print(leaf.local_name())
 }

@@ -7,5 +7,5 @@ extern c "c" {
 }
 
 fn main() {
-    print(llabs(-42))       // error: a C function, outside `unsafe`
+    print(llabs(-42))       // error: `llabs` is a C function: call it inside `unsafe { … }`
 }

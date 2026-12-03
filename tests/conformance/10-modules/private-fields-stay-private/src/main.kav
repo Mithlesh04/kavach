@@ -6,5 +6,5 @@ use orders
 
 fn main() {
     const o = orders.rush_order(1)
-    print(o.note)       // error: `note` is private to module `orders`
+    print(o.note)       // error: the field `note` of `Order` is private to module `orders`
 }

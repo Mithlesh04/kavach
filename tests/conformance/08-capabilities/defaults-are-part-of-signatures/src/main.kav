@@ -5,7 +5,7 @@
 use loud
 
 pub fn greet() {
-    loud.hello()                // error: `hello` uses Console, which this package's defaults don't give
+    loud.hello()                // error: `greet` is `pub`, so it must say what it uses: add `uses Console` (through `hello`)
 }
 
 fn main() {

@@ -6,12 +6,12 @@
 //! signature is written with them, and a generic function's are worked
 //! out at each call or written there.
 
-use crate::checker::Checker;
+use crate::checker::{Checker, FnSig};
 use crate::infer::VarKind;
 use crate::ty::Ty;
-use kavach_ast::{Code, TypeExpr, TypeKind};
+use kavach_ast::{Arg, Code, TypeExpr, TypeKind};
 use kavach_resolver::{DefId, DefKind};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 impl Checker<'_> {
     /// `fn f(p: Pair)`: a generic type in a signature without its type
@@ -101,6 +101,50 @@ impl Checker<'_> {
                 );
                 self.error(span, Code::Arguments, message);
             }
+        }
+    }
+
+    /// `first<String>([1, 2])`: an argument that doesn't fit what a type
+    /// argument written at the call (the first `written` of them) made its
+    /// parameter. Each error since `before` in such an argument says
+    /// which type parameter it is, so the reader sees why `String` was
+    /// expected.
+    pub(crate) fn name_written_type_args(
+        &mut self,
+        sig: &FnSig,
+        subst: &HashMap<DefId, Ty>,
+        written: usize,
+        args: &[Arg],
+        before: usize,
+    ) {
+        let fixed: Vec<DefId> = sig.generics.iter().take(written).map(|(g, _)| *g).collect();
+        for i in before..self.errors.len() {
+            let at = self.errors[i].span;
+            let arg = args
+                .iter()
+                .position(|a| a.value.span.start <= at.start && at.end <= a.value.span.end);
+            // Positional arguments come first (spec 3.1).
+            let param = arg.and_then(|n| match &args[n].name {
+                Some(named) => sig.params.iter().find(|p| p.name == named.name),
+                None => sig.params.get(n),
+            });
+            let Some(p) = param else {
+                continue;
+            };
+            let Some(g) = (self.inf.params(&p.ty).into_iter()).find(|g| fixed.contains(g)) else {
+                continue;
+            };
+            if self.errors[i].message.contains("\nhelp:") {
+                continue;
+            }
+            let help = format!(
+                "\nhelp: `{}` is `{}`, as the call writes it, so `{}` is a `{}`",
+                self.def_name(g),
+                self.show(&subst[&g]),
+                p.name,
+                self.show(&self.inf.subst(&p.ty, subst)),
+            );
+            self.errors[i].message.push_str(&help);
         }
     }
 

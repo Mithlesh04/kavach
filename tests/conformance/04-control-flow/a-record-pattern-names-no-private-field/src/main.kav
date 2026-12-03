@@ -7,7 +7,7 @@ use accounts.{Account, open}
 fn main() {
     const a = open("asha")
     const text = match a {
-        Account(pin: _) => "has a pin",     // error: `pin` is private to module `accounts`
+        Account(pin: _) => "has a pin",     // error: the field `pin` of `Account` is private to module `accounts`
         _ => "no pin",
     }
     print(text)

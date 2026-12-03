@@ -3,7 +3,7 @@
 // expect compile error
 
 pub fn greet(name: String) {
-    print(`hello {name}`)       // error: `greet` is pub and the package has no default capabilities
+    print(`hello {name}`)       // error: `greet` is `pub`, so it must say what it uses: add `uses Console`
 }
 
 fn main() {

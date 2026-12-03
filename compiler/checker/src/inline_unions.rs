@@ -82,6 +82,9 @@ pub(crate) struct Unions {
     pub(crate) patterns: HashMap<u32, Ty>,
     /// The names narrowed now by `is` (`is_checks.rs`).
     pub(crate) narrowed: Vec<DefId>,
+    /// The names an `is` checks here but can't narrow, as the code it
+    /// covers assigns to them, each with the type it checked for.
+    pub(crate) assigned: Vec<(DefId, Ty)>,
 }
 
 impl Checker<'_> {
@@ -284,8 +287,20 @@ impl Checker<'_> {
             kavach_ast::ExprKind::Name(id) => id.name.clone(),
             _ => "x".to_string(),
         };
-        let first = self.show(members.first()?);
         let given = if args == 0 { "" } else { "…" };
+        // `if x is String { x = 3 … x.upper() }`: checked, but not narrowed.
+        let checked = match &base.kind {
+            kavach_ast::ExprKind::Name(id) => (self.res.uses.get(&id.span.start))
+                .and_then(|def| self.unions.assigned.iter().rev().find(|(d, _)| d == def)),
+            _ => None,
+        };
+        if let Some((_, ty)) = checked {
+            let ty = self.show(ty);
+            return Some(format!(
+                "\nhelp: the block assigns to `{name}`, so `{name} is {ty}` doesn't narrow it there (spec 2.15): check it again right where it is used, `if {name} is {ty} {{ {name}.{method}({given}) }}`, or give the new value a name of its own"
+            ));
+        }
+        let first = self.show(members.first()?);
         Some(format!(
             "\nhelp: check which member it holds first, with `is` or `match`: `if {name} is {first} {{ {name}.{method}({given}) }}`"
         ))

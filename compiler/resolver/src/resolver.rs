@@ -360,16 +360,19 @@ impl Resolver {
         true
     }
 
-    /// The visible name closest to `name`, if it is close enough to be a typo.
+    /// The visible name closest to `name`, if it is close enough to be a
+    /// typo: one edit in a name of up to 5 letters, two in a longer one, so
+    /// `last` isn't offered `ask`.
     pub(crate) fn suggest(&self, name: &str) -> Option<String> {
         let candidates = self
             .scopes
             .iter()
             .flat_map(|s| s.keys())
             .chain(self.variants.keys());
+        let most = (name.chars().count() / 3).clamp(1, 2);
         candidates
             .map(|c| (edit_distance(name, c), c))
-            .filter(|(d, c)| *d <= 2 && *d < name.chars().count().max(2) && c.as_str() != name)
+            .filter(|(d, c)| *d <= most && c.as_str() != name)
             // A value's name is never a type's (spec 1.5): `low` isn't `Pow`.
             .filter(|(_, c)| starts_upper(c) == starts_upper(name))
             .min()

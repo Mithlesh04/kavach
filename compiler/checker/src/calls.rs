@@ -202,6 +202,7 @@ impl Checker<'_> {
         if let Some(def) = sig.def {
             self.frozen.callee = crate::frozen::Callee::Fn(def);
         }
+        let before = self.errors.len();
         self.args_with(
             args,
             &params,
@@ -210,6 +211,9 @@ impl Checker<'_> {
             &format!("`{name}`"),
             "argument",
         );
+        if !numbered {
+            self.name_written_type_args(sig, &subst, explicit.len(), args, before);
+        }
         self.check_inout_args(sig, args);
         for (g, bounds) in &sig.generics {
             self.check_number_bound(*g, &subst[g], span);

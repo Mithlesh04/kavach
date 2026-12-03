@@ -5,7 +5,7 @@
 use std.term
 
 pub fn warning(text: String) -> String uses Fs {
-    term.yellow("warning: ") + text      // error: `warning` uses Console, which its `uses` clause doesn't list
+    term.yellow("warning: ") + text      // error: `warning` uses Console (through `yellow`), but its `uses` clause doesn't list it
 }
 
 fn main() {

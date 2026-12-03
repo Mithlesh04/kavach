@@ -7,6 +7,6 @@ use shop.{Order}
 fn main() {
     const o = Order(total: 100)
     print(o.with_tax())
-    print(o.tax())              // error: `tax` is private to package `shop`
-    print(Order.blank())        // error: `blank` is private to package `shop`
+    print(o.tax())              // error: the method `tax` of `Order` is private to package `shop`
+    print(Order.blank())        // error: the method `blank` of `Order` is private to package `shop`
 }

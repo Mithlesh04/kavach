@@ -6,6 +6,6 @@ fn main() {
     let x: String | Int = "a"
     if x is String {
         x = 3
-        print(x.upper())                     // error: `String | Int` has no method `upper`
+        print(x.upper())                     // error: help: the block assigns to `x`, so `x is String` doesn't narrow it there
     }
 }

@@ -5,7 +5,7 @@
 use std.io
 
 pub fn ask_name() -> String? uses Env {
-    io.write("Your name? ")        // error: `ask_name` uses Console, which its `uses` clause doesn't list
+    io.write("Your name? ")        // error: `ask_name` uses Console, but its `uses` clause doesn't list it
     io.read_line()
 }
 

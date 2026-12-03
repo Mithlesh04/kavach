@@ -9,7 +9,7 @@ extern c "c" {
 fn main() {
     unsafe {
         const xs: Ptr<Int32> = alloc(2)
-        qsort(xs, 2, 4, (a, b) => 0)        // error: a lambda, not a named function
+        qsort(xs, 2, 4, (a, b) => 0)        // error: C calls back only a named Kavach function that can't fail (no `!`): C has nowhere to keep what a lambda or closure captures
         free(xs)
     }
 }

@@ -16,8 +16,11 @@ impl Checker<'_> {
     /// way (numbers, booleans, pointers; text and callbacks going in), and
     /// has no clauses Kavach can't keep.
     pub(crate) fn check_c_signature(&mut self, f: &kavach_ast::FnDecl, sig: &FnSig) {
+        // A `Ptr` to what C doesn't lay out has its own message, where the
+        // `Ptr` is written (`check_pointees`): one mistake, one message.
+        let pointer = |t: &Ty| matches!(t, Ty::Builtin("Ptr", _));
         for (p, info) in f.params.iter().zip(&sig.params) {
-            if !self.c_param(&info.ty) {
+            if !self.c_param(&info.ty) && !pointer(&info.ty) {
                 let shown = self.show(&info.ty);
                 self.error(
                     p.name.span,
@@ -25,7 +28,7 @@ impl Checker<'_> {
                 );
             }
         }
-        if !self.c_result(&sig.ret) {
+        if !self.c_result(&sig.ret) && !pointer(&sig.ret) {
             let shown = self.show(&sig.ret);
             self.error(
                 f.name.span,

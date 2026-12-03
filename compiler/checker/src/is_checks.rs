@@ -15,11 +15,14 @@ use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
 
 /// A name a condition narrows: its type when the condition holds, and
-/// when it doesn't, if that is known.
+/// when it doesn't, if that is known. `assigned`: the code the narrowing
+/// covers assigns to the name, so it isn't narrowed (only remembered, for
+/// the help of an error there).
 pub(crate) struct Narrowed {
     def: DefId,
     then: Ty,
     otherwise: Option<Ty>,
+    assigned: bool,
 }
 
 impl Checker<'_> {
@@ -217,13 +220,19 @@ impl Checker<'_> {
                     _ => return Vec::new(),
                 };
                 if changed(&id.name) && self.may_change(def) {
-                    return Vec::new();
+                    return vec![Narrowed {
+                        def,
+                        then,
+                        otherwise: None,
+                        assigned: true,
+                    }];
                 }
                 let otherwise = self.members_left(&own, &then);
                 vec![Narrowed {
                     def,
                     then,
                     otherwise,
+                    assigned: false,
                 }]
             }
             _ => Vec::new(),
@@ -254,10 +263,18 @@ impl Checker<'_> {
     }
 
     /// Gives each narrowed name its type when the condition holds (or,
-    /// with `otherwise`, when it doesn't); the types to put back after.
-    pub(crate) fn narrow(&mut self, all: &[Narrowed], otherwise: bool) -> Vec<(DefId, Ty)> {
+    /// with `otherwise`, when it doesn't); the types to put back after
+    /// (`None` for a name the code assigns, only remembered).
+    pub(crate) fn narrow(&mut self, all: &[Narrowed], otherwise: bool) -> Vec<(DefId, Option<Ty>)> {
         let mut saved = Vec::new();
         for n in all {
+            if n.assigned {
+                if !otherwise {
+                    self.unions.assigned.push((n.def, n.then.clone()));
+                    saved.push((n.def, None));
+                }
+                continue;
+            }
             let t = if otherwise {
                 n.otherwise.clone()
             } else {
@@ -268,16 +285,23 @@ impl Checker<'_> {
             };
             self.locals.insert(n.def, t);
             self.unions.narrowed.push(n.def);
-            saved.push((n.def, own));
+            saved.push((n.def, Some(own)));
         }
         saved
     }
 
     /// Puts back the types `narrow` changed.
-    pub(crate) fn unnarrow(&mut self, saved: Vec<(DefId, Ty)>) {
+    pub(crate) fn unnarrow(&mut self, saved: Vec<(DefId, Option<Ty>)>) {
         for (def, own) in saved.into_iter().rev() {
-            self.locals.insert(def, own);
-            self.unions.narrowed.pop();
+            match own {
+                Some(own) => {
+                    self.locals.insert(def, own);
+                    self.unions.narrowed.pop();
+                }
+                None => {
+                    self.unions.assigned.pop();
+                }
+            }
         }
     }
 

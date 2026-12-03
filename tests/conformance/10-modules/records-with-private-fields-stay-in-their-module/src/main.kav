@@ -5,5 +5,5 @@
 use accounts
 
 fn main() {
-    const a = accounts.Account(owner: "asha", balance: 1_000_000)     // error: `balance` is private
+    const a = accounts.Account(owner: "asha", balance: 1_000_000)     // error: `Account` has a private field (`balance`), so only module `accounts` can create one
 }

@@ -8,5 +8,5 @@ extern c library Adder {
 
 fn main() ! LibraryError {
     const lib = unsafe { try Adder.open("adder") }
-    print(lib.add(2, 3))      // error: `add` is a C function: call it inside `unsafe`
+    print(lib.add(2, 3))      // error: `add` is a C function: call it inside `unsafe { … }`
 }

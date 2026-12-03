@@ -9,6 +9,6 @@ fn main() {
     print(s.roles)
     const t = session.promote(s)
     print(t.roles)
-    const opened = t.unfreeze(key: session.leaked())    // error: only module `session` can unfreeze it
+    const opened = t.unfreeze(key: session.leaked())    // error: only module `session` can unfreeze this value: its key's type `SessionKey` is private there
     print(opened.user)
 }

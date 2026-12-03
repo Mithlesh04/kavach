@@ -1,4 +1,4 @@
 /// Says it uses Net: `mid` grants it Net, but `mid` itself has only Console.
-pub(out) fn local_name() -> String uses Net {
+pub(out) fn local_name() -> String uses Net {    // error: `local_name` in the package `leaf` uses Net, which the package isn't granted
     "leaf"
 }

@@ -108,6 +108,12 @@ fn errors_explain_the_fix() {
         // A value's name is never suggested for a type's, nor a type's
         // for a value's (spec 1.5): no "did you mean `Mul`?".
         ("fn main() {\n  print(sum)\n}", &["2: `sum` is not defined"]),
+        // Two edits in a short name make another word: no "did you mean
+        // `ask`?" for `last`.
+        (
+            "fn main() {\n  print(last)\n}",
+            &["2: `last` is not defined"],
+        ),
         (
             "fn main() {\n  const (_, b) = (1, 2)\n  print(_)\n  print(b)\n}",
             &[
