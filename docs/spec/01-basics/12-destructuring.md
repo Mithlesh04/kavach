@@ -1,0 +1,38 @@
+# 1.12 Destructuring
+
+`const` and `let` can take a value apart, as JavaScript does, with Kavach's types ([decision 0037](../../decisions/0037-destructuring-as-javascript-does.md)). Tuples do it by position (2.3); lists by position; records by field name.
+
+```kavach
+const [first, second] = scores            // first: Int?, second: Int?
+const [low = 0, high = 100] = limits      // low: Int, high: Int
+const [head, ...rest] = names             // head: String?, rest: [String]
+const [_, second_name] = names            // `_` skips an item
+const [two, three] = [2, 3]               // two: Int, three: Int
+
+const { name, age: years } = user         // name: String, years: Int
+const { city = "unknown" } = address      // city is `String?` in the record: String here
+```
+
+- **A list** may be shorter than the pattern: a name with no item gets `none`, so its type is `T?`. With a default (`= value`), the name gets the default instead, and its type is `T`. Items after the pattern are ignored.
+- `...rest` (last only) gets the items after the others, as a list: empty when there are none.
+- When the value is a list literal with an item for every name (`[2, 3]`), no name can be missing, so the names have the items' own types.
+- **A record** is taken apart by field name; `age: years` names the variable differently. A field the record doesn't have is a compile error. A default fills a field of type `T?` when it is `none`, giving a `T`.
+- **A dict** is taken apart by key, its pattern written like a dict literal: `"asha": a` reads key `"asha"` into `a`; a bare name is the key spelled like it (`port` reads `"port"`), as in JavaScript's `{ port }`. A key may be missing, so a name is `V?`, or `V` with a default. A bare name or `name: …` is a text key; other keys are written as literals (`7: seven`).
+
+```kavach
+const ["asha": a, "ravi": r] = ages       // a: Int?, r: Int?
+const [host: server, port = 8080] = settings   // server: String?, port: Int
+```
+
+- Patterns nest: an item, a dict value or a field can be taken apart in turn, by a list, dict or record pattern in its place.
+
+```kavach
+const [first, [x, y]] = pairs             // pairs: [[Int]]; x and y are Int?
+const [_, [low = 0, high = 0]] = pairs    // low and high are Int
+const { home: { city } } = user           // home: Address, so city: String
+const [config: [port = 8080]] = settings  // settings: {String: {String: Int}}
+```
+
+- When the part a nested pattern takes apart may be missing (a list item, a dict value, a `T?` field), every name inside it is `none` when it is, so their types are optional, unless they have defaults. A part with a default of its own (`[x, y] = [0, 0]`) is never missing.
+- With `let`, the names are variables; with `const`, they never change.
+- To set variables that already exist from a tuple, use tuple assignment (1.14): `(low, high) = (high, low)`.

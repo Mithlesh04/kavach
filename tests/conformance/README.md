@@ -8,7 +8,7 @@ Folders mirror the spec chapters. Each folder's README lists its tests and the s
 
 | Folder | Spec chapter |
 |---|---|
-| [01-basics/](01-basics/README.md) | [1. Basics](../../docs/spec/01-basics.md) |
+| [01-basics/](01-basics/README.md) | [1. Basics](../../docs/spec/01-basics/README.md) |
 | [02-types/](02-types/README.md) | [2. Types](../../docs/spec/02-types/README.md) |
 | [03-functions/](03-functions/README.md) | [3. Functions](../../docs/spec/03-functions.md) |
 | [04-control-flow/](04-control-flow/README.md) | [4. Control flow](../../docs/spec/04-control-flow.md) |
@@ -61,7 +61,7 @@ fn main() {
 - **One rule per file.** If a test checks two things, split it.
 - **Only use what the spec defines.** If a test needs something the spec doesn't say, don't guess: add it to the chapter's **Open questions** and leave the test out. The one exception is an `// error:` marker's text, which quotes this compiler's message: the spec leaves the wording to the implementation.
 - **Keep them tiny.** Most tests are under 20 lines.
-- **Expected output follows the printing rules** in spec [1.11](../../docs/spec/01-basics.md#111-how-values-are-printed).
+- **Expected output follows the printing rules** in spec [1.11](../../docs/spec/01-basics/11-how-values-are-printed.md#111-how-values-are-printed).
 - When a spec rule changes, the test changes in the same commit (see [AGENTS.md](../../AGENTS.md)).
 
 ## Running

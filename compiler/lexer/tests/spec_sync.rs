@@ -17,8 +17,8 @@ fn repo_root() -> PathBuf {
 
 #[test]
 fn keywords_match_spec_section_1_6() {
-    let spec = fs::read_to_string(repo_root().join("docs/spec/01-basics.md")).unwrap();
-    let section = &spec[spec.find("## 1.6 Keywords").unwrap()..];
+    let spec = fs::read_to_string(repo_root().join("docs/spec/01-basics/06-keywords.md")).unwrap();
+    let section = &spec[spec.find("# 1.6 Keywords").unwrap()..];
     let block = section.split("```").nth(1).unwrap();
     let in_spec: BTreeSet<&str> = block.split_whitespace().collect();
     let in_lexer: BTreeSet<&str> = Keyword::ALL.iter().map(|k| k.as_str()).collect();

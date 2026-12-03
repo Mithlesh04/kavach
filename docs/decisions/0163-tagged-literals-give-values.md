@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (a maintainer's choice, 2026-12-02)
 - **Date:** 2026-12-02
-- **Changes:** spec [10.15](../spec/10-modules-and-packages/15-tagged-literals.md) and [1.13](../spec/01-basics.md#113-module-constants); the checker, the driver, the interpreter and KIR. Extends [decision 0100](0100-tagged-literals.md) and [decision 0142](0142-tagged-template-parameters.md)
+- **Changes:** spec [10.15](../spec/10-modules-and-packages/15-tagged-literals.md) and [1.13](../spec/01-basics/13-module-constants.md#113-module-constants); the checker, the driver, the interpreter and KIR. Extends [decision 0100](0100-tagged-literals.md) and [decision 0142](0142-tagged-template-parameters.md)
 
 ## Context
 

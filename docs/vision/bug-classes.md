@@ -112,7 +112,7 @@ The Log4Shell half of the class is also closed. Kavach has no `eval`, and string
 
 **Ignored errors** (the "silently dropped" slice of the OSDI 92%). `! E` is in the signature. The caller must `try`, `catch` or `match`, and there are no exceptions to forget ([spec 5](../spec/05-errors.md), [decision 0007](../decisions/0007-errors-as-values.md)).
 
-Go's remaining holes (bare `f()` dropping the error, `err` shadowing) don't exist here. An error-returning call won't compile unconsumed, and redeclaring a name in the same scope is an error ([spec 1](../spec/01-basics.md)).
+Go's remaining holes (bare `f()` dropping the error, `err` shadowing) don't exist here. An error-returning call won't compile unconsumed, and redeclaring a name in the same scope is an error ([spec 1](../spec/01-basics/README.md)).
 
 Kavach goes further: `kavach test` runs every caller once per declared error variant of every capability it uses ([spec 11](../spec/11-testing.md)). The "simple testing of error paths" that would have caught 58% of catastrophic failures ([OSDI 2014](https://blog.acolyer.org/2016/10/06/simple-testing-can-prevent-most-critical-failures/)) is generated, not hand-written.
 

@@ -1,6 +1,6 @@
 # 1. Basics
 
-Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics.md). Format: [../README.md](../README.md).
+Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/README.md). Format: [../README.md](../README.md).
 
 | Spec | Test | Rule | Expects |
 |---|---|---|---|

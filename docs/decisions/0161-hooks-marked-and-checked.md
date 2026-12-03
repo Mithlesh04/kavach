@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (a maintainer's choice, 2026-12-02)
 - **Date:** 2026-12-02
-- **Changes:** spec [3.11](../spec/03-functions.md#311-hooks), [1.6](../spec/01-basics.md#16-keywords) (`hook`), [10.2](../spec/10-modules-and-packages/02-use.md) (`site_id`); the parser, the checker (`hooks.rs`), the interpreter and KIR
+- **Changes:** spec [3.11](../spec/03-functions.md#311-hooks), [1.6](../spec/01-basics/06-keywords.md#16-keywords) (`hook`), [10.2](../spec/10-modules-and-packages/02-use.md) (`site_id`); the parser, the checker (`hooks.rs`), the interpreter and KIR
 
 ## Context
 

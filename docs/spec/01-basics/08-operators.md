@@ -1,0 +1,128 @@
+# 1.8 Operators
+
+| Group | Operators | Notes |
+|---|---|---|
+| Arithmetic | `+ - * / % ** @` | `Int / Int` is an `Int` (truncated). Overflow is checked (see 5.6). `a ** b` is `a` to the power `b`, both the same number type; for whole numbers it panics when `b` is negative or the result doesn't fit. `+` also joins two `String`s, two `Bytes` (2.13), and two lists of the same type (2.2). A program's own types get operators through interfaces (2.16). `a @ b` is the matrix product (14.33), for a type with `MatMul` |
+| Comparison | `== != < <= > >=` | |
+| Logic | `and or not` | Words, not symbols, for readability: `!ready`, `&&` and `\|\|` are compile errors that say which word to write |
+| Bits | `& \| ^ << >> ~` | Integers only. `a << n` panics when the result doesn't fit (5.6); both shifts panic when `n` is negative or not less than the type's width in bits. `>>` keeps the sign |
+| Optional | `??` `?.` | See 2.7 |
+| Range | `..` `..=` | `0..10` excludes 10; `0..=10` includes it |
+| Index and slice | `x[i]` `x[a:b:step]` `x[#k]` `m[i, j]` | One item, a slice, `k` from the end, one part per dimension (2.19). A program's own types get them through interfaces (2.16) |
+| Assignment | `= += -= *= /= %= **= @= &= \|= ^= <<= >>=` | Assignment is a statement, not an expression. `x op= v` is `x = x op v`, checked as that operator is. `(a, b) = (b, a)` sets several places at once (1.14) |
+
+Precedence, from highest to lowest:
+
+1. `.` `?.` calls, indexing and slicing
+2. `**`, right to left: `2 ** 3 ** 2` is `2 ** 9`. It binds tighter than a minus on its left, as in mathematics: `-2 ** 2` is `-(2 ** 2)`, `-4`
+3. `not` `~` unary `-`
+4. `* / % @`
+5. `+ -`
+6. `<< >>`
+7. `&`, then `^`, then `|`
+8. `.. ..=`
+9. `== != < <= > >=`
+10. `and`
+11. `or`
+12. `??`, right to left: `a ?? b ?? c` is `a ?? (b ?? c)`, so `b` may be an optional too, and the first value present wins
+
+```kavach
+let flags = 0b1010
+flags &= 0b0110                        // 0b0010
+flags <<= 2                            // 0b1000
+print(2 ** 10)                         // 1024
+print(2.0 ** 0.5)                      // 1.4142135623730951
+print(-2 ** 2)                         // -4
+```
+
+When in doubt, use parentheses. `kavach fmt` never removes parentheses that help readability.
+
+Operands are worked out left to right, as written: the left one before the right one, and a method's value before its arguments ([3.10](../03-functions.md#310-the-order-things-are-worked-out-in)).
+
+**Equality** (`==`, `!=`) compares contents, at every depth: two lists are equal when they hold equal items in the same order, two records when their fields are equal, two dicts and two sets when they hold the same keys (with equal values), **in any order**. Shared values are equal at once: a copy not yet changed (spec 6.1) is not looked inside ([decision 0039](../../decisions/0039-equality-is-deep-and-fast.md)).
+
+```kavach
+const a = {"x": [1, 2], "y": [3]}
+const b = a
+print(a == b)                          // true, in one step: b is a's copy
+print({"a": 1, "b": 2} == {"b": 2, "a": 1})   // true: order doesn't count
+print([1, 2] == [2, 1])                // false: lists keep order
+```
+
+**Functions can't be compared.** `==` and `!=` on two functions, named or lambdas, are a compile error, as no answer would be reliable: the same lambda written twice is two functions, and the compiler may merge or copy functions. So is comparing two values that hold a function: records, unions, lists, dicts, sets, tuples and optionals with a function inside. Comparing with `none` stays: `on_click != none` asks whether a value is there. Compare a key or a name that stands for each function instead:
+
+```kavach
+print(add == sub)                      // error: functions can't be compared with `==`
+print(button_a == button_b)            // error: `Button` holds a function, its `on_click`
+print(button_a.id == button_b.id)      // compare what names them
+```
+
+**Order** (`<`, `<=`, `>`, `>=`) is defined for numbers, text, characters, `Bool`, `Bytes`, and tuples, lists, rings and text views (2.18) of them; for a distinct type of one of these (2.21); and for a program's own type that implements `Comparable` (2.16), by its `compare`. These are the **types with an order**, and they are exactly what can be sorted: `sort`, `min` and `max` of a list, and the key of `sort_by`, `min_by` and `max_by` (14.2), take every one of them and nothing else. Other values have no order, and comparing or sorting them is a compile error: a set or a dict has none (compare `s.to_list().sort()` instead), nor an optional. A type with `Compare` (2.16) has `<` but no order, as its `<` may give something other than a `Bool`, such as a tensor's mask.
+
+- Text compares character by character, by Unicode code point: every capital letter comes before every small one, and letters with accents come after both, so `"Apple" < "apple" < "zebra" < "Éclair"`. It is not dictionary order for any language.
+- `false` comes before `true`.
+- Tuples compare item by item: the first pair that differs decides, so sorting by `(age, name)` sorts by age, then by name among equal ages.
+- Lists, rings and `Bytes` compare the same way, item by item (a byte for `Bytes`); when one runs out first, it is the smaller: `[1, 5] < [2, 3]` and `[1, 2] < [1, 2, 3]`. A list of lists, or of tuples, sorts too. The whole comparison is one `Bool`: it is not item by item as some array libraries are, where `[1, 5] < [2, 3]` would be `[true, false]`.
+
+```kavach
+print((30, "Asha") < (30, "Ravi"))     // true: equal ages, so the names decide
+print([1, 5] < [2, 3])                 // true: 1 < 2 decides
+print([1, 2] < [1, 2, 3])              // true: the shorter runs out first
+print([[2, 1], [1, 9]].sort())         // [[1, 9], [2, 1]]
+const by_age = people.sort_by(p => (p.age, p.name))
+const cheapest = prices.min()          // a list of `Money`, which is `Comparable` (2.16)
+```
+
+**Comparisons chain**, as in mathematics and Python: `a op1 b op2 c` means `a op1 b and b op2 c`, for any mix of `== != < <= > >=` and any length ([decision 0040](../../decisions/0040-chained-comparisons.md)). Each operand is worked out once, left to right (3.10), and the chain stops at the first link that is false. Only neighbours are compared: `a != b != c` says nothing about `a` and `c`. Parentheses group as usual, and ranges don't chain.
+
+```kavach
+if 0 <= i < items.len() { print(items[i]) }
+print(b == a == c)                     // b == a and a == c
+print(1 < f() <= 10)                   // f is called once
+```
+
+**Three things that work but rarely mean what they say** give a warning:
+
+- `==` or `!=` on floats worked out while the program runs. Rounding makes most such values differ in their last bits, so `a + 0.2 == 0.3` is `false` for `a = 0.1`. Use `a.near(b)` (14.2), or `Decimal` for exact amounts. Comparing with a whole number (`x == 0.0`), comparing two constants (2.1), and `example` lines give no warning.
+- `x % 2 == 1` on a signed number. `%` keeps the sign of `x`, so `-3 % 2` is `-1` and the test misses negative odd numbers. Write `x % 2 != 0`.
+- `/` between two whole-number literals that don't divide evenly. `1 / 2` is `0`, since whole numbers divide to a whole number. Write `1.0 / 2.0` for `0.5`, or `1.div_floor(2)` when the whole part is meant.
+
+**Arithmetic that always panics** is a compile error, when the compiler knows the values: a whole-number division or remainder by `0`, `+`, `-` or `*` of known values whose result doesn't fit the type, an index outside a list whose length is known (a list literal, or a `const` set to one), and `.unwrap()` on a value known to be `none` (2.7). The message is the one the run would give. A known value is a literal (`none` too), a `const` set to one, a known whole number converted to a whole-number type it fits (`Int8(i)`), or a `let` set to one with nothing in between that may change it: a branch, a loop or a lambda may or may not run, so a `let` it sets is known no more, nor is a `let` an `if`, `while` or `match` tests, since the test may be what keeps the arithmetic safe.
+
+An overflow of a type smaller than `Int` gets a help line naming both ways out, and the editor and `kavach fix` offer the first, `kavach fix` only where it leaves no error in its place (a maintainer, 2026-11-27): `help: for 254, widen first: Int(a) + Int(b); to wrap: a.wrapping_add(b)`. `count += 1` keeps `count`'s type, so its help names a wider type for `count` instead, with `count = count.wrapping_add(1)`; a range type can't wrap (2.1), so it gets only the first way. Arithmetic keeps its operands' type wherever it is used, stored or not, so moving `a + b` into a variable never changes its result.
+
+A `for` over a range of known numbers counts too, when nothing in its body can leave early (`break`, `continue`, `return`, `fail` or `try`): each statement that always runs in the body is checked for the loop's first and last values, and a `+=` or `-=` of a known number for all its rounds. The message is that of the first round that panics. A body that can leave early may be what keeps that round from running, so it gets no error; nor does a statement inside an `if`, a `match` or an inner loop that may not run.
+
+```kavach
+const limit: Int32 = 2147483647
+print(limit + 1)      // error: this always panics: integer overflow: 2147483647 + 1 doesn't fit in Int32
+print(total / 0)      // error: this always panics: division by zero
+const sizes = [1, 2, 3]
+print(sizes[5])       // error: this always panics: index 5 is out of range: the list has 3 items
+
+let found: Int? = none
+print(found.unwrap()) // error: this always panics: `.unwrap()` on `none`
+
+let count: Int8 = 120
+count += 7
+count += 1            // error: this always panics: integer overflow: 127 + 1 doesn't fit in Int8
+
+let safe: Int8 = 127
+if safe < 127 {
+    safe += 1         // no error: the `if` tests it
+}
+
+for i in 0..4 {
+    print(sizes[i])   // error: this always panics: index 3 is out of range: the list has 3 items
+}
+for d in 0..3 {
+    print(12 / d)     // error: this always panics: division by zero
+}
+let hits: Int8 = 0
+for _ in 0..200 {
+    hits += 1         // error: this always panics: integer overflow: 127 + 1 doesn't fit in Int8
+}
+for i in 0..100 {
+    print(Int8(i) * 2)  // error: this always panics: integer overflow: 64 * 2 doesn't fit in Int8
+}
+```

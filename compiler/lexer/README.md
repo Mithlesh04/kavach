@@ -1,6 +1,6 @@
 # compiler/lexer (`kavach-lexer`)
 
-Turns `.kav` source text into tokens: spec [chapter 1](../../docs/spec/01-basics.md). It never fails: it returns every token it could read plus a list of errors, so the compiler can report many problems in one run.
+Turns `.kav` source text into tokens: spec [chapter 1](../../docs/spec/01-basics/README.md). It never fails: it returns every token it could read plus a list of errors, so the compiler can report many problems in one run.
 
 ```rust
 let lexed = kavach_lexer::lex("let total = 1 +\n    2");

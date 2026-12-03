@@ -1,0 +1,19 @@
+# 1.3 Entry point
+
+A program starts at `fn main()`.
+
+```kavach
+fn main() {
+    print("Hello, world!")
+}
+```
+
+`main` takes no parameters: `fn main(args: [String])` is a compile error. A program reads its arguments with `cli.args()` (14.6).
+
+For scripts, the entry file may contain top-level statements instead. They become the body of `main`. A top-level `const` is a module constant instead (1.13), in any file, even one with `fn main`; in a script, one that uses a capability stays a statement, as 1.13 shows.
+
+```kavach
+print("Hello, world!")
+```
+
+Only the entry file may contain top-level statements, and only when it has no `fn main`: there they would never run, so a statement outside `main` in a file with `fn main` is a compile error. Move it into `main`, or make it a `const`.

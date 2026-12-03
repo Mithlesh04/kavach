@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (a maintainer's choice, 2026-12-02)
 - **Date:** 2026-12-02
-- **Changes:** spec [3.12](../spec/03-functions.md#312-provided-values), [1.6](../spec/01-basics.md#16-keywords) (`provide`); the parser, the checker (`provided.rs`), the interpreter, KIR and the native run-time library's scope stack
+- **Changes:** spec [3.12](../spec/03-functions.md#312-provided-values), [1.6](../spec/01-basics/06-keywords.md#16-keywords) (`provide`); the parser, the checker (`provided.rs`), the interpreter, KIR and the native run-time library's scope stack
 
 ## Context
 
