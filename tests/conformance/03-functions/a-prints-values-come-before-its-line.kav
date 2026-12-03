@@ -1,0 +1,21 @@
+// Rule: `print` writes its line only after all its values are worked out, so a value that prints shows its own line first.
+// Spec: 3.10
+// expect output: noted 1
+// expect output: got 1
+// expect output: noted 2
+// expect output: noted 3
+// expect output: both 2 3
+// expect output: noted 4
+// expect output: by value 4
+
+fn note(n: Int) -> Int {
+    print(`noted {n}`)
+    n
+}
+
+fn main() {
+    print(`got {note(1)}`)
+    print("both", note(2), note(3))
+    const f: fn(Int) -> Int = note
+    print("by value", f(4))
+}

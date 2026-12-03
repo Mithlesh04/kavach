@@ -83,10 +83,14 @@ pub fn cancel_checks(functions: &mut [Function]) {
         }
     }
     let values_wait = (0..n).any(|i| values[i] && can_wait[i]);
+    let printing = crate::whole_lines::Printing::new(functions, &values);
     for (i, f) in functions.iter_mut().enumerate() {
+        // A printed line comes out whole: its waits first (spec 9.8), and
+        // its values that print themselves (spec 3.10).
+        crate::whole_lines::print_whole_lines(f, &mut |e| {
+            waiting(e, &can_wait, values_wait) || printing.prints(e)
+        });
         if can_wait[i] {
-            // A printed line comes out whole: its waits first (spec 9.8).
-            crate::whole_lines::print_whole_lines(f, &mut |e| waiting(e, &can_wait, values_wait));
             add_checks(f, &can_wait, values_wait);
         }
     }

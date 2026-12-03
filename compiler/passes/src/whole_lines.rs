@@ -7,14 +7,79 @@
 //! are all worked out first, in order, and only then is the line written.
 //! Otherwise its first pieces would be out while a later one waited, and
 //! another task's line would land in the middle; the interpreter builds
-//! the whole line before it prints. Other prints stay as they are, so a
-//! GPU `map` printed at once still runs as one.
+//! the whole line before it prints. A value that can print itself (a call
+//! of a function that prints, as `Printing` finds) is worked out first
+//! the same way, so its line comes before the `print`'s, as spec 3.10
+//! says: a call's arguments come before the call. Other prints stay as
+//! they are, so a GPU `map` printed at once still runs as one.
 
+use kavach_kir::RtOp;
 use kavach_kir::ir::*;
-use kavach_kir::walk::{any_expr, blocks_mut};
+use kavach_kir::walk::{any_expr, any_in_block, blocks_mut};
+
+/// Which functions can print: one that prints itself (a `print`, or a
+/// line written with `io.write`'s op), calls one that can, or calls a
+/// function value while some function used as a value can.
+pub struct Printing {
+    can_print: Vec<bool>,
+    values_print: bool,
+}
+
+impl Printing {
+    /// `values` says which functions are used as values.
+    pub fn new(functions: &[Function], values: &[bool]) -> Printing {
+        let n = functions.len();
+        let mut p = Printing {
+            can_print: vec![false; n],
+            values_print: false,
+        };
+        loop {
+            p.values_print = (0..n).any(|i| values[i] && p.can_print[i]);
+            let mut changed = false;
+            for (i, f) in functions.iter().enumerate() {
+                if !p.can_print[i]
+                    && (f.body.stmts.iter().any(prints)
+                        || any_in_block(&f.body, &mut |e| p.prints(e)))
+                {
+                    p.can_print[i] = true;
+                    changed = true;
+                }
+            }
+            if !changed {
+                return p;
+            }
+        }
+    }
+
+    /// Whether `e` itself can print: a call that can, a line written, or
+    /// a `print` among the statements of its own blocks.
+    pub fn prints(&self, e: &Expr) -> bool {
+        match &e.kind {
+            ExprKind::Rt(RtOp::IoWrite, _) => true,
+            ExprKind::Call(g, _) => self.can_print[*g as usize],
+            ExprKind::CallValue(..) => self.values_print,
+            ExprKind::Block(b) => b.stmts.iter().any(prints),
+            ExprKind::If(_, a, b) | ExprKind::Fallback(a, b) => {
+                a.stmts.iter().any(prints) || b.stmts.iter().any(prints)
+            }
+            _ => false,
+        }
+    }
+}
+
+/// Whether `s` is a `print`, or a loop with one among its statements.
+fn prints(s: &Stmt) -> bool {
+    match s {
+        Stmt::Print(_) => true,
+        Stmt::While { body, .. } | Stmt::ForRange { body, .. } | Stmt::ForEach { body, .. } => {
+            body.stmts.iter().any(prints)
+        }
+        _ => false,
+    }
+}
 
 /// For each `print` in `f` with a value for which `waits` holds of some
-/// part of it.
+/// part of it (a wait, or a value that can print).
 pub fn print_whole_lines(f: &mut Function, waits: &mut impl FnMut(&Expr) -> bool) {
     let mut locals = std::mem::take(&mut f.locals);
     blocks_mut(&mut f.body, &mut |b| {
@@ -65,7 +130,7 @@ fn hoist(s: &mut Stmt, locals: &mut Vec<Type>, waits: &mut impl FnMut(&Expr) -> 
 
 #[cfg(test)]
 mod tests {
-    use super::print_whole_lines;
+    use super::{Printing, print_whole_lines};
     use kavach_kir::ir::*;
 
     fn e(kind: ExprKind) -> Expr {
@@ -110,6 +175,36 @@ mod tests {
         assert!(
             matches!(&f.body.stmts[1], Stmt::Print(p) if matches!(&p[1], PrintPart::Value(Expr { kind: ExprKind::Local(0), .. })))
         );
+    }
+
+    /// `print("result {g()}")`, `g` printing a line of its own: the call
+    /// is made first, so `g`'s line comes before this one, and so is a
+    /// value whose block prints (`g` inlined). A call of `h`, which
+    /// doesn't print, is left in the line.
+    #[test]
+    fn a_value_that_prints_is_worked_out_before_the_line() {
+        let g = printing(e(ExprKind::Int(1)));
+        let inlined = ExprKind::Block(g.body.clone());
+        let h = Function {
+            body: Block {
+                stmts: Vec::new(),
+                value: Some(Box::new(e(ExprKind::Int(3)))),
+            },
+            ..printing(e(ExprKind::Int(3)))
+        };
+        let p = Printing::new(&[g, h], &[false, false]);
+        for value in [ExprKind::Call(0, Vec::new()), inlined] {
+            let mut f = printing(e(value));
+            print_whole_lines(&mut f, &mut |x| p.prints(x));
+            assert!(
+                matches!(f.body.stmts[0], Stmt::Let(0, _)),
+                "{:?}",
+                f.body.stmts
+            );
+        }
+        let mut f = printing(e(ExprKind::Call(1, Vec::new())));
+        print_whole_lines(&mut f, &mut |x| p.prints(x));
+        assert_eq!(f.body.stmts.len(), 1);
     }
 
     /// `print("result {n}")`, which can't wait, is left as it is.
