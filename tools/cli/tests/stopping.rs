@@ -51,7 +51,7 @@ fn ways(file: &Path, dir: &Path) -> Vec<(&'static str, Command)> {
 /// Starts `cmd` and waits until it wrote `ready`: what it wrote there.
 fn start(cmd: &mut Command, ready: &Path) -> (Child, String) {
     let _ = fs::remove_file(ready);
-    let child = cmd
+    let mut child = cmd
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
@@ -65,6 +65,9 @@ fn start(cmd: &mut Command, ready: &Path) -> (Child, String) {
         }
         std::thread::sleep(Duration::from_millis(20));
     }
+    // Don't leave the program running (or unreaped) when the test fails.
+    let _ = child.kill();
+    let _ = child.wait();
     panic!("the program never got ready");
 }
 
