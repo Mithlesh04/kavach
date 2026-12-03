@@ -152,6 +152,8 @@ impl RtOp {
             "kv_rt_gpu"
         } else if group("Drop") {
             "kv_rt_drops"
+        } else if group("Const") {
+            "kv_rt_consts"
         } else if group("Random") {
             "kv_rt_random"
         } else if group("Log") {

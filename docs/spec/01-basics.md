@@ -457,7 +457,7 @@ print(notes)
 The difference keeps a script's first line, `const text = try fs.read_text(path)`, as natural as it reads, while a program with `fn main` has one kind of top-level `const` only.
 
 - A `let` at the top level is a statement of `main` (1.3), and so is every other statement there. A function can't read it, as it is a variable of `main`: the error says so, and to make it a `const` or pass it as an argument. So is a `const` that names several values at once (`const (a, b) = pair()`).
-- In a native program, a read works the value out again, giving the same value, since nothing it uses can change; the interpreter keeps it. A tagged literal whose checker gives the value (10.15) is made again from constants, with no checking or reading of its text. Either way, every constant the program reads is worked out once before `main`, so a panic in one comes first.
+- The interpreter keeps the value for the whole program. Native code keeps one whose value is data made at run time (a list, a dict, a record, text built by a call) once per thread: the first read on a thread works it out, later reads on that thread share it, and it is let go of when the thread ends. Reference counts aren't shared between threads, so each thread has its own copy. Other constants (a number, text written out) are worked out again at each read, which the compiler folds into the code that reads them. Every copy is the same value, since nothing it uses can change. A tagged literal whose checker gives the value (10.15) is made again from constants, with no checking or reading of its text. Either way, every constant the program reads is worked out once before `main`, so a panic in one comes first.
 - Its name is `snake_case`, as any value's (1.5): `const COUNT = 10` is an error that says so.
 - A panic while working one out stops the program before `main` starts, with the constant's line.
 
@@ -495,5 +495,6 @@ let high = 0
 - **The same place twice in a tuple assignment (1.14):** `(a, a) = (1, 2)` sets `a` to 1, then to 2, as in Python. A compile error may be clearer.
 - **Throwing a value away in a tuple assignment (1.14):** `(a, _) = pair()` is not allowed today, as `_` is not a place. Allowing it, as `const (a, _) = pair()` does, is an option.
 - **List patterns in `match`:** there a pattern would test the length (`[a, b]` only for two items), unlike `const`, which never fails. Wanted, but the two meanings must not be confused.
+- **A module constant that holds a `Shared` (1.13, 6.2):** the interpreter keeps one value, so `const hits = Shared(0)` is one cell that every function changes; native code makes a new one at each read, so a change is lost. One cell for the whole program in native code, or a compile error for such a constant, are the options.
 
 Decisions are recorded in [0013](../decisions/0013-core-language-decisions.md).

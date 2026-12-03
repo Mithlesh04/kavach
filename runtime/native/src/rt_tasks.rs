@@ -368,6 +368,12 @@ fn run(id: TaskId, closure: i64, task: i64, ahead: bool) {
             crate::rt_task_errors::cancelled(task);
         }
         release(task);
+        // A thread of its own lets go of the constants it kept (spec
+        // 1.13) while it holds the turn; a host keeps them for its other
+        // tasks.
+        if !crate::rt_coroutines::is_host() {
+            crate::rt_consts::forget_thread();
+        }
     }
     crate::heap::flush_live();
     s.end(id);

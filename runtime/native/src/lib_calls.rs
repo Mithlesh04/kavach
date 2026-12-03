@@ -149,6 +149,11 @@ pub unsafe extern "C-unwind" fn kv_lib_enter_ahead(
 #[unsafe(no_mangle)]
 pub extern "C-unwind" fn kv_lib_leave() {
     let calls = leave_stack();
+    // The thread's outermost call lets go of the constants it kept (spec
+    // 1.13): a C program's threads come and go.
+    if calls == 0 {
+        crate::rt_consts::forget_thread();
+    }
     crate::live::flush_live();
     if HELD.get() {
         rt::flush();

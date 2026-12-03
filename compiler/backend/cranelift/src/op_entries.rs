@@ -45,6 +45,10 @@ pub(crate) fn op_entries() -> Vec<RuntimeFn> {
             kavach_runtime_native::kv_rt_drops as *const u8,
         ),
         (
+            "kv_rt_consts",
+            kavach_runtime_native::kv_rt_consts as *const u8,
+        ),
+        (
             "kv_rt_tasks",
             kavach_runtime_native::kv_rt_tasks as *const u8,
         ),

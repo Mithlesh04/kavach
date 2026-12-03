@@ -7,13 +7,16 @@
 //! the program's start calls those something reads, in the order they are
 //! written, so a panic in one comes before `main`; one nothing reads is
 //! left out. A constant needs no capability and
-//! can't fail, so each call gives the same value; LLVM folds the small
-//! ones into the code that reads them. (Keeping a big one made once per
-//! thread is noted for later in the to-do.)
+//! can't fail, so each call gives the same value. One whose value is
+//! data made at run time (a table built by a call) is kept once per
+//! thread (`runtime/native/src/rt_consts.rs`): its function gives the
+//! thread's kept value, made and kept at the first read. The others are
+//! made again at each read, which LLVM folds into the code that reads
+//! them.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
-use kavach_kir::ir::{self, Block, ExprKind as K, FuncId, Stmt, Type};
+use kavach_kir::ir::{self, Block, ExprKind as K, FuncId, RtOp, Shape, Stmt, Type};
 use kavach_resolver::DefId;
 use std::collections::HashMap;
 
@@ -22,6 +25,8 @@ use std::collections::HashMap;
 pub(crate) struct Consts<'a> {
     values: HashMap<DefId, &'a ast::Expr>,
     made: HashMap<DefId, FuncId>,
+    /// How many are kept once per thread: the next one's number.
+    kept: u32,
 }
 
 impl<'a> Lowerer<'a> {
@@ -87,6 +92,11 @@ impl<'a> Lowerer<'a> {
         let lowered = self.expr(value);
         let locals = self.locals.clone();
         self.restore_function(saved);
+        let lowered = lowered?;
+        let lowered = match self.kept(&lowered) {
+            true => self.kept_value(lowered),
+            false => lowered,
+        };
         let name = self.c.resolution.defs[def].name.clone();
         let f = self.add_function(ir::Function {
             name: format!("const {name}"),
@@ -95,7 +105,7 @@ impl<'a> Lowerer<'a> {
             locals,
             body: Block {
                 stmts: Vec::new(),
-                value: Some(Box::new(lowered?)),
+                value: Some(Box::new(lowered)),
             },
             line,
             fails: false,
@@ -104,6 +114,64 @@ impl<'a> Lowerer<'a> {
         });
         self.consts.made.insert(def, f);
         Ok(f)
+    }
+
+    /// Whether constant value `e` is kept once per thread (spec 1.13):
+    /// data made at run time, which each read would make again. Not text
+    /// or a number written out, nor another constant's value, nor a value
+    /// that holds anything but plain data: a `Shared`, a task, a channel,
+    /// a function or a `Drop` value is made at each read, as before.
+    fn kept(&self, e: &ir::Expr) -> bool {
+        let other = matches!(e.kind, K::Call(f, _) if self.consts.made.values().any(|m| *m == f));
+        let literal = matches!(e.kind, K::Str(_) | K::Decimal(_) | K::None);
+        e.ty.is_ref() && !other && !literal && self.plain_data(e.ty, &mut Vec::new())
+    }
+
+    /// Whether values of type `t` are plain data, which never changes.
+    /// `seen` holds the types looked at already: a type that holds
+    /// itself is plain if the rest of it is.
+    fn plain_data(&self, t: Type, seen: &mut Vec<u32>) -> bool {
+        let Type::Ref(id) = t else {
+            return true;
+        };
+        if seen.contains(&id) {
+            return true;
+        }
+        seen.push(id);
+        if (self.shapes.def_of(t)).is_some_and(|d| self.c.drop_types.contains(&d)) {
+            return false;
+        }
+        match &self.shapes.list[id as usize] {
+            Shape::Str | Shape::Bytes | Shape::Decimal | Shape::BigInt | Shape::Regex => true,
+            Shape::List(x) | Shape::Set(x) | Shape::Optional(x) => self.plain_data(*x, seen),
+            Shape::Map(k, v) => self.plain_data(*k, seen) && self.plain_data(*v, seen),
+            Shape::Tuple(xs) => xs.iter().all(|x| self.plain_data(*x, seen)),
+            Shape::Record { fields, drop, .. } => {
+                !drop && fields.iter().all(|f| self.plain_data(f.ty, seen))
+            }
+            Shape::Union { variants, .. } => {
+                (variants.iter()).all(|v| v.fields.iter().all(|f| self.plain_data(f.ty, seen)))
+            }
+            _ => false,
+        }
+    }
+
+    /// `value` kept once per thread, as the next kept constant: the
+    /// thread's kept value, or `value`, made and kept at its first read.
+    fn kept_value(&mut self, value: ir::Expr) -> ir::Expr {
+        let (ty, line) = (value.ty, value.line);
+        let slot = self.consts.kept;
+        self.consts.kept += 1;
+        let at = |kind, ty| ir::Expr { kind, ty, line };
+        let n = || at(K::Int(i128::from(slot)), Type::I64);
+        let then = |e: ir::Expr| Block {
+            stmts: Vec::new(),
+            value: Some(Box::new(e)),
+        };
+        let has = at(K::Rt(RtOp::ConstHas, vec![n()]), Type::Bool);
+        let get = then(at(K::Rt(RtOp::ConstGet, vec![n()]), ty));
+        let keep = then(at(K::Rt(RtOp::ConstKeep, vec![n(), value]), ty));
+        at(K::If(Box::new(has), get, keep), ty)
     }
 
     /// Calls of every module constant's function that something reads, in
@@ -132,5 +200,46 @@ impl<'a> Lowerer<'a> {
             }));
         }
         Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use kavach_kir::ir::{ExprKind, RtOp};
+
+    /// Data made at run time is kept once per thread (spec 1.13); a
+    /// number or text written out is made at each read, which LLVM
+    /// folds, and a `Shared` isn't plain data. Only `table` is kept: every
+    /// keep, wherever inlining put it, is of constant number 0.
+    #[test]
+    fn only_data_made_at_run_time_is_kept() {
+        let src = "fn build() -> [Int] {
+    [1, 2, 3].map(x => x * 2)
+}
+
+const table = build()
+const count = 3
+const name = \"x\"
+const hits = Shared(0)
+
+fn main() {
+    print(`{table[2]} {count} {name} {hits.get()}`)
+}
+";
+        let c = kavach_driver::compile(src, "t.kav", Default::default());
+        let program = crate::lower(&c).expect("lowers");
+        let mut slots = Vec::new();
+        for f in &program.functions {
+            kavach_kir::walk::any_in_block(&f.body, &mut |e| {
+                if let ExprKind::Rt(RtOp::ConstKeep, args) = &e.kind
+                    && let ExprKind::Int(n) = args[0].kind
+                {
+                    slots.push(n);
+                }
+                false
+            });
+        }
+        assert!(!slots.is_empty(), "`table` is kept");
+        assert!(slots.iter().all(|n| *n == 0), "{slots:?}");
     }
 }

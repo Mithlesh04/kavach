@@ -150,7 +150,7 @@ pub(crate) fn make_host() {
     HOST.set(true);
 }
 
-fn is_host() -> bool {
+pub(crate) fn is_host() -> bool {
     HOST.get()
 }
 

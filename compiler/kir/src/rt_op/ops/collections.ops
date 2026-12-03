@@ -230,6 +230,13 @@ BytesData,
 /// address `a`, copied (`none` for a null pointer).
 PtrText16,
 PtrReadText16,
+/// A module constant kept once per thread (spec 1.13,
+/// `runtime/native/src/rt_consts.rs`): whether this thread keeps
+/// constant number `a`; its value (owned); and keeping `b` (owned) as
+/// its value, given back (owned).
+ConstHas,
+ConstGet,
+ConstKeep,
 // Lowered without an op of their own: `b.is_empty()` is `b.len() == 0`;
 // a set's walks are loops (`compiler/lower/src/lower_set_loops.rs`), and
 // so are a list's (`lower_lambda.rs`); `pop`, `enumerate` and
