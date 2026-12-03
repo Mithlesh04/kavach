@@ -74,7 +74,8 @@ struct Inlinable {
 /// were before callees-first order: one level, and never a function only
 /// because it is called once. The backend gives some calls in it the
 /// GPU's own operations (`Texture.sample`, `std.vec`), so they stay calls:
-/// a function of `std.vec` or `std.gpu` is never inlined into one.
+/// a function of `std.vec` or `std.gpu`, or `math.fwidth`, is never
+/// inlined into one.
 pub fn inline_calls(functions: &mut [Function], shapes: &[Shape], gpu: &[bool]) {
     for f in functions.iter_mut() {
         let ret = f.ret;
@@ -94,7 +95,11 @@ pub fn inline_calls(functions: &mut [Function], shapes: &[Shape], gpu: &[bool]) 
         .collect();
     let first = gpu.contains(&true).then(|| bodies.clone());
     let gpus_own: Vec<bool> = (functions.iter())
-        .map(|f| f.name.starts_with("std.vec ") || f.name.starts_with("std.gpu "))
+        .map(|f| {
+            f.name.starts_with("std.vec ")
+                || f.name.starts_with("std.gpu ")
+                || f.name == "std.math fwidth"
+        })
         .collect();
     for id in order {
         let on_gpu = gpu.get(id).copied().unwrap_or(false);
