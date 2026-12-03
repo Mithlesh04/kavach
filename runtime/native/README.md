@@ -72,6 +72,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_json_wholes.rs` | The plan of where whole numbers with their own limits (`UInt<bits: 12>`, `Int<range: …>`) are in a type `json.decode` reads, so their limits are checked |
 | `src/rt_json_build.rs` | `json.parse` straight into `Json` values: maps made at their final size, repeated values shared |
 | `src/rt_json.rs` | `std.json`: JSON text to and from `Json` values, with the parser from `runtime/core` |
+| `src/rt_json_of.rs` | `json.of` of a dict of `Json` values: the dict becomes the object's map, shared, with no text in between |
 | `src/rt_log.rs` | `std.log`'s lines (spec 14.12): written as `[log]` in `kavach.toml` says, with `runtime/core`'s log writer |
 | `src/rt_journal.rs` | Durable agents (spec 8.5): each agent's journal (`runtime/core`), the events left unfinished, values to and from JSON; its own entry, so only programs with a durable agent link it |
 | `src/rt_ptr.rs` | Raw memory (spec 6.4): `alloc` and `free` are C's `calloc` and `free`; text copied for C with a zero byte after it, and C's text copied back (10.7); text and errors across a library's boundary, `<package>_free` and `<package>_last_error` (10.10) |

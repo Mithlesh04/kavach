@@ -117,6 +117,14 @@ pub fn json_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> i64 {
             Shape::Tuple(ts) => ts[0],
             _ => Type::Unit,
         };
+        // A dict of `Json` values needs no text in between.
+        if op == RtOp::JsonOf
+            && item.is_ref()
+            && let Some(j) = crate::rt_json_of::of_map(slots(a)[0] as i64, item, type_of(code))
+        {
+            release(a);
+            return j;
+        }
         let (indent, big) = match op {
             RtOp::JsonStringify => (usize::try_from(b).unwrap_or(0), c),
             _ => (0, b),
@@ -168,7 +176,7 @@ pub fn json_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> i64 {
 }
 
 /// Variant `name` of union `ty`, and the type of its first field.
-fn variant(ty: Type, name: &str) -> (u32, Option<Type>) {
+pub(crate) fn variant(ty: Type, name: &str) -> (u32, Option<Type>) {
     let Shape::Union { variants, .. } = shape(ty) else {
         return (0, None);
     };

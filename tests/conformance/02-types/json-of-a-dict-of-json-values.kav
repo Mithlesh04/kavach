@@ -1,0 +1,23 @@
+// Rule: `json.of` of a dict of `Json` values is an object with the dict's fields in order, nested values and all, and the two stay apart: changing the dict after changes nothing in the `Json`.
+// Spec: 2.12, 6.1
+// expect output: {"id":7,"name":"Asha","tags":["a",{"b":null}]}
+// expect output: {"id":7,"name":"Asha","tags":["a",{"b":null}]}
+// expect output: {"id":8,"name":"Asha","tags":["a",{"b":null}],"more":true}
+// expect output: {"row":{"id":7,"name":"Asha","tags":["a",{"b":null}]}}
+
+use std.json
+
+fn main() {
+    let row: {String: Json} = {:}
+    row["id"] = 7
+    row["name"] = "Asha"
+    row["tags"] = ["a", {"b": none}]
+    const j = json.of(row)
+    print(j)
+    row["id"] = 8
+    row["more"] = true
+    print(j)
+    print(json.of(row))
+    const outer: {String: Json} = {"row": j}
+    print(json.of(outer))
+}

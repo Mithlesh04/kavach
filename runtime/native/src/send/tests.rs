@@ -13,7 +13,7 @@ use crate::heap::{
 };
 use kavach_kir::{FieldShape, Shape, Type, VariantShape};
 
-const STR: Type = Type::Ref(0);
+pub(crate) const STR: Type = Type::Ref(0);
 const WORD: Type = Type::Ref(1);
 const WORDS: Type = Type::Ref(2);
 const CMD: Type = Type::Ref(3);
@@ -24,6 +24,11 @@ const PAIRS: Type = Type::Ref(7);
 /// `[UInt8]`, a packed list (`lists.rs`'s tests).
 pub(crate) const BYTES: Type = Type::Ref(8);
 const SHARED_CMD: Type = Type::Ref(9);
+/// `std.json`'s `Json`, its arrays' lists and its objects' maps
+/// (`rt_json_of.rs`'s tests).
+pub(crate) const JSON: Type = Type::Ref(10);
+pub(crate) const JSON_LIST: Type = Type::Ref(11);
+pub(crate) const JSON_MAP: Type = Type::Ref(12);
 
 fn field(name: &str, ty: Type) -> FieldShape {
     FieldShape {
@@ -35,7 +40,7 @@ fn field(name: &str, ty: Type) -> FieldShape {
 
 /// The types of S16's probe: `Word = Text(text: String) | Items(items:
 /// [Word])`, `Cmd {name: String, words: [Word], line: Int}`, lists, and
-/// `Shared<Cmd>`.
+/// `Shared<Cmd>`; and `Json`.
 /// The shape table is set once per process, so the crate's other tests
 /// that need shapes use this one too.
 pub(crate) fn set_shapes() {
@@ -75,6 +80,23 @@ pub(crate) fn set_shapes() {
             Shape::List(PAIR),
             Shape::List(Type::U8),
             Shape::Shared(CMD),
+            Shape::Union {
+                name: "Json".into(),
+                variants: vec![
+                    VariantShape {
+                        name: "Null".into(),
+                        fields: Vec::new(),
+                        value: None,
+                    },
+                    variant("Boolean", field("value", Type::Bool)),
+                    variant("Number", field("digits", STR)),
+                    variant("Text", field("text", STR)),
+                    variant("Array", field("items", JSON_LIST)),
+                    variant("Object", field("fields", JSON_MAP)),
+                ],
+            },
+            Shape::List(JSON),
+            Shape::Map(STR, JSON),
         ]);
     });
 }

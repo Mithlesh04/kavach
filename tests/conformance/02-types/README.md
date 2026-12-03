@@ -166,6 +166,7 @@ The tests are listed in two files, by section:
 | 2.12 | [json-comments-only-when-asked.kav](json-comments-only-when-asked.kav) | `json.parse(text, comments: true)` takes comments and trailing commas; plain `json.parse` refuses them. | runs |
 | 2.12 | [json-of-encodes-typed-values.kav](json-of-encodes-typed-values.kav) | `json.of` encodes records as objects, unions by variant name, optionals as `null`, and maps with text keys as objects. | runs |
 | 2.12 | [json-of-an-empty-list.kav](json-of-an-empty-list.kav) | `json.of([])` encodes an empty list literal as `[]`. | runs |
+| 2.12 | [json-of-a-dict-of-json-values.kav](json-of-a-dict-of-json-values.kav) | `json.of` of a dict of `Json` values keeps its fields in order, nested values and all; changing the dict after changes nothing in the `Json`. | runs |
 | 2.12, 2.11 | [json-secret-fields-are-written-hidden.kav](json-secret-fields-are-written-hidden.kav) | A `secret` field is written as `"<secret>"`, as `print` shows it. | runs |
 | 2.12 | [json-decode-into-records.kav](json-decode-into-records.kav) | `json.decode<T>` reads JSON straight into a typed value: missing fields take their default or `none`, and unions are read by variant name. | runs |
 | 2.12 | [json-decode-problems-say-where.kav](json-decode-problems-say-where.kav) | When JSON doesn't fit the type, decoding fails with `Invalid`, whose problems say where and what was expected; numbers must fit their type. | runs |
