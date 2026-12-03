@@ -152,7 +152,7 @@ impl Registry {
     /// Joins `socket` to this port, so its overlapped calls complete here.
     /// Whether a call that finishes at once skips the port (only for the
     /// system's own provider, decision 0159 point 8).
-    pub(super) fn join(&self, socket: RawSocket) -> io::Result<bool> {
+    pub(in crate::net) fn join(&self, socket: RawSocket) -> io::Result<bool> {
         // SAFETY: `socket` is open (the caller holds it), and the port
         // lives as long as the program.
         let r =

@@ -4,6 +4,8 @@
 
 //! The readiness queue's looks, and which events end them.
 
+#[cfg(windows)]
+use super::idle::take_events_via;
 use super::idle::{LOOK_AGAIN, LOOK_MISSES, take_events};
 use super::*;
 use std::time::{Duration, Instant};
@@ -88,4 +90,66 @@ fn a_connected_socket_wakes_only_its_reader() {
     server.write_all(b"x").unwrap();
     assert!(found_within_a_second(&p, &mut woken));
     assert_eq!(woken.len(), 1);
+}
+
+/// A socket joins the completion port of the worker that first reads on
+/// it (decision 0159); moved to another worker's queue after that, its
+/// completions still come on the first port, and still wake its task.
+#[cfg(windows)]
+#[test]
+fn a_socket_moved_after_its_first_read_still_wakes_its_task() {
+    use crate::net::iocp::Stream;
+    use std::io::{ErrorKind, Read, Write};
+    use std::os::windows::io::AsRawSocket;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let (first, second) = (make().unwrap(), make().unwrap());
+    let of = |n: usize| match n & WORKER_MASK {
+        0 => Some(&first),
+        1 => Some(&second),
+        _ => None,
+    };
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let ours = std::net::TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let (mut peer, _) = listener.accept().unwrap();
+    // On the first worker: its port, and a number on its queue.
+    first.registry.join(ours.as_raw_socket()).unwrap();
+    let mut s = Stream::from_std(ours);
+    let n = 1 << WORKER_BITS;
+    sockets(&first).insert(n, Entry::default());
+    assert!(first.registry.register(&mut s, n));
+    let read = s.read(&mut [0; 8]);
+    assert!(matches!(read, Err(e) if e.kind() == ErrorKind::WouldBlock));
+    // Moved to the second worker, as `move_here` does; its task waits.
+    assert!(first.registry.deregister(&mut s));
+    sockets(&first).remove(&n);
+    let m = 1 << WORKER_BITS | 1;
+    let woke = Arc::new(AtomicBool::new(false));
+    let flag = Arc::clone(&woke);
+    let waiter = Some((
+        Box::new(move || flag.store(true, Ordering::SeqCst)) as Waker,
+        Want::Read,
+    ));
+    let entry = Entry {
+        waiter,
+        ..Entry::default()
+    };
+    sockets(&second).insert(m, entry);
+    assert!(second.registry.register(&mut s, m));
+    peer.write_all(b"x").unwrap();
+    let mut woken = Vec::new();
+    let until = Instant::now() + Duration::from_secs(5);
+    while woken.is_empty() && Instant::now() < until {
+        let mut queue = first.queue.lock().unwrap();
+        let (queue, seen, _) = &mut *queue;
+        queue.wait(Some(Duration::from_millis(50)), seen).unwrap();
+        take_events_via(&first, seen, &mut woken, of);
+    }
+    assert_eq!(woken.len(), 1, "the completion woke the moved task");
+    woken.pop().unwrap()();
+    assert!(woke.load(Ordering::SeqCst));
+    assert_eq!(sockets(&second)[&m].reads, 1);
+    let mut got = [0; 8];
+    assert_eq!(s.read(&mut got).unwrap(), 1);
+    assert_eq!(got[0], b'x');
 }

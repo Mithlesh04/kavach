@@ -6,7 +6,8 @@
 //! it for a moment, then sleeps on it, and wakes the tasks its events
 //! are for; and ending such a wait early.
 
-use super::{Poller, Seen, Waker, Want, poller_on, sockets};
+use super::{Entry, Poller, Seen, Waker, Want, poller_of, poller_on, sockets};
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
@@ -126,30 +127,64 @@ pub(super) fn idle_unless(w: usize, timeout: Option<Duration>, done: Option<&Ato
 /// the tasks they are for to `woken`. Whether any woke a task, or ended
 /// the wait for another thread (`interrupt`).
 pub(super) fn take_events(p: &Poller, seen: &[Seen], woken: &mut Vec<Waker>) -> bool {
+    take_events_via(p, seen, woken, poller_of)
+}
+
+/// `take_events`, where `of` gives the poller a socket's number is on.
+/// On Windows a socket's completions come on the port it joined at its
+/// first read or write (decision 0159 point 10), and its number may be
+/// on another worker's queue by then (`move_here`): an event for a socket
+/// not on this queue counts on the queue its number is on, and wakes its
+/// task across threads. Never so with epoll and kqueue,
+/// where a socket that moves is taken off its first queue.
+pub(super) fn take_events_via<'q>(
+    p: &Poller,
+    seen: &[Seen],
+    woken: &mut Vec<Waker>,
+    of: impl Fn(usize) -> Option<&'q Poller>,
+) -> bool {
     if seen.is_empty() {
         return false;
     }
     let before = woken.len();
     let mut interrupted = false;
-    let mut all = sockets(p);
-    for e in seen {
-        interrupted |= e.n == 0;
-        let Some(entry) = all.get_mut(&e.n) else {
-            continue;
-        };
-        entry.events += 1;
-        entry.reads += u64::from(e.read);
-        entry.writes += u64::from(e.write);
-        let wanted = match entry.waiter.as_ref().map(|(_, w)| *w) {
-            Some(Want::Read) => e.read,
-            Some(Want::Write) => e.write,
-            _ => true,
-        };
-        if wanted && let Some((wake, _)) = entry.waiter.take() {
-            woken.push(wake);
+    let mut elsewhere = Vec::new();
+    {
+        let mut all = sockets(p);
+        for e in seen {
+            interrupted |= e.n == 0;
+            match of(e.n) {
+                Some(q) if !all.contains_key(&e.n) && e.n != 0 && !std::ptr::eq(q, p) => {
+                    elsewhere.push((q, e));
+                }
+                _ => count(&mut all, e, woken),
+            }
         }
     }
+    // After this queue's sockets are let go: one lock at a time.
+    for (q, e) in elsewhere {
+        count(&mut sockets(q), e, woken);
+    }
     interrupted || woken.len() > before
+}
+
+/// Counts event `e` on its socket in `all`, and adds the waker of the
+/// task waiting for it to `woken`.
+fn count(all: &mut HashMap<usize, Entry>, e: &Seen, woken: &mut Vec<Waker>) {
+    let Some(entry) = all.get_mut(&e.n) else {
+        return;
+    };
+    entry.events += 1;
+    entry.reads += u64::from(e.read);
+    entry.writes += u64::from(e.write);
+    let wanted = match entry.waiter.as_ref().map(|(_, w)| *w) {
+        Some(Want::Read) => e.read,
+        Some(Want::Write) => e.write,
+        _ => true,
+    };
+    if wanted && let Some((wake, _)) = entry.waiter.take() {
+        woken.push(wake);
+    }
 }
 
 /// Ends a wait on the queue now, so its thread looks again: an event

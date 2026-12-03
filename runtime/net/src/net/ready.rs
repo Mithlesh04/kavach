@@ -16,9 +16,10 @@ impl poller::Ready for Shared {
 
     fn on_event(&self, seen: u64, wake: poller::Waker) -> bool {
         // A socket that moved has a new count: `seen` is the old one's, so
-        // the caller tries again and notes the new count first.
+        // the caller tries again and notes the new count first. An event
+        // counted under the old number during the move is not lost then.
         self.token()
-            .is_some_and(|n| poller::wait(self.here(n), seen, wake))
+            .is_some_and(|n| self.here(n) == n && poller::wait(n, seen, wake))
     }
 
     fn waits(&self) -> poller::Waits {
@@ -34,7 +35,7 @@ impl poller::Ready for Shared {
 
     fn on_event_for(&self, seen: u64, want: poller::Want, wake: poller::Waker) -> bool {
         self.token()
-            .is_some_and(|n| poller::wait_for(self.here(n), seen, want, wake))
+            .is_some_and(|n| self.here(n) == n && poller::wait_for(n, seen, want, wake))
     }
 }
 

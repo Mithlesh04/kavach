@@ -143,8 +143,10 @@ impl Shared {
     /// cores (decision 0049), a socket made by one task and used by
     /// another (a connection accepted by `serve`, read by its handler)
     /// moves to the queue of the worker that waits on it, so its events
-    /// wake that worker directly. A TLS listener stays: its handshakes in
-    /// progress count under its number.
+    /// wake that worker directly (on Windows, only when it first read or
+    /// wrote there: its completions come on that port, `take_events_via`).
+    /// A TLS listener stays: its handshakes in progress count under its
+    /// number.
     fn here(&self, n: usize) -> usize {
         if poller::is_here(n) {
             return n;
