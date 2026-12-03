@@ -11,7 +11,7 @@
 | `math.trunc(x)` | The same: `x` with its digits after the point dropped, toward zero: `trunc(-2.7)` is `-2.0`, where `floor(-2.7)` is `-3.0` |
 | `math.sign(x)` | The same: `-1.0`, `0.0` or `1.0`, as `x` is below, at or above zero, as WGSL's `sign`: both zeros give `0.0`, and `NaN` gives `NaN` |
 | `math.copysign(x, y)` | The same: `x`'s size with `y`'s sign, a zero's sign too: `copysign(3.0, -0.0)` is `-3.0` |
-| `math.fma(a, b, c)` | The same: `a * b + c`, rounded once instead of twice, as the processor's fused multiply-add: `fma(0.1, 10.0, -1.0)` is `5.551115123125783e-17`, where `0.1 * 10.0 - 1.0` is `0.0`. The NaN watch (5.9) doesn't watch it yet |
+| `math.fma(a, b, c)` | The same: `a * b + c`, rounded once instead of twice, as the processor's fused multiply-add: `fma(0.1, 10.0, -1.0)` is `5.551115123125783e-17`, where `0.1 * 10.0 - 1.0` is `0.0` |
 | `math.to_radians(x)`, `math.to_degrees(x)` | The same: an angle in degrees as radians, and back, by one multiplication by `pi / 180` or `180 / pi`: `to_degrees(math.pi)` is `180.0` |
 | `math.sin(x)`, `math.cos(x)`, `math.tan(x)` | The same, for an angle `x` in radians: `math.sin(math.pi / 2.0)` is `1.0` |
 | `math.asin(x)`, `math.acos(x)`, `math.atan(x)` | The same: the angle, in radians, whose sine, cosine or tangent is `x`; `asin` and `acos` of a number past -1 to 1 is `NaN` |

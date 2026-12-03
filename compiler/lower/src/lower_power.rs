@@ -78,6 +78,22 @@ impl Lowerer<'_> {
         }
     }
 
+    /// `math.fma(a, b, c)` (spec 14.5): `MathFma` of the three as `Float`s,
+    /// and 1 when they are `Float32`s, which the runtime rounds to once.
+    pub(crate) fn fma(&mut self, values: Vec<ir::Expr>, ty: Type, line: u32) -> ir::Expr {
+        let at = |kind, ty| ir::Expr { kind, ty, line };
+        let mut wide: Vec<_> = values
+            .into_iter()
+            .map(|v| at(K::Convert(Box::new(v), false), Type::F64))
+            .collect();
+        wide.push(at(K::Int(i128::from(ty == Type::F32)), Type::I64));
+        let r = at(K::Rt(RtOp::MathFma, wide), Type::F64);
+        match ty {
+            Type::F32 => at(K::Convert(Box::new(r), false), Type::F32),
+            _ => r,
+        }
+    }
+
     /// `x.is_nan()`, `x.is_finite()` and `x.is_infinite()` (spec 14.2), as
     /// compares with no call: `NaN` is the one value not equal to itself,
     /// and `x - x` is `NaN` exactly when `x` is `NaN` or an infinity.

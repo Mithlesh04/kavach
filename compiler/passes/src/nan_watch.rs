@@ -10,8 +10,10 @@
 use kavach_kir::RtOp;
 use kavach_kir::ir::{BinOp, Expr, ExprKind, Function, Type};
 
-/// The operators watched. `NanWatch`'s third operand is `-1 - place`
-/// here, `-11 - place` on `Float32`s, or a `std.math` op's code.
+/// The operators watched. `NanWatch`'s fourth operand is `-1 - place`
+/// here, `-11 - place` on `Float32`s, or a `std.math` op's code, with
+/// `1 << 16` added for an `fma` of `Float32`s; its first three are the
+/// operation's operands.
 pub const WATCHED: [BinOp; 5] = [BinOp::Add, BinOp::Sub, BinOp::Mul, BinOp::Div, BinOp::Rem];
 
 /// Watches `f`'s float operations on lines before `std_from`, the first
@@ -34,8 +36,10 @@ fn watch(e: &mut Expr) {
             let narrow = if e.ty == Type::F32 { 10 } else { 0 };
             -1 - narrow - place as i128
         }
-        ExprKind::Rt(op, args) if e.ty == Type::F64 && is_math(*op) && args.len() <= 2 => {
-            i128::from(op.code())
+        ExprKind::Rt(op, args) if e.ty == Type::F64 && is_math(*op) => {
+            // `fma`'s fourth operand is 1 for `Float32`s (`lower_power.rs`).
+            let narrow = matches!(args.get(3).map(|a| &a.kind), Some(ExprKind::Int(1)));
+            i128::from(op.code()) + if narrow { 1 << 16 } else { 0 }
         }
         _ => return,
     };
@@ -45,21 +49,21 @@ fn watch(e: &mut Expr) {
         ty: Type::I64,
         line,
     };
-    let (a, b) = match std::mem::replace(&mut e.kind, ExprKind::None) {
-        ExprKind::Binary(_, a, b) => (*a, *b),
-        ExprKind::Rt(_, args) => {
-            let mut args = args.into_iter();
-            let a = args.next().unwrap_or_else(|| int(0));
-            (a, args.next().unwrap_or_else(|| int(0)))
-        }
+    let mut args = match std::mem::replace(&mut e.kind, ExprKind::None) {
+        ExprKind::Binary(_, a, b) => vec![*a, *b],
+        ExprKind::Rt(_, args) => args,
         _ => unreachable!("matched above"),
     };
-    e.kind = ExprKind::Rt(RtOp::NanWatch, vec![a, b, int(what)]);
+    // `fma`'s fourth operand, a constant, is in `what` now.
+    args.truncate(3);
+    args.resize_with(3, || int(0));
+    args.push(int(what));
+    e.kind = ExprKind::Rt(RtOp::NanWatch, args);
 }
 
-/// `std.math`'s functions of floats (14.5).
+/// `std.math`'s functions of floats (14.5), `round(x, places)` too.
 fn is_math(op: RtOp) -> bool {
-    format!("{op:?}").starts_with("Math")
+    op == RtOp::FloatRoundTo || format!("{op:?}").starts_with("Math")
 }
 
 #[cfg(test)]
@@ -70,7 +74,12 @@ mod tests {
         Expr { kind, ty, line: 3 }
     }
 
-    /// Float operators and `std.math` calls go through the runtime; other
+    fn int(n: i128) -> Expr {
+        float(ExprKind::Int(n), Type::I64)
+    }
+
+    /// Float operators and `std.math` calls go through the runtime, with
+    /// four operands; other
     /// operations, and the standard library's lines, stay as they are.
     #[test]
     fn only_float_operations_of_the_program_are_watched() {
@@ -90,6 +99,22 @@ mod tests {
                 float(ExprKind::Rt(RtOp::MathSqrt, vec![*x()]), Type::F64),
                 10,
                 Some(RtOp::MathSqrt.code() as i128),
+            ),
+            (
+                float(
+                    ExprKind::Rt(RtOp::MathFma, vec![*x(), *x(), *x(), int(1)]),
+                    Type::F64,
+                ),
+                10,
+                Some(RtOp::MathFma.code() as i128 + (1 << 16)),
+            ),
+            (
+                float(
+                    ExprKind::Rt(RtOp::FloatRoundTo, vec![*x(), int(2), int(0)]),
+                    Type::F64,
+                ),
+                10,
+                Some(RtOp::FloatRoundTo.code() as i128),
             ),
             (
                 float(ExprKind::Binary(BinOp::Lt, x(), x()), Type::Bool),
@@ -127,7 +152,7 @@ mod tests {
                 unreachable!()
             };
             let got = match &e.kind {
-                ExprKind::Rt(RtOp::NanWatch, args) => match args[2].kind {
+                ExprKind::Rt(RtOp::NanWatch, args) => match args[3].kind {
                     ExprKind::Int(n) => Some(n),
                     _ => None,
                 },

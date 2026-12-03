@@ -43,6 +43,12 @@ impl<'p> Body<'p> {
                 RtOp::MathFma => "fma",
                 _ => return None,
             };
+            // `fma`'s last operand says whether it is of `Float32`s
+            // (`lower_power.rs`); in a kernel, it is.
+            let args = match op {
+                RtOp::MathFma => args.get(..3).unwrap_or(&args[..]),
+                _ => &args[..],
+            };
             let mut vals = Vec::new();
             for a in args {
                 let K::Convert(inner, _) = &a.kind else {

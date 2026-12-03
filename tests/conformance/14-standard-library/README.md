@@ -261,6 +261,7 @@ The tests are listed in five files, by area:
 | 14.5 | [math-round-to-negative-places-panics.kav](math-round-to-negative-places-panics.kav) | `math.round(x, places)` with `places` below 0 panics, as `d.round(places)` does. | panic |
 | 14.5 | [math-trunc-sign-and-copysign.kav](math-trunc-sign-and-copysign.kav) | `math.trunc` drops the digits after the point toward zero; `math.sign` gives -1, 0 or 1 (0 for both zeros, `NaN` for `NaN`); `math.copysign(x, y)` gives `x` with `y`'s sign. | runs |
 | 14.5 | [math-fma-rounds-once.kav](math-fma-rounds-once.kav) | `math.fma(a, b, c)` is `a * b + c` rounded once, not twice. | runs |
+| 14.5 | [math-fma-of-float32-rounds-once.kav](math-fma-of-float32-rounds-once.kav) | `math.fma(a, b, c)` of `Float32`s is `a * b + c` rounded once to a `Float32`, not first to a `Float`. | runs |
 | 14.5 | [math-degrees-and-radians.kav](math-degrees-and-radians.kav) | `math.to_radians` and `math.to_degrees` turn degrees into radians and back, by one multiplication. | runs |
 | 14.5 | [math-isqrt-comb-and-perm.kav](math-isqrt-comb-and-perm.kav) | `math.isqrt(n)` is the whole square root; `math.comb(n, k)` and `math.perm(n, k)` count the ways to choose `k` of `n` things without and with their order, 0 when `k` is above `n`. | runs |
 | 14.5 | [math-comb-and-perm-past-int-are-none.kav](math-comb-and-perm-past-int-are-none.kav) | `math.comb(n, k)` and `math.perm(n, k)` are `none` when the result doesn't fit in `Int`. | runs |

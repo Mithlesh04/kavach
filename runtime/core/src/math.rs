@@ -182,6 +182,12 @@ pub fn fma(a: f64, b: f64, c: f64) -> f64 {
     libm::fma(a, b, c)
 }
 
+/// `a * b + c` of `Float32`s, rounded once: not worked out as a `Float`
+/// and rounded again, which can miss by one unit.
+pub fn fma32(a: f32, b: f32, c: f32) -> f32 {
+    libm::fmaf(a, b, c)
+}
+
 /// Function `name` of `FUNCTIONS` of `x` (and `y`), or `None`.
 pub fn function(name: &str, x: f64, y: f64) -> Option<f64> {
     let (_, f) = FUNCTIONS.iter().find(|(n, _)| *n == name)?;
@@ -191,14 +197,30 @@ pub fn function(name: &str, x: f64, y: f64) -> Option<f64> {
 /// The NaN watch's panic for an operator of `Float`s, or of `Float32`s
 /// when `narrow` (spec 5.9): `NaN watch: 0.0 / 0.0 gives NaN`.
 pub fn nan_watch_op(x: f64, op: &str, y: f64, narrow: bool) -> String {
-    let show = |v: f64| {
-        if narrow {
-            crate::format_float32(v as f32)
-        } else {
-            crate::format_float(v)
-        }
-    };
-    format!("NaN watch: {} {op} {} gives NaN", show(x), show(y))
+    let (x, y) = (shown(x, narrow), shown(y, narrow));
+    format!("NaN watch: {x} {op} {y} gives NaN")
+}
+
+/// `v` as a `Float32` shows when `narrow`, or else as a `Float`.
+fn shown(v: f64, narrow: bool) -> String {
+    if narrow {
+        crate::format_float32(v as f32)
+    } else {
+        crate::format_float(v)
+    }
+}
+
+/// The NaN watch's panic for `math.fma(a, b, c)`, of `Float32`s when
+/// `narrow` (spec 5.9).
+pub fn nan_watch_fma(a: f64, b: f64, c: f64, narrow: bool) -> String {
+    let [a, b, c] = [a, b, c].map(|v| shown(v, narrow));
+    format!("NaN watch: math.fma({a}, {b}, {c}) gives NaN")
+}
+
+/// The NaN watch's panic for `math.round(x, places)` (spec 5.9).
+pub fn nan_watch_round(x: f64, places: i64) -> String {
+    let x = crate::format_float(x);
+    format!("NaN watch: math.round({x}, {places}) gives NaN")
 }
 
 /// The NaN watch's panic for `math.name(x)`, or `(x, y)` for the
@@ -236,10 +258,33 @@ mod tests {
                 nan_watch_call("remainder", 1.0, 0.0),
                 "math.remainder(1.0, 0.0)",
             ),
+            (
+                nan_watch_fma(f64::INFINITY, 0.0, 1.0, false),
+                "math.fma(inf, 0.0, 1.0)",
+            ),
+            (
+                nan_watch_fma(0.1f32 as f64, f64::INFINITY, -f64::INFINITY, true),
+                "math.fma(0.1, inf, -inf)",
+            ),
+            (nan_watch_round(f64::NAN, 2), "math.round(NaN, 2)"),
         ];
         for (got, what) in cases {
             assert_eq!(got, format!("NaN watch: {what} gives NaN"));
         }
+    }
+
+    /// A `Float32` `fma` rounds once. Worked out as a `Float`, `a * b + c`
+    /// below is `1 + 2^-23 + 2^-24` (a quarter unit dropped), exactly
+    /// between two `Float32`s, and rounding again gives the even one,
+    /// `1 + 2^-22`; the exact value is a little below that halfway point.
+    #[test]
+    fn a_float32_fma_rounds_once() {
+        let (s, e) = (2f32.powi(-12), 2f32.powi(-15));
+        let (a, b) = (s * (1.0 + e), s * (1.0 - e));
+        let c = 1.0 + 2f32.powi(-23);
+        let twice = fma(f64::from(a), f64::from(b), f64::from(c)) as f32;
+        assert_eq!(twice, 1.0 + 2f32.powi(-22));
+        assert_eq!(fma32(a, b, c), c);
     }
 
     /// musl's results, which every system now gives: `sin(1e22)` needs

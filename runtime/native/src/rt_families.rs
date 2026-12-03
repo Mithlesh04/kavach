@@ -183,7 +183,7 @@ crate::rt_data::entry!(kv_rt_numbers, |op, a, b, c, code, line| {
         }
         op if crate::rt_math::takes(op) => crate::rt_math::float_op(op, a, b),
         RtOp::MathFma | RtOp::FloatRoundTo | RtOp::IntBitCount => {
-            crate::rt_math::more(op, a, b, c, line)
+            crate::rt_math::more(op, a, b, c, code, line)
         }
         RtOp::WrappingAdd
         | RtOp::WrappingSub

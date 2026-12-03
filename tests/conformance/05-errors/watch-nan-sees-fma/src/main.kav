@@ -1,0 +1,12 @@
+// Rule: With `[run] watch_nan = true`, a `math.fma(a, b, c)` that gives `NaN` panics, naming the call and its three operands.
+// Spec: 5.9, 14.5
+// expect output: 1.0
+// expect panic: NaN watch: math.fma(inf, 0.0, 1.0) gives NaN
+
+use std.math
+
+fn main() {
+    for a in [2.0, math.inf] {
+        print(math.fma(a, 0.0, 1.0))
+    }
+}

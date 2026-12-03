@@ -10,24 +10,38 @@ use crate::rt::panic_with;
 use kavach_kir::RtOp;
 use kavach_runtime_core::math;
 
-crate::rt_data::entry!(kv_rt_nan, |_op, a, b, c, code, line| {
-    watched(a, b, c, code, line)
+crate::rt_data::entry!(kv_rt_nan, |_op, a, b, c, what, line| {
+    watched(a, b, c, what, line)
 });
 
-/// Operation `c` of `a` and `b` (bits; `compiler/passes/src/nan_watch.rs`
-/// says how `c` names it), the same as native code works it out.
-fn watched(a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
-    if c >= 0 {
-        let op = RtOp::ALL[c as usize];
-        let got = crate::rt_std::std_op(op, a, b, code, line);
-        if f64::from_bits(got as u64).is_nan() {
-            let name = math_name(op);
-            let message = math::nan_watch_call(&name, float(a), float(b));
+/// Operation `what` of `a`, `b` and `c` (bits;
+/// `compiler/passes/src/nan_watch.rs` says how `what` names it), the same
+/// as native code works it out.
+fn watched(a: i64, b: i64, c: i64, what: i64, line: i32) -> i64 {
+    if what >= 0 {
+        // `1 << 16` added: a `Float32` `fma`.
+        let narrow = what >= 1 << 16;
+        let op = RtOp::ALL[(what % (1 << 16)) as usize];
+        let got = match op {
+            RtOp::MathFma | RtOp::FloatRoundTo => {
+                crate::rt_math::more(op, a, b, c, i64::from(narrow), line)
+            }
+            _ => crate::rt_math::float_op(op, a, b),
+        };
+        if float(got).is_nan() {
+            let message = match op {
+                RtOp::MathFma => math::nan_watch_fma(float(a), float(b), float(c), narrow),
+                RtOp::FloatRoundTo => math::nan_watch_round(float(a), b),
+                _ => math::nan_watch_call(&math_name(op), float(a), float(b)),
+            };
             panic_with(&message, line);
         }
         return got;
     }
-    let (narrow, place) = (c <= -11, if c <= -11 { -11 - c } else { -1 - c });
+    let (narrow, place) = (
+        what <= -11,
+        if what <= -11 { -11 - what } else { -1 - what },
+    );
     let symbol = ["+", "-", "*", "/", "%"][place as usize];
     let (got, x, y) = if narrow {
         let (x, y) = (f32::from_bits(a as u32), f32::from_bits(b as u32));

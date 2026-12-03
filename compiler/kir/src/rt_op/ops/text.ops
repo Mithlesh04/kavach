@@ -242,7 +242,8 @@ MathToRadians,
     math.to_radians(x: F) -> F
 MathToDegrees,
     math.to_degrees(x: F) -> F
-/// `math.fma(a, b, c)` (spec 14.5) on `Float`s: `a * b + c` rounded once.
+/// `math.fma(a, b, c)` (spec 14.5): `a * b + c` of `Float`s rounded once,
+/// and a fourth operand, 1 when they are `Float32`s, rounded to once.
 MathFma,
     math.fma(a: F, b: F, c: F) -> F
 /// `math.round(x, places)` (spec 14.5): `x` as a `Float`, the places, and

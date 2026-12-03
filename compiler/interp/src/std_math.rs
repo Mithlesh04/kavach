@@ -29,16 +29,31 @@ impl<'a> Interp<'a> {
             false => Value::Float(v),
         };
         match name {
-            "fma" => return Ok(float(math::fma(wide(0), wide(1), wide(2)))),
+            // Of `Float32`s, rounded once to a `Float32` (spec 14.5).
+            "fma" => {
+                let (a, b, c) = (wide(0), wide(1), wide(2));
+                let v = match narrow {
+                    true => f64::from(math::fma32(a as f32, b as f32, c as f32)),
+                    false => math::fma(a, b, c),
+                };
+                if v.is_nan() {
+                    self.watch_nan(math::nan_watch_fma(a, b, c, narrow), span)?;
+                }
+                return Ok(float(v));
+            }
             "round" => {
                 let places = match args.get(1) {
                     Some(Value::Int(n, _)) => i64::try_from(*n).unwrap_or(i64::MAX),
                     _ => 0,
                 };
-                return match math::round_to(wide(0), places, narrow) {
-                    Ok(v) => Ok(float(v)),
-                    Err(message) => Err(self.panic(message, span)),
+                let v = match math::round_to(wide(0), places, narrow) {
+                    Ok(v) => v,
+                    Err(message) => return Err(self.panic(message, span)),
                 };
+                if v.is_nan() {
+                    self.watch_nan(math::nan_watch_round(wide(0), places), span)?;
+                }
+                return Ok(float(v));
             }
             _ => {}
         }

@@ -95,6 +95,12 @@ impl<'a> Lowerer<'a> {
                 let places = self.expr(&args[1].value)?;
                 return Ok(self.round_to(x, places, ty, line));
             }
+            // `math.fma(a, b, c)`: of `Float32`s, rounded once (14.5).
+            ("math", "fma") if args.len() == 3 => {
+                let values = args.iter().map(|a| self.expr(&a.value));
+                let values = values.collect::<Lowered<Vec<_>>>()?;
+                return Ok(self.fma(values, ty, line));
+            }
             _ if simple.is_some() => simple.expect("just checked"),
             ("net", "connect_tls" | "listen_tls" | "connect_quic" | "listen_quic") => {
                 return self.tls_call(name, args, ty, line, span);

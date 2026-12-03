@@ -1,0 +1,12 @@
+// Rule: With `[run] watch_nan = true`, a `math.round(x, places)` that gives `NaN` panics, naming the call and its places.
+// Spec: 5.9, 14.5
+// expect output: 2.67
+// expect panic: NaN watch: math.round(NaN, 2) gives NaN
+
+use std.math
+
+fn main() {
+    for x in [2.675, math.nan] {
+        print(math.round(x, 2))
+    }
+}

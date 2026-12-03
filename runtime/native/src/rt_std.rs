@@ -120,10 +120,6 @@ fn journaled(call: &str, now: i64, line: i32) -> i64 {
 }
 
 pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
-    // `std.math`'s functions of floats, for the NaN watch (5.9).
-    if crate::rt_math::takes(op) {
-        return crate::rt_math::float_op(op, a, b);
-    }
     // Files, the terminal and leaving are effects other tasks could see.
     let effect = !matches!(
         op,
