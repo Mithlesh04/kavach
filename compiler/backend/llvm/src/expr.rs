@@ -318,9 +318,8 @@ impl FnEmit<'_> {
                 args,
             ) => self.par_for(*op, args),
             ExprKind::Rt(op, args) => {
-                let mut slots = self.operands(args);
-                slots.resize(3, "0".into());
-                let slot = self.rt_op(*op, &slots[0], &slots[1], &slots[2], e.ty, e.line);
+                let slots = self.operands(args);
+                let slot = self.rt_op_slots(*op, slots, e.ty, e.line);
                 (e.ty != Type::Unit).then(|| self.unpack(&slot, e.ty))
             }
             ExprKind::Unary(op, x) => {

@@ -267,6 +267,18 @@ ViewOwn,
 /// (owned), and `insert(b, c)` (`c` the text, owned) or `remove(b, c)`.
 BuilderInsert,
 BuilderRemove,
+/// A view's slice with a `#` or a step, `v[a:b:step]` (spec 2.18): the
+/// view in `a` (owned) and the slice's words in `b`, as `StrSlicePart`; a
+/// view of the same string unless the step is other than 1.
+ViewSlicePart,
+/// `b.replace(start, end, text)` (spec 2.18), moving the text after it
+/// once: the builder in `a` (owned), `start` and `end` in `b` and `c`, and
+/// the text (owned) as a fourth operand, which the backends pass where the
+/// type's code goes: the runtime takes the type from the builder.
+BuilderReplace,
+/// `TextBuilder.capacity(n)` (spec 2.18): an empty builder with room for
+/// `a` bytes, clamped to `0..=2^30` as in the interpreter.
+BuilderRoom,
 // Lowered without an op of their own (`compiler/lower/src/lower_std.rs`,
 // `lower_ops.rs`): a float's checks and `fract`, and `Bool`'s bit
 // operators' methods, `and`, `or` and `not` (spec 2.16).

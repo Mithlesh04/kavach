@@ -418,7 +418,9 @@ pub enum ExprKind {
     /// check of its own (made by `jam.rs`).
     InRange(Box<Expr>, Box<Expr>),
     /// A built-in method of text, lists, maps, `Shared` or integers, with
-    /// up to three operands.
+    /// up to three operands, or four for an op whose runtime takes its
+    /// result's type from its first (`RtOp::BuilderReplace`): the fourth
+    /// goes where the type's code would.
     Rt(RtOp, Vec<Expr>),
     /// `Int(text)` and friends: can fail, so only inside `LetResult`.
     Parse(Box<Expr>),

@@ -1,4 +1,4 @@
-// Rule: A view of long text behaves as one of short text: it shows, compares and orders by its text; its slices, trims, splits and lines are views counting from its own start; it keeps its string alive; and a task or builder given it gets its text.
+// Rule: A view of long text behaves as one of short text: it shows, compares and orders by its text; its slices (with `#` and steps too), trims, splits and lines are views counting from its own start; it keeps its string alive; and a task or builder given it gets its text.
 // Spec: 2.18
 // expect output: QUICK BROWN FOX JUMPS OVER THE LAZY
 // expect output: ["alpha beta gamma delta epsilon zeta", "eta theta iota kappa lambda mu nu", "xi omicron pi rho sigma tau upsilon"]
@@ -9,6 +9,9 @@
 // expect output: THIRD LINE, WITH SPACES AROUND IT
 // expect output: FIRST! line of the text that is long lin
 // expect output: 33
+// expect output: [ nu, xi omicron pi rho sigma tau upsilon] [ nu, xi omicron pi rho sigma tau up] [ nu, xi omicron pi rho sigma tau upsilon]
+// expect output: [nolispu uat ] [lh e] true
+// expect output: [hat is long enough to be a view, ünïcödé] [ünïcödé text that is long enough to be a view] 45
 
 fn long_part() -> StrView {
     const s = "the quick brown fox jumps over the lazy dog".upper()
@@ -41,4 +44,9 @@ fn main() ! Error {
     b.remove(40, 99)
     print(b.to_string())
     print(third.to_string().len())
+    const v = row.view()
+    print(`[{v[#40:]}] [{v[#40:#5]}] [{v[4:][#40:]}]`)
+    print(`[{v[::-1][:12]}] [{v[1:9:2]}] {v[#40::1] == v[#40:]}`)
+    const w = "ünïcödé text that is long enough to be a view, ünïcödé".view()
+    print(`[{w[#40:]}] [{w[:#9]}] {w[:#9].len()}`)
 }

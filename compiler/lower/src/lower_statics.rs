@@ -4,8 +4,8 @@
 
 //! Calls through a built-in type's name: `Set.of(…)`, `List.capacity(n)`,
 //! `Map.capacity(n)`, `Set.capacity(n)` (spec 2.2), `Ptr.from_int(n)` and
-//! `Ptr.at(n)` (6.4, 6.5), `Bytes.of<T>(…)` (spec 2.13) and
-//! `Float.from_bits(n)`.
+//! `Ptr.at(n)` (6.4, 6.5), `Bytes.of<T>(…)` (spec 2.13),
+//! `TextBuilder.capacity(n)` (2.18) and `Float.from_bits(n)`.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
@@ -40,13 +40,16 @@ impl<'a> Lowerer<'a> {
                 .map(|n| ir::Expr { ty, ..n }),
             ("Bytes", "of") => self.bytes_of(args, ty, line),
             ("Bytes", "of_list") => self.bytes_of_list(args, ty, line),
-            // `TextBuilder.capacity(n)` (spec 2.18): empty text, which
-            // grows as it is pushed onto.
-            ("TextBuilder", "capacity") if builtin => Ok(ir::Expr {
-                kind: K::Str(String::new()),
-                ty,
-                line,
-            }),
+            // `TextBuilder.capacity(n)` (spec 2.18): empty text with room
+            // for `n` bytes.
+            ("TextBuilder", "capacity") if builtin => self
+                .first_arg(args, "`TextBuilder.capacity()`", span)
+                .and_then(|n| self.coerce(n, Type::I64))
+                .map(|n| ir::Expr {
+                    kind: K::Rt(RtOp::BuilderRoom, vec![n]),
+                    ty,
+                    line,
+                }),
             ("Float", "from_bits") => self.expr(&args[0].value).map(|bits| ir::Expr {
                 kind: K::Rt(RtOp::FloatFromBits, vec![bits]),
                 ty,

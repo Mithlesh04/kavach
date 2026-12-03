@@ -5,8 +5,8 @@
 //! Text views and builders (spec 2.18). Both are text in native code: a
 //! view's slices, `trim`s, `split` and `lines` give views of its string
 //! (`runtime/native/src/rt_views.rs`), and a builder is a `String` that
-//! `push` (`kv_concat`), `insert` and `remove` change in place while it
-//! has one holder (spec 6.1). `replace` is a `remove`, then an `insert`.
+//! `push` (`kv_concat`), `insert`, `remove` and `replace` change in place
+//! while it has one holder (spec 6.1).
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
@@ -79,9 +79,9 @@ impl<'a> Lowerer<'a> {
     }
 
     /// `b.insert(at, t)`, `b.replace(start, end, t)`, `b.remove(start,
-    /// end)`, `b.clear()`, changing the builder in place: a `replace` is
-    /// a `remove`, then an `insert` at its start. A `start` after `end`
-    /// panics (a contract).
+    /// end)`, `b.clear()`, changing the builder in place: a `replace`
+    /// moves the text after it once. A `start` after `end` panics (a
+    /// contract).
     fn spliced(&mut self, name: &str, v: Vec<ir::Expr>, line: u32) -> ir::Expr {
         let text = self.str_type();
         let int = |n: i128| ir::Expr {
@@ -132,14 +132,14 @@ impl<'a> Lowerer<'a> {
             message: format!("contract failed: `{name}` starts after its end"),
             line,
         });
-        let args = vec![read(self, b), read(self, start), read(self, end)];
-        let mut value = rt(RtOp::BuilderRemove, args);
-        if name == "replace" {
-            value = rt(
-                RtOp::BuilderInsert,
-                vec![value, read(self, start), next("a part")],
-            );
-        }
+        let mut args = vec![read(self, b), read(self, start), read(self, end)];
+        let op = if name == "replace" {
+            args.push(next("a part"));
+            RtOp::BuilderReplace
+        } else {
+            RtOp::BuilderRemove
+        };
+        let value = rt(op, args);
         self.at(
             K::Block(Block {
                 stmts,

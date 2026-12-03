@@ -7,6 +7,8 @@
 // expect output: ab! true 0
 // expect output: 0
 // expect output: héllo
+// expect output: « long ÉNOUGH-ER text for a builder, long enough text for a builder, long enough text for a builder, lend
+// expect output: 105 128 long enough
 
 fn main() {
     let out = TextBuilder()
@@ -34,4 +36,14 @@ fn main() {
     d.push("hllo")
     d.insert(1, "é")
     print(d.to_string())
+    let e = TextBuilder.capacity(200)
+    for _ in 0..4 {
+        e.push("long enough text for a builder, ")
+    }
+    const kept = e.view()
+    e.replace(5, 11, "ÉNOUGH-ER")
+    e.replace(100, 999, "end")
+    e.replace(0, 0, "« ")
+    print(e.to_string())
+    print(`{e.len()} {kept.len()} {kept[:11]}`)
 }

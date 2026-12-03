@@ -104,6 +104,11 @@ impl<'a> Lowerer<'a> {
         line: u32,
     ) -> Lowered<ir::Expr> {
         let b = self.expr(base)?;
+        // A view's slice is a view of the same string (spec 2.18).
+        let view = matches!(
+            self.c.expr_types.get(&(base.span.start, base.span.end)),
+            Some(kavach_checker::Ty::Builtin("StrView", _))
+        );
         // `s[a:b]` with no step and no `#`: the ends alone, no list.
         if let (
             Some(Shape::Str),
@@ -133,11 +138,6 @@ impl<'a> Lowerer<'a> {
             }
             let mut args = vec![b];
             args.extend(ends);
-            // A view's slice is a view of the same string (spec 2.18).
-            let view = matches!(
-                self.c.expr_types.get(&(base.span.start, base.span.end)),
-                Some(kavach_checker::Ty::Builtin("StrView", _))
-            );
             let op = if view {
                 RtOp::ViewPart
             } else {
@@ -147,6 +147,7 @@ impl<'a> Lowerer<'a> {
         }
         let op = match self.shapes.shape(b.ty) {
             Some(Shape::List(_)) => RtOp::ListSlicePart,
+            Some(Shape::Str) if view => RtOp::ViewSlicePart,
             Some(Shape::Str) => RtOp::StrSlicePart,
             Some(Shape::Bytes) => RtOp::BytesSlicePart,
             _ => return Err(self.unsupported("slicing this", base.span)),
@@ -305,6 +306,22 @@ mod tests {
             let ops = ops(&src);
             assert_eq!(ops.contains(&RtOp::StrSliceRange), range, "{slice}");
             assert_eq!(ops.contains(&RtOp::StrSlicePart), !range, "{slice}");
+        }
+    }
+
+    /// A view's slice is a view's op, with a `#` or a step too (spec 2.18).
+    #[test]
+    fn a_views_slice_stays_a_view() {
+        for (slice, op) in [
+            ("v[1:2]", RtOp::ViewPart),
+            ("v[#2:]", RtOp::ViewSlicePart),
+            ("v[:#1]", RtOp::ViewSlicePart),
+            ("v[::2]", RtOp::ViewSlicePart),
+        ] {
+            let src = format!(
+                "use std.cli\n\nfn main() {{\n    const v = `x{{cli.args().len()}}yz`.view()\n    print({slice})\n}}\n"
+            );
+            assert!(ops(&src).contains(&op), "{slice}");
         }
     }
 }

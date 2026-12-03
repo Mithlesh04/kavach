@@ -30,7 +30,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_errors.rs` | `context` and the error of a failed `parse` |
 | `src/rt_text.rs` | More methods of text and lists: `replace`, `sort`, `join`, … (spec 14.2) |
 | `src/rt_text_methods.rs` | Text methods from `runtime/core`: `capitalize`, `title`, `words`, padding and the rest (spec 14.2), an entry of their own |
-| `src/rt_views.rs` | Text views and builders (spec 2.18), an entry of their own: a long `StrView` is its string's object and a byte range (`Data::View`), with nothing copied; a builder's `insert` and `remove` change it in place |
+| `src/rt_views.rs` | Text views and builders (spec 2.18), an entry of their own: a long `StrView` is its string's object and a byte range (`Data::View`), with nothing copied, as are its slices with `#`; a builder's `insert`, `remove` and `replace` change it in place, and `TextBuilder.capacity(n)` makes its room at once |
 | `src/rt_std.rs` | `std.fs` (atomic writes), `std.time`, `std.math`, `std.io`, `std.cli` |
 | `src/rt_fine_clock.rs` | `time.monotonic_ns` (spec 14.4): the CPU's time-stamp counter where it runs at a steady rate, measured once against the system's clock; the system's clock elsewhere |
 | `src/rt_memory.rs` | The global allocator: an allocation the system refuses is a panic, `panic: out of memory` with exit code 101 (spec 5.6), not Rust's abort |

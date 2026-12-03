@@ -359,9 +359,9 @@ impl FnGen<'_, '_> {
         Some(v)
     }
 
-    /// A built-in method on slots `a` and `b`, giving a value of type `ty`.
-    /// A built-in method on slot `a` and the values of `rest` (up to two
-    /// more), giving a value of type `ty`.
+    /// A built-in method on slot `a` and the values of `rest` (up to three
+    /// more), giving a value of type `ty`. A fourth operand goes where the
+    /// type's code would (`RtOp::BuilderReplace`).
     pub(crate) fn rt_call(
         &mut self,
         op: RtOp,
@@ -373,6 +373,11 @@ impl FnGen<'_, '_> {
         let mut slots = rest.iter().map(|x| self.slot_of(x)).collect::<Vec<_>>();
         while slots.len() < 2 {
             slots.push(self.int(types::I64, 0));
+        }
+        if let Some(&d) = slots.get(2) {
+            let (code, at) = (self.int(types::I64, op.code()), self.i32(line as i64));
+            let slot = self.call_rt(op.entry(), &[code, a, slots[0], slots[1], d, at])[0];
+            return self.unpack(slot, ty);
         }
         self.rt_slots(op, a, slots[0], slots[1], ty, line)
     }

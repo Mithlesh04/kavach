@@ -257,12 +257,27 @@ impl FnEmit<'_> {
         ty: Type,
         line: u32,
     ) -> String {
+        self.rt_op_slots(op, vec![a.into(), b.into(), c.into()], ty, line)
+    }
+
+    /// A built-in method on up to four operands' slots. A fourth goes
+    /// where the type's code would (`RtOp::BuilderReplace`).
+    pub(crate) fn rt_op_slots(
+        &mut self,
+        op: kavach_kir::RtOp,
+        mut slots: Vec<String>,
+        ty: Type,
+        line: u32,
+    ) -> String {
+        let code = slots.get(3).cloned().unwrap_or_else(|| Self::code(ty));
+        slots.resize(3, "0".into());
+        let [a, b, c]: [String; 3] = slots.try_into().unwrap_or_default();
         let args = [
             ("i64", op.code().to_string()),
-            ("i64", a.to_string()),
-            ("i64", b.to_string()),
-            ("i64", c.to_string()),
-            ("i64", Self::code(ty)),
+            ("i64", a),
+            ("i64", b),
+            ("i64", c),
+            ("i64", code),
             ("i32", line.to_string()),
         ];
         // Called with no unwind edge when it can't panic (decision 0160).
