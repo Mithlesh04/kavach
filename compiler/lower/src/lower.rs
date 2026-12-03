@@ -30,8 +30,8 @@ pub(crate) struct Lowerer<'a> {
     /// The lines of `on cores` loops (spec 4.9): only these are spread
     /// over cores (`par.rs`).
     pub(crate) on_cores: std::collections::HashSet<u32>,
-    /// The `sum(f)` call written `on cores` (spec 14.2): its loop adds
-    /// each value on its own, so `par.rs` can spread it.
+    /// The `sum(f)` call written `on cores` (spec 14.2): its loop's rounds
+    /// are flat lists of statements, so `par.rs` can spread it.
     pub(crate) spread_sum: Option<ast::Span>,
     /// Each `spawn process` call's entry in a child (`lower_process.rs`).
     pub(crate) process_entries: Vec<FuncId>,

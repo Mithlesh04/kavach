@@ -8,8 +8,10 @@
 //! `RtOp::in_chunks`) and keeps its address in its slot. After the loop
 //! the caller merges every part into the loop's sum (`ExactMerge`). An
 //! exact sum has the same bits in any order, so the result is the one-core
-//! sum's. When a chunk gives up, the parts are freed instead, and the
-//! plain loop runs, as for every chunked loop.
+//! sum's. When a chunk gives up, or the loop runs on one core, the parts
+//! are freed instead and the plain loop runs, as for every chunked loop:
+//! the loop as written, which hands the sum its values a few thousand at
+//! a time (`ExactAddList`), so one core runs as fast as a plain `sum(f)`.
 
 use crate::par::analyze::{RedPlan, value_ok};
 use crate::par::chunk::remap_expr;
@@ -49,14 +51,61 @@ fn if_set(a: Local, stmts: Vec<Stmt>, line: u32) -> Stmt {
     ))
 }
 
-/// The rounds of an exact sum: pure lets, then `ExactAdd(sum, value)`
-/// with `value` pure arithmetic, nothing else. Gives the sum's local and
-/// the captures.
-fn plan(body: &Block, loop_vars: &[Local], locals: &[Type]) -> Option<RedPlan> {
-    let (last, lets) = body.stmts.split_last()?;
+/// The local `e` reads or moves.
+fn local_of(e: &Expr) -> Option<Local> {
+    match e.kind {
+        ExprKind::Local(l) | ExprKind::Move(l) => Some(l),
+        _ => None,
+    }
+}
+
+/// A round of an exact sum, as `exact_sums.rs` in `kavach-lower` writes
+/// it: lets, then `batch = ListPush(batch, value)`, the count stepped,
+/// and `if` the batch is full, `ExactAddList(sum, batch)` first. Gives
+/// the lets, `value` and the sum's local.
+fn round_of(body: &Block) -> Option<(&[Stmt], &Expr, Local)> {
     if body.value.is_some() {
         return None;
     }
+    let (lets, [push, _step, hand]) = body.stmts.split_last_chunk::<3>()?;
+    let Stmt::Expr(Expr {
+        kind: ExprKind::Assign(batch, pushed),
+        ..
+    }) = push
+    else {
+        return None;
+    };
+    let ExprKind::Rt(RtOp::ListPush, args) = &pushed.kind else {
+        return None;
+    };
+    let [onto, value] = args.as_slice() else {
+        return None;
+    };
+    let Stmt::Expr(Expr {
+        kind: ExprKind::If(_, then, _),
+        ..
+    }) = hand
+    else {
+        return None;
+    };
+    let Some(Stmt::Expr(Expr {
+        kind: ExprKind::Rt(RtOp::ExactAddList, handed),
+        ..
+    })) = then.stmts.first()
+    else {
+        return None;
+    };
+    let [sum, given] = handed.as_slice() else {
+        return None;
+    };
+    let same = local_of(onto) == Some(*batch) && local_of(given) == Some(*batch);
+    same.then_some((lets, value, local_of(sum)?))
+}
+
+/// The rounds of an exact sum (`round_of`) whose lets are pure and whose
+/// value is pure arithmetic. Gives the sum's local and the captures.
+fn plan(body: &Block, loop_vars: &[Local], locals: &[Type]) -> Option<RedPlan> {
+    let (lets, value, acc) = round_of(body)?;
     let mut temps = loop_vars.to_vec();
     let mut caps = Vec::new();
     for s in lets {
@@ -68,31 +117,14 @@ fn plan(body: &Block, loop_vars: &[Local], locals: &[Type]) -> Option<RedPlan> {
         }
         temps.push(*l);
     }
-    let Stmt::Expr(Expr {
-        kind: ExprKind::Rt(RtOp::ExactAdd, args),
-        ..
-    }) = last
-    else {
-        return None;
-    };
-    let [
-        Expr {
-            kind: ExprKind::Local(acc),
-            ..
-        },
-        value,
-    ] = args.as_slice()
-    else {
-        return None;
-    };
     if !value_ok(value, &temps, &[], &[], locals, &mut caps)
-        || caps.contains(acc)
-        || temps.contains(acc)
+        || caps.contains(&acc)
+        || temps.contains(&acc)
     {
         return None;
     }
     Some(RedPlan {
-        acc: *acc,
+        acc,
         caps,
         modulus: None,
     })
@@ -256,7 +288,7 @@ fn make_chunk(
     )];
     map.push((*var, item));
     map.push((*index, iv));
-    let (last, lets) = body.stmts.split_last().expect("an eligible sum");
+    let (lets, value, _) = round_of(body).expect("an eligible sum");
     for s in lets {
         let Stmt::Let(l, e) = s else {
             unreachable!("an eligible sum")
@@ -268,14 +300,7 @@ fn make_chunk(
         map.push((*l, new_l));
         round.push(Stmt::Let(new_l, e));
     }
-    let Stmt::Expr(Expr {
-        kind: ExprKind::Rt(RtOp::ExactAdd, args),
-        ..
-    }) = last
-    else {
-        unreachable!("an eligible sum")
-    };
-    let mut value = args[1].clone();
+    let mut value = value.clone();
     remap_expr(&mut value, &mut map);
     let add = vec![read(part, i64t, line), value];
     round.push(Stmt::Expr(at(

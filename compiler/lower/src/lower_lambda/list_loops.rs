@@ -134,12 +134,6 @@ impl<'a> Lowerer<'a> {
                     Type::Unit,
                 )
             }
-            "sum"
-                if let Some(sum) = exact
-                    && spread =>
-            {
-                self.exact_add_one(sum, value, line)
-            }
             "sum" if let Some(sum) = exact => self.exact_add(sum, value, line),
             "sum" => {
                 let total = self.local_expr(acc, line);
