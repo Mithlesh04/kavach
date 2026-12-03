@@ -315,16 +315,36 @@ pub fn connect(url: String) -> WebSocket ! HttpError uses Net {
     const head = `GET {path} HTTP/1.1{crlf}host: {name}{crlf}upgrade: websocket{crlf}connection: Upgrade{crlf}sec-websocket-key: {key}{crlf}sec-websocket-version: 13{crlf}{crlf}`
     conn.write(head.bytes()) catch e => fail HttpError.Network(error: e)
     let all = Bytes([])
-    while message.head_end(all) == none {
+    let answer: Message? = none
+    while answer == none {
         const piece = conn.read() catch e => fail HttpError.Network(error: e)
-        all = all + (piece ?? fail HttpError.BadMessage(reason: "the server closed the connection"))
+        all += piece ?? fail HttpError.BadMessage(reason: "the server closed the connection")
+        answer = answer_of(all) catch e => {
+            conn.close()
+            fail e
+        }
     }
-    const reply = message.parse(all) ?? fail HttpError.BadMessage(reason: "the answer is not HTTP")
+    const reply = answer ?? fail HttpError.BadMessage(reason: "the answer is not HTTP")
     const status = reply.first.split(" ").get(1) ?? ""
     const accepted = message.first_header(reply.headers, "sec-websocket-accept") ?? ""
     if status != "101" or accepted != net.websocket_accept(key) {
         conn.close()
         fail HttpError.BadMessage(reason: `the server didn't accept the WebSocket ({reply.first})`)
     }
-    client_end(conn, reply.body, 10_000_000)
+    client_end(conn, reply.body, FetchLimits().max_body_bytes)
+}
+
+/// The head of the answer to a WebSocket request once it has come in
+/// `all`, held to the client's `max_header_bytes` (spec 14.11).
+fn answer_of(all: Bytes) -> Message? ! HttpError
+    example answer_of(`HTTP/1.1 101 Switching Protocols\r\nupgrade: websocket\r\n\r\n`.bytes())?.first == "HTTP/1.1 101 Switching Protocols"
+    example answer_of(`HTTP/1.1 101 Switching Protocols\r\n`.bytes())?.first == none
+    example answer_of(`HTTP/1.1 101 Switching Protocols\r\nx: {"a".repeat(70_000)}\r\n\r\n`.bytes()) fails HttpError.TooLarge(field: "max_header_bytes", limit: 65_536)
+    example answer_of(`x-filler: 1\r\n`.repeat(6_000).bytes()) fails HttpError.TooLarge(field: "max_header_bytes", limit: 65_536)
+{
+    const head = try client.head_of(all, FetchLimits().max_header_bytes)
+    if head == none and message.head_end(all) != none {
+        fail HttpError.BadMessage(reason: "the answer is not HTTP")
+    }
+    head
 }

@@ -1,10 +1,11 @@
-// Rule: a client holds every response to `FetchLimits`: past one, the call fails with `TooLarge(field:, limit:)` naming the field, a `content-length` too large before the body is read, and a server that sends without end is cut off.
+// Rule: a client holds every response to `FetchLimits`: past one, the call fails with `TooLarge(field:, limit:)` naming the field, a `content-length` too large before the body is read, and a server that sends without end is cut off; `http.websocket_connect` holds the server's answer to the default `max_header_bytes`.
 // Spec: 14.11
 // expect output: fits: 200, 500 bytes
 // expect output: said too large: TooLarge(field: "max_body_bytes", limit: 1000)
 // expect output: without end: TooLarge(field: "max_body_bytes", limit: 10000)
 // expect output: chunked: TooLarge(field: "max_body_bytes", limit: 1000)
 // expect output: headers without end: TooLarge(field: "max_header_bytes", limit: 1000)
+// expect output: a WebSocket's answer without end: TooLarge(field: "max_header_bytes", limit: 65536)
 
 use std.http
 use std.net
@@ -63,4 +64,12 @@ fn main() ! Error {
     const flood = try net.listen("127.0.0.1:0")
     const _e = spawn server(flood, `HTTP/1.1 200 OK{crlf}`, `x-filler: {hundred}{crlf}`, 0)
     print(`headers without end: {fetch(flood, small)}`)
+
+    const ws = try net.listen("127.0.0.1:0")
+    const _f = spawn server(ws, `HTTP/1.1 101 Switching Protocols{crlf}`, `x-filler: {hundred}{crlf}`, 0)
+    const socket = match http.websocket_connect(`ws://{ws.address()}/`) {
+        ok(_) => "connected",
+        err(e) => `{e}`,
+    }
+    print(`a WebSocket's answer without end: {socket}`)
 }
