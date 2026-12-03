@@ -61,11 +61,13 @@ pub(crate) fn has_data(p: i64) -> bool {
 #[repr(C)]
 pub struct Obj {
     pub rc: usize,
-    /// The variant of a union value (0 for everything else).
+    /// The variant of a union value; for a ring whose items are a window
+    /// of its buffer, where the window starts (`ring.rs`); otherwise 0.
     pub tag: u32,
     pub(crate) kind: u16,
     /// The number of slots of a fixed object; for a list, 1 when it is a
-    /// ring, which drops its oldest item when full (spec 2.2).
+    /// ring, which drops its oldest item when full (spec 2.2), and 2 when
+    /// that ring's items are a window of its buffer (`ring.rs`).
     pub(crate) fixed_len: u16,
     /// The object's type: its index in the shape table (see `ty`).
     pub type_id: u32,
@@ -331,12 +333,13 @@ pub fn limit_of(p: i64) -> Option<usize> {
 /// Whether list `p` is a ring (`Ring<T>`, spec 2.2).
 pub fn is_ring(p: i64) -> bool {
     let o = obj(p);
-    o.kind == LIST && o.fixed_len == 1
+    o.kind == LIST && o.fixed_len != 0
 }
 
-/// Makes list `p` a ring, or a plain list again.
+/// Makes new list `p` a ring, or a plain list again.
 pub fn set_ring(p: i64, ring: bool) {
-    obj_mut(p).fixed_len = u16::from(ring);
+    let o = obj_mut(p);
+    (o.fixed_len, o.tag) = (u16::from(ring), 0);
 }
 
 /// Gives `p` the limit `n`; a list's capacity is cut to it.

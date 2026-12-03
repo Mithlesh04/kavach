@@ -32,8 +32,13 @@ pub(crate) fn free(p: i64) {
             }
             LIST => {
                 let width = crate::flat::width(ty).max(1);
+                let window = crate::ring::buffer(p);
                 let l = Box::from_raw(p as *mut ListObj);
-                drop(Vec::from_raw_parts(l.ptr, l.len * width, l.cap * width));
+                match window {
+                    // A ring's window: its whole buffer goes back (`ring.rs`).
+                    Some((start, room)) => drop(Vec::from_raw_parts(start, 0, room)),
+                    None => drop(Vec::from_raw_parts(l.ptr, l.len * width, l.cap * width)),
+                }
             }
             FIXED if fixed_len <= crate::pool::MAX_SLOTS => {
                 crate::pool::give(p as *mut u8, fixed_len)

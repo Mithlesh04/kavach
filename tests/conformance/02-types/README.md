@@ -63,6 +63,7 @@ The tests are listed in two files, by section:
 | 2.9 | [two-numbers-make-two-types.kav](two-numbers-make-two-types.kav) | A type given where the same type with other numbers is expected is a compile error. | compile error |
 | 2.2 | [capacity-with-a-known-number-is-an-error.kav](capacity-with-a-known-number-is-an-error.kav) | `List.capacity(5)` with a number known while compiling is a compile error naming `List<max: 5>`. | compile error |
 | 2.2 | [a-ring-in-its-type-keeps-the-last-n.kav](a-ring-in-its-type-keeps-the-last-n.kav) | `Ring<T, max: n>` keeps the last `n` items; `Ring()` takes its size from its type, and `Ring<T, max: n>(items)` keeps the last `n` of them. | runs |
+| 2.2 | [a-ring-pushed-many-times-keeps-its-order.kav](a-ring-pushed-many-times-keeps-its-order.kav) | A ring pushed onto many times after it is full keeps the last `n` items, oldest first, however it is read: items, `for`, `contains`, `to_list`, printing, comparing and copies. | runs |
 | 2.9 | [a-type-takes-number-parameters.kav](a-type-takes-number-parameters.kav) | A program's own type may take numbers, named after its types; inside, a number parameter is a constant `Int`. | runs |
 | 2.9 | [number-arguments-are-named-in-any-order.kav](number-arguments-are-named-in-any-order.kav) | Number arguments go by name, in any order: the names count, not the order. | runs |
 | 2.9 | [a-number-argument-without-its-name-is-an-error.kav](a-number-argument-without-its-name-is-an-error.kav) | `Grid<Float, 2, 3>` is a compile error that shows `width: 2, height: 3`. | compile error |

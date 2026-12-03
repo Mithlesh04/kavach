@@ -18,9 +18,9 @@ const WORD: Type = Type::Ref(1);
 const WORDS: Type = Type::Ref(2);
 const CMD: Type = Type::Ref(3);
 const CMDS: Type = Type::Ref(4);
-const INTS: Type = Type::Ref(5);
-const PAIR: Type = Type::Ref(6);
-const PAIRS: Type = Type::Ref(7);
+pub(crate) const INTS: Type = Type::Ref(5);
+pub(crate) const PAIR: Type = Type::Ref(6);
+pub(crate) const PAIRS: Type = Type::Ref(7);
 /// `[UInt8]`, a packed list (`lists.rs`'s tests).
 pub(crate) const BYTES: Type = Type::Ref(8);
 const SHARED_CMD: Type = Type::Ref(9);

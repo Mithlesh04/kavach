@@ -87,6 +87,7 @@ fn exactly(words: &[u64], room: usize) -> Vec<u64> {
 /// Changes a list's buffer as a `Vec`: its items, or a flat list's words.
 #[allow(unsafe_code)]
 pub fn with_words<R>(p: i64, f: impl FnOnce(&mut Vec<u64>) -> R) -> R {
+    crate::ring::settle(p);
     let width = crate::flat::width(obj(p).ty()).max(1);
     let l = list_mut(p);
     // SAFETY: a list's `ptr`, `len` and `cap` (in items of `width` words)
@@ -131,29 +132,6 @@ pub fn room_for_limit(p: i64, n: usize) {
         with_words(p, |w| *w = exactly(w, want));
     }
     crate::heap::set_limit(p, n);
-}
-
-/// Takes item 0 out of list `p` (held only by the caller), releasing
-/// what it held: room for a full ring's push (spec 2.2).
-pub fn drop_first(p: i64) {
-    let ty = obj(p).ty();
-    if crate::flat::packed(ty) {
-        return with_slots(p, |items| {
-            items.remove(0);
-        });
-    }
-    let width = crate::flat::width(ty).max(1);
-    let words = crate::heap::slots(p);
-    if crate::flat::is_text(ty) {
-        crate::text_items::release_all(&words[..width]);
-    } else if crate::shapes::holds_refs(ty) {
-        for (i, slot) in words.iter().enumerate().take(width) {
-            crate::rc::release_slot(*slot as i64, crate::shapes::slot_type(p, i));
-        }
-    }
-    with_words(p, |w| {
-        w.drain(..width);
-    });
 }
 
 /// Adds `item` (owned) to the end of list `p`.

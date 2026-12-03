@@ -133,8 +133,7 @@ pub fn push(list: i64, item: i64, line: i32) -> i64 {
             }
             return q;
         }
-        crate::lists::drop_first(q);
-        crate::heap::push_item(q, item as u64);
+        crate::ring::push_full(q, item as u64, n);
         return q;
     }
     let q = crate::rc::unique(list);
