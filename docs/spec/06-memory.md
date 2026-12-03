@@ -170,6 +170,7 @@ const now = counter.get()
 ```
 
 - `Shared<T>` is the only way to get shared, mutable state. Seeing `Shared` in code tells readers "this is shared".
+- A module constant can't hold a `Shared` (1.13): create it in `main` and pass it to the functions that use it.
 - `update` holds the value's lock while its function runs, so updates from many tasks, on any number of cores, never lose one ([decision 0052](../decisions/0052-shared-update-holds-its-lock-and-never-waits.md)). The function may not wait: no channel `put` or `take`, no `.wait()`, no `sleep`, no network or file call, no `ask`. A wait in the function itself is a compile error; one reached through another function panics. Get what the update needs first:
 
 ```kavach

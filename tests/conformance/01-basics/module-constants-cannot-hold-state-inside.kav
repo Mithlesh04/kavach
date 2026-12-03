@@ -1,0 +1,31 @@
+// Rule: A module constant can't hold a `Shared`, a task, a channel or a `Drop` value anywhere inside it: in a record's field, a list or an optional. A function is allowed.
+// Spec: 1.13
+// expect compile error
+
+type Counter {
+    name: String
+    count: Shared<Int>
+}
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+const counters = [Counter(name: "visits", count: Shared(0))]    // error: so it can't hold a `Shared`
+const spare: Shared<Int>? = none                                // error: so it can't hold a `Shared`
+const steps = [double]
+const guard = Guard(name: "files")                              // error: so it can't hold a `Guard`, which implements `Drop`
+const ends = Channel<Int>(capacity: 1)                          // error: so it can't hold a channel
+const limits = (low: 1, high: 9)
+
+fn main() {
+    print(counters.len(), spare, steps.len(), guard.name, ends, limits.low)
+}

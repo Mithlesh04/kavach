@@ -25,6 +25,5 @@ Each section is a file of its own: new sections go at the end, with the next num
 - **The same place twice in a tuple assignment (1.14):** `(a, a) = (1, 2)` sets `a` to 1, then to 2, as in Python. A compile error may be clearer.
 - **Throwing a value away in a tuple assignment (1.14):** `(a, _) = pair()` is not allowed today, as `_` is not a place. Allowing it, as `const (a, _) = pair()` does, is an option.
 - **List patterns in `match`:** there a pattern would test the length (`[a, b]` only for two items), unlike `const`, which never fails. Wanted, but the two meanings must not be confused.
-- **A module constant that holds a `Shared` (1.13, 6.2):** the interpreter keeps one value, so `const hits = Shared(0)` is one cell that every function changes; native code makes a new one at each read, so a change is lost. One cell for the whole program in native code, or a compile error for such a constant, are the options.
 
 Decisions are recorded in [0013](../../decisions/0013-core-language-decisions.md).

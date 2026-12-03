@@ -1,0 +1,14 @@
+// Rule: A module constant can't hold a `Shared`: the error says to create it in `main` and pass it to the functions that use it.
+// Spec: 1.13
+// expect compile error
+
+const hits = Shared(0)              // error: `hits` is a module constant, one value for the whole program, so it can't hold a `Shared`
+
+fn visit() {
+    hits.update(n => n + 1)
+}
+
+fn main() {
+    visit()
+    print(hits.get())
+}

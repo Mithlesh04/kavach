@@ -18,6 +18,22 @@ fn main() {
 
 - A module constant the program reads is worked out once, before `main` starts, in the order the constants are written, the constants of a module a file uses before its own. Its value never changes, as any `const`'s. One that nothing reads is left out: no code and no work at start, so a panic in it never happens (and it is warned as unused, 1.4).
 - Its value may use numbers, text, other module constants, and calls of functions, but no capability, and nothing that can fail without `catch` (5.3): it is worked out before `main` has run anything.
+- It can't hold a `Shared` (6.2), a task (9.2), a channel (9.4) or a value of a type that implements `Drop` (6.1), anywhere inside it: not as a record's field, a list's item or an optional's value either. A function is fine. A constant is one value that never changes, so it must not hide state that the whole program shares, or something that runs or must be cleaned up. The error says to create the value in `main` (in a script, with `let`) and pass it to the functions that use it:
+
+```kavach
+const visits = Shared(0)            // error: `visits` is a module constant, … so it can't hold a `Shared`
+
+fn visit(hits: Shared<Int>) {
+    hits.update(n => n + 1)
+}
+
+fn main() {
+    const hits = Shared(0)          // fine: a value of `main`, passed on
+    visit(hits)
+    visit(hits)
+    print(hits.get())               // 2
+}
+```
 
 **A `const` that uses a capability** means one of two things, by whether the file has `fn main`:
 
