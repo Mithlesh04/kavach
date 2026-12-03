@@ -75,6 +75,8 @@ impl<'a> Interp<'a> {
         texts: &mut Shown,
         span: Span,
     ) -> Result<(), Flow<'a>> {
+        // A sealed value shows its value alone (decision 0169).
+        let v = v.unsealed();
         let def = match v {
             Value::Record { def, .. } => Some(*def),
             Value::Variant { union, .. } => Some(*union),

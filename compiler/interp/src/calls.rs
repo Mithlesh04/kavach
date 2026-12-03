@@ -89,7 +89,7 @@ impl<'a> Interp<'a> {
     }
 
     /// A call answered without calling anything: `std.reflect`'s answers,
-    /// a provided value, an unfrozen sealed value, or sums per key.
+    /// a provided value, a sealed value made or opened, or sums per key.
     #[inline(never)]
     fn special_call(&mut self, e: &'a Expr, callee: &'a Expr, args: &'a [Arg]) -> Option<Eval<'a>> {
         // `std.reflect`'s answers, worked out while compiling (14.32).
@@ -99,8 +99,8 @@ impl<'a> Interp<'a> {
         if let Some(&key) = self.c.provided.get(&(e.span.start, e.span.end)) {
             return Some(Ok(self.provided_value(key)));
         }
-        if let Some(opened) = self.sealed_unfreeze(e, callee, args) {
-            return Some(opened);
+        if let Some(sealed) = self.sealed_call(e, callee, args) {
+            return Some(sealed);
         }
         // A sum per key, as one pass (spec 14.2).
         self.grouped_sum(e)

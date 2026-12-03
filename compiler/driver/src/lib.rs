@@ -150,9 +150,10 @@ pub struct Compiled {
     pub literal_values: std::sync::OnceLock<HashMap<(u32, u32), Constant>>,
     /// Numbers in types (spec 2.9): limits, checks and number arguments.
     pub numbers: kavach_checker::Settled,
-    /// Each `f.unfreeze(key: k)`, by span: the key is checked while
-    /// running (spec 2.20).
-    pub sealed_unfreezes: std::collections::HashSet<(u32, u32)>,
+    /// Each `x.freeze(key: k)` and `f.unfreeze(key: k)`, by span: the
+    /// first makes a sealed value, the second checks its key while
+    /// running (spec 2.20, decision 0169).
+    pub sealed_calls: std::collections::HashSet<(u32, u32)>,
     /// Inline unions' members and type checks (spec 2.6, 2.15).
     pub unions: kavach_checker::UnionFacts,
     /// The number of each place a hook is called, by span (spec 3.11).
@@ -482,8 +483,11 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         literal_uses: checked.literal_uses,
         literal_values: std::sync::OnceLock::new(),
         numbers: checked.numbers,
-        sealed_unfreezes: (checked.frozen_calls.iter())
-            .filter(|(_, c)| **c == kavach_checker::FrozenCall::Unfreeze(true))
+        sealed_calls: (checked.frozen_calls.iter())
+            .filter(|(_, c)| {
+                use kavach_checker::FrozenCall::{Freeze, Unfreeze};
+                matches!(c, Freeze(true) | Unfreeze(true))
+            })
             .map(|(s, _)| *s)
             .collect(),
         unions: checked.unions,

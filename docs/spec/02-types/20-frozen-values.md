@@ -128,7 +128,29 @@ A wrong key is caught two ways:
 
 A `match` on a sealed value reads its parts in its arms, or names the whole value in every arm, which keeps it sealed. Both in one `match` is a compile error, as the name would hold the value without its key: name it in every arm, or unfreeze it first.
 
-A sealed value carries its key while the program runs; a value frozen without a key is the plain value, and freezing and unfreezing it costs nothing.
+A sealed value carries its key while the program runs, but never shows it. It prints, turns into text, compares (`==` and the ordering operators), hashes and encodes to JSON as its `T`, everywhere: in generic code, inside other values (a record's field, a list's item, an optional, a dict's value) and in JSON. Only `unfreeze(key: …)` reads the key ([decision 0169](../../decisions/0169-sealed-values-as-a-record.md)).
+
+```kavach
+use std.json
+
+type Key {
+    n: Int
+}
+
+fn show<T>(x: T) {
+    print(x)
+}
+
+fn main() {
+    const a = [1, 2].freeze(key: Key(n: 1))
+    const b = [1, 2].freeze(key: Key(n: 2))
+    show(a)                             // [1, 2]: no key
+    print([a] == [b])                   // true: only the values are compared
+    print(json.stringify(a))            // [1,2]
+}
+```
+
+A value frozen without a key is the plain value while running, and freezing and unfreezing it costs nothing.
 
 ## Open questions
 
@@ -136,12 +158,3 @@ A sealed value carries its key while the program runs; a value frozen without a 
 - **Printing and JSON.** A frozen value prints and encodes as its `T`. Should it say it is frozen, as a debugger might?
 - **`T` into `Frozen<T>`.** Should a plain value be frozen where a `Frozen<T>` is written, without `.freeze()`?
 - **A wrong key at run time** panics. Should `unfreeze(key: …)` instead fail with an error a program handles (5.1)?
-- **Where a sealed value shows its key.** The rule above, that a frozen value prints, compares and encodes as its `T`, is broken for sealed values, in the interpreter and in native code alike. While running, a sealed value is the pair `(value, key)`, so its key shows to `print`, text and `==`, and in JSON:
-  - in generic code: `fn show<T>(x: T)` prints `([1, 2], K(n: 1))`, and `a == b` there compares the keys too;
-  - inside other values: a record field, a list item or an optional prints the pair, and `[s] == [t]` is `false` for equal values sealed with different keys;
-  - in JSON: `json.stringify(s)` writes `[[1,2],{"n":1}]`, even outside generic code.
-
-  Fixing it gives a sealed value a type of its own while running. That changes how a sealed value is held ([decision 0141](../../decisions/0141-freeze.md)), so a maintainer chooses:
-  1. **(Recommended)** A hidden built-in record `Sealed<T, K>` holding the value and its key. `print`, text, `==`, comparisons, hashing and JSON of it use only the value.
-  2. The pair stays, and code generation gets a separate type for sealed values. This works like option 1, but more code has to handle the new type.
-  3. The spec changes instead: a sealed value shows its key in generic code, inside other values and in JSON. This lets the key out through `print` and JSON.

@@ -105,7 +105,15 @@ pub fn texts(a: i64, code: i64) -> i64 {
         Shape::Tuple(ts) => ts[0],
         _ => Type::Unit,
     };
-    let value = slots(a)[0] as i64;
+    let mut value = slots(a)[0] as i64;
+    // A sealed value's fields, never its key (decision 0169).
+    let item = match kavach_kir::sealed_value(shape(item)) {
+        Some(t) => {
+            value = slots(value)[0] as i64;
+            t
+        }
+        None => item,
+    };
     let shown = |slot: u64, t: Type| new_str(display(slot as i64, t, true), text_ty) as u64;
     let out: Vec<u64> = match (item, shape(item)) {
         (Type::Ref(_), Shape::Record { fields, .. }) => (fields.iter().zip(slots(value)))

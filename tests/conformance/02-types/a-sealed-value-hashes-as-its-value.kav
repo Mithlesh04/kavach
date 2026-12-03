@@ -1,0 +1,16 @@
+// Rule: A sealed value hashes as its value: as set items, equal values sealed with different keys are one item.
+// Spec: 2.20
+// expect output: 1
+// expect output: 2
+
+type Key {
+    n: Int
+}
+
+fn main() {
+    const a = "tea".freeze(key: Key(n: 1))
+    const b = "tea".freeze(key: Key(n: 2))
+    const c = "cake".freeze(key: Key(n: 1))
+    print(Set.of(a, b).len())
+    print(Set.of(a, c).len())
+}

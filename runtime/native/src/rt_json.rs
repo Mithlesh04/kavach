@@ -304,6 +304,10 @@ pub(crate) fn encode(slot: i64, ty: Type) -> Tree {
                     .collect(),
             )
         }
+        // A sealed value as its value, never its key (decision 0169).
+        Shape::Record { name, fields, .. } if name == kavach_kir::SEALED => {
+            encode(slots(p)[0] as i64, fields[0].ty)
+        }
         Shape::Record { fields, .. } => match date_text(ty, &items_of(p)) {
             Some(text) => Tree::Text(text),
             None => object(

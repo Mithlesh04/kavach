@@ -17,7 +17,7 @@ use std::collections::{HashMap, HashSet};
 
 /// A call of the built-in `freeze` or `unfreeze`, for code generation:
 /// `true` when it has a `key:`. A value frozen without a key is the plain
-/// value while running; a sealed one is `(value, key)`.
+/// value while running; a sealed one is the record `Sealed<T, K>`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FrozenCall {
     Freeze(bool),
@@ -67,7 +67,7 @@ pub(crate) struct State {
     pub(crate) at_name: String,
     pub(crate) passed: Vec<Passed>,
     /// Sealed values read as their `T`: code generation takes the value
-    /// out of its `(value, key)` there.
+    /// out of its record `Sealed<T, K>` there.
     pub(crate) reads: HashSet<(u32, u32)>,
 }
 

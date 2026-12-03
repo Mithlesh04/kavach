@@ -179,6 +179,12 @@ impl Lowerer<'_> {
                 let item = self.kir_type(&args[0], span)?;
                 self.list_type(item)
             }
+            // A sealed value (spec 2.20, decision 0169).
+            Ty::Builtin("Sealed", parts) if parts.len() == 2 => {
+                let value = self.kir_type(&parts[0], span)?;
+                let key = self.kir_type(&parts[1], span)?;
+                self.sealed_type(value, key)
+            }
             Ty::Builtin("Shared" | "Weak", args) if args.len() == 1 => {
                 let inner = self.kir_type(&args[0], span)?;
                 self.shapes.intern(Shape::Shared(inner))

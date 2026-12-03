@@ -283,8 +283,8 @@ pub struct Checked {
     /// Each call of the built-in `freeze` and `unfreeze`, by span (spec
     /// 2.20).
     pub frozen_calls: HashMap<(u32, u32), FrozenCall>,
-    /// Where a sealed value, `(value, key)` while running, is read as
-    /// its value, by span.
+    /// Where a sealed value, the record `Sealed<T, K>` while running, is
+    /// read as its value, by span.
     pub frozen_reads: HashSet<(u32, u32)>,
     /// Inline unions and type checks, for running code (spec 2.6, 2.15).
     pub unions: UnionFacts,

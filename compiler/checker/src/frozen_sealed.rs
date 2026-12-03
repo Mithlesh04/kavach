@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Where a sealed value (spec 2.20), `(value, key)` while running, is
-//! read as its value: code generation takes the value out there
+//! Where a sealed value (spec 2.20), the record `Sealed<T, K>` while
+//! running, is read as its value: code generation takes the value out there
 //! (`compiler/driver/src/frozen.rs`).
 
 use crate::checker::Checker;
@@ -15,7 +15,7 @@ use kavach_resolver::DefKind;
 use std::collections::HashSet;
 
 /// The places a sealed value is read as its `T` (spec 2.20): code
-/// generation takes the value out of its `(value, key)` there.
+/// generation takes the value out of its record `Sealed<T, K>` there.
 pub(crate) fn sealed_reads(c: &Checker, file: &File, types: &Types) -> HashSet<(u32, u32)> {
     let mut v = Sealed {
         c,

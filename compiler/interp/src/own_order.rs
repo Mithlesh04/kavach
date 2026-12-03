@@ -15,7 +15,7 @@ use std::cmp::Ordering;
 impl<'a> Interp<'a> {
     /// The `compare` method of `v`'s type, when it has one.
     fn compare_of(&self, v: &Value<'a>) -> Option<&'a FnDecl> {
-        let def = match v {
+        let def = match v.unsealed() {
             Value::Record { def, .. } => def,
             Value::Variant { union, .. } => union,
             _ => return None,
@@ -30,6 +30,8 @@ impl<'a> Interp<'a> {
 
     /// `a` against `b`, by their type's `compare`.
     fn order_of(&mut self, a: &Value<'a>, b: &Value<'a>, span: Span) -> Result<Ordering, Flow<'a>> {
+        // A sealed value orders as its value (decision 0169).
+        let (a, b) = (a.unsealed(), b.unsealed());
         let Some(f) = self.compare_of(a) else {
             return Ok(crate::ops::list_order(a, b));
         };

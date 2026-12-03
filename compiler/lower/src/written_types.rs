@@ -101,8 +101,8 @@ impl Lowerer<'_> {
                     {
                         self.shapes.intern(Shape::Socket)
                     }
-                    // A frozen value is its value; a sealed one `(value,
-                    // key)` (spec 2.20).
+                    // A frozen value is its value; a sealed one the
+                    // record `Sealed<T, K>` (spec 2.20, decision 0169).
                     Some(DefKind::Builtin) if first.name == "Frozen" => {
                         let parts = args
                             .iter()
@@ -110,7 +110,8 @@ impl Lowerer<'_> {
                             .collect::<Lowered<Vec<_>>>()?;
                         match parts.as_slice() {
                             [value] => *value,
-                            _ => self.shapes.intern(Shape::Tuple(parts)),
+                            [value, key] => self.sealed_type(*value, *key),
+                            _ => return Err(self.unsupported("this frozen type", span)),
                         }
                     }
                     Some(DefKind::Builtin) if first.name == "Bytes" => {

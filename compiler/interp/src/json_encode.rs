@@ -61,6 +61,8 @@ pub(crate) fn encode(v: &Value<'_>, o: Encode) -> Tree {
             Tree::Number(text)
         }
     };
+    // A sealed value as its value: never its key (decision 0169).
+    let v = v.unsealed();
     match v {
         Value::Variant { union, .. } if crate::json::is_json(*union) => json_tree(v),
         Value::Int(n, _) => i64::try_from(*n).map_or(Tree::Number(n.to_string()), Tree::Int),
@@ -126,6 +128,7 @@ pub(crate) fn encode(v: &Value<'_>, o: Encode) -> Tree {
 /// `Bool`, `Char` and a variant without fields as they print (or as its
 /// value, when it carries one), any other key as its own compact JSON.
 pub(crate) fn key_text(k: &Value<'_>, o: Encode) -> String {
+    let k = k.unsealed();
     match k {
         Value::Str(s) => s.to_string(),
         Value::Variant {

@@ -101,7 +101,7 @@ impl<'a> Interp<'a> {
     /// value shows is checked: an empty list fits a list of any type.
     fn fits(&self, v: &Value<'a>, ty: &Ty) -> bool {
         match (v, ty) {
-            (_, Ty::Sized(t, ..) | Ty::Frozen(t, ..)) => self.fits(v, t),
+            (_, Ty::Sized(t, ..) | Ty::Frozen(t, ..)) => self.fits(v.unsealed(), t),
             (Value::None, Ty::Optional(_)) => true,
             (_, Ty::Optional(t)) => self.fits(v, t),
             (_, Ty::Adt(d, _)) if self.records.contains_key(d) => {

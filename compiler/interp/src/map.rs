@@ -137,7 +137,8 @@ fn hash_into(v: &Value<'_>, h: &mut DefaultHasher) {
             .iter()
             .fold(0u64, |acc, (k, _)| acc.wrapping_add(key_hash(k)))
             .hash(h),
-        Value::Record { fields, .. } => fields.iter().for_each(|f| hash_into(&f.value, h)),
+        Value::Record { def, fields, .. } => (crate::frozen::compared_fields(*def, fields).iter())
+            .for_each(|f| hash_into(&f.value, h)),
         Value::Member(tag, x) => {
             tag.hash(h);
             hash_into(x, h);

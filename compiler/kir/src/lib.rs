@@ -26,6 +26,19 @@ pub fn is_inline_union(name: &str) -> bool {
     name.contains(" | ")
 }
 
+/// The name of the record a sealed value is while running (spec 2.20,
+/// decision 0169): its `value`, then its `key`. No declared type has it.
+pub const SEALED: &str = "<sealed>";
+
+/// The type of the value inside a sealed value of shape `shape`, when it
+/// is one: printing, `==`, ordering, hashing and JSON use only the value.
+pub fn sealed_value(shape: &Shape) -> Option<Type> {
+    match shape {
+        Shape::Record { name, fields, .. } if name == SEALED => fields.first().map(|f| f.ty),
+        _ => None,
+    }
+}
+
 impl Program {
     /// The file, and the line in it, of line `line` of the whole program.
     pub fn location(&self, line: u32) -> (&str, u32) {

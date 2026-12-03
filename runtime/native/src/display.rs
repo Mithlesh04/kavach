@@ -196,6 +196,10 @@ fn display_ref(p: i64, ty: Type, top: bool) -> String {
                 .collect();
             format!("Set.of({})", shown.join(", "))
         }
+        // A sealed value prints as its value, never its key (decision 0169).
+        Shape::Record { name, fields, .. } if name == kavach_kir::SEALED => {
+            display(crate::heap::slots(p)[0] as i64, fields[0].ty, top)
+        }
         Shape::Record { name, fields, .. } => fields_text(name, fields, &items_of(p)),
         // A `Json` prints as compact JSON text (spec 2.12).
         Shape::Union { .. } if crate::rt_json::is_json(ty) => {

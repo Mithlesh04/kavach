@@ -46,6 +46,9 @@ pub(crate) fn key_text(slot: i64, ty: Type, o: Encode) -> String {
     match shape(ty) {
         Shape::Str => with_str(slot, str::to_string),
         Shape::Decimal | Shape::BigInt => crate::display::display(slot, ty, true),
+        Shape::Record { name, fields, .. } if name == kavach_kir::SEALED => {
+            key_text(slots(slot)[0] as i64, fields[0].ty, o)
+        }
         Shape::Union { variants, .. } if !crate::rt_json::is_json(ty) => {
             let v = &variants[tag_of(innermost(slot)) as usize];
             match (v.fields.is_empty(), &v.value) {
@@ -309,6 +312,10 @@ impl Writer {
                 });
             }
             Shape::Map(k, v) => self.entries(p, *k, *v, level),
+            // A sealed value as its value, never its key (decision 0169).
+            Shape::Record { name, fields, .. } if name == kavach_kir::SEALED => {
+                self.value(slots(p)[0] as i64, fields[0].ty, level);
+            }
             // `std.time`'s types as ISO 8601 text (spec 2.12).
             // A `std.table` table as its rows (spec 14.34).
             Shape::Record { name, fields, .. } if crate::rt_json::is_table(name, fields) => {

@@ -1,0 +1,25 @@
+// Rule: In generic code, a sealed value prints and turns into text as its value, never showing its key.
+// Spec: 2.20
+// expect output: [1, 2]
+// expect output: seen [1, 2]
+// expect output: asha
+
+type Key {
+    n: Int
+}
+
+fn show<T>(x: T) {
+    print(x)
+    print(`seen {x}`)
+}
+
+fn shout<T>(x: T) {
+    print(x)
+}
+
+fn main() {
+    const s = [1, 2].freeze(key: Key(n: 1))
+    show(s)
+    const name = "asha".freeze(key: Key(n: 2))
+    shout(name)
+}

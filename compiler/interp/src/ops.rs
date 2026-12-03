@@ -344,7 +344,7 @@ impl<'a> Interp<'a> {
 /// The order items of a list sort in: as `compare`, with `NaN` after
 /// every number, so a list holding one still sorts (spec 14.2).
 pub(crate) fn list_order(a: &Value<'_>, b: &Value<'_>) -> Ordering {
-    match (a, b) {
+    match (a.unsealed(), b.unsealed()) {
         (Value::Float32(x), Value::Float32(y)) if x.is_nan() || y.is_nan() => {
             x.is_nan().cmp(&y.is_nan())
         }
@@ -356,7 +356,8 @@ pub(crate) fn list_order(a: &Value<'_>, b: &Value<'_>) -> Ordering {
 }
 
 pub(crate) fn compare(a: &Value<'_>, b: &Value<'_>) -> Option<Ordering> {
-    match (a, b) {
+    // A sealed value orders as its value (decision 0169).
+    match (a.unsealed(), b.unsealed()) {
         (Value::Int(x, _), Value::Int(y, _)) => Some(x.cmp(y)),
         (Value::Float(x), Value::Float(y)) => x.partial_cmp(y),
         (Value::Float32(x), Value::Float32(y)) => x.partial_cmp(y),
@@ -398,7 +399,7 @@ pub(crate) fn compare(a: &Value<'_>, b: &Value<'_>) -> Option<Ordering> {
 
 /// Whether `v` is a float that is `NaN`.
 pub(crate) fn is_nan(v: &Value<'_>) -> bool {
-    match v {
+    match v.unsealed() {
         Value::Float(f) => f.is_nan(),
         Value::Float32(f) => f.is_nan(),
         _ => false,

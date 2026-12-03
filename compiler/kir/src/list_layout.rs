@@ -23,6 +23,8 @@ pub fn flat_width(shapes: &[Shape], list: Type) -> usize {
     };
     let fields: Vec<Type> = match &shapes[*item as usize] {
         Shape::Record { drop: true, .. } => return 0,
+        // A sealed value is never stored flat: the runtime reads it whole.
+        Shape::Record { name, .. } if name == crate::SEALED => return 0,
         Shape::Record { fields, .. } => fields.iter().map(|f| f.ty).collect(),
         Shape::Tuple(ts) => ts.clone(),
         _ => return 0,

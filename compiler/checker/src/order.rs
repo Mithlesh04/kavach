@@ -69,6 +69,13 @@ impl Checker<'_> {
             }
             _ => {}
         }
+        // A list of frozen values has the order of a list of their `T`s
+        // (spec 2.20).
+        if let Ty::List(item) = &t
+            && let Ty::Frozen(..) = **item
+        {
+            return self.ordered(item);
+        }
         let unknown = |t: &Ty| matches!(t, Ty::Var(_) | Ty::Error);
         let open = match &t {
             Ty::Tuple(items) => items.iter().any(unknown),

@@ -1,0 +1,20 @@
+// Rule: `json.stringify` writes a sealed value as its value, alone or inside another value, never its key.
+// Spec: 2.20
+// expect output: [1,2]
+// expect output: {"items":[1,2]}
+
+use std.json
+
+type Key {
+    n: Int
+}
+
+type Box {
+    items: Frozen<[Int], Key>
+}
+
+fn main() {
+    const a = [1, 2].freeze(key: Key(n: 1))
+    print(json.stringify(a))
+    print(json.stringify(Box(items: a)))
+}

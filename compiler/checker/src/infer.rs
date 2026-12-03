@@ -68,11 +68,12 @@ impl Infer {
 
     /// Replaces every bound variable, all the way down, without any
     /// collection's number: the types code generation sees. A frozen
-    /// value is its `T`, and a sealed one `(T, K)`: the value and its key
-    /// (spec 2.20).
+    /// value is its `T`, and a sealed one the hidden record `Sealed<T,
+    /// K>`: the value and its key (spec 2.20, decision 0169).
     pub(crate) fn resolve_plain(&self, ty: &Ty) -> Ty {
         if let Ty::Frozen(inner, _, Some(key)) = self.shallow_keep(ty) {
-            return Ty::Tuple(vec![self.resolve_plain(&inner), self.resolve_plain(&key)]);
+            let parts = vec![self.resolve_plain(&inner), self.resolve_plain(&key)];
+            return Ty::Builtin("Sealed", parts);
         }
         self.map(&self.shallow(ty), &|t| Some(self.resolve_plain(t)))
     }

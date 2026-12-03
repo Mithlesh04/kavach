@@ -174,6 +174,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0166](0166-the-driver-owns-the-pipeline.md) | One API owns the whole pipeline: `kavach-pipeline`, above the driver, the interpreter, lowering and the backends, reads the settings, checks (with the literal checks), lowers and chooses the backend; the CLI, the language server, the AI tools and the test harnesses call it instead of putting the steps together | Accepted |
 | [0167](0167-socket-options.md) | Socket options: `TCP_NODELAY` on for every TCP connection (`conn.set_no_delay(false)` turns it off), `net.listen(address, reuse_port: true)` (refused on Windows), `sock.join_multicast(group)` and `leave_multicast`; methods and a listen argument, no options record | Accepted |
 | [0168](0168-one-built-in-catalog.md) | One built-in catalog: the op lists (`rt_op/ops/*.ops`) also name, under each op, the built-in methods it carries out with their signatures; `build.rs` makes `kavach_kir::catalog`, from which the checker types them and lowering and the interpreter find their op | Accepted |
+| [0169](0169-sealed-values-as-a-record.md) | A sealed value is held while running as a hidden built-in record `Sealed<T, K>`, not the pair `(value, key)`; `print`, text, `==`, ordering, hashing and JSON use only the value, everywhere, in both engines (amends 0141) | Accepted (a maintainer's choice, 2026-12-04) |
 
 ## Open decisions
 

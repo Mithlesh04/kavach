@@ -97,6 +97,12 @@ pub fn equal(a: i64, b: i64, ty: Type) -> bool {
                             .all(|((p, q), t)| equal(*p as i64, *q as i64, *t))
                     })
                 }),
+                // A sealed value equals another by its value alone
+                // (decision 0169).
+                Shape::Record { name, fields, .. } if name == kavach_kir::SEALED => {
+                    let value = |p: i64| crate::heap::slots(p)[0] as i64;
+                    equal(value(a), value(b), fields[0].ty)
+                }
                 Shape::Record { fields, .. } => with_items(a, |x| {
                     with_items(b, |y| {
                         x.iter()
@@ -161,6 +167,11 @@ fn same_entries(a: i64, b: i64, kt: Type, same: impl Fn(i64, i64) -> bool) -> bo
 
 /// Ordering of text, decimals, tuples, lists, rings and `Bytes` (spec 1.8).
 pub fn compare(a: i64, b: i64) -> Ordering {
+    // A sealed value orders as its value (decision 0169).
+    if let Some(t) = kavach_kir::sealed_value(shape(obj(a).ty())) {
+        let value = |p: i64| crate::heap::slots(p)[0] as i64;
+        return crate::rt_text::order(value(a), value(b), t);
+    }
     // Lists and rings item by item, the shorter first when one runs out;
     // `Bytes` byte by byte.
     match shape(obj(a).ty()) {
@@ -263,6 +274,9 @@ fn hash_into(slot: i64, ty: Type, h: &mut FastHasher) {
                     acc.wrapping_add(eh.finish())
                 })
                 .hash(h),
+            Shape::Record { name, fields, .. } if name == kavach_kir::SEALED => {
+                hash_into(crate::heap::slots(slot)[0] as i64, fields[0].ty, h);
+            }
             Shape::Tuple(_) | Shape::Record { .. } => {
                 let types = crate::heap::slot_types(slot);
                 for (s, t) in items_of(slot).iter().zip(types) {

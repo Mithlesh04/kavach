@@ -1,0 +1,27 @@
+// Rule: A sealed value inside another value (a record's field, a list's item, an optional, a dict's value) prints as its value, never its key.
+// Spec: 2.20
+// expect output: Box(items: [1, 2])
+// expect output: [[1, 2], [3]]
+// expect output: [1, 2]
+// expect output: {"a": [1, 2]}
+
+type Key {
+    n: Int
+}
+
+type Box {
+    items: Frozen<[Int], Key>
+}
+
+fn maybe(x: Frozen<[Int], Key>) -> Frozen<[Int], Key>? {
+    x
+}
+
+fn main() {
+    const a = [1, 2].freeze(key: Key(n: 1))
+    const b = [3].freeze(key: Key(n: 2))
+    print(Box(items: a))
+    print([a, b])
+    print(maybe(a))
+    print({"a": a})
+}

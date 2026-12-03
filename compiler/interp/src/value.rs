@@ -4,6 +4,7 @@
 
 //! Run-time values and how they print (spec 1.11).
 
+use crate::frozen::{SEALED, compared_fields};
 use crate::map::MapValue;
 use kavach_ast::{Expr, Span};
 use kavach_checker::Prim;
@@ -256,7 +257,7 @@ impl PartialEq for Value<'_> {
                     fields: f2,
                     ..
                 },
-            ) => d1 == d2 && fields_eq(f1, f2),
+            ) => d1 == d2 && fields_eq(compared_fields(*d1, f1), compared_fields(*d2, f2)),
             (
                 Variant {
                     union: u1,
@@ -443,6 +444,8 @@ impl Value<'_> {
                     0,
                 ));
             }
+            // As its value: never its key (decision 0169).
+            Value::Record { def: SEALED, .. } => self.unsealed().write_as(out, top, union, shown),
             Value::Record {
                 name, fields: fs, ..
             } => fields(out, name, fs),

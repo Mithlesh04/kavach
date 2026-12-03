@@ -97,7 +97,7 @@ impl<'a> Interp<'a> {
     /// `json.encode_texts(value)`: each field as `print` writes it, `none` for a
     /// `none`, `"<secret>"` for a secret.
     pub(crate) fn json_texts(&mut self, value: Value<'a>, span: Span) -> Eval<'a> {
-        let fields: Vec<(bool, Value<'a>)> = match &value {
+        let fields: Vec<(bool, Value<'a>)> = match value.unsealed() {
             Value::Record { fields, .. } => {
                 fields.iter().map(|f| (f.secret, f.value.clone())).collect()
             }
