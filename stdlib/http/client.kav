@@ -210,32 +210,22 @@ pub fn connect(target: Target) -> Connection ! NetError uses Net {
 /// RFC 9112 6.3). Its body is sized by `content-length` or chunks, and
 /// without either runs until the server closes the connection. It is
 /// held to `limits`: past one, the connection is closed. `host` names
-/// the server in errors.
+/// the server in errors. What comes is kept in one buffer that grows in
+/// place, and `advance` looks at each byte once, so a large body takes
+/// time in proportion to its size.
 pub fn read_response(conn: Connection, method: String, host: String, limits: FetchLimits) -> Response ! HttpError uses Net {
     let data = Bytes([])
+    let reading = Reading()
     let closed = false
     while true {
-        if let m = message.parse(data) {
-            if data.len() - m.body.len() - 4 > limits.max_header_bytes {
-                fail too_large(conn, "max_header_bytes", limits.max_header_bytes)
-            }
-            const status = try status_of(m.first)
-            // An interim answer (`103 Early Hints`): the real one follows.
-            if status >= 100 and status < 200 and status != 101 {
-                data = data[data.len() - m.body.len():]
-                continue
-            }
-            const length = try message.content_length(m.headers)
-            const body = body_of(m, status, method, length, closed, limits.max_body_bytes) catch e => match e {
-                HttpError.TooLarge(field, limit) => fail too_large(conn, field, limit),
-                _ => fail e,
-            }
-            if let b = body {
-                return Response(status: status, headers: m.headers, body: b)
-            }
-        } else if data.len() > limits.max_header_bytes + 4 {
-            fail too_large(conn, "max_header_bytes", limits.max_header_bytes)
+        const got = advance(data, reading, closed, method, limits) catch e => match e {
+            HttpError.TooLarge(field, limit) => fail too_large(conn, field, limit),
+            _ => fail e,
         }
+        if let response = got.response {
+            return response
+        }
+        reading = got.reading
         if closed {
             fail HttpError.BadMessage(reason: "the response is not HTTP")
         }
@@ -246,7 +236,7 @@ pub fn read_response(conn: Connection, method: String, host: String, limits: Fet
             fail HttpError.Network(error: if data.is_empty() { gone } else { e })
         }
         if let p = piece {
-            data = data + p
+            data += p
         } else if data.is_empty() {
             fail HttpError.Network(error: gone)
         } else {
@@ -254,6 +244,126 @@ pub fn read_response(conn: Connection, method: String, host: String, limits: Fet
         }
     }
     fail HttpError.BadMessage(reason: "no response")
+}
+
+/// The head of the response at the start of `data` once all of it has
+/// come, its status line and headers held to `most` bytes, as every
+/// response a client reads is (spec 14.11): `TooLarge` past them.
+pub fn head_of(data: Bytes, most: Int) -> Message? ! HttpError
+    example head_of(`HTTP/1.1 200 OK\r\n\r\nhi`.bytes(), 20)?.first == "HTTP/1.1 200 OK"
+    example head_of(`HTTP/1.1 200 OK\r\n`.bytes(), 20)?.first == none
+    example head_of(`HTTP/1.1 200 OK\r\nx: 12345\r\n\r\n`.bytes(), 20) fails HttpError.TooLarge(field: "max_header_bytes", limit: 20)
+    example head_of(`x-filler: 1234567890\r\n`.repeat(3).bytes(), 20) fails HttpError.TooLarge(field: "max_header_bytes", limit: 20)
+{
+    const past = HttpError.TooLarge(field: "max_header_bytes", limit: most)
+    if let m = message.parse(data) {
+        if data.len() - m.body.len() - 4 > most {
+            fail past
+        }
+        return m
+    }
+    if data.len() - 4 > most {
+        fail past
+    }
+    none
+}
+
+/// How far a response read piece by piece has come: where its head
+/// starts in what was read, after any interim answers; then the head,
+/// its status and length, and where its body starts; for a chunked
+/// body, where its next chunk starts and how much data came before it.
+pub type Reading {
+    pub from: Int = 0
+    pub head: Message? = none
+    pub status: Int = 0
+    pub length: Int? = none
+    pub start: Int = 0
+    pub at: Int = 0
+    pub size: Int = 0
+}
+
+/// What `advance` found: how far the response has come, and the
+/// response once all of it has.
+pub type Advanced {
+    pub reading: Reading
+    pub response: Response?
+}
+
+/// The response to a `method` request in `data`, all that was read so
+/// far, `r` saying how far the last call came; `closed` says the server
+/// has closed the connection. Only what came since is looked at. Held to
+/// `limits` (spec 14.11): a body past `max_body_bytes` fails, a chunked
+/// one counted with its chunk sizes until it is whole, as `http.serve`
+/// counts one.
+pub fn advance(data: Bytes, r: Reading, closed: Bool, method: String, limits: FetchLimits) -> Advanced ! HttpError
+    require r.from >= 0 and r.from <= data.len()
+    require r.start >= 0 and r.start <= r.at and r.at <= data.len()
+    require r.size >= 0 and r.size <= data.len()
+    example advance(`HTTP/1.1 200 OK\r\ncontent-length: 2\r\n\r\nhi`.bytes(), Reading(), false, "GET", FetchLimits()).response?.body == "hi".bytes()
+    example advance(`HTTP/1.1 200 OK\r\ncontent-length: 2\r\n\r\nh`.bytes(), Reading(), false, "GET", FetchLimits()).response?.status == none
+    example advance(`HTTP/1.1 103 Early Hints\r\nlink: </a>\r\n\r\nHTTP/1.1 200 OK\r\ncontent-length: 1\r\n\r\nx`.bytes(), Reading(), false, "GET", FetchLimits()).response?.status == 200
+    example advance(`HTTP/1.1 204 No Content\r\ncontent-length: 5\r\n\r\n`.bytes(), Reading(), false, "GET", FetchLimits()).response?.body == Bytes([])
+    example advance(`HTTP/1.1 304 Not Modified\r\ncontent-length: 5\r\n\r\n`.bytes(), Reading(), false, "GET", FetchLimits()).response?.body == Bytes([])
+    example advance(`HTTP/1.1 200 OK\r\n\r\nabc`.bytes(), Reading(), true, "GET", FetchLimits()).response?.body == "abc".bytes()
+    example advance(`HTTP/1.1 200 OK\r\n\r\nabc`.bytes(), Reading(), false, "GET", FetchLimits(max_body_bytes: 2)) fails HttpError.TooLarge(field: "max_body_bytes", limit: 2)
+{
+    let n = r
+    while n.head == none {
+        const m = (try head_of(if n.from == 0 { data } else { data[n.from:] }, limits.max_header_bytes)) ?? return Advanced(reading: n, response: none)
+        const start = data.len() - m.body.len()
+        const status = try status_of(m.first)
+        // An interim answer (`103 Early Hints`): the real one follows.
+        if status >= 100 and status < 200 and status != 101 {
+            n.from = start
+            continue
+        }
+        n.head = Message(first: m.first, headers: m.headers, body: Bytes([]))
+        n.status = status
+        n.length = try message.content_length(m.headers)
+        n.start = start
+        n.at = start
+    }
+    const headers = (n.head ?? Message(first: "", headers: [], body: Bytes([]))).headers
+    const most = limits.max_body_bytes
+    const past = HttpError.TooLarge(field: "max_body_bytes", limit: most)
+    const got = data.len() - n.start
+    let body: Bytes? = none
+    if method == "HEAD" or n.status == 101 or n.status == 204 or n.status == 304 {
+        body = Bytes([])
+    } else if message.chunked(headers) {
+        // Each chunk is walked once, as it comes; their data is joined
+        // once the last one has come.
+        const walked = message.walk_chunks(data, n.at)
+        n.at = walked.at
+        n.size += walked.size
+        if walked.ended {
+            if n.size > most {
+                fail past
+            }
+            body = message.join_chunks(data, n.start, n.at)
+        } else if got > most {
+            fail past
+        } else if closed {
+            fail HttpError.BadMessage(reason: "a chunked body is cut off")
+        }
+    } else if let length = n.length {
+        if length > most {
+            fail past
+        }
+        if got >= length {
+            body = data[n.start:n.start + length]
+        } else if closed {
+            fail HttpError.BadMessage(reason: `the body is cut off: {got} of its {length} bytes came`)
+        }
+    } else if got > most {
+        fail past
+    } else if closed {
+        body = data[n.start:]
+    }
+    if let b = body {
+        return Advanced(reading: n, response: Response(status: n.status, headers: headers, body: b))
+    }
+    Advanced(reading: n, response: none)
 }
 
 /// The status in a response's first line.
@@ -268,55 +378,42 @@ fn too_large(conn: Connection, field: String, limit: Int) -> HttpError uses Net 
     HttpError.TooLarge(field: field, limit: limit)
 }
 
-/// The body of response `m` once all of it has come; none until then.
-/// `closed` says the server has closed the connection. A body past
-/// `most` bytes fails, a chunked one counted with its chunk sizes until
-/// it is whole, as `http.serve` counts one.
-fn body_of(m: Message, status: Int, method: String, length: Int?, closed: Bool, most: Int) -> Bytes? ! HttpError {
-    const past = HttpError.TooLarge(field: "max_body_bytes", limit: most)
-    if method == "HEAD" or status == 101 or status == 204 or status == 304 {
-        return Bytes([])
-    }
-    if message.chunked(m.headers) {
-        if let whole = message.unchunk(m.body) {
-            if whole.data.len() > most {
-                fail past
-            }
-            return whole.data
-        }
-        if m.body.len() > most {
-            fail past
-        }
-        if closed {
-            fail HttpError.BadMessage(reason: "a chunked body is cut off")
-        }
-        return none
-    }
-    if let n = length {
-        if n > most {
-            fail past
-        }
-        if m.body.len() >= n {
-            return m.body[:n]
-        }
-        if closed {
-            fail HttpError.BadMessage(reason: `the body is cut off: {m.body.len()} of its {n} bytes came`)
-        }
-        return none
-    }
-    if m.body.len() > most {
-        fail past
-    }
-    if closed {
-        return m.body
-    }
-    none
-}
-
 pub fn from_h2(e: H2Error) -> HttpError {
     match e {
         H2Error.Network(n) => HttpError.Network(error: n),
         H2Error.Protocol(reason) => HttpError.BadMessage(reason: reason),
         H2Error.Reset(_, code) => HttpError.BadMessage(reason: `the server reset the stream (code {code})`),
     }
+}
+
+/// `whole` read as `read_response` reads it, `size` bytes at a time: the
+/// response, once all of it has come.
+fn read_in_pieces(whole: Bytes, size: Int) -> Response? ! HttpError
+    require size >= 1
+{
+    let data = Bytes([])
+    let reading = Reading()
+    let at = 0
+    while at < whole.len() {
+        data += whole[at:at + size]
+        at += size
+        const got = try advance(data, reading, false, "GET", FetchLimits())
+        if let response = got.response {
+            return response
+        }
+        reading = got.reading
+    }
+    none
+}
+
+test "a body in many pieces, sized or chunked, is read whole" {
+    const part = "x".repeat(999) + "y"
+    const sized = `HTTP/1.1 200 OK\r\ncontent-length: 2000000\r\n\r\n{part.repeat(2_000)}`.bytes()
+    const one = try read_in_pieces(sized, 16_384)
+    assert one?.body == part.repeat(2_000).bytes()
+    const chunk = `3e8\r\n{part}\r\n`
+    const chunked = `HTTP/1.1 200 OK\r\ntransfer-encoding: chunked\r\n\r\n{chunk.repeat(2_000)}0\r\n\r\n`.bytes()
+    const two = try read_in_pieces(chunked, 700)
+    assert two?.body == part.repeat(2_000).bytes()
+    assert (try read_in_pieces(chunked[:chunked.len() - 2], 700))?.status == none
 }

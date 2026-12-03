@@ -187,49 +187,104 @@ pub fn whole(data: Bytes) -> (message: Message, used: Int)? ! HttpError {
 /// A body sent in chunks: its data, and how many bytes of `body` it
 /// took, through the empty line after the trailers; none until all of it
 /// has come, or when the chunks are not well formed.
-pub fn unchunk(body: Bytes) -> (data: Bytes, used: Int)? {
-    let out = Bytes([])
-    let at = 0
-    while true {
-        // A size in hexadecimal, then maybe `;` and extensions, then CRLF.
-        let size = 0
-        let digits = 0
-        while at < body.len() {
-            const d = hex_digit(body[at]) ?? break
-            if digits == 15 {
-                return none
-            }
-            size = size * 16 + d
-            digits += 1
-            at += 1
-        }
-        if digits == 0 {
-            return none
-        }
-        while at + 1 < body.len() and not (body[at] == 13 and body[at + 1] == 10) {
-            at += 1
-        }
-        if at + 1 >= body.len() {
-            return none
-        }
-        at += 2
-        if size == 0 {
-            // Trailer lines, if any, then an empty line.
-            while true {
-                const end = line_end(body, at) ?? return none
-                if end == at {
-                    return (data: out, used: at + 2)
-                }
-                at = end + 2
-            }
-        }
-        if size > body.len() - at - 2 {
-            return none
-        }
-        out = out + body[at:at + size]
-        at += size + 2
+pub fn unchunk(body: Bytes) -> (data: Bytes, used: Int)?
+    example unchunk(`3\r\nabc\r\n0\r\n\r\n`.bytes())?.used == 13
+    example unchunk(`3\r\nabc\r\n0\r\n\r\n`.bytes())?.data == "abc".bytes()
+    example unchunk(`3\r\nabc\r\n0\r\n`.bytes())?.used == none
+{
+    const walked = walk_chunks(body, 0)
+    if not walked.ended {
+        return none
     }
-    none
+    (data: join_chunks(body, 0, walked.at), used: walked.at)
+}
+
+/// How far the whole chunks in `data` from `from` go: where the first
+/// one not whole yet starts (or where the body ends), how many bytes of
+/// data they hold, and whether the last chunk came. Each chunk's data is
+/// skipped, not read, so walking on as more comes costs only what came.
+pub fn walk_chunks(data: Bytes, from: Int) -> (at: Int, size: Int, ended: Bool)
+    require from >= 0
+    example walk_chunks(`3\r\nabc\r\n2\r\nd`.bytes(), 0) == (at: 8, size: 3, ended: false)
+    example walk_chunks(`3\r\nabc\r\n0\r\n\r\n`.bytes(), 8) == (at: 13, size: 0, ended: true)
+{
+    let at = from
+    let size = 0
+    while true {
+        const c = next_chunk(data, at) ?? break
+        at = c.next
+        if c.size == 0 {
+            return (at: at, size: size, ended: true)
+        }
+        size += c.size
+    }
+    (at: at, size: size, ended: false)
+}
+
+/// The data of the whole chunks in `data` from `from` to `to`, joined.
+pub fn join_chunks(data: Bytes, from: Int, to: Int) -> Bytes
+    require from >= 0
+    example join_chunks(`1\r\na\r\n2\r\nbc\r\n0\r\n\r\n`.bytes(), 0, 18) == "abc".bytes()
+{
+    let out = Bytes([])
+    let at = from
+    while at < to {
+        const c = next_chunk(data, at) ?? break
+        out += data[c.start:c.start + c.size]
+        at = c.next
+    }
+    out
+}
+
+/// The chunk that starts at `from` in `data`, once all of it has come:
+/// where its data starts, its size, and where the next one starts. The
+/// last chunk has size 0 and takes the trailers and the empty line after
+/// them. None until then, and for a chunk that is not well formed.
+pub fn next_chunk(data: Bytes, from: Int) -> (start: Int, size: Int, next: Int)?
+    require from >= 0
+    example next_chunk(`3\r\nabc\r\n`.bytes(), 0) == (start: 3, size: 3, next: 8)
+    example next_chunk(`3\r\nab`.bytes(), 0)?.next == none
+    example next_chunk(`0\r\nx: 1\r\n\r\n`.bytes(), 0) == (start: 3, size: 0, next: 11)
+    example next_chunk(`x\r\n`.bytes(), 0)?.next == none
+{
+    // A size in hexadecimal, then maybe `;` and extensions, then CRLF.
+    let at = from
+    let size = 0
+    let digits = 0
+    while at < data.len() {
+        const d = hex_digit(data[at]) ?? break
+        if digits == 15 {
+            return none
+        }
+        size = size * 16 + d
+        digits += 1
+        at += 1
+    }
+    if digits == 0 {
+        return none
+    }
+    while at + 1 < data.len() and not (data[at] == 13 and data[at + 1] == 10) {
+        at += 1
+    }
+    if at + 1 >= data.len() {
+        return none
+    }
+    at += 2
+    if size == 0 {
+        // Trailer lines, if any, then an empty line.
+        const start = at
+        while true {
+            const end = line_end(data, at) ?? return none
+            if end == at {
+                return (start: start, size: 0, next: at + 2)
+            }
+            at = end + 2
+        }
+    }
+    if size > data.len() - at - 2 {
+        return none
+    }
+    (start: at, size: size, next: at + size + 2)
 }
 
 /// Where the line starting at `from` ends (its CRLF), if it does.
