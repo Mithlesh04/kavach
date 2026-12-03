@@ -25,14 +25,14 @@ fn main() {
         }
     }
     print("hi".has_member("shout"))               // true
-    print(math.members().map(m => m.name))        // ["factorial", "gcd", …]
+    print(math.members().map(m => m.name))        // ["acos", "acosh", …, "gcd", …]
 }
 ```
 
 | Call | Gives |
 |---|---|
 | `T.members() -> [Member]` | Every field and method of type `T`: built in, declared in its body, or added by an `extend`, sorted by name. `T` is a type's name: `String`, `Int`, `Order`, and `List`, `Dict`, `Set` and `Ring` for collections |
-| `m.members() -> [Member]` | What module `m` offers to the code that uses it: its `pub` functions, types and constants, sorted by name |
+| `m.members() -> [Member]` | What module `m` offers to the code that uses it: its `pub` functions, types and constants, and for a standard library module the functions the compiler provides, sorted by name |
 | `x.has_member(name) -> Bool` | Whether `x`'s type has a field or method `name`; `name` is a text literal. For an interface value (2.15), whether the interface has it |
 | `reflect.type_of(x) -> Type` | `x`'s type, as Go's `reflect.TypeOf` gives it (a maintainer chose this shape 2026-11-27): `t.kind` is what kind of data it is, a value of the enum `reflect.Kind` for checks and `match`, and `t.name` the whole type as code writes it, `[Int]`, `{String: Float}`, `String?`, `Order`. A `Type` prints as its name, and compares with a type name: `reflect.type_of(a) == Order` (2.15). Known while compiling, except for a value whose type is only known when the program runs: an interface value (2.15) or an inline union (2.6) gives the type of what it holds, `type_of(shape).name` giving `Circle` |
 
@@ -78,10 +78,10 @@ pub type Type: Display {
 - Types are written as in code: `[Int]`, `String?`, `fn(Int) -> Bool`. A built-in method's parameters are named `a`, `b`, … in order, as the compiler knows only their types.
 - A generic type's members show its parameters' names: `Box<T>`'s `get` gives `T`. For a collection, `T` is the item type, and `K`, `V` a dict's key and value.
 - Members that aren't `pub` are listed only inside their own package (10.1), where they can be used.
-- A module's members are those it declares `pub` (10.1). For a standard library module, those are the parts written in Kavach: `math.members()` lists `gcd` but not yet `sin`, which the compiler provides.
+- A module's members are those it declares `pub` (10.1). A standard library module also has the functions the compiler provides, from the built-in catalog ([decision 0168](../../decisions/0168-one-built-in-catalog.md)), with origin `BuiltIn`: `math.members()` lists `gcd`, written in Kavach, and `sin(x: F) -> F`. A capital letter there is a type the call settles, as the catalog writes it: `F` is `Float` or `Float32`. A result of nothing, even one that can fail, is `Nothing`.
 
 ## Open questions
 
-- The standard library functions the compiler provides (`math.sin`, `fs.read_text`) in `m.members()`, with their signatures.
+- The standard library functions the compiler types outside the built-in catalog (`math.abs`, `json.parse`, `net.connect`, and every function of `crypto`, `process` and the other modules the catalog doesn't hold yet) and its constants (`math.pi`) in `m.members()`.
 - `has_member` on an interface value asking the value's own type, at run time, rather than the interface.
 - A member's documentation comment and examples in `Member`, for tools.

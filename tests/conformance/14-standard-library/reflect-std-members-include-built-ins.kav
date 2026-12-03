@@ -1,0 +1,25 @@
+// Rule: `m.members()` of a standard library module also lists the functions the compiler provides, with their parameters and result as the built-in catalog writes them and origin `BuiltIn`, sorted by name with the ones written in Kavach; a result of nothing is `Nothing`.
+// Spec: 14.32
+// expect output: Function gcd(a: Int, b: Int) -> Int Declared
+// expect output: Function round(x: F, places: Int) -> F BuiltIn
+// expect output: Function sin(x: F) -> F BuiltIn
+// expect output: Function remove(path: String) -> Nothing BuiltIn
+
+use std.fs
+use std.math
+use std.reflect.{Member}
+
+fn show(members: [Member]) {
+    const wanted = ["gcd", "round", "sin", "remove"]
+    for m in members {
+        if wanted.contains(m.name) {
+            const params = m.params.map(p => `{p.name}: {p.type_name}`)
+            print(`{m.kind} {m.name}({params.join(", ")}) -> {m.result} {m.origin}`)
+        }
+    }
+}
+
+fn main() {
+    show(math.members())
+    show(fs.members())
+}

@@ -255,6 +255,8 @@ impl Checker<'_> {
     fn shown_result(&self, t: &Ty) -> String {
         match t {
             Ty::Unit => "Nothing".to_string(),
+            // `nothing ! FsError`: what it gives, as for one that can't fail.
+            Ty::Result(ok, _) if **ok == Ty::Unit => "Nothing".to_string(),
             t => self.show(t),
         }
     }
@@ -304,6 +306,25 @@ impl Checker<'_> {
                 result,
                 origin,
             });
+        }
+        // A standard library module's functions the compiler provides,
+        // from the built-in catalog (decision 0168).
+        if let Some(std) = self.res.modules[module].name.strip_prefix("std.") {
+            for (name, (params, ret)) in self.catalog_functions(std) {
+                if rows.iter().any(|r| r.name == name) {
+                    continue;
+                }
+                let params = (params.iter())
+                    .map(|(n, t, _)| (n.clone(), self.show(t)))
+                    .collect();
+                rows.push(Row {
+                    name: name.to_string(),
+                    kind: "Function",
+                    params,
+                    result: self.shown_result(&ret),
+                    origin: None,
+                });
+            }
         }
         rows.sort_by(|a, b| a.name.cmp(&b.name));
         rows

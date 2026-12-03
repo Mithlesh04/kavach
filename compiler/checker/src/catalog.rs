@@ -52,6 +52,26 @@ impl Checker<'_> {
         Some((params, ty(&b.ret)))
     }
 
+    /// The functions of standard library module `module` (`math`) in the
+    /// catalog, for `m.members()` (spec 14.32): each one's name, its
+    /// parameters' names and types, and its result. A type the call
+    /// settles is its letter, as the catalog writes it (`F`).
+    pub(crate) fn catalog_functions(&self, module: &str) -> Vec<(&'static str, Signature)> {
+        (catalog::BUILTINS.iter())
+            .filter(|b| b.recv == module)
+            .map(|b| {
+                let fresh: Vec<Ty> = (0..b.fresh.len())
+                    .map(|i| Ty::Builtin(&b.fresh[i..=i], Vec::new()))
+                    .collect();
+                let ty = |t: &Tpl| self.tpl(t, &[], &fresh);
+                let params = (b.named.iter())
+                    .map(|(n, t, default)| (n.to_string(), ty(t), *default))
+                    .collect();
+                (b.name, (params, ty(&b.ret)))
+            })
+            .collect()
+    }
+
     /// A new type for each letter: `F`, a float's, is a float literal's
     /// (`Float` or `Float32`, `Float` when nothing settles it, spec 14.5).
     fn fresh_types(&mut self, letters: &str) -> Vec<Ty> {
