@@ -361,3 +361,16 @@ fn a_function_called_once_is_inlined_up_to_a_larger_size() {
     inline_calls(&mut on_gpu, &[], &[false, true]);
     assert_eq!(calls_left(&on_gpu[1]), 1);
 }
+
+/// A small function of `std.vec` stays a call in a `gpu fn`, where the
+/// WGSL backend makes it the GPU's own `length`, and is inlined elsewhere.
+#[test]
+fn std_vec_stays_a_call_in_a_gpu_fn() {
+    let length = || unary("std.vec Vec3.length", local(0));
+    let mut on_gpu = vec![length(), unary("shade", call(0, int(1)))];
+    inline_calls(&mut on_gpu, &[], &[false, true]);
+    assert_eq!(calls_left(&on_gpu[1]), 1);
+    let mut on_cpu = vec![length(), unary("main", call(0, int(1)))];
+    inline_calls(&mut on_cpu, &[], &[]);
+    assert_eq!(calls_left(&on_cpu[1]), 0);
+}

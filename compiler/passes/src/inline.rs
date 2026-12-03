@@ -73,7 +73,8 @@ struct Inlinable {
 /// which the WGSL backend writes for the GPU) has calls inlined as they
 /// were before callees-first order: one level, and never a function only
 /// because it is called once. The backend gives some calls in it the
-/// GPU's own operations (`Texture.sample`, `std.vec`), so they stay calls.
+/// GPU's own operations (`Texture.sample`, `std.vec`), so they stay calls:
+/// a function of `std.vec` or `std.gpu` is never inlined into one.
 pub fn inline_calls(functions: &mut [Function], shapes: &[Shape], gpu: &[bool]) {
     for f in functions.iter_mut() {
         let ret = f.ret;
@@ -92,6 +93,9 @@ pub fn inline_calls(functions: &mut [Function], shapes: &[Shape], gpu: &[bool]) 
         .map(|b| b.as_ref().is_some_and(|b| b.size <= b.limit))
         .collect();
     let first = gpu.contains(&true).then(|| bodies.clone());
+    let gpus_own: Vec<bool> = (functions.iter())
+        .map(|f| f.name.starts_with("std.vec ") || f.name.starts_with("std.gpu "))
+        .collect();
     for id in order {
         let on_gpu = gpu.get(id).copied().unwrap_or(false);
         let source = match &first {
@@ -109,6 +113,9 @@ pub fn inline_calls(functions: &mut [Function], shapes: &[Shape], gpu: &[bool]) 
             // Never a recursion turned loop into its own code as written:
             // each level would run the loop again.
             if looped && c == id {
+                return;
+            }
+            if on_gpu && gpus_own[c] {
                 return;
             }
             let Some(b) = &source[c] else {
