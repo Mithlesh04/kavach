@@ -70,10 +70,9 @@ fn holders() -> HashMap<u64, u32> {
             if let Some(inode) = link
                 .strip_prefix("socket:[")
                 .and_then(|l| l.strip_suffix(']'))
+                && let Ok(inode) = inode.parse()
             {
-                if let Ok(inode) = inode.parse() {
-                    out.insert(inode, pid);
-                }
+                out.insert(inode, pid);
             }
         }
     }

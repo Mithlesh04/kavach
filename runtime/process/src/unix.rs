@@ -112,21 +112,30 @@ pub fn wait(child: Child, tree: &Tree) -> Exit {
     } else {
         -1
     };
-    let ms = |t: libc::timeval| t.tv_sec as i64 * 1000 + t.tv_usec as i64 / 1000;
     Exit {
         code: i64::from(code),
-        cpu_ms: ms(usage.ru_utime) + ms(usage.ru_stime),
+        cpu_ms: millis(usage.ru_utime) + millis(usage.ru_stime),
         peak_bytes: max_rss(usage.ru_maxrss),
     }
 }
 
 /// `ru_maxrss` in bytes: Linux counts kilobytes, macOS bytes.
+// `c_long` is `i64` on 64-bit Linux, so the conversion is a no-op there.
+#[allow(clippy::useless_conversion)]
 fn max_rss(n: libc::c_long) -> i64 {
     if cfg!(target_os = "macos") {
-        n as i64
+        i64::from(n)
     } else {
-        n as i64 * 1024
+        i64::from(n) * 1024
     }
+}
+
+/// A `timeval` in milliseconds. `i64::from`, not `as`: the field types
+/// differ by system (`tv_usec` is 32 bits on macOS, 64 on Linux), so the
+/// conversion is a no-op on Linux only.
+#[allow(clippy::useless_conversion)]
+fn millis(t: libc::timeval) -> i64 {
+    i64::from(t.tv_sec) * 1000 + i64::from(t.tv_usec) / 1000
 }
 
 /// The processor time this program has spent, in milliseconds.
@@ -137,8 +146,7 @@ pub fn cpu_self() -> i64 {
         libc::getrusage(libc::RUSAGE_SELF, &mut usage);
         usage
     };
-    let ms = |t: libc::timeval| t.tv_sec as i64 * 1000 + t.tv_usec as i64 / 1000;
-    ms(usage.ru_utime) + ms(usage.ru_stime)
+    millis(usage.ru_utime) + millis(usage.ru_stime)
 }
 
 /// This program's largest resident set so far.
