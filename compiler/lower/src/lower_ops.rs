@@ -162,6 +162,17 @@ impl<'a> Lowerer<'a> {
             _ if let Some(p) = whole => self.whole_binary(bin, current, value, p, line),
             _ if bin == ast::BinaryOp::Pow => self.power(current, value, line),
             _ if self.is_list_type(ty) => self.list_concat(current, value, line, true)?,
+            // `data += piece`: a bytes join, as `data + piece` is
+            // (`lower_expr.rs`), never a text join.
+            _ if bin == ast::BinaryOp::Add
+                && matches!(self.shapes.shape(ty), Some(Shape::Bytes)) =>
+            {
+                ir::Expr {
+                    kind: K::Rt(RtOp::BytesConcat, vec![current, value]),
+                    ty,
+                    line,
+                }
+            }
             Some(bin) => ir::Expr {
                 kind: ir::ExprKind::Binary(bin, Box::new(current), Box::new(value)),
                 ty,
