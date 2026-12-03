@@ -37,7 +37,7 @@ export const nanDoc: LessonDoc = {
       <H2>What it watches</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The operators <C>+</C>, <C>-</C>, <C>*</C>, <C>/</C>, <C>%</C> and <C>**</C> on <C>Float</C> and <C>Float32</C>, and <C>+=</C> and the others, as your code writes them.</li>
-        <li><C>std.math</C>&apos;s functions of floats. <C>math.pow(x, y)</C> shows as <C>x ** y</C>.</li>
+        <li><C>std.math</C>&apos;s functions of floats, <C>math.fma(a, b, c)</C> and <C>math.round(x, places)</C> among them. <C>math.pow(x, y)</C> shows as <C>x ** y</C>.</li>
         <li>A <C>NaN</C> that comes from outside, from a file or <C>Float.parse</C>, stops the program at the first watched operation it reaches.</li>
       </ul>
       <Files name="errors/nan-watch-math.panics" first={["src/main.kav"]} outcome="panic" />
@@ -59,6 +59,8 @@ export const nanDoc: LessonDoc = {
         <SrcRef file="docs/spec/05-errors.md" label="spec 5.9 · watching for NaN" />
         <SrcRef file={`${TESTS}/watch-nan-names-the-operator/src/main.kav`} label="operators, tested" />
         <SrcRef file={`${TESTS}/watch-nan-names-the-math-function/src/main.kav`} label="std.math, tested" />
+        <SrcRef file={`${TESTS}/watch-nan-sees-fma/src/main.kav`} label="fma, tested" />
+        <SrcRef file={`${TESTS}/watch-nan-sees-round-to-places/src/main.kav`} label="round to places, tested" />
         <SrcRef file={`${TESTS}/nan-goes-on-without-the-watch.kav`} label="without the watch, tested" />
       </div>
     </>

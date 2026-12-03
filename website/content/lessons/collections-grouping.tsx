@@ -70,6 +70,7 @@ export const groupingDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A sum of whole numbers is spread too. It panics on overflow only where the sum on one core does, at the same item.</li>
         <li>The lambda is spread when it does only arithmetic on the item, numbers written in the code, whole numbers from outside and items of lists. Any other runs on one core, and gives the same value.</li>
+        <li>On one core, as on a machine with one, it runs as fast as a plain <C>sum(f)</C>.</li>
         <li>In other languages a parallel float sum usually changes with the number of threads, as each adds in its own order. Here it can&apos;t.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">

@@ -441,7 +441,7 @@ export const recursionDoc: LessonDoc = {
           </thead>
           <tbody>
             {[
-              ["kavach run (the interpreter)", "512 MB, of which it keeps 32 MB in hand to report the overflow", "tens of thousands of small calls, about 50,000 in a release build of kavach: measured as calls use the stack, not counted, so bigger calls go less deep"],
+              ["kavach run (the interpreter)", "256 MB, of which it keeps 32 MB in hand to report the overflow", "tens of thousands of small calls, about 33,000 in a release build of kavach: measured as calls use the stack, not counted, so bigger calls go less deep"],
               ["Native code: kavach build, kavach run --native", "512 MB for the program", "about 13 million calls of a small function like depth above (measured with kavach run --native), about 36 bytes each; fewer when each call holds more values"],
               ["Each task, from spawn", "512 MB each, of address space: memory is used only as calls need it", "the same as native code"],
               ["A library called from another language (kavach build --lib)", "256 KB below the caller", "a few thousand small calls: the caller's own stack is unknown, often 1 MB, so a deep recursion stops well before it"],
@@ -462,7 +462,7 @@ export const recursionDoc: LessonDoc = {
       <Note>For a long repetition, a <Link href="/docs/basics/for-loop/">for</Link> or <Link href="/docs/basics/while-loop/">while</Link> loop is the right tool.</Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="compiler/interp/src/stack.rs" line={14} symbol="STACK_USE" />
-        <SrcRef file="compiler/interp/src/lib.rs" line={99} symbol="STACK_SIZE" />
+        <SrcRef file="compiler/interp/src/lib.rs" line={133} symbol="STACK_SIZE" />
         <SrcRef file="runtime/native/src/lib.rs" line={150} symbol="STACK_SIZE" />
         <SrcRef file="runtime/native/src/lib_calls.rs" line={25} symbol="LIB_STACK" />
       </div>

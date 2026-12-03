@@ -227,10 +227,12 @@ export const exactDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The result is ten times the error in the float <C>0.1</C>, which is held a little above one tenth.</li>
         <li>Careful sums, such as long dot products and polynomials, use it to keep their last digits.</li>
-        <li>It works in a <C>gpu fn</C>, where the GPU may round twice. The <Link href="/docs/errors/watching-for-nan/">NaN watch</Link> doesn&apos;t watch it yet.</li>
+        <li>Of two <C>Float32</C>s, it rounds once, straight to a <C>Float32</C>, not first to a <C>Float</C>.</li>
+        <li>It works in a <C>gpu fn</C>, where the GPU may round twice. The <Link href="/docs/errors/watching-for-nan/">NaN watch</Link> watches it like any other sum.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/14-standard-library/math-fma-rounds-once.kav" label="tested" />
+        <SrcRef file="tests/conformance/14-standard-library/math-fma-of-float32-rounds-once.kav" label="Float32, tested" />
         <SrcRef file="runtime/core/src/math.rs" line={181} symbol="fma" label="math.rs" />
       </div>
       <P>

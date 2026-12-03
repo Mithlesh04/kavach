@@ -2,7 +2,7 @@ import Link from "next/link";
 import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
-import { Ex, Files, H2, P } from "./parts";
+import { Ex, Files, H2, Note, P } from "./parts";
 
 // ---------- Frozen Values ----------
 //
@@ -132,6 +132,13 @@ export const frozenKeyDoc: LessonDoc = {
         <li>A type that is <C>pub</C> but has a private field can&apos;t be made outside its module either, so it seals too.</li>
         <li>A sealed value carries its key while the program runs. A value frozen without a key is the plain value, and freezing and unfreezing it costs nothing.</li>
       </ul>
+      <Note>
+        For now, the key shows where the program can&apos;t see the sealed type. <C>print(s)</C> shows <C>[1, 2]</C>,
+        but in a generic function, inside a list or a record, and in JSON, the value and its key show together:{" "}
+        <C>print([s])</C> shows <C>[([1, 2], Key(n: 1))]</C>, and <C>json.stringify(s)</C> gives{" "}
+        <C>[[1,2],{`{"n":1}`}]</C>. <C>==</C> there compares the keys too. The spec records this as a gap, so
+        don&apos;t print or send a sealed value whose key is a secret.
+      </Note>
       <H2>A wrong key</H2>
       <P>
         <strong>While compiling, by its type.</strong> When the key&apos;s type is private to its module, code in any
@@ -159,6 +166,7 @@ export const frozenKeyDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/a-wrong-key-panics.kav`} label="a wrong key, tested" />
         <SrcRef file={`${TESTS}/a-match-reads-a-frozen-union.kav`} label="match, tested" />
         <SrcRef file={SPEC} label="spec 2.20 · sealed with a key" />
+        <SrcRef file={SPEC} line={139} label="open question · where the key shows" />
       </div>
     </>
   ),

@@ -59,6 +59,13 @@ export const durableDoc: LessonDoc = {
           A call the crash cut off, before its result was written, runs again: each call runs at least once, and may
           run twice.
         </li>
+        <li>
+          The journal keeps a call&apos;s value or error, not what its{" "}
+          <Link href="/docs/functions/inout-parameters/">inout</Link> arguments end as. In native code today, a
+          replayed call leaves them as they were before it, though the first run changed them. Whether to journal them
+          or refuse <C>inout</C> there is still an open question, so in a durable handler, don&apos;t rely on an{" "}
+          <C>inout</C> argument of a capability call.
+        </li>
       </ul>
       <Note>
         This works because a handler reaches the world only through capabilities, so a handler must be safe to run
@@ -137,6 +144,7 @@ export const durableDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/decisions/0025-agents-resume-by-replaying-a-journal.md" label="decision 0025" />
         <SrcRef file="docs/decisions/0073-durable-agents-across-restarts.md" label="decision 0073 · bad restarts" />
+        <SrcRef file="docs/spec/08-capabilities-and-agents/README.md" line={32} label="open question · inout in a replay" />
         <SrcRef file="tools/cli/tests/durable_restarts.rs" label="set aside and locked, tested" />
         <SrcRef file="tools/cli/tests/durable_overlap.rs" label="events at once, tested" />
         <SrcRef file="docs/decisions/0062-crashes-restarts-and-clocks.md" label="decision 0062 · crashes and clocks" />
