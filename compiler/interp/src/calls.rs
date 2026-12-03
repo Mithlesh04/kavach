@@ -15,25 +15,20 @@ use std::rc::Rc;
 pub(crate) type Args<'a> = Vec<(Option<&'a str>, Value<'a>)>;
 
 impl<'a> Interp<'a> {
+    // Without `?`: in a debug build, each `?` adds temporaries to the
+    // frame every nested call adds (spec 3.8).
+    #[allow(clippy::question_mark)]
     pub(crate) fn call(&mut self, e: &'a Expr, callee: &'a Expr, args: &'a [Arg]) -> Eval<'a> {
-        // `std.reflect`'s answers, worked out while compiling (14.32).
-        if let Some(answer) = self.reflected(e) {
+        if let Some(answer) = self.special_call(e, callee, args) {
             return answer;
-        }
-        if let Some(&key) = self.c.provided.get(&(e.span.start, e.span.end)) {
-            return Ok(self.provided_value(key));
-        }
-        if let Some(opened) = self.sealed_unfreeze(e, callee, args) {
-            return opened;
-        }
-        // A sum per key, as one pass (spec 14.2).
-        if let Some(sums) = self.grouped_sum(e) {
-            return sums;
         }
         // Worked out before the arguments, as written (spec 3.10): a
         // method's receiver, or the place it changes, and a function
         // worked out from an expression.
-        let first = self.first_of(callee, e.span)?;
+        let first = match self.first_of(callee, e.span) {
+            Ok(first) => first,
+            Err(stop) => return Err(stop),
+        };
         // `inout` arguments whose keys call something: those keys are
         // worked out once, here, and kept for the write-back (3.10).
         let keyed = self.keyed_inout(callee, &first, args);
@@ -41,86 +36,41 @@ impl<'a> Interp<'a> {
         let mut values: Args<'a> = Vec::new();
         for (i, a) in args.iter().enumerate() {
             let value = match keyed.checked_shr(i as u32).unwrap_or(0) & 1 {
-                1 => self.hold_inout(&a.value, &mut held, e.span)?,
-                _ => self.eval(&a.value)?,
+                1 => self.hold_inout(&a.value, &mut held, e.span),
+                _ => self.eval(&a.value),
             };
-            values.push((a.name.as_ref().map(|n| n.name.as_str()), value));
+            match value {
+                Ok(v) => values.push((a.name.as_ref().map(|n| n.name.as_str()), v)),
+                Err(stop) => return Err(stop),
+            }
         }
         // `fs.read_text(path)`: a standard library call (spec 14).
         if let (ExprKind::Field { base, name, .. }, ExprKind::Call { generics, .. }) =
             (&callee.kind, &e.kind)
             && let ExprKind::Name(id) = &base.kind
+            && let Some(d) = self.c.resolution.uses.get(&id.span.start)
+            && let Some(module) = self.std_modules.get(d).cloned()
         {
-            let def = self.c.resolution.uses.get(&id.span.start);
-            if let Some(module) = def.and_then(|d| self.std_modules.get(d)).cloned() {
-                if module == "json" {
-                    return self.json_call(&name.name, values, e);
-                }
-                // `ai.ask_full<T>(prompt)`: `ask`, with what it took (8.4).
-                if module == "ai" && name.name == "ask_full" {
-                    return self.ask(values, e);
-                }
-                // `ai.count(prompt)`: its tokens, before it is sent (8.4).
-                if module == "ai" && name.name == "count" {
-                    return self.count_tokens(values, e);
-                }
-                let values = match (module.as_str(), name.name.as_str()) {
-                    (
-                        "net",
-                        "connect_tls" | "listen_tls" | "listen" | "connect_quic" | "listen_quic",
-                    ) => self.tls_args(&name.name, values),
-                    // Named flags in their places; one left out is `Unit`.
-                    ("base64", n) => {
-                        let names: &[&str] = match n {
-                            "encode" => &["data", "url", "pad"],
-                            _ => &["text", "url"],
-                        };
-                        let placed = crate::json::arrange(values, names).into_iter();
-                        placed.map(|v| v.unwrap_or(Value::Unit)).collect()
-                    }
-                    _ => values.into_iter().map(|(_, v)| v).collect(),
-                };
-                return self.std_call(&module, &name.name, generics, values, e.span);
-            }
+            return self.module_call(&module, &name.name, generics, values, e);
         }
-        match &callee.kind {
+        // A function's or a method's call, written without `?`, and the
+        // other calls in `call_other`: each nested call adds this frame,
+        // so it is kept small (spec 3.8).
+        let returned = match &callee.kind {
             ExprKind::Name(id) => {
-                if let Some(&def) = self.c.resolution.uses.get(&id.span.start) {
-                    match self.c.resolution.defs[def].kind {
-                        // `T(x)`: a conversion to the running call's `T` (2.9).
-                        DefKind::GenericParam => {
-                            let t = self.concrete(&kavach_checker::Ty::Param(def));
-                            let (Some((_, v)), kavach_checker::Ty::Prim(p)) =
-                                (values.into_iter().next(), t)
-                            else {
-                                return Err(self.panic("this type isn't known here", e.span));
-                            };
-                            return self.convert(p.name(), v, e.span);
-                        }
-                        DefKind::Fn => {
-                            let f = self.fns[&def];
-                            if !f.generics.is_empty() {
-                                self.next_generics = Some(self.type_args(f, e, args));
-                            }
-                            self.lend_inout(f, args, &held, e.span)?;
-                            let v = self.call_fn(f, None, values, e.span)?;
-                            self.write_back(args, held, e.span)?;
-                            return Ok(v);
-                        }
-                        DefKind::Type => return self.construct(def, None, values, e.span),
-                        DefKind::Variant { of } => {
-                            return self.construct(of, Some(&id.name), values, e.span);
-                        }
-                        DefKind::Builtin => {
-                            let name = self.c.resolution.defs[def].name.as_str();
-                            if name == "ask" {
-                                return self.ask(values, e);
-                            }
-                            return self.builtin_fn(name, values, e.span);
-                        }
-                        _ => {}
+                let f = match self.c.resolution.uses.get(&id.span.start) {
+                    Some(&d) if matches!(self.c.resolution.defs[d].kind, DefKind::Fn) => {
+                        self.fns[&d]
                     }
+                    _ => return self.call_other(e, callee, values, first),
+                };
+                if !f.generics.is_empty() {
+                    self.next_generics = Some(self.type_args(f, e, args));
                 }
+                if let Err(stop) = self.lend_inout(f, args, &held, e.span) {
+                    return Err(stop);
+                }
+                self.call_fn(f, None, values, e.span)
             }
             ExprKind::Field { base, name, .. } => {
                 self.inout_out.clear();
@@ -128,11 +78,72 @@ impl<'a> Interp<'a> {
                     ExprKind::Call { generics, .. } => generics.as_slice(),
                     _ => &[],
                 };
-                let v = self.method(e, base, name, generics, values, first)?;
-                self.write_back(args, held, e.span)?;
-                return Ok(v);
+                self.method(e, base, name, generics, values, first)
             }
-            _ => {}
+            _ => return self.call_other(e, callee, values, first),
+        };
+        match returned {
+            Ok(v) => self.write_back(args, held, e.span).map(|()| v),
+            stopped => stopped,
+        }
+    }
+
+    /// A call answered without calling anything: `std.reflect`'s answers,
+    /// a provided value, an unfrozen sealed value, or sums per key.
+    #[inline(never)]
+    fn special_call(&mut self, e: &'a Expr, callee: &'a Expr, args: &'a [Arg]) -> Option<Eval<'a>> {
+        // `std.reflect`'s answers, worked out while compiling (14.32).
+        if let Some(answer) = self.reflected(e) {
+            return Some(answer);
+        }
+        if let Some(&key) = self.c.provided.get(&(e.span.start, e.span.end)) {
+            return Some(Ok(self.provided_value(key)));
+        }
+        if let Some(opened) = self.sealed_unfreeze(e, callee, args) {
+            return Some(opened);
+        }
+        // A sum per key, as one pass (spec 14.2).
+        self.grouped_sum(e)
+    }
+
+    /// A call of something other than a function or a method: a
+    /// conversion `T(x)`, a record or variant made, a prelude function,
+    /// or a function value.
+    #[inline(never)]
+    fn call_other(
+        &mut self,
+        e: &'a Expr,
+        callee: &'a Expr,
+        values: Args<'a>,
+        first: Receiver<'a>,
+    ) -> Eval<'a> {
+        if let ExprKind::Name(id) = &callee.kind
+            && let Some(&def) = self.c.resolution.uses.get(&id.span.start)
+        {
+            match self.c.resolution.defs[def].kind {
+                // `T(x)`: a conversion to the running call's `T` (2.9).
+                DefKind::GenericParam => {
+                    let t = self.concrete(&kavach_checker::Ty::Param(def));
+                    let (Some((_, v)), kavach_checker::Ty::Prim(p)) =
+                        (values.into_iter().next(), t)
+                    else {
+                        return Err(self.panic("this type isn't known here", e.span));
+                    };
+                    return self.convert(p.name(), v, e.span);
+                }
+                DefKind::Type => return self.construct(def, None, values, e.span),
+                DefKind::Variant { of } => {
+                    return self.construct(of, Some(&id.name), values, e.span);
+                }
+                DefKind::Builtin => {
+                    let name = self.c.resolution.defs[def].name.as_str();
+                    if name == "ask" {
+                        return self.ask(values, e);
+                    }
+                    return self.builtin_fn(name, values, e.span);
+                }
+                _ => {}
+            }
         }
         let f = match first {
             Receiver::Value(f) => f,

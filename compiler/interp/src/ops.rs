@@ -92,38 +92,56 @@ impl<'a> Interp<'a> {
         span: Span,
     ) -> Eval<'a> {
         use BinaryOp::*;
-        // `and`, `or` and `??` only evaluate the right side when needed.
-        match op {
-            And => {
-                return Ok(Value::Bool(
-                    self.eval(l)? == Value::Bool(true) && self.eval(r)? == Value::Bool(true),
-                ));
-            }
-            Or => {
-                return Ok(Value::Bool(
-                    self.eval(l)? == Value::Bool(true) || self.eval(r)? == Value::Bool(true),
-                ));
-            }
-            Default => {
-                return match self.eval(l)? {
-                    Value::None => self.eval(r),
-                    v => Ok(v),
-                };
-            }
-            _ => {}
+        // On every nested call's way, as in `1 + f(n - 1)`: written
+        // without `?`, the rarer forms apart, to keep it small (spec 3.8).
+        if matches!(op, And | Or | Default) {
+            return self.short_circuit(op, l, r);
         }
-        let (a, b) = (self.eval(l)?, self.eval(r)?);
+        let a = match self.eval(l) {
+            Ok(a) => a,
+            stopped => return stopped,
+        };
+        let b = match self.eval(r) {
+            Ok(b) => b,
+            stopped => return stopped,
+        };
         match op {
             Eq | NotEq | Lt | Le | Gt | Ge => self.compared(op, &a, &b, span).map(Value::Bool),
-            Range | RangeInclusive => match (a, b) {
-                (Value::Int(x, p), Value::Int(y, _)) => Ok(Value::Range(
-                    x,
-                    if op == RangeInclusive { y + 1 } else { y },
-                    p,
-                )),
-                _ => Err(self.panic("ranges need integers", span)),
-            },
+            Range | RangeInclusive => self.range(op, a, b, span),
             _ => self.arith(op, a, b, span),
+        }
+    }
+
+    /// `and`, `or` and `??`: they only evaluate the right side when needed.
+    #[inline(never)]
+    fn short_circuit(&mut self, op: BinaryOp, l: &'a Expr, r: &'a Expr) -> Eval<'a> {
+        Ok(match op {
+            BinaryOp::And => Value::Bool(
+                self.eval(l)? == Value::Bool(true) && self.eval(r)? == Value::Bool(true),
+            ),
+            BinaryOp::Or => Value::Bool(
+                self.eval(l)? == Value::Bool(true) || self.eval(r)? == Value::Bool(true),
+            ),
+            _ => match self.eval(l)? {
+                Value::None => return self.eval(r),
+                v => v,
+            },
+        })
+    }
+
+    /// `a..b` and `a..=b`.
+    #[inline(never)]
+    fn range(&self, op: BinaryOp, a: Value<'a>, b: Value<'a>, span: Span) -> Eval<'a> {
+        match (a, b) {
+            (Value::Int(x, p), Value::Int(y, _)) => {
+                let end = if op == BinaryOp::RangeInclusive {
+                    y + 1
+                } else {
+                    y
+                };
+                Ok(Value::Range(x, end, p))
+            }
+            _ => Err(self.panic("ranges need integers", span)),
         }
     }
 

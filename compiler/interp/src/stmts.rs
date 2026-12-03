@@ -14,6 +14,12 @@ impl<'a> Interp<'a> {
     pub(crate) fn block(&mut self, b: &'a Block) -> Eval<'a> {
         self.block_lets.push(Vec::new());
         let result = self.statements(b);
+        self.end_block(b, result)
+    }
+
+    /// Ends block `b`, which gave `result`.
+    #[inline(never)]
+    fn end_block(&mut self, b: &'a Block, result: Eval<'a>) -> Eval<'a> {
         // The block's variables end here, the last made first (spec 6.1).
         let made = self.block_lets.pop().unwrap_or_default();
         for def in made.iter().rev() {
@@ -37,17 +43,30 @@ impl<'a> Interp<'a> {
         }
     }
 
+    // `statements` and `stmt` are on every nested call's way, so they
+    // are written without `?`, and the rarer statements are functions of
+    // their own: that keeps each call's frames small (spec 3.8).
+    // Without `?`: in a debug build, each `?` adds temporaries to the
+    // frame every nested call adds (spec 3.8).
+    #[allow(clippy::question_mark)]
     fn statements(&mut self, b: &'a Block) -> Eval<'a> {
         let mut last = Value::Unit;
         for (i, s) in b.stmts.iter().enumerate() {
             // Temporaries of the statement before (or of a condition)
             // drop before this one runs.
-            self.run_drops(s.span)?;
-            let v = self.stmt(s)?;
+            if let Err(stop) = self.run_drops(s.span) {
+                return Err(stop);
+            }
+            let v = match self.stmt(s) {
+                Ok(v) => v,
+                Err(stop) => return Err(stop),
+            };
             if i + 1 == b.stmts.len() && matches!(s.kind, StmtKind::Expr(_)) {
                 last = v;
             }
-            self.run_drops(s.span)?;
+            if let Err(stop) = self.run_drops(s.span) {
+                return Err(stop);
+            }
         }
         Ok(last)
     }
@@ -55,163 +74,183 @@ impl<'a> Interp<'a> {
     pub(crate) fn stmt(&mut self, s: &'a Stmt) -> Eval<'a> {
         match &s.kind {
             StmtKind::Expr(e) => self.eval(e),
-            StmtKind::Let { pattern, value, .. } => {
-                let v = self.eval(value)?;
-                if let Some(bindings) = self.matches(pattern, &v)? {
-                    for (def, v) in bindings {
-                        self.frame().vars.insert(def, v);
-                        if let Some(made) = self.block_lets.last_mut() {
-                            made.push(def);
-                        }
-                    }
-                }
-                Ok(Value::Unit)
-            }
-            StmtKind::Assign { target, op, value } => {
-                self.assign_stmt(target, *op, value, s.span)?;
-                Ok(Value::Unit)
-            }
-            // `on cores` and `on threads` (spec 4.9) give the one-core
-            // result, so the interpreter runs the rounds in order.
+            StmtKind::Let { pattern, value, .. } => match self.eval(value) {
+                Ok(v) => self.bind_let(pattern, v),
+                Err(stop) => Err(stop),
+            },
+            StmtKind::Assign { target, op, value } => self
+                .assign_stmt(target, *op, value, s.span)
+                .map(|()| Value::Unit),
             StmtKind::For {
                 label,
                 place,
                 pattern,
                 iter,
                 body,
-            } => {
-                // `cores(n)`, `threads(n)`: worked out first, at least 1.
-                let mut count = 0;
-                if let Some(p) = place
-                    && let Some(n) = &p.count
-                    && let Value::Int(k, _) = self.eval(n)?
-                {
-                    if k < 1 {
-                        let what = if p.threads { "thread" } else { "core" };
-                        return Err(self.panic(
-                            format!("a loop runs on at least one {what}, but the count is {k} (spec 4.9)"),
-                            n.span,
-                        ));
-                    }
-                    count = usize::try_from(k).unwrap_or(usize::MAX);
-                }
-                // A range is walked lazily: `0..n` never builds a list.
-                // The rounds of `time.every_ms(ms)` (spec 14.4) each start
-                // `ms` after the one before started, or at once if that
-                // time has passed; other tasks run meanwhile.
-                let mut ticker = None;
-                let mut receiver = None;
-                let mut reader = None;
-                let looped = self.eval(iter)?;
-                // `on threads`: each round a task (`on_threads.rs`).
-                if place.as_ref().is_some_and(|p| p.threads)
-                    && crate::on_threads::as_tasks(pattern, iter)
-                    && (matches!(looped, Value::List(_))
-                        || matches!(looped, Value::Range(..))
-                            && matches!(iter.kind, ExprKind::Binary(..)))
-                {
-                    let items = match &looped {
-                        Value::List(items) => items.iter().cloned().collect(),
-                        Value::Range(a, b, k) => (*a..*b).map(|n| Value::Int(n, *k)).collect(),
-                        _ => Vec::new(),
-                    };
-                    if let Some(done) = self.on_threads(count, pattern, items, body, s.span)? {
-                        return Ok(done);
-                    }
-                }
-                let items: Box<dyn Iterator<Item = Value<'a>>> = match looped {
-                    // Values taken until the channel is closed and empty
-                    // (spec 9.4).
-                    Value::Channel(c, Some(_)) => {
-                        receiver = Some(c);
-                        Box::new(std::iter::repeat(Value::Unit))
-                    }
-                    // A file read as the loop goes (spec 14.3).
-                    Value::Reader(r) => {
-                        reader = Some(r);
-                        Box::new(std::iter::repeat(Value::Unit))
-                    }
-                    Value::List(items) => {
-                        Box::new(Rc::unwrap_or_clone(items).into_vec().into_iter())
-                    }
-                    Value::Range(a, b, k) => Box::new((a..b).map(move |n| Value::Int(n, k))),
-                    Value::Ticker(ms) => {
-                        let period = std::time::Duration::from_millis(ms);
-                        ticker = Some((period, std::time::Instant::now() + period));
-                        Box::new((0..).map(|n| Value::Int(n, kavach_checker::Prim::Int)))
-                    }
-                    Value::Set(s) => Box::new(
-                        s.entries
-                            .iter()
-                            .map(|(k, _)| k.clone())
-                            .collect::<Vec<_>>()
-                            .into_iter(),
-                    ),
-                    Value::Map(m) => Box::new(
-                        m.entries
-                            .iter()
-                            .map(|(k, v)| Value::Tuple(vec![k.clone(), v.clone()]))
-                            .collect::<Vec<_>>()
-                            .into_iter(),
-                    ),
-                    other => {
-                        return Err(
-                            self.panic(format!("can't loop over {}", other.display()), iter.span)
-                        );
-                    }
-                };
-                for item in items {
-                    let item = match &receiver {
-                        // Only the channel's end stops it: a sent `none` is a
-                        // value (decision 0097).
-                        Some(c) => match self.channel_next(c, None, s.span)? {
-                            Some(v) => v,
-                            None => break,
-                        },
-                        None => item,
-                    };
-                    let item = match &reader {
-                        Some(r) => match self.reader_next(r, iter, s.span)? {
-                            Some(v) => v,
-                            None => break,
-                        },
-                        None => item,
-                    };
-                    // A round's wait is a `sleep` until its start, so in a
-                    // durable handler it carries on across a restart.
-                    if let Some((period, next)) = &mut ticker {
-                        self.journaled_sleep(*next, s.span)?;
-                        *next = std::time::Instant::now() + *period;
-                    }
-                    self.step(s.span)?;
-                    if let Some(bindings) = self.matches(pattern, &item)? {
-                        for (def, v) in bindings {
-                            self.frame().vars.insert(def, v);
-                        }
-                    }
-                    match self.block(body) {
-                        Ok(_) => {}
-                        Err(Flow::Continue(l)) if aimed_at(&l, label) => {}
-                        Err(Flow::Break(l)) if aimed_at(&l, label) => break,
-                        Err(other) => return Err(other),
-                    }
-                }
-                Ok(Value::Unit)
-            }
-            StmtKind::While { label, cond, body } => {
-                while self.eval(cond)? == Value::Bool(true) {
-                    self.step(s.span)?;
-                    match self.block(body) {
-                        Ok(_) => {}
-                        Err(Flow::Continue(l)) if aimed_at(&l, label) => {}
-                        Err(Flow::Break(l)) if aimed_at(&l, label) => break,
-                        Err(other) => return Err(other),
-                    }
-                }
-                Ok(Value::Unit)
-            }
+            } => self.for_loop(label, place.as_ref(), pattern, iter, body, s.span),
+            StmtKind::While { label, cond, body } => self.while_loop(label, cond, body, s.span),
             StmtKind::Assert(e) => self.assert_stmt(e),
         }
+    }
+
+    /// `let pattern = v`: its bindings, which end with the block.
+    #[inline(never)]
+    fn bind_let(&mut self, pattern: &'a Pattern, v: Value<'a>) -> Eval<'a> {
+        if let Some(bindings) = self.matches(pattern, &v)? {
+            for (def, v) in bindings {
+                self.frame().vars.insert(def, v);
+                if let Some(made) = self.block_lets.last_mut() {
+                    made.push(def);
+                }
+            }
+        }
+        Ok(Value::Unit)
+    }
+
+    #[inline(never)]
+    fn while_loop(
+        &mut self,
+        label: &'a Option<Ident>,
+        cond: &'a Expr,
+        body: &'a Block,
+        span: Span,
+    ) -> Eval<'a> {
+        while self.eval(cond)? == Value::Bool(true) {
+            self.step(span)?;
+            match self.block(body) {
+                Ok(_) => {}
+                Err(Flow::Continue(l)) if aimed_at(&l, label) => {}
+                Err(Flow::Break(l)) if aimed_at(&l, label) => break,
+                Err(other) => return Err(other),
+            }
+        }
+        Ok(Value::Unit)
+    }
+
+    /// A `for` loop. `on cores` and `on threads` (spec 4.9) give the
+    /// one-core result, so the interpreter runs the rounds in order.
+    #[inline(never)]
+    fn for_loop(
+        &mut self,
+        label: &'a Option<Ident>,
+        place: Option<&'a LoopPlace>,
+        pattern: &'a Pattern,
+        iter: &'a Expr,
+        body: &'a Block,
+        span: Span,
+    ) -> Eval<'a> {
+        // `cores(n)`, `threads(n)`: worked out first, at least 1.
+        let mut count = 0;
+        if let Some(p) = place
+            && let Some(n) = &p.count
+            && let Value::Int(k, _) = self.eval(n)?
+        {
+            if k < 1 {
+                let what = if p.threads { "thread" } else { "core" };
+                return Err(self.panic(
+                    format!("a loop runs on at least one {what}, but the count is {k} (spec 4.9)"),
+                    n.span,
+                ));
+            }
+            count = usize::try_from(k).unwrap_or(usize::MAX);
+        }
+        // A range is walked lazily: `0..n` never builds a list.
+        // The rounds of `time.every_ms(ms)` (spec 14.4) each start
+        // `ms` after the one before started, or at once if that
+        // time has passed; other tasks run meanwhile.
+        let mut ticker = None;
+        let mut receiver = None;
+        let mut reader = None;
+        let looped = self.eval(iter)?;
+        // `on threads`: each round a task (`on_threads.rs`).
+        if place.is_some_and(|p| p.threads)
+            && crate::on_threads::as_tasks(pattern, iter)
+            && (matches!(looped, Value::List(_))
+                || matches!(looped, Value::Range(..)) && matches!(iter.kind, ExprKind::Binary(..)))
+        {
+            let items = match &looped {
+                Value::List(items) => items.iter().cloned().collect(),
+                Value::Range(a, b, k) => (*a..*b).map(|n| Value::Int(n, *k)).collect(),
+                _ => Vec::new(),
+            };
+            if let Some(done) = self.on_threads(count, pattern, items, body, span)? {
+                return Ok(done);
+            }
+        }
+        let items: Box<dyn Iterator<Item = Value<'a>>> = match looped {
+            // Values taken until the channel is closed and empty
+            // (spec 9.4).
+            Value::Channel(c, Some(_)) => {
+                receiver = Some(c);
+                Box::new(std::iter::repeat(Value::Unit))
+            }
+            // A file read as the loop goes (spec 14.3).
+            Value::Reader(r) => {
+                reader = Some(r);
+                Box::new(std::iter::repeat(Value::Unit))
+            }
+            Value::List(items) => Box::new(Rc::unwrap_or_clone(items).into_vec().into_iter()),
+            Value::Range(a, b, k) => Box::new((a..b).map(move |n| Value::Int(n, k))),
+            Value::Ticker(ms) => {
+                let period = std::time::Duration::from_millis(ms);
+                ticker = Some((period, std::time::Instant::now() + period));
+                Box::new((0..).map(|n| Value::Int(n, kavach_checker::Prim::Int)))
+            }
+            Value::Set(s) => Box::new(
+                s.entries
+                    .iter()
+                    .map(|(k, _)| k.clone())
+                    .collect::<Vec<_>>()
+                    .into_iter(),
+            ),
+            Value::Map(m) => Box::new(
+                m.entries
+                    .iter()
+                    .map(|(k, v)| Value::Tuple(vec![k.clone(), v.clone()]))
+                    .collect::<Vec<_>>()
+                    .into_iter(),
+            ),
+            other => {
+                return Err(self.panic(format!("can't loop over {}", other.display()), iter.span));
+            }
+        };
+        for item in items {
+            let item = match &receiver {
+                // Only the channel's end stops it: a sent `none` is a
+                // value (decision 0097).
+                Some(c) => match self.channel_next(c, None, span)? {
+                    Some(v) => v,
+                    None => break,
+                },
+                None => item,
+            };
+            let item = match &reader {
+                Some(r) => match self.reader_next(r, iter, span)? {
+                    Some(v) => v,
+                    None => break,
+                },
+                None => item,
+            };
+            // A round's wait is a `sleep` until its start, so in a
+            // durable handler it carries on across a restart.
+            if let Some((period, next)) = &mut ticker {
+                self.journaled_sleep(*next, span)?;
+                *next = std::time::Instant::now() + *period;
+            }
+            self.step(span)?;
+            if let Some(bindings) = self.matches(pattern, &item)? {
+                for (def, v) in bindings {
+                    self.frame().vars.insert(def, v);
+                }
+            }
+            match self.block(body) {
+                Ok(_) => {}
+                Err(Flow::Continue(l)) if aimed_at(&l, label) => {}
+                Err(Flow::Break(l)) if aimed_at(&l, label) => break,
+                Err(other) => return Err(other),
+            }
+        }
+        Ok(Value::Unit)
     }
 
     /// Stores each part of tuple `value` into its place of `target`, left

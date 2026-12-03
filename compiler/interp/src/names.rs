@@ -1,0 +1,105 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! Names in expressions: variables, parameters, functions, variants, and
+//! the totals a `limit` rule reads (spec 8.3).
+
+use crate::interp::Interp;
+use crate::value::{Eval, Value};
+use kavach_ast::{Ident, Span};
+use kavach_checker::Prim;
+use kavach_resolver::DefKind;
+use std::rc::Rc;
+
+impl<'a> Interp<'a> {
+    /// What the name `id` stands for here: a variable's value, a function,
+    /// a variant, or what a `limit` rule counts.
+    pub(crate) fn name(&mut self, id: &'a Ident, span: Span) -> Eval<'a> {
+        let res = &self.c.resolution;
+        let Some(&def) = res.uses.get(&id.span.start) else {
+            // An ambiguous bare variant the checker settled from context.
+            return Ok(Value::Unit);
+        };
+        match res.defs[def].kind {
+            DefKind::Local { .. } | DefKind::Param => {
+                match self.frames.last().and_then(|f| f.vars.get(&def).cloned()) {
+                    Some(v) => Ok(v),
+                    // A module constant (spec 1.13).
+                    None if res.module_consts.contains(&def) => self.module_const(def, span),
+                    None => Err(self.panic(format!("`{}` has no value yet", id.name), span)),
+                }
+            }
+            DefKind::Result => Ok(self.result.last().cloned().unwrap_or(Value::Unit)),
+            DefKind::Field => Ok(self
+                .invariant_fields
+                .last()
+                .and_then(|fs| fs.iter().find(|f| *f.name == *id.name))
+                .map_or(Value::Unit, |f| f.value.clone())),
+            // A C variable's address (spec 10.7) is native code's.
+            DefKind::Fn if self.fns.get(&def).is_some_and(|f| f.c_variable) => {
+                self.reached_c = true;
+                Err(self.panic(
+                    format!("`{}` is a C variable: it runs in native code, so run the program with `kavach run --native` or `kavach build` (spec 10.7)", id.name),
+                    span,
+                ))
+            }
+            DefKind::Fn => Ok(Value::Func(def)),
+            // A number parameter: the number its call was given (2.9).
+            DefKind::GenericParam if self.c.numbers.params.contains(&def) => self
+                .number_param(def)
+                .ok_or_else(|| self.panic(format!("`{}` has no number here", id.name), span)),
+            // `count` in a `limit` rule: the window's calls, this one too.
+            DefKind::Builtin if id.name == "count" => match self.totals.as_mut() {
+                Some(t) => {
+                    t.used = true;
+                    Ok(Value::Int(t.count + 1, Prim::Int))
+                }
+                None => Err(self.panic("`count` is only for `limit` rules", span)),
+            },
+            // `held`: the calls under way, this one too (spec 8.3).
+            DefKind::Builtin if id.name == "held" => match self.totals.as_mut() {
+                Some(t) => {
+                    t.held = true;
+                    Ok(Value::Int(t.held_now + 1, Prim::Int))
+                }
+                None => Err(self.panic("`held` is only for `limit` rules", span)),
+            },
+            // `tokens` in `limit Ai`: what the window's asks took, with
+            // those under way counted as the settings say (spec 8.3).
+            DefKind::Builtin if id.name == "tokens" => match self.totals.as_mut() {
+                Some(t) => {
+                    t.used = true;
+                    t.tokens = true;
+                    Ok(Value::Int(t.tokens_now, Prim::Int))
+                }
+                None => Err(self.panic("`tokens` is only for `limit Ai` rules", span)),
+            },
+            // `cost` in `limit Ai`: what the window's asks cost, in US
+            // dollars, as `tokens` (spec 8.3).
+            DefKind::Builtin if id.name == "cost" => match self.totals.as_mut() {
+                Some(t) => {
+                    t.used = true;
+                    t.cost = true;
+                    Ok(Value::Decimal(
+                        t.cost_now
+                            .unwrap_or(kavach_runtime_core::Decimal::from_int(0)),
+                    ))
+                }
+                None => Err(self.panic("`cost` is only for `limit Ai` rules", span)),
+            },
+            DefKind::Variant { of } => {
+                let name = Rc::from(id.name.as_str());
+                let life = self.variant_life(of, &name, &[]);
+                Ok(Value::Variant {
+                    union: of,
+                    name,
+                    fields: Vec::new(),
+                    args: self.type_args_at(span),
+                    life,
+                })
+            }
+            _ => Ok(Value::Unit),
+        }
+    }
+}

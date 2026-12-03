@@ -7,7 +7,7 @@
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
-use kavach_ast::{ItemKind, Span, TypeExpr};
+use kavach_ast::{Expr, ItemKind, Span, TypeExpr};
 use kavach_checker::Prim;
 
 /// The error a failed file operation gives: a clear message.
@@ -18,6 +18,46 @@ pub(crate) fn write_atomically(path: &str, text: impl AsRef<[u8]>) -> std::io::R
 }
 
 impl<'a> Interp<'a> {
+    /// `module.name(args)`: a standard module's function (spec 14). Kept
+    /// out of `call`, so a call's frame stays small (spec 3.8).
+    #[inline(never)]
+    pub(crate) fn module_call(
+        &mut self,
+        module: &str,
+        name: &str,
+        generics: &'a [TypeExpr],
+        values: crate::calls::Args<'a>,
+        e: &'a Expr,
+    ) -> Eval<'a> {
+        if module == "json" {
+            return self.json_call(name, values, e);
+        }
+        // `ai.ask_full<T>(prompt)`: `ask`, with what it took (8.4).
+        if module == "ai" && name == "ask_full" {
+            return self.ask(values, e);
+        }
+        // `ai.count(prompt)`: its tokens, before it is sent (8.4).
+        if module == "ai" && name == "count" {
+            return self.count_tokens(values, e);
+        }
+        let values = match (module, name) {
+            ("net", "connect_tls" | "listen_tls" | "listen" | "connect_quic" | "listen_quic") => {
+                self.tls_args(name, values)
+            }
+            // Named flags in their places; one left out is `Unit`.
+            ("base64", n) => {
+                let names: &[&str] = match n {
+                    "encode" => &["data", "url", "pad"],
+                    _ => &["text", "url"],
+                };
+                let placed = crate::json::arrange(values, names).into_iter();
+                placed.map(|v| v.unwrap_or(Value::Unit)).collect()
+            }
+            _ => values.into_iter().map(|(_, v)| v).collect(),
+        };
+        self.std_call(module, name, generics, values, e.span)
+    }
+
     /// A failed file operation as an `FsError` from `std.fs` (spec 14.3).
     pub(crate) fn fs_error(&self, path: &str, e: std::io::Error) -> Flow<'a> {
         let at = ("path", self.str_value(path));

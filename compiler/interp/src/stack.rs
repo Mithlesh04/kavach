@@ -9,7 +9,7 @@
 /// How much of the thread's stack calls may use before a call is a stack
 /// overflow, a panic (spec 3.8): all of it but a margin for the call that
 /// finds it so. Measured, not counted, so a call takes the room it needs
-/// in any build: about 50,000 small calls deep in a release build, 5,000
+/// in any build: about 45,000 small calls deep in a release build, 16,000
 /// in a debug one.
 const STACK_USE: usize = crate::STACK_SIZE - 32 * 1024 * 1024;
 

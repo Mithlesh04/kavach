@@ -9,7 +9,6 @@ use crate::map::MapValue;
 use crate::value::{Closure, Eval, Flow, Value};
 use kavach_ast::*;
 use kavach_checker::Prim;
-use kavach_resolver::DefKind;
 use kavach_runtime_core::Decimal;
 use std::rc::Rc;
 
@@ -24,17 +23,62 @@ impl<'a> Interp<'a> {
     }
 
     pub(crate) fn eval_plain(&mut self, e: &'a Expr) -> Eval<'a> {
+        if let Some(v) = self.known_value(e) {
+            return v;
+        }
+        // Only the forms a nested call goes through are here, written
+        // without `?`: each call adds this frame several times, so the
+        // locals of the other forms, in `eval_other`, would make deep
+        // recursion run out of stack (spec 3.8).
+        match &e.kind {
+            ExprKind::Name(id) => self.name(id, e.span),
+            ExprKind::Binary(op, l, r) => self.binary(*op, l, r, e.span),
+            ExprKind::Compare(first, links) => self.chain(first, links, e.span),
+            ExprKind::Call { callee, args, .. } => match self.call(e, callee, args) {
+                Ok(made) => self.limited(e.span, made),
+                stopped => stopped,
+            },
+            ExprKind::If {
+                cond,
+                then,
+                otherwise,
+            } => match self.eval(cond) {
+                Ok(Value::Bool(true)) => self.block(then),
+                Ok(_) => match otherwise {
+                    Some(o) => self.eval(o),
+                    None => Ok(Value::Unit),
+                },
+                Err(stop) => Err(stop),
+            },
+            ExprKind::Match { scrutinee, arms } => self.match_expr(scrutinee, arms, e.span),
+            ExprKind::Block(b) | ExprKind::Unsafe(b) => self.block(b),
+            ExprKind::Return(Some(x)) => match self.eval(x) {
+                Ok(v) => Err(Flow::Return(v)),
+                stopped => stopped,
+            },
+            ExprKind::Return(None) => Err(Flow::Return(Value::Unit)),
+            _ => self.eval_other(e),
+        }
+    }
+
+    /// The value of `e` when it is known without evaluating it: held for
+    /// a task, a JSON literal, or a constant the checker worked out.
+    #[inline(never)]
+    fn known_value(&mut self, e: &'a Expr) -> Option<Eval<'a>> {
         if !self.held.is_empty()
             && let Some(v) = self.take_held(e)
         {
-            return Ok(v);
+            return Some(Ok(v));
         }
         if kavach_checker::json_literal_kind(e) && self.is_json_typed(e) {
-            return self.json_literal(e);
+            return Some(self.json_literal(e));
         }
-        if let Some(n) = self.big_constant(e) {
-            return Ok(n);
-        }
+        self.big_constant(e).map(Ok)
+    }
+
+    /// The forms `eval_plain` leaves out.
+    #[inline(never)]
+    fn eval_other(&mut self, e: &'a Expr) -> Eval<'a> {
         match &e.kind {
             ExprKind::BigInt(digits) => Ok(match self.literal_type(e.span) {
                 Prim::Decimal => match kavach_runtime_core::AnyDecimal::parse(digits) {
@@ -100,7 +144,6 @@ impl<'a> Interp<'a> {
                 }
                 Ok(Value::Str(Rc::from(s)))
             }
-            ExprKind::Name(id) => self.name(id, e.span),
             ExprKind::SelfValue => Ok(self
                 .frames
                 .last()
@@ -149,13 +192,7 @@ impl<'a> Interp<'a> {
                 let v = self.eval(x)?;
                 self.unary(*op, v, e.span)
             }
-            ExprKind::Binary(op, l, r) => self.binary(*op, l, r, e.span),
-            ExprKind::Compare(first, links) => self.chain(first, links, e.span),
             ExprKind::Is(x, _) => self.is_check(x, e.span),
-            ExprKind::Call { callee, args, .. } => {
-                let made = self.call(e, callee, args)?;
-                self.limited(e.span, made)
-            }
             ExprKind::Field {
                 base,
                 name,
@@ -221,17 +258,6 @@ impl<'a> Interp<'a> {
                 self.check_invariants(&v, e.span)?;
                 Ok(v)
             }
-            ExprKind::If {
-                cond,
-                then,
-                otherwise,
-            } => {
-                if self.eval(cond)? == Value::Bool(true) {
-                    self.block(then)
-                } else {
-                    otherwise.as_ref().map_or(Ok(Value::Unit), |o| self.eval(o))
-                }
-            }
             ExprKind::IfLet {
                 name,
                 value,
@@ -252,9 +278,7 @@ impl<'a> Interp<'a> {
                     result
                 }
             },
-            ExprKind::Match { scrutinee, arms } => self.match_expr(scrutinee, arms, e.span),
             ExprKind::Arena(b) => self.arena(b, e.span),
-            ExprKind::Block(b) | ExprKind::Unsafe(b) => self.block(b),
             ExprKind::Scoped { call, body } => self.scoped(call, body),
             ExprKind::Provide { value, body, .. } => self.provide(e, value, body),
             ExprKind::On { place, value } => self.placed(place, value, e.span),
@@ -308,13 +332,6 @@ impl<'a> Interp<'a> {
                 self.leaving = true;
                 Err(Flow::Fail(v))
             }
-            ExprKind::Return(value) => {
-                let v = match value {
-                    Some(v) => self.eval(v)?,
-                    None => Value::Unit,
-                };
-                Err(Flow::Return(v))
-            }
             ExprKind::Break(label) => Err(Flow::Break(
                 label.as_ref().map(|l| Rc::from(l.name.as_str())),
             )),
@@ -327,99 +344,20 @@ impl<'a> Interp<'a> {
             ExprKind::FromEnd(_) | ExprKind::Part { .. } | ExprKind::Dims(_) => {
                 Err(self.panic("this is only written inside `[ ]`", e.span))
             }
+            ExprKind::Name(_)
+            | ExprKind::Binary(..)
+            | ExprKind::Compare(..)
+            | ExprKind::Call { .. }
+            | ExprKind::If { .. }
+            | ExprKind::Match { .. }
+            | ExprKind::Block(_)
+            | ExprKind::Unsafe(_)
+            | ExprKind::Return(_) => unreachable!("`eval_plain` evaluates these"),
         }
     }
 
     pub(crate) fn eval_all(&mut self, items: &'a [Expr]) -> Result<Vec<Value<'a>>, Flow<'a>> {
         items.iter().map(|x| self.eval(x)).collect()
-    }
-
-    fn name(&mut self, id: &'a Ident, span: Span) -> Eval<'a> {
-        let res = &self.c.resolution;
-        let Some(&def) = res.uses.get(&id.span.start) else {
-            // An ambiguous bare variant the checker settled from context.
-            return Ok(Value::Unit);
-        };
-        match res.defs[def].kind {
-            DefKind::Local { .. } | DefKind::Param => {
-                match self.frames.last().and_then(|f| f.vars.get(&def).cloned()) {
-                    Some(v) => Ok(v),
-                    // A module constant (spec 1.13).
-                    None if res.module_consts.contains(&def) => self.module_const(def, span),
-                    None => Err(self.panic(format!("`{}` has no value yet", id.name), span)),
-                }
-            }
-            DefKind::Result => Ok(self.result.last().cloned().unwrap_or(Value::Unit)),
-            DefKind::Field => Ok(self
-                .invariant_fields
-                .last()
-                .and_then(|fs| fs.iter().find(|f| *f.name == *id.name))
-                .map_or(Value::Unit, |f| f.value.clone())),
-            // A C variable's address (spec 10.7) is native code's.
-            DefKind::Fn if self.fns.get(&def).is_some_and(|f| f.c_variable) => {
-                self.reached_c = true;
-                Err(self.panic(
-                    format!("`{}` is a C variable: it runs in native code, so run the program with `kavach run --native` or `kavach build` (spec 10.7)", id.name),
-                    span,
-                ))
-            }
-            DefKind::Fn => Ok(Value::Func(def)),
-            // A number parameter: the number its call was given (2.9).
-            DefKind::GenericParam if self.c.numbers.params.contains(&def) => self
-                .number_param(def)
-                .ok_or_else(|| self.panic(format!("`{}` has no number here", id.name), span)),
-            // `count` in a `limit` rule: the window's calls, this one too.
-            DefKind::Builtin if id.name == "count" => match self.totals.as_mut() {
-                Some(t) => {
-                    t.used = true;
-                    Ok(Value::Int(t.count + 1, Prim::Int))
-                }
-                None => Err(self.panic("`count` is only for `limit` rules", span)),
-            },
-            // `held`: the calls under way, this one too (spec 8.3).
-            DefKind::Builtin if id.name == "held" => match self.totals.as_mut() {
-                Some(t) => {
-                    t.held = true;
-                    Ok(Value::Int(t.held_now + 1, Prim::Int))
-                }
-                None => Err(self.panic("`held` is only for `limit` rules", span)),
-            },
-            // `tokens` in `limit Ai`: what the window's asks took, with
-            // those under way counted as the settings say (spec 8.3).
-            DefKind::Builtin if id.name == "tokens" => match self.totals.as_mut() {
-                Some(t) => {
-                    t.used = true;
-                    t.tokens = true;
-                    Ok(Value::Int(t.tokens_now, Prim::Int))
-                }
-                None => Err(self.panic("`tokens` is only for `limit Ai` rules", span)),
-            },
-            // `cost` in `limit Ai`: what the window's asks cost, in US
-            // dollars, as `tokens` (spec 8.3).
-            DefKind::Builtin if id.name == "cost" => match self.totals.as_mut() {
-                Some(t) => {
-                    t.used = true;
-                    t.cost = true;
-                    Ok(Value::Decimal(
-                        t.cost_now
-                            .unwrap_or(kavach_runtime_core::Decimal::from_int(0)),
-                    ))
-                }
-                None => Err(self.panic("`cost` is only for `limit Ai` rules", span)),
-            },
-            DefKind::Variant { of } => {
-                let name = Rc::from(id.name.as_str());
-                let life = self.variant_life(of, &name, &[]);
-                Ok(Value::Variant {
-                    union: of,
-                    name,
-                    fields: Vec::new(),
-                    args: self.type_args_at(span),
-                    life,
-                })
-            }
-            _ => Ok(Value::Unit),
-        }
     }
 
     /// `Door.Open`: a variant named through its union.
@@ -470,26 +408,6 @@ impl<'a> Interp<'a> {
                 .map(|f| f.value.clone())
                 .ok_or_else(|| self.panic(format!("no field `{name}`"), span)),
             _ => Err(self.panic(format!("no field `{name}` on {}", v.display()), span)),
-        }
-    }
-
-    pub(crate) fn index(&self, base: Value<'a>, index: Value<'a>, span: Span) -> Eval<'a> {
-        match (base, index) {
-            (Value::List(items), Value::Int(i, _)) => {
-                match usize::try_from(i).ok().and_then(|i| items.get(i)) {
-                    Some(v) => Ok(v.clone()),
-                    None => {
-                        Err(self.panic(kavach_runtime_core::list_index_panic(i, items.len()), span))
-                    }
-                }
-            }
-            (Value::Map(m), key) => Ok(m.get(&key).cloned().unwrap_or(Value::None)),
-            (Value::Bytes(b), Value::Int(i, _)) => self.byte_at(&b, i, span),
-            // A text's characters (spec 2.19).
-            (Value::Str(s), Value::Int(i, _)) => kavach_runtime_core::slices::char_at(&s, i)
-                .map(Value::Char)
-                .map_err(|m| self.panic(m, span)),
-            _ => Err(self.panic("this can't be indexed", span)),
         }
     }
 }

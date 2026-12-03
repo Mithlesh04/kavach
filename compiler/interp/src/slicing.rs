@@ -42,6 +42,27 @@ pub(crate) fn set_slice<'a>(
 }
 
 impl<'a> Interp<'a> {
+    /// `base[index]` for a plain index: an item, a value or a character.
+    pub(crate) fn index(&self, base: Value<'a>, index: Value<'a>, span: Span) -> Eval<'a> {
+        match (base, index) {
+            (Value::List(items), Value::Int(i, _)) => {
+                match usize::try_from(i).ok().and_then(|i| items.get(i)) {
+                    Some(v) => Ok(v.clone()),
+                    None => {
+                        Err(self.panic(kavach_runtime_core::list_index_panic(i, items.len()), span))
+                    }
+                }
+            }
+            (Value::Map(m), key) => Ok(m.get(&key).cloned().unwrap_or(Value::None)),
+            (Value::Bytes(b), Value::Int(i, _)) => self.byte_at(&b, i, span),
+            // A text's characters (spec 2.19).
+            (Value::Str(s), Value::Int(i, _)) => kavach_runtime_core::slices::char_at(&s, i)
+                .map(Value::Char)
+                .map_err(|m| self.panic(m, span)),
+            _ => Err(self.panic("this can't be indexed", span)),
+        }
+    }
+
     /// `base[index]` when `index` is `#k` or a slice; `None` otherwise.
     pub(crate) fn index_form(
         &mut self,

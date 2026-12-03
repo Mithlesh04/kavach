@@ -266,7 +266,10 @@ impl<'a> Interp<'a> {
     }
 
     /// Calls a function or method. `args` are (name, value) in call order.
-    /// `call_fn` (`hot.rs`) calls this, after any swap of functions.
+    /// `call_fn` (`hot.rs`) calls this, after any swap of functions. It and
+    /// `call_in_frame` are on every nested call's way, so their work
+    /// before and after the body is in functions of its own, which keeps
+    /// each call's frames small (spec 3.8).
     pub(crate) fn call_fn_plain(
         &mut self,
         f: &'a FnDecl,
@@ -274,11 +277,24 @@ impl<'a> Interp<'a> {
         args: Vec<(Option<&str>, Value<'a>)>,
         span: Span,
     ) -> Eval<'a> {
-        self.step(span)?;
+        if let Some(stop) = self.cannot_call(f, span) {
+            return Err(stop);
+        }
+        let scopes = self.enter_call(f, self_value, span);
+        let result = self.call_in_frame(f, args, span);
+        self.leave_call(f, result, scopes, span)
+    }
+
+    /// Why `f` can't be called here, if it can't.
+    #[inline(never)]
+    fn cannot_call(&mut self, f: &'a FnDecl, span: Span) -> Option<Flow<'a>> {
+        if let Err(stop) = self.step(span) {
+            return Some(stop);
+        }
         // C functions (spec 10.7) run in native code only.
         if let Some(lib) = &f.c_library {
             self.reached_c = true;
-            return Err(self.panic(
+            return Some(self.panic(
                 format!(
                     "`{}` is a C function (library \"{lib}\"): it runs in native code, so run the program with `kavach run --native` or `kavach build` (spec 10.7)",
                     f.name.name
@@ -288,7 +304,7 @@ impl<'a> Interp<'a> {
         }
         if f.c_loaded.is_some() {
             self.reached_c = true;
-            return Err(self.panic(
+            return Some(self.panic(
                 format!(
                     "`{}` is a function of a C library loaded while running: it runs in native code, so run the program with `kavach run --native` or `kavach build` (spec 10.7)",
                     f.name.name
@@ -296,12 +312,17 @@ impl<'a> Interp<'a> {
                 span,
             ));
         }
-        if crate::stack::too_deep() {
-            return Err(self.panic(
+        crate::stack::too_deep().then(|| {
+            self.panic(
                 "stack overflow: calls are nested too deeply (spec 3.8)",
                 span,
-            ));
-        }
+            )
+        })
+    }
+
+    /// Starts `f`'s frame; gives how many file scopes there were before.
+    #[inline(never)]
+    fn enter_call(&mut self, f: &'a FnDecl, self_value: Option<Value<'a>>, span: Span) -> usize {
         let generics = self.next_generics.take().unwrap_or_default();
         self.frames.push(Frame {
             vars: HashMap::new(),
@@ -319,11 +340,22 @@ impl<'a> Interp<'a> {
         if let Some(program) = &f.process_scope {
             self.fs_scopes.push(Scope::Program(program.clone()));
         }
-        let result = self.call_in_frame(f, args, span);
+        before
+    }
+
+    /// Ends `f`'s frame, which gave `result`.
+    #[inline(never)]
+    fn leave_call(
+        &mut self,
+        f: &'a FnDecl,
+        result: Eval<'a>,
+        scopes: usize,
+        span: Span,
+    ) -> Eval<'a> {
         let result = self.join_spawned(result, span);
         // Out of the call, a failure is the call's own error.
         self.leaving = false;
-        self.fs_scopes.truncate(before);
+        self.fs_scopes.truncate(scopes);
         self.frames.pop();
         let result = self.left_call(f, result, span);
         match result {
@@ -336,12 +368,36 @@ impl<'a> Interp<'a> {
         }
     }
 
+    // Without `?`: in a debug build, each `?` adds temporaries to the
+    // frame every nested call adds (spec 3.8).
+    #[allow(clippy::question_mark)]
     fn call_in_frame(
         &mut self,
         f: &'a FnDecl,
         args: Vec<(Option<&str>, Value<'a>)>,
         span: Span,
     ) -> Eval<'a> {
+        if let Err(stop) = self.bind_params(f, args, span) {
+            return Err(stop);
+        }
+        let value = match &f.body {
+            Some(body) => match self.block(body) {
+                Ok(v) | Err(Flow::Return(v)) => v,
+                Err(other) => return Err(other),
+            },
+            None => Value::Unit,
+        };
+        self.after_body(f, value)
+    }
+
+    /// Gives `f`'s parameters their values, and checks its `require`s.
+    #[inline(never)]
+    fn bind_params(
+        &mut self,
+        f: &'a FnDecl,
+        args: Vec<(Option<&str>, Value<'a>)>,
+        span: Span,
+    ) -> Result<(), Flow<'a>> {
         let params: Vec<&Param> = f.params.iter().filter(|p| p.name.name != "self").collect();
         let mut values: Vec<Option<Value<'a>>> = vec![None; params.len()];
         let mut next = 0;
@@ -372,14 +428,13 @@ impl<'a> Interp<'a> {
         for r in &f.requires {
             self.contract("require", r)?;
         }
-        let value = match &f.body {
-            Some(body) => match self.block(body) {
-                Ok(v) => v,
-                Err(Flow::Return(v)) => v,
-                Err(other) => return Err(other),
-            },
-            None => Value::Unit,
-        };
+        Ok(())
+    }
+
+    /// Checks `f`'s `ensure`s on `value`, the call's result, and keeps
+    /// what its `inout` parameters hold.
+    #[inline(never)]
+    fn after_body(&mut self, f: &'a FnDecl, value: Value<'a>) -> Eval<'a> {
         if !f.ensures.is_empty() {
             self.result.push(value.clone());
             let checked = f
@@ -390,8 +445,9 @@ impl<'a> Interp<'a> {
             checked?;
         }
         // What the `inout` parameters hold now goes back (spec 3.9).
+        let params = f.params.iter().filter(|p| p.name.name != "self");
         let mut out = Vec::new();
-        for (i, p) in params.iter().enumerate().filter(|(_, p)| p.is_inout) {
+        for (i, p) in params.enumerate().filter(|(_, p)| p.is_inout) {
             let Some(&def) = self.decl.get(&p.name.span.start) else {
                 continue;
             };
