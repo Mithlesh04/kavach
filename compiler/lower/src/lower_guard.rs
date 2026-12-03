@@ -186,9 +186,11 @@ impl<'a> Lowerer<'a> {
 
         // Step 5: the implementation the agent was started with.
         let (value, error) = (self.new_local(ret), self.new_local(err));
+        let inout = self.cap_inout(&called, &named, span)?;
         let run = match called {
             Called::Cap { cap, method } => {
-                self.implementation(a, agent, cap, &method, &named, value, error, line)?
+                let at = (value, error);
+                self.implementation(a, agent, cap, &method, &named, at, &inout, line)?
             }
             Called::Ask { ok, model, .. } => {
                 // The call's own model, else the agent's (decision 0056).
@@ -239,12 +241,15 @@ impl<'a> Lowerer<'a> {
         }
         stmts.push(Stmt::Expr(rt(RtOp::AgentDone, ran, Type::Unit, line)));
         let value = (ret != Type::Unit).then(|| Box::new(self.local_expr(value, line)));
+        // `inout` values go back with the value (spec 3.9).
+        let mut body = Block { stmts, value };
+        let ret = self.returns_inout(&mut body, &inout, ret, true, line);
         Ok(ir::Function {
             name: format!("{}: {call}", decl_agent.name.name),
             params,
             ret,
             locals: self.locals.clone(),
-            body: Block { stmts, value },
+            body,
             line,
             fails: true,
             external: None,
@@ -297,7 +302,8 @@ impl<'a> Lowerer<'a> {
     }
 
     /// Calls `method` on the implementation of `cap` held by the agent in
-    /// local `a`: whichever type it is.
+    /// local `a`: whichever type it is. Its value and error go into `at`,
+    /// its `inout` values into the locals `inout`.
     #[allow(clippy::too_many_arguments)]
     fn implementation(
         &mut self,
@@ -306,8 +312,8 @@ impl<'a> Lowerer<'a> {
         cap: DefId,
         method: &str,
         named: &[(String, ir::Local)],
-        value: ir::Local,
-        error: ir::Local,
+        at: (ir::Local, ir::Local),
+        inout: &[ir::Local],
         line: u32,
     ) -> Lowered<Stmt> {
         let agent_ty = self.locals[a as usize];
@@ -342,14 +348,8 @@ impl<'a> Lowerer<'a> {
             let it = expr(K::GetField(Box::new(slot.clone()), 0), it_ty, line);
             let mut values = vec![it];
             values.extend(named.iter().map(|(_, l)| self.local_expr(*l, line)));
-            let call = expr(K::Call(fid, values), self.locals[value as usize], line);
-            let run = if self.decl_of(fid).errors.is_some() {
-                Stmt::LetResult { value, error, call }
-            } else {
-                Stmt::Let(value, call)
-            };
             let this = Block {
-                stmts: vec![run],
+                stmts: self.impl_call(fid, values, at, inout, line),
                 value: None,
             };
             chain = Some(match chain {

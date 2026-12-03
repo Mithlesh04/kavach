@@ -41,7 +41,7 @@ impl<'a> Lowerer<'a> {
             }
         };
         let values = self.arguments(self.decl_of(fid), args, span)?;
-        Ok(expr(K::Call(fid, values), ty, line))
+        self.write_back(fid, expr(K::Call(fid, values), ty, line), args, 0, ty)
     }
 
     pub(crate) fn cap_method(
@@ -100,6 +100,15 @@ impl<'a> Lowerer<'a> {
             };
             params.push(self.new_local(ty));
         }
+        // With `inout` parameters, the guarded call's tuple of its value
+        // and theirs is given back as it is (spec 3.9).
+        let inout: Vec<Type> = (Self::inout_params(decl).iter())
+            .map(|(i, _)| self.locals[params[*i] as usize])
+            .collect();
+        let ret = match inout.is_empty() {
+            true => ret,
+            false => self.inout_tuple(ret, &inout, true),
+        };
         let call = format!("{cap_name}.{method}");
         let mut body = Block::default();
         for (kind, (agent, adecl)) in self.agents.list.clone().into_iter().enumerate() {
@@ -165,6 +174,60 @@ impl<'a> Lowerer<'a> {
             external: None,
             variadic: false,
         })
+    }
+
+    /// The locals, among `named` (a guarded call's parameters), of the
+    /// `inout` parameters of `called` (spec 3.9).
+    pub(crate) fn cap_inout(
+        &self,
+        called: &Called,
+        named: &[(String, ir::Local)],
+        span: ast::Span,
+    ) -> Lowered<Vec<ir::Local>> {
+        let Called::Cap { cap, method } = called else {
+            return Ok(Vec::new());
+        };
+        let decl = self.cap_method(*cap, method, span)?;
+        Ok((Self::inout_params(decl).iter())
+            .map(|(i, _)| named[*i].1)
+            .collect())
+    }
+
+    /// Calls implementation `fid` with `values`: its value goes into
+    /// `value`, its error into `error`, and when it succeeds its `inout`
+    /// values go back into the locals `inout` (spec 3.9).
+    pub(crate) fn impl_call(
+        &mut self,
+        fid: FuncId,
+        values: Vec<ir::Expr>,
+        (value, error): (ir::Local, ir::Local),
+        inout: &[ir::Local],
+        line: u32,
+    ) -> Vec<Stmt> {
+        let ret = self.locals[value as usize];
+        let fails = self.decl_of(fid).errors.is_some();
+        let run = |value: ir::Local, call: ir::Expr| match fails {
+            true => Stmt::LetResult { value, error, call },
+            false => Stmt::Let(value, call),
+        };
+        if inout.is_empty() {
+            return vec![run(value, expr(K::Call(fid, values), ret, line))];
+        }
+        let types: Vec<Type> = inout.iter().map(|l| self.locals[*l as usize]).collect();
+        let tuple = self.inout_tuple(ret, &types, fails);
+        let held = self.new_local(tuple);
+        let (own, parts) = self.inout_parts(held, tuple, ret, &types, line);
+        let set = |l: &ir::Local, p: ir::Expr| {
+            Stmt::Expr(expr(K::Assign(*l, Box::new(p)), Type::Unit, line))
+        };
+        let mut back: Vec<Stmt> = inout.iter().zip(parts).map(|(l, p)| set(l, p)).collect();
+        back.extend(own.map(|o| Stmt::Let(value, o)));
+        let mut stmts = vec![run(held, expr(K::Call(fid, values), tuple, line))];
+        match fails {
+            true => stmts.push(when(self.succeeded(error, line), back, line)),
+            false => stmts.extend(back),
+        }
+        stmts
     }
 
     /// A capability method's return and error types.

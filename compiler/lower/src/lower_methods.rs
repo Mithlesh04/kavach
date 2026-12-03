@@ -81,11 +81,12 @@ impl<'a> Lowerer<'a> {
                 }
                 if let Some(&fid) = self.method_ids.get(&(Owner::Adt(def), name.name.clone())) {
                     let values = self.arguments(self.decl_of(fid), args, span)?;
-                    return Ok(ir::Expr {
+                    let call = ir::Expr {
                         kind: K::Call(fid, values),
                         ty,
                         line,
-                    });
+                    };
+                    return self.write_back(fid, call, args, 0, ty);
                 }
                 if let Some(e) = self.enum_call(def, &name.name, args, ty, line, span) {
                     return e;

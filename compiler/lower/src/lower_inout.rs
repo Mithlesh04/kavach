@@ -160,9 +160,9 @@ impl<'a> Lowerer<'a> {
         tuple: Type,
         line: u32,
     ) -> Lowered<Vec<Stmt>> {
-        let first = usize::from(p.ty != Type::Unit);
+        let (_, parts) = self.inout_parts(held, tuple, p.ty, &p.types, line);
         let mut stmts = Vec::new();
-        for (k, (pos, name)) in p.inout.iter().enumerate() {
+        for ((pos, name), part) in p.inout.iter().zip(parts) {
             let named = p
                 .args
                 .iter()
@@ -171,14 +171,91 @@ impl<'a> Lowerer<'a> {
             let Some(arg) = named.or_else(positional) else {
                 continue;
             };
-            let part = match tuple == p.types[k] {
-                // The one `inout` value itself, given back with no tuple.
-                true => self.local_expr(held, line),
-                false => self.tuple_item(held, tuple, first + k, p.types[k], line),
-            };
             stmts.push(self.assign_inout(&arg.value, part)?);
         }
         Ok(stmts)
+    }
+
+    /// The parts of `held`, the tuple (of type `tuple`) a call giving
+    /// `ret` with `inout` values of types `types` gave back: its own value
+    /// (none when `ret` is `Unit`) and each `inout` value.
+    pub(crate) fn inout_parts(
+        &self,
+        held: Local,
+        tuple: Type,
+        ret: Type,
+        types: &[Type],
+        line: u32,
+    ) -> (Option<ir::Expr>, Vec<ir::Expr>) {
+        let first = usize::from(ret != Type::Unit);
+        let own = (ret != Type::Unit).then(|| self.tuple_item(held, tuple, 0, ret, line));
+        let parts = (types.iter().enumerate())
+            .map(|(k, t)| match tuple == *t {
+                // The one `inout` value itself, given back with no tuple.
+                true => self.local_expr(held, line),
+                false => self.tuple_item(held, tuple, first + k, *t, line),
+            })
+            .collect();
+        (own, parts)
+    }
+
+    /// The type a function returning `ret`, with `inout` parameters in
+    /// `locals`, gives back: `ret` when it has none, else the tuple its
+    /// `body` is made to give (`give_inout_back`). `fails` says whether it
+    /// can fail.
+    pub(crate) fn returns_inout(
+        &mut self,
+        body: &mut Block,
+        locals: &[Local],
+        ret: Type,
+        fails: bool,
+        line: u32,
+    ) -> Type {
+        if locals.is_empty() {
+            return ret;
+        }
+        let types: Vec<Type> = locals.iter().map(|l| self.locals[*l as usize]).collect();
+        let tuple = self.inout_tuple(ret, &types, fails);
+        self.give_inout_back(body, locals, ret, tuple, line);
+        tuple
+    }
+
+    /// Call `call` of `decl`, a function that can fail but not here (its
+    /// error stands in for one never made, `lower_generic.rs`), giving
+    /// `ty` with error type `err`: its value, with its `inout` values
+    /// written back (spec 3.9).
+    pub(crate) fn never_fails(
+        &mut self,
+        decl: &'a ast::FnDecl,
+        call: ir::Expr,
+        err: Type,
+        ty: Type,
+    ) -> Lowered<ir::Expr> {
+        let line = call.line;
+        let pending = match Self::inout_params(decl).is_empty() {
+            true => None,
+            false => self.inout_pending.take(),
+        };
+        let (held, error) = (self.new_local(call.ty), self.new_local(err));
+        let mut stmts = vec![Stmt::LetResult {
+            value: held,
+            error,
+            call,
+        }];
+        let mut value = (ty != Type::Unit).then(|| self.local_expr(held, line));
+        if let Some(p) = pending {
+            let tuple = self.locals[held as usize];
+            stmts.extend(self.give_back(&p, held, tuple, line)?);
+            value = self.inout_parts(held, tuple, ty, &[], line).0;
+        }
+        Ok(ir::Expr {
+            kind: K::Block(Block {
+                stmts,
+                value: value.map(Box::new),
+            }),
+            ty,
+            line,
+        })
     }
 
     /// After `LetResult` put call `p`'s tuple in `held` and its error in

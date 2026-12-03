@@ -108,18 +108,14 @@ impl<'a> Lowerer<'a> {
             ty,
             line,
         };
+        let call = self.write_back(fid, call, args, 0, ty)?;
         // An instance that can't fail here still returns an error.
         if f.errors.is_some() && !self.can_fail(e) {
             // Its error is the stand-in above.
             let err = self.held_error(Type::I64);
-            let (value, error) = (self.new_local(ty), self.new_local(err));
-            let at = |kind| ir::Expr { kind, ty, line };
-            return Ok(at(K::Block(ir::Block {
-                stmts: vec![ir::Stmt::LetResult { value, error, call }],
-                value: (ty != Type::Unit).then(|| Box::new(self.local_expr(value, line))),
-            })));
+            return self.never_fails(f, call, err, ty);
         }
-        self.write_back(fid, call, args, 0, ty)
+        Ok(call)
     }
 
     /// Whether type parameter `name` of `f` is an error type: in its

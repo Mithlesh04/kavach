@@ -124,14 +124,7 @@ impl<'a> Lowerer<'a> {
             .filter(|(p, _)| p.is_inout)
             .map(|(_, l)| *l)
             .collect();
-        let ret = if inout.is_empty() {
-            ret
-        } else {
-            let types: Vec<Type> = inout.iter().map(|l| self.locals[*l as usize]).collect();
-            let tuple = self.inout_tuple(ret, &types, f.errors.is_some());
-            self.give_inout_back(&mut body, &inout, ret, tuple, line);
-            tuple
-        };
+        let ret = self.returns_inout(&mut body, &inout, ret, f.errors.is_some(), line);
         Ok(ir::Function {
             name,
             params,
