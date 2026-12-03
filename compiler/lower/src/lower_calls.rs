@@ -241,10 +241,20 @@ impl<'a> Lowerer<'a> {
                 line,
             });
         }
-        // `TextBuilder()`, `TextBuilder(text)` (spec 2.18): text here.
+        // `TextBuilder()`, `TextBuilder(text)` (spec 2.18): text here, a
+        // view's copied out of its string.
         if name == "TextBuilder" {
             return match args.first() {
-                Some(a) => self.expr(&a.value),
+                Some(a) => {
+                    let text = self.expr(&a.value)?;
+                    let span = (a.value.span.start, a.value.span.end);
+                    Ok(match self.c.expr_types.get(&span) {
+                        Some(Ty::Builtin("StrView", _)) => {
+                            self.at(K::Rt(RtOp::ViewOwn, vec![text]), ty, line)
+                        }
+                        _ => text,
+                    })
+                }
                 None => Ok(ir::Expr {
                     kind: K::Str(String::new()),
                     ty,

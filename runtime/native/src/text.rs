@@ -8,7 +8,7 @@
 //! makes a million objects, not two million allocations.
 
 /// The longest text kept inside the object.
-const INLINE: usize = 30;
+pub(crate) const INLINE: usize = 30;
 
 #[derive(Clone)]
 pub enum Text {
@@ -66,6 +66,20 @@ impl Text {
             Text::Long(s) => s.push_str(more),
         }
     }
+
+    /// Puts `part` in place of bytes `from..to`, both at characters'
+    /// edges: only the text after them moves (a builder's `insert` and
+    /// `remove`, spec 2.18). Long text keeps its room.
+    pub fn splice(&mut self, from: usize, to: usize, part: &str) {
+        match self {
+            Text::Long(s) => s.replace_range(from..to, part),
+            Text::Short { .. } => {
+                let mut s = self.as_str().to_string();
+                s.replace_range(from..to, part);
+                *self = Text::from(s);
+            }
+        }
+    }
 }
 
 impl From<String> for Text {
@@ -99,5 +113,21 @@ mod tests {
         assert!(matches!(t, Text::Long(_)));
         assert_eq!(t.as_str().len(), 46);
         assert_eq!(Text::from("ünïcödé".to_string()).as_str(), "ünïcödé");
+    }
+
+    #[test]
+    fn a_splice_moves_only_the_text_after_it() {
+        let mut t = Text::of("hello");
+        t.splice(1, 3, "EYYY");
+        assert_eq!(t.as_str(), "hEYYYlo");
+        t.splice(0, 0, &"x".repeat(40));
+        assert!(matches!(t, Text::Long(_)));
+        let room = match &t {
+            Text::Long(s) => s.capacity(),
+            Text::Short { .. } => 0,
+        };
+        t.splice(0, t.as_str().len(), "");
+        assert_eq!(t.as_str(), "");
+        assert!(matches!(&t, Text::Long(s) if s.capacity() == room));
     }
 }

@@ -222,6 +222,9 @@ impl RtOp {
             "kv_rt_serial"
         } else if group("Weak") {
             "kv_rt_weak"
+        } else if group("View") || group("Builder") {
+            // Text views and builders (spec 2.18).
+            "kv_rt_views"
         } else if group("Process") {
             "kv_rt_process"
         } else if self == RtOp::CliVersion {

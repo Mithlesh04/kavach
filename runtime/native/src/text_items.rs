@@ -30,8 +30,14 @@ pub const LEN_MASK: u8 = 0x0f;
 /// The item holding `s`: inline when short, otherwise a new text object
 /// of type `ty`.
 pub fn encode(s: &str, ty: Type) -> [u64; 2] {
+    encode_with(s, |s| new_text(s, ty))
+}
+
+/// The item holding `s`, as `encode` makes it, but long text is the
+/// object `long` makes of it (a view of its string, `rt_views.rs`).
+pub fn encode_with(s: &str, long: impl FnOnce(&str) -> i64) -> [u64; 2] {
     if s.len() > SHORT {
-        return [new_text(s, ty) as u64, 0];
+        return [long(s) as u64, 0];
     }
     let [low, high] = pack(s.as_bytes());
     // ASCII when no byte has its top bit set: one test on both words.
@@ -178,6 +184,16 @@ pub fn join(words: &[u64], sep: &str) -> crate::text::Text {
 /// edge, so its bytes are whole UTF-8, which inline items are trusted to be
 /// (`with_item`). A byte of a longer character would cut one in two.
 pub fn split_at_byte(s: &str, sep: u8, n: usize, ty: Type) -> Vec<u64> {
+    split_at_byte_with(s, sep, n, &mut |part: &str| new_text(part, ty))
+}
+
+/// `split_at_byte`, with each long part the object `long` makes of it.
+pub fn split_at_byte_with(
+    s: &str,
+    sep: u8,
+    n: usize,
+    long: &mut impl FnMut(&str) -> i64,
+) -> Vec<u64> {
     assert!(sep.is_ascii(), "split_at_byte needs an ASCII separator");
     const LOW7: u64 = 0x7f7f_7f7f_7f7f_7f7f;
     let b = s.as_bytes();
@@ -191,7 +207,7 @@ pub fn split_at_byte(s: &str, sep: u8, n: usize, ty: Type) -> Vec<u64> {
         let mut hits = !((w & LOW7).wrapping_add(LOW7) | w | LOW7);
         while hits != 0 {
             let at = i + hits.trailing_zeros() as usize / 8;
-            push_part(&mut words, s, start, at, ty);
+            push_part(&mut words, s, start, at, long);
             start = at + 1;
             hits &= hits - 1;
         }
@@ -199,22 +215,28 @@ pub fn split_at_byte(s: &str, sep: u8, n: usize, ty: Type) -> Vec<u64> {
     }
     for (at, byte) in b.iter().enumerate().skip(i) {
         if *byte == sep {
-            push_part(&mut words, s, start, at, ty);
+            push_part(&mut words, s, start, at, long);
             start = at + 1;
         }
     }
-    push_part(&mut words, s, start, b.len(), ty);
+    push_part(&mut words, s, start, b.len(), long);
     words
 }
 
 /// Adds the item for `s[start..end]`: from two loads when it is short
-/// and 16 bytes from `start` are inside `s`, otherwise by `encode`.
+/// and 16 bytes from `start` are inside `s`, otherwise by `encode_with`.
 /// `start` and `end` are at characters' edges (`split_at_byte`'s ASCII
 /// separator): the short path copies the bytes as they are, unchecked.
-fn push_part(words: &mut Vec<u64>, s: &str, start: usize, end: usize, ty: Type) {
+fn push_part(
+    words: &mut Vec<u64>,
+    s: &str,
+    start: usize,
+    end: usize,
+    long: &mut impl FnMut(&str) -> i64,
+) {
     let (b, len) = (s.as_bytes(), end - start);
     if len > SHORT || start + 16 > b.len() {
-        words.extend_from_slice(&encode(&s[start..end], ty));
+        words.extend_from_slice(&encode_with(&s[start..end], long));
         return;
     }
     let mask = |n: usize| if n >= 8 { u64::MAX } else { (1 << (8 * n)) - 1 };

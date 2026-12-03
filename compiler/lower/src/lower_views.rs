@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Text views and builders (spec 2.18). Both are text in native code for
-//! now: a view is a copy of its part, and a builder a `String` that
-//! `push` grows in place while it has one holder (`kv_concat`, spec 6.1).
-//! `insert`, `replace` and `remove` join the parts around the change.
+//! Text views and builders (spec 2.18). Both are text in native code: a
+//! view's slices, `trim`s, `split` and `lines` give views of its string
+//! (`runtime/native/src/rt_views.rs`), and a builder is a `String` that
+//! `push` (`kv_concat`), `insert` and `remove` change in place while it
+//! has one holder (spec 6.1). `replace` is a `remove`, then an `insert`.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
@@ -33,7 +34,17 @@ impl<'a> Lowerer<'a> {
         let text = self.str_type();
         let mut v = std::mem::take(values);
         let made = match (kind, name, v.len()) {
-            (_, "view", 1) | ("StrView" | "TextBuilder", "to_string", 1) => v.pop(),
+            (_, "view", 1) | ("TextBuilder", "to_string", 1) => v.pop(),
+            ("StrView", "to_string", 1) => Some(self.at(K::Rt(RtOp::ViewOwn, v), ty, line)),
+            ("StrView", "trim" | "trim_start" | "trim_end", 1) => {
+                let which = ["trim", "trim_start", "trim_end"]
+                    .iter()
+                    .position(|n| *n == name);
+                v.push(self.at(K::Int(which.unwrap_or(0) as i128), Type::I64, line));
+                Some(self.at(K::Rt(RtOp::ViewTrim, v), ty, line))
+            }
+            ("StrView", "split", 2) => Some(self.at(K::Rt(RtOp::ViewSplit, v), ty, line)),
+            ("StrView", "lines", 1) => Some(self.at(K::Rt(RtOp::ViewLines, v), ty, line)),
             ("StrView", "find", 2) => Some(ir::Expr {
                 kind: K::Rt(RtOp::StrIndexOf, v),
                 ty,
@@ -68,8 +79,9 @@ impl<'a> Lowerer<'a> {
     }
 
     /// `b.insert(at, t)`, `b.replace(start, end, t)`, `b.remove(start,
-    /// end)`, `b.clear()`: the text before `start`, then `t`, then the
-    /// text from `end`. A `start` after `end` panics (a contract).
+    /// end)`, `b.clear()`, changing the builder in place: a `replace` is
+    /// a `remove`, then an `insert` at its start. A `start` after `end`
+    /// panics (a contract).
     fn spliced(&mut self, name: &str, v: Vec<ir::Expr>, line: u32) -> ir::Expr {
         let text = self.str_type();
         let int = |n: i128| ir::Expr {
@@ -77,41 +89,34 @@ impl<'a> Lowerer<'a> {
             ty: Type::I64,
             line,
         };
-        let empty = || ir::Expr {
-            kind: K::Str(String::new()),
+        let rt = |op, args| ir::Expr {
+            kind: K::Rt(op, args),
             ty: text,
             line,
         };
         let mut v = v.into_iter();
-        let b = v.next().expect("the builder");
-        let (start, end, part) = match name {
+        let mut next = |what: &str| v.next().unwrap_or_else(|| panic!("{what}"));
+        let b = next("the builder");
+        match name {
             "insert" => {
-                let at = v.next().expect("a position");
-                (at, None, v.next().expect("a part"))
+                let at = next("a position");
+                return rt(RtOp::BuilderInsert, vec![b, at, next("a part")]);
             }
-            "replace" => {
-                let start = v.next().expect("a start");
-                let end = v.next().expect("an end");
-                (start, Some(end), v.next().expect("a part"))
-            }
-            "remove" => {
-                let start = v.next().expect("a start");
-                (start, Some(v.next().expect("an end")), empty())
-            }
-            _ => (int(0), Some(int(i128::from(i64::MAX))), empty()),
-        };
+            "clear" => return rt(RtOp::BuilderRemove, vec![b, int(0), int(i64::MAX.into())]),
+            _ => {}
+        }
+        let (start, end) = (next("a start"), next("an end"));
         let mut stmts = Vec::new();
         let mut hold = |e: ir::Expr, stmts: &mut Vec<Stmt>| {
             let l = self.new_local(e.ty);
             stmts.push(Stmt::Let(l, e));
             l
         };
-        let b = hold(b, &mut stmts);
-        let start = hold(start, &mut stmts);
-        let end = match end {
-            Some(e) => hold(e, &mut stmts),
-            None => start,
-        };
+        let (b, start, end) = (
+            hold(b, &mut stmts),
+            hold(start, &mut stmts),
+            hold(end, &mut stmts),
+        );
         let read = |s: &Self, l| s.local_expr(l, line);
         let cond = ir::Expr {
             kind: K::Binary(
@@ -127,15 +132,14 @@ impl<'a> Lowerer<'a> {
             message: format!("contract failed: `{name}` starts after its end"),
             line,
         });
-        let slice = |s: &Self, from, to| ir::Expr {
-            kind: K::Rt(RtOp::StrSlice, vec![read(s, b), from, to]),
-            ty: text,
-            line,
-        };
-        let before = slice(self, int(0), read(self, start));
-        let after = slice(self, read(self, end), int(i128::from(i64::MAX)));
-        let with_part = self.joined(before, part, line);
-        let value = self.joined(with_part, after, line);
+        let args = vec![read(self, b), read(self, start), read(self, end)];
+        let mut value = rt(RtOp::BuilderRemove, args);
+        if name == "replace" {
+            value = rt(
+                RtOp::BuilderInsert,
+                vec![value, read(self, start), next("a part")],
+            );
+        }
         self.at(
             K::Block(Block {
                 stmts,

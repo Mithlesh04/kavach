@@ -150,6 +150,10 @@ pub(crate) fn op_entries() -> Vec<RuntimeFn> {
         ),
         ("kv_rt_weak", kavach_runtime_native::kv_rt_weak as *const u8),
         (
+            "kv_rt_views",
+            kavach_runtime_native::kv_rt_views as *const u8,
+        ),
+        (
             "kv_rt_process",
             kavach_runtime_native::kv_rt_process as *const u8,
         ),

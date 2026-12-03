@@ -138,6 +138,10 @@ pub enum Data {
     /// Only slots.
     Slots,
     Str(crate::text::Text),
+    /// A `StrView` of long text (spec 2.18, `rt_views.rs`): the text
+    /// object it is part of (never another view), and the address and
+    /// length of its bytes there.
+    View(u64, usize, usize),
     /// Raw data (spec 2.13, `rt_bytes.rs`).
     Bytes(Vec<u8>),
     /// Raw data in whole words, its length in bytes: a big piece of a file

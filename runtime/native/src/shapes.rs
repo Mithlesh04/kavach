@@ -88,6 +88,13 @@ pub fn str_of(p: i64) -> String {
 pub fn with_str<R>(p: i64, f: impl FnOnce(&str) -> R) -> R {
     match &*data(p).borrow() {
         Data::Str(s) => f(s.as_str()),
+        // SAFETY: a view holds a reference to the string its bytes are
+        // part of, so they are not freed; text changes in place only
+        // while it has one holder (`kv_concat`, `unique`), so they don't
+        // move or change; and they were a whole `&str` (`rt_views.rs`).
+        Data::View(_, at, len) => f(unsafe {
+            std::str::from_utf8_unchecked(std::slice::from_raw_parts(*at as *const u8, *len))
+        }),
         _ => f(""),
     }
 }

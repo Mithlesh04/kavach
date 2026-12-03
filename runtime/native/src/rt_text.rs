@@ -6,7 +6,9 @@
 //! interpreter (`compiler/interp/src/std_lib.rs`).
 
 use crate::equality::compare;
-use crate::heap::{alloc_slots, items_of, new_str, obj, release, retain, shape, str_of, with_str};
+use crate::heap::{
+    alloc_slots, items_of, new_str, new_text, obj, release, retain, shape, str_of, with_str,
+};
 use crate::rt::type_of;
 use crate::rt_data::optional;
 use kavach_kir::{RtOp, Shape, Type};
@@ -73,30 +75,40 @@ pub(crate) fn text_item(code: i64) -> Type {
 
 /// `text.split(sep)`, which panics on an empty `sep` (spec 14.2).
 pub fn split_checked(a: i64, b: i64, code: i64, line: i32) -> i64 {
+    split_with(a, b, code, line, |_, part, item| new_text(part, item))
+}
+
+/// `text.split(sep)` (both owned): the text is read in place, and a
+/// one-byte separator is found with a byte search. Short parts go
+/// straight into the list's items (`text_items.rs`), with no objects;
+/// each long one is the object `long` makes of the text and the part.
+pub(crate) fn split_with(
+    a: i64,
+    b: i64,
+    code: i64,
+    line: i32,
+    long: impl Fn(&str, &str, Type) -> i64,
+) -> i64 {
     if with_str(b, str::is_empty) {
         crate::rt::panic_with(
             "`split(\"\")` has no separator to split at: use `chars()` for the characters (spec 14.2)",
             line,
         );
     }
-    split(a, b, code)
-}
-
-/// `text.split(sep)` (both owned): the text is read in place, and a
-/// one-byte separator is found with a byte search. Short parts go
-/// straight into the list's items (`text_items.rs`), with no objects.
-fn split(a: i64, b: i64, code: i64) -> i64 {
     let item = text_item(code);
     let sep = str_of(b);
     release(b);
-    let words: Vec<u64> = with_str(a, |s| match sep.as_bytes() {
-        // An ASCII byte never appears inside another character, so it
-        // is counted first and the list is made the right size at once.
-        &[byte] if byte.is_ascii() => {
-            let n = s.bytes().filter(|b| *b == byte).count() + 1;
-            crate::text_items::split_at_byte(s, byte, n, item)
+    let words: Vec<u64> = with_str(a, |s| {
+        let mut long = |part: &str| long(s, part, item);
+        match sep.as_bytes() {
+            // An ASCII byte never appears inside another character, so
+            // it is counted first and the list is made the right size.
+            &[byte] if byte.is_ascii() => {
+                let n = s.bytes().filter(|b| *b == byte).count() + 1;
+                crate::text_items::split_at_byte_with(s, byte, n, &mut long)
+            }
+            _ => text_words_with(s.split(sep.as_str()), 0, long),
         }
-        _ => text_words(s.split(sep.as_str()), 0, item),
     });
     release(a);
     crate::heap::alloc_words(type_of(code), words)
@@ -108,9 +120,18 @@ pub(crate) fn text_words<'s>(
     n: usize,
     item: Type,
 ) -> Vec<u64> {
+    text_words_with(parts, n, |part| new_text(part, item))
+}
+
+/// `text_words`, with each long part the object `long` makes of it.
+pub(crate) fn text_words_with<'s>(
+    parts: impl Iterator<Item = &'s str>,
+    n: usize,
+    mut long: impl FnMut(&str) -> i64,
+) -> Vec<u64> {
     let mut words = Vec::with_capacity(n * crate::text_items::WIDTH);
     for part in parts {
-        words.extend_from_slice(&crate::text_items::encode(part, item));
+        words.extend_from_slice(&crate::text_items::encode_with(part, &mut long));
     }
     words
 }
@@ -137,9 +158,6 @@ fn slice(a: i64, b: i64, c: i64, code: i64) -> i64 {
 
 /// Text methods. `a` is the text (owned), `b` and `c` the arguments.
 pub fn text_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> i64 {
-    if op == RtOp::StrSplit {
-        return split(a, b, code);
-    }
     if op == RtOp::StrSlice {
         return slice(a, b, c, code);
     }
@@ -159,7 +177,7 @@ pub fn text_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> i64 {
             let words = text_words(s.lines(), 0, text_item(code));
             crate::heap::alloc_words(type_of(code), words)
         }
-        RtOp::StrSplit | RtOp::StrChars => {
+        RtOp::StrChars => {
             let slots: Vec<u64> = s.chars().map(|ch| ch as u64).collect();
             alloc_slots(type_of(code), 0, slots)
         }
@@ -168,7 +186,8 @@ pub fn text_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> i64 {
             let at = s.find(&part).map(|byte| s[..byte].chars().count() as i64);
             optional(at, code)
         }
-        // `StrSlice` went to `slice` above; no other op comes here.
+        // `StrSlice` went to `slice` above (`StrSplit` to `split_checked`);
+        // no other op comes here.
         _ => unreachable!("text_op is only given the ops above"),
     }
 }

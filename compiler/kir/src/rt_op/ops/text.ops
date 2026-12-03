@@ -253,6 +253,20 @@ CheckedPow,
 /// `x.count_ones()`, `leading_zeros()` and `trailing_zeros()` (spec
 /// 14.2): the whole number, its width in bits, and 0, 1 or 2 for which.
 IntBitCount,
+/// A `StrView`'s methods that give views (spec 2.18,
+/// `runtime/native/src/rt_views.rs`), on the view in `a` (owned): a
+/// slice `v[b:c]` with no step and no `#`, as `StrSliceRange`; `trim`
+/// (`b` 0), `trim_start` (1) or `trim_end` (2); `split(b)`; `lines()`;
+/// and `to_string()`, its text as a string of its own.
+ViewPart,
+ViewTrim,
+ViewSplit,
+ViewLines,
+ViewOwn,
+/// A `TextBuilder` changed in place (spec 2.18): the builder in `a`
+/// (owned), and `insert(b, c)` (`c` the text, owned) or `remove(b, c)`.
+BuilderInsert,
+BuilderRemove,
 // Lowered without an op of their own (`compiler/lower/src/lower_std.rs`,
 // `lower_ops.rs`): a float's checks and `fract`, and `Bool`'s bit
 // operators' methods, `and`, `or` and `not` (spec 2.16).

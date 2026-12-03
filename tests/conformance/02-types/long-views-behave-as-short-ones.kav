@@ -1,0 +1,44 @@
+// Rule: A view of long text behaves as one of short text: it shows, compares and orders by its text; its slices, trims, splits and lines are views counting from its own start; it keeps its string alive; and a task or builder given it gets its text.
+// Spec: 2.18
+// expect output: QUICK BROWN FOX JUMPS OVER THE LAZY
+// expect output: ["alpha beta gamma delta epsilon zeta", "eta theta iota kappa lambda mu nu", "xi omicron pi rho sigma tau upsilon"]
+// expect output: true true true
+// expect output: [third line, with spaces around it] [third line, with spaces around it  ] [  third line, with spaces around it]
+// expect output: true false
+// expect output: ond line of the text that is long 33
+// expect output: THIRD LINE, WITH SPACES AROUND IT
+// expect output: FIRST! line of the text that is long lin
+// expect output: 33
+
+fn long_part() -> StrView {
+    const s = "the quick brown fox jumps over the lazy dog".upper()
+    s.view()[4:39]
+}
+
+fn shout(v: StrView) -> String {
+    v.to_string().upper()
+}
+
+fn main() ! Error {
+    print(long_part())
+    const row = "alpha beta gamma delta epsilon zeta, eta theta iota kappa lambda mu nu, xi omicron pi rho sigma tau upsilon"
+    const cells = row.view().split(", ")
+    print(cells)
+    print(`{cells[0] < cells[1]} {cells[2].starts_with("xi")} {cells[1] == "eta theta iota kappa lambda mu nu"}`)
+    const text = `first line of the text that is long\nsecond line of the text that is long\n  third line, with spaces around it  `
+    const lines = text.view().lines()
+    const third = lines[2].trim()
+    print(`[{third}] [{lines[2].trim_start()}] [{lines[2].trim_end()}]`)
+    print(`{lines[0] < lines[1]} {third == lines[2]}`)
+    const inner = lines[1][2:40]
+    print(`{inner[1:34]} {inner[1:34].len()}`)
+    const t = spawn shout(third)
+    print(try t.wait())
+    let b = TextBuilder(lines[0])
+    b.push(lines[1][6:])
+    b.replace(0, 5, "FIRST")
+    b.insert(5, "!")
+    b.remove(40, 99)
+    print(b.to_string())
+    print(third.to_string().len())
+}

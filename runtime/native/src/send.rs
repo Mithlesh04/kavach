@@ -405,6 +405,10 @@ pub fn copy(slot: u64, ty: Type) -> u64 {
         // at once ("already mutably borrowed", seen under load in
         // `06-memory/drop-runs-once-for-copies-on-other-cores.kav`).
         let mut d = data(p).borrow().clone();
+        if let Data::View(..) = d {
+            // A view goes as text of its own; its string stays here.
+            d = Data::Str(crate::heap::with_str(p, crate::text::Text::of));
+        }
         match &mut d {
             Data::Map(t) => {
                 for (i, s) in t.slots.iter_mut().enumerate() {

@@ -133,7 +133,17 @@ impl<'a> Lowerer<'a> {
             }
             let mut args = vec![b];
             args.extend(ends);
-            return Ok(self.at(K::Rt(RtOp::StrSliceRange, args), ty, line));
+            // A view's slice is a view of the same string (spec 2.18).
+            let view = matches!(
+                self.c.expr_types.get(&(base.span.start, base.span.end)),
+                Some(kavach_checker::Ty::Builtin("StrView", _))
+            );
+            let op = if view {
+                RtOp::ViewPart
+            } else {
+                RtOp::StrSliceRange
+            };
+            return Ok(self.at(K::Rt(op, args), ty, line));
         }
         let op = match self.shapes.shape(b.ty) {
             Some(Shape::List(_)) => RtOp::ListSlicePart,
