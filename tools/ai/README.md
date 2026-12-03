@@ -27,7 +27,7 @@ The server offers six tools: `kavach_outline`, `kavach_query`, `kavach_context`,
 
 ## llms.txt
 
-[llms.txt](../../llms.txt) at the repository root is the whole language in about 1,350 tokens, against about 19,300 for the full spec (93% fewer). A test keeps it under 4,000 tokens and checks that every code block in it parses.
+[llms.txt](../../llms.txt) at the repository root is the whole language in about 2,150 tokens, against about 215,000 for the full spec (99% fewer). A test keeps it under 4,000 tokens and checks that every code block in it parses.
 
 `outline` keeps doc comments, signatures, contracts and examples, which is everything a caller needs, and replaces bodies with `{ … }`. On `examples/03-errors` it is 23% of the file. It prints its size to stderr, so the saving is always visible.
 
