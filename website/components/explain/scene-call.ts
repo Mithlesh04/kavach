@@ -8,7 +8,7 @@ import type { CallFrame, LaneState, Scene, SceneFrame, Slot } from "./types";
 // a program built with `KAVACH_BACKEND=cranelift kavach build`,
 // disassembled with llvm-objdump:
 // - The call is real. Small functions are copied into their callers
-//   (compiler/kir/src/inline.rs, `inlinable`), but not one that still
+//   (compiler/passes/src/inline.rs, `inlinable`), but not one that still
 //   returns early after `lift_returns`, as a `return` inside a loop does
 //   (`has_return`). main does `mov ecx, 100; mov edx, 30; call`.
 // - Before the call, main compares the stack pointer with the limit

@@ -8,7 +8,7 @@ import type { CallFrame, LaneState, Scene, SceneFrame, Slot } from "./types";
 // `KAVACH_BACKEND=cranelift kavach build` and with LLVM (`kavach build`),
 // disassembled with llvm-objdump:
 // - Before Cranelift or LLVM sees it, KIR copies factorial into its
-//   callers and into itself (compiler/kir/src/inline.rs: a small function
+//   callers and into itself (compiler/passes/src/inline.rs: a small function
 //   is inlined, `inlinable`; a recursive one gets RECURSION_LEVELS = 2
 //   levels, `unroll`), and puts factorial's quick exit, `n <= 1`, in front
 //   of each call left (inline/guard.rs). So main does the first level

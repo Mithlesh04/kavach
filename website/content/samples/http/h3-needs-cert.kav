@@ -1,0 +1,14 @@
+use std.http
+use std.net
+
+fn hello(r: Request) -> Response {
+    http.text(200, "hello")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    http.serve(listener, hello, http3: true) catch e => match e {
+        NetError.Failed(_, reason) => print(reason),
+        _ => print(e),
+    }
+}

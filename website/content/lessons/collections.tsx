@@ -185,8 +185,8 @@ export const pipelineDoc: LessonDoc = {
         <Link href="/docs/memory/automatic-memory/how-it-stays-fast/">How It Stays Fast</Link>.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/kir/src/lower_lambda.rs" line={22} symbol="LIST_LOOPS" />
-        <SrcRef file="compiler/kir/src/fuse.rs" line={24} symbol="fuse_loops" />
+        <SrcRef file="compiler/lower/src/lower_lambda.rs" line={22} symbol="LIST_LOOPS" />
+        <SrcRef file="compiler/passes/src/fuse.rs" line={24} symbol="fuse_loops" />
         <SrcRef file="compiler/backend/llvm/src/expr.rs" line={331} symbol="Fallback" />
         <SrcRef file="compiler/backend/cranelift/src/codegen.rs" line={435} symbol="only the LLVM backend" />
       </div>

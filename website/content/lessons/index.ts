@@ -49,6 +49,8 @@ import {
 } from "./concurrency";
 import { howTasksRunDoc, turnsDoc } from "./concurrency-running";
 import { httpCallDoc, httpDoc, httpJsonDoc, httpServeDoc, httpSessionDoc, httpSocketsDoc } from "./networks-http";
+import { httpSafeDoc, httpServe3Doc } from "./networks-http-safe";
+import { quicDoc, socketOptionsDoc } from "./networks-quic";
 import { frozenDoc, frozenKeyDoc } from "./types-frozen";
 import { distinctDoc } from "./types-distinct";
 import { withDoc } from "./types-with";
@@ -375,11 +377,15 @@ export const lessons: Record<string, LessonDoc> = {
   "networks/http/json-over-http": httpJsonDoc,
   "networks/http/sessions": httpSessionDoc,
   "networks/http/websockets-and-events": httpSocketsDoc,
+  "networks/http/safe-urls-and-headers": httpSafeDoc,
+  "networks/http/serving-http-3": httpServe3Doc,
   "networks/sockets": socketsDoc,
   "networks/sockets/tcp": tcpDoc,
   "networks/sockets/udp": udpDoc,
   "networks/sockets/tls": tlsDoc,
   "networks/sockets/timeouts": timeoutsDoc,
+  "networks/sockets/socket-options": socketOptionsDoc,
+  "networks/sockets/quic": quicDoc,
   "networks/grpc": grpcDoc,
   "networks/grpc/server-streaming": grpcServerStreamDoc,
   "networks/grpc/client-streaming": grpcClientStreamDoc,

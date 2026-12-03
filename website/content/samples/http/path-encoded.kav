@@ -1,0 +1,13 @@
+use std.http
+use std.net
+
+fn echo(r: Request) -> Response {
+    http.text(200, r.path)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const r = try http.get(`http://{listener.address()}/menu/chai latte/é?size=2#top`)
+    print(r.body.text() ?? "")
+}

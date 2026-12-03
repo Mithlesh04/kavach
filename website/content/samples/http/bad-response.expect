@@ -1,0 +1,3 @@
+302 /home
+ERROR BadResponse(reason: "the value of header location holds a CR, LF or NUL")
+500 set-cookie: none

@@ -125,7 +125,7 @@ function groups(): { title: string; entries: Entry[] }[] {
         { names: ["Lines", "Chunks"], says: said("14-standard-library/03-fs.md", /(`fs\.lines` gives a reader of type `Lines` and `fs\.chunks` one of type `Chunks`)/), number: "14.3", file: "14-standard-library/03-fs.md" },
         { names: ["Regex", "RegexError"], says: givenBy("14-standard-library/08-regex.md", "regex.new(pattern) -> Regex ! RegexError"), number: "14.8", file: "14-standard-library/08-regex.md" },
         { names: ["CliError"], says: givenBy("14-standard-library/06-io-and-cli.md", "cli.parse<T>() -> T ! CliError"), number: "14.6", file: "14-standard-library/06-io-and-cli.md" },
-        { names: ["Listener"], says: givenBy(NET, "net.listen(address) -> Listener ! NetError"), number: "14.10", file: NET },
+        { names: ["Listener"], says: givenBy(NET, "net.listen(address, reuse_port: Bool = false) -> Listener ! NetError"), number: "14.10", file: NET },
         { names: ["Connection"], says: givenBy(NET, "net.connect(address) -> Connection ! NetError"), number: "14.10", file: NET },
         { names: ["UdpSocket"], says: givenBy(NET, "net.bind(address) -> UdpSocket ! NetError"), number: "14.10", file: NET },
       ],

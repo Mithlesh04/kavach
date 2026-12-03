@@ -1,0 +1,23 @@
+use std.net
+
+fn read_all(listener: Listener) -> String ! NetError uses Net {
+    const conn = try listener.accept()
+    let got = ""
+    while true {
+        const data = (try conn.read()) ?? break
+        got += data.text() ?? "?"
+    }
+    got
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn read_all(listener)
+    const conn = try net.connect(listener.address())
+    conn.set_no_delay(false)    // small writes may now wait to be joined
+    for word in ["many ", "tiny ", "writes"] {
+        try conn.write(word.bytes())
+    }
+    conn.close()
+    print(try server.wait())    // the same bytes either way
+}

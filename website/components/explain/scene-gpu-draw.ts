@@ -5,7 +5,7 @@ import type { HeapObject, PipelineView, Scene, SceneFrame } from "./types";
 // run (it opens a window). The facts, checked in the source (2026-11-21):
 // - The compiler writes the vertex and fragment fns into one WGSL module
 //   while compiling, its first line the buffers' layout
-//   (compiler/backend/wgsl/src/render.rs:1-15; kir/src/lower_draw.rs).
+//   (compiler/backend/wgsl/src/render.rs:1-15; lower/src/lower_draw.rs).
 // - A screen gets an sRGB color format, present mode Fifo (vsync) and at
 //   most 2 frames waiting (runtime/gpu/src/draw.rs:78-92). Every pipeline
 //   is compiled for each open screen's color format when the screen opens

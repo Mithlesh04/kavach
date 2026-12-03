@@ -41,7 +41,7 @@ export const constantsDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/14-standard-library/math-tau-inf-and-nan.kav" label="tested" />
         <SrcRef file="tests/conformance/14-standard-library/math-constants-are-full-precision-floats.kav" label="pi and e, tested" />
-        <SrcRef file="compiler/checker/src/stdlib.rs" line={98} symbol="tau" label="the constants" />
+        <SrcRef file="compiler/checker/src/std_math.rs" line={102} symbol="tau" label="the constants" />
       </div>
     </>
   ),
@@ -161,7 +161,7 @@ export const wholeMathDoc: LessonDoc = {
         <SrcRef file="tests/conformance/14-standard-library/number-pow-and-checked-pow.kav" label="tested" />
         <SrcRef file="tests/conformance/14-standard-library/number-pow-past-its-type-panics.kav" label="past its type, tested" />
         <SrcRef file="tests/conformance/14-standard-library/number-pow-is-for-whole-numbers.kav" label="floats, tested" />
-        <SrcRef file="compiler/checker/src/builtin_methods.rs" line={237} symbol="checked_pow" label="checked_pow" />
+        <SrcRef file="compiler/checker/src/builtin_methods.rs" line={139} symbol="checked_pow" label="checked_pow" />
       </div>
       <H2>Counting bits</H2>
       <P>

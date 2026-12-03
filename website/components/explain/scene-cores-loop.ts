@@ -8,7 +8,7 @@ import type { HeapObject, LaneState, Scene, SceneFrame } from "./types";
 // checker:
 // - While compiling, an eligible loop (arithmetic, list reads, writes to
 //   its own slot of a list the function made) is moved into a range
-//   function (compiler/kir/src/par.rs:5-15). Only LLVM spreads it;
+//   function (compiler/passes/src/par.rs:5-15). Only LLVM spreads it;
 //   Cranelift always runs the plain loop (cranelift codegen.rs:449-455).
 // - While running (runtime/native/src/rt_par.rs, fan_out 254-335): fewer
 //   than 65,536 rounds (× a row's width), more than 6 values from outside

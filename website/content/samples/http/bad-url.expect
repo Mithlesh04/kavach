@@ -1,0 +1,3 @@
+BadUrl(url: "http://user:pw@localhost/")
+BadUrl(url: "http://localhost/a\r\nx-admin: yes")
+BadUrl(url: "http://localhost:65536/")

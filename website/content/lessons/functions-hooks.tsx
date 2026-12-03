@@ -78,7 +78,7 @@ export const hooksDoc: LessonDoc = {
         <SrcRef file="compiler/checker/src/hooks.rs" line={52} symbol="fn check_hooks" label="where a hook may be called" />
         <SrcRef file="compiler/checker/src/hooks.rs" line={18} symbol="SITE_STEP" label="the ids" />
         <SrcRef file="compiler/interp/src/hooks.rs" line={16} symbol="fn hook_site" />
-        <SrcRef file="compiler/kir/src/lower_hooks.rs" line={18} symbol="fn site_arg" label="in native code" />
+        <SrcRef file="compiler/lower/src/lower_hooks.rs" line={18} symbol="fn site_arg" label="in native code" />
       </div>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`${TESTS}/a-hook-cant-be-called-under-if.kav`} label="under if, tested" />

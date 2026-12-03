@@ -1,0 +1,18 @@
+use std.http
+use std.net
+
+/// A redirect to the page the form sent, copied into a header.
+fn back(r: Request) -> Response {
+    const to = r.body.text() ?? "/"
+    Response(status: 302, headers: [Header(name: "location", value: to)], body: Bytes([]))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, back)
+    const url = `http://{listener.address()}/login`
+    const fine = try http.post(url, "/home".bytes())
+    print(`{fine.status} {fine.header("location") ?? "none"}`)
+    const split = try http.post(url, `/home\r\nset-cookie: admin=1`.bytes())
+    print(`{split.status} set-cookie: {split.header("set-cookie") ?? "none"}`)
+}

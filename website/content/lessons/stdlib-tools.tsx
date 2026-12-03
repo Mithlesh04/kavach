@@ -95,6 +95,22 @@ export const timeDoc: LessonDoc = {
         and the program spins out the rest. Neither needs a capability:
       </P>
       <Ex name="time/frame-ns" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>
+          <C>monotonic_ns</C> counts true nanoseconds on processors with a counter that runs at one rate and stays in
+          step across cores, as x86-64 processors with an invariant time-stamp counter do. A read then costs a few
+          nanoseconds in native code, cheap enough to time each request of a server. The first read measures the
+          counter against the system&apos;s clock, which takes about 10 ms.
+        </li>
+        <li>Elsewhere, and in <C>kavach run</C>, it reads the system&apos;s clock: about 30 ns a read, in steps of 100 ns on Windows.</li>
+        <li>Either way it never goes back, and <C>sleep_ns</C> waits on the same clock, so a wait it times is never short.</li>
+        <li>In a test with a <Link href="#the-clock-in-tests">frozen clock</Link>, <C>monotonic_ns</C> is <C>monotonic_ms</C> times 1,000,000, and <C>sleep_ns</C> moves the clock on by whole milliseconds, rounded up.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/04-time.md" line={103} label="spec 14.4 · monotonic_ns" />
+        <SrcRef file="runtime/core/src/fine_clock.rs" line={20} symbol="monotonic_ns" label="the counter" />
+        <SrcRef file="tests/conformance/14-standard-library/time-monotonic-ns-never-goes-back.kav" label="never back, tested" />
+      </div>
       <H2>Every few moments</H2>
       <Ex name="time/every" />
       <P>Each round starts 100 ms after the one before. A round that takes longer makes the next start at once: rounds are never skipped or doubled.</P>

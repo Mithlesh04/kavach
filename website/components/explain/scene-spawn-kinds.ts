@@ -6,7 +6,7 @@ import type { LaneState, Scene, SceneFrame } from "./types";
 // compiler and runtime (2026-11-21):
 // - A file with a `spawn cores` anywhere gets, while compiling, a call at
 //   the top of the program that starts the workers
-//   (compiler/kir/src/lower_drops.rs:47-53, 140-152); the runtime starts a
+//   (compiler/lower/src/lower_drops.rs:47-53, 140-152); the runtime starts a
 //   thread per worker but the first, which is main's own
 //   (runtime/native/src/rt_tasks.rs:141-146; rt_workers.rs:93-107;
 //   runtime/core/src/tasks.rs:203-204). Workers: one per core only when

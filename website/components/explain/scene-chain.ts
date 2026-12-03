@@ -4,9 +4,9 @@ import type { HeapObject, PipelineView, Scene, SceneFrame, Slot } from "./types"
 // map → filter → sum, as written and fused: the sample
 // explain/chain.native.kav. Checked in the source (2026-11-21):
 // - A lambda written in map, filter or sum is inlined into a loop: no
-//   call per item, no closure object (compiler/kir/src/lower_lambda.rs,
+//   call per item, no closure object (compiler/lower/src/lower_lambda.rs,
 //   5-8 and LIST_LOOPS 21-33).
-// - The fuse pass (compiler/kir/src/fuse.rs, 5-19) hoists a chain into
+// - The fuse pass (compiler/passes/src/fuse.rs, 5-19) hoists a chain into
 //   statements, then fuses a loop that builds a list used only by the next
 //   loop into it. The fused loop is the fast block of a Fallback: when a
 //   check in it fails, the code as written runs instead. KAVACH_FUSE_LOG=1

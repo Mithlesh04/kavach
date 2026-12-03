@@ -28,7 +28,7 @@ import type { HeapObject, LaneState, Scene, SceneFrame } from "./types";
 // - 256 items per workgroup (runtime/gpu/src/lib.rs:28-29): a million
 //   items are 3,907 groups.
 // - A local a GPU map sets keeps its result on the GPU (`GpuMapStay`,
-//   compiler/kir/src/gpu_stay.rs:77-96), and that map doesn't wait
+//   compiler/passes/src/gpu_stay.rs:77-96), and that map doesn't wait
 //   (decision 0061; rt_gpu.rs `if !stay { finish_late() }`; runtime/gpu/
 //   src/lib.rs `run`, late::keep). Its RAM list is made zero-filled until
 //   fetched. The runtime drops the stay under KAVACH_GPU=check, for a

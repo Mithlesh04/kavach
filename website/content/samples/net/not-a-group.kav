@@ -1,0 +1,8 @@
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("0.0.0.0:0")
+    for group in ["127.0.0.1", "239.1.2.3:5000"] {
+        sock.join_multicast(group) catch e => print(e)
+    }
+}

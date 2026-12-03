@@ -1,0 +1,2 @@
+BadMessage(reason: "the value of header x-id holds a CR, LF or NUL")
+BadMessage(reason: "the method is not an HTTP token")

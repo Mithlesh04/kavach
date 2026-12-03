@@ -225,6 +225,7 @@ export const coresDoc: LessonDoc = {
       <Ex name="speed/on-value" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>It covers the one value after it, and gives the same value as without it.</li>
+        <li><C>on cores xs.sum(f)</C> spreads a list&apos;s sum over the cores, with exact part sums, so even a float sum has the same bits: see <Link href="/docs/collections/grouping-and-statistics/#a-sum-on-every-core">A sum on every core</Link>.</li>
         <li>A count of 0 or less is a compile error when written as a number, and a panic when worked out while running:</li>
       </ul>
       <Ex name="speed/on-value-zero.fails" />
@@ -242,7 +243,7 @@ export const coresDoc: LessonDoc = {
       <P>The loop above, step by step, as a program built with <C>kavach build</C> runs it on 4 cores:</P>
       <Explainer id="cores-loop" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/kir/src/par.rs" line={5} symbol="outlined into a chunk function" label="the compiler moves the body out" />
+        <SrcRef file="compiler/passes/src/par.rs" line={5} symbol="outlined into a chunk function" label="the compiler moves the body out" />
         <SrcRef file="runtime/native/src/rt_par.rs" line={254} symbol="fn fan_out" />
         <SrcRef file="runtime/native/src/rt_par.rs" line={156} symbol="fn run_shares" label="taking the next free range" />
       </div>

@@ -23,7 +23,7 @@ const formTable = () => {
 const servedSetup = () => fileFigure(HTTP_SPEC, /measured on (Windows \(\d+ cores, \d+ clients making \d+ requests each on kept-open connections\))/);
 
 export const httpDoc: LessonDoc = {
-  lead: "std.http calls web APIs and serves them: HTTP/1.1 and HTTP/2, with HTTP/3 for calls, written in Kavach itself.",
+  lead: "std.http calls web APIs and serves them: HTTP/1.1, HTTP/2 and HTTP/3, written in Kavach itself.",
   simple: <>HTTP is how apps ask a website for something and get an answer back, like a customer at a shop counter. With <C>std.http</C>, your program can be the customer, the shop, or both.</>,
   minutes: 6,
   before: ["standard-library/json", "concurrency/tasks"],
@@ -65,8 +65,10 @@ export const httpDoc: LessonDoc = {
     <>
       <P>
         HTTP is written in Kavach, on top of <C>std.net</C>: HTTP/1.1, HTTP/2 with its header compression, and HTTP/3
-        over QUIC. <C>https://</C> addresses go through TLS, offering HTTP/2 first. Programs that speak HTTP/2 or 3
-        themselves, as gRPC does, use the parts in <C>std.http.h2</C> and <C>std.http.h3</C>.
+        over QUIC, for clients and <Link href="/docs/networks/http/serving-http-3/">servers</Link>. <C>https://</C>{" "}
+        addresses go through TLS, offering HTTP/2 first. Programs that speak HTTP/2 or 3 themselves, as gRPC does, use
+        the parts in <C>std.http.h2</C> and <C>std.http.h3</C>. Text from outside can never add a line to a request or
+        a response: see <Link href="/docs/networks/http/safe-urls-and-headers/">Safe URLs and headers</Link>.
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/11-http.md" label="spec 14.11 · std.http" />
@@ -134,7 +136,8 @@ export const httpCallDoc: LessonDoc = {
         <li>It fails as soon as that is known: a <C>content-length</C> that is too large fails before the body is read; a body without one fails once more than the limit has come.</li>
         <li>A chunked body counts as it comes, chunk sizes included.</li>
         <li>The connection is closed, so a session&apos;s next request fails.</li>
-        <li>Not yet held: an HTTP/2 answer&apos;s headers (its body is), <C>http.get3</C>, and WebSockets.</li>
+        <li>An HTTP/3 answer (<C>http.get3</C>) is held to both, each frame counted by the length it declares as soon as that has come.</li>
+        <li>Not yet held: an HTTP/2 answer&apos;s headers (its body is), and WebSockets.</li>
       </ul>
       <H2>How long a body is</H2>
       <P>
@@ -433,7 +436,7 @@ export const httpSocketsDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A message larger than <C>max_body_bytes</C> closes the socket with status 1009.</li>
         <li>A WebSocket or an event stream counts as a connection, not as a request in flight.</li>
-        <li>Over HTTP/2 neither is offered yet: such a request gets 501.</li>
+        <li>Over HTTP/2 and HTTP/3 neither is offered yet: such a request gets 501.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={HTTP_SPEC} label="spec 14.11 · WebSockets and events" />

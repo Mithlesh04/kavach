@@ -162,6 +162,7 @@ export const grpcDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The handler reads the request into an <C>Order</C> and answers with a <C>Placed</C>. The types are the messages.</li>
         <li><C>grpc.failed(3, …)</C> answers with a gRPC status; 3 is <C>INVALID_ARGUMENT</C>. The client gets it as <C>Status(code, message)</C>.</li>
+        <li>The message travels in the <C>grpc-message</C> trailer, percent-encoded as gRPC has it, so a CR or LF in it can&apos;t add a line: <C>{"grpc.failed(7, `100% denied\\n`)"}</C> sends <C>100%25 denied%0A</C>. The client&apos;s <C>Status</C> holds the message as it was.</li>
         <li><C>http://</C> means HTTP/2 without encryption, as inside a company&apos;s network; <C>https://</C> uses TLS.</li>
       </ul>
       <H2>Every function</H2>
@@ -178,6 +179,7 @@ export const grpcDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/14-grpc.md" label="spec 14.14 · std.grpc" />
         <SrcRef file="docs/decisions/0027-grpc-as-a-module.md" label="decision 0027" />
+        <SrcRef file="tests/conformance/14-standard-library/grpc-status-messages-are-percent-encoded.kav" label="messages percent-encoded, tested" />
       </div>
     </>
   ),

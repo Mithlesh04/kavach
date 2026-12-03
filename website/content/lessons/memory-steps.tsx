@@ -52,7 +52,7 @@ export const memoryStepsDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <Link href="/docs/memory/automatic-memory/freed-immediately/#how-it-knows-when">Freed immediately: how it knows when</Link>
-        <SrcRef file="compiler/kir/src/moves.rs" line={12} symbol="liveness" />
+        <SrcRef file="compiler/passes/src/moves.rs" line={12} symbol="liveness" />
       </div>
       <P>
         <C>const</C> and <C>let</C> are the same in memory. <C>const</C> doesn&apos;t freeze anything there; it
@@ -82,9 +82,9 @@ export const memoryStepsDoc: LessonDoc = {
         <li>This is what the compiler does today, not a promise: the spec says such a record <em>may</em> never become an object. Either way, the program gives the same output.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/kir/src/sroa.rs" line={5} label="sroa.rs · when a record is split" />
-        <SrcRef file="compiler/kir/src/sroa.rs" line={39} symbol="field_types" />
-        <SrcRef file="compiler/kir/src/passes.rs" line={108} label="passes.rs · after inlining" />
+        <SrcRef file="compiler/passes/src/sroa.rs" line={5} label="sroa.rs · when a record is split" />
+        <SrcRef file="compiler/passes/src/sroa.rs" line={39} symbol="field_types" />
+        <SrcRef file="compiler/lower/src/passes.rs" line={108} label="passes.rs · after inlining" />
       </div>
       <H2>A change while shared: copied then</H2>
       <P>

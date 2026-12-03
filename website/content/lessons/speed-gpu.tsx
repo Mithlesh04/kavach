@@ -60,7 +60,7 @@ export const gpuDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="runtime/native/src/rt_gpu.rs" line={35} symbol="worth_it" />
         <SrcRef file="runtime/native/src/rt_gpu.rs" line={204} symbol="with_kernel_bytes" />
-        <SrcRef file="compiler/kir/src/gpu_stay.rs" line={77} symbol="set_by_gpu" />
+        <SrcRef file="compiler/passes/src/gpu_stay.rs" line={77} symbol="set_by_gpu" />
         <SrcRef file="runtime/gpu/src/late.rs" line={61} symbol="finish" />
         <SrcRef file="runtime/native/src/rt_gpu/kept.rs" line={19} symbol="KEEP" />
         <SrcRef file="docs/decisions/0061-gpu-maps-dont-wait.md" label="decision 0061 · GPU maps don't wait" />

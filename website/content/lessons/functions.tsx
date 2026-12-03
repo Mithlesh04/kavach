@@ -132,7 +132,7 @@ export const returningDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="compiler/backend/cranelift/src/abi.rs" line={46} symbol="make_signature" />
         <SrcRef file="compiler/backend/cranelift/src/codegen.rs" line={175} symbol="check_stack" />
-        <SrcRef file="compiler/kir/src/inline.rs" line={297} symbol="has_return" />
+        <SrcRef file="compiler/passes/src/inline.rs" line={369} symbol="has_return" />
       </div>
     </>
   ),
@@ -417,7 +417,7 @@ export const recursionDoc: LessonDoc = {
       </P>
       <Explainer id="factorial" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/kir/src/inline.rs" line={41} symbol="RECURSION_LEVELS" />
+        <SrcRef file="compiler/passes/src/inline.rs" line={41} symbol="RECURSION_LEVELS" />
         <SrcRef file="compiler/backend/cranelift/src/codegen.rs" line={174} symbol="check_stack" />
         <SrcRef file="compiler/backend/cranelift/src/abi.rs" line={46} symbol="make_signature" />
         <SrcRef file="compiler/backend/llvm/src/calls.rs" line={62} symbol="notail" />

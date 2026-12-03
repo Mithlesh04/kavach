@@ -118,7 +118,7 @@ export const cUtf16Doc: LessonDoc = {
         <SrcRef file="docs/spec/10-modules-and-packages/07-interop.md" line={110} label="spec 10.7 · UTF-16 text" />
         <SrcRef file="docs/decisions/0154-c-for-system-apis.md" line={22} label="decision 0154" />
         <SrcRef file="compiler/checker/src/c_functions.rs" line={195} symbol="c_utf16" />
-        <SrcRef file="compiler/kir/src/lower_c.rs" line={255} symbol="c_text16" />
+        <SrcRef file="compiler/lower/src/lower_c.rs" line={255} symbol="c_text16" />
         <SrcRef file="runtime/native/src/rt_ptr.rs" line={68} symbol="PtrReadText16" />
         <SrcRef file="tools/cli/tests/c_system.rs" line={109} symbol="text_goes_to_c_as_utf16_and_comes_back" label="tested" />
         <SrcRef file="tests/conformance/10-modules/c-strings-go-as-utf16-only-to-uint16-pointers/src/main.kav" label="only to Ptr<UInt16>, tested" />
@@ -159,8 +159,8 @@ export const cPointerCallsDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/10-modules-and-packages/07-interop.md" line={133} label="spec 10.7 · calls through a pointer" />
         <SrcRef file="docs/decisions/0154-c-for-system-apis.md" line={38} label="decision 0154" />
-        <SrcRef file="compiler/checker/src/builtin_methods.rs" line={287} symbol="call" />
-        <SrcRef file="compiler/kir/src/lower_c.rs" line={159} symbol="c_call_through" />
+        <SrcRef file="compiler/checker/src/builtin_methods.rs" line={152} symbol="call" />
+        <SrcRef file="compiler/lower/src/lower_c.rs" line={159} symbol="c_call_through" />
         <SrcRef file="tools/cli/tests/c_system.rs" line={166} symbol="c_functions_are_called_through_their_addresses" label="tested" />
         <SrcRef file="tests/conformance/10-modules/c-pointer-calls-need-unsafe/src/main.kav" label="inside unsafe, tested" />
         <SrcRef file="tests/conformance/10-modules/c-function-pointers-take-c-types/src/main.kav" label="C types only, tested" />
@@ -204,8 +204,8 @@ export const cStateDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/10-modules-and-packages/07-interop.md" line={149} label="spec 10.7 · state for a callback" />
         <SrcRef file="docs/decisions/0154-c-for-system-apis.md" line={59} label="decision 0154" />
-        <SrcRef file="compiler/kir/src/lower_c.rs" line={201} symbol="c_shared" />
-        <SrcRef file="compiler/kir/src/lower_c_entry.rs" line={27} symbol="c_entry" />
+        <SrcRef file="compiler/lower/src/lower_c.rs" line={201} symbol="c_shared" />
+        <SrcRef file="compiler/lower/src/lower_c_entry.rs" line={27} symbol="c_entry" />
         <SrcRef file="tools/cli/tests/c_system.rs" line={263} symbol="callbacks_get_their_state_back" label="tested" />
         <SrcRef file="tests/conformance/10-modules/c-functions-give-back-state-as-optional/src/main.kav" label="Shared<T>? back, tested" />
       </div>
@@ -242,7 +242,7 @@ export const cVariablesDoc: LessonDoc = {
         <SrcRef file="docs/spec/10-modules-and-packages/07-interop.md" line={172} label="spec 10.7 · C variables" />
         <SrcRef file="docs/decisions/0154-c-for-system-apis.md" line={79} label="decision 0154" />
         <SrcRef file="compiler/checker/src/c_functions.rs" line={45} symbol="check_c_variable" />
-        <SrcRef file="compiler/kir/src/lower_c.rs" line={127} symbol="c_variable" />
+        <SrcRef file="compiler/lower/src/lower_c.rs" line={127} symbol="c_variable" />
         <SrcRef file="compiler/backend/cranelift/src/c_calls.rs" line={139} symbol="c_variable" />
         <SrcRef file="tools/cli/tests/c_system.rs" line={174} symbol="c_variables_are_read_through_their_addresses" label="tested" />
         <SrcRef file="tests/conformance/10-modules/c-variables-are-pointers/src/main.kav" label="a Ptr, tested" />
@@ -282,7 +282,7 @@ export const cUnionsDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0154-c-for-system-apis.md" line={94} label="decision 0154" />
         <SrcRef file="compiler/checker/src/c_functions.rs" line={311} symbol="c_union_field" />
         <SrcRef file="compiler/checker/src/c_functions.rs" line={347} symbol="c_union_read" />
-        <SrcRef file="compiler/kir/src/lower_c_layout.rs" line={88} symbol="c_union_value" />
+        <SrcRef file="compiler/lower/src/lower_c_layout.rs" line={88} symbol="c_union_value" />
         <SrcRef file="tools/cli/tests/c_system.rs" line={324} symbol="c_unions_share_their_bytes" label="tested" />
         <SrcRef file="tests/conformance/10-modules/c-unions-are-made-from-one-field/src/main.kav" label="one field, tested" />
         <SrcRef file="tests/conformance/10-modules/c-union-fields-are-read-inside-unsafe/src/main.kav" label="read inside unsafe, tested" />
@@ -314,7 +314,7 @@ export const cRecordsBackDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/10-modules-and-packages/07-interop.md" line={18} label="spec 10.7 · callbacks" />
         <SrcRef file="docs/decisions/0154-c-for-system-apis.md" line={117} label="decision 0154" />
-        <SrcRef file="compiler/kir/src/lower_c_entry.rs" line={27} symbol="c_entry" />
+        <SrcRef file="compiler/lower/src/lower_c_entry.rs" line={27} symbol="c_entry" />
         <SrcRef file="compiler/kir/src/c_abi.rs" line={123} symbol="passed" />
         <SrcRef file="tools/cli/tests/c_system.rs" line={361} symbol="callbacks_take_records_by_value" label="tested" />
         <SrcRef file="tests/conformance/10-modules/c-callbacks-give-back-plain-values/src/main.kav" label="plain values back, tested" />

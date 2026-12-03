@@ -73,7 +73,7 @@ export const providedDoc: LessonDoc = {
         <SrcRef file="compiler/checker/src/provided.rs" line={19} symbol="fn provide" label="what can be provided" />
         <SrcRef file="compiler/checker/src/provided.rs" line={73} symbol="fn provided_read" label="current()" />
         <SrcRef file="compiler/interp/src/provided.rs" line={15} symbol="fn provide" />
-        <SrcRef file="compiler/kir/src/lower_provide.rs" line={16} symbol="fn provide" label="in native code" />
+        <SrcRef file="compiler/lower/src/lower_provide.rs" line={16} symbol="fn provide" label="in native code" />
       </div>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`${TESTS}/provide-gives-a-value-to-the-calls-in-its-block.kav`} label="tested" />

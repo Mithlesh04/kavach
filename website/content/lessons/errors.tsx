@@ -299,7 +299,7 @@ export const panicsWhatDoc: LessonDoc = {
         <SrcRef file="docs/spec/05-errors.md" label="spec 5.6 · overflow" />
         <SrcRef file="tests/conformance/05-errors/checked-results-are-asked-each-round.kav" label="asked each round, tested" />
         <SrcRef file="tests/conformance/05-errors/checked-division-is-asked-each-round.kav" label="checked_div, tested" />
-        <SrcRef file="compiler/kir/src/checked_fits.rs" label="the pass that drops the optional" />
+        <SrcRef file="compiler/passes/src/checked_fits.rs" label="the pass that drops the optional" />
       </div>
     </>
   ),

@@ -17,7 +17,7 @@ import type { HeapObject, Scene, SceneFrame } from "./types";
 //   stdout, which holds bytes until a newline (rt.rs, `piece`, `out`).
 // - The compiler works out the values of a print that can wait before
 //   writing any of it, so a line never stops half way
-//   (compiler/kir/src/whole_lines.rs). Spec 9.8: a task's lines come out
+//   (compiler/passes/src/whole_lines.rs). Spec 9.8: a task's lines come out
 //   whole.
 // The cells are 8 bytes each, as memory is drawn everywhere in the kit.
 

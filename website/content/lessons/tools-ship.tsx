@@ -47,8 +47,8 @@ export const shipDoc: LessonDoc = {
       <CodeBlock code={badName.files[0].code} file="kavach.toml" lang="toml" />
       <Terminal session={badName.output ?? ""} />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/backend/cranelift/src/app_info.rs" line={67} symbol="check" label="the checks" />
-        <SrcRef file="compiler/backend/cranelift/src/app_info.rs" line={241} symbol="the_settings_are_checked" label="tested" />
+        <SrcRef file="compiler/link/src/app_info.rs" line={67} symbol="check" label="the checks" />
+        <SrcRef file="compiler/link/src/app_info.rs" line={241} symbol="the_settings_are_checked" label="tested" />
       </div>
       <H2>Version information on Windows</H2>
       <P>
@@ -62,8 +62,8 @@ export const shipDoc: LessonDoc = {
         <li>It goes in the same resource as the icon and the manifest, so no Windows SDK is needed.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/backend/cranelift/src/app_info.rs" line={123} symbol="version_resource" label="what is written" />
-        <SrcRef file="compiler/backend/cranelift/src/app_info.rs" line={104} symbol="numbers" label="the four numbers" />
+        <SrcRef file="compiler/link/src/app_info.rs" line={123} symbol="version_resource" label="what is written" />
+        <SrcRef file="compiler/link/src/app_info.rs" line={104} symbol="numbers" label="the four numbers" />
       </div>
       <H2>An app: kavach build --bundle</H2>
       <P>
@@ -99,10 +99,10 @@ export const shipDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${SHIP}`} label="spec 10.17 · shipping an app" />
         <SrcRef file="docs/decisions/0156-app-bundles-and-version-information.md" label="decision 0156" />
-        <SrcRef file="compiler/backend/cranelift/src/bundle.rs" line={44} symbol="bundle" label="each system's folder" />
-        <SrcRef file="compiler/backend/cranelift/src/bundle.rs" line={103} symbol="desktop_entry" label="the .desktop file" />
-        <SrcRef file="compiler/backend/cranelift/src/bundle.rs" line={155} symbol="info_plist" label="the Info.plist" />
-        <SrcRef file="compiler/backend/cranelift/src/bundle_tests.rs" line={37} symbol="the_desktop_entry_is_the_one_the_spec_shows" label="the spec's .desktop, tested" />
+        <SrcRef file="compiler/link/src/bundle.rs" line={44} symbol="bundle" label="each system's folder" />
+        <SrcRef file="compiler/link/src/bundle.rs" line={103} symbol="desktop_entry" label="the .desktop file" />
+        <SrcRef file="compiler/link/src/bundle.rs" line={155} symbol="info_plist" label="the Info.plist" />
+        <SrcRef file="compiler/link/src/bundle_tests.rs" line={37} symbol="the_desktop_entry_is_the_one_the_spec_shows" label="the spec's .desktop, tested" />
         <SrcRef file="tools/cli/tests/windows_resources.rs" line={298} symbol="a_bundle_holds_the_app_for_this_system" label="a bundle on each system, tested" />
       </div>
     </>

@@ -59,6 +59,23 @@ export const groupingDoc: LessonDoc = {
         <li>A <C>+</C> or <C>+=</C> you write still adds in its order: only <C>sum</C> is exact.</li>
       </ul>
       <SrcRef file="docs/decisions/0135-tables-and-grouping.md" label="decision 0135 · exact sums" />
+      <H2>A sum on every core</H2>
+      <P>
+        <C>sum(f)</C> runs on one core, as a loop does. Write <Link href="/docs/speed/loops-on-all-cores/#before-a-value">on cores</Link>{" "}
+        before it, or <C>on cores(n)</C> for at most <C>n</C>, and a list&apos;s sum is spread over the cores. Each core
+        adds its part into an exact sum of its own, and the parts are merged exactly at the end, so the result has the
+        same bits as on one core:
+      </P>
+      <Ex name="grouping/sum-on-cores" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A sum of whole numbers is spread too. It panics on overflow only where the sum on one core does, at the same item.</li>
+        <li>The lambda is spread when it does only arithmetic on the item, numbers written in the code, whole numbers from outside and items of lists. Any other runs on one core, and gives the same value.</li>
+        <li>In other languages a parallel float sum usually changes with the number of threads, as each adds in its own order. Here it can&apos;t.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/02-built-in-methods.md" line={150} label="spec 14.2 · sum on cores" />
+        <SrcRef file="tests/conformance/14-standard-library/on-cores-float-sums-give-the-one-core-bits.kav" label="the same bits, tested" />
+      </div>
       <H2>Statistics</H2>
       <Ex name="grouping/stats" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">

@@ -88,8 +88,8 @@ export const orderDoc: LessonDoc = {
         <SrcRef file="docs/spec/03-functions.md" label="spec 3.10 · the order things are worked out in" />
         <SrcRef file="compiler/interp/src/receivers.rs" line={59} symbol="fn receiver_first" />
         <SrcRef file="compiler/interp/src/places.rs" line={127} symbol="fn place" />
-        <SrcRef file="compiler/kir/src/lower_order.rs" line={42} symbol="fn in_written_order" />
-        <SrcRef file="compiler/kir/src/lower_order.rs" line={92} symbol="fn hold_keys" />
+        <SrcRef file="compiler/lower/src/lower_order.rs" line={42} symbol="fn in_written_order" />
+        <SrcRef file="compiler/lower/src/lower_order.rs" line={92} symbol="fn hold_keys" />
         <SrcRef file={`${TESTS}/arguments-are-worked-out-as-written.kav`} label="arguments, tested" />
         <SrcRef file={`${TESTS}/operands-are-worked-out-left-to-right.kav`} label="operands, tested" />
         <SrcRef file={`${TESTS}/a-changed-places-keys-are-worked-out-once.kav`} label="keys once, tested" />

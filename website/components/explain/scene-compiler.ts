@@ -28,7 +28,7 @@ import type { PipelineView, Scene, SceneFrame } from "./types";
 //   and finds opt and llc, otherwise Cranelift (native.rs,
 //   `build_with_best_backend`): LLVM IR text → `opt -O3` → `llc -O3` →
 //   object file (llvm/src/lib.rs), linked with the runtime library by
-//   link.exe on Windows or cc elsewhere (cranelift/src/link.rs). This
+//   link.exe on Windows or cc elsewhere (link/src/link.rs). This
 //   sample was built both ways; the default build used LLVM.
 
 const FRONT = ["read the file", "lexer", "parser", "resolver", "checker"];

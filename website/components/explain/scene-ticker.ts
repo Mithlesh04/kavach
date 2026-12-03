@@ -4,19 +4,19 @@ import type { LaneState, Scene, SceneFrame } from "./types";
 // explain/ticker.native.kav, the code of tasks/sub-cancel (spec 9.2,
 // 14.4). Facts, read in the compiler and runtime (2026-11-21):
 // - A function that spawns is wrapped, while compiling, as
-//   `mark; body; join(mark)` (compiler/kir/src/lower_tasks.rs:272-291);
+//   `mark; body; join(mark)` (compiler/lower/src/lower_tasks.rs:272-291);
 //   a function's join (no second operand, so `b == 0`) cancels the
 //   tasks it spawned that still run, then waits for them
 //   (runtime/native/src/rt_tasks.rs:197-199, 427-444). An arena's join
-//   passes 1 and only waits (compiler/kir/src/lower_arena.rs:42-43); this
+//   passes 1 and only waits (compiler/lower/src/lower_arena.rs:42-43); this
 //   scene has no arena.
 // - Cancelling a waiting task ends its wait at once
 //   (runtime/core/src/tasks.rs:369-381); it then returns from each
-//   function up to its start (compiler/kir/src/cancel.rs:5-13). Its timer
+//   function up to its start (compiler/passes/src/cancel.rs:5-13). Its timer
 //   is left and skipped (runtime/core/src/tasks/pick.rs:61-70).
 // - every_ms: before the loop, next = now + ms, so the first tick comes
 //   after one interval; each round waits until next, then next = the time
-//   it woke + ms; ticks count from 0 (compiler/kir/src/lower_every.rs:
+//   it woke + ms; ticks count from 0 (compiler/lower/src/lower_every.rs:
 //   42-53, 76-84; runtime/native/src/rt_std.rs:76-84). A late round
 //   doesn't catch up.
 // - Sleeps are timers in the scheduler; with none ready, the thread

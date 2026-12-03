@@ -1,0 +1,15 @@
+fn main() {
+    // A big number, a small one, and the big one taken away, in turn:
+    // adding in order would lose every 1.0.
+    let xs: [Float] = []
+    for i in 0..300_000 {
+        const step = i % 3
+        xs.push(if step == 0 { 1e16 } else if step == 1 { 1.0 } else { -1e16 })
+    }
+    const one = xs.sum(x => x)
+    const all = on cores xs.sum(x => x)
+    const two = on cores(2) xs.sum(x => x * 2.0)
+    print(one)
+    print(all.bits() == one.bits())
+    print(two)
+}

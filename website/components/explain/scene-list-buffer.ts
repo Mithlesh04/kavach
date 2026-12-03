@@ -25,8 +25,8 @@ import type { HeapObject, Scene, SceneFrame, Slot } from "./types";
 //   copies the picked items into a new list of exactly that many.
 // - list[i] = v: inline, count == 1 and i in range, stored in place
 //   (inline.rs list_set, 332-345).
-// - xs.swap(i, j): lowered to the runtime's ListSwap (compiler/kir/src/
-//   lower_std.rs:233), runtime/native/src/lists.rs swap_checked (176-209):
+// - xs.swap(i, j): lowered to the runtime's ListSwap (compiler/lower/src/
+//   lower_calls.rs), runtime/native/src/lists.rs swap_checked:
 //   both indices checked against len, `unique` copies only when something
 //   else holds the list, then the two items' words change places. Nothing
 //   is counted, text and records included (the maintainer's checker).

@@ -153,8 +153,8 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["Bytes", "2.13"],
   ]],
   ["networks", "Networks", "intermediate", [
-    ["HTTP", "14.11", ["Calling an API", "Serving", "JSON over HTTP", "Sessions", "WebSockets and events"]],
-    ["Sockets", "14.10", ["TCP", "UDP", "TLS", "Timeouts"]],
+    ["HTTP", "14.11", ["Calling an API", "Serving", "JSON over HTTP", "Sessions", "WebSockets and events", "Safe URLs and headers", "Serving HTTP/3"]],
+    ["Sockets", "14.10", ["TCP", "UDP", "TLS", "Timeouts", "Socket options", "QUIC"]],
     ["gRPC", "14.14", ["Server streaming", "Client streaming", "Two-way and conversations", "kavach proto"]],
   ]],
   ["concurrency", "Concurrency", "advanced", [

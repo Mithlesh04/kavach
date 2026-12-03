@@ -1,0 +1,25 @@
+use std.http
+use std.net
+
+fn handle(r: Request) -> Response {
+    http.text(200, "the handler ran")
+}
+
+/// The status line the server answers a request holding `line` with.
+fn status(address: String, line: String) -> String ! NetError uses Net {
+    const conn = try net.connect(address)
+    try conn.write(`GET / HTTP/1.1\r\nhost: x\r\nconnection: close\r\n{line}\r\n\r\n`.bytes())
+    let got = Bytes([])
+    while true {
+        got = got + ((try conn.read()) ?? break)
+    }
+    (got.text() ?? "").split(`\r\n`)[0]
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, handle)
+    for line in ["x-id : 7", `x-id: 7\nx-admin: yes`, "x-id: 7"] {
+        print(try status(listener.address(), line))
+    }
+}

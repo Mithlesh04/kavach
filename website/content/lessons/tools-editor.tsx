@@ -30,8 +30,28 @@ export const editorDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Colors for <C>.kav</C> files, and for <C>```kavach</C> blocks inside Markdown.</li>
         <li>Errors and warnings as you type, with the same messages as <C>kavach check</C>, each with its code. The check runs on its own, so hover, completion and colors answer at once while a file is checked, and a check of text you have since changed is never shown.</li>
-        <li>Hover to see a value&apos;s type; <C>F12</C> to go to where a name is declared.</li>
-        <li>Completion: the names in scope, and after a <C>.</C> the value&apos;s fields and methods.</li>
+        <li>
+          Hover on a name to see its declaration as written, its <C>{"///"}</C> docs, its module, how many places use
+          it and a link to where it is declared, then its contracts and <C>example</C>s. On a variable, hover shows its
+          type, its uses, the line where its value is freed, and whether it is{" "}
+          <Link href="/docs/types/frozen-values/">frozen</Link>. On a built-in method or a standard library function, it
+          shows the signature from Kavach&apos;s list of built-ins, with a link to its page on this site.
+        </li>
+        <li>
+          <C>F12</C> goes to where a name is declared, in any file of the project. On a module, in a <C>use</C> line
+          or in <C>orders.count()</C>, it opens the module&apos;s file; on a folder in a <C>use</C> line, it lists the
+          modules in it. The path in <C>embed(&quot;…&quot;)</C>, <C>embed_text</C> or <C>embed_dir</C> is a link to
+          what it names.
+        </li>
+        <li><strong className="text-ink">Find all references</strong> lists every use of a name, and &quot;N uses&quot; shows above each declaration. The call hierarchy shows a function&apos;s callers and what it calls.</li>
+        <li><strong className="text-ink">Rename</strong> (<C>F2</C>) changes a name in every file. It refuses a keyword, a name in the wrong <Link href="/docs/basics/syntax/names/">style</Link>, or one already declared there, and says why.</li>
+        <li>A method called on a value or a type, <C>order.label()</C> or <C>Order.new()</C>, counts as a use of the method it reaches, for hover, references, rename and the call hierarchy.</li>
+        <li>
+          Completion: the names in scope, and after a <C>.</C> a value&apos;s fields and methods, or a module&apos;s{" "}
+          <C>pub</C> names (<C>fs.</C> offers std.fs&apos;s functions). On a <C>use</C> line it offers the modules and
+          their names. A name matches when it has the letters you typed, in order, and local names come first, each with
+          its signature and docs. Picking a <C>pub</C> name from another module adds its <C>use</C> line.
+        </li>
         <li>Names colored by where they come from: what a <C>use</C> brings in is lavender, the language&apos;s own methods (<C>xs.push(2)</C>, <C>s.len()</C>) gold, and your own methods your theme&apos;s color. So a call shows whether it is the language&apos;s or the program&apos;s.</li>
         <li>
           Quick fixes:
@@ -85,6 +105,13 @@ export const editorDoc: LessonDoc = {
         <SrcRef file="editors/vscode/README.md" label="the extension's README" />
         <SrcRef file="editors/vscode/extension.js" line={105} symbol="restart" label="extension.js · restarts" />
         <SrcRef file="editors/vscode/tests/client.test.js" line={102} symbol="fixesAndColors" label="quick fixes and colors, tested" />
+        <SrcRef file="tools/lsp/src/hover.rs" line={22} symbol="hover" label="hover" />
+        <SrcRef file="tools/lsp/src/builtins.rs" line={42} symbol="signature" label="built-ins, from the catalog" />
+        <SrcRef file="tools/lsp/src/rename.rs" line={42} symbol="rename" label="rename" />
+        <SrcRef file="tools/lsp/src/calls.rs" line={90} symbol="calls" label="the call hierarchy" />
+        <SrcRef file="tools/lsp/src/imports.rs" line={140} symbol="auto" label="completion that adds use" />
+        <SrcRef file="tools/lsp/src/editor_tests.rs" line={152} symbol="hover_shows_the_declaration_docs_and_facts" label="tested" />
+        <SrcRef file="docs/decisions/0168-one-built-in-catalog.md" label="decision 0168" />
         <SrcRef file="docs/spec/13-ai-tooling.md" label="spec 13.12 · the language server" />
       </div>
     </>

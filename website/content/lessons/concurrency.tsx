@@ -210,8 +210,8 @@ export const leakDoc: LessonDoc = {
       <P>Sleeping tasks hold no core, and the ticker&apos;s first tick waits one interval:</P>
       <Explainer id="ticker" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/kir/src/lower_every.rs" line={76} symbol="Stmt::Let(next, clock)" label="every_ms: the first tick" />
-        <SrcRef file="compiler/kir/src/lower_tasks.rs" line={272} symbol="join_tasks" label="the wait at return" />
+        <SrcRef file="compiler/lower/src/lower_every.rs" line={76} symbol="Stmt::Let(next, clock)" label="every_ms: the first tick" />
+        <SrcRef file="compiler/lower/src/lower_tasks.rs" line={272} symbol="join_tasks" label="the wait at return" />
         <SrcRef file="runtime/core/src/tasks.rs" line={369} symbol="pub fn cancel" />
         <SrcRef file="runtime/core/src/tasks/pick.rs" line={144} symbol="wait_timeout" label="the thread waits" />
       </div>

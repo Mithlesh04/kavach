@@ -1,0 +1,18 @@
+use std.http
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, r => http.text(200, "ran"))
+    const url = `http://{listener.address()}/`
+    // An id read from outside, with a line break that would add a header.
+    const id = `7\r\nx-admin: yes`
+    match http.request("GET", url, headers: [Header(name: "x-id", value: id)]) {
+        ok(r) => print(r.status),
+        err(e) => print(e),
+    }
+    match http.request("GET / HTTP/1.1", url) {
+        ok(r) => print(r.status),
+        err(e) => print(e),
+    }
+}

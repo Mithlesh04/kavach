@@ -1,0 +1,15 @@
+use std.http
+
+fn main() uses Net, Console {
+    const urls = [
+        "http://user:pw@localhost/",          // a password in the URL
+        `http://localhost/a\r\nx-admin: yes`, // a line break, adding a header
+        "http://localhost:65536/",            // no such port
+    ]
+    for url in urls {
+        match http.get(url) {
+            ok(r) => print(r.status),
+            err(e) => print(e),
+        }
+    }
+}
