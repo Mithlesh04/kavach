@@ -60,6 +60,7 @@ impl FnEmit<'_> {
                 ("i64", slot),
                 ("i64", Self::code(p.ty)),
                 ("i64", code.clone()),
+                ("i32", p.line.to_string()),
             ];
             acc = self.call_rt("kv_format", "i64", &args, false);
         }

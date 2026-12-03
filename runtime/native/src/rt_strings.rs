@@ -11,6 +11,7 @@ use crate::display::{append_display, display};
 use crate::equality::compare;
 use crate::heap::{Data, new_str, obj, release, release_slot, str_of, unique, with_str};
 use crate::rt::{text, type_of};
+use crate::send::crossed::shown_at;
 
 /// A new text of type `code` holding a text constant.
 ///
@@ -24,11 +25,19 @@ pub unsafe extern "C-unwind" fn kv_str_new(ptr: *const u8, len: usize, code: i64
     crate::heap::new_text(unsafe { text(ptr, len) }, type_of(code))
 }
 
-/// Appends the printed form of a value to the text `acc` (0 starts new text).
+/// Appends the printed form of a value to the text `acc` (0 starts new
+/// text), for the template at `line`.
 #[unsafe(no_mangle)]
-pub extern "C-unwind" fn kv_format(acc: i64, slot: i64, code: i64, str_code: i64) -> i64 {
+pub extern "C-unwind" fn kv_format(
+    acc: i64,
+    slot: i64,
+    code: i64,
+    str_code: i64,
+    line: i32,
+) -> i64 {
     let ty = type_of(code);
-    let acc = format_into(acc, str_code, |s| append_display(s, slot, ty));
+    let add = |s: &mut crate::text::Text| shown_at(line, || append_display(s, slot, ty));
+    let acc = format_into(acc, str_code, add);
     release_slot(slot, ty);
     acc
 }
@@ -85,10 +94,11 @@ pub(crate) fn format_into(
     acc
 }
 
+/// Prints a value, for the `print` at `line`.
 #[unsafe(no_mangle)]
-pub extern "C-unwind" fn kv_print_value(slot: i64, code: i64) {
+pub extern "C-unwind" fn kv_print_value(slot: i64, code: i64, line: i32) {
     let ty = type_of(code);
-    crate::rt::print_piece(&display(slot, ty, true));
+    crate::rt::print_piece(&shown_at(line, || display(slot, ty, true)));
     release_slot(slot, ty);
 }
 

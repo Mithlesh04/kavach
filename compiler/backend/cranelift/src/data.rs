@@ -65,8 +65,8 @@ impl FnGen<'_, '_> {
                         continue;
                     }
                     let slot = self.slot_of(p);
-                    let code = self.code(p.ty);
-                    acc = self.call_rt("kv_format", &[acc, slot, code, str_code])[0];
+                    let (code, line) = (self.code(p.ty), self.i32(p.line as i64));
+                    acc = self.call_rt("kv_format", &[acc, slot, code, str_code, line])[0];
                 }
                 acc
             }

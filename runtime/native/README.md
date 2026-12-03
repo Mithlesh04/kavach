@@ -63,7 +63,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_map.rs` | `fs.map` (spec 14.3): a file mapped into memory, read only, as the bytes of a `Bytes` value; let go with its last holder |
 | `src/rt_nan.rs` | The NaN watch (spec 5.9): a watched float operation worked out and checked; its own entry, so only programs built with the watch link it |
 | `src/send.rs` | Deep copies of a value for a task that runs ahead on another thread; cells that copies share (`Shared`, channels, tasks) |
-| `src/send/crossed.rs` | Waiting for a `Shared` value's lock; `update`s that would wait for each other panic in the task whose wait closes the circle (spec 6.2, decision 0153) |
+| `src/send/crossed.rs` | Waiting for a `Shared` value's lock; `update`s that would wait for each other panic in the task whose wait closes the circle (spec 6.2, decision 0153), a wait to print a `Shared` among them, at the `print`'s line |
 | `src/live.rs` | Counting live objects for the leak check, per thread when tasks run at once |
 | `src/never_panic_tests.rs` | A test that the runtime calls KIR lists as never panicking (decision 0160) hold no panic |
 | `src/rt_regex.rs` | `std.regex`, with the engine from `runtime/core` |

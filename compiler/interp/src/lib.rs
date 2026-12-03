@@ -14,6 +14,7 @@ mod baton;
 mod bigint;
 mod builtins;
 mod bytes;
+mod call_frames;
 mod calls;
 mod channels;
 mod cli;

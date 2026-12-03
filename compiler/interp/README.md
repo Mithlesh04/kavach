@@ -9,7 +9,8 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | File | Job |
 |---|---|
 | `src/lib.rs` | `run` and `test`, run on a thread with a large stack |
-| `src/interp.rs` | State, function calls with `require`/`ensure`, invariants, test mode |
+| `src/interp.rs` | State: the interpreter's fields and each call's frame, the time budget's steps, panics and literals' types |
+| `src/call_frames.rs` | A call of a program's function: its frame, arguments given to parameters, `require` and `ensure` checked (spec 7), `inout` values kept (3.9); C functions and too-deep calls refused |
 | `src/contracts.rs` | Contracts while the program runs (spec 7): `require`, `ensure` and record invariants |
 | `src/receivers.rs` | A method call's receiver, worked out before its arguments (spec 3.10), and the methods that change it in place |
 | `src/places.rs` | The place an assignment stores into: a variable's field, item, slice or tuple element, reached step by step |

@@ -397,7 +397,8 @@ impl FnEmit<'_> {
             // The runtime prints it, and releases a heap value.
             Type::Char | Type::Ref(_) | Type::F32 => {
                 let slot = self.pack(&v, e.ty);
-                let args = [("i64", slot), ("i64", Self::code(e.ty))];
+                let code = Self::code(e.ty);
+                let args = [("i64", slot), ("i64", code), ("i32", e.line.to_string())];
                 self.call_rt("kv_print_value", "void", &args, false);
             }
             t => {

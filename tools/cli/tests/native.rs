@@ -21,7 +21,10 @@ use std::process::Command;
 /// code are compared: crossed `update`s panic natively only when two
 /// tasks' `update`s overlap, which the interpreter's turns never do
 /// (spec 6.2, decision 0153).
-const TIMED: &[&str] = &["06-memory/crossed-updates-never-wait-for-ever.kav"];
+const TIMED: &[&str] = &[
+    "06-memory/crossed-updates-never-wait-for-ever.kav",
+    "06-memory/a-shared-shown-inside-a-crossed-update-never-waits-for-ever.kav",
+];
 
 /// Programs whose spawned task panics and frees what it held, running its
 /// `drop`s (decision 0160): LLVM builds and the interpreter do, Cranelift's

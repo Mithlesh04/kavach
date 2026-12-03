@@ -1,0 +1,37 @@
+// Rule: A task that shows a `Shared` in a text inside an `update`, while another task's `update` of that value reaches for the first one's, never waits for ever: where their waits would close a circle, one panics and the other goes on.
+// Spec: 6.2
+// expect output: true
+// expect output: ended
+
+fn show(first: Shared<Int>, second: Shared<Int>) -> Int {
+    for _ in 0..20000 {
+        first.update(n => {
+            const shown = `{second}`
+            n + shown.len()
+        })
+    }
+    1
+}
+
+fn cross(first: Shared<Int>, second: Shared<Int>) -> Int {
+    for _ in 0..20000 {
+        first.update(n => {
+            second.update(m => m + 1)
+            n + 1
+        })
+    }
+    1
+}
+
+fn main() {
+    const a = Shared(0)
+    const b = Shared(0)
+    const one = spawn cores show(a, b)
+    const two = spawn cores cross(b, a)
+    let finished = 0
+    for t in [one, two] {
+        finished += t.wait() catch _ => 0
+    }
+    print(finished >= 1)
+    print("ended")
+}

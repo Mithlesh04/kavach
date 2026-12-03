@@ -326,8 +326,8 @@ impl FnGen<'_, '_> {
             }
             Type::Ref(_) | Type::Char | Type::F32 => {
                 let slot = self.pack(v, e.ty);
-                let code = self.code(e.ty);
-                self.call_rt("kv_print_value", &[slot, code]);
+                let (code, line) = (self.code(e.ty), self.i32(e.line as i64));
+                self.call_rt("kv_print_value", &[slot, code, line]);
             }
             t => {
                 let wide = self.widen(v, t);

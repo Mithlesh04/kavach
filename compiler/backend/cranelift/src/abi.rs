@@ -229,13 +229,13 @@ pub(crate) fn runtime_functions() -> Vec<RuntimeFn> {
         (
             "kv_format",
             rt_data::kv_format as *const u8,
-            &[I64, I64, I64, I64],
+            &[I64, I64, I64, I64, I32],
             &[I64],
         ),
         (
             "kv_print_value",
             rt_data::kv_print_value as *const u8,
-            &[I64, I64],
+            &[I64, I64, I32],
             &[],
         ),
         (

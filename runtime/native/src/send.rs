@@ -63,17 +63,18 @@ impl SharedCell {
         kavach_runtime_core::tasks::hold(true);
     }
 
-    /// Takes the lock to print the value: waits with no look for a circle
-    /// of `update`s, so a program that only prints doesn't carry a panic's
-    /// code, and its crash reports, into every executable (decision 0024).
-    fn lock_to_read(&self) {
+    /// Takes the lock to print the value: a wait that would close a
+    /// circle of `update`s panics at the `print`'s line, through code an
+    /// `update` links, so a program that only prints doesn't carry a
+    /// panic's code into every executable (decision 0024).
+    fn lock_to_read(self: &Arc<Self>) {
         use std::sync::atomic::Ordering;
         let me = crate::rt_tasks::me() + 1;
         if self.owner.load(Ordering::Acquire) == me {
             self.depth.set(self.depth.get() + 1);
             return;
         }
-        crossed::spin(self, me);
+        crossed::wait_to_show(self, me);
         self.depth.set(1);
         kavach_runtime_core::tasks::hold(true);
     }
@@ -285,6 +286,7 @@ fn take_for_update(c: &Arc<SharedCell>, line: i32) {
     if c.mine() && UPDATING.with(|u| u.borrow().iter().any(|x| Arc::ptr_eq(x, c))) {
         crate::rt::panic_with("`update` was called inside its own `update`", line);
     }
+    crossed::arm();
     c.lock(line);
     if c.depth.get() == 1 {
         UPDATING.with(|u| u.borrow_mut().push(Arc::clone(c)));
@@ -489,7 +491,7 @@ fn copy_held(p: i64, own: Type, tag: u32, words: &mut [u64]) {
     }
 }
 
-mod crossed;
+pub(crate) mod crossed;
 #[cfg(test)]
 mod lock_tests;
 #[cfg(test)]
