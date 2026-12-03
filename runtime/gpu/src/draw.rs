@@ -64,6 +64,8 @@ struct Frame {
     state: State,
     /// Its GPU time, when a trace is written (spec 14.12).
     timer: Option<crate::timers::Timer>,
+    /// Its draws' words, sent with it.
+    words: crate::upload::Words,
 }
 
 #[derive(Default)]
@@ -322,6 +324,7 @@ pub fn frame(n: i64, width: u32, height: u32) -> Result<i64, String> {
             fresh_mask: true,
             state: State::default(),
             timer,
+            words: Default::default(),
         },
     );
     Ok(f)
@@ -424,7 +427,7 @@ pub fn draw(f: i64, draw: crate::render::Draw<'_>) -> Result<(), String> {
         state: frame.state,
     };
     let deep = crate::render::has_depth(draw.pipeline);
-    crate::render::draw_into(target, &mut frame.encoder, draw)?;
+    crate::render::draw_into(target, &mut frame.encoder, &mut frame.words, draw)?;
     frame.fresh &= !deep;
     frame.fresh_mask &= frame.state.mask == Mask::Off;
     Ok(())
@@ -447,6 +450,7 @@ pub fn show(f: i64) {
         if let Some(t) = &frame.timer {
             crate::timers::stop(&mut frame.encoder, t);
         }
+        frame.words.send();
         g.queue.submit([frame.encoder.finish()]);
         crate::timers::sent(&g.device, &g.queue, frame.timer);
         if let Some(texture) = frame.texture {

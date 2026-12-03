@@ -63,6 +63,7 @@ pub fn picture_with(
         .then(|| crate::texture::depth(w, h, 1))
         .flatten();
     let (mut fresh, mut fresh_mask) = (true, true);
+    let mut words = crate::upload::Words::default();
     for (d, state) in draws {
         let deep = crate::render::has_depth(d.pipeline);
         let target = Target {
@@ -74,10 +75,11 @@ pub fn picture_with(
             depth: depths.as_ref().map(|v| (v, fresh, fresh_mask)),
             state,
         };
-        draw_into(target, &mut encoder, d)?;
+        draw_into(target, &mut encoder, &mut words, d)?;
         fresh &= !deep;
         fresh_mask &= state.mask == crate::render::Mask::Off;
     }
+    words.send();
     g.queue.submit([encoder.finish()]);
     let bytes = read_back(&texture, 4)?;
     Ok(bytes.as_chunks::<4>().0.to_vec())

@@ -36,6 +36,8 @@ pub(crate) struct Gpu {
     /// Set when the device is lost or runs out of memory: it is skipped
     /// from then on.
     pub(crate) lost: Arc<AtomicBool>,
+    /// Buffers for draws' words that no frame holds now (`upload::Words`).
+    pub(crate) draws: Mutex<Vec<wgpu::Buffer>>,
 }
 
 /// Work sent to a device and not finished: the device's `busy` counts it
@@ -154,5 +156,6 @@ pub(crate) fn open(
         max_items: words as usize,
         busy: AtomicUsize::new(0),
         lost,
+        draws: Mutex::new(Vec::new()),
     })
 }

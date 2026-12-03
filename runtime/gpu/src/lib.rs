@@ -137,7 +137,7 @@ impl Gpu {
                 mapped_at_creation: false,
             })
         });
-        self.upload(&buffer, items);
+        self.upload(&buffer, 0, items);
         buffer
     }
 

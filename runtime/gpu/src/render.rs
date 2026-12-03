@@ -12,7 +12,8 @@ use crate::devices::gpu;
 pub use crate::picture::{picture, picture_with};
 use crate::pipelines::{Form, made};
 pub use crate::pipelines::{Layout, Mask, has_depth, is_made, layout, pipeline};
-use wgpu::util::DeviceExt;
+use crate::upload::Words;
+use std::ops::Range;
 
 /// A draw's vertices or instances: 32-bit words, the fields in turn, or a
 /// list a GPU `map` left in GPU memory, drawn from there (decision 0106).
@@ -73,12 +74,14 @@ fn clipped(clip: Option<[u32; 4]>, size: (u32, u32)) -> Option<[u32; 4]> {
 }
 
 /// Draws `vertices` through the pipeline into the target, recorded on
-/// `encoder`: once for each of `instances` when the pipeline takes an
-/// instance, with `shared` given to every corner. What is there already
-/// stays under it, or, with depth, over it where it is nearer.
+/// `encoder`, with its words put in `words`: once for each of
+/// `instances` when the pipeline takes an instance, with `shared` given
+/// to every corner. What is there already stays under it, or, with
+/// depth, over it where it is nearer.
 pub(crate) fn draw_into(
     target: Target<'_>,
     encoder: &mut wgpu::CommandEncoder,
+    words: &mut Words,
     draw: Draw<'_>,
 ) -> Result<(), String> {
     let (vertices, instances, shared) = draw.parts;
@@ -100,29 +103,26 @@ pub(crate) fn draw_into(
         (true, Some(d)) => Some(d),
         (true, None) => return Err("this picture has no depths".into()),
     };
-    let buffer = |words: &[u32], usage| {
-        g.device
-            .create_buffer_init(&wgpu::util::BufferInitDescriptor {
-                label: Some("kavach draw"),
-                contents: &bytes_of(if words.is_empty() { &[0] } else { words }),
-                usage,
-            })
-    };
-    // Words go over in a buffer of their own; a kept list is drawn where
-    // it is, or copied over from another device's memory (spec 15.6).
-    // Either way: the buffer, and how many items it holds.
-    fn source<'b>(
-        items: &Items<'b>,
+    let mut put = |w: &[u32]| words.put(g, w);
+    // Words go over with the frame's other draws' words; a kept list is
+    // drawn where it is, or copied over from another device's memory
+    // (spec 15.6). Either way: the buffer, the bytes of it the items
+    // take, and how many items there are.
+    fn source(
+        items: &Items<'_>,
         width: usize,
         here: usize,
-        make: impl Fn(&[u32]) -> wgpu::Buffer,
-    ) -> (std::borrow::Cow<'b, wgpu::Buffer>, u32) {
+        put: &mut impl FnMut(&[u32]) -> (wgpu::Buffer, Range<u64>),
+    ) -> (wgpu::Buffer, Range<u64>, u32) {
         let width = width.max(1);
         match *items {
-            Items::Words(w) => (std::borrow::Cow::Owned(make(w)), (w.len() / width) as u32),
+            Items::Words(w) => {
+                let (b, at) = put(w);
+                (b, at, (w.len() / width) as u32)
+            }
             Items::Kept(r) if r.device() == here => {
                 let (b, words) = r.parts();
-                (std::borrow::Cow::Borrowed(b), (words / width) as u32)
+                (b.clone(), 0..b.size(), (words / width) as u32)
             }
             Items::Kept(r) => {
                 let mut bytes = vec![0u8; r.bytes()];
@@ -130,15 +130,15 @@ pub(crate) fn draw_into(
                 let w: Vec<u32> = (bytes.as_chunks::<4>().0.iter())
                     .map(|b| u32::from_le_bytes(*b))
                     .collect();
-                (std::borrow::Cow::Owned(make(&w)), (w.len() / width) as u32)
+                let (b, at) = put(&w);
+                (b, at, (w.len() / width) as u32)
             }
         }
     }
-    let vertex = |w: &[u32]| buffer(w, wgpu::BufferUsages::VERTEX);
-    let (vb, count) = source(&vertices, layout.vertex.len(), g.index, vertex);
+    let (vb, vat, count) = source(&vertices, layout.vertex.len(), g.index, &mut put);
     let ib = (!layout.instance.is_empty())
-        .then(|| source(&instances, layout.instance.len(), g.index, vertex));
-    let times = ib.as_ref().map_or(1, |(_, n)| *n);
+        .then(|| source(&instances, layout.instance.len(), g.index, &mut put));
+    let times = ib.as_ref().map_or(1, |(_, _, n)| *n);
     // Every index names a vertex there is (spec 14.24).
     let indices = match draw.indices {
         Some(ix) => {
@@ -147,7 +147,7 @@ pub(crate) fn draw_into(
                     "index {past} is past the last of the {count} vertices"
                 ));
             }
-            Some((buffer(ix, wgpu::BufferUsages::INDEX), ix.len() as u32))
+            Some((put(ix), ix.len() as u32))
         }
         None => None,
     };
@@ -156,13 +156,17 @@ pub(crate) fn draw_into(
         return Ok(());
     };
     let group = m.shared.as_ref().map(|l| {
-        let sb = buffer(shared, wgpu::BufferUsages::STORAGE);
+        let (sb, at) = put(shared);
         g.device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("kavach shared"),
             layout: l,
             entries: &[wgpu::BindGroupEntry {
                 binding: 0,
-                resource: sb.as_entire_binding(),
+                resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
+                    buffer: &sb,
+                    offset: at.start,
+                    size: wgpu::BufferSize::new(at.end - at.start),
+                }),
             }],
         })
     });
@@ -209,23 +213,18 @@ pub(crate) fn draw_into(
     if let Some(group) = &textures {
         pass.set_bind_group(1, group, &[]);
     }
-    pass.set_vertex_buffer(0, vb.slice(..));
-    if let Some((ib, _)) = &ib {
-        pass.set_vertex_buffer(1, ib.slice(..));
+    pass.set_vertex_buffer(0, vb.slice(vat));
+    if let Some((ib, at, _)) = ib {
+        pass.set_vertex_buffer(1, ib.slice(at));
     }
-    match &indices {
-        Some((buffer, n)) => {
-            pass.set_index_buffer(buffer.slice(..), wgpu::IndexFormat::Uint32);
-            pass.draw_indexed(0..*n, 0, 0..times);
+    match indices {
+        Some(((buffer, at), n)) => {
+            pass.set_index_buffer(buffer.slice(at), wgpu::IndexFormat::Uint32);
+            pass.draw_indexed(0..n, 0, 0..times);
         }
         None => pass.draw(0..count, 0..times),
     }
     Ok(())
-}
-
-/// Words as bytes, little-endian as GPUs read them.
-fn bytes_of(words: &[u32]) -> Vec<u8> {
-    words.iter().flat_map(|w| w.to_le_bytes()).collect()
 }
 
 #[cfg(test)]
