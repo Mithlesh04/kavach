@@ -1,0 +1,21 @@
+// Rule: An `on threads` round that doesn't write its slot leaves it as it was, even past the list's end, as on one core.
+// Spec: 4.9
+// expect output: [0, 7, 20, 7, 40, 7]
+// expect output: [1, 1]
+
+fn main() {
+    let out = [7, 7, 7, 7, 7, 7]
+    on threads(2) for i in 0..6 {
+        if i % 2 == 0 {
+            out[i] = i * 10
+        }
+    }
+    print(out)
+    let short = [0, 0]
+    on threads(2) for i in 0..3 {
+        if i < 2 {
+            short[i] = 1
+        }
+    }
+    print(short)
+}

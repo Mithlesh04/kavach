@@ -299,3 +299,22 @@ fn no_hand_written_tests_no_count_of_them() {
     let out = report(with_example);
     assert!(out.contains("1 passed, 0 failed\n"), "{out}");
 }
+
+/// An `on threads` round that reads the list it writes a slot of is
+/// still given it (spec 4.9); one that only writes its slot isn't, which
+/// `04-control-flow/on-threads-leaves-unwritten-slots-alone.kav` checks.
+#[test]
+fn on_threads_rounds_reading_their_list_get_it() {
+    let src = "fn main() {
+    let twice = [1, 2, 3]
+    on threads(2) for i in 0..3 {
+        twice[i] = twice[i] * 2
+    }
+    print(twice)
+}
+";
+    let compiled = kavach_driver::compile(src, "rounds.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    let output = super::run(&compiled);
+    assert_eq!(output.stdout, "[2, 4, 6]\n");
+}

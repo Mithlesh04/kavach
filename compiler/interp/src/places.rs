@@ -228,6 +228,10 @@ impl<'a> Interp<'a> {
         let Some(def) = place.def else {
             return Ok(());
         };
+        // `out[i] = v` in an `on threads` round not given `out` (4.9).
+        if let Some((k, i)) = self.lent_slot(def, &place.steps) {
+            return self.keep_slot(k, i, value, span);
+        }
         let steps = &place.steps;
         let mut slot = self.frame().vars.remove(&def).unwrap_or(Value::Unit);
         let result = set(&mut slot, steps, value);

@@ -105,6 +105,9 @@ pub(crate) struct Interp<'a> {
     /// The `inout` parameters of the call that just returned, for its
     /// caller to write back (spec 3.9): name, position, last value.
     pub(crate) inout_out: Vec<(&'a str, usize, Value<'a>)>,
+    /// The lists the running `on threads` round writes only its own slot
+    /// of, and what it wrote there (`on_threads.rs`, spec 4.9).
+    pub(crate) round_slots: Vec<crate::on_threads::LentSlot<'a>>,
     /// The record made under `try` or `catch` right now, by its call's
     /// span: its broken invariant fails instead of panicking (spec 7.3).
     pub(crate) checked_ctor: Option<Span>,
@@ -205,6 +208,7 @@ impl<'a> Interp<'a> {
             gen_rng: crate::testing::values::Rng::new(0),
             random: None,
             inout_out: Vec::new(),
+            round_slots: Vec::new(),
             checked_ctor: None,
             next_generics: None,
             leaving: false,
