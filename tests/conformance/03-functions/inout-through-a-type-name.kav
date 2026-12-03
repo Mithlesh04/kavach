@@ -1,0 +1,40 @@
+// Rule: A call through a type's name (`Type.method(…)`) to a method with `inout` parameters changes the caller's variable, and keeps the old value when the method fails.
+// Spec: 3.9, 2.5
+// expect output: 10 5
+// expect output: 0
+// expect output: 8
+// expect output: too much
+// expect output: 8
+
+type Tally {
+    count: Int
+
+    fn add(inout total: Int, n: Int) -> Int {
+        total += n
+        total * 2
+    }
+
+    fn reset(inout t: Tally) {
+        t.count = 0
+    }
+
+    fn take(inout total: Int, n: Int) ! String {
+        total += n
+        if total > 10 {
+            fail "too much"
+        }
+    }
+}
+
+fn main() {
+    let total = 1
+    const doubled = Tally.add(total, 4)
+    print(`{doubled} {total}`)
+    let t = Tally(count: 7)
+    Tally.reset(t)
+    print(t.count)
+    Tally.take(total, 3) catch e => print(e)
+    print(total)
+    Tally.take(total, 3) catch e => print(e)
+    print(total)
+}

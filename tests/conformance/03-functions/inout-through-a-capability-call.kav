@@ -1,0 +1,36 @@
+// Rule: A capability call to a method with `inout` parameters changes the caller's variable through the implementation, and keeps the old value when the call fails.
+// Spec: 3.9, 8.2
+// expect output: 2 2, 0 2
+
+type LogError = Full | Denied(reason: String)
+
+capability Log {
+    fn write(inout lines: [String], text: String) -> Int ! LogError
+}
+
+type MemoryLog: Log {
+    fn write(self, inout lines: [String], text: String) -> Int ! LogError {
+        lines.push(text)
+        if lines.len() > 2 {
+            fail LogError.Full
+        }
+        lines.len()
+    }
+}
+
+agent Writer {
+    can Log.write
+
+    on run() -> String ! LogError {
+        let lines = ["a"]
+        const n = try Log.write(lines, "b")
+        const before = `{n} {lines.len()}`
+        const m = Log.write(lines, "c") catch 0
+        `{before}, {m} {lines.len()}`
+    }
+}
+
+fn main() ! Error {
+    const bot = Writer.start(Log: MemoryLog())
+    print(try bot.run())
+}

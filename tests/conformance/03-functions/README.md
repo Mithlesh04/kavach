@@ -38,6 +38,9 @@ Conformance tests for spec chapter [3. Functions](../../../docs/spec/03-function
 | 3.9, 3.4 | [inout-functions-are-not-values.kav](inout-functions-are-not-values.kav) | A function with `inout` parameters isn't a function value. | compile error |
 | 3.9, 5.2 | [inout-keeps-the-old-value-on-failure.kav](inout-keeps-the-old-value-on-failure.kav) | When the function fails, the places keep their old values. | runs |
 | 3.9, 2.15 | [inout-through-an-interface.kav](inout-through-an-interface.kav) | A call through an interface value changes the caller's variable. | runs |
+| 3.9, 2.5 | [inout-through-a-type-name.kav](inout-through-a-type-name.kav) | A call through a type's name (`Type.method(…)`) changes the caller's variable, and keeps the old value when the method fails. | runs |
+| 3.9, 8.2 | [inout-through-a-capability-call.kav](inout-through-a-capability-call.kav) | A capability call changes the caller's variable through the implementation, and keeps the old value when the call fails. | runs |
+| 3.9, 3.4 | [inout-in-a-generic-call-that-can-fail.kav](inout-in-a-generic-call-that-can-fail.kav) | A generic function that can fail changes the caller's variable, also when the function it is given can't fail. | runs |
 | 3.9 | [inout-passes-on-to-other-calls.kav](inout-passes-on-to-other-calls.kav) | An `inout` parameter passed on as `inout`, to another function or a recursive call, changes the first caller's variable. | runs |
 | 3.9, 3.3 | [inout-is-a-copy-in-a-lambda.kav](inout-is-a-copy-in-a-lambda.kav) | A lambda changing an `inout` parameter changes its own copy, with a warning. | warning |
 | 3.4 | [function-types-say-their-errors.kav](function-types-say-their-errors.kav) | A function type says its errors, `fn(P) -> R ! E`; `E` may be a type parameter, so generic code keeps the error type, and a function that can't fail fits too. | runs |
