@@ -144,8 +144,14 @@ fn read(r: &mut Pull<'_>, ty: Type, templates: i64, node: usize) -> Read {
             Ok(fixed(ty, 0, &built))
         }
         Shape::Map(k, v) => map(r, ty, (*k, *v), templates, node),
-        // An inline union tries its members in turn: the tree's way.
-        Shape::Union { name, .. } if kavach_kir::is_inline_union(name) => Err(Wrong),
+        // An inline union: the member the tree's way would choose, told by
+        // the next value's first byte (`rt_json_members.rs`).
+        Shape::Union { name, variants } if kavach_kir::is_inline_union(name) => {
+            let b = r.peek().ok_or(Wrong)?;
+            let (i, at) = crate::rt_json_members::first_for(variants, node, b).ok_or(Wrong)?;
+            let v = read(r, variants[i].fields[0].ty, templates, at)?;
+            Ok(fixed(ty, i as u32, &[v]))
+        }
         Shape::Union { .. } if crate::rt_json::is_json(ty) => {
             let mut b = crate::rt_json_build::Builder::new(None);
             let root = r.value(&mut b).map_err(|_| Wrong)?;

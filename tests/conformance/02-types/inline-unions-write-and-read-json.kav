@@ -5,8 +5,18 @@
 // expect output: s b
 // expect output: b true
 // expect output: 2
+// expect output: [1, Pen(ink: "blue"), [4], "x", none]
+// expect output: [2.5, Cup(ml: 3)]
 
 use std.json
+
+type Pen {
+    ink: String
+}
+
+type Cup {
+    ml: Int
+}
 
 fn main() {
     const xs: [String | Int | none] = ["a", 1, none]
@@ -26,4 +36,13 @@ fn main() {
         return
     }
     print(f)
+    // Each value as the member its first character allows, or, when
+    // that member doesn't fit (`2.5`, `ml`), the next one that does.
+    for text in [`[1, \{"ink": "blue"}, [4], "x", null]`, `[2.5, \{"ml": 3}]`] {
+        const all = json.decode<[Int | Float | Pen | Cup | [Int] | Json | none]>(text) catch e => {
+            print(e)
+            return
+        }
+        print(all)
+    }
 }

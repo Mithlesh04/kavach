@@ -474,6 +474,7 @@ The tests are listed in two files, by section:
 | 2.6 | [a-member-written-twice-is-an-error.kav](a-member-written-twice-is-an-error.kav) | Each member of an inline union is written once. | compile error |
 | 2.6 | [inline-unions-write-and-read-json.kav](inline-unions-write-and-read-json.kav) | JSON writes an inline union's value as it is; `json.decode` takes the first member the JSON fits. | runs |
 | 2.6 | [members-alike-in-json-cant-be-decoded.kav](members-alike-in-json-cant-be-decoded.kav) | `json.decode` into an inline union with two members whose JSON looks the same is a compile error. | compile error |
+| 2.6 | [json-that-fits-no-member-is-a-problem.kav](json-that-fits-no-member-is-a-problem.kav) | `json.decode` into an inline union gives a problem at the path of each value that fits none of its members. | runs |
 | 2.15 | [is-narrows-an-inline-union.kav](is-narrows-an-inline-union.kav) | `x is T` narrows `x` inside `if` and after `and`; `else` has the members left. | runs |
 | 2.15 | [is-checks-an-interface-value.kav](is-checks-an-interface-value.kav) | `x is T` checks the type an interface value holds, and narrows it. | runs |
 | 2.15 | [is-checks-a-variant.kav](is-checks-a-variant.kav) | `x is Union.Variant` checks a declared union's variant. | runs |

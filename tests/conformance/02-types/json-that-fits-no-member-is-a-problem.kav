@@ -1,0 +1,20 @@
+// Rule: `json.decode` into an inline union gives a problem at the path of each value that fits none of its members.
+// Spec: 2.6, 2.12
+// Checks: misuse
+// expect output: Invalid at [1], [3]
+
+use std.json
+
+type Box {
+    v: String | Int
+}
+
+fn main() {
+    match json.decode<[String | Int | Box]>(`["a", true, 2, \{"v": [1]}]`) {
+        ok(v) => print(`decoded {v}`),
+        err(e) => match e {
+            JsonError.Invalid(problems) => print(`Invalid at {problems.map(p => p.path).join(", ")}`),
+            _ => print(`other: {e}`),
+        },
+    }
+}
