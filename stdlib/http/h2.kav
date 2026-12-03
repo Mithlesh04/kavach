@@ -23,18 +23,32 @@ pub type Next {
 /// Sends one request on stream 1 of a new connection and reads the
 /// response. `headers` has `:method`, `:scheme`, `:authority`, `:path`.
 pub fn request(conn: Connection, headers: [Header], body: Bytes) -> H2Message ! H2Error uses Net {
-    try request_within(conn, headers, body, -1) ?? fail H2Error.Protocol(reason: "no response")
+    match try request_within(conn, headers, body, -1, -1) {
+        Within.Answer(message) => message,
+        Within.Past(_) => fail H2Error.Protocol(reason: "no response"),
+    }
 }
 
-/// `request`, giving none as soon as the response's body passes `most`
-/// bytes (no limit for -1): std.http's client limits (spec 14.11).
-pub fn request_within(conn: Connection, headers: [Header], body: Bytes, most: Int) -> H2Message? ! H2Error uses Net {
+/// What `request_within` found: the answer, or the `FetchLimits` field
+/// it passed.
+pub type Within = Answer(message: H2Message) | Past(field: String)
+
+/// `request`, stopping as soon as the response passes a limit (none for
+/// -1): its headers past `most_head` bytes, its header blocks counted as
+/// they come and the headers in them as HTTP/1.1 writes them, or its
+/// body past `most_body` bytes. std.http's client limits (spec 14.11).
+pub fn request_within(conn: Connection, headers: [Header], body: Bytes, most_head: Int, most_body: Int) -> Within ! H2Error uses Net {
     try wire.client_hello(conn)
-    let l = try wire.send(wire.start(conn, Bytes([])), 1, headers, body, [])
+    let first = wire.start(conn, Bytes([]))
+    first.most_head = most_head
+    let l = try wire.send(first, 1, headers, body, [])
     while l.done.is_empty() {
+        if l.past_head {
+            return Within.Past(field: "max_header_bytes")
+        }
         if let p = l.partial.get(1) {
-            if most >= 0 and p.body.len() > most {
-                return none
+            if most_body >= 0 and p.body.len() > most_body {
+                return Within.Past(field: "max_body_bytes")
             }
         }
         if let code = l.resets.get(1) {
@@ -45,10 +59,10 @@ pub fn request_within(conn: Connection, headers: [Header], body: Bytes, most: In
         }
         l = try wire.step(l) ?? fail H2Error.Protocol(reason: "the connection closed")
     }
-    if most >= 0 and l.done[0].body.len() > most {
-        return none
+    if most_body >= 0 and l.done[0].body.len() > most_body {
+        return Within.Past(field: "max_body_bytes")
     }
-    l.done[0]
+    Within.Answer(message: l.done[0])
 }
 
 /// Opens a request without waiting for the answer: `pull` then reads
@@ -222,4 +236,30 @@ pub fn respond_with_trailers(
     trailers: [Header],
 ) -> Link ! H2Error uses Net {
     try wire.send(link, stream, headers, body, trailers)
+}
+
+test "headers past the limit stop an answer, in CONTINUATION frames too" uses Net {
+    // A connection only to make a link: nothing is sent on it.
+    const listener = try net.listen("127.0.0.1:0")
+    let l = wire.start(try net.connect(listener.address()), Bytes([]))
+    l.most_head = 100
+    l = try wire.handle(l, wire.Frame(kind: 1, flags: 4, stream: 1, payload: hpack.encode([Header(name: ":status", value: "200")])))
+    assert not l.past_head and l.partial.get(1)?.has_headers == true
+    // A block that never ends: each CONTINUATION frame adds 40 bytes.
+    let frames = 1
+    l = try wire.handle(l, wire.Frame(kind: 1, flags: 0, stream: 3, payload: "a".repeat(40).bytes()))
+    while not l.past_head and frames < 10 {
+        l = try wire.handle(l, wire.Frame(kind: 9, flags: 0, stream: 3, payload: "a".repeat(40).bytes()))
+        frames += 1
+    }
+    assert l.past_head and frames == 3
+    // A short block that names one 50-byte entry ten times (RFC 7541 6.2.1, 6.1).
+    let bomb = wire.start(l.conn, Bytes([]))
+    bomb.most_head = 100
+    let block = Bytes([64, 1, 120, 50]) + "a".repeat(50).bytes()
+    for _ in 0..10 {
+        block += Bytes([190])
+    }
+    bomb = try wire.handle(bomb, wire.Frame(kind: 1, flags: 4, stream: 5, payload: block))
+    assert block.len() < 100 and bomb.past_head
 }

@@ -165,12 +165,15 @@ pub fn call(method: String, url: String, given: [Header], body: Bytes, limits: F
                 pseudo.push(Header(name: h.name.lower(), value: h.value))
             }
         }
-        const answer = h2.request_within(conn, pseudo, body, limits.max_body_bytes) catch e => {
+        const answer = h2.request_within(conn, pseudo, body, limits.max_header_bytes, limits.max_body_bytes) catch e => {
             conn.close()
             fail from_h2(e)
         }
         conn.close()
-        const reply = answer ?? fail HttpError.TooLarge(field: "max_body_bytes", limit: limits.max_body_bytes)
+        const reply = match answer {
+            Within.Answer(m) => m,
+            Within.Past(field) => fail HttpError.TooLarge(field: field, limit: if field == "max_body_bytes" { limits.max_body_bytes } else { limits.max_header_bytes }),
+        }
         const status = Int(reply.headers.get(":status") ?? "") catch e => {
             fail HttpError.BadMessage(reason: "no status in an HTTP/2 response")
         }

@@ -48,6 +48,11 @@ pub type Link {
     pub leaving: Bool
     /// Streams `watch` has reported open and not yet ended.
     pub announced: {Int: Bool}
+    /// The most bytes of headers a stream may take (-1 for no limit), and
+    /// whether one took more: its header block or the headers in it
+    /// (`header_frame`).
+    pub most_head: Int = -1
+    pub past_head: Bool = false
 }
 
 /// One frame (RFC 9113 4.1).
@@ -67,6 +72,8 @@ pub type Partial {
     pub has_headers: Bool
     /// The other side ends the stream with this header block.
     pub ending: Bool
+    /// The headers taken so far, each counted as HTTP/1.1 writes it.
+    pub head_bytes: Int = 0
 }
 
 /// What the other side has let this side send since the start, on the
@@ -292,6 +299,10 @@ pub fn header_frame(link: Link, f: Frame) -> Link ! H2Error uses Net {
         ending: false,
     )
     p.block = p.block + payload
+    if l.most_head >= 0 and p.block.len() > l.most_head {
+        l.past_head = true
+        return l
+    }
     if f.kind == 1 and f.flags & 1 != 0 {
         p.ending = true
     }
@@ -311,6 +322,14 @@ pub fn header_frame(link: Link, f: Frame) -> Link ! H2Error uses Net {
     const informational = if let s = status { s.value.starts_with("1") } else { false }
     if not informational {
         for h in decoded.headers {
+            // Counted as HTTP/1.1 writes it, `name: value` and a line end,
+            // so a short block that names one long entry many times can't
+            // grow without end either.
+            p.head_bytes += h.name.len() + h.value.len() + 4
+            if l.most_head >= 0 and p.head_bytes > l.most_head {
+                l.past_head = true
+                return l
+            }
             p.headers[h.name] = if let old = p.headers.get(h.name) { `{old}, {h.value}` } else { h.value }
         }
         p.has_headers = true
