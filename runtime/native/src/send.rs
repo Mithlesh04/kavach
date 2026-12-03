@@ -124,8 +124,9 @@ unsafe impl Sync for SharedCell {}
 //   mutex (`event` is set by the spawner of a replayed event, a coroutine
 //   task, before it runs: on the spawner's thread, `rt_replays.rs`). A
 //   waiter reads them only after `wait_for` or `join` saw the task done
-//   under that mutex, so the mutex's release and acquire order the
-//   writes before the reads.
+//   under that mutex, and the end's hooks only after `is_done` did
+//   (`rt_task_errors::show_ended`), so the mutex's release and acquire
+//   order the writes before the reads.
 //   Waiters on several cores only read `result`, and each takes a copy of
 //   the value when copies of the task may be elsewhere
 //   (`rt_task_errors::taken`).

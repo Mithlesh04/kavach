@@ -42,7 +42,7 @@ pub(crate) use crate::rt_waits::{
 /// What a `Task` object holds: the task, and once it has ended, its
 /// value and its error (one of them 0).
 pub struct TaskObj {
-    id: TaskId,
+    pub(crate) id: TaskId,
     pub(crate) result: Cell<Option<(u64, i64)>>,
     /// A `.wait()` read the result (atomic: waiters on several cores may
     /// set it at once); the task was cancelled (so its error is none); the

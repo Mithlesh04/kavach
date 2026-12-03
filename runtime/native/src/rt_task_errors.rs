@@ -13,6 +13,7 @@
 
 use crate::heap::Data;
 use crate::rt_tasks::TaskObj;
+use kavach_runtime_core::tasks::Scheduler;
 use std::sync::atomic::Ordering;
 
 /// Tasks that failed, for the errors nobody reads by the program's end.
@@ -35,9 +36,22 @@ pub(crate) fn note_failed(task: i64) {
 /// `Display` closure run.
 fn unread_at_exit() {
     let failed = std::mem::take(&mut *FAILED.lock().unwrap_or_else(|e| e.into_inner()));
+    show_ended(&failed, crate::rt_tasks::sched());
+}
+
+/// Shows the unread errors of the `failed` tasks that `s` says have
+/// ended. A task that failed but hasn't ended may still replace its error
+/// on its own thread, when it is cancelled or panics on its way out, and
+/// free the old one; its cell is read only after `is_done` saw it end
+/// under the scheduler's lock, which orders its writes before the reads
+/// (the `TaskObj` argument in `send.rs`). After `main` returned, every
+/// task has ended; on a stop, one still ending shows nothing.
+fn show_ended(failed: &[std::sync::Weak<TaskObj>], s: &Scheduler) {
     let show = || {
         for t in failed.iter().filter_map(std::sync::Weak::upgrade) {
-            unread(&t);
+            if s.is_done(t.id) {
+                unread(&t);
+            }
         }
     };
     if crate::rt_end::after_main() {
@@ -187,5 +201,39 @@ pub(crate) fn panic_text(payload: Box<dyn std::any::Any + Send>) -> String {
                 Err(_) => "panicked".to_string(),
             },
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::{Cell, RefCell};
+    use std::sync::atomic::AtomicBool;
+
+    /// The end's hooks show a failed task's error only once the task has
+    /// ended: before that, its thread may still replace the error (a
+    /// cancel or a panic after it failed) while a stop's hooks read it.
+    #[test]
+    fn an_unread_error_shows_only_once_its_task_ended() {
+        crate::send::tests::set_shapes();
+        let s = Scheduler::new();
+        let id = s.add();
+        let text = crate::heap::first_of(&kavach_kir::Shape::Str);
+        let error = crate::shapes::new_text("boom", text);
+        let t = std::sync::Arc::new(TaskObj {
+            id,
+            result: Cell::new(Some((0, error))),
+            read: AtomicBool::new(false),
+            quiet: Cell::new(false),
+            line: 0,
+            event: RefCell::new(None),
+        });
+        let failed = [std::sync::Arc::downgrade(&t)];
+        show_ended(&failed, &s);
+        assert!(!t.read.load(Ordering::SeqCst), "read before it ended");
+        s.end(id);
+        show_ended(&failed, &s);
+        assert!(t.read.load(Ordering::SeqCst), "not shown once it ended");
+        crate::heap::release(error);
     }
 }
