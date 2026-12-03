@@ -116,7 +116,8 @@ pub(crate) fn prepare(command: &str, flags: Flags, path: &str) -> Result<(), Str
 
 /// After `kavach build` wrote `out`: its `.env` beside it, or none. A
 /// `.env` there that `kavach build` wrote before is removed when there is
-/// nothing to write; any other is left alone.
+/// nothing to write; any other is left alone. A copy that can't be
+/// removed fails the build: the program would read its old values.
 pub(crate) fn write_beside(out: &Path) -> Result<(), String> {
     let vars = FOR_BUILD.lock().map(|v| v.clone()).unwrap_or_default();
     let beside = out.with_file_name(".env");
@@ -124,7 +125,8 @@ pub(crate) fn write_beside(out: &Path) -> Result<(), String> {
         let ours = std::fs::read_to_string(&beside)
             .is_ok_and(|t| t.starts_with("# Written by `kavach build`"));
         if ours {
-            let _ = std::fs::remove_file(&beside);
+            std::fs::remove_file(&beside)
+                .map_err(|e| format!("can't remove {}: {e}", beside.display()))?;
         }
         return Ok(());
     }

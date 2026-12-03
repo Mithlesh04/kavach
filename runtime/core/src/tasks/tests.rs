@@ -45,6 +45,13 @@ fn a_spawned_task_runs_when_the_running_one_waits() {
     assert_eq!(*log.lock().unwrap(), ["main", "a", "b", "main again"]);
 }
 
+/// Each task notes its name in its own turn, so the log is the order the
+/// scheduler handed out turns. A sleep counts from when its task became
+/// ready (`sleep_until`), so each time is taken from `now`, as a program's
+/// `time.sleep_ms` does: one taken from a shared start would have the
+/// task's wait for its turn taken off twice. The order still breaks if a
+/// task waits longer for its first turn than its whole sleep (a paging
+/// machine), so the sleeps are long and far apart.
 #[test]
 fn sleeping_tasks_overlap_and_wake_in_time_order() {
     let s = Scheduler::new();
@@ -52,10 +59,10 @@ fn sleeping_tasks_overlap_and_wake_in_time_order() {
     let started = Instant::now();
     let mut handles = Vec::new();
     let mut ids = Vec::new();
-    for (name, ms) in [("slow", 120), ("fast", 60)] {
+    for (name, ms) in [("slow", 300), ("fast", 100)] {
         let l = Arc::clone(&log);
         let (id, h) = start(&s, move |s, me| {
-            s.sleep_until(me, started + Duration::from_millis(ms))
+            s.sleep_until(me, Instant::now() + Duration::from_millis(ms))
                 .unwrap();
             note(&l, name);
         });
@@ -69,7 +76,8 @@ fn sleeping_tasks_overlap_and_wake_in_time_order() {
     s.end(0);
     handles.into_iter().for_each(|h| h.join().unwrap());
     assert_eq!(*log.lock().unwrap(), ["fast", "slow"]);
-    assert!(took < Duration::from_millis(170), "took {took:?}");
+    // One after the other, the sleeps would take 400 ms.
+    assert!(took < Duration::from_millis(400), "took {took:?}");
 }
 
 #[test]
