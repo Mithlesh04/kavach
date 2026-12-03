@@ -337,4 +337,30 @@ mod tests {
         // Called directly, so inlined: no call through a function value.
         assert!(!body.contains("CallValue"), "{body}");
     }
+
+    /// `main`'s body, lowered, for a `price` that fails above 5 and
+    /// `call`, printed with a `catch`.
+    fn main_with_price(call: &str) -> String {
+        let src = format!(
+            "type E = Big(n: Int)\n\nfn price(n: Int) -> Int ! E {{\n    if n > 5 {{\n        fail E.Big(n: n)\n    }}\n    n * 10\n}}\n\nfn main() {{\n    print({call} catch _ => [])\n}}\n"
+        );
+        let c = kavach_driver::compile(&src, "main.kav", Default::default());
+        let program = crate::lower(&c).expect("lowered");
+        format!("{:?}", program.functions[program.entry as usize].body)
+    }
+
+    #[test]
+    fn a_lambda_that_can_fail_is_inlined_into_the_loop() {
+        let body = main_with_price("[1, 9].map(x => try price(x) + 1)");
+        assert!(!body.contains("CallValue"), "{body}");
+        assert!(!body.contains("Fail"), "{body}");
+        assert!(body.contains("Break"), "{body}");
+    }
+
+    #[test]
+    fn a_lambda_that_fails_inside_a_loop_of_its_own_is_called() {
+        let lambda = "x => {\n        let t = 0\n        for i in 0..x {\n            t += try price(i)\n        }\n        t\n    }";
+        let body = main_with_price(&format!("[1, 9].map({lambda})"));
+        assert!(body.contains("CallValue"), "{body}");
+    }
 }

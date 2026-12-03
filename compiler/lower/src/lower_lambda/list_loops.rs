@@ -4,12 +4,14 @@
 
 //! A list's methods that take a lambda, as one loop over the list (spec
 //! 2.2, 14.2), for `lower_lambda.rs`. A sum of floats is exact: the
-//! runtime keeps it (`exact_sums.rs`).
+//! runtime keeps it (`exact_sums.rs`). A lambda that can fail is
+//! inlined too: its error leaves the loop (spec 5.2, decision 0085).
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Local, Shape, Stmt, Type, UnOp};
+use kavach_kir::walk::{self, Part};
 
 impl<'a> Lowerer<'a> {
     /// `filter`, `map`, `flat_map`, `any`, `all` and `sum` with lambda `f`,
@@ -56,9 +58,16 @@ impl<'a> Lowerer<'a> {
         // keeps it, and is given the values a few thousand at a time.
         let exact = (method == "sum" && ty.is_float()).then(|| self.exact_sum(&mut stmts, line));
         let item_value = self.local_expr(item, line);
-        // A function that can fail is called, not inlined: its first
-        // error ends the loop (spec 5.2).
-        let (value, round) = match self.failing_rounds(f, item_value.clone())? {
+        // A function that can fail ends the loop at its first error (spec
+        // 5.2): a lambda written here is inlined, any other is called.
+        let mut rounds = None;
+        if !spread {
+            rounds = self.inlined_failing(f, item_value.clone())?;
+        }
+        if rounds.is_none() {
+            rounds = self.failing_rounds(f, item_value.clone())?;
+        }
+        let (value, round) = match rounds {
             Some((setup, round, value)) => {
                 stmts.extend(setup);
                 (value, round)
@@ -173,6 +182,57 @@ impl<'a> Lowerer<'a> {
         ))
     }
 
+    /// For a loop over `item` with lambda `f` that can fail, as
+    /// `failing_rounds` gives, but with `f` inlined: each `try` and `fail`
+    /// of its own keeps the error as the loop's and leaves the loop. The
+    /// round's value is kept in a local, so leaving never cuts short the
+    /// statement that uses it. `None` when `f` can't fail, is not a lambda
+    /// written here, has a `return` of its own, or fails inside a loop of
+    /// its own, which a `break` would leave instead.
+    #[allow(clippy::type_complexity)]
+    fn inlined_failing(
+        &mut self,
+        f: &'a ast::Expr,
+        item: ir::Expr,
+    ) -> Lowered<Option<(Vec<Stmt>, Vec<Stmt>, ir::Expr)>> {
+        let written = match &f.kind {
+            ast::ExprKind::Lambda { body, .. } => !super::called::own_return(body),
+            ast::ExprKind::DotLambda(_) => true,
+            _ => false,
+        };
+        let fn_ty = self.ty_of(f)?;
+        let (Some(own), true) = (self.fn_error(fn_ty), written) else {
+            return Ok(None);
+        };
+        let line = item.line;
+        let err = self.held_error(own);
+        let loop_error = self.new_local(err);
+        let mut value = self.inline_lambda(f, vec![item], line)?;
+        if !fails_leave(&mut value, loop_error) {
+            return Ok(None);
+        }
+        let none = ir::Expr {
+            kind: K::None,
+            ty: err,
+            line,
+        };
+        let setup = vec![Stmt::Let(loop_error, none)];
+        let (round, value) = if value.ty == Type::Unit {
+            let nothing = K::Block(Block::default());
+            let nothing = ir::Expr {
+                kind: nothing,
+                ty: Type::Unit,
+                line,
+            };
+            (vec![Stmt::Expr(value)], nothing)
+        } else {
+            let held = self.new_local(value.ty);
+            (vec![Stmt::Let(held, value)], self.local_expr(held, line))
+        };
+        self.pending_error = Some(loop_error);
+        Ok(Some((setup, round, value)))
+    }
+
     /// A block that sets local `acc` to `value`.
     pub(crate) fn assign(&self, acc: Local, value: ir::Expr) -> Block {
         let line = value.line;
@@ -197,4 +257,56 @@ impl<'a> Lowerer<'a> {
         };
         self.assign(acc, pushed)
     }
+}
+
+/// Turns each `fail` in inlined lambda body `e` into keeping its error in
+/// local `error` and leaving the loop around the body. False when one is
+/// inside a loop of the body's own, which `Break` would leave instead.
+fn fails_leave(e: &mut ir::Expr, error: Local) -> bool {
+    let mut ok = true;
+    walk::parts(e, &mut |p| {
+        ok &= match p {
+            Part::Expr(x) => fails_leave(x, error),
+            Part::Block(b) => block_fails_leave(b, error),
+        }
+    });
+    if let K::Fail(x) = &mut e.kind {
+        let line = e.line;
+        let none = ir::Expr {
+            kind: K::None,
+            ty: x.ty,
+            line,
+        };
+        let kept = ir::Expr {
+            kind: K::Assign(error, Box::new(std::mem::replace(&mut **x, none))),
+            ty: Type::Unit,
+            line,
+        };
+        e.kind = K::Block(Block {
+            stmts: vec![Stmt::Expr(kept), Stmt::Break],
+            value: None,
+        });
+    }
+    ok
+}
+
+fn block_fails_leave(b: &mut Block, error: Local) -> bool {
+    let mut ok = true;
+    for s in &mut b.stmts {
+        match s {
+            Stmt::While { .. } | Stmt::ForRange { .. } | Stmt::ForEach { .. } => {
+                ok &= !walk::any_in_stmt(s, &mut |x| matches!(x.kind, K::Fail(_)));
+            }
+            _ => walk::stmt_parts(s, &mut |p| {
+                ok &= match p {
+                    Part::Expr(x) => fails_leave(x, error),
+                    Part::Block(b) => block_fails_leave(b, error),
+                }
+            }),
+        }
+    }
+    if let Some(v) = &mut b.value {
+        ok &= fails_leave(v, error);
+    }
+    ok
 }

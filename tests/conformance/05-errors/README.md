@@ -32,6 +32,7 @@ Conformance tests for spec chapter [5. Errors](../../../docs/spec/05-errors.md).
 | 5.7 | [error-context.kav](error-context.kav) | `context` adds text in front of a passed-on error's message. | runs |
 | 5.8 | [panic-exits-with-101.kav](panic-exits-with-101.kav) | A panic in the main task exits with code 101. | panic |
 | 5.2 | [built-in-methods-pass-a-functions-error-on.kav](built-in-methods-pass-a-functions-error-on.kav) | A built-in method given a function that can fail can fail with its error, stopping at the first; one handled inside can't fail. | runs |
+| 5.2 | [a-method-stops-at-a-lambdas-first-error.kav](a-method-stops-at-a-lambdas-first-error.kav) | A built-in method given a lambda that can fail stops at its first error: no item after it is visited, and the call fails with that error. | runs |
 | 5.2 | [try-deep-inside-an-argument.kav](try-deep-inside-an-argument.kav) | A call that fails keeps its error when an argument holds a `try` deeper inside: a function, a function value or a standard library call. | runs |
 | 1.4, 5.3 | [an-unused-catch-name-warns.kav](an-unused-catch-name-warns.kav) | A `catch` name that is never used gets a warning; `_` or a name starting with `_` gets none. | warning |
 | 5.3 | [a-catch-handler-changes-the-variables-around-it.kav](a-catch-handler-changes-the-variables-around-it.kav) | A `catch` handler is code of the function, not a lambda: it can change the variables around it, and a change made before it leaves with `continue` stays. | runs |

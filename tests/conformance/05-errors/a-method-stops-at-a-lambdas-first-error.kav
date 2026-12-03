@@ -1,0 +1,68 @@
+// Rule: a built-in method given a lambda that can fail stops at the lambda's first error: no item after it is visited, and the call fails with that error.
+// Spec: 5.2
+// expect output: [2, 4]
+// expect output: map 1
+// expect output: map 9
+// expect output: stopped at 9
+// expect output: filter 2
+// expect output: filter 7
+// expect output: [-7]
+// expect output: sum 1
+// expect output: sum 6
+// expect output: -6
+// expect output: any 3
+// expect output: any 8
+// expect output: true
+// expect output: [-9]
+// expect output: [-6]
+
+type E = Big(n: Int)
+
+fn check(n: Int) -> Int ! E {
+    if n > 5 {
+        fail E.Big(n: n)
+    }
+    n
+}
+
+fn big(e: E) -> Int {
+    match e {
+        E.Big(n) => n,
+    }
+}
+
+fn main() {
+    print([1, 2].map(x => try check(x) * 2) catch _ => [])
+    const names = [1, 9, 3].map(x => {
+        print(`map {x}`)
+        const v = try check(x)
+        `n{v}`
+    }) catch e => [`stopped at {big(e)}`]
+    print(names[0])
+    const kept = [2, 7, 4].filter(x => {
+        print(`filter {x}`)
+        try check(x) > 2
+    }) catch e => [-big(e)]
+    print(kept)
+    const total = [1, 6, 2].sum(x => {
+        print(`sum {x}`)
+        try check(x)
+    }) catch e => -big(e)
+    print(total)
+    const found = [3, 8, 1].any(x => {
+        print(`any {x}`)
+        try check(x) == 1
+    }) catch _ => true
+    print(found)
+    // A lambda whose own `try` is around a method given a lambda that fails.
+    print([[1, 2], [3, 9]].map(row => try row.sum(x => try check(x))) catch e => [-big(e)])
+    // A lambda that fails inside a loop of its own.
+    const looped = [2, 7].map(x => {
+        let t = 0
+        for i in 0..x {
+            t += try check(i)
+        }
+        t
+    }) catch e => [-big(e)]
+    print(looped)
+}

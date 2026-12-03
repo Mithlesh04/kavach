@@ -10,9 +10,10 @@
 //! - A function that can't fail, given where one that can is wanted, is
 //!   wrapped in a closure that calls it and never fails.
 //! - A built-in loop (`map`, `filter`, …) given a function that can fail
-//!   calls it as a closure, and its first error ends the loop. That error
-//!   is the loop's, which `try` or `catch` around the call then reads
-//!   (`pending_error`, taken by `outcome`).
+//!   calls it as a closure (a lambda written there is inlined instead,
+//!   `lower_lambda/list_loops.rs`), and its first error ends the loop.
+//!   That error is the loop's, which `try` or `catch` around the call
+//!   then reads (`pending_error`, taken by `outcome`).
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
