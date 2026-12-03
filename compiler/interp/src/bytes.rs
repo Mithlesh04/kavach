@@ -142,7 +142,7 @@ impl<'a> Interp<'a> {
     /// the catalog (`bytes_op`).
     pub(crate) fn bytes_method(
         &mut self,
-        b: &Rc<[u8]>,
+        b: &Rc<Vec<u8>>,
         name: &str,
         _args: &[Value<'a>],
         span: Span,
@@ -157,7 +157,7 @@ impl<'a> Interp<'a> {
     pub(crate) fn bytes_op(
         &mut self,
         op: RtOp,
-        b: &Rc<[u8]>,
+        b: &Rc<Vec<u8>>,
         name: &str,
         args: &[Value<'a>],
         span: Span,
@@ -196,7 +196,7 @@ impl<'a> Interp<'a> {
             RtOp::BytesIndexOf => {
                 let part = match args.first() {
                     Some(Value::Bytes(p)) => p.clone(),
-                    _ => Rc::from(&[][..]),
+                    _ => Rc::new(Vec::new()),
                 };
                 match kavach_runtime_core::files::find_bytes(b, &part) {
                     Some(i) => Value::Int(i as i128, Prim::Int),

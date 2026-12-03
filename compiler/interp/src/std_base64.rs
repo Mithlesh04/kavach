@@ -21,7 +21,7 @@ impl<'a> Interp<'a> {
                 Ok(self.str_value(&base64::encode(b, flag(1), pad)))
             }
             ("decode", Some(Value::Str(s))) => match base64::decode(s, flag(1)) {
-                Ok(b) => Ok(Value::Bytes(b.as_slice().into())),
+                Ok(b) => Ok(Value::Bytes(b.to_vec().into())),
                 Err(e) => {
                     let (variant, fields) = match e {
                         Base64Fail::BadCharacter(at) => (

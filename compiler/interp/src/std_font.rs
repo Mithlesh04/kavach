@@ -19,7 +19,7 @@ impl<'a> Interp<'a> {
     pub(crate) fn font_call(&mut self, name: &str, args: &[Value<'a>], span: Span) -> Eval<'a> {
         let bytes = match args.first() {
             Some(Value::Bytes(b)) => Rc::clone(b),
-            _ => Rc::from(&[][..]),
+            _ => Rc::new(Vec::new()),
         };
         let id = match args.first() {
             Some(Value::Int(n, _)) => *n as i64,

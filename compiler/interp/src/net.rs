@@ -104,7 +104,7 @@ impl<'a> Interp<'a> {
             match name {
                 "websocket_accept" => return Ok(self.str_value(&websocket::accept(&address))),
                 "websocket_key" => return Ok(self.str_value(&websocket::key())),
-                "websocket_mask" => return Ok(Value::Bytes(websocket::mask().as_slice().into())),
+                "websocket_mask" => return Ok(Value::Bytes(websocket::mask().to_vec().into())),
                 // The interpreter sends `http.file`'s file as it reads it.
                 "send_file" => return Ok(Value::Bool(false)),
                 _ => {}
@@ -194,7 +194,7 @@ impl<'a> Interp<'a> {
                 }
             }
             "write" => {
-                let data: std::rc::Rc<[u8]> = match args.first() {
+                let data: std::rc::Rc<Vec<u8>> = match args.first() {
                     Some(Value::Bytes(b)) => b.clone(),
                     _ => std::rc::Rc::from(Vec::new()),
                 };
@@ -249,7 +249,7 @@ impl<'a> Interp<'a> {
                     })?;
                     return Ok(got.map_or(Value::None, |d| Value::Bytes(d.into())));
                 }
-                let data: std::rc::Rc<[u8]> = match args.get(1) {
+                let data: std::rc::Rc<Vec<u8>> = match args.get(1) {
                     Some(Value::Bytes(b)) => b.clone(),
                     _ => std::rc::Rc::from(Vec::new()),
                 };
@@ -262,7 +262,7 @@ impl<'a> Interp<'a> {
             }
             // UDP.
             "send" => {
-                let data: std::rc::Rc<[u8]> = match args.first() {
+                let data: std::rc::Rc<Vec<u8>> = match args.first() {
                     Some(Value::Bytes(b)) => b.clone(),
                     _ => std::rc::Rc::from(Vec::new()),
                 };

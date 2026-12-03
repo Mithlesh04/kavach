@@ -254,7 +254,7 @@ impl<'a> Interp<'a> {
             "compressed_id" => {
                 let file = match args.first() {
                     Some(Value::Bytes(b)) => Rc::clone(b),
-                    _ => Rc::from(&[][..]),
+                    _ => Rc::new(Vec::new()),
                 };
                 return match kavach_runtime_gpu::texture::compressed(&file) {
                     Ok((t, w, h)) => {

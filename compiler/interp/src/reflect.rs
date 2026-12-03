@@ -80,12 +80,15 @@ impl<'a> Interp<'a> {
 /// An embedded file's value (spec 10.16), made anew at each call.
 fn embedded_value<'a>(data: &Embedded) -> Value<'a> {
     match data {
-        Embedded::Bytes(b) => Value::Bytes(b[..].into()),
+        Embedded::Bytes(b) => Value::Bytes(b.to_vec().into()),
         Embedded::Text(t) => Value::Str(Rc::new(t.to_string())),
         Embedded::Dir(files) => {
             let mut map = crate::map::MapValue::default();
             for (key, b) in files {
-                map.insert(Value::Str(Rc::new(key.clone())), Value::Bytes(b[..].into()));
+                map.insert(
+                    Value::Str(Rc::new(key.clone())),
+                    Value::Bytes(b.to_vec().into()),
+                );
             }
             Value::Map(Rc::new(map))
         }

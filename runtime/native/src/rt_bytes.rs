@@ -160,7 +160,22 @@ pub fn bytes_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             None => with_bytes(a, |d| as_list(d, result)),
         },
         _ => {
-            // BytesConcat: `a + b`.
+            // BytesConcat: `a + b`. Bytes with no other holder grow in
+            // place (spec 6.1), so `data += piece` in a loop copies each
+            // piece once, not all the bytes each time.
+            if crate::heap::obj(a).rc == 1 && a != b && crate::heap::obj(a).ty() == result {
+                let grown = match &mut *crate::heap::data(a).borrow_mut() {
+                    Data::Bytes(x) => {
+                        with_bytes(b, |y| x.extend_from_slice(y));
+                        true
+                    }
+                    _ => false,
+                };
+                if grown {
+                    release(b);
+                    return a;
+                }
+            }
             let data = with_bytes(a, |x| with_bytes(b, |y| [x, y].concat()));
             release(b);
             new_bytes(data, result)

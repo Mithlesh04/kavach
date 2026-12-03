@@ -38,7 +38,7 @@ pub enum Value<'a> {
     Char(char),
     Str(Rc<String>),
     /// Raw data (spec 2.13).
-    Bytes(Rc<[u8]>),
+    Bytes(Rc<Vec<u8>>),
     /// A file read as a `for` loop goes (spec 14.3).
     Reader(crate::files::Shared),
     /// A TCP listener or connection (spec 14.10).

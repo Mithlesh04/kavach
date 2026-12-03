@@ -53,7 +53,7 @@ impl<'a> Interp<'a> {
             "writer_write_id" => {
                 let data = match args.get(1) {
                     Some(Value::Bytes(b)) => Rc::clone(b),
-                    _ => Rc::from(&[][..]),
+                    _ => Rc::new(Vec::new()),
                 };
                 writers::write(id, &data).map_err(|e| self.fs_error(&writers::path(id), e))?;
                 Value::Unit
@@ -82,7 +82,7 @@ impl<'a> Interp<'a> {
                 // Made empty now, as a real one is.
                 self.fake_fs(
                     "write_bytes",
-                    &[path.clone(), Value::Bytes(Rc::from(&[][..]))],
+                    &[path.clone(), Value::Bytes(Rc::new(Vec::new()))],
                 )?;
                 let text = match path {
                     Value::Str(s) => s.to_string(),
@@ -127,10 +127,7 @@ impl<'a> Interp<'a> {
                 };
                 if first {
                     let at = self.str_value(&path);
-                    self.fake_fs(
-                        "write_bytes",
-                        &[at, Value::Bytes(Rc::from(bytes.as_slice()))],
-                    )?;
+                    self.fake_fs("write_bytes", &[at, Value::Bytes(Rc::new(bytes.to_vec()))])?;
                 }
                 Value::Int(bytes.len() as i128, Prim::Int)
             }

@@ -1,0 +1,21 @@
+// Rule: `data += piece` grows bytes nothing else holds in place; a copy made before keeps its bytes, and bytes may be added to themselves.
+// Spec: 6.1
+// expect output: 3000
+// expect output: 1000
+// expect output: 6000
+// expect output: 1000
+
+fn main() {
+    let data = Bytes([])
+    const piece = "x".repeat(1_000).bytes()
+    data += piece
+    const before = data
+    for _ in 0..2 {
+        data += piece
+    }
+    print(data.len())
+    print(before.len())
+    data += data
+    print(data.len())
+    print(piece.len())
+}

@@ -23,11 +23,11 @@ impl<'a> Interp<'a> {
         };
         if name == "encode_bytes" {
             let out = compress::encode(data, int(1), int(2));
-            return Ok(Value::Bytes(out.as_slice().into()));
+            return Ok(Value::Bytes(out.to_vec().into()));
         }
         let most = int(2);
         match compress::decode(data, int(1), most.max(0) as usize) {
-            Ok(out) => Ok(Value::Bytes(out.as_slice().into())),
+            Ok(out) => Ok(Value::Bytes(out.to_vec().into())),
             Err(e) => {
                 let (variant, fields) = match e {
                     Fail::TooLarge => (

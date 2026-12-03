@@ -185,9 +185,10 @@ impl<'a> Interp<'a> {
         };
         let current = self.read_place(&place, target)?;
         let v = self.eval(value)?;
-        // `xs += ys` and `s += part`: the place lets go of its list or
-        // text first, so it grows in place, not in a copy (spec 2.2, 6.1).
-        if matches!(current, Value::List(_) | Value::Str(_)) {
+        // `xs += ys`, `s += part` and `data += piece`: the place lets go of
+        // its list, text or bytes first, so it grows in place, not in a
+        // copy (spec 2.2, 6.1).
+        if matches!(current, Value::List(_) | Value::Str(_) | Value::Bytes(_)) {
             // No invariant sees the empty place (spec 7.3).
             self.emptying = true;
             let emptied = self.store(&place, Value::Unit, span);

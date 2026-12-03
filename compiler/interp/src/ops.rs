@@ -305,8 +305,13 @@ impl<'a> Interp<'a> {
                 std::rc::Rc::make_mut(&mut x).extend(y.iter().cloned());
                 Ok(Value::List(x))
             }
-            (Value::Bytes(x), Value::Bytes(y)) if op == Add => {
-                Ok(Value::Bytes([&x[..], &y[..]].concat().into()))
+            // Bytes nothing else holds grow in place (`data += piece`).
+            (Value::Bytes(mut x), Value::Bytes(y)) if op == Add => {
+                match std::rc::Rc::get_mut(&mut x) {
+                    Some(data) => data.extend_from_slice(&y),
+                    None => x = std::rc::Rc::new([&x[..], &y[..]].concat()),
+                }
+                Ok(Value::Bytes(x))
             }
             (x, y) => Err(self.panic(
                 format!(

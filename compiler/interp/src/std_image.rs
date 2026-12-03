@@ -21,7 +21,7 @@ impl<'a> Interp<'a> {
         };
         let bytes = |i: usize| match args.get(i) {
             Some(Value::Bytes(b)) => Rc::clone(b),
-            _ => Rc::from(&[][..]),
+            _ => Rc::new(Vec::new()),
         };
         Ok(match name {
             "decode_id" => match image::decode_kept(&bytes(0), int(1)) {
