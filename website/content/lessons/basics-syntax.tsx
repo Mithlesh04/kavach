@@ -116,7 +116,7 @@ export const namesDoc: LessonDoc = {
 };
 
 /** The reserved words, read from the block in spec 1.6. */
-const keywords = specBlock("01-basics.md", "1.6").split(/\s+/).filter(Boolean);
+const keywords = specBlock("01-basics/06-keywords.md", "1.6").split(/\s+/).filter(Boolean);
 
 export const keywordsDoc: LessonDoc = {
   lead: "Keywords are the words the language itself uses. They can't be used as names.",
@@ -149,7 +149,7 @@ export const keywordsDoc: LessonDoc = {
       </P>
       <Files name="syntax/test-name" first={["src/main.kav"]} />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/01-basics.md" line={85} symbol="Keywords" label="spec 1.6 · the full list" />
+        <SrcRef file="docs/spec/01-basics/06-keywords.md" line={1} symbol="Keywords" label="spec 1.6 · the full list" />
         <SrcRef file="tests/conformance/02-types/a-keyword-cant-name-a-field.kav" label="a keyword as a field, tested" />
       </div>
     </>

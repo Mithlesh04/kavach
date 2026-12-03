@@ -69,11 +69,11 @@ export const keywordsRefDoc: LessonDoc = {
     <>
       <Learn number="1.6" keyed="basics/syntax/keywords" />
       <div className="flex flex-wrap gap-2">
-        {specBlock("01-basics.md", "1.6").split(/\s+/).filter(Boolean).map((k) => <C key={k}>{k}</C>)}
+        {specBlock("01-basics/06-keywords.md", "1.6").split(/\s+/).filter(Boolean).map((k) => <C key={k}>{k}</C>)}
       </div>
       <P>A keyword can&apos;t be a name. These are keywords only where the table says, and ordinary names everywhere else:</P>
-      <Tables tables={specTables("01-basics.md", "1.6")} />
-      <SrcRef file="docs/spec/01-basics.md" label="spec 1.6 · keywords" />
+      <Tables tables={specTables("01-basics/06-keywords.md", "1.6")} />
+      <SrcRef file="docs/spec/01-basics/06-keywords.md" label="spec 1.6 · keywords" />
     </>
   ),
 };
@@ -84,8 +84,8 @@ export const operatorsRefDoc: LessonDoc = {
   body: (
     <>
       <Learn number="1.8" keyed="basics/operators" />
-      <Tables tables={specTables("01-basics.md", "1.8")} />
-      <SrcRef file="docs/spec/01-basics.md" label="spec 1.8 · operators" />
+      <Tables tables={specTables("01-basics/08-operators.md", "1.8")} />
+      <SrcRef file="docs/spec/01-basics/08-operators.md" label="spec 1.8 · operators" />
     </>
   ),
 };
@@ -96,8 +96,8 @@ export const literalsRefDoc: LessonDoc = {
   body: (
     <>
       <Learn number="1.7" keyed="basics/data-types" />
-      <Tables tables={specTables("01-basics.md", "1.7")} />
-      <SrcRef file="docs/spec/01-basics.md" label="spec 1.7 · literals" />
+      <Tables tables={specTables("01-basics/07-literals.md", "1.7")} />
+      <SrcRef file="docs/spec/01-basics/07-literals.md" label="spec 1.7 · literals" />
     </>
   ),
 };

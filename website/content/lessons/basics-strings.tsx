@@ -96,7 +96,7 @@ export const makeStringsDoc: LessonDoc = {
       </P>
       <Ex name="strings/r-string.fails" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/01-basics.md" label="spec 1.7 · plain strings and templates" />
+        <SrcRef file="docs/spec/01-basics/07-literals.md" label="spec 1.7 · plain strings and templates" />
         <SrcRef file="docs/decisions/0131-plain-strings-and-backtick-templates.md" label="decision 0131" />
         <SrcRef file="docs/decisions/0143-text-over-lines-in-backticks.md" label="decision 0143 · text over lines" />
         <SrcRef file="tests/conformance/01-basics/a-quoted-string-is-plain.kav" label="plain, tested" />

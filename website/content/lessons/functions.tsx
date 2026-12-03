@@ -98,7 +98,7 @@ export const parametersDoc: LessonDoc = {
         <li>A lambda&apos;s parameters get no warning.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/01-basics.md" label="spec 1.4" />
+        <SrcRef file="docs/spec/01-basics/04-variables.md" label="spec 1.4" />
         <SrcRef file="tests/conformance/01-basics/unused-parameters-warn.kav" label="tested" />
         <SrcRef file="tests/conformance/01-basics/underscore-parameters-are-unused-on-purpose.kav" label="_ names, tested" />
         <SrcRef file="tests/conformance/01-basics/a-parameter-read-in-a-lambda-is-used.kav" label="read in a lambda, tested" />

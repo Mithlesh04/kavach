@@ -68,7 +68,7 @@ export const printDoc: LessonDoc = {
       <P>A quoted <C>&quot;\n&quot;</C> is a backslash and an <C>n</C>, and the compiler warns:</P>
       <Ex name="output/end-quoted.warns" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/01-basics.md" label="spec 1.10 · printing" />
+        <SrcRef file="docs/spec/01-basics/10-printing.md" label="spec 1.10 · printing" />
         <SrcRef file="tests/conformance/01-basics/print-joins-values-with-spaces.kav" label="several values, tested" />
         <SrcRef file="tests/conformance/01-basics/print-takes-sep-and-end.kav" label="sep and end, tested" />
         <SrcRef file="tests/conformance/01-basics/print-with-no-values-writes-an-empty-line.kav" label="print(), tested" />

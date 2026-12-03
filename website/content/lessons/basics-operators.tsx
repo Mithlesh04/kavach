@@ -137,7 +137,7 @@ export const comparisonDoc: LessonDoc = {
         </li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/01-basics.md" label="spec 1.8 · equality" />
+        <SrcRef file="docs/spec/01-basics/08-operators.md" label="spec 1.8 · equality" />
         <SrcRef file="docs/decisions/0039-equality-is-deep-and-fast.md" label="decision 0039" />
         <SrcRef file="compiler/interp/src/value.rs" line={221} symbol="ptr_eq" label="the quick check, run" />
         <SrcRef file="runtime/native/src/equality.rs" line={45} symbol="if a == b" label="the quick check, native" />
@@ -155,7 +155,7 @@ export const comparisonDoc: LessonDoc = {
       </P>
       <Ex name="operators/compare-functions-by-id" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/01-basics.md" line={254} label="spec 1.8 · functions can't be compared" />
+        <SrcRef file="docs/spec/01-basics/08-operators.md" line={52} label="spec 1.8 · functions can't be compared" />
         <SrcRef file="compiler/checker/src/operators.rs" line={176} label="the check" />
         <SrcRef file="tests/conformance/01-basics/functions-cant-be-compared.kav" label="tested" />
         <SrcRef file="tests/conformance/01-basics/values-holding-functions-cant-be-compared.kav" label="values holding one, tested" />

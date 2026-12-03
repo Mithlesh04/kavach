@@ -140,7 +140,7 @@ function groups(): { title: string; entries: Entry[] }[] {
     {
       title: "Interfaces the language relies on",
       entries: [
-        { names: ["Display"], says: said("01-basics.md", /(A type can choose its own form by implementing the `Display` interface \(`fn display\(self\) -> String`\)\.)/), number: "1.11", file: "01-basics.md" },
+        { names: ["Display"], says: said("01-basics/11-how-values-are-printed.md", /(A type can choose its own form by implementing the `Display` interface \(`fn display\(self\) -> String`\)\.)/), number: "1.11", file: "01-basics/11-how-values-are-printed.md" },
         { names: ["Drop"], says: said(MEMORY, /(Types that hold resources can run cleanup by implementing `Drop`)/), number: "6.1", file: MEMORY },
         { names: ["Number", "Floating"], says: said("02-types/09-generics.md", /(Two built-in bounds let generic code do arithmetic)/), number: "2.9", file: "02-types/09-generics.md" },
         { names: ["Comparable"], says: said("02-types/09-generics.md", /(`<T: Comparable>` means "any type `T` that implements the interface `Comparable`"\.)/), number: "2.9", file: "02-types/09-generics.md" },

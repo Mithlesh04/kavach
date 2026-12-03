@@ -231,7 +231,7 @@ export const tupleAssignDoc: LessonDoc = {
         set it on its own line. <C>_</C> can&apos;t be a place either, so <C>(a, _) = pair()</C> is refused today.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/01-basics.md" label="spec 1.14 · tuple assignment" />
+        <SrcRef file="docs/spec/01-basics/14-tuple-assignment.md" label="spec 1.14 · tuple assignment" />
         <SrcRef file="tests/conformance/01-basics/tuple-assignment-sets-several-places.kav" label="tested" />
         <SrcRef file="tests/conformance/01-basics/tuple-assignment-works-out-the-right-side-first.kav" label="right side first, tested" />
         <SrcRef file="tests/conformance/01-basics/tuple-assignment-sets-places-in-order.kav" label="in order, tested" />
@@ -313,7 +313,7 @@ export const moduleConstDoc: LessonDoc = {
       <P>Every constant the program reads is worked out before <C>main</C>, so a panic in one stops the program before <C>main</C> prints anything:</P>
       <Ex name="variables/module-const-panics.panics" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/01-basics.md" label="spec 1.13 · module constants" />
+        <SrcRef file="docs/spec/01-basics/13-module-constants.md" label="spec 1.13 · module constants" />
         <SrcRef file="tests/conformance/01-basics/module-constants-are-read-by-functions.kav" label="read by functions, tested" />
         <SrcRef file="tests/conformance/01-basics/module-constants-use-no-capability.kav" label="no capability, tested" />
         <SrcRef file="tests/conformance/01-basics/script-constants-may-use-capabilities.kav" label="in a script, tested" />

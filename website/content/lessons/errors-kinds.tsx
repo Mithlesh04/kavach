@@ -128,7 +128,7 @@ export const errorKindsDoc: LessonDoc = {
       </P>
       <Ex name="errors/loop-break" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/01-basics.md" label="spec 1.8 · the rule" />
+        <SrcRef file="docs/spec/01-basics/08-operators.md" label="spec 1.8 · the rule" />
         <SrcRef file="tests/conformance/01-basics/a-known-loop-that-always-panics-is-an-error.kav" label="past the end, tested" />
         <SrcRef file="tests/conformance/01-basics/a-known-loop-that-adds-past-its-type-is-an-error.kav" label="adds past its type, tested" />
         <SrcRef file="tests/conformance/01-basics/a-known-value-through-a-conversion-is-checked.kav" label="through a conversion, tested" />

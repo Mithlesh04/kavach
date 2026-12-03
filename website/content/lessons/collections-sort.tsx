@@ -119,7 +119,7 @@ export const sortingDoc: LessonDoc = {
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="runtime/native/src/radix.rs" label="the radix sort" />
-        <SrcRef file="docs/spec/01-basics.md" label="spec 1.8 · order" />
+        <SrcRef file="docs/spec/01-basics/08-operators.md" label="spec 1.8 · order" />
         <SrcRef file="docs/spec/14-standard-library/02-built-in-methods.md" label="spec 14.2 · sort" />
       </div>
     </>
@@ -215,7 +215,7 @@ export const sortKeyDoc: LessonDoc = {
         A <Link href="/docs/types/distinct-types/">distinct type</Link> sorts as the value it holds does.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/01-basics.md" label="spec 1.8 · the types with an order" />
+        <SrcRef file="docs/spec/01-basics/08-operators.md" label="spec 1.8 · the types with an order" />
         <SrcRef file="tests/conformance/01-basics/a-comparable-type-sorts.kav" label="sort, min, max, tested" />
         <SrcRef file="tests/conformance/01-basics/a-comparable-key-sorts-by-its-compare.kav" label="as a key, tested" />
         <SrcRef file="tests/conformance/01-basics/a-type-without-an-order-cannot-be-sorted.kav" label="no order, tested" />

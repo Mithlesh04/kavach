@@ -164,7 +164,7 @@ export const sizedDoc: LessonDoc = {
         <li>A <Link href="/docs/basics/data-types/ranged-integers/">range type</Link> can&apos;t wrap, so it gets only the first way.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/01-basics.md" label="spec 1.8 · two ways out" />
+        <SrcRef file="docs/spec/01-basics/08-operators.md" label="spec 1.8 · two ways out" />
         <SrcRef file="tests/conformance/01-basics/a-small-overflow-has-two-ways-out.kav" label="tested" />
         <SrcRef file="tools/lsp/src/widen.rs" label="the editor's quick fix" />
       </div>

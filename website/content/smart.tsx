@@ -67,7 +67,7 @@ export const smart: SmartThing[] = [
     title: "Ranges say which end they mean",
     what: <><C>0..10</C> stops before 10; <C>0..=10</C> includes it. No <C>n - 1</C> or <C>n + 1</C> to get wrong.</>,
     where: "basics/for-loop/over-a-range",
-    proof: spec("01-basics.md", "spec 1.8"),
+    proof: spec("01-basics/08-operators.md", "spec 1.8"),
   },
   {
     group: "Fewer mistakes",
@@ -88,7 +88,7 @@ export const smart: SmartThing[] = [
     title: "Comments nest",
     what: <><C>{"/* … */"}</C> may hold other block comments, so code that has comments can be put aside whole.</>,
     where: "basics/comments",
-    proof: spec("01-basics.md", "spec 1.2"),
+    proof: spec("01-basics/02-comments.md", "spec 1.2"),
   },
   // ---------- Numbers and types ----------
   {
@@ -96,7 +96,7 @@ export const smart: SmartThing[] = [
     title: "Overflow is caught, never wrapped",
     what: <>An integer that goes past its type&apos;s limit stops the program with a clear message, instead of quietly turning into a wrong number. When the compiler knows the values, even through a loop over known numbers, it is a compile error.</>,
     where: "basics/operators/arithmetic",
-    proof: spec("01-basics.md", "spec 1.8"),
+    proof: spec("01-basics/08-operators.md", "spec 1.8"),
   },
   {
     group: "Numbers and types",
@@ -110,7 +110,7 @@ export const smart: SmartThing[] = [
     title: "A number takes its type from where it goes",
     what: <><C>const price: Decimal = 499.99</C> is an exact decimal, not a rounded float. Without a type, whole numbers are <C>Int</C>.</>,
     where: "basics/data-types/decimal",
-    proof: spec("01-basics.md", "spec 1.7"),
+    proof: spec("01-basics/07-literals.md", "spec 1.7"),
   },
   {
     group: "Numbers and types",
@@ -138,7 +138,7 @@ export const smart: SmartThing[] = [
     title: "Values print the way you write them",
     what: <><C>7.0</C> prints <C>7.0</C>, a <C>Decimal</C> keeps its scale, text inside a list is quoted. Output is never ambiguous.</>,
     where: "basics/output/how-values-print",
-    proof: spec("01-basics.md", "spec 1.11"),
+    proof: spec("01-basics/11-how-values-are-printed.md", "spec 1.11"),
   },
   {
     group: "Numbers and types",
@@ -181,35 +181,35 @@ export const smart: SmartThing[] = [
     title: "Typos get a suggestion",
     what: <>Using an unknown name is an error that suggests the name you probably meant: <C>did you mean total?</C></>,
     where: "start/reading-errors",
-    proof: spec("01-basics.md", "spec 1.4"),
+    proof: spec("01-basics/04-variables.md", "spec 1.4"),
   },
   {
     group: "Clear messages",
     title: "Warnings on comparisons that rarely mean what they say",
     what: <><C>==</C> between computed floats, and <C>x % 2 == 1</C> (which misses negative odd numbers), get a warning with the fix.</>,
     where: "basics/operators/comparison",
-    proof: spec("01-basics.md", "spec 1.8"),
+    proof: spec("01-basics/08-operators.md", "spec 1.8"),
   },
   {
     group: "Clear messages",
     title: "debug() shows where, and never ships",
     what: <><C>debug(x)</C> prints the value with its file and line. Release builds leave it out, argument and all.</>,
     where: "basics/output/debug",
-    proof: spec("01-basics.md", "spec 1.10"),
+    proof: spec("01-basics/10-printing.md", "spec 1.10"),
   },
   {
     group: "Clear messages",
     title: "One naming style, fixed by the formatter",
     what: <><C>kavach fmt</C> renames a badly styled name and every use of it, so every codebase reads the same.</>,
     where: "basics/syntax/names",
-    proof: spec("01-basics.md", "spec 1.5"),
+    proof: spec("01-basics/05-names.md", "spec 1.5"),
   },
   {
     group: "Clear messages",
     title: "Unused names are flagged",
     what: <>A variable nobody reads gets a warning; start its name with <C>_</C> to say it is on purpose.</>,
     where: "basics/variables",
-    proof: spec("01-basics.md", "spec 1.4"),
+    proof: spec("01-basics/04-variables.md", "spec 1.4"),
   },
   // ---------- Fast without effort ----------
   {
@@ -217,7 +217,7 @@ export const smart: SmartThing[] = [
     title: "A value nobody reads is never computed",
     what: <>Native code skips work whose result is unused and changes nothing you could see.</>,
     where: "basics/variables",
-    proof: spec("01-basics.md", "spec 1.4"),
+    proof: spec("01-basics/04-variables.md", "spec 1.4"),
   },
   {
     group: "Fast without effort",
@@ -337,7 +337,7 @@ export const smart: SmartThing[] = [
     title: "Look-alike names are flagged",
     what: <>A name mixing letters from two scripts (a Latin <C>a</C> and a Cyrillic <C>а</C>) gets a warning, so hidden look-alikes can&apos;t sneak in.</>,
     where: "basics/syntax/names",
-    proof: spec("01-basics.md", "spec 1.5"),
+    proof: spec("01-basics/05-names.md", "spec 1.5"),
   },
   {
     group: "Safe by default",
