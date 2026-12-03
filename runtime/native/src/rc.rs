@@ -206,8 +206,9 @@ pub fn unique(p: i64) -> i64 {
     copy
 }
 
-/// A copy keeps the limit of what it copies (spec 2.2).
-fn keep_limit(p: i64, copy: i64) {
+/// A copy keeps the limit of what it copies (spec 2.2), and a ring's
+/// copy is a ring.
+pub(crate) fn keep_limit(p: i64, copy: i64) {
     if let Some(n) = crate::heap::limit_of(p) {
         if obj(p).kind == LIST {
             crate::lists::room_for_limit(copy, n);

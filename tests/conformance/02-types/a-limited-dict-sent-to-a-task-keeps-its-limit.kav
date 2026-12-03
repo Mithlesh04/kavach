@@ -1,0 +1,14 @@
+// Rule: A dict made with a limit and given to another task keeps its limit there.
+// Spec: 2.2, 9.5
+// expect output: true
+
+fn full(m: {String: Int}) -> Bool {
+    m.is_full()
+}
+
+fn main() ! Error {
+    let one = 1
+    const m: {String: Int} = Dict.capacity(one, {"a": 1})
+    const t = spawn thread full(m)
+    print(try t.wait())
+}

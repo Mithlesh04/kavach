@@ -1,0 +1,32 @@
+// Rule: A ring given to another task, through a spawn or a channel, keeps its size there: a push onto it when full drops the oldest item.
+// Spec: 2.2, 9.5
+// expect output: [3, 4, 5]
+// expect output: [2, 3, 4]
+// expect output: [1, 2, 3]
+
+fn grow(r: Ring<Int>) -> Ring<Int> {
+    let r = r
+    r.push(4)
+    r.push(5)
+    r
+}
+
+fn main() ! Error {
+    let r: Ring<Int, max: 3> = Ring()
+    for i in 1..=3 {
+        r.push(i)
+    }
+    const t = spawn thread grow(r)
+    print(try t.wait())
+    const (send, receive) = Channel<Ring<Int>>(capacity: 1)
+    send.put(r)
+    match receive.take() {
+        Taken.Item(got) => {
+            let got = got
+            got.push(4)
+            print(got)
+        },
+        Taken.Closed => print("closed"),
+    }
+    print(r)
+}

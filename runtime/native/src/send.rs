@@ -422,7 +422,9 @@ pub fn copy(slot: u64, ty: Type) -> u64 {
             Data::Json(_, _, made) => *made = 0,
             _ => {}
         }
-        return new_obj(own, tag, Vec::new(), d) as u64;
+        let made = new_obj(own, tag, Vec::new(), d);
+        crate::rc::keep_limit(p, made);
+        return made as u64;
     }
     if obj(p).kind == FIXED {
         // A record, tuple or union value: made with its slots in place,
@@ -439,7 +441,9 @@ pub fn copy(slot: u64, ty: Type) -> u64 {
     let mut words = slots(p).to_vec();
     if crate::flat::packed(own) {
         // Packed numbers: the words carry no references.
-        return crate::heap::new_list_raw(own, tag, words, crate::heap::list_len_items(p)) as u64;
+        let made = crate::heap::new_list_raw(own, tag, words, crate::heap::list_len_items(p));
+        crate::rc::keep_limit(p, made);
+        return made as u64;
     }
     if crate::flat::is_text(own) {
         // Long text items are objects; short ones are in the words.
@@ -453,6 +457,7 @@ pub fn copy(slot: u64, ty: Type) -> u64 {
         copy_held(p, own, tag, &mut words);
     }
     let made = new_obj(own, tag, words, Data::Slots);
+    crate::rc::keep_limit(p, made);
     // A `Drop` value's copies are one value: `drop` runs once (spec 6.1).
     crate::rt_drops::copied(p, made);
     made as u64

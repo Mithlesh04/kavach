@@ -204,3 +204,24 @@ fn a_shared_made_on_many_cores_holds_a_copy_of_its_value() {
     release(shared);
     release(value as i64);
 }
+
+/// A copy for another task keeps a limit (spec 2.2): a ring stays a ring
+/// of its size, packed or not, and a list keeps its limit.
+#[test]
+fn a_copy_keeps_its_limit_and_stays_a_ring() {
+    set_shapes();
+    for (ty, op) in [
+        (INTS, kavach_kir::RtOp::RingCapacity),
+        (BYTES, kavach_kir::RtOp::RingCapacity),
+        (INTS, kavach_kir::RtOp::ListCapacity),
+    ] {
+        let Type::Ref(id) = ty else { unreachable!() };
+        let made = crate::capacity::capacity_op(op, 2, 0, 100 + i64::from(id), 0);
+        let copied = copy(made as u64, ty) as i64;
+        assert_eq!(crate::heap::limit_of(copied), Some(2));
+        let ring = op == kavach_kir::RtOp::RingCapacity;
+        assert_eq!(crate::heap::is_ring(copied), ring);
+        release(made);
+        release(copied);
+    }
+}
