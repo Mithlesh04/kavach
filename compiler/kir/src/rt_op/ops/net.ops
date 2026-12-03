@@ -44,10 +44,32 @@ NetWebSocket,
 Crypto,
 CryptoFails,
 CryptoEd25519Verify,
+    crypto.ed25519_verify(public: Bytes, data: Bytes, signature: Bytes) -> Bool
 CryptoP256Verify,
+    crypto.p256_verify(public: Bytes, data: Bytes, signature: Bytes) -> Bool
 /// `crypto.rsa_verify` (spec 14.19): `a` is a list of the modulus, the
 /// exponent, the data and the signature; `b` whether PSS.
 CryptoRsaVerify,
+// Lowered as `Crypto` or `CryptoFails` with the function's number, and
+// `rsa_verify` as `CryptoRsaVerify` with its list
+// (`compiler/lower/src/lower_selected.rs`). The hashes are typed in the
+// checker's `std_crypto.rs`: a digest's length is in its type.
+_,
+    crypto.equal(a: Bytes, b: Bytes) -> Bool
+    crypto.random_bytes(n: Int) -> Bytes
+    crypto.token() -> String
+    crypto.hash_password(password: String) -> String
+    crypto.check_password(password: String, hash: String) -> Bool
+    crypto.ed25519_secret() -> Bytes
+    crypto.p256_secret() -> Bytes
+    crypto.aes_key() -> Bytes
+    crypto.ed25519_public(key: Bytes) -> Bytes ! CryptoError
+    crypto.p256_public(key: Bytes) -> Bytes ! CryptoError
+    crypto.ed25519_sign(key: Bytes, data: Bytes) -> Bytes ! CryptoError
+    crypto.p256_sign(key: Bytes, data: Bytes) -> Bytes ! CryptoError
+    crypto.rsa_verify(n: Bytes, e: Bytes, data: Bytes, signature: Bytes, pss: Bool = default) -> Bool
+    crypto.encrypt(key: Bytes, data: Bytes) -> Bytes ! CryptoError
+    crypto.decrypt(key: Bytes, sealed: Bytes) -> Bytes ! CryptoError
 /// `conn.client_cert()` (decision 0099): a `ClientCert?`.
 NetClientCert,
 /// `conn.peer_certificate()`: the other side's TLS certificate, a `Bytes?`.

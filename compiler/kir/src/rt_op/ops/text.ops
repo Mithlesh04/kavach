@@ -129,13 +129,27 @@ ErrorAs,
 /// `decode` (text, URL-safe), which can fail.
 Base64Encode,
 Base64Decode,
+// Lowered as the ops above, with every flag given in place
+// (`compiler/lower/src/lower_base64.rs`).
+_,
+    base64.encode(data: Bytes, url: Bool = default, pad: Bool = default) -> String
+    base64.decode(text: String, url: Bool = default) -> Bytes ! Base64Error
 /// `std.text`'s normal forms (spec 14.9): the text and the form (0 NFC,
 /// 1 NFD, 2 NFKC, 3 NFKD), from an entry of its own.
 NormalizeText,
+// Lowered as `NormalizeText` with the form's number
+// (`compiler/lower/src/lower_std.rs`).
+_,
+    text.nfc(s: String) -> String
+    text.nfd(s: String) -> String
+    text.nfkc(s: String) -> String
+    text.nfkd(s: String) -> String
 /// `std.compress` (spec 14.21): `encode_bytes` (data, format, level) and
 /// `decode_bytes` (data, format, most), which can fail.
 CompressEncode,
+    compress.encode_bytes(data: Bytes, format: Int, level: Int) -> Bytes
 CompressDecode,
+    compress.decode_bytes(data: Bytes, format: Int, most: Int) -> Bytes ! CompressError
 /// Text methods (spec 14.2, `runtime/native/src/rt_text_methods.rs`),
 /// on the text in `a` (owned): `b` a `String` (owned) or an `Int`, and
 /// for padding `c` the fill `Char`.
@@ -295,3 +309,11 @@ _,
     Bool.bit_and(Bool) -> Bool
     Bool.bit_or(Bool) -> Bool
     Bool.bit_not() -> Bool
+// Lowered as a number's methods `x.abs()` and the others (spec 14.2,
+// `compiler/lower/src/lower_std.rs`). `N` is any number type: the
+// checker's `std_math.rs` holds the arguments to numbers (spec 14.5).
+_,
+    math.abs(x: N) -> N
+    math.min(a: N, b: N) -> N
+    math.max(a: N, b: N) -> N
+    math.clamp(x: N, lo: N, hi: N) -> N

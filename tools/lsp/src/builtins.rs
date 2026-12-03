@@ -158,6 +158,15 @@ mod tests {
         assert_eq!(sig("String", "len"), "String.len() -> Int");
         assert_eq!(sig("math", "sqrt"), "math.sqrt(x: F) -> F");
         assert_eq!(sig("Ring", "first"), "Ring<T>.first() -> T?");
+        assert_eq!(sig("math", "clamp"), "math.clamp(x: N, lo: N, hi: N) -> N");
+        assert_eq!(
+            sig("base64", "encode"),
+            "base64.encode(data: Bytes, url: Bool = …, pad: Bool = …) -> String"
+        );
+        assert_eq!(
+            sig("crypto", "encrypt"),
+            "crypto.encrypt(key: Bytes, data: Bytes) -> Bytes ! CryptoError"
+        );
     }
 
     /// Hover on a built-in method or a standard library function shows

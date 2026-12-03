@@ -1,16 +1,25 @@
 // Rule: `m.members()` of a standard library module also lists the functions the compiler provides, with their parameters and result as the built-in catalog writes them and origin `BuiltIn`, sorted by name with the ones written in Kavach; a result of nothing is `Nothing`.
 // Spec: 14.32
+// expect output: Function abs(x: N) -> N BuiltIn
 // expect output: Function gcd(a: Int, b: Int) -> Int Declared
 // expect output: Function round(x: F, places: Int) -> F BuiltIn
 // expect output: Function sin(x: F) -> F BuiltIn
 // expect output: Function remove(path: String) -> Nothing BuiltIn
+// expect output: Function decode(text: String, url: Bool) -> Bytes BuiltIn
+// expect output: Function encode(data: Bytes, url: Bool, pad: Bool) -> String BuiltIn
+// expect output: Function nfc(s: String) -> String BuiltIn
+// expect output: Function encrypt(key: Bytes, data: Bytes) -> Bytes BuiltIn
+// expect output: Function decode_bytes(data: Bytes, format: Int, most: Int) -> Bytes BuiltIn
 
+use std.base64
+use std.compress
+use std.crypto
 use std.fs
 use std.math
 use std.reflect.{Member}
+use std.text
 
-fn show(members: [Member]) {
-    const wanted = ["gcd", "round", "sin", "remove"]
+fn show(members: [Member], wanted: [String]) {
     for m in members {
         if wanted.contains(m.name) {
             const params = m.params.map(p => `{p.name}: {p.type_name}`)
@@ -20,6 +29,10 @@ fn show(members: [Member]) {
 }
 
 fn main() {
-    show(math.members())
-    show(fs.members())
+    show(math.members(), ["abs", "gcd", "round", "sin"])
+    show(fs.members(), ["remove"])
+    show(base64.members(), ["encode", "decode"])
+    show(text.members(), ["nfc"])
+    show(crypto.members(), ["encrypt"])
+    show(compress.members(), ["decode_bytes"])
 }

@@ -225,14 +225,11 @@ impl Checker<'_> {
             }
             // Serial ports (spec 14.18), behind `Serial`, by the port's number.
             ("devices", _) => self.devices_signature(name)?,
-            // std.crypto (spec 14.19): no capability.
+            // std.crypto's hashes (spec 14.19): no capability.
             ("crypto", _) => self.crypto_signature(name)?,
-            // std.text's normal forms (spec 14.9); the rest is Kavach.
-            ("text", "nfc" | "nfd" | "nfkc" | "nfkd") => (vec![p("s", &string)], string.clone()),
-            // std.base64 (spec 14.20): no capability.
-            ("base64", _) => self.base64_signature(name)?,
-            // std.compress (spec 14.21): no capability.
-            ("compress", _) => self.compress_signature(name)?,
+            // The rest of std.base64 and std.compress is in the catalog; a
+            // name it doesn't have gets the message `crypto`'s does.
+            ("base64" | "compress", _) => return None,
             // Windows (spec 14.22), behind `Window`, and `Input`.
             ("window", _) => self.window_signature(name)?,
             // Gamepads (spec 14.26), behind `Input`.

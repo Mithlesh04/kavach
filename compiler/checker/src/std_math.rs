@@ -4,8 +4,8 @@
 
 //! `std.math`'s built-in functions (spec 14.5): which a `gpu fn` may
 //! call, and `math.abs(x)`, `min`, `max` and `clamp`, which are a
-//! number's methods (14.2) written as functions. The functions of floats
-//! are typed from the catalog (decision 0168).
+//! number's methods (14.2) written as functions. All are typed from the
+//! catalog (decision 0168); here `abs` and the others are held to numbers.
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
@@ -69,19 +69,14 @@ pub(crate) const CPU_ONLY: [&str; 12] = [
 impl Checker<'_> {
     /// `math.abs(x)`, `math.min(a, b)`, `math.max(a, b)` and
     /// `math.clamp(x, lo, hi)` (spec 14.5): the methods `x.abs()` and the
-    /// others of 14.2, for every number type they take. `None` for any
-    /// other name.
+    /// others of 14.2, for every number type they take. The catalog gives
+    /// each parameter and the result one type, `N`. `None` for any other
+    /// name.
     pub(crate) fn math_method(&mut self, name: &str, args: &[Arg], span: Span) -> Option<Ty> {
-        let names: &[&str] = match name {
-            "abs" => &["x"],
-            "min" | "max" => &["a", "b"],
-            "clamp" => &["x", "lo", "hi"],
-            _ => return None,
-        };
-        let t = self.fresh();
-        let params: Vec<_> = (names.iter())
-            .map(|n| (n.to_string(), t.clone(), false))
-            .collect();
+        if !matches!(name, "abs" | "min" | "max" | "clamp") {
+            return None;
+        }
+        let (params, t) = self.catalog_function("math", name)?;
         self.args(args, &params, span, &format!("`math.{name}`"), "argument");
         let resolved = self.inf.resolve(&t);
         let literal = matches!(resolved, Ty::Var(_));
