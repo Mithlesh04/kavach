@@ -167,6 +167,19 @@ mod tests {
             sig("crypto", "encrypt"),
             "crypto.encrypt(key: Bytes, data: Bytes) -> Bytes ! CryptoError"
         );
+        assert_eq!(
+            sig("json", "of"),
+            "json.of(value: T, big_as_text: Bool = …) -> Json"
+        );
+        assert_eq!(
+            sig("json", "encode_texts"),
+            "json.encode_texts(value: T) -> [String?]"
+        );
+        assert_eq!(
+            sig("json", "parse"),
+            "json.parse(text: String, max_depth: Int = …, max_bytes: Int = …, \
+             max_fields: Int = …, comments: Bool = …) -> Json ! JsonError"
+        );
     }
 
     /// Hover on a built-in method or a standard library function shows

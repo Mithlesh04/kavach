@@ -39,3 +39,12 @@ JsonDecodeTexts,
 /// `json.encode_texts(value)`: the value in a tuple of one, as `JsonOf` takes
 /// it; a list of `String?`, each field as `print` writes it.
 JsonEncodeTexts,
+// Lowered as the ops above, with every default given in place
+// (`compiler/lower/src/lower_json.rs`, `lower_json_texts.rs`). `T` is any
+// value; `json.decode<T>` and the others that take a type are typed in the
+// checker's `stdlib.rs`.
+_,
+    json.parse(text: String, max_depth: Int = default, max_bytes: Int = default, max_fields: Int = default, comments: Bool = default) -> Json ! JsonError
+    json.stringify(value: T, indent: Int = default, big_as_text: Bool = default) -> String
+    json.of(value: T, big_as_text: Bool = default) -> Json
+    json.encode_texts(value: T) -> [String?]

@@ -122,8 +122,6 @@ impl Checker<'_> {
         // File operations fail with `FsError`, from `std.fs` (14.3).
         let fs_error = self.builtin_ty("FsError");
         let fs_fails = |t: Ty| Ty::Result(Box::new(t), Box::new(fs_error.clone()));
-        // Any value that can be encoded as JSON (checked after the call).
-        let any = self.fresh();
         let catalog = self.catalog_function(&module, name);
         let (params, ret) = match (module.as_str(), name) {
             // In the catalog (decision 0168).
@@ -271,31 +269,6 @@ impl Checker<'_> {
                 }
             }
             ("cli", "parse") => return Some(self.cli_parse(generics, args, span)),
-            ("json", "parse") => (
-                vec![
-                    p("text", &string),
-                    with_default("max_depth", &int),
-                    with_default("max_bytes", &int),
-                    with_default("max_fields", &int),
-                    with_default("comments", &Ty::Prim(crate::Prim::Bool)),
-                ],
-                Ty::Result(Box::new(json), Box::new(self.builtin_ty("JsonError"))),
-            ),
-            ("json", "stringify") => (
-                vec![
-                    p("value", &any),
-                    with_default("indent", &int),
-                    with_default("big_as_text", &Ty::Prim(crate::Prim::Bool)),
-                ],
-                string.clone(),
-            ),
-            ("json", "of") => (
-                vec![
-                    p("value", &any),
-                    with_default("big_as_text", &Ty::Prim(crate::Prim::Bool)),
-                ],
-                json,
-            ),
             ("json", "schema") => {
                 let Some(t) = generics.first().map(|g| self.lower(g, None)) else {
                     self.error(
@@ -311,9 +284,7 @@ impl Checker<'_> {
                 (Vec::new(), json)
             }
             ("json", "describe") => return Some(self.describe_call(args, span)),
-            ("json", "decode_texts" | "encode_texts") => {
-                self.json_texts_signature(name, generics, span)?
-            }
+            ("json", "decode_texts") => self.json_texts_signature(generics, span),
             ("json", "decode" | "decode_value") => {
                 let Some(t) = generics.first().map(|g| self.lower(g, None)) else {
                     self.error(

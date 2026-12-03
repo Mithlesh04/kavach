@@ -107,7 +107,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/method_names.rs` | The name of every built-in method, the catalog's and those typed by hand, for `builtin_methods` (code completion); a test keeps it in step with the hand-written tables |
 | `src/processes.rs` | `spawn process` (spec 9.8): a call of a named, non-generic function whose arguments, result and error JSON can carry |
 | `src/json.rs` | `Json` (spec 2.12): literals that become one where it is expected, and which types can be encoded |
-| `src/json_texts.rs` | `json.decode_texts<T>` and `json.encode_texts` (spec 2.12): a record as one text for each field, as a CSV row has them |
+| `src/json_texts.rs` | `json.decode_texts<T>` (spec 2.12): a record read from one text for each field, as a CSV row has them; `json.encode_texts` is in the built-in catalog |
 | `src/generic_json.rs` | `json.decode<T>` of a type parameter, checked where `T` becomes a real type, at the generic call (spec 2.12) |
 | `src/decode_access.rs` | `json.decode<T>`, `json.decode_texts<T>`, `cli.parse<T>` and `ask<T>` can't make another module's private or `pub(read)` fields (spec 2.12, 10.1) |
 | `src/capabilities.rs` | Built-in capabilities: inferring and checking `uses` (spec 8.1) |

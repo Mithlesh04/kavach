@@ -78,10 +78,10 @@ pub type Type: Display {
 - Types are written as in code: `[Int]`, `String?`, `fn(Int) -> Bool`. A built-in method's parameters are named `a`, `b`, … in order, as the compiler knows only their types.
 - A generic type's members show its parameters' names: `Box<T>`'s `get` gives `T`. For a collection, `T` is the item type, and `K`, `V` a dict's key and value.
 - Members that aren't `pub` are listed only inside their own package (10.1), where they can be used.
-- A module's members are those it declares `pub` (10.1). A standard library module also has the functions the compiler provides, from the built-in catalog ([decision 0168](../../decisions/0168-one-built-in-catalog.md)), with origin `BuiltIn`: `math.members()` lists `gcd`, written in Kavach, and `sin(x: F) -> F`. A capital letter there is a type the call settles, as the catalog writes it: `F` is `Float` or `Float32`, and `N` any number type (`math.abs(x: N) -> N`). A result of nothing, even one that can fail, is `Nothing`.
+- A module's members are those it declares `pub` (10.1). A standard library module also has the functions the compiler provides, from the built-in catalog ([decision 0168](../../decisions/0168-one-built-in-catalog.md)), with origin `BuiltIn`: `math.members()` lists `gcd`, written in Kavach, and `sin(x: F) -> F`. A capital letter there is a type the call settles, as the catalog writes it: `F` is `Float` or `Float32`, `N` any number type (`math.abs(x: N) -> N`), and `T` any type (`json.of(value: T) -> Json`). A result of nothing, even one that can fail, is `Nothing`.
 
 ## Open questions
 
-- The standard library functions the compiler types outside the built-in catalog (`json.parse`, `net.connect`, `crypto.sha256`, whose result's length is in its type, and every function of `process` and the other modules the catalog doesn't hold yet) and its constants (`math.pi`) in `m.members()`.
+- The standard library functions the compiler types outside the built-in catalog (`json.decode<T>`, whose result is the type it is given, `net.connect`, `crypto.sha256`, whose result's length is in its type, and every function of `process` and the other modules the catalog doesn't hold yet) and its constants (`math.pi`) in `m.members()`.
 - `has_member` on an interface value asking the value's own type, at run time, rather than the interface.
 - A member's documentation comment and examples in `Member`, for tools.

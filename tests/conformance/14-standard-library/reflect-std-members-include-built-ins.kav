@@ -10,11 +10,15 @@
 // expect output: Function nfc(s: String) -> String BuiltIn
 // expect output: Function encrypt(key: Bytes, data: Bytes) -> Bytes BuiltIn
 // expect output: Function decode_bytes(data: Bytes, format: Int, most: Int) -> Bytes BuiltIn
+// expect output: Function encode_texts(value: T) -> [String?] BuiltIn
+// expect output: Function of(value: T, big_as_text: Bool) -> Json BuiltIn
+// expect output: Function parse(text: String, max_depth: Int, max_bytes: Int, max_fields: Int, comments: Bool) -> Json BuiltIn
 
 use std.base64
 use std.compress
 use std.crypto
 use std.fs
+use std.json
 use std.math
 use std.reflect.{Member}
 use std.text
@@ -35,4 +39,5 @@ fn main() {
     show(text.members(), ["nfc"])
     show(crypto.members(), ["encrypt"])
     show(compress.members(), ["decode_bytes"])
+    show(json.members(), ["encode_texts", "of", "parse"])
 }
