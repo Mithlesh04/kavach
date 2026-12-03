@@ -247,6 +247,11 @@ impl FnGen<'_, '_> {
                 let addr = self.text_view(&args[0])?;
                 self.text_len(addr)
             }
+            ExprKind::Rt(RtOp::StrIsEmpty, args) if self.is_text_view(&args[0]) => {
+                let addr = self.text_view(&args[0])?;
+                let n = self.text_len(addr);
+                self.b.ins().icmp_imm(IntCC::Equal, n, 0)
+            }
             ExprKind::Rt(RtOp::BytesAt, args) => self.bytes_at(&args[0], &args[1], e.line)?,
             ExprKind::Rt(RtOp::BytesData, args) => self.embedded_bytes(&args[0], e.ty)?,
             ExprKind::Rt(RtOp::StrLen, args) => {

@@ -1,0 +1,36 @@
+// Rule: a `for` name over a list of text, pushed onto another list or onto the list it walks, is a copy, short or long: changing either list afterwards leaves the other as it was.
+// Spec: 6.1
+// expect output: ["a", "a much longer piece of text than fits in an item", "wörld", ""]
+// expect output: ["b", "a much longer piece of text than fits in an item", "wörld", "", "z"]
+// expect output: ["a", "a much longer piece of text than fits in an item", "wörld", "", "a", "a much longer piece of text than fits in an item", "wörld", ""]
+// expect output: ["a much longer piece of text than fits in an item", "x", "wörld"]
+// expect output: 3 53
+
+fn main() {
+    let src = ["a", "a much longer piece of text than fits in an item", "wörld", ""]
+    let out: [String] = []
+    for s in src {
+        out.push(s)
+    }
+    src[0] = "b"
+    src.push("z")
+    print(out)
+    print(src)
+    // The loop walks the list as it was (spec 4.4).
+    for s in out {
+        out.push(s)
+    }
+    print(out)
+    let kept: [String] = []
+    let total = 0
+    for s in out[1:4] {
+        if not s.is_empty() {
+            kept.push(s)
+            total += s.len()
+        }
+    }
+    kept.push("x")
+    kept.swap(1, 2)
+    print(kept)
+    print(`{kept.len()} {total}`)
+}

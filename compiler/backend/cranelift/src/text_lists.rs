@@ -11,7 +11,7 @@
 use crate::codegen::FnGen;
 use cranelift_codegen::ir::condcodes::IntCC;
 use cranelift_codegen::ir::{InstBuilder, Value, types};
-use kavach_kir::{Expr, ExprKind, RtOp, Type};
+use kavach_kir::{Block, Expr, ExprKind, Local, RtOp, Type};
 use kavach_runtime_native::heap::{CAP, LEN, PTR, RC};
 use kavach_runtime_native::text_items::{ASCII, INLINE, LEN_MASK, WIDTH};
 
@@ -44,6 +44,40 @@ impl FnGen<'_, '_> {
     /// list of text (see `text_views`).
     pub(crate) fn is_text_view(&self, e: &Expr) -> bool {
         matches!(e.kind, ExprKind::Local(l) | ExprKind::Move(l) if self.text_views[l as usize])
+    }
+
+    /// Whether `for` variable `var` over a list of text can be a view: it
+    /// never changes, and each mention of it is the text whose length is
+    /// asked, or whether it is empty, or what a local list of text is
+    /// given by `push`, which copies its two words (`pushed_words`). The
+    /// LLVM backend's `text_view_ok` allows these and a few text tests.
+    pub(crate) fn text_view_ok(&self, body: &Block, var: Local) -> bool {
+        let is_var =
+            |e: &Expr| matches!(e.kind, ExprKind::Local(l) | ExprKind::Move(l) if l == var);
+        let (mut all, mut fine, mut set) = (0, 0, false);
+        kavach_kir::walk::any_in_block(body, &mut |e| {
+            match &e.kind {
+                ExprKind::Local(l) | ExprKind::Move(l) if *l == var => all += 1,
+                ExprKind::Assign(l, _) if *l == var => set = true,
+                ExprKind::Rt(RtOp::StrLen | RtOp::StrIsEmpty, args) if is_var(&args[0]) => {
+                    fine += 1
+                }
+                // `acc = acc.push(var)`, as `errors.rs` stores a push.
+                ExprKind::Assign(l, v) => {
+                    if let ExprKind::Rt(RtOp::ListPush, args) = &v.kind
+                        && args.len() == 2
+                        && matches!(args[0].kind, ExprKind::Local(x) | ExprKind::Move(x) if x == *l)
+                        && is_var(&args[1])
+                        && self.text_list(v.ty)
+                    {
+                        fine += 1;
+                    }
+                }
+                _ => {}
+            }
+            false
+        });
+        !set && all == fine
     }
 
     /// The item address held by `e`, a text view (`is_text_view`).

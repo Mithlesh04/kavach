@@ -225,10 +225,11 @@ impl FnGen<'_, '_> {
             self.borrowed[var as usize] = false;
         }
         // Over a list of text, the variable is the address of each item
-        // when the body only asks its length; otherwise each is boxed.
+        // when the body only asks its length or whether it is empty, or
+        // pushes it (`text_view_ok`); otherwise each is boxed.
         let text = self.text_list(self.types[list as usize]);
         if text {
-            let view = moves == 0 && uses == 0;
+            let view = (moves == 0 && uses == 0) || self.text_view_ok(body, var);
             self.text_views[var as usize] = view;
             self.borrowed[var as usize] = view;
         }
