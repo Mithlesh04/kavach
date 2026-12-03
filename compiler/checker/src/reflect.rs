@@ -60,6 +60,12 @@ impl Row {
     }
 }
 
+/// Whether `t` is the item type `T.members()` gives a collection (`T`,
+/// `K`, `V`), which stands for any type.
+pub(crate) fn any_item(t: &Ty) -> bool {
+    matches!(t, Ty::Builtin("T" | "K" | "V", args) if args.is_empty())
+}
+
 fn json(rows: &[Row]) -> String {
     let rows: Vec<String> = rows.iter().map(Row::json).collect();
     format!("[{}]", rows.join(","))

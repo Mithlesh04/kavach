@@ -1,4 +1,4 @@
-// Rule: `T.members()` lists a type's fields and methods with their parameters, result and origin (built in, declared, or added by an `extend` and its module); `x.has_member(name)` answers while compiling; `m.members()` lists what a module declares `pub`, these written in Kavach.
+// Rule: `T.members()` lists a type's fields and methods with their parameters, result and origin (built in, declared, or added by an `extend` and its module), and for a collection those only some items allow; `x.has_member(name)` answers while compiling; `m.members()` lists what a module declares `pub`, these written in Kavach.
 // Spec: 14.32
 // expect output: shout: Extended(module: "reflect-lists-members")
 // expect output: true true true false
@@ -6,6 +6,10 @@
 // expect output: Field items() -> [Int] Declared
 // expect output: Method total(a: Int) -> Int Declared
 // expect output: ["comb", "factorial", "fwidth", "gcd", "is_prime", "isqrt", "lcm", "mix", "perm", "smoothstep"]
+// expect output: join(a: String) -> String
+// expect output: max() -> T?
+// expect output: min() -> T?
+// expect output: sort() -> [T]
 
 use std.math
 use std.reflect.{MemberOrigin}
@@ -37,4 +41,10 @@ fn main() {
         print(`{m.kind} {m.name}({params.join(", ")}) -> {m.result} {m.origin}`)
     }
     print(math.members().filter(m => m.origin == MemberOrigin.Declared).map(m => m.name))
+    for m in List.members() {
+        if ["join", "max", "min", "sort"].contains(m.name) {
+            const params = m.params.map(p => `{p.name}: {p.type_name}`)
+            print(`{m.name}({params.join(", ")}) -> {m.result}`)
+        }
+    }
 }

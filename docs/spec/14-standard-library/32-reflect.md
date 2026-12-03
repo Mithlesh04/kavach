@@ -31,7 +31,7 @@ fn main() {
 
 | Call | Gives |
 |---|---|
-| `T.members() -> [Member]` | Every field and method of type `T`: built in, declared in its body, or added by an `extend`, sorted by name. `T` is a type's name: `String`, `Int`, `Order`, and `List`, `Dict`, `Set` and `Ring` for collections |
+| `T.members() -> [Member]` | Every field and method of type `T`: built in, declared in its body, or added by an `extend`, sorted by name. `T` is a type's name: `String`, `Int`, `Order`, and `List`, `Dict`, `Set` and `Ring` for collections. A collection's include those only some items allow: `List.members()` has `join`, for lists of text, and `sort`, `min` and `max`, for items with an order |
 | `m.members() -> [Member]` | What module `m` offers to the code that uses it: its `pub` functions, types and constants, and for a standard library module the functions the compiler provides, sorted by name |
 | `x.has_member(name) -> Bool` | Whether `x`'s type has a field or method `name`; `name` is a text literal. For an interface value (2.15), whether the interface has it |
 | `reflect.type_of(x) -> Type` | `x`'s type, as Go's `reflect.TypeOf` gives it (a maintainer chose this shape 2026-11-27): `t.kind` is what kind of data it is, a value of the enum `reflect.Kind` for checks and `match`, and `t.name` the whole type as code writes it, `[Int]`, `{String: Float}`, `String?`, `Order`. A `Type` prints as its name, and compares with a type name: `reflect.type_of(a) == Order` (2.15). Known while compiling, except for a value whose type is only known when the program runs: an interface value (2.15) or an inline union (2.6) gives the type of what it holds, `type_of(shape).name` giving `Circle` |

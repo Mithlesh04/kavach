@@ -175,13 +175,16 @@ impl Checker<'_> {
             Ty::List(t) => {
                 let t = (**t).clone();
                 let item = self.inf.resolve(&t);
+                // `List.members()`'s `[T]` (spec 14.32) has the methods
+                // only some items allow.
+                let any = crate::reflect::any_item(&item);
                 match name {
                     // `[Char]` joins too: `s.chars()[::-1].join("")` (spec 14.2).
-                    "join" if matches!(item, Ty::Prim(Prim::Char)) => {
+                    "join" if any || matches!(item, Ty::Prim(Prim::Char)) => {
                         sig(vec![string.clone()], string)
                     }
                     "join" if self.inf.unify(&t, &string) => sig(vec![string.clone()], string),
-                    "sort" | "min" | "max" if self.ordered(&item) == Some(false) => None,
+                    "sort" | "min" | "max" if !any && self.ordered(&item) == Some(false) => None,
                     "sort" => sig(vec![], list(t)),
                     "min" | "max" => sig(vec![], opt(t)),
                     _ => None,
