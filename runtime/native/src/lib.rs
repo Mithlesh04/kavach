@@ -185,6 +185,14 @@ pub fn start(path: &str, shapes: impl Into<Vec<kavach_kir::Shape>>) {
 /// process directly with 101 (spec 5.8).
 ///
 /// `fails` says whether the entry function returns an error pointer.
+///
+/// For the backends only: `entry` must point to a program's entry
+/// function, compiled by Kavach's code generator as `fn()`, or as
+/// `fn() -> i64` when `fails`, whose code lives as long as the program,
+/// with `start` called first. It is called as it is: any other pointer is
+/// undefined behaviour. This is a safe function only because `unsafe` is
+/// not allowed in `compiler/backend/cranelift`, its caller (AGENTS.md
+/// section 8); making it `unsafe` there needs a decision record.
 pub fn run_entry(entry: *const u8, fails: bool) -> i32 {
     rt::set_stack_limit(STACK_SIZE);
     rt_coroutines::make_host();
