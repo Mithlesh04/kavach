@@ -142,6 +142,19 @@ fn left() -> std::sync::MutexGuard<'static, Left> {
     LEFT.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+/// This crate's unit tests run on many threads at once, with no turns
+/// between them, so each use of the global pool waits for this lock.
+#[cfg(test)]
+static TEST_TURN: Mutex<()> = Mutex::new(());
+
+/// The global pool's turn, in this crate's unit tests only.
+fn test_turn() -> Option<std::sync::MutexGuard<'static, ()>> {
+    #[cfg(test)]
+    return Some(TEST_TURN.lock().unwrap_or_else(|e| e.into_inner()));
+    #[cfg(not(test))]
+    None
+}
+
 /// The pool of the running thread.
 fn pool() -> *mut Pool {
     if crate::rt::parallel() {
@@ -158,6 +171,7 @@ pub fn take(n: usize, size: usize) -> *mut u8 {
     if cfg!(feature = "memcheck") {
         return checked::take(n);
     }
+    let _turn = test_turn();
     // SAFETY: the pool is this thread's, or the global one while only one
     // thread runs (see above); no reference to it lives past this call.
     let pool = unsafe { &mut *pool() };
@@ -230,6 +244,7 @@ pub fn give(p: *mut u8, n: usize) {
         return checked::give(p, n);
     }
     let own = crate::rt::parallel();
+    let _turn = test_turn();
     // SAFETY: as in `take`.
     let pool = unsafe { &mut *pool() };
     give_to(pool, p, n, own);
