@@ -31,6 +31,18 @@ struct Kept {
     list: i64,
     items: kavach_runtime_gpu::Resident,
     stale: bool,
+    /// A slice not made yet (spec 15.4): `items` are its list's, and its
+    /// item `i` is their item `start + i * step`. A `map` reads it there.
+    view: Option<View>,
+}
+
+/// Where a slice's items are in its list's: from item `start`, every
+/// `step`th, each item `width` words.
+#[derive(Clone, Copy)]
+pub(super) struct View {
+    pub start: usize,
+    pub step: i64,
+    pub width: usize,
 }
 
 impl Drop for Resident {
@@ -41,12 +53,64 @@ impl Drop for Resident {
     }
 }
 
-/// `list`'s items in GPU memory, when they are kept there.
+/// `list`'s items in GPU memory, when they are kept there. A slice not
+/// made yet is made now.
 pub(crate) fn resident(list: i64) -> Option<kavach_runtime_gpu::Resident> {
+    let (items, view) = RESIDENT.with(|r| {
+        let r = r.borrow();
+        let k = r.0.iter().find(|k| k.list == list)?;
+        Some((k.items.clone(), k.view))
+    })?;
+    let Some(view) = view else {
+        return Some(items);
+    };
+    let made = made(list, &items, view);
+    RESIDENT.with(|r| {
+        if let Some(k) = r.borrow_mut().0.iter_mut().find(|k| k.list == list) {
+            k.items = made.clone();
+            k.view = None;
+        }
+    });
+    Some(made)
+}
+
+/// `list`, a slice not made yet, and the items of its list it reads in
+/// place.
+pub(super) fn view_of(list: i64) -> Option<(kavach_runtime_gpu::Resident, View)> {
     RESIDENT.with(|r| {
         let r = r.borrow();
-        r.0.iter().find(|k| k.list == list).map(|k| k.items.clone())
+        let k = r.0.iter().find(|k| k.list == list)?;
+        Some((k.items.clone(), k.view?))
     })
+}
+
+/// Whether a slice not made yet reads `items` in place, so a `map`
+/// mustn't write its results over them.
+pub(super) fn viewed(items: &kavach_runtime_gpu::Resident) -> bool {
+    RESIDENT.with(|r| {
+        let r = r.borrow();
+        r.0.iter().any(|k| k.view.is_some() && k.items.shares(items))
+    })
+}
+
+/// Slice `list`, read in place from `items` by `view`, made in GPU memory.
+fn made(
+    list: i64,
+    items: &kavach_runtime_gpu::Resident,
+    view: View,
+) -> kavach_runtime_gpu::Resident {
+    let n = crate::heap::list_len_items_pub(list);
+    kavach_runtime_gpu::slice(items, view.start, view.step, n, view.width).unwrap_or_else(|_| {
+        panic_with("the GPU stopped working while it held a list's items", 0)
+    })
+}
+
+/// `k`'s items, a slice made first if it isn't yet.
+fn whole(k: &Kept) -> kavach_runtime_gpu::Resident {
+    match k.view {
+        Some(view) => made(k.list, &k.items, view),
+        None => k.items.clone(),
+    }
 }
 
 /// Whether `list`'s items are only in GPU memory, not written here yet.
@@ -58,12 +122,32 @@ pub(super) fn only_on_gpu(list: i64) -> bool {
 /// letting go of the oldest beyond the limits. One only there comes
 /// back first, unless nothing else holds it.
 pub(super) fn keep(list: i64, items: kavach_runtime_gpu::Resident, stale: bool) {
+    keep_kept(Kept {
+        list,
+        items,
+        stale,
+        view: None,
+    });
+}
+
+/// Keeps slice `list`, only in GPU memory, as `view` of `items`, its
+/// list's: made only when something other than a `map` reads it.
+pub(super) fn keep_view(list: i64, items: kavach_runtime_gpu::Resident, view: View) {
+    keep_kept(Kept {
+        list,
+        items,
+        stale: true,
+        view: Some(view),
+    });
+}
+
+fn keep_kept(new: Kept) {
     static FREE_AT_EXIT: std::sync::Once = std::sync::Once::new();
     FREE_AT_EXIT.call_once(|| {
         crate::rt_end::at_exit(finish_late);
         crate::rt_end::free_at_end(forget_all);
     });
-    crate::rc::retain(list);
+    crate::rc::retain(new.list);
     let dropped: Vec<Kept> = RESIDENT.with(|r| {
         let kept = &mut r.borrow_mut().0;
         // A list only there and held by nothing else can't be read
@@ -72,7 +156,7 @@ pub(super) fn keep(list: i64, items: kavach_runtime_gpu::Resident, stale: bool) 
             .into_iter()
             .partition(|k| k.stale && crate::heap::obj(k.list).rc == 1);
         *kept = held;
-        kept.push(Kept { list, items, stale });
+        kept.push(new);
         while kept.len() > KEEP || kept.iter().map(|k| k.items.bytes()).sum::<usize>() > KEEP_BYTES
         {
             dropped.push(kept.remove(0));
@@ -81,7 +165,7 @@ pub(super) fn keep(list: i64, items: kavach_runtime_gpu::Resident, stale: bool) 
     });
     for k in dropped {
         if k.stale && crate::heap::obj(k.list).rc > 1 {
-            bring_back(k.list, &k.items);
+            bring_back(k.list, &whole(&k));
         }
         release(k.list);
     }
@@ -93,7 +177,10 @@ pub(super) fn fetch(list: i64) -> i64 {
         let mut r = r.borrow_mut();
         let k = r.0.iter_mut().find(|k| k.list == list && k.stale)?;
         k.stale = false;
-        Some(k.items.clone())
+        let items = whole(k);
+        k.items = items.clone();
+        k.view = None;
+        Some(items)
     });
     if let Some(items) = stale {
         bring_back(list, &items);
@@ -152,7 +239,7 @@ pub(super) fn take_alone(list: i64) -> Option<(kavach_runtime_gpu::Resident, boo
         Some(kept.remove(at))
     })?;
     release(kept.list);
-    Some((kept.items.clone(), kept.stale))
+    Some((whole(&kept), kept.stale))
 }
 
 /// Lets go of `list`'s items in GPU memory, which a `map` wrote over.

@@ -83,4 +83,5 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu.md). Form
 | 15.6, 15.5 | [gpu-split-map-keeps-the-order.kav](gpu-split-map-keeps-the-order.kav) | A `map` split across GPUs gives each item what its `gpu fn` gives it, in the list's order, and the sum of the results is the same exact sum. | runs |
 | 15.4, 2.19 | [gpu-slice-gives-the-cpus-items.kav](gpu-slice-gives-the-cpus-items.kav) | A slice of a list a GPU `map` left in GPU memory gives the CPU's items: the same `#k`, clamping and step, and a `map` or `sum` can follow it. | runs |
 | 15.4, 2.19 | [gpu-slice-step-of-zero-panics.kav](gpu-slice-step-of-zero-panics.kav) | A slice of a list in GPU memory works out its step on the CPU first, so a step of 0 panics as on the CPU. | panic |
+| 15.4, 2.19, 6.1 | [gpu-map-reads-a-slice-in-place.kav](gpu-map-reads-a-slice-in-place.kav) | A `map` of a slice of a list in GPU memory reads the slice's items where they are and gives the CPU's results; a slice kept while its list changes keeps its own items. | runs |
 | 15.4 | [gpu-fn-has-no-slices.kav](gpu-fn-has-no-slices.kav) | A slice in a `gpu fn` is a compile error that says why. | compile error |

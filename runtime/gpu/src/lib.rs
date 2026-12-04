@@ -83,6 +83,12 @@ impl Resident {
     pub(crate) fn device(&self) -> usize {
         self.gpu.index
     }
+
+    /// Whether `other` is in the same GPU memory, as a slice read in
+    /// place is in its list's (spec 15.4).
+    pub fn shares(&self, other: &Resident) -> bool {
+        Arc::ptr_eq(&self.buffer, &other.buffer)
+    }
 }
 
 /// The items a `map` reads: 32-bit words (little-endian) to copy over, or
@@ -394,7 +400,7 @@ mod late;
 mod later;
 mod pipeline;
 mod slice;
-pub use slice::slice;
+pub use slice::{map_slice, slice};
 mod spare;
 mod split;
 pub use split::{cpu_ns, work_per_item};

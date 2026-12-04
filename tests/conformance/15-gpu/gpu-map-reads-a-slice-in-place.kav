@@ -1,0 +1,42 @@
+// Rule: A `map` of a slice of a list in GPU memory reads the slice's items where they are, from its first item, every `step`th, and gives the CPU's results; a slice kept while its list changes keeps its own items.
+// Spec: 15.4, 2.19, 6.1
+// expect output: 3333299970
+// expect output: 1000110000
+// expect output: 833433335
+// expect output: [5, 7, 9]
+// expect output: [4, 5, 6]
+// expect output: [Ball(y: 1001.0, vy: 0.0), Ball(y: 1003.0, vy: 0.0)]
+
+type Ball {
+    y: Float32
+    vy: Float32
+}
+
+gpu fn step(x: Int32) -> Int32 {
+    x + 1
+}
+
+gpu fn fall(b: Ball) -> Ball {
+    Ball(y: b.y + b.vy, vy: b.vy - 0.5)
+}
+
+fn main() {
+    let xs: [Int32] = []
+    let balls: [Ball] = []
+    for i in 0..100000 {
+        xs.push(Int32(i))
+        balls.push(Ball(y: Float32(i % 1000), vy: 2.0))
+    }
+    for _ in 0..3 {
+        xs = xs.map(step)                 // stays in GPU memory on a GPU
+        balls = balls.map(fall)
+    }
+    print(xs[7:#3:3].map(x => step(x) * 2).sum(x => Int(x)))
+    print(xs[::-5].map(step).sum(x => Int(x)))
+    const odds = xs[1::2]                 // read in place by the maps below
+    xs = xs.map(step)                     // a new list: `odds` keeps its items
+    print(odds[::-3].map(step).sum(x => Int(x)))
+    print(odds.map(step)[0:3])
+    print(xs[0:3])
+    print(balls[#4::2].map(fall))
+}

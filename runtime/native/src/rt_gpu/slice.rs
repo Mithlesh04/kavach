@@ -3,13 +3,15 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! `xs[a:b:step]` of a list in GPU memory (spec 15.4): `GpuSlice` and
-//! `GpuSliceStay`. The slice is made there, by the GPU, when the list's
-//! items are only there, or when the slice stays there for the GPU to
-//! read next; then nothing comes back to the CPU. Otherwise the CPU makes
+//! `GpuSliceStay`. When the slice stays there for the GPU to read next,
+//! it isn't made: it is kept as where its items are in the list's, which
+//! a `map` reads in place, and made there only when something else reads
+//! it. When the list's items are only in GPU memory, the GPU makes the
+//! slice there, and only its items come back. Otherwise the CPU makes
 //! it, as `ListSlicePart` does. The ends and the step are worked out here
 //! first, so the panics are the CPU's.
 
-use super::kept::{bring_back, fetch, keep, only_on_gpu, resident};
+use super::kept::{View, bring_back, fetch, keep_view, only_on_gpu, resident, view_of};
 use crate::heap::release;
 use crate::rt::{panic_with, type_of};
 use kavach_runtime_core::slices::Part;
@@ -28,10 +30,14 @@ pub(super) fn slice(list: i64, words: i64, code: i64, line: i32, stay: bool) -> 
 
 /// The slice made on the GPU, or `None` for the CPU to make it.
 fn on_gpu(list: i64, part: &Part, code: i64, line: i32, stay: bool) -> Option<i64> {
-    let items = resident(list)?;
     if !stay && !only_on_gpu(list) {
         return None;
     }
+    // A slice of a slice not made yet reads the first list too.
+    let (items, from) = match view_of(list) {
+        Some((items, view)) => (items, Some(view)),
+        None => (resident(list)?, None),
+    };
     let ty = type_of(code);
     // A packed list of 32-bit items, or a flat one of records and tuples
     // of them: as a `map` leaves its results.
@@ -41,7 +47,7 @@ fn on_gpu(list: i64, part: &Part, code: i64, line: i32, stay: bool) -> Option<i6
         _ => crate::flat::width(ty),
     };
     let n = crate::heap::list_len_items_pub(list);
-    if width == 0 || items.bytes() != n * width * 4 {
+    if width == 0 || (from.is_none() && items.bytes() != n * width * 4) {
         return None;
     }
     let (start, end, step) = part.bounds(n).unwrap_or_else(|m| panic_with(m, line));
@@ -54,16 +60,31 @@ fn on_gpu(list: i64, part: &Part, code: i64, line: i32, stay: bool) -> Option<i6
     if count == 0 {
         return None;
     }
-    let made_on = kavach_runtime_gpu::slice(&items, start as usize, step, count, width).ok()?;
+    // Item `i` of the slice is item `start + i * step` of the first list.
+    // One item has no step, so a huge one can't overflow below.
+    let step = if count > 1 { step } else { 1 };
+    let (start, step) = match from {
+        Some(v) => (v.start as i64 + start * v.step, step * v.step),
+        None => (start, step),
+    };
     let made = match width {
         1 => crate::heap::new_list_raw(ty, 0, vec![0; count.div_ceil(2)], count),
         w => crate::heap::alloc_words(ty, vec![0; count * w]),
     };
+    let start = start as usize;
+    if stay {
+        keep_view(made, items, View { start, step, width });
+        return Some(made);
+    }
     // One the CPU reads next comes back now, and isn't kept: it would
     // take the place of lists the GPU reads again (`kept.rs`).
-    match stay {
-        true => keep(made, made_on, true),
-        false => bring_back(made, &made_on),
+    let made_on = kavach_runtime_gpu::slice(&items, start, step, count, width);
+    match made_on {
+        Ok(made_on) => bring_back(made, &made_on),
+        Err(_) => {
+            release(made);
+            return None;
+        }
     }
     Some(made)
 }

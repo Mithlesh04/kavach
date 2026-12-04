@@ -4,11 +4,72 @@
 
 //! A slice of a list in GPU memory, made there (spec 15.4): one kernel
 //! copies item `start + i * step` of the list into item `i` of the
-//! slice, so nothing comes back to the CPU. The ends and the step are
-//! worked out on the CPU first, as `kavach_runtime_core::slices` does.
+//! slice, so nothing comes back to the CPU. A `map` of the slice reads
+//! those items where they are instead, with no copy first. The ends and
+//! the step are worked out on the CPU first, as
+//! `kavach_runtime_core::slices` does.
 
-use crate::{GpuError, Resident};
+use crate::{GpuError, Items, Kept, Resident, devices, map, out_width};
 use std::sync::Arc;
+
+/// The line of a `map`'s kernel saying which item result `i` comes from
+/// (`ITEM_AT` of `compiler/backend/wgsl`).
+const ITEM_AT: &str = "    let k = i;\n";
+
+/// `map` with kernel `wgsl` of the slice of `items` from item `start`,
+/// every `step`th, each item `width` words, read where the items are:
+/// result `i` comes from item `start + i * step`, which the kernel reads
+/// from the two words after `captures`. As `map` does otherwise. On a
+/// device that doesn't hold the items, or with a kernel that doesn't say
+/// which item it reads, the slice is made first.
+#[allow(clippy::too_many_arguments)]
+pub fn map_slice(
+    wgsl: &str,
+    items: &Resident,
+    start: usize,
+    step: i64,
+    width: usize,
+    captures: &[u32],
+    out: &mut [u8],
+    stay: bool,
+) -> Result<Kept, GpuError> {
+    let words = out.len() / 4;
+    let n = words / out_width(wgsl);
+    match devices::pick(wgsl, Some(items.device())) {
+        Some(gpu) if gpu.index == items.device() && wgsl.contains(ITEM_AT) => {
+            let c = captures.len();
+            let at = format!("    let k = info[{}u] + i * info[{}u];\n", c + 1, c + 2);
+            let wgsl = wgsl.replacen(ITEM_AT, &at, 1);
+            // As in `slice`: a negative step wraps, and one item has none.
+            let step = if n > 1 { step as i32 as u32 } else { 0 };
+            let mut info = captures.to_vec();
+            info.extend([start as u32, step]);
+            let pipeline = gpu.pipeline(&wgsl, false);
+            let results = gpu.run(
+                &pipeline,
+                &items.buffer,
+                n,
+                words,
+                &info,
+                (!stay).then_some(out),
+                stay.then_some(&wgsl),
+                None,
+            )?;
+            Ok(Kept {
+                items: None,
+                results: Some(Resident {
+                    buffer: Arc::new(results),
+                    words,
+                    gpu,
+                }),
+            })
+        }
+        _ => {
+            let made = slice(items, start, step, n, width)?;
+            map(wgsl, Items::Resident(&made), captures, out, stay, false)
+        }
+    }
+}
 
 /// The kernel for items of `width` words. `info` holds the slice's
 /// length, its first item and its step; a negative step wraps as a
@@ -125,6 +186,40 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) g
         assert_eq!(words(&s, 6), [2994, 2995, 2996, 2997, 2998, 2999]);
         let s = super::slice(&s, 1, -1, 2, 3).unwrap();
         assert_eq!(words(&s, 6), [2997, 2998, 2999, 2994, 2995, 2996]);
+    }
+
+    /// A `map` of a slice reads the list's items where they are: its
+    /// first item, every `step`th, after the captured words, on a real
+    /// GPU (skipped where there is none).
+    #[test]
+    fn a_map_of_a_slice_reads_it_in_place() {
+        if !available() {
+            eprintln!("no GPU: skipped");
+            return;
+        }
+        let items: Vec<u8> = (0..3000u32).flat_map(u32::to_le_bytes).collect();
+        let mut out = vec![0u8; items.len()];
+        let kept = map(SAME, Items::Bytes(&items), &[], &mut out, true, false).unwrap();
+        let list = kept.results.expect("one dispatch");
+        // `items[k] + cap1`, as `compiler/backend/wgsl` writes a kernel.
+        let add = SAME.replace(
+            "    out[i] = items[i];\n",
+            &format!("{}    out[i] = items[k] + info[1];\n", super::ITEM_AT),
+        );
+        let words = |b: &[u8]| -> Vec<u32> {
+            let w = b.as_chunks::<4>().0.iter();
+            w.map(|c| u32::from_le_bytes(*c)).collect()
+        };
+        // `xs[::-1000].map(x => x + 7)`: back on the CPU at once.
+        let mut out = vec![0u8; 12];
+        super::map_slice(&add, &list, 2999, -1000, 1, &[7], &mut out, false).unwrap();
+        assert_eq!(words(&out), [3006, 2006, 1006]);
+        // `xs[10:20:3].map(x => x + 1)`, left in GPU memory.
+        let mut out = vec![0u8; 16];
+        let kept = super::map_slice(&add, &list, 10, 3, 1, &[1], &mut out, true).unwrap();
+        let mut back = vec![0u8; 16];
+        read(&kept.results.unwrap(), &mut back).unwrap();
+        assert_eq!(words(&back), [11, 14, 17, 20]);
     }
 
     #[test]

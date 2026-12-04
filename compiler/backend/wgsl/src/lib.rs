@@ -49,6 +49,11 @@ pub(crate) use prelude::{PRELUDE, load, store, wgsl_type};
 /// The line of a kernel whose every loop surely ends (decision 0077).
 pub const LOOPS_END: &str = "// loops end";
 
+/// The line of a `map`'s kernel saying which item result `i` comes from.
+/// `runtime/gpu` swaps it for `let k = info[c + 1] + i * info[c + 2];`,
+/// after the `c` captured words, to map a slice where it is (spec 15.4).
+pub const ITEM_AT: &str = "    let k = i;\n";
+
 /// The kernel of the `map` whose function is closure function `fid`
 /// (its parameters: the closure, then the item), or `None` when KIR uses
 /// something a kernel can't do; then the CPU runs the `map`.
@@ -76,9 +81,13 @@ fn chain_kernel(program: &Program, stages: &[(FuncId, u32)]) -> Option<String> {
             );
         }
     }
+    // Result `i` comes from item `k`. For a slice read in place (spec
+    // 15.4), the runtime makes `k` the slice's item `i` of the whole list.
+    let value = value.replace("items[i", "items[k");
     text.push_str(
         "@compute @workgroup_size(256)\nfn main(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) groups: vec3<u32>) {\n    let i = id.x + id.y * groups.x * 256u;\n    if (i >= info[0]) { return; }\n",
     );
+    text.push_str(ITEM_AT);
     text.push_str(&p.setup);
     match struct_fields(program, p.ret) {
         // A record or tuple result: its fields, `width` words per item.

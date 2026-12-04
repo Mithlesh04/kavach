@@ -56,8 +56,10 @@ fn a_record_item_comes_in_field_by_field() {
     let text = kernel_of(
         "type P {\n    x: Float32\n    v: Float32\n    on: Bool\n}\n\ngpu fn step(x: Float32, v: Float32) -> Float32 {\n    x + v\n}\n\nfn main() {\n    const ps = [P(x: 1.0, v: 2.0, on: true)]\n    print(ps.map(p => step(p.x, p.v)))\n}\n",
     );
-    assert!(text.contains("items[i * 3u + 0u]"), "{text}");
-    assert!(text.contains("items[i * 3u + 2u]"), "{text}");
+    assert!(text.contains("items[k * 3u + 0u]"), "{text}");
+    assert!(text.contains("items[k * 3u + 2u]"), "{text}");
+    // Which item, in one line the runtime swaps to read a slice in place.
+    assert_eq!(text.matches(crate::ITEM_AT).count(), 1, "{text}");
 }
 
 #[test]
@@ -100,7 +102,7 @@ fn four_fields_go_as_one_vec4() {
     );
     assert!(text.contains("items: array<vec4<u32>>;"), "{text}");
     assert!(text.contains("out: array<vec4<u32>>;"), "{text}");
-    assert!(text.contains("items[i].w"), "{text}");
+    assert!(text.contains("items[k].w"), "{text}");
     assert!(text.contains("out[i] = vec4<u32>("), "{text}");
 }
 

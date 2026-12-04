@@ -21,7 +21,7 @@ mod reduce;
 mod slice;
 
 pub(crate) use kept::resident;
-use kept::{bring_back, fetch, forget, keep, take_alone};
+use kept::{bring_back, fetch, forget, keep, take_alone, view_of, viewed};
 
 /// The least work worth sending to an open GPU, in nanoseconds of the
 /// CPU: below it, starting the GPU costs more than it saves.
@@ -282,18 +282,27 @@ fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> 
     let stay = stay && (direct || (!checking && width > 1));
     let mut out = vec![0u64; (n * width).div_ceil(2)];
     let bytes = &mut as_bytes_mut(&mut out)[..n * width * 4];
+    // A slice not made yet (spec 15.4) is read where its list's items are.
+    let view = view_of(list);
+    let on_gpu = match view {
+        Some(_) => None,
+        None => resident(list),
+    };
     // The list's holders are this call, the `map`'s own copy of it
     // (`lower_gpu.rs`: the local it is held in, or `ps` of `ps =
     // ps.map(f)`, which the result replaces) and `keep`. With no other,
     // nothing can read its items again, so the GPU writes its results
-    // over them.
-    let over = stay && obj(list).rc == 3;
-    let res = match resident(list) {
-        Some(on_gpu) => {
+    // over them, unless a slice not made yet reads them.
+    let over = stay && obj(list).rc == 3 && on_gpu.as_ref().is_some_and(|r| !viewed(r));
+    let res = match (view, on_gpu) {
+        (Some((whole, v)), _) => kavach_runtime_gpu::map_slice(
+            &kernel, &whole, v.start, v.step, v.width, captures, bytes, stay,
+        ),
+        (None, Some(on_gpu)) => {
             let items = kavach_runtime_gpu::Items::Resident(&on_gpu);
             kavach_runtime_gpu::map(&kernel, items, captures, bytes, stay, over)
         }
-        None => with_kernel_bytes(list, item, n, |items| {
+        (None, None) => with_kernel_bytes(list, item, n, |items| {
             let items = kavach_runtime_gpu::Items::Bytes(items);
             kavach_runtime_gpu::map(&kernel, items, captures, bytes, stay, false)
         }),
