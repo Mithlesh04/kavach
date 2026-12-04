@@ -121,6 +121,8 @@ pub struct Life<'a> {
     pub name: Rc<str>,
     /// Whether it is a union's value, `def` the union.
     pub variant: bool,
+    /// The type arguments it was made with (`type_args.rs`).
+    pub args: crate::type_args::TypeArgs,
     pub fields: RefCell<Vec<Field<'a>>>,
     pub queue: Rc<RefCell<Vec<Value<'a>>>>,
 }
@@ -133,14 +135,14 @@ impl Drop for Life<'_> {
                 union: self.def,
                 name,
                 fields,
-                args: None,
+                args: self.args.clone(),
                 life: None,
             },
             false => Value::Record {
                 def: self.def,
                 name,
                 fields,
-                args: None,
+                args: self.args.clone(),
                 life: None,
             },
         };

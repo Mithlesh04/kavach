@@ -188,7 +188,7 @@ impl<'a> Interp<'a> {
                     def,
                     name: Rc::from(decl.name.name.as_str()),
                     fields,
-                    args: None,
+                    args: self.type_args_at(span),
                     life: None,
                 };
                 self.check_invariants(&value, span)?;
@@ -204,7 +204,7 @@ impl<'a> Interp<'a> {
                     union: def,
                     name: Rc::from(v.name.name.as_str()),
                     fields,
-                    args: None,
+                    args: self.type_args_at(span),
                     life: None,
                 })
             }

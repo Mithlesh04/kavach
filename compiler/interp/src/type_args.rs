@@ -7,9 +7,11 @@
 //! Slot<Int>` and `reflect.type_of` (spec 2.15, 14.32) see a
 //! `Slot<String>` holding an empty list, `none`, a function or an
 //! interface value as native code does, which makes one type per
-//! instance. A value whose arguments aren't known (made by a library
-//! function, or in a generic function whose arguments the interpreter
-//! didn't work out) is checked by what its fields show instead.
+//! instance. Values the runtime makes (`cli.parse`, `take`, `ask_full`)
+//! take them from the call's type, and a value queued for its `drop`
+//! keeps them in its `Life`. A value whose arguments aren't known (made
+//! in a generic function whose arguments the interpreter didn't work
+//! out) is checked by what its fields show instead.
 
 use crate::interp::Interp;
 use crate::members::holds;

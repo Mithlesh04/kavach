@@ -397,12 +397,13 @@ impl<'a> Interp<'a> {
             .unwrap_or(def);
         let fields = self.decode_fields(&given, &variant.fields, owner, &params, &at)?;
         let name = Rc::from(variant.name.name.as_str());
-        let life = self.variant_life(def, &name, &fields);
+        let args = self.type_args_of(args);
+        let life = self.variant_life(def, &name, &fields, &args);
         Ok(Value::Variant {
             union: def,
             name,
             fields,
-            args: self.type_args_of(args),
+            args,
             life,
         })
     }

@@ -1,0 +1,23 @@
+// Rule: `x is T` checks the type arguments of a value the runtime made: `take` on a channel of `[String]` gives a `Taken<[String]>`, not a `Taken<[Int]>`, even when it holds an empty list or is `Closed`.
+// Spec: 2.15, 9.4
+// expect output: false true
+// expect output: false true
+
+interface Hook {
+    fn name(self) -> String
+}
+
+extend<T> Taken<T>: Hook {
+    fn name(self) -> String { "taken" }
+}
+
+fn main() {
+    const (send, receive) = Channel<[String]>(capacity: 2)
+    send.put([])
+    const item: Hook = receive.take()
+    send.close()
+    const closed: Hook = receive.take()
+    for h in [item, closed] {
+        print(`{h is Taken<[Int]>} {h is Taken<[String]>}`)
+    }
+}

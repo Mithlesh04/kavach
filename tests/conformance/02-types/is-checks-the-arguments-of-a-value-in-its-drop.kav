@@ -1,0 +1,39 @@
+// Rule: `x is T` checks the type arguments a value was made with inside its `drop` too: a `Res<String>` holding an empty list is not a `Res<Int>`.
+// Spec: 2.15, 6.1
+// expect output: working
+// expect output: dropped res false true
+// expect output: dropped lock false true
+
+interface Hook {
+    fn name(self) -> String
+}
+
+type Res<T>: Drop, Hook {
+    items: [T]
+
+    fn name(self) -> String { "res" }
+
+    fn drop(self) {
+        const h: Hook = self
+        print(`dropped {h.name()} {h is Res<Int>} {h is Res<String>}`)
+    }
+}
+
+type Lock<T>: Drop = Held(items: [T]) | Free
+
+extend<T> Lock<T>: Hook {
+    fn name(self) -> String { "lock" }
+}
+
+extend<T> Lock<T> {
+    fn drop(self) {
+        const h: Hook = self
+        print(`dropped {h.name()} {h is Lock<Int>} {h is Lock<String>}`)
+    }
+}
+
+fn main() {
+    const _free: Lock<String> = Lock.Free
+    const _res = Res<String>(items: [])
+    print("working")
+}

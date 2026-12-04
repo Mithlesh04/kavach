@@ -90,12 +90,13 @@ impl<'a> Interp<'a> {
             },
             DefKind::Variant { of } => {
                 let name = Rc::from(id.name.as_str());
-                let life = self.variant_life(of, &name, &[]);
+                let args = self.type_args_at(span);
+                let life = self.variant_life(of, &name, &[], &args);
                 Ok(Value::Variant {
                     union: of,
                     name,
                     fields: Vec::new(),
-                    args: self.type_args_at(span),
+                    args,
                     life,
                 })
             }

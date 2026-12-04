@@ -181,10 +181,15 @@ impl<'a> Interp<'a> {
         limit: Option<Limit>,
         span: Span,
     ) -> Eval<'a> {
-        Ok(match self.channel_next(c, limit, span)? {
+        let mut taken = match self.channel_next(c, limit, span)? {
             Some(v) => self.builtin_variant("Taken", "Item", vec![("value", v)]),
             None => self.builtin_variant("Taken", "Closed", Vec::new()),
-        })
+        };
+        // A `Taken<T>` of the channel's `T` (spec 2.15).
+        if let Value::Variant { args, .. } = &mut taken {
+            *args = self.type_args_at(span);
+        }
+        Ok(taken)
     }
 
     /// `send.close()`: every task waiting on the channel goes on.

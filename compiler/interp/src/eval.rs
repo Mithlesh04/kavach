@@ -371,12 +371,13 @@ impl<'a> Interp<'a> {
         };
         vs.iter().any(|v| v.name.name == name.name).then(|| {
             let name = Rc::from(name.name.as_str());
-            let life = self.variant_life(def, &name, &[]);
+            let args = self.type_args_at(at);
+            let life = self.variant_life(def, &name, &[], &args);
             Value::Variant {
                 union: def,
                 name,
                 fields: Vec::new(),
-                args: self.type_args_at(at),
+                args,
                 life,
             }
         })

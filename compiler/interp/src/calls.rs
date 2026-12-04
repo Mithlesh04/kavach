@@ -268,23 +268,25 @@ impl<'a> Interp<'a> {
         let value = match variant {
             Some(v) => {
                 let name = Rc::from(v);
-                let life = self.variant_life(def, &name, &fields);
+                let args = self.type_args_at(span);
+                let life = self.variant_life(def, &name, &fields, &args);
                 Value::Variant {
                     union: def,
                     name,
                     fields,
-                    args: self.type_args_at(span),
+                    args,
                     life,
                 }
             }
             None => {
                 let name: Rc<str> = Rc::from(decl.name.name.as_str());
-                let life = self.life_for(def, &name, &fields);
+                let args = self.type_args_at(span);
+                let life = self.life_for(def, &name, &fields, &args);
                 Value::Record {
                     def,
                     name,
                     fields,
-                    args: self.type_args_at(span),
+                    args,
                     life,
                 }
             }

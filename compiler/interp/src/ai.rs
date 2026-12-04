@@ -238,7 +238,7 @@ impl<'a> Interp<'a> {
         span: kavach_ast::Span,
     ) -> Eval<'a> {
         let std_ty = |c: &kavach_driver::Compiled, name| c.resolution.std_type(name);
-        let (Ty::Adt(def, _), Some(usage), Some(cost)) =
+        let (Ty::Adt(def, of), Some(usage), Some(cost)) =
             (t, std_ty(self.c, "Usage"), std_ty(self.c, "Cost"))
         else {
             return Err(self.panic("`ai.ask_full` needs `std.ai`'s `Asked`", span));
@@ -263,7 +263,7 @@ impl<'a> Interp<'a> {
                 field("cost", cost),
                 field("model", model),
             ],
-            args: None,
+            args: self.type_args_of(of),
             life: None,
         })
     }

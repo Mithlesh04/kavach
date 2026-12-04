@@ -1,0 +1,22 @@
+// Rule: `x is T` checks the type arguments `cli.parse<T>` made its value with: an `Options<String>` is not an `Options<Int>`, even when its fields don't show it.
+// Spec: 2.15, 14.6
+// args: --verbose
+// expect output: true false true
+
+use std.cli
+
+interface Hook {
+    fn name(self) -> String
+}
+
+type Options<T>: Hook {
+    verbose: Bool = false
+
+    fn name(self) -> String { "options" }
+}
+
+fn main() {
+    const options = cli.parse<Options<String>>() catch _ => Options<String>()
+    const h: Hook = options
+    print(`{options.verbose} {h is Options<Int>} {h is Options<String>}`)
+}

@@ -14,6 +14,7 @@
 //! frees the object when its count reaches 0.
 
 use crate::interp::Interp;
+use crate::type_args::TypeArgs;
 use crate::value::{Eval, Field, Flow, Life, Value};
 use kavach_ast::Span;
 use kavach_resolver::DefId;
@@ -21,38 +22,42 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 impl<'a> Interp<'a> {
-    /// The identity of a new value of record type `def`, when the type
-    /// implements `Drop`.
+    /// The identity of a new value of record type `def`, made with type
+    /// arguments `args`, when the type implements `Drop`.
     pub(crate) fn life_for(
         &self,
         def: DefId,
         name: &Rc<str>,
         fields: &[Field<'a>],
+        args: &TypeArgs,
     ) -> Option<Rc<Life<'a>>> {
         self.drop_types.contains(&def).then(|| {
             Rc::new(Life {
                 def,
                 name: Rc::clone(name),
                 variant: false,
+                args: args.clone(),
                 fields: RefCell::new(fields.to_vec()),
                 queue: Rc::clone(&self.drops),
             })
         })
     }
 
-    /// The identity of a new value of union `union`, variant `name`, when
-    /// the union implements `Drop`.
+    /// The identity of a new value of union `union`, variant `name`, made
+    /// with type arguments `args`, when the union implements `Drop`.
     pub(crate) fn variant_life(
         &self,
         union: DefId,
         name: &Rc<str>,
         fields: &[Field<'a>],
+        args: &TypeArgs,
     ) -> Option<Rc<Life<'a>>> {
         self.drop_types.contains(&union).then(|| {
             Rc::new(Life {
                 def: union,
                 name: Rc::clone(name),
                 variant: true,
+                args: args.clone(),
                 fields: RefCell::new(fields.to_vec()),
                 queue: Rc::clone(&self.drops),
             })
@@ -103,6 +108,7 @@ pub(crate) fn renew<'a>(life: &mut Option<Rc<Life<'a>>>, fields: &[Field<'a>], n
         def: old.def,
         name: Rc::clone(&old.name),
         variant: old.variant,
+        args: old.args.clone(),
         fields: RefCell::new(fields.to_vec()),
         queue: Rc::clone(&old.queue),
     };
