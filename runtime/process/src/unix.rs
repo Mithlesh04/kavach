@@ -4,9 +4,13 @@
 
 //! A program's tree on Linux and macOS (decision 0105): a process group
 //! of its own, which `killpg` ends whole while its first program is
-//! unreaped (`reaped.rs`). `wait4` gives the program's end with its
-//! processor time and largest resident set, its own and those of the
-//! programs it waited for.
+//! unreaped (`reaped.rs`). On Linux the first program stays unreaped
+//! until its tree is dropped, after `close`, so the group's id stays the
+//! tree's and `close` ends what outlives the first program (spec 14.23);
+//! the raw `waitid` system call gives its end with its processor time and
+//! largest resident set without reaping it. macOS reaps it at its end
+//! with `wait4`, so there `close` ends only a group whose first program
+//! still runs.
 #![allow(unsafe_code)]
 
 use super::Exit;
@@ -72,11 +76,82 @@ fn retried(mut call: impl FnMut() -> libc::c_int) -> libc::c_int {
     }
 }
 
+/// What a failed wait gives: never a success.
+const FAILED: Exit = Exit {
+    code: -1,
+    cpu_ms: 0,
+    peak_bytes: 0,
+};
+
+/// Waits for the program's end, with the processor time and largest
+/// resident set of it and the programs it waited for, which the standard
+/// library can't give. It leaves the program unreaped, so the group's id
+/// stays the tree's until the tree is dropped (`Drop for Tree`). The C
+/// library's `waitid` has no place for the resource usage; the system
+/// call has. If the wait fails, the program was reaped elsewhere: nothing
+/// is signalled after that.
+#[cfg(target_os = "linux")]
+pub fn wait(child: Child, tree: &Tree) -> Exit {
+    let pid = child.id() as libc::pid_t;
+    drop(child);
+    // SAFETY: plain C values, for which all zeros is a valid value.
+    let (mut info, mut usage): (libc::siginfo_t, libc::rusage) =
+        unsafe { (std::mem::zeroed(), std::mem::zeroed()) };
+    // SAFETY: `info` and `usage` are plain C values the call fills; the
+    // five arguments are those of the kernel's `waitid`. `WNOWAIT` leaves
+    // the program unreaped, so its id stays its own.
+    let r = retried(|| unsafe {
+        libc::syscall(
+            libc::SYS_waitid,
+            libc::P_PID,
+            pid,
+            &mut info as *mut libc::siginfo_t,
+            libc::WEXITED | libc::WNOWAIT,
+            &mut usage as *mut libc::rusage,
+        ) as libc::c_int
+    });
+    if r < 0 {
+        tree.leader.reap(|| ());
+        return FAILED;
+    }
+    // SAFETY: the call filled `info` with a child's end, which sets its
+    // status: the exit code, or the signal that ended it.
+    let status = unsafe { info.si_status() };
+    let code = match info.si_code {
+        libc::CLD_EXITED => status,
+        libc::CLD_KILLED | libc::CLD_DUMPED => 128 + status,
+        _ => -1,
+    };
+    Exit {
+        code: i64::from(code),
+        cpu_ms: millis(usage.ru_utime) + millis(usage.ru_stime),
+        peak_bytes: max_rss(usage.ru_maxrss),
+    }
+}
+
+/// On Linux the tree holds its first program unreaped (`wait`). Dropped,
+/// after `close`, it ends what is left of the group, then reaps it.
+#[cfg(target_os = "linux")]
+impl Drop for Tree {
+    fn drop(&mut self) {
+        self.kill();
+        let pid = self.group;
+        self.leader.reap(|| {
+            let mut status: libc::c_int = 0;
+            // SAFETY: `status` is a plain C value the call fills. `reap`
+            // runs this only while the program, this tree's own child, is
+            // unreaped; it was just sent `SIGKILL`, so the wait ends.
+            retried(|| unsafe { libc::waitpid(pid, &mut status, 0) });
+        });
+    }
+}
+
 /// Waits for the program's end with `wait4`, which the standard library
 /// can't give: it reaps the program, so `child` is never waited for again.
 /// It first waits without reaping, so `kill` can end the group until the
 /// reap, which takes the lock `kill` takes. If the wait fails, the code
 /// is -1, never a success.
+#[cfg(not(target_os = "linux"))]
 pub fn wait(child: Child, tree: &Tree) -> Exit {
     let pid = child.id() as libc::pid_t;
     // SAFETY: `info` is a plain C value the call fills. `WNOWAIT` leaves
@@ -92,7 +167,7 @@ pub fn wait(child: Child, tree: &Tree) -> Exit {
     }) == 0;
     // SAFETY: `status` and `usage` are plain C values the call fills. The
     // program has ended, so `wait4` returns at once, with the lock held.
-    let (r, status, usage) = tree.leader.reap(|| unsafe {
+    let reaped = tree.leader.reap(|| unsafe {
         let mut status: libc::c_int = 0;
         let mut usage: libc::rusage = std::mem::zeroed();
         let r = if ended {
@@ -103,6 +178,9 @@ pub fn wait(child: Child, tree: &Tree) -> Exit {
         (r, status, usage)
     });
     drop(child);
+    let Some((r, status, usage)) = reaped else {
+        return FAILED;
+    };
     let code = if r < 0 {
         -1
     } else if libc::WIFEXITED(status) {
@@ -183,13 +261,15 @@ mod tests {
     }
 
     #[test]
-    fn a_group_is_ended_while_it_runs_and_never_signalled_once_reaped() {
+    fn a_group_is_ended_while_it_runs_and_signalled_only_while_held() {
         let (child, tree) = spawn(Command::new("sleep").arg("60")).unwrap();
         tree.kill();
         let exit = wait(child, &tree);
         assert_eq!(exit.code, 128 + i64::from(libc::SIGKILL));
-        // Reaped: its id may be a stranger's group now.
-        assert!(!tree.leader.signal(|| panic!("signalled after the reap")));
+        // On Linux the first program is held unreaped, so the id is still
+        // the group's; on macOS it is reaped, and may be a stranger's now.
+        let signalled = tree.leader.signal(|| ());
+        assert_eq!(signalled, cfg!(target_os = "linux"));
     }
 
     #[test]
@@ -199,5 +279,85 @@ mod tests {
         assert!(child.wait().unwrap().success());
         assert_eq!(wait(child, &tree).code, -1);
         assert!(!tree.leader.signal(|| panic!("signalled after the reap")));
+    }
+
+    /// The first program held until its tree goes (Linux only). Every
+    /// program here is one this test started.
+    #[cfg(target_os = "linux")]
+    mod held {
+        use super::*;
+        use std::io::{BufRead, BufReader};
+        use std::process::Stdio;
+        use std::time::{Duration, Instant};
+
+        /// Whether `pid` is a child of this program not yet reaped, ended
+        /// or not: looked at without waiting or reaping.
+        fn unreaped(pid: libc::pid_t) -> bool {
+            // SAFETY: `info` is a plain C value the call fills.
+            // `WNOHANG | WNOWAIT` neither waits nor reaps.
+            unsafe {
+                let mut info: libc::siginfo_t = std::mem::zeroed();
+                let flags = libc::WEXITED | libc::WNOHANG | libc::WNOWAIT;
+                libc::waitid(libc::P_PID, pid as libc::id_t, &mut info, flags) == 0
+            }
+        }
+
+        /// Whether `pid` runs, not ended, in process group `group`: read
+        /// from `/proc`, so nothing is signalled to look.
+        fn runs_in(pid: libc::pid_t, group: libc::pid_t) -> bool {
+            let path = format!("/proc/{pid}/stat");
+            let Ok(stat) = std::fs::read_to_string(path) else {
+                return false;
+            };
+            // After the name in brackets: the state, the parent, the group.
+            let rest = stat.rsplit_once(')').map_or("", |(_, r)| r);
+            let fields: Vec<&str> = rest.split_whitespace().collect();
+            let ended = matches!(fields.first(), Some(&("Z" | "X")));
+            let theirs: Option<libc::pid_t> = fields.get(2).and_then(|g| g.parse().ok());
+            !ended && theirs == Some(group)
+        }
+
+        #[test]
+        fn close_ends_what_outlives_the_first_program() {
+            // The first program starts a second, says its id, and ends.
+            let mut command = Command::new("sh");
+            command
+                .args(["-c", "sleep 60 & echo $!; exit 7"])
+                .stdout(Stdio::piped());
+            let (mut child, tree) = spawn(&mut command).unwrap();
+            let first = child.id() as libc::pid_t;
+            let mut line = String::new();
+            let out = child.stdout.take().unwrap();
+            BufReader::new(out).read_line(&mut line).unwrap();
+            let second: libc::pid_t = line.trim().parse().unwrap();
+            let exit = wait(child, &tree);
+            assert_eq!(exit.code, 7);
+            assert!(exit.peak_bytes > 0, "its usage, though not reaped");
+            assert!(unreaped(first), "held, so the group's id stays ours");
+            assert!(runs_in(second, first), "the second outlives it");
+            tree.kill();
+            let until = Instant::now() + Duration::from_secs(10);
+            while runs_in(second, first) {
+                assert!(Instant::now() < until, "the second kept running");
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            drop(tree);
+            assert!(!unreaped(first), "reaped when the tree goes");
+        }
+
+        #[test]
+        fn a_tree_dropped_while_it_runs_is_ended_and_reaped() {
+            let (child, tree) = spawn(Command::new("sleep").arg("60")).unwrap();
+            let pid = child.id() as libc::pid_t;
+            drop(child);
+            assert!(unreaped(pid));
+            let began = Instant::now();
+            drop(tree);
+            assert!(!unreaped(pid), "nothing is left behind");
+            assert!(
+                began.elapsed() < Duration::from_secs(10),
+                "ended, not waited out"
+            );
+        }
     }
 }

@@ -34,13 +34,16 @@ impl Leader {
         true
     }
 
-    /// Runs `reap`, which reaps the program (or finds it can't be); no
-    /// signal is sent after it.
-    pub fn reap<T>(&self, reap: impl FnOnce() -> T) -> T {
+    /// Runs `reap`, which reaps the program (or finds it can't be),
+    /// unless that was done already; no signal is sent after it.
+    pub fn reap<T>(&self, reap: impl FnOnce() -> T) -> Option<T> {
         let mut reaped = self.lock();
+        if *reaped {
+            return None;
+        }
         let out = reap();
         *reaped = true;
-        out
+        Some(out)
     }
 }
 
@@ -52,14 +55,15 @@ mod tests {
     use std::time::Duration;
 
     #[test]
-    fn a_group_is_signalled_until_its_program_is_reaped_never_after() {
+    fn a_group_is_signalled_until_its_program_is_reaped_once_never_after() {
         let leader = Leader::default();
         let mut sent = 0;
         assert!(leader.signal(|| sent += 1), "while it runs");
         assert!(leader.signal(|| sent += 1), "again: it is not reaped");
-        assert_eq!(leader.reap(|| 7), 7);
+        assert_eq!(leader.reap(|| 7), Some(7));
         assert!(!leader.signal(|| sent += 1), "its id may be a stranger's");
         assert_eq!(sent, 2);
+        assert_eq!(leader.reap(|| 8), None, "reaped only once");
     }
 
     #[test]
