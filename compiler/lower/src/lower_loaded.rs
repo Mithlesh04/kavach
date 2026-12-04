@@ -37,7 +37,9 @@ impl<'a> Lowerer<'a> {
             return self.open_body(owner, params[0], ret, line);
         };
         let address = self.loaded_address(self.local_expr(params[0], line), number, line);
-        let args = (params[1..].iter()).map(|p| self.local_expr(*p, line)).collect();
+        let args = (params[1..].iter())
+            .map(|p| self.local_expr(*p, line))
+            .collect();
         let call = self.c_address_call(address, args, Vec::new(), ret, line, f.name.span)?;
         Ok(if ret == Type::Unit {
             Block {
