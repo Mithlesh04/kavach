@@ -120,7 +120,9 @@ impl Checker<'_> {
         for a in args {
             if let ExprKind::DotLambda(_) = &a.value.kind {
                 let span = (a.value.span.start, a.value.span.end);
-                self.secret_flow.dot_receivers.insert(span, (**base).clone());
+                self.secret_flow
+                    .dot_receivers
+                    .insert(span, (**base).clone());
             }
         }
     }

@@ -212,7 +212,11 @@ impl Checker<'_> {
             self.secret_flow.own.pop();
             return;
         }
-        let receiver = self.secret_flow.dot_receivers.get(&(span.start, span.end)).cloned();
+        let receiver = self
+            .secret_flow
+            .dot_receivers
+            .get(&(span.start, span.end))
+            .cloned();
         let hits = receiver.map(|r| self.secrets_in(&r)).unwrap_or_default();
         self.secret_flow.its.push(hits);
         self.secret_flow.own.push(Vec::new());
