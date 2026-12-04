@@ -1,0 +1,24 @@
+// Rule: A value of a `Drop` type that `cli.parse` made runs its `drop` once, at the end of the block that holds it, as one the code made does.
+// Spec: 6.1, 14.6
+// args: --name data
+// expect output: working
+// expect output: released data
+// expect output: back in main
+
+use std.cli
+
+type Options: Drop {
+    name: String = "none"
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn main() {
+    if true {
+        const options = cli.parse<Options>() catch _ => return
+        print("working")
+    }
+    print("back in main")
+}

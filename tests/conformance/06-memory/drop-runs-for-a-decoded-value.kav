@@ -1,0 +1,25 @@
+// Rule: A value of a `Drop` type that `json.decode` made runs its `drop` once, at the end of the block that holds it, as one the code made does.
+// Spec: 6.1, 2.12
+// expect output: working
+// expect output: released data
+// expect output: back in main
+
+use std.json
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn work() {
+    const g = json.decode<Guard>(`\{"name": "data"}`) catch _ => return
+    print("working")
+}
+
+fn main() {
+    work()
+    print("back in main")
+}

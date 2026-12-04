@@ -184,12 +184,15 @@ impl<'a> Interp<'a> {
             TypeBody::Record(r) => {
                 let usage = usage(self, None, &r.fields);
                 let fields = self.cli_fields(&args, &r.fields, &usage)?;
+                let name = Rc::from(decl.name.name.as_str());
+                let args = self.type_args_at(span);
+                let life = self.life_for(def, &name, &fields, &args);
                 let value = Value::Record {
                     def,
-                    name: Rc::from(decl.name.name.as_str()),
+                    name,
                     fields,
-                    args: self.type_args_at(span),
-                    life: None,
+                    args,
+                    life,
                 };
                 self.check_invariants(&value, span)?;
                 Ok(value)
@@ -200,12 +203,15 @@ impl<'a> Interp<'a> {
                     .map_err(|m| fail(m, &commands_usage(self, variants)))?];
                 let usage = usage(self, Some(&command(&v.name.name)), &v.fields);
                 let fields = self.cli_fields(&args[1..], &v.fields, &usage)?;
+                let name = Rc::from(v.name.name.as_str());
+                let args = self.type_args_at(span);
+                let life = self.variant_life(def, &name, &fields, &args);
                 Ok(Value::Variant {
                     union: def,
-                    name: Rc::from(v.name.name.as_str()),
+                    name,
                     fields,
-                    args: self.type_args_at(span),
-                    life: None,
+                    args,
+                    life,
                 })
             }
         }

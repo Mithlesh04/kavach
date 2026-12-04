@@ -341,41 +341,31 @@ impl<'a> Lowerer<'a> {
             ty: Type::Bool,
             line,
         };
-        let store = ir::Expr {
-            kind: K::Assign(value, Box::new(built)),
-            ty: Type::Unit,
-            line,
-        };
-        let fill = ir::Expr {
-            kind: K::If(
-                Box::new(ok),
-                Block {
-                    stmts: vec![Stmt::Expr(store)],
-                    value: None,
-                },
-                Block::default(),
-            ),
-            ty: Type::Unit,
+        // Given its value by a `let`, the value ends with the block that
+        // holds it, so a `Drop` value's `drop` runs there (spec 6.1).
+        let pick = ir::Expr {
+            kind: K::If(Box::new(ok), wrap(built), wrap(self.zero_of(target, line))),
+            ty: target,
             line,
         };
         let all = Block {
-            stmts: vec![
-                Stmt::LetResult {
-                    value: given,
-                    error,
-                    call,
-                },
-                Stmt::Expr(fill),
-            ],
-            value: None,
+            stmts: vec![Stmt::LetResult {
+                value: given,
+                error,
+                call,
+            }],
+            value: Some(Box::new(pick)),
         };
         Ok(Outcome {
             plain: None,
-            stmt: Stmt::Expr(ir::Expr {
-                kind: K::Block(all),
-                ty: Type::Unit,
-                line,
-            }),
+            stmt: Stmt::Let(
+                value,
+                ir::Expr {
+                    kind: K::Block(all),
+                    ty: target,
+                    line,
+                },
+            ),
             value,
             error,
             ok: target,

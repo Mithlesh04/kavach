@@ -355,12 +355,14 @@ impl<'a> Interp<'a> {
                 return self.problem(path, expected::OBJECT);
             };
             let fields = self.decode_fields(given, &r.fields, def, &params, path)?;
+            let args = self.type_args_of(args);
+            let life = self.life_for(def, &name, &fields, &args);
             return Ok(Value::Record {
                 def,
                 name,
                 fields,
-                args: self.type_args_of(args),
-                life: None,
+                args,
+                life,
             });
         }
         let Some(TypeBody::Union(variants)) = self.unions.get(&def).map(|d| &d.body) else {
