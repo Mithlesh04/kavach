@@ -1,10 +1,11 @@
-// Builds the playground engine (decision 0078) for the browser and puts
+// Builds the playground engine (decisions 0078, 0170) for the browser and puts
 // it where the site serves it: public/playground/engine.wasm. The folder
 // is git-ignored: like every build output, the engine is built from
 // source, never committed.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import zlib from "node:zlib";
 
 const root = path.join(process.cwd(), "..");
 try {
@@ -21,10 +22,19 @@ try {
   process.exit(1);
 }
 
-const from = path.join(root, "target", "wasm32-wasip1", "release", "kavach-playground.wasm");
+// Cargo's build folder: CARGO_TARGET_DIR when set, as on a machine whose worktrees share one.
+const target = process.env.CARGO_TARGET_DIR ? path.resolve(root, process.env.CARGO_TARGET_DIR) : path.join(root, "target");
+const from = path.join(target, "wasm32-wasip1", "release", "kavach-playground.wasm");
 const to = path.join(process.cwd(), "public", "playground", "engine.wasm");
 fs.mkdirSync(path.dirname(to), { recursive: true });
 fs.copyFileSync(from, to);
+// Brotli at its best, so the engine that runs programs stays within
+// decision 0170's 4 MB as sent; the page falls back to engine.wasm, which
+// the host gzips, where a browser can't unpack brotli itself.
+const packed = zlib.brotliCompressSync(fs.readFileSync(to), {
+  params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: fs.statSync(to).size },
+});
+fs.writeFileSync(`${to}.br`, packed);
 
 // The editor colors code in the browser with the repository's own grammar,
 // the same file the VS Code extension and the build-time highlighter use.
@@ -32,5 +42,5 @@ fs.copyFileSync(
   path.join(root, "editors", "vscode", "syntaxes", "kavach.tmLanguage.json"),
   path.join(process.cwd(), "public", "playground", "kavach.tmLanguage.json"),
 );
-const size = (fs.statSync(to).size / 1024 / 1024).toFixed(1);
-console.log(`playground engine: ${size} MB + grammar -> public/playground/`);
+const mb = (n) => (n / 1024 / 1024).toFixed(2);
+console.log(`playground engine: ${mb(fs.statSync(to).size)} MB, ${mb(packed.length)} MB as brotli, + grammar -> public/playground/`);

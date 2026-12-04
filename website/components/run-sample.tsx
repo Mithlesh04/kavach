@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import type { Play } from "@/lib/playground-samples";
 
 // Run on a sample: the code shows first, and Run shows what running it
 // prints. That output was checked when the site was built (check-samples
@@ -70,23 +71,35 @@ export function RunOutput({ children, command }: { children: ReactNode; command?
   );
 }
 
-/** Opens the code in the playground, where the real compiler checks every change. */
-export function EditButton({ code }: { code: string }) {
+/** Text as base64url of its UTF-8 bytes, for the playground's address. */
+function packed(text: string): string {
+  let binary = "";
+  for (const b of new TextEncoder().encode(text)) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/**
+ * Opens the code in the playground, where the real compiler checks every
+ * change. A sample that runs there the same (`play.runs`) opens ready to
+ * run, with its input typed in; any other opens with why it can't.
+ */
+export function EditButton({ code, play }: { code: string; play?: Play }) {
   const open = () => {
-    const bytes = new TextEncoder().encode(code);
-    let text = "";
-    for (const b of bytes) text += String.fromCharCode(b);
-    const packed = btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const parts = [`code=${packed(code)}`];
+    if (play?.stdin) parts.push(`stdin=${packed(play.stdin)}`);
+    if (play?.why) parts.push(`why=${encodeURIComponent(play.why)}`);
     const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-    window.open(`${base}/playground/#code=${packed}`, "_blank", "noopener");
+    window.open(`${base}/playground/#${parts.join("&")}`, "_blank", "noopener");
   };
+  const label = play?.runs ? "Edit and run" : "Edit";
   return (
     <button
       onClick={open}
-      aria-label="Edit the code in the playground"
+      aria-label={play?.runs ? "Edit and run the code in the playground" : "Edit the code in the playground"}
+      title={play?.why ? `The playground checks this code but can't run it: ${play.why}` : undefined}
       className="run-action cursor-pointer rounded-md border border-code-border bg-transparent px-2.5 py-1 font-sans text-xs text-code-ink max-sm:hidden"
     >
-      Edit
+      {label}
     </button>
   );
 }

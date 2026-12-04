@@ -12,6 +12,11 @@ import { createHighlighterCore, type HighlighterCore } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import { kavachTheme } from "@/lib/code-theme";
 import { runWasi } from "@/lib/wasi-run";
+import { useRunner } from "./playground-runner";
+import { RunOutput } from "./playground-output";
+
+/** The program's file name, in the tab, in messages and in the run. */
+const FILE = "playground.kav";
 
 export type Starter = { name: string; code: string };
 
@@ -31,9 +36,26 @@ type State =
 
 const base = () => process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
+function canUnbrotli(): boolean {
+  try {
+    new DecompressionStream("brotli" as CompressionFormat);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 let enginePromise: Promise<WebAssembly.Module> | null = null;
 function engine(): Promise<WebAssembly.Module> {
   enginePromise ??= (async () => {
+    // The brotli copy is a third of what the host sends for engine.wasm;
+    // a browser that can't unpack brotli itself takes engine.wasm.
+    if (canUnbrotli()) {
+      const res = await fetch(`${base()}/playground/engine.wasm.br`);
+      if (res.ok && res.body) {
+        return WebAssembly.compile(await new Response(res.body.pipeThrough(new DecompressionStream("brotli" as CompressionFormat))).arrayBuffer());
+      }
+    }
     const res = await fetch(`${base()}/playground/engine.wasm`);
     if (!res.ok) throw new Error(`status ${res.status}`);
     return WebAssembly.compile(await res.arrayBuffer());
@@ -78,16 +100,35 @@ export function PlaygroundEditor({ starters }: { starters: Starter[] }) {
   const run = useRef(0);
   const shineRun = useRef(0);
   const preRef = useRef<HTMLDivElement>(null);
+  const [stdin, setStdin] = useState("");
+  // Why the sample opened here can't run in the playground, when it can't.
+  const [why, setWhy] = useState<string | null>(null);
+  const { run: program, start, stop } = useRunner();
+  // The terminal shows the run only while the code is what ran; an edit goes back to checking.
+  const shown = program.kind !== "idle" && program.source === source ? program : null;
+  const running = program.kind === "running";
+  const onRun = async () => {
+    try {
+      start({ engine: await engine(), file: FILE, source, stdin });
+    } catch {
+      // The check's own line already says the engine is missing or broken.
+    }
+  };
 
   // A sample's Edit button opens the playground with its code in the
-  // address, #code= and the code's UTF-8 bytes in base64url.
+  // address: #code= and the code's UTF-8 bytes in base64url, then its
+  // standard input (stdin=, the same way) and why it can't run here (why=).
   useEffect(() => {
-    const packed = new URLSearchParams(window.location.hash.slice(1)).get("code");
-    if (!packed) return;
+    const said = new URLSearchParams(window.location.hash.slice(1));
+    const unpack = (packed: string) =>
+      new TextDecoder().decode(Uint8Array.from(atob(packed.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
     try {
-      const text = atob(packed.replace(/-/g, "+").replace(/_/g, "/"));
+      const code = said.get("code");
       // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only readable once mounted
-      setSource(new TextDecoder().decode(Uint8Array.from(text, (c) => c.charCodeAt(0))));
+      if (code) setSource(unpack(code));
+      const input = said.get("stdin");
+      if (input) setStdin(unpack(input));
+      setWhy(said.get("why"));
     } catch {
       // A damaged address keeps the first starter.
     }
@@ -145,6 +186,12 @@ export function PlaygroundEditor({ starters }: { starters: Starter[] }) {
 
   return (
     <div className="flex flex-col gap-4">
+      {why && (
+        <p className="m-0 rounded-md border border-line bg-panel px-3.5 py-2 text-[14px] text-muted">
+          The compiler checks every change to this sample, but the playground can&apos;t run it as{" "}
+          <code>kavach run</code> does: {why}.
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         {starters.map((s) => (
           <button
@@ -170,12 +217,20 @@ export function PlaygroundEditor({ starters }: { starters: Starter[] }) {
             aria-hidden="true"
             className="-mb-px flex min-w-0 items-center rounded-t-md border border-b-0 border-code-line border-t-accent bg-code-bg px-3 py-1.5 font-mono text-xs text-code-ink"
           >
-            playground.kav
+            {FILE}
           </span>
           <span className="flex-1" />
           <span className="shrink-0 self-center py-1.5 pr-1.5 font-mono text-[11px] text-code-soft max-sm:hidden">
             edit me
           </span>
+          <button
+            type="button"
+            onClick={running ? stop : () => void onRun()}
+            disabled={!running && (state.kind === "missing" || state.kind === "loading")}
+            className="mb-1.5 shrink-0 self-center rounded-md border border-code-line px-3 py-1 font-mono text-xs font-semibold text-code-ink hover:border-accent disabled:opacity-50"
+          >
+            {running ? "■ Stop" : "▶ Run"}
+          </button>
         </div>
 
         {/* The code: numbered lines, grammar colors behind, the caret on a see-through textarea in front. */}
@@ -216,6 +271,20 @@ export function PlaygroundEditor({ starters }: { starters: Starter[] }) {
             />
           </div>
         </div>
+
+        {/* Standard input for a run: what the program reads with read_line. */}
+        <details className="border-t border-code-line bg-[var(--term-bar)] font-mono text-xs text-code-soft">
+          <summary className="cursor-pointer px-3.5 py-1.5 uppercase tracking-wider">Input{stdin && " ·"}</summary>
+          <textarea
+            value={stdin}
+            onChange={(e) => setStdin(e.target.value)}
+            rows={3}
+            spellCheck={false}
+            aria-label="Standard input: what the program reads when it runs"
+            placeholder="Text the program reads when it runs"
+            className={`block w-full resize-y border-0 border-t border-code-line bg-code-bg px-3.5 py-2 text-code-ink outline-none ${mono}`}
+          />
+        </details>
 
         {/* The terminal, exactly as the site's code windows show one. */}
         <div role="group" aria-label="Terminal" className="border-t border-code-line bg-[var(--term-bg)]">
@@ -259,19 +328,20 @@ export function PlaygroundEditor({ starters }: { starters: Starter[] }) {
                 <span aria-hidden="true" className="select-none font-bold text-[var(--term-green)]">
                   ${" "}
                 </span>
-                <span className="font-semibold text-code-ink">kavach check playground.kav</span>
+                <span className="font-semibold text-code-ink">kavach {shown ? "run" : "check"} {FILE}</span>
               </p>
-              {state.kind === "loading" && <p className="m-0 text-code-soft">loading the compiler…</p>}
-              {state.kind === "missing" && (
+              {shown && <RunOutput run={shown} />}
+              {!shown && state.kind === "loading" && <p className="m-0 text-code-soft">loading the compiler…</p>}
+              {!shown && state.kind === "missing" && (
                 <p className="m-0 text-[var(--term-yellow)]">
                   the engine isn&apos;t built here yet: run `npm run playground` in website/
                 </p>
               )}
-              {state.kind === "broken" && <p className="m-0 text-[var(--term-red)]">the check failed: {state.why}</p>}
-              {clean && (
+              {!shown && state.kind === "broken" && <p className="m-0 text-[var(--term-red)]">the check failed: {state.why}</p>}
+              {!shown && clean && (
                 <p className="m-0 text-[var(--term-green)]">✓ no errors, no warnings — the program checks clean</p>
               )}
-              {messages.length > 0 && (
+              {!shown && messages.length > 0 && (
                 <pre tabIndex={0} className="m-0 overflow-x-auto whitespace-pre text-[var(--term-out)]">
                   {messages
                     .flatMap((m) => m.rendered.trimEnd().split("\n"))

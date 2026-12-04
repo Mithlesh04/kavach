@@ -9,6 +9,7 @@ import { NameOrigins } from "./name-origins";
 import type { HoverNote } from "@/lib/chapter";
 import { kavachTheme } from "@/lib/code-theme";
 import { originsIn } from "@/lib/name-origins";
+import { playOf } from "@/lib/playground-samples";
 
 // Names colored by where they come from, as the editor colors them: the
 // compiler's marks for each sample (scripts/build-tokens.mjs), keyed by
@@ -298,7 +299,7 @@ export async function CodeBlock({
   /* Run shows the checked output; Edit opens one Kavach file in the playground. */
   const actions = (
     <>
-      {lang === "kavach" && also.length === 0 && <EditButton code={code} />}
+      {lang === "kavach" && also.length === 0 && <EditButton code={code} play={playOf(code)} />}
       {output !== undefined && <RunButton />}
     </>
   );

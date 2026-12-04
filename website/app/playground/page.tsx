@@ -12,7 +12,7 @@ import versions from "@/data/versions.json";
 export const metadata: Metadata = {
   title: "Playground",
   description:
-    "Write a Kavach program and the real compiler checks it, right in your browser.",
+    "Write a Kavach program: the real compiler checks it as you type, and Run runs it, right in your browser.",
 };
 
 // Starters are checked samples (content/samples/), never strings here.
@@ -61,9 +61,15 @@ export default function Playground() {
         <div className="mx-auto w-full max-w-[920px] px-8 pb-16 pt-10 max-md:px-4">
           <h1 className="mb-2 text-3xl font-extrabold tracking-tight">Playground</h1>
           <p className="mb-6 max-w-[64ch] text-[15px] leading-relaxed text-muted">
-            The real compiler, built for WebAssembly, checks your program as you type —
-            right here in your browser, nothing is sent anywhere. It checks; running
-            programs still needs <code>kavach run</code> on your machine.
+            The real compiler, built for WebAssembly, checks your program as you type, and
+            Run runs it with the interpreter <code>kavach run</code> uses — right here in
+            your browser, nothing is sent anywhere.
+          </p>
+          <p className="mb-6 max-w-[64ch] text-[15px] leading-relaxed text-muted">
+            A run gets 10 seconds and starts with an empty folder in memory. The network,
+            other programs, the GPU, windows, sound, tasks and real random numbers stay on
+            your machine: a program that asks for them stops with a note. For those, and for
+            native code, <Link href="/docs/start/install/">install Kavach</Link>.
           </p>
           <PlaygroundEditor starters={starters} />
         </div>
