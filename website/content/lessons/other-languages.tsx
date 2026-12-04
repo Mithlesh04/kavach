@@ -15,7 +15,6 @@ const records = loadProject("interop/records.native", ["src/main.kav"]);
 const byValue = loadProject("interop/by-value.native", ["src/main.kav"]);
 const money = loadProject("interop/sprintf.native", ["src/main.kav"]);
 const loadedUnsafe = loadProject("interop/loaded-unsafe.fails", ["src/main.kav"]);
-const loadedUtf16 = loadProject("interop/loaded-utf16.fails", ["src/main.kav"]);
 const mathlib = loadSample("interop/mathlib.lib");
 const audit = loadProject("agents/audit-cmd", ["src/main.kav"]);
 const auditUnsafe = loadProject("agents/audit-unsafe", ["src/main.kav"]);
@@ -207,13 +206,13 @@ export const cLoadedDoc: LessonDoc = {
       <P>Loading runs the library&apos;s own start-up code, so <C>open</C> and each call go inside <C>unsafe</C>:</P>
       <CodeBlock code={loadedUnsafe.files[0].code} file="src/main.kav" output={loadedUnsafe.output} outcome="refused" />
       <P>
-        A <C>Ptr&lt;UInt16&gt;</C> parameter of such a library takes no <C>String</C> yet, as one of{" "}
-        <C>extern c &quot;name&quot;</C> does (<Link href="/docs/other-languages/system-apis-from-c/utf-16-text/">UTF-16 text</Link>).
-        Give it a <C>Ptr&lt;UInt16&gt;</C>:
+        A function of a loaded library takes what a function of <C>extern c &quot;name&quot;</C> takes: text, records
+        by value, <Link href="/docs/other-languages/calling-c/callbacks/">callbacks</Link>,{" "}
+        <Link href="/docs/other-languages/system-apis-from-c/utf-16-text/">UTF-16 text</Link> and <C>Shared</C>s.
       </P>
-      <CodeBlock code={loadedUtf16.files[0].code} file="src/main.kav" output={loadedUtf16.output} outcome="refused" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="tools/cli/tests/c_libraries.rs" line={64} symbol="a_program_loads_a_library_while_running" label="tested" />
+        <SrcRef file="tools/cli/tests/c_libraries.rs" line={65} symbol="a_program_loads_a_library_while_running" label="tested" />
+        <SrcRef file="tools/cli/tests/c_libraries.rs" line={287} symbol="a_loaded_library_takes_callbacks_and_utf16_text" label="callbacks and UTF-16, tested" />
         <SrcRef file="tests/conformance/10-modules/loaded-library-calls-need-unsafe/src/main.kav" label="unsafe, tested" />
       </div>
     </>

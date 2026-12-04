@@ -109,7 +109,7 @@ export const windowsInTestsDoc: LessonDoc = {
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 11.8 · test blocks" />
-        <SrcRef file="compiler/interp/src/std_window.rs" line={336} symbol="fn test_fakes" />
+        <SrcRef file="compiler/interp/src/fake_script.rs" line={15} symbol="fn test_fakes" />
         <SrcRef file={FAKE} line={171} symbol="fn scripted" />
         <SrcRef file={`${TESTS}/a-test-may-script-window-events.kav`} label="scripted events, tested" />
         <SrcRef file={`${TESTS}/scripted-input-needs-listening.kav`} label="listen first, tested" />

@@ -255,7 +255,7 @@ export const buildDoc: LessonDoc = {
         <SrcRef file="tools/cli/tests/windows_resources.rs" line={187} symbol="a_built_program_has_its_icon_and_a_manifest" label="icon and manifest, tested" />
         <SrcRef file="docs/decisions/0120-windows-icon-and-manifest.md" label="decision 0120" />
         <SrcRef file="tools/cli/tests/version.rs" line={44} symbol="a_program_says_what_built_it_and_answers_version_only_when_asked_to" label="its test, in every way of running" />
-        <SrcRef file="runtime/native/src/rt_std.rs" line={444} symbol="a_program_for_other_operations_is_stopped_with_a_reason" label="the run-time library's check" />
+        <SrcRef file="runtime/native/src/rt_std.rs" line={399} symbol="a_program_for_other_operations_is_stopped_with_a_reason" label="the run-time library's check" />
       </div>
       <H2>No console window on Windows</H2>
       <P>

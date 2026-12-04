@@ -1,1 +1,0 @@
-error: a function of a library loaded while running takes a `Ptr<UInt16>`, not a `String`, for now: text goes as UTF-16 only to a function of `extern c "name"` (spec 10.7)
