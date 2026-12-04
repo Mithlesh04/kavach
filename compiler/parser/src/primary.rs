@@ -32,13 +32,18 @@ impl Parser<'_> {
                 ExprKind::Char(c)
             }
             TokenKind::Keyword(
-                k @ (Keyword::True | Keyword::False | Keyword::None | Keyword::SelfValue),
+                k @ (Keyword::True
+                | Keyword::False
+                | Keyword::None
+                | Keyword::Infinity
+                | Keyword::SelfValue),
             ) => {
                 self.bump();
                 match k {
                     Keyword::True => ExprKind::Bool(true),
                     Keyword::False => ExprKind::Bool(false),
                     Keyword::None => ExprKind::None,
+                    Keyword::Infinity => ExprKind::Infinity,
                     _ => ExprKind::SelfValue,
                 }
             }

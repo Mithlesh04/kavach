@@ -29,6 +29,7 @@ const KEYWORDS: &[&str] = &[
     "for",
     "if",
     "in",
+    "infinity",
     "interface",
     "invariant",
     "let",

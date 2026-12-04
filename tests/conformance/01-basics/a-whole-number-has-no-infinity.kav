@@ -1,0 +1,8 @@
+// Rule: whole numbers have no infinity: `infinity` given as an `Int` is a compile error.
+// Spec: 1.7
+// expect compile error
+
+fn main() {
+    const limit: Int = infinity    // error: whole numbers have no infinity
+    print(limit)
+}

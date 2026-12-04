@@ -4,7 +4,8 @@
 
 //! A range as the list of its numbers (spec 2.2): `(0..n).map(f)` reads
 //! the list `[0, 1, …, n - 1]`, which a loop builds. The checker types a
-//! range a list method is called on as that list.
+//! range a list method is called on as that list. And `for i in
+//! 0..infinity` (spec 4.4), which counts until the loop is left.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
@@ -46,5 +47,62 @@ impl<'a> Lowerer<'a> {
             ty,
             line,
         ))
+    }
+
+    /// `for i in lo..infinity` (spec 4.4): a loop with no end of its own.
+    /// Each round but the first adds 1 to the count first, checked, so
+    /// counting past the largest `Int` panics as `i + 1` would.
+    pub(crate) fn endless_for(
+        &mut self,
+        pattern: &'a ast::Pattern,
+        lo: &'a ast::Expr,
+        body: &'a ast::Block,
+        out: &mut Vec<Stmt>,
+    ) -> Lowered<()> {
+        let line = self.line(lo.span);
+        let start = self.expr(lo)?;
+        let (var, started) = (self.new_local(Type::I64), self.new_local(Type::Bool));
+        if let ast::PatternKind::Binding(id) = &pattern.kind {
+            self.bind(id, var);
+        }
+        out.push(Stmt::Let(var, start));
+        out.push(Stmt::Let(
+            started,
+            self.at(K::Bool(false), Type::Bool, line),
+        ));
+        let one = self.at(K::Int(1), Type::I64, line);
+        let next = self.at(
+            K::Binary(
+                ir::BinOp::Add,
+                Box::new(self.local_expr(var, line)),
+                Box::new(one),
+            ),
+            Type::I64,
+            line,
+        );
+        let set = |l: &Self, local, value| Block {
+            stmts: vec![Stmt::Expr(l.at(
+                K::Assign(local, Box::new(value)),
+                Type::Unit,
+                line,
+            ))],
+            value: None,
+        };
+        let first = self.at(K::Bool(true), Type::Bool, line);
+        let step = K::If(
+            Box::new(self.local_expr(started, line)),
+            set(self, var, next),
+            set(self, started, first),
+        );
+        let mut round = Block::default();
+        round
+            .stmts
+            .push(Stmt::Expr(self.at(step, Type::Unit, line)));
+        self.block_into(body, false, &mut round)?;
+        out.push(Stmt::While {
+            cond: self.at(K::Bool(true), Type::Bool, line),
+            body: round,
+        });
+        Ok(())
     }
 }

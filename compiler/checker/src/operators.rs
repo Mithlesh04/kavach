@@ -86,7 +86,8 @@ impl Checker<'_> {
 /// fraction (`0.0`, `-1.0`): values `==` on floats compares safely.
 fn whole_literal(e: &Expr) -> bool {
     match &e.kind {
-        ExprKind::Int(_) => true,
+        // An infinity is exact too: `x == infinity` holds only for it.
+        ExprKind::Int(_) | ExprKind::Infinity => true,
         ExprKind::Float(text) => text
             .split_once('.')
             .is_some_and(|(_, frac)| frac.chars().all(|c| c == '0')),

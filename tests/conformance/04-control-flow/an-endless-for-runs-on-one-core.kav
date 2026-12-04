@@ -1,0 +1,14 @@
+// Rule: a `for` over a range that never ends runs on one core: `on cores` before it is a compile error.
+// Spec: 4.4, 4.9
+// expect compile error
+
+fn main() {
+    let total = 0
+    on cores for i in 0..infinity {    // error: a range that never ends is counted only by a `for` on one core
+        total += i
+        if i > 10 {
+            break
+        }
+    }
+    print(total)
+}

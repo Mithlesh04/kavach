@@ -1,0 +1,20 @@
+// Rule: `for i in a..infinity` counts on from `a`, with no end, until the loop is left.
+// Spec: 4.4
+// expect output: 1
+// expect output: 3
+// expect output: 5
+// expect output: 7
+// expect output: left at 9
+
+fn main() {
+    for i in 1..infinity {
+        if i % 2 == 0 {
+            continue
+        }
+        if i > 8 {
+            print(`left at {i}`)
+            break
+        }
+        print(i)
+    }
+}

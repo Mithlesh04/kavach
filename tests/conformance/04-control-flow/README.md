@@ -21,6 +21,9 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.4 | [for-underscore-discards.kav](for-underscore-discards.kav) | `for _ in …` discards the value and repeats the body. | runs |
 | 4.4 | [for-takes-items-apart-by-a-record-pattern.kav](for-takes-items-apart-by-a-record-pattern.kav) | A `for` loop's name may be a record pattern with its type's name, alone or inside a tuple. | runs |
 | 4.4 | [for-refuses-a-pattern-that-may-not-match.kav](for-refuses-a-pattern-that-may-not-match.kav) | A `for` loop's name can't be a pattern that may not match, as a variant or a literal. | compile error |
+| 4.4 | [for-counts-with-no-end.kav](for-counts-with-no-end.kav) | `for i in a..infinity` counts on from `a`, with no end, until the loop is left. | runs |
+| 4.4, 5.6 | [counting-past-the-largest-int-panics.kav](counting-past-the-largest-int-panics.kav) | A `for` over a range that never ends counts in `Int`: counting past the largest `Int` panics, as `i + 1` would. | panic |
+| 4.4, 4.9 | [an-endless-for-runs-on-one-core.kav](an-endless-for-runs-on-one-core.kav) | A `for` over a range that never ends runs on one core: `on cores` before it is a compile error. | compile error |
 | 4.9 | [big-loops-give-plain-results.kav](big-loops-give-plain-results.kav) | An `on cores` loop's results don't depend on how it is run: it stores exactly what the plain loop stores (decision 0126). | runs |
 | 4.4 | [big-loops-keep-their-panic-round.kav](big-loops-keep-their-panic-round.kav) | A loop panics at its first failing round, however it is run: a loop on all cores runs again serially to panic there. | panic |
 | 4.4 | [big-sums-give-plain-results.kav](big-sums-give-plain-results.kav) | A sum's result doesn't depend on how the loop is run. | runs |

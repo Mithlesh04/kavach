@@ -42,6 +42,7 @@ mod destructure;
 mod distinct;
 mod drops;
 mod embeds;
+mod endless;
 mod enums;
 mod exprs;
 mod failures;

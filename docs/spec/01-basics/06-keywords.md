@@ -4,11 +4,11 @@
 agent       and         arena       as          assert      break
 capability  catch       const       continue    deprecated  else
 ensure      example     extend      extern      fail        false
-fn          for         if          in          interface   invariant
-let         match       none        not         or          pub
-require     return      secret      self        spawn       true
-try         type        unsafe      use         uses        var
-while       with
+fn          for         if          in          infinity    interface
+invariant   let         match       none        not         or
+pub         require     return      secret      self        spawn
+true        try         type        unsafe      use         uses
+var         while       with
 ```
 
 `var` is reserved so that writing it gives a clear error (1.4); it declares nothing. A keyword used as a name is one error that says so and suggests another name: `` `while` is a keyword, so it can't name a function: choose another name ``. The compiler reads on past it, so the rest of the file is still checked:

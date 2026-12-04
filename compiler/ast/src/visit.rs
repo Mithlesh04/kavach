@@ -389,6 +389,7 @@ pub fn walk_expr<V: VisitMut + ?Sized>(v: &mut V, e: &mut Expr) {
         | ExprKind::Char(_)
         | ExprKind::Bool(_)
         | ExprKind::None
+        | ExprKind::Infinity
         | ExprKind::Name(_)
         | ExprKind::SelfValue
         | ExprKind::It

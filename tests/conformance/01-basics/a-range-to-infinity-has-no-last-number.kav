@@ -1,0 +1,9 @@
+// Rule: `a..=infinity` is a compile error: it has no last number to include.
+// Spec: 1.8
+// expect compile error
+
+fn main() {
+    for i in 1..=infinity {    // error: `..=infinity` has no last number to include
+        print(i)
+    }
+}

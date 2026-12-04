@@ -118,6 +118,7 @@ impl<'a> Lowerer<'a> {
             ExprKind::Char(c) => K::Char(*c),
             ExprKind::Str(parts) => self.string(parts)?,
             ExprKind::None => K::None,
+            ExprKind::Infinity => K::Float(f64::INFINITY),
             ExprKind::SelfValue => K::Local(
                 self.self_local
                     .ok_or_else(|| self.unsupported("`self` here", e.span))?,

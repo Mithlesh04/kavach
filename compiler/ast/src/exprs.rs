@@ -134,6 +134,7 @@ impl Expr {
             ExprKind::Int(_)
             | ExprKind::Float(_)
             | ExprKind::Bool(_)
+            | ExprKind::Infinity
             | ExprKind::Char(_)
             | ExprKind::Name(_)
             | ExprKind::SelfValue
@@ -169,6 +170,9 @@ pub enum ExprKind {
     Str(Vec<StrPart>),
     Bool(bool),
     None,
+    /// `infinity` (spec 1.7): a `Float`, and the end of a range that
+    /// never ends (`0..infinity`, spec 1.8).
+    Infinity,
     Name(Ident),
     SelfValue,
     /// The implicit value of a dot lambda: `.status` in `filter(.status == Paid)`.

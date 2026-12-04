@@ -10,6 +10,10 @@ use kavach_ast::{BinaryOp, Expr, ExprKind, Span, UnaryOp};
 use kavach_checker::Prim;
 use std::cmp::Ordering;
 
+/// The end of `a..infinity` (spec 1.8): one past the largest `Int` and
+/// one more, so a `for` sees the count that overflows.
+pub(crate) const ENDLESS: i128 = i64::MAX as i128 + 2;
+
 /// The values an integer type can hold.
 pub(crate) fn int_range(p: Prim) -> (i128, i128) {
     p.int_range()
@@ -140,6 +144,10 @@ impl<'a> Interp<'a> {
                     y
                 };
                 Ok(Value::Range(x, end, p))
+            }
+            // `a..infinity` (spec 1.8), which only a `for` counts.
+            (Value::Int(x, p), Value::Float(f)) if f == f64::INFINITY => {
+                Ok(Value::Range(x, ENDLESS, p))
             }
             _ => Err(self.panic("ranges need integers", span)),
         }

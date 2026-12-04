@@ -391,7 +391,7 @@
     },
     "constants": {
       "patterns": [
-        { "name": "constant.language.kavach", "match": "\\b(true|false|none)\\b" },
+        { "name": "constant.language.kavach", "match": "\\b(true|false|none|infinity)\\b" },
         { "name": "variable.language.self.kavach", "match": "\\bself\\b" },
         { "name": "variable.language.result.kavach", "match": "\\bresult\\b" }
       ]

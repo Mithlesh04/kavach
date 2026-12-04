@@ -267,6 +267,7 @@ pub fn expr(e: &Expr) -> String {
             )
         }
         ExprKind::None => "none".to_string(),
+        ExprKind::Infinity => "infinity".to_string(),
         ExprKind::Name(i) => i.name.clone(),
         ExprKind::SelfValue => "self".to_string(),
         ExprKind::It => "it".to_string(),

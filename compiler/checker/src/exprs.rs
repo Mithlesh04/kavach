@@ -85,6 +85,18 @@ impl Checker<'_> {
             }
             ExprKind::Char(_) => Ty::Prim(Prim::Char),
             ExprKind::Bool(_) => BOOL,
+            // Whole numbers have no infinity (spec 1.7).
+            ExprKind::Infinity => match expected.map(|t| self.inf.resolve(t)) {
+                Some(Ty::Prim(p)) if p.is_int() || matches!(p, Prim::BigInt) => {
+                    self.error(
+                        e.span,
+                        Code::TypeMismatch,
+                        "`infinity` is a `Float`, and whole numbers have no infinity: for no limit, use an optional and `none` (spec 1.7)",
+                    );
+                    Ty::Error
+                }
+                _ => Ty::Prim(Prim::Float),
+            },
             ExprKind::Str(parts) => {
                 for part in parts {
                     if let StrPart::Expr(x) = part {
@@ -381,6 +393,10 @@ impl Checker<'_> {
                 Ty::Error
             }
             Default => self.check_default(l, r),
+            // `0..infinity` (spec 1.8).
+            Range | RangeInclusive if matches!(r.kind, ExprKind::Infinity) => {
+                self.endless_range(op, l, r)
+            }
             Range | RangeInclusive => {
                 let lt = self.value(l, None);
                 if !self.require_number(l, &lt, true) {

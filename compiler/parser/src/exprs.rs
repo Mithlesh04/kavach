@@ -98,6 +98,25 @@ impl Parser<'_> {
             let chained = last_prec == Some(prec) && prec == COMPARISON;
             last_prec = Some(prec);
             self.bump();
+            // `0..` (spec 1.8): a range always has an end.
+            if prec == RANGE
+                && matches!(
+                    self.kind(),
+                    TokenKind::LBrace
+                        | TokenKind::RParen
+                        | TokenKind::RBracket
+                        | TokenKind::Comma
+                        | TokenKind::Newline
+                        | TokenKind::Eof
+                )
+            {
+                let from = lhs.span.text(self.src);
+                self.error_here(
+                    Code::Syntax,
+                    format!("a range needs an end: write `{from}..infinity` for one that never ends (spec 1.8)"),
+                );
+                break;
+            }
             // `a ?? b ?? c` is `a ?? (b ?? c)` (spec 1.8).
             let rhs = self.binary(if op == BinaryOp::Default {
                 prec

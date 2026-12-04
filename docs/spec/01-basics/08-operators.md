@@ -7,7 +7,7 @@
 | Logic | `and or not` | Words, not symbols, for readability: `!ready`, `&&` and `\|\|` are compile errors that say which word to write |
 | Bits | `& \| ^ << >> ~` | Integers only. `a << n` panics when the result doesn't fit (5.6); both shifts panic when `n` is negative or not less than the type's width in bits. `>>` keeps the sign |
 | Optional | `??` `?.` | See 2.7 |
-| Range | `..` `..=` | `0..10` excludes 10; `0..=10` includes it |
+| Range | `..` `..=` | `0..10` excludes 10; `0..=10` includes it. A range always has an end; `0..infinity` never ends (below) |
 | Index and slice | `x[i]` `x[a:b:step]` `x[#k]` `m[i, j]` | One item, a slice, `k` from the end, one part per dimension (2.19). A program's own types get them through interfaces (2.16) |
 | Assignment | `= += -= *= /= %= **= @= &= \|= ^= <<= >>=` | Assignment is a statement, not an expression. `x op= v` is `x = x op v`, checked as that operator is. `(a, b) = (b, a)` sets several places at once (1.14) |
 
@@ -125,4 +125,15 @@ for _ in 0..200 {
 for i in 0..100 {
     print(Int8(i) * 2)  // error: this always panics: integer overflow: 64 * 2 doesn't fit in Int8
 }
+```
+
+**A range that never ends.** A range always has an end: `0..` is a compile error that says to write `0..infinity`. `a..infinity` counts on from `a`, with no end. It is a range of `Int`s, and only a `for` counts it (4.4). Any other use would build an endless list, so it is a compile error: give the range an end (`0..n`), or number a list's items with `enumerate()` (2.2). `a..=infinity` is a compile error too, as it has no last number to include.
+
+```kavach
+for i in 0..infinity {              // counts until the loop is left (4.4)
+    if i * i > 50 { break }
+}
+for i in 0.. { print(i) }           // error: a range needs an end: write `0..infinity` for one that never ends
+const squares = (0..infinity).map(i => i * i)   // error: a range that never ends is counted only by a `for`
+for i in 1..=infinity { }           // error: `..=infinity` has no last number to include
 ```

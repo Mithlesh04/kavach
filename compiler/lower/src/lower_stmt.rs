@@ -69,6 +69,7 @@ impl<'a> Lowerer<'a> {
                         | ExprKind::Int(_)
                         | ExprKind::Float(_)
                         | ExprKind::Bool(_)
+                        | ExprKind::Infinity
                         | ExprKind::Char(_)
                 ) && matches!(&target.kind, ExprKind::Index { base, .. }
                     if matches!(base.kind, ExprKind::Name(_)));
@@ -288,6 +289,9 @@ impl<'a> Lowerer<'a> {
             ExprKind::Binary(op @ (ast::BinaryOp::Range | ast::BinaryOp::RangeInclusive), lo, hi),
         ) = (&pattern.kind, &iter.kind)
         {
+            if matches!(hi.kind, ExprKind::Infinity) {
+                return self.endless_for(pattern, lo, body, out);
+            }
             let (start, end) = (self.expr(lo)?, self.expr(hi)?);
             let var = self.new_local(start.ty);
             // `for _ in 0..n` counts without binding the round's number.

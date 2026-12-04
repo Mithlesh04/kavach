@@ -111,6 +111,7 @@ impl<'a> Interp<'a> {
             ExprKind::Char(c) => Ok(Value::Char(*c)),
             ExprKind::Bool(b) => Ok(Value::Bool(*b)),
             ExprKind::None => Ok(Value::None),
+            ExprKind::Infinity => Ok(Value::Float(f64::INFINITY)),
             // `sql"…"` (spec 10.15): its tag's record, holding the text.
             ExprKind::Tagged { args, .. } => {
                 // A tag whose checker gave the value (decision 0163).

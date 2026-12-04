@@ -347,7 +347,11 @@ impl Checker<'_> {
 /// them, variants, durations, and constructors of them.
 fn plain(e: &Expr) -> bool {
     match &e.kind {
-        ExprKind::Int(_) | ExprKind::Float(_) | ExprKind::Bool(_) | ExprKind::None => true,
+        ExprKind::Int(_)
+        | ExprKind::Float(_)
+        | ExprKind::Bool(_)
+        | ExprKind::None
+        | ExprKind::Infinity => true,
         ExprKind::Str(_) => text(e).is_some(),
         ExprKind::List(items) => items.iter().all(plain),
         ExprKind::Field { base, .. } => matches!(base.kind, ExprKind::Name(_) | ExprKind::Int(_)),

@@ -277,6 +277,8 @@ pub(crate) struct Checker<'a> {
     pub(crate) literals: Vec<(u32, Ty)>,
     /// Each float literal's span and text, to check it fits its type.
     pub(crate) float_texts: Vec<(Span, String)>,
+    /// The `infinity` of a `for` head's `a..infinity` (`endless.rs`).
+    pub(crate) endless_head: Option<u32>,
     /// Constants typed `BigInt`, with their digits (`constants.rs`).
     pub(crate) big_constants: HashMap<(u32, u32), String>,
     /// Constants with an operator, exactly, for those that turn out to be
@@ -426,6 +428,7 @@ impl<'a> Checker<'a> {
             secret_flow: Default::default(),
             literals: Vec::new(),
             float_texts: Vec::new(),
+            endless_head: None,
             big_constants: HashMap::new(),
             exact_constants: Vec::new(),
             gpu_fns: HashSet::new(),

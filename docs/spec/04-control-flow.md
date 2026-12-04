@@ -145,6 +145,15 @@ for Point(x, y) in points {
 }
 ```
 
+**Counting with no end.** `for i in 0..infinity { … }` counts `0`, `1`, `2`, … until a `break`, `return` or `fail` leaves the loop (1.8). Writing `infinity` says an endless loop is meant, as `while true` does (4.7), so it gets no warning. The count is an `Int`: counting past its largest value panics, as `i + 1` would (5.6). It runs on one core: with `on cores` or `on threads` (4.9) it is a compile error.
+
+```kavach
+for attempt in 1..infinity {
+    if connect() { break }
+    print(`attempt {attempt} failed, trying again`)
+}
+```
+
 ## 4.5 while
 
 ```kavach

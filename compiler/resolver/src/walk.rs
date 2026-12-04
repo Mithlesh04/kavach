@@ -262,6 +262,7 @@ impl Resolver {
             | ExprKind::Char(_)
             | ExprKind::Bool(_)
             | ExprKind::None
+            | ExprKind::Infinity
             | ExprKind::SelfValue
             | ExprKind::It
             | ExprKind::Return(None)

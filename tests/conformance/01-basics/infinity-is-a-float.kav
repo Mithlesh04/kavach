@@ -1,0 +1,15 @@
+// Rule: `infinity` is a `Float`, the same value as `math.inf`; `-infinity` is minus infinity, and they print as `inf` and `-inf`.
+// Spec: 1.7
+// expect output: inf -inf
+// expect output: true true true
+// expect output: true false
+
+use std.math
+
+fn main() {
+    print(`{infinity} {-infinity}`)
+    const big: Float = 1.7976931348623157e308
+    print(`{infinity == math.inf} {infinity > big} {-infinity < -big}`)
+    const far: Float = infinity
+    print(`{far.is_infinite()} {far.is_finite()}`)
+}

@@ -351,6 +351,8 @@ impl Checker<'_> {
                 iter,
                 body,
             } => {
+                // `for i in 0..infinity` (spec 4.4): where it may count.
+                self.endless_head = crate::endless::head(iter).filter(|_| place.is_none());
                 let t = self.value(iter, None);
                 let item = self.item_type(&t, iter);
                 self.bind_sure(pattern, &item);

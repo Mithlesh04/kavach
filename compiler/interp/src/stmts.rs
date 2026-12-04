@@ -162,6 +162,9 @@ impl<'a> Interp<'a> {
         let mut receiver = None;
         let mut reader = None;
         let looped = self.eval(iter)?;
+        // `for i in 0..infinity` (spec 4.4): past the largest `Int` it
+        // overflows, as `i + 1` would.
+        let endless = matches!(looped, Value::Range(_, end, _) if end == crate::ops::ENDLESS);
         // `on threads`: each round a task (`on_threads.rs`).
         if place.is_some_and(|p| p.threads)
             && crate::on_threads::as_tasks(pattern, iter)
@@ -245,6 +248,10 @@ impl<'a> Interp<'a> {
                     self.journaled_sleep(*next, span)?;
                     *next = std::time::Instant::now() + *period;
                 }
+            }
+            if endless && matches!(item, Value::Int(n, _) if n > i128::from(i64::MAX)) {
+                let message = format!("integer overflow: {} + 1 doesn't fit in Int", i64::MAX);
+                return Err(self.panic(message, iter.span));
             }
             self.step(span)?;
             let bound = self.bind_all(pattern, &item)?.unwrap_or_default();

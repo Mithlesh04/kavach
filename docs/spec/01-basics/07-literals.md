@@ -9,6 +9,7 @@
 | String | `"C:\temp\{name}"`: exactly what is written, on one line |
 | Template | `` `Hello, {name}!` ``: fills in `{…}` and reads escapes; the one form for text over lines |
 | Empty optional | `none` |
+| Infinity | `infinity`, `-infinity` (below) |
 
 Number literals take their type from context. `const price: Decimal = 499.99` is an exact decimal, not a float. Without context, integers are `Int` and decimals are `Float`.
 
@@ -60,3 +61,20 @@ const body = `
     `
 // with name "Ana", body is {"name": "Ana", "tags": ["a", "b"]}
 ```
+
+### Infinity
+
+`infinity` is a `Float`: the same value as `math.inf` (14.5). `-infinity` is minus infinity. It prints as `inf`, and `x == infinity` gets no warning about rounding (1.8), as an infinity is exact.
+
+```kavach
+let nearest = infinity
+for d in distances {
+    if d < nearest { nearest = d }
+}
+print(infinity > 1e308)              // true
+print(-infinity)                     // -inf
+let limit: Int = infinity            // error: `infinity` is a `Float`, and whole numbers have no infinity
+```
+
+- Whole numbers have no infinity. "No limit" for a whole number is an optional that is `none` (2.7).
+- As the end of a range, `0..infinity` is a range that never ends, which only a `for` counts (1.8, 4.4).

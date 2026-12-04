@@ -1,0 +1,11 @@
+// Rule: a `for` over a range that never ends counts in `Int`: counting past the largest `Int` panics, as `i + 1` would.
+// Spec: 4.4, 5.6
+// expect output: 9223372036854775806
+// expect output: 9223372036854775807
+// expect panic: integer overflow: 9223372036854775807 + 1 doesn't fit in Int
+
+fn main() {
+    for i in 9223372036854775806..infinity {
+        print(i)
+    }
+}

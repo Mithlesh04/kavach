@@ -265,7 +265,7 @@ keywords! {
     Catch = "catch", Const = "const", Continue = "continue", Deprecated = "deprecated", Else = "else",
     Ensure = "ensure", Example = "example", Extend = "extend", Extern = "extern",
     Fail = "fail", False = "false", Fn = "fn", For = "for", If = "if", In = "in",
-    Interface = "interface", Invariant = "invariant", Let = "let",
+    Infinity = "infinity", Interface = "interface", Invariant = "invariant", Let = "let",
     Match = "match", None = "none", Not = "not", Or = "or",
     Pub = "pub", Require = "require", Return = "return", Secret = "secret",
     SelfValue = "self", Spawn = "spawn", True = "true", Try = "try",

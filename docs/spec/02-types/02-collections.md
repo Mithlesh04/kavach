@@ -162,7 +162,7 @@ let log = ["start"]
 log += ["step 1", "step 2"]    // log is now ["start", "step 1", "step 2"]
 ```
 
-A range (`a..b`, `a..=b`, 1.8) has the methods of a list that read it, as the list of its numbers in order would give them: `(1..=3).map(i => i * i)` is `[1, 4, 9]`, and `(0..n).sum(i => i)` adds `0` to `n - 1`. `to_list()` gives that list. Methods that change a list (`push`, `pop`) are not a range's.
+A range (`a..b`, `a..=b`, 1.8) has the methods of a list that read it, as the list of its numbers in order would give them: `(1..=3).map(i => i * i)` is `[1, 4, 9]`, and `(0..n).sum(i => i)` adds `0` to `n - 1`. `to_list()` gives that list. Methods that change a list (`push`, `pop`) are not a range's. A range that never ends (`0..infinity`) has none of them: only a `for` counts it (1.8).
 
 ```kavach
 const squares = (1..=4).map(i => i * i)         // [1, 4, 9, 16]

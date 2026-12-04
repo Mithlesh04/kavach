@@ -107,6 +107,7 @@ fn same_anywhere(e: &Expr) -> bool {
         | ExprKind::Char(_)
         | ExprKind::Bool(_)
         | ExprKind::None
+        | ExprKind::Infinity
         | ExprKind::Name(_)
         | ExprKind::SelfValue
         | ExprKind::It

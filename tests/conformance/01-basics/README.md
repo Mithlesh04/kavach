@@ -196,3 +196,8 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.10 | [print-with-no-values-writes-an-empty-line.kav](print-with-no-values-writes-an-empty-line.kav) | `print()` writes an empty line. | runs |
 | 1.10 | [print-writes-text-among-values-as-it-is.kav](print-writes-text-among-values-as-it-is.kav) | Among several values, text is written as it is, while text inside a collection is quoted. | runs |
 | 1.8 | [a-small-overflow-has-two-ways-out.kav](a-small-overflow-has-two-ways-out.kav) | Arithmetic keeps its operands' type; for a wider result, widen the operands first, or wrap on purpose. | runs |
+| 1.7 | [infinity-is-a-float.kav](infinity-is-a-float.kav) | `infinity` is a `Float`, the same value as `math.inf`; `-infinity` is minus infinity, and they print as `inf` and `-inf`. | runs |
+| 1.7 | [a-whole-number-has-no-infinity.kav](a-whole-number-has-no-infinity.kav) | Whole numbers have no infinity: `infinity` given as an `Int` is a compile error. | compile error |
+| 1.8 | [a-range-needs-an-end.kav](a-range-needs-an-end.kav) | A range always has an end: `0..` is a compile error that says to write `0..infinity`. | compile error |
+| 1.8 | [a-range-that-never-ends-is-not-a-list.kav](a-range-that-never-ends-is-not-a-list.kav) | A range that never ends is counted only by a `for`: any other use, which would build an endless list, is a compile error. | compile error |
+| 1.8 | [a-range-to-infinity-has-no-last-number.kav](a-range-to-infinity-has-no-last-number.kav) | `a..=infinity` is a compile error: it has no last number to include. | compile error |

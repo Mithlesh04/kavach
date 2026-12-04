@@ -1,0 +1,9 @@
+// Rule: a range always has an end: `0..` is a compile error that says to write `0..infinity`.
+// Spec: 1.8
+// expect compile error
+
+fn main() {
+    for i in 0.. {    // error: a range needs an end: write `0..infinity`
+        print(i)
+    }
+}

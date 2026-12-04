@@ -117,6 +117,9 @@ const ok = true or none
 //              ^^ keyword.operator.wordlike.kavach
 //                 ^^^^ constant.language.kavach
 
+const far = infinity
+//          ^^^^^^^^ constant.language.kavach
+
 if not done and count >= 3 {
 // <-- keyword.control.kavach
 // ^^^ keyword.operator.wordlike.kavach

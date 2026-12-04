@@ -72,6 +72,7 @@ impl Checker<'_> {
             | ExprKind::Char(_)
             | ExprKind::Bool(_)
             | ExprKind::None
+            | ExprKind::Infinity
             | ExprKind::SelfValue
             | ExprKind::It => false,
             ExprKind::Str(parts) => parts.iter().any(|p| matches!(p, StrPart::Expr(_))),
