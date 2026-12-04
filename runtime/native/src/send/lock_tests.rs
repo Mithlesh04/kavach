@@ -6,7 +6,8 @@
 //! with no cell left on a thread's list, and a panic lets go only of the
 //! locks its own task still holds, whatever other cores do meanwhile.
 
-use super::{SharedCell, UPDATING, let_go_after_panic, let_go_for_update, take_for_update};
+use super::SharedCell;
+use super::update::{UPDATING, let_go_after_panic, let_go_for_update, take_for_update};
 use crate::rt_tasks::{ME, TASK};
 use std::cell::Cell;
 use std::sync::Arc;

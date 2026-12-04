@@ -192,7 +192,7 @@ fn a_shared_made_on_many_cores_holds_a_copy_of_its_value() {
     );
     // The maker keeps its own hold, as a variable would.
     crate::heap::retain(value as i64);
-    let shared = super::new_shared_on(true, value, SHARED_CMD, 0);
+    let shared = super::shared::new_shared_on(true, value, SHARED_CMD, 0);
     let held = super::with_shared_value(shared, |v| v).expect("a Shared");
     let mut objects = (Vec::new(), Vec::new());
     same(value, held, CMD, &mut objects);
