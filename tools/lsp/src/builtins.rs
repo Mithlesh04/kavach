@@ -80,7 +80,7 @@ pub(crate) fn functions(module: &str) -> Vec<Value> {
 
 /// The catalog's name for the type of a receiver, as the checker looks
 /// methods up.
-fn head(ty: &Ty) -> Option<&'static str> {
+pub(crate) fn head(ty: &Ty) -> Option<&'static str> {
     Some(match ty {
         Ty::Prim(p) => p.name(),
         Ty::List(_) => "List",

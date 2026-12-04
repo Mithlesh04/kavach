@@ -177,7 +177,17 @@ fn members(c: &Compiled, path: &str, end: usize) -> Vec<Value> {
     };
     let Ty::Adt(def, _) = ty else {
         let methods = kavach_checker::builtin_methods(ty, &c.resolution);
-        return methods.into_iter().map(|m| item(m, METHOD)).collect();
+        let head = crate::builtins::head(ty);
+        return (methods.into_iter())
+            .map(|m| {
+                let mut i = item(m, METHOD);
+                let found = head.and_then(|h| kavach_kir::catalog::builtin(h, m));
+                if let Some(b) = found {
+                    i["detail"] = crate::builtins::signature(b).into();
+                }
+                i
+            })
+            .collect();
     };
     let mut out: Vec<Value> = c
         .field_types
@@ -217,6 +227,10 @@ fn members(c: &Compiled, path: &str, end: usize) -> Vec<Value> {
                 let end = f.body.as_ref().map_or(m.span.end, |b| b.span.start);
                 let sig = &sig[..(end - f.name.span.start) as usize];
                 i["detail"] = sig.split_whitespace().collect::<Vec<_>>().join(" ").into();
+                if !m.docs.is_empty() {
+                    let docs = m.docs.join("\n");
+                    i["documentation"] = json!({"kind": "markdown", "value": docs});
+                }
                 out.push(i);
             }
         }

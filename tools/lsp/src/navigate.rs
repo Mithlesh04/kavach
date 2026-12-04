@@ -76,7 +76,8 @@ pub(crate) fn def_at(c: &Compiled, at: u32) -> Option<(DefId, u32)> {
 
 /// `textDocument/definition`: where the name under the cursor is
 /// declared. A module goes to its file; a folder in a `use` path, to
-/// every module in it. Nothing for built-ins and the standard library.
+/// every module in it. The standard library's files are opened from
+/// disk (`std_file`). Nothing for built-ins.
 pub fn definition(c: &Compiled, path: &str, text: &str, at: &Value) -> Vec<Place> {
     let Some(at) = global(c, path, text, at) else {
         return Vec::new();
@@ -95,17 +96,65 @@ pub fn definition(c: &Compiled, path: &str, text: &str, at: &Value) -> Vec<Place
     let Some(span) = res.defs[def].span else {
         return Vec::new();
     };
-    place(c, span.start, span.end).into_iter().collect()
+    let found = place(c, span.start, span.end);
+    found
+        .and_then(|(file, range)| Some((on_disk(c, &file)?, range)))
+        .into_iter()
+        .collect()
 }
 
-/// The start of a module's file; `None` for the standard library's.
-fn module_file(c: &Compiled, m: &Module) -> Option<Place> {
-    if m.name.starts_with("std.") {
-        return None;
+/// A file of the program as a path on disk: a standard library file,
+/// which the compiler names `std/time.kav`, by `std_file`.
+fn on_disk(c: &Compiled, file: &str) -> Option<String> {
+    match file.starts_with("std/") {
+        true => std_file(c, file),
+        false => Some(file.to_string()),
     }
+}
+
+/// Standard library file `std/time.kav` on disk: the repository's
+/// `stdlib/time/time.kav` when this server was built from a checkout
+/// that holds it unchanged; else the text the compiler holds, written
+/// once, read-only, to the temp folder.
+fn std_file(c: &Compiled, file: &str) -> Option<String> {
+    let start = c.files.iter().find(|f| f.path == file)?.start;
+    let (text, _) = file_text(c, start);
+    let plain = |t: &str| t.replace("\r\n", "\n").trim_end().to_string();
+    let rel = file.strip_prefix("std/")?;
+    let (folder, name) = match rel.split_once('/') {
+        Some((folder, _)) => (folder, &rel[folder.len() + 1..]),
+        None => (rel.trim_end_matches(".kav"), rel),
+    };
+    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .ancestors()
+        .nth(2)?;
+    let checkout = repo.join("stdlib").join(folder).join(name);
+    if std::fs::read_to_string(&checkout).is_ok_and(|t| plain(&t) == plain(text)) {
+        return Some(checkout.to_string_lossy().into_owned());
+    }
+    use std::hash::{Hash, Hasher};
+    let mut hash = std::collections::hash_map::DefaultHasher::new();
+    text.hash(&mut hash);
+    let dir = std::env::temp_dir().join(format!("kavach-std-{:x}", hash.finish()));
+    let copy = dir.join(file);
+    if !copy.exists() {
+        std::fs::create_dir_all(copy.parent()?).ok()?;
+        std::fs::write(&copy, text).ok()?;
+        let mut read_only = std::fs::metadata(&copy).ok()?.permissions();
+        read_only.set_readonly(true);
+        std::fs::set_permissions(&copy, read_only).ok()?;
+    }
+    Some(copy.to_string_lossy().into_owned())
+}
+
+/// The start of a module's file.
+fn module_file(c: &Compiled, m: &Module) -> Option<Place> {
     let file = c.files.iter().find(|f| f.start == m.start)?;
     let start = json!({"line": 0, "character": 0});
-    Some((file.path.clone(), json!({"start": start, "end": start})))
+    Some((
+        on_disk(c, &file.path)?,
+        json!({"start": start, "end": start}),
+    ))
 }
 
 /// Byte `at` is in a `use` path: the module a part names, or the modules
@@ -123,9 +172,6 @@ fn use_path(c: &Compiled, at: u32) -> Option<Vec<Place>> {
         else {
             continue;
         };
-        if segs[0].name == "std" {
-            return Some(Vec::new());
-        }
         let name: Vec<&str> = segs[..=i].iter().map(|s| s.name.as_str()).collect();
         let name = name.join(".");
         let modules = &c.resolution.modules;

@@ -120,7 +120,8 @@ fn modules_folders_and_embedded_files_open() {
         ]
     );
     assert_eq!(found[2]["uri"], p.uri("src/orders.kav"));
-    assert_eq!(found[3], Value::Null, "the standard library has no file");
+    let std = found[3]["uri"].as_str().unwrap_or("");
+    assert!(std.ends_with("/stdlib/math/math.kav"), "{}", found[3]);
     let assets = Project::new(
         "embed",
         &[
@@ -175,7 +176,7 @@ fn hover_shows_the_declaration_docs_and_facts() {
     );
     let names = text(2);
     assert!(
-        names.contains("freed at line 10 (end of the block)"),
+        names.contains("freed after its last use (line 9)"),
         "{names}"
     );
 }
@@ -232,6 +233,30 @@ fn completion_offers_modules_their_names_and_imports() {
     let edit = &rate["additionalTextEdits"][0];
     assert_eq!(edit["newText"], "use billing.tax.{rate}\n");
     assert_eq!(edit["range"]["start"], json!({"line": 3, "character": 0}));
+}
+
+/// After a `.`, a method shows its signature and `///` docs; a built-in
+/// method, its signature from the catalog.
+#[test]
+fn completion_after_a_dot_shows_a_methods_docs() {
+    const MAIN: &str = "type Order {\n    id: Int\n\n    /// What the order is called.\n    fn label(self) -> String {\n        \"order\"\n    }\n}\n\nfn main() {\n    const order = Order(id: 1)\n    const name = \"a\"\n    print(order.)\n}\n";
+    let p = Project::new("dot-docs", &[("src/main.kav", MAIN)]);
+    let complete = |text: &str, character: u64| {
+        let found = p.ask(
+            "src/main.kav",
+            text,
+            &[("textDocument/completion", at(12, character))],
+        );
+        found[0]["items"].as_array().unwrap().clone()
+    };
+    let methods = complete(MAIN, 16);
+    let label = methods.iter().find(|i| i["label"] == "label").unwrap();
+    assert_eq!(label["detail"], "label(self) -> String");
+    assert_eq!(label["documentation"]["value"], "What the order is called.");
+    let text = MAIN.replace("print(order.)", "print(name.)");
+    let methods = complete(&text, 15);
+    let upper = methods.iter().find(|i| i["label"] == "upper").unwrap();
+    assert_eq!(upper["detail"], "String.upper() -> String");
 }
 
 #[test]

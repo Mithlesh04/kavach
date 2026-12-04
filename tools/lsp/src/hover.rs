@@ -163,13 +163,9 @@ fn variable(c: &Compiled, def: DefId, start: u32) -> Option<Vec<String>> {
         }
         let plain =
             matches!(inner, Ty::Prim(p) if !matches!(p, Prim::String | Prim::Bytes | Prim::BigInt));
-        if let (false, Some(line)) = (plain, scope_end(c, span.start)) {
-            let mut freed =
-                format!("freed at line {line} (end of the block), unless returned or kept");
-            if matches!(inner, Ty::Adt(t, _) if c.drop_types.contains(t)) {
-                freed.push_str("; its `drop` runs there");
-            }
-            facts.push(freed);
+        if !plain {
+            let drops = matches!(inner, Ty::Adt(t, _) if c.drop_types.contains(t));
+            facts.extend(crate::freed::freed(c, def, span.start, drops));
         }
     }
     Some(vec![
@@ -180,32 +176,6 @@ fn variable(c: &Compiled, def: DefId, start: u32) -> Option<Vec<String>> {
 }
 
 const NEVER_CHANGES: &str = "it never changes; `unfreeze()` gives a copy that can";
-
-/// The line a variable declared at byte `at` goes out of scope: the end
-/// of the block holding a `let` or `const`; of the block a `for` or an
-/// `if let` opens. Read from the indentation, which `kavach fmt` keeps.
-fn scope_end(c: &Compiled, at: u32) -> Option<usize> {
-    let (text, from) = file_text(c, at);
-    let at = (at - from) as usize;
-    let line_start = text[..at].rfind('\n').map_or(0, |i| i + 1);
-    let line = text[line_start..].lines().next()?;
-    let indent = |l: &str| l.len() - l.trim_start().len();
-    let own = indent(line);
-    let first = line.trim_start();
-    let statement = first.starts_with("let ") || first.starts_with("const ");
-    let opens = !statement && line.trim_end().ends_with('{');
-    let mut n = text[..line_start].matches('\n').count() + 1;
-    for l in text[line_start..].lines().skip(1) {
-        n += 1;
-        if l.trim().is_empty() {
-            continue;
-        }
-        if indent(l) < own || (opens && indent(l) == own) {
-            return Some(n);
-        }
-    }
-    None
-}
 
 /// The line of the `.freeze()` in the declaration of a variable at byte
 /// `at`.

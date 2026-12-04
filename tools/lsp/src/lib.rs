@@ -17,6 +17,7 @@ mod decl;
 mod deprecated;
 mod diagnostics;
 mod fixes;
+mod freed;
 mod hover;
 mod imports;
 mod names;
