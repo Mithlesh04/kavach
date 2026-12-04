@@ -1,0 +1,30 @@
+// Rule: A type that implements `BitXor`, `Shl` or `Shr` gets `^`, `<<` or `>>`, which call its `bit_xor`, `shl` or `shr`; `x ^= v`, `x <<= n` and `x >>= n` are `x = x ^ v`, `x = x << n` and `x = x >> n`.
+// Spec: 2.16
+// expect output: Bits(v: 6)
+// expect output: Bits(v: 20)
+// expect output: Bits(v: 2)
+// expect output: Bits(v: 24)
+// expect output: Bits(v: 6)
+// expect output: Bits(v: 5)
+
+type Bits: BitXor, Shl<Int>, Shr<Int> {
+    v: Int
+
+    fn bit_xor(self, other: Bits) -> Bits { Bits(v: self.v ^ other.v) }
+    fn shl(self, other: Int) -> Bits { Bits(v: self.v << other) }
+    fn shr(self, other: Int) -> Bits { Bits(v: self.v >> other) }
+}
+
+fn main() {
+    const a = Bits(v: 5)
+    print(a ^ Bits(v: 3))
+    print(a << 2)
+    print(a >> 1)
+    let b = a ^ Bits(v: 3)
+    b <<= 2
+    print(b)
+    b >>= 2
+    print(b)
+    b ^= Bits(v: 3)
+    print(b)
+}

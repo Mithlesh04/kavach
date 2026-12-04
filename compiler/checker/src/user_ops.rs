@@ -4,10 +4,10 @@
 
 //! Operators for a program's own types (spec 2.16, decision 0109): a type
 //! that implements `Add`, `Sub`, `Mul`, `Div`, `Rem`, `Pow`, `Neg`,
-//! `MatMul`, `Comparable`, `Compare`, `BitAnd`, `BitOr` or `BitNot` gets
-//! the operator, which calls its
-//! method. Each use is noted, and the driver turns it into that method
-//! call. An interface implemented more than once is `op_impls.rs`'s.
+//! `MatMul`, `Comparable`, `Compare`, `BitAnd`, `BitOr`, `BitNot`,
+//! `BitXor`, `Shl` or `Shr` gets the operator, which calls its method.
+//! Each use is noted, and the driver turns it into that method call. An
+//! interface implemented more than once is `op_impls.rs`'s.
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
@@ -33,6 +33,9 @@ const OPERATORS: &[(&str, &str)] = &[
     ("BitAnd", "bit_and"),
     ("BitOr", "bit_or"),
     ("BitNot", "bit_not"),
+    ("BitXor", "bit_xor"),
+    ("Shl", "shl"),
+    ("Shr", "shr"),
 ];
 
 /// The method of `Compare` (spec 2.16) for a comparison.
@@ -59,6 +62,9 @@ fn method_of(op: BinaryOp) -> Option<&'static str> {
         MatMul => "matmul",
         BitAnd => "bit_and",
         BitOr => "bit_or",
+        BitXor => "bit_xor",
+        Shl => "shl",
+        Shr => "shr",
         Lt | Le | Gt | Ge => "compare",
         _ => return None,
     })

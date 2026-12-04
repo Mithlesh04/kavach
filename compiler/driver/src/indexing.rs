@@ -6,13 +6,14 @@
 //! they stand for (spec 2.16), once the checker has typed them
 //! (`compiler/checker/src/user_index.rs`): `x[k]` is `x.index(k)`,
 //! `x[#k]` is `x.index(x.len() - k)`, `x[a:b:step]` is
-//! `x.slice(Part(start: a, end: b, step: step))`, and `x[k] = v` is
-//! `x = x.index_set(k, v)`. A type with a key of any length gets a list
-//! of `Part`s: `t[1, #1]` is `t.index([Part(start: 1, single: true),
-//! Part(start: 1, start_from_end: true, single: true)])`. A method
-//! written more than once is called by the name the checker chose. So
-//! the interpreter and native code run them as any method call. The
-//! nodes made here get their types too.
+//! `x.slice(Part(start: a, end: b, step: step))`, `x[k] = v` is
+//! `x = x.index_set(k, v)`, and `x[#k] = v` is
+//! `x = x.index_set(x.len() - k, v)`. A type with a key of any length
+//! gets a list of `Part`s: `t[1, #1]` is `t.index([Part(start: 1,
+//! single: true), Part(start: 1, start_from_end: true, single: true)])`.
+//! A method written more than once is called by the name the checker
+//! chose. So the interpreter and native code run them as any method
+//! call. The nodes made here get their types too.
 
 use kavach_ast::visit::{VisitMut, walk_expr, walk_stmt};
 use kavach_ast::*;
@@ -160,6 +161,21 @@ impl Calls<'_> {
         }
     }
 
+    /// `x.len() - k`, the place `#k` names in `base` (spec 2.16): the
+    /// subtraction has the span of `#k`, and `x.len()` that span the other
+    /// way round.
+    fn counted_from_end(&mut self, base: &Expr, k: Box<Expr>, at: Span) -> Expr {
+        let back = Span::new(at.end as usize, at.start as usize);
+        let int = Ty::Prim(Prim::Int);
+        self.made.insert(key(back), int.clone());
+        self.made.insert(key(at), int);
+        let len = method_call(base.clone(), "len", Vec::new(), back);
+        Expr {
+            kind: ExprKind::Binary(BinaryOp::Sub, Box::new(len), k),
+            span: at,
+        }
+    }
+
     /// The method a use calls: the one the checker chose, or `method`.
     fn name_at(&self, at: (u32, u32), method: &'static str) -> String {
         (self.checked.chosen.get(&at).cloned()).unwrap_or_else(|| method.to_string())
@@ -231,18 +247,9 @@ impl VisitMut for Calls<'_> {
             return;
         };
         *e = match (note, index.kind) {
-            // `x[#k]`: `x.index(x.len() - k)`; `x - k` has the span of
-            // `#k`, and `x.len()` that span the other way round.
+            // `x[#k]`: `x.index(x.len() - k)`.
             ("index#", ExprKind::FromEnd(k)) => {
-                let back = Span::new(index.span.end as usize, index.span.start as usize);
-                let int = Ty::Prim(Prim::Int);
-                self.made.insert(key(back), int.clone());
-                self.made.insert(key(index.span), int);
-                let len = method_call((*base).clone(), "len", Vec::new(), back);
-                let at = Expr {
-                    kind: ExprKind::Binary(BinaryOp::Sub, Box::new(len), k),
-                    span: index.span,
-                };
+                let at = self.counted_from_end(&base, k, index.span);
                 method_call(*base, "index", vec![at], span)
             }
             (_, kind) => {
@@ -275,12 +282,12 @@ impl VisitMut for Calls<'_> {
             return;
         };
         let at = (base.span.start, index.span.end);
-        let listed = match self.checked.user_index.get(&at) {
-            Some(&"set") => false,
-            Some(&"set[]") => true,
+        let note = match self.checked.user_index.get(&at) {
+            Some(&n @ ("set" | "set#" | "set[]")) => n,
             _ => return,
         };
-        // `x[k] = v` is `x = x.index_set(k, v)`.
+        // `x[k] = v` is `x = x.index_set(k, v)`, and `x[#k] = v` is
+        // `x = x.index_set(x.len() - k, v)`.
         let span = Span::new(target.span.start as usize, value.span.end as usize);
         if let Some(t) = self
             .checked
@@ -306,10 +313,16 @@ impl VisitMut for Calls<'_> {
                 span,
             },
         );
-        let k = if listed {
-            self.list_of(*index)
-        } else {
-            self.key_of(*index)
+        let k = match (note, index.kind) {
+            ("set#", ExprKind::FromEnd(k)) => self.counted_from_end(&base, k, index.span),
+            ("set[]", kind) => self.list_of(Expr {
+                kind,
+                span: index.span,
+            }),
+            (_, kind) => self.key_of(Expr {
+                kind,
+                span: index.span,
+            }),
         };
         let method = self.name_at(at, "index_set");
         *value = method_call((*base).clone(), &method, vec![k, v], span);

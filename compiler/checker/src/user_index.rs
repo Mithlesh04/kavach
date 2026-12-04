@@ -16,6 +16,7 @@
 //!   tuple of `Part`s;
 //! - `"set"`: `x[k] = v` is `x = x.index_set(k, v)`, and `x[a:b] = v`
 //!   is `x = x.index_set(Part(…), v)`;
+//! - `"set#"`: `x[#k] = v` is `x = x.index_set(x.len() - k, v)`;
 //! - `"set?"`: a read of a type with `IndexSet` but no `Index`, an error
 //!   unless it is the target of `=`.
 //! - `"slice?"`: a slice of a type with `IndexSet` but no `Slice`, the
@@ -345,14 +346,6 @@ impl Checker<'_> {
             );
             return true;
         };
-        if matches!(index.kind, ExprKind::FromEnd(_)) {
-            self.error(
-                target.span,
-                Code::TypeMismatch,
-                "`IndexSet` sets one key: `#k` of a program's own type can't be set (spec 2.16)",
-            );
-            return true;
-        }
         // `x[a:b] = v`: `index_set` with the slice's key (spec 2.16).
         if matches!(note, "slice" | "slice?") {
             if op != AssignOp::Set {
@@ -388,7 +381,12 @@ impl Checker<'_> {
             self.inf.subst(&set_key, &subst),
             self.inf.subst(&want, &subst),
         );
-        if let Some(got) = self.type_at(index.span) {
+        // `x[#k] = v`: the key is `x.len() - k`, an `Int` (`own_index`
+        // checked `k` and `len`).
+        let from_end = matches!(index.kind, ExprKind::FromEnd(_));
+        if from_end {
+            self.key_fits(index, &INT, &set_key);
+        } else if let Some(got) = self.type_at(index.span) {
             self.key_fits(index, &got, &set_key);
         }
         if op != AssignOp::Set {
@@ -396,7 +394,8 @@ impl Checker<'_> {
         }
         self.check_expect(value, &want);
         self.check_read_only_target(target, "assigned");
-        self.user_index.insert(key, "set");
+        self.user_index
+            .insert(key, if from_end { "set#" } else { "set" });
         true
     }
 

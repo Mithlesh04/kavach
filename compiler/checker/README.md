@@ -120,7 +120,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/gpu.rs` | `gpu fn` (spec 15.1): its signature, its number literals, no recursion, and which `map`s may run on the GPU |
 | `src/gpu_draw.rs` | `gpu vertex fn` and `gpu fragment fn`, `gpu.pipeline` typed `Pipeline<V, I, S, T>` with `depth:`, textures in fragment fns, and `frame.draw`'s arguments (spec 15.3) |
 | `src/gpu_choice.rs` | Choosing a GPU (spec 15.6): the `GpuDevice` given to `gpu.on` and `on:`, and the `map`s of a `gpu(n) fn`, each needing `uses Gpu` |
-| `src/user_ops.rs` | Operators for a program's own types through `Add`, `Sub`, `Mul`, `Div`, `Rem`, `Pow`, `Neg`, `MatMul`, `Comparable`, `Compare`, `BitAnd`, `BitOr` and `BitNot` (spec 2.16) |
+| `src/user_ops.rs` | Operators for a program's own types through `Add`, `Sub`, `Mul`, `Div`, `Rem`, `Pow`, `Neg`, `MatMul`, `Comparable`, `Compare`, `BitAnd`, `BitOr`, `BitNot`, `BitXor`, `Shl` and `Shr` (spec 2.16) |
 | `src/op_bounds.rs` | Operator bounds (spec 2.16, 2.9, decision 0115): `T: Add` lets generic code write `a + b` |
 | `src/op_impls.rs` | An operator or indexing interface implemented more than once (spec 2.16, decision 0136): which method each use chooses |
 | `src/conform.rs` | A type that says it implements an interface has each of its methods, with the same parameters, `inout`s, errors and types (spec 2.8) |

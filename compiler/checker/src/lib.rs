@@ -243,8 +243,8 @@ pub struct Checked {
     pub user_negs: HashSet<(u32, u32)>,
     pub user_assigns: HashMap<(u32, u32), &'static str>,
     /// Indexing and slicing on a program's own types (spec 2.16), by
-    /// `(base start, index end)`: `"index"`, `"index#"`, `"slice"` or
-    /// `"set"` (`user_index.rs`).
+    /// `(base start, index end)`: `"index"`, `"index#"`, `"slice"`,
+    /// `"set"` or `"set#"`, among others (`user_index.rs`).
     pub user_index: HashMap<(u32, u32), &'static str>,
     /// `t["name"]` on a table (spec 14.34), by `(base start, index end)`:
     /// the column's name, the row type and the field's type.
