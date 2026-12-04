@@ -304,6 +304,15 @@ export const moduleConstDoc: LessonDoc = {
         So a script&apos;s first line, <C>const text = try fs.read_text(path)</C>, works as it reads, and a program
         with <C>fn main</C> has one kind of top-level <C>const</C> only.
       </P>
+      <H2>No shared state</H2>
+      <P>
+        A module constant can&apos;t hold a <Link href="/docs/memory/shared-state/">Shared</Link>, a task, a channel or
+        a value whose type has a <C>Drop</C>, anywhere inside it. A constant is one value that never changes, so it
+        must not hide state the whole program shares, or something that runs or must be cleaned up:
+      </P>
+      <Ex name="variables/module-const-shared.fails" />
+      <P>Create it in <C>main</C> instead, and pass it to the functions that use it:</P>
+      <Ex name="variables/module-const-shared" />
       <H2>Names</H2>
       <P>
         A constant is named in <C>snake_case</C>, like any value. Some languages write constants in capitals; in Kavach a
@@ -322,6 +331,8 @@ export const moduleConstDoc: LessonDoc = {
         <SrcRef file="tests/conformance/01-basics/module-constant-panics-before-main.kav" label="a panic first, tested" />
         <SrcRef file="tests/conformance/01-basics/statements-outside-main-are-an-error.kav" label="nothing else outside main, tested" />
         <SrcRef file="tests/conformance/01-basics/capital-names-in-a-const-are-variants.kav" label="capitals, tested" />
+        <SrcRef file="tests/conformance/01-basics/module-constants-cannot-hold-shared.kav" label="no Shared, tested" />
+        <SrcRef file="tests/conformance/01-basics/module-constants-cannot-hold-state-inside.kav" label="nothing inside either, tested" />
       </div>
     </>
   ),

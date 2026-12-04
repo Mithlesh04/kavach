@@ -1,0 +1,1 @@
+error: `visits` is a module constant, one value for the whole program, so it can't hold a `Shared` (spec 1.13): create it in `main` and pass it to the functions that use it

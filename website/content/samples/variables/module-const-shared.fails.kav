@@ -1,0 +1,10 @@
+const visits = Shared(0)
+
+fn visit() {
+    visits.update(n => n + 1)
+}
+
+fn main() {
+    visit()
+    print(visits.get())
+}

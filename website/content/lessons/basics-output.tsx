@@ -85,12 +85,14 @@ export const printDoc: LessonDoc = {
         in a buffer of their own before writing it. Native code on one core writes each piece as it comes, into the
         standard output&apos;s own buffer, which holds the bytes until the newline. With one core, no other task&apos;s
         output can land in the middle, so the result is the same. When a value of the line has to wait, for a
-        task for example, the compiler works out every value first, so a line never stops half way.
+        task for example, or calls a function that prints lines of its own, the compiler works out every value
+        first. So a line never stops half way, and <C>print(`got {"{note(1)}"}`)</C> prints <C>note</C>&apos;s
+        lines before <C>got</C>, as in the interpreter.
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="compiler/interp/src/tasks.rs" line={424} symbol="flush" />
         <SrcRef file="runtime/native/src/rt.rs" line={279} symbol="kv_print_end" />
-        <SrcRef file="compiler/passes/src/whole_lines.rs" line={18} symbol="print_whole_lines" />
+        <SrcRef file="compiler/passes/src/whole_lines.rs" line={83} symbol="print_whole_lines" />
       </div>
     </>
   ),

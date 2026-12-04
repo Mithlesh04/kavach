@@ -135,6 +135,11 @@ export const gpuSumsDoc: LessonDoc = {
           Only the moment of a panic shows. If a statement overflows, the code after it in the loop, and later rounds,
           may have run by then, as for a <C>map</C> that doesn&apos;t wait.
         </li>
+        <li>
+          A panic that stops the task, or an agent&apos;s handler, lets go of the rounds still under way, with{" "}
+          <Link href="/docs/errors/panics/containing-a-panic/#what-a-panic-lets-go-of">the rest of what the loop held</Link>:
+          their statements never run.
+        </li>
         <li>Plain <C>kavach run</C> doesn&apos;t use the GPU, so its loops run as written, with the same answers.</li>
       </ul>
       <H2>Which loops wait</H2>

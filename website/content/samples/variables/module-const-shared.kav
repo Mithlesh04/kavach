@@ -1,0 +1,10 @@
+fn visit(hits: Shared<Int>) {
+    hits.update(n => n + 1)
+}
+
+fn main() {
+    const hits = Shared(0)
+    visit(hits)
+    visit(hits)
+    print(hits.get())
+}

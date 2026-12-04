@@ -136,8 +136,15 @@ export const httpCallDoc: LessonDoc = {
         <li>It fails as soon as that is known: a <C>content-length</C> that is too large fails before the body is read; a body without one fails once more than the limit has come.</li>
         <li>A chunked body counts as it comes, chunk sizes included.</li>
         <li>The connection is closed, so a session&apos;s next request fails.</li>
+        <li>
+          An HTTP/2 answer is held to both. Its headers count as HTTP/1.1 would write them, so a short header block that
+          names one long entry of HTTP/2&apos;s header table many times is refused too.
+        </li>
         <li>An HTTP/3 answer (<C>http.get3</C>) is held to both, each frame counted by the length it declares as soon as that has come.</li>
-        <li>Not yet held: an HTTP/2 answer&apos;s headers (its body is), and WebSockets.</li>
+        <li>
+          <C>http.websocket_connect</C> holds the server&apos;s answer to the default <C>max_header_bytes</C>, and each
+          message it receives to the default <C>max_body_bytes</C>.
+        </li>
       </ul>
       <H2>How long a body is</H2>
       <P>

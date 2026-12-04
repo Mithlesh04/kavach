@@ -2,7 +2,7 @@ import Link from "next/link";
 import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
-import { Ex, Files, H2, Note, P } from "./parts";
+import { Ex, Files, H2, P } from "./parts";
 
 // ---------- Frozen Values ----------
 //
@@ -132,13 +132,12 @@ export const frozenKeyDoc: LessonDoc = {
         <li>A type that is <C>pub</C> but has a private field can&apos;t be made outside its module either, so it seals too.</li>
         <li>A sealed value carries its key while the program runs. A value frozen without a key is the plain value, and freezing and unfreezing it costs nothing.</li>
       </ul>
-      <Note>
-        For now, the key shows where the program can&apos;t see the sealed type. <C>print(s)</C> shows <C>[1, 2]</C>,
-        but in a generic function, inside a list or a record, and in JSON, the value and its key show together:{" "}
-        <C>print([s])</C> shows <C>[([1, 2], Key(n: 1))]</C>, and <C>json.stringify(s)</C> gives{" "}
-        <C>[[1,2],{`{"n":1}`}]</C>. <C>==</C> there compares the keys too. The spec records this as a gap, so
-        don&apos;t print or send a sealed value whose key is a secret.
-      </Note>
+      <P>
+        The key never shows. A sealed value prints, turns into text, compares, hashes and encodes to JSON as its{" "}
+        <C>T</C>, everywhere: in generic code, inside a list, a record or a dict, and in JSON. Only{" "}
+        <C>unfreeze(key: …)</C> reads the key:
+      </P>
+      <Ex name="frozen/key-never-shows" />
       <H2>A wrong key</H2>
       <P>
         <strong>While compiling, by its type.</strong> When the key&apos;s type is private to its module, code in any
@@ -166,7 +165,12 @@ export const frozenKeyDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/a-wrong-key-panics.kav`} label="a wrong key, tested" />
         <SrcRef file={`${TESTS}/a-match-reads-a-frozen-union.kav`} label="match, tested" />
         <SrcRef file={SPEC} label="spec 2.20 · sealed with a key" />
-        <SrcRef file={SPEC} line={139} label="open question · where the key shows" />
+        <SrcRef file="docs/decisions/0169-sealed-values-as-a-record.md" label="decision 0169 · the key never shows" />
+        <SrcRef file={`${TESTS}/a-sealed-value-prints-as-its-value-in-generic-code.kav`} label="generic code, tested" />
+        <SrcRef file={`${TESTS}/a-sealed-value-inside-other-values-prints-as-its-value.kav`} label="inside other values, tested" />
+        <SrcRef file={`${TESTS}/a-sealed-value-compares-as-its-value.kav`} label="==, tested" />
+        <SrcRef file={`${TESTS}/a-sealed-value-hashes-as-its-value.kav`} label="hashing, tested" />
+        <SrcRef file={`${TESTS}/a-sealed-value-encodes-to-json-as-its-value.kav`} label="JSON, tested" />
       </div>
     </>
   ),

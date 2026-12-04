@@ -1,0 +1,18 @@
+use std.json
+
+type Key {
+    n: Int
+}
+
+fn show<T>(x: T) {
+    print(x)
+}
+
+fn main() {
+    const a = [1, 2].freeze(key: Key(n: 1))
+    const b = [1, 2].freeze(key: Key(n: 2))
+    show(a)
+    print([a])
+    print([a] == [b])
+    print(json.stringify(a))
+}

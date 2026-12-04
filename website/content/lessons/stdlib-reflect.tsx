@@ -69,15 +69,20 @@ export const reflectDoc: LessonDoc = {
       <P>
         A generic type&apos;s members show its type parameters by name: <C>Box&lt;T&gt;</C>&apos;s <C>get</C> gives{" "}
         <C>T</C>. For the collections, write <C>List</C>, <C>Dict</C>, <C>Set</C> or <C>Ring</C>: <C>T</C> is the
-        item type, and <C>K</C> and <C>V</C> a dict&apos;s key and value. The compiler knows a built-in method&apos;s
+        item type, and <C>K</C> and <C>V</C> a dict&apos;s key and value. A collection also lists the methods only
+        some items allow: <C>List.members()</C> has <C>join</C>, for lists of text, and <C>sort</C>, <C>min</C>{" "}
+        and <C>max</C>, for items with an order. The compiler knows a built-in method&apos;s
         parameter types but not their names, so they are named <C>a</C>, <C>b</C> and on:
       </P>
       <Ex name="reflect/generic" />
       <H2>What a module offers</H2>
       <P>
-        <C>m.members()</C> lists a module&apos;s <C>pub</C> functions, types and constants. For a standard library
-        module, that is the part written in Kavach: <C>math.members()</C> has <C>gcd</C> but not yet{" "}
-        <C>sin</C>, which the compiler provides.
+        <C>m.members()</C> lists a module&apos;s <C>pub</C> functions, types and constants. A standard library
+        module also lists the functions the compiler provides, with origin <C>BuiltIn</C>, beside those written in
+        Kavach, with origin <C>Declared</C>: <C>math.members()</C> has <C>abs</C> and <C>sin</C> from the compiler,
+        and <C>gcd</C> from <C>stdlib/math</C>. A capital letter in their types is a type the call
+        settles: <C>F</C> is <C>Float</C> or <C>Float32</C>, <C>N</C> any number type, and <C>T</C> any type. A
+        result of nothing is <C>Nothing</C>:
       </P>
       <Ex name="reflect/module" />
       <P>
@@ -115,8 +120,9 @@ export const reflectDoc: LessonDoc = {
         isn&apos;t <C>pub</C> is listed only inside its own package, where it can be used.
       </P>
       <P>
-        Not yet: the functions the compiler provides, such as <C>math.sin</C>, in <C>m.members()</C>, and a
-        member&apos;s documentation comment.
+        Not yet: a few standard library functions the compiler types on its own, such as <C>json.decode&lt;T&gt;</C>,{" "}
+        <C>net.connect</C> and <C>crypto.sha256</C>, and constants such as <C>math.pi</C>, in <C>m.members()</C>;
+        and a member&apos;s documentation comment.
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.32 · std.reflect" />
