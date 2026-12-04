@@ -142,6 +142,11 @@ fn types() {
             "type Shape = Circle(radius: Float) | Rect(w: Float, h: Float)",
             "(type Shape = (Circle radius:Float) (Rect w:Float h:Float))",
         ),
+        // A variant's field may be `secret` (spec 2.11).
+        (
+            "type Payment = Cash | Card(holder: String, secret number: String)",
+            "(type Payment = Cash (Card holder:String secret number:String))",
+        ),
         (
             "type Account {\n  owner: String\n  balance: Decimal = 0\n  secret pin: String\n\n  invariant balance >= 0\n\n  fn empty(self) -> Bool { self.balance == 0 }\n}",
             "(type Account {owner:String balance:Decimal=0 secret pin:String (invariant (>= balance 0)) (fn empty (self) -> Bool {(== (. self balance) 0)})})",

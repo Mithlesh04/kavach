@@ -135,7 +135,9 @@ impl Parser<'_> {
         let mut fields = Vec::new();
         if self.eat(&TokenKind::LParen) {
             while !self.at(&TokenKind::RParen) && !self.at(&TokenKind::Eof) {
-                fields.push(self.field(Vec::new(), (false, false), false));
+                // `Card(secret number: String)`, as a record field (2.11).
+                let is_secret = self.eat_kw(Keyword::Secret);
+                fields.push(self.field(Vec::new(), (false, false), is_secret));
                 if !self.eat(&TokenKind::Comma) {
                     break;
                 }

@@ -130,6 +130,11 @@ impl Checker<'_> {
             None => self.fresh(),
         };
         self.check_decode_access(&answer, span, &format!("`{shown}`"));
+        // Of a type parameter, checked at each call that gives it a real
+        // type, as `json.decode<T>` is (`generic_json.rs`, spec 2.12).
+        if !self.inf.params(&answer).is_empty() {
+            self.json_reads.push((self.current_fn, answer.clone(), span));
+        }
         let answer = match (full, self.res.std_type("Asked")) {
             (true, Some(def)) => Ty::Adt(def, vec![answer]),
             _ => answer,

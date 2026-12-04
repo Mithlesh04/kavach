@@ -48,7 +48,11 @@ Conformance tests for spec chapter [8. Capabilities and agents](../../../docs/sp
 | 8.7 | [loops-over-a-secret-take-secrets.kav](loops-over-a-secret-take-secrets.kav) | The names a `for` takes from a secret are secret. | compile error |
 | 8.7 | [names-taken-from-a-secret-are-secret.kav](names-taken-from-a-secret-are-secret.kav) | The names an `if let` or `match` takes from a secret are secret. | compile error |
 | 8.7 | [fields-take-a-secret-only-when-secret.kav](fields-take-a-secret-only-when-secret.kav) | A field that isn't `secret` can't be given a secret, later as when the record is made. | compile error |
-| 8.7 | [secret-values-go-where-secrets-may.kav](secret-values-go-where-secrets-may.kav) | Values made from a secret still go to `secret` parameters, `reveal(…)`, and lambdas given to a method of a secret. | runs |
+| 8.7 | [secret-values-go-where-secrets-may.kav](secret-values-go-where-secrets-may.kav) | Values made from a secret still go to `secret` parameters, `reveal(…)`, and lambdas or dot lambdas given to a method of a secret. | runs |
+| 8.7, 3.3 | [dot-lambdas-over-a-secret-take-secrets.kav](dot-lambdas-over-a-secret-take-secrets.kav) | The value a dot lambda given to a method of a secret takes is a secret. | compile error |
+| 8.7, 3.3 | [dot-lambdas-return-no-secrets.kav](dot-lambdas-return-no-secrets.kav) | A dot lambda can't return a secret, as a lambda can't: `customers.map(.card)` is refused. | compile error |
+| 2.11, 2.6, 2.12 | [union-fields-can-be-secret.kav](union-fields-can-be-secret.kav) | A union variant's field marked `secret` prints as `<secret>`, and JSON writes it `"<secret>"`. | runs |
+| 2.11, 8.7 | [union-secret-fields-stay-secret.kav](union-secret-fields-stay-secret.kav) | A name a `match` takes from a union variant's `secret` field is a secret. | compile error |
 | 8.4 | [ask-fails-with-ai-error.kav](ask-fails-with-ai-error.kav) | `ask` fails with an `AiError`, so a function failing with `AiError` passes it on with `try`, and a `match` names its variants. | runs |
 | 8.3, 8.4 | [agents-choose-their-model.kav](agents-choose-their-model.kav) | An agent's `model` and a call's `model:` are `Model` values known when the program is built: written there, or from a function with no parameters. | runs |
 | 8.4 | [a-model-must-be-known-when-built.kav](a-model-must-be-known-when-built.kav) | A `Model` made from a value known only at run time is a compile error. | compile error |

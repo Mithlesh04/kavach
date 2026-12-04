@@ -1,0 +1,7 @@
+pub type Key {
+    n: Int
+}
+
+pub fn opens(key: Key) -> Bool {
+    key.n == 7
+}

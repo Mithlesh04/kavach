@@ -146,6 +146,7 @@ impl Checker<'_> {
                 generics,
                 args,
             } => {
+                self.note_dot_receivers(callee, args);
                 let t = self.call(e, callee, generics, args, expected);
                 self.flow_call(callee, args);
                 self.note_type_of(e, callee, args);
@@ -199,10 +200,14 @@ impl Checker<'_> {
                 });
                 self.its.push(param.clone());
                 self.lambdas.push(body.span);
+                self.dot_lambda_secrets(e.span, true);
                 let t = match &ret {
                     Some(r) => self.check_expect(body, r),
                     None => self.value(body, None),
                 };
+                // A lambda can't return a secret but its value's (8.7).
+                self.check_secret_return(body, "this lambda");
+                self.dot_lambda_secrets(e.span, false);
                 self.lambdas.pop();
                 self.its.pop();
                 Ty::Fn(vec![param], Box::new(t), None)

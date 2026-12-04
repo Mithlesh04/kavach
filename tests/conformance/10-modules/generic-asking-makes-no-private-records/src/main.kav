@@ -1,0 +1,15 @@
+// Rule: `ask<T>` of a type parameter is checked where the parameter gets a real type: a generic function that asks a model for its `T` can't be given a type with a private field of another module.
+// Spec: 10.1, 2.12, 8.4
+// expect compile error
+
+use vault
+
+fn answer<T>(prompt: String) -> T ! AiError uses Ai {
+    try ask<T>(prompt)
+}
+
+fn main() uses Ai {
+    // Never run: a test must not reach a paid model.
+    const key = answer<vault.Key>("Pick a key") catch _ => return     // error: `n` is private
+    print(vault.opens(key))
+}

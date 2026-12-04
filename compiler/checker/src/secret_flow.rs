@@ -28,6 +28,11 @@ pub(crate) struct Flow {
     pub(crate) own: Vec<Vec<DefId>>,
     /// `inout` parameters: what they are given goes back to the caller.
     pub(crate) inout: HashSet<DefId>,
+    /// The secrets the value of each dot lambda being checked holds,
+    /// innermost last: those of the receiver it was given to.
+    pub(crate) its: Vec<Vec<crate::secrets::Hit>>,
+    /// Each dot lambda given to a method, by its span: the receiver.
+    pub(crate) dot_receivers: std::collections::HashMap<(u32, u32), Expr>,
 }
 
 impl Checker<'_> {
@@ -103,6 +108,20 @@ impl Checker<'_> {
             ExprKind::Field { .. } => {}
             ExprKind::Index { base, index } => self.flow_into_root(base, &[value, index]),
             _ => self.flow_into_root(target, &[value]),
+        }
+    }
+
+    /// Notes the receiver of a method's call for the dot lambdas given
+    /// to it, before they are checked: their value is a part of it.
+    pub(crate) fn note_dot_receivers(&mut self, callee: &Expr, args: &[Arg]) {
+        let ExprKind::Field { base, .. } = &callee.kind else {
+            return;
+        };
+        for a in args {
+            if let ExprKind::DotLambda(_) = &a.value.kind {
+                let span = (a.value.span.start, a.value.span.end);
+                self.secret_flow.dot_receivers.insert(span, (**base).clone());
+            }
         }
     }
 

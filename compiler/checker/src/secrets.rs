@@ -75,6 +75,7 @@ impl Checker<'_> {
             span: e.span,
             name,
             var: None,
+            it: false,
         };
         match &e.kind {
             ExprKind::Field { name, .. } if self.secret.contains(&here) => {
@@ -89,6 +90,7 @@ impl Checker<'_> {
                         span: e.span,
                         name: id.name.clone(),
                         var: Some(def),
+                        it: false,
                     })
                 }
             }
@@ -118,6 +120,15 @@ impl Checker<'_> {
                         self.find_secrets(&a.value, out);
                     }
                 }
+            }
+            // A dot lambda's value: a part of the receiver it was given to.
+            ExprKind::It => {
+                let hits = self.secret_flow.its.last().into_iter().flatten();
+                out.extend(hits.map(|h| Hit {
+                    span: e.span,
+                    it: true,
+                    ..h.clone()
+                }))
             }
             ExprKind::Field { base, .. }
             | ExprKind::TupleField { base, .. }
@@ -192,6 +203,21 @@ impl Checker<'_> {
         }
     }
 
+    /// Entering (or leaving) the dot lambda at `span`: its value holds
+    /// what the receiver it was given to holds, and like a lambda's
+    /// parameters, it may be given back (spec 8.7).
+    pub(crate) fn dot_lambda_secrets(&mut self, span: Span, enter: bool) {
+        if !enter {
+            self.secret_flow.its.pop();
+            self.secret_flow.own.pop();
+            return;
+        }
+        let receiver = self.secret_flow.dot_receivers.get(&(span.start, span.end)).cloned();
+        let hits = receiver.map(|r| self.secrets_in(&r)).unwrap_or_default();
+        self.secret_flow.its.push(hits);
+        self.secret_flow.own.push(Vec::new());
+    }
+
     /// A secret returned from a function, or a lambda, whose result isn't
     /// `secret` (spec 8.7): `name` is the function's. A lambda may give
     /// back what its own parameters were given: the call it is given to
@@ -202,7 +228,7 @@ impl Checker<'_> {
             _ => Vec::new(),
         };
         for hit in self.secrets_in(e) {
-            if hit.var.is_some_and(|d| own.contains(&d)) {
+            if hit.var.is_some_and(|d| own.contains(&d)) || (hit.it && name == "this lambda") {
                 continue;
             }
             let secret = &hit.name;
@@ -221,11 +247,14 @@ impl Checker<'_> {
 }
 
 /// A secret part of an expression: where, its name, and the variable it
-/// is, whose secrecy is settled once the whole file is checked.
+/// is, whose secrecy is settled once the whole file is checked. `it`: the
+/// value of a dot lambda, which the lambda may give back.
+#[derive(Clone)]
 pub(crate) struct Hit {
     pub(crate) span: Span,
     pub(crate) name: String,
     pub(crate) var: Option<DefId>,
+    pub(crate) it: bool,
 }
 
 /// The last line of `b`, when it is a value.

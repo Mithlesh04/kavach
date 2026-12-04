@@ -257,6 +257,12 @@ impl Checker<'_> {
                 Some(f) => {
                     let t = self.inf.subst(&f.ty, &subst);
                     self.bind(&fp.pattern, &t);
+                    // Taken from a secret field, a name holds a secret (8.7).
+                    if f.secret {
+                        for d in self.bound(&fp.pattern) {
+                            self.secret_defs.insert(d);
+                        }
+                    }
                 }
                 None => {
                     self.error(
