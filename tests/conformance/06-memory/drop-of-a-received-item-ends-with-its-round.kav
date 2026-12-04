@@ -1,0 +1,28 @@
+// Rule: A `Drop` value a `for` loop takes from a channel is held by the loop's name only for its round: each one drops at the end of its round, the last one too.
+// Spec: 6.1, 9.4
+// expect output: round a
+// expect output: drop a
+// expect output: round b
+// expect output: drop b
+// expect output: after the loop
+// expect output: end
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+fn main() {
+    const (send, receive) = Channel<Guard>(capacity: 4)
+    send.put(Guard(name: "a"))
+    send.put(Guard(name: "b"))
+    send.close()
+    for g in receive {
+        print(`round {g.name}`)
+    }
+    print("after the loop")
+    print("end")
+}

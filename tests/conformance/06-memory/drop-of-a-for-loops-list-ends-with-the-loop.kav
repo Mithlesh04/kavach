@@ -1,0 +1,24 @@
+// Rule: A list of `Drop` values made in a `for` loop's head is a temporary: it holds its items until the `for` statement ends, so they drop after the last round, before the next statement, and not at the end of the function.
+// Spec: 6.1
+// expect output: round a
+// expect output: round b
+// expect output: drop a
+// expect output: drop b
+// expect output: after the loop
+// expect output: end
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+fn main() {
+    for g in [Guard(name: "a"), Guard(name: "b")] {
+        print(`round {g.name}`)
+    }
+    print("after the loop")
+    print("end")
+}

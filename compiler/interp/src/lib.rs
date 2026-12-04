@@ -61,6 +61,7 @@ mod ops;
 mod own_order;
 mod panic_places;
 mod parallel_map;
+mod patterns;
 mod places;
 mod processes;
 mod provided;

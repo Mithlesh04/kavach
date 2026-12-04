@@ -81,9 +81,17 @@ pub fn scope_drops(f: &mut Function, holders: &HashSet<Type>, runs: bool) {
     let params: Vec<Local> = (f.params.iter().copied())
         .filter(|p| holders.contains(&f.locals[*p as usize]))
         .collect();
+    let mut named = HashSet::new();
+    kavach_kir::walk::any_in_block(&f.body, &mut |e| {
+        if let ExprKind::Local(l) | ExprKind::Move(l) | ExprKind::Assign(l, _) = e.kind {
+            named.insert(l);
+        }
+        false
+    });
     let mut pass = Pass {
         holders,
         depths: depths::of(&mut f.body),
+        named,
         locals: std::mem::take(&mut f.locals),
         scopes: vec![params],
         loops: Vec::new(),
@@ -101,6 +109,9 @@ struct Pass<'h> {
     /// For each value a call that can fail gave, the `scopes` index of
     /// the innermost block that holds every mention of it.
     depths: HashMap<Local, usize>,
+    /// The locals an expression mentions. A `for` loop's list that none
+    /// does is the temporary its head made.
+    named: HashSet<Local>,
     locals: Vec<Type>,
     /// The variables holding `Drop` values of each enclosing block,
     /// outermost first; the first is the function's parameters.
@@ -361,6 +372,23 @@ impl Pass<'_> {
                     list,
                     body,
                 });
+                // A list the loop's head made is a temporary: it ends
+                // with the `for` statement, not with the block (6.1).
+                let scope = self.scopes.last_mut().expect("a block");
+                if !self.named.contains(&list)
+                    && let Some(at) = scope.iter().rposition(|l| *l == list)
+                {
+                    scope.remove(at);
+                    let ty = self.locals[list as usize];
+                    out.push(Stmt::Expr(Expr {
+                        kind: ExprKind::Move(list),
+                        ty,
+                        line: 0,
+                    }));
+                    if self.runs {
+                        out.push(run());
+                    }
+                }
             }
             mut other => {
                 kavach_kir::walk::stmt_parts(&mut other, &mut |p| match p {

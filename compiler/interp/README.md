@@ -22,7 +22,8 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/members.rs` | Inline unions (spec 2.6): values made members with their tag, `s: String` arms, `x is T` (2.15), and JSON decoded into a member |
 | `src/type_args.rs` | A generic record's or union's type arguments, kept in the value where it is made, so `x is Slot<Int>` and `reflect.type_of` (spec 2.15, 14.32) agree with native code |
 | `src/text_views.rs` | Text views and builders (spec 2.18): a view is its text, a builder text changed in place |
-| `src/stmts.rs` | Statements, assignment into fields and lists, pattern matching |
+| `src/stmts.rs` | Statements, loops, assignment into fields and lists |
+| `src/patterns.rs` | Pattern matching and `match`: the names a pattern binds, ended with their block (spec 6.1) |
 | `src/drops.rs` | `Drop` (spec 6.1): the identity copies share, and running `drop` at statement boundaries |
 | `src/calls.rs` | Calls: functions, closures, records, variants, methods |
 | `src/frozen.rs` | `x.freeze(key: k)` and `f.unfreeze(key: k)` (spec 2.20): the sealed value made as the hidden record `Sealed<T, K>`, which prints, compares, hashes and encodes as its value; its key checked, its value given back |

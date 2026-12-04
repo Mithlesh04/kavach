@@ -1,0 +1,45 @@
+// Rule: A `Drop` value bound by a `match` arm is held by the arm's name only until the arm ends: matched from a temporary, it drops before the next statement; matched from a variable, at the end of that variable's block.
+// Spec: 6.1
+// expect output: got arm
+// expect output: drop arm
+// expect output: after the match
+// expect output: got local
+// expect output: after the second match
+// expect output: drop local
+// expect output: after the if
+// expect output: end
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+type Held = Item(g: Guard) | Nothing
+
+fn give(name: String) -> Held {
+    Held.Item(g: Guard(name: name))
+}
+
+fn main() {
+    match give("arm") {
+        Held.Item(g) => print(`got {g.name}`),
+        Held.Nothing => print("nothing"),
+    }
+    print("after the match")
+    const yes = true
+    if yes {
+        const h = give("local")
+        match h {
+            Held.Item(g) => {
+                print(`got {g.name}`)
+            }
+            Held.Nothing => print("nothing"),
+        }
+        print("after the second match")
+    }
+    print("after the if")
+    print("end")
+}
