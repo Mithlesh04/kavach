@@ -12,12 +12,29 @@
 //! them off, `-name` turns one off and `+name` (or `name`) one on. So
 //! `none,+sroa` runs only `sroa`, and `-sroa,-fuse` all but two.
 //!
+//! The first names are speedups made while lowering, not passes: each
+//! has a plain lowering that gives the same result, which runs when the
+//! speedup is off. `lambdas`: a lambda written into a list's or a set's
+//! method (or `group_by`'s, `Shared.update`'s) inlined, and a named
+//! function there called directly; `map_in_place`: `ps = ps.map(f)`
+//! changing `ps` in place; `group_sums`: `group_by(k).map_values(g =>
+//! g.sum(f))` as one loop; `get_or`: `m[k] ?? d` as one lookup;
+//! `task_fields`: a task given only the fields it reads; `extend`: `xs
+//! += ys` pushing onto `xs` itself.
+//!
 //! `moves` is on even with `none`: without it the program behaves the
 //! same, but copies a list each time a variable passes it on, so a loop
 //! that grows a list takes quadratic time. `-moves` turns it off too.
 
-/// The passes that only make a program faster, in the order they run.
-pub const OPTIONAL: [&str; 21] = [
+/// The passes that only make a program faster, in the order they run:
+/// the speedups made while lowering first.
+pub const OPTIONAL: [&str; 27] = [
+    "lambdas",
+    "map_in_place",
+    "group_sums",
+    "get_or",
+    "task_fields",
+    "extend",
     "unrecurse",
     "inline",
     "inout_stash",
@@ -131,7 +148,7 @@ mod tests {
 
     #[test]
     fn values_turn_passes_on_and_off_left_to_right() {
-        let cases: [(&str, &[&str], &[&str]); 7] = [
+        let cases: [(&str, &[&str], &[&str]); 8] = [
             ("", &OPTIONAL, &[]),
             ("all", &OPTIONAL, &[]),
             ("none", &["moves"], &OPTIONAL),
@@ -143,6 +160,11 @@ mod tests {
             ("none,+sroa", &["sroa", "moves"], &["inline", "fuse"]),
             ("none, sroa, -moves", &["sroa"], &["inline", "moves"]),
             ("none,all", &OPTIONAL, &[]),
+            (
+                "none,+lambdas",
+                &["lambdas", "moves"],
+                &["get_or", "extend", "sroa"],
+            ),
         ];
         for (text, on, off) in cases {
             let set = PassSet::parse(text).expect(text);

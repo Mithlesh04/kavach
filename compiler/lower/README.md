@@ -9,7 +9,7 @@ KIR grows step by step. Anything outside the supported subset is reported as `Un
 A lambda written into a list method is inlined. Any other function value is a closure: its own function plus a heap object with the function's address and copies of the values it uses (spec 3.3).
 
 Generic functions are compiled once per set of type arguments (monomorphization, `lower_generic.rs`), so each copy is as fast as hand-written code.
-**Passes.** After lowering, `passes::finish` (`src/passes.rs`) runs the [passes](../passes/README.md). Their order is set there, step by step, with a comment on each step that must come before or after another; the passes' own README says what each one does. Section 6 of the [compiler review](../../docs/architecture/compiler-review.md#6-the-passes-pipeline-kirsrcpassesrs) says which passes a program needs and which only make it faster. `lower_with` reads `KAVACH_PASSES` once into a `PassSet`, which `passes::finish` follows.
+**Passes.** After lowering, `passes::finish` (`src/passes.rs`) runs the [passes](../passes/README.md). Their order is set there, step by step, with a comment on each step that must come before or after another; the passes' own README says what each one does. Section 6 of the [compiler review](../../docs/architecture/compiler-review.md#6-the-passes-pipeline-kirsrcpassesrs) says which passes a program needs and which only make it faster. `lower_with` reads `KAVACH_PASSES` once into a `PassSet`, which `passes::finish` follows. Lowering keeps it too (`Lowerer::passes`): each speedup made while lowering (`lambdas`, `map_in_place`, `group_sums`, `get_or`, `task_fields`, `extend`) runs only when the set has it on, and otherwise takes the plain lowering beside it. Tests: `src/passes/tests.rs`.
 
 | File | Job |
 |---|---|
@@ -105,7 +105,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_tagged.rs` | Tagged templates whose tag takes parameters (spec 10.15, decision 0142) |
 | `src/lower_gpu.rs` | `list.map(f)` that may run on the GPU (spec 15.2): the runtime's `GpuMap`, or the same `map` on the CPU |
 | `src/lower_gpu_range.rs` | `(a..b).map(f)` that may run on the GPU (spec 15.2): `GpuMap` gets the range's ends, not a list of its numbers |
-| `src/passes.rs` | The passes after lowering, in order: files and tasks, inlining, dropping what no root reaches, then each function's own |
+| `src/passes.rs` | The passes after lowering, in order: files and tasks, inlining, dropping what no root reaches, then each function's own (tests of the lowering speedups' switches in `src/passes/tests.rs`) |
 | `src/library.rs` | What a library exports (`pub fn`s C can call) and its C header (spec 10.10) |
 | `src/collect.rs` | Lowering every function; one native code can't lower yet stops the build only when the program reaches it |
 | `src/lower_optional.rs` | `a ?? b`: one map lookup when it can be, and `x ?? break` |

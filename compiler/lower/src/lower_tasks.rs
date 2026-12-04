@@ -101,9 +101,11 @@ impl<'a> Lowerer<'a> {
         self.restore_function(saved);
         let mut body = body?;
         // A captured record read only through its fields gives the task
-        // those fields alone (`lower_tasks/fields.rs`).
-        let (values, env_ty) = match fields::narrow(&mut body, types.len(), base, &self.shapes.list)
-        {
+        // those fields alone (`lower_tasks/fields.rs`), unless
+        // `KAVACH_PASSES=-task_fields` (spec 10.11).
+        let narrowed = (self.passes.on("task_fields"))
+            .then(|| fields::narrow(&mut body, types.len(), base, &self.shapes.list));
+        let (values, env_ty) = match narrowed.flatten() {
             Some(slots) => {
                 let mut held = Vec::new();
                 let mut narrowed = Vec::new();

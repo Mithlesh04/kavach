@@ -136,8 +136,10 @@ impl<'a> Lowerer<'a> {
         out: &mut Vec<Stmt>,
     ) -> Lowered<()> {
         let mut value = self.expr(value)?;
-        // `log += ["step"]`: pushes onto the variable (spec 2.2).
+        // `log += ["step"]`: pushes onto the variable (spec 2.2); with
+        // `KAVACH_PASSES=-extend`, onto a copy put back (spec 10.11).
         if op == ast::AssignOp::Add
+            && self.passes.on("extend")
             && let ExprKind::Name(id) = &target.kind
             && let Ok(local) = self.local(id)
             && self.is_list_type(self.locals[local as usize])

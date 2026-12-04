@@ -249,6 +249,8 @@ Some optimizations happen outside `passes.rs`, so the switch won't turn them off
 
 The differential test should list these, and either add lowering switches for them or compare Cranelift and LLVM builds as well.
 
+**Done 2026-12-05:** the speedups made while lowering that have a plain lowering beside them are named in `PassSet` and turned off by `none`: `lambdas`, `map_in_place`, `group_sums`, `get_or`, `task_fields` and `extend` ([passes README](../../compiler/passes/README.md)). LLVM's optimizations, `Fallback` nodes, `xs + ys` as pushes, text growing in place and the layout of lists have no plain lowering and stay on.
+
 Inlining and `unrecurse` change frame sizes, so a program near the stack limit can overflow with passes off and not with them on. The test should compare such programs as `native.rs:44-46` already does: same panic, line ignored.
 
 ## Rewrites worth a decision record

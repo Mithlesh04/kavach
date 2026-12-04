@@ -43,9 +43,15 @@ impl<'a> Lowerer<'a> {
         args: Vec<ir::Expr>,
         line: u32,
     ) -> Lowered<ir::Expr> {
+        let inline = self.passes.on("lambdas");
         let (stmts, body) = match &f.kind {
             // A `return` inside ends the lambda's own call (spec 3.3).
             ExprKind::Lambda { body, .. } if called::own_return(body) => {
+                return self.called_lambda(f, args, line);
+            }
+            // `KAVACH_PASSES=-lambdas`: a closure, called, as a lambda
+            // held in a variable is (spec 10.11).
+            ExprKind::Lambda { .. } | ExprKind::DotLambda(_) if !inline => {
                 return self.called_lambda(f, args, line);
             }
             ExprKind::Lambda { params, body } => {
@@ -111,7 +117,7 @@ impl<'a> Lowerer<'a> {
             }
             // A named function (`items.map(double)`): called directly, as
             // in `x => double(x)`, so the backend can inline it.
-            _ if self.plain_fn(f, args.len()).is_some() => {
+            _ if inline && self.plain_fn(f, args.len()).is_some() => {
                 let fid = self.plain_fn(f, args.len()).expect("checked above");
                 let fn_ty = self.ty_of(f)?;
                 let (params, ret) = self.fn_parts(fn_ty, f.span)?;
@@ -175,7 +181,11 @@ impl<'a> Lowerer<'a> {
             .c
             .gpu_maps
             .contains(&(value.span.start, value.span.end));
-        if name.name != "map" || def.is_none() || res.uses.get(&list.span.start) != def {
+        if name.name != "map"
+            || def.is_none()
+            || res.uses.get(&list.span.start) != def
+            || !self.passes.on("map_in_place")
+        {
             return Ok(None);
         }
         // A named function can't read the caller's `ps`; a lambda might.

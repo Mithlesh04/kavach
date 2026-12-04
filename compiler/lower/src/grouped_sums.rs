@@ -17,7 +17,11 @@ use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// `e`, giving `ty`, as a sum per key, or `None` when it isn't one.
+    /// `KAVACH_PASSES=-group_sums` leaves it to the methods (spec 10.11).
     pub(crate) fn grouped_sum(&mut self, e: &'a ast::Expr, ty: Type) -> Option<Lowered<ir::Expr>> {
+        if !self.passes.on("group_sums") {
+            return None;
+        }
         let parts = kavach_checker::grouped_sum(e, &self.c.expr_types, &self.c.resolution)?;
         let Some(Shape::Map(key_ty, sum_ty)) = self.shapes.shape(ty).cloned() else {
             return None;

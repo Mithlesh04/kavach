@@ -25,6 +25,8 @@ pub(crate) enum Owner {
 
 pub(crate) struct Lowerer<'a> {
     pub(crate) c: &'a Compiled,
+    /// The optional passes and lowering speedups that run (spec 10.11).
+    pub(crate) passes: kavach_passes::PassSet,
     pub(crate) decl: HashMap<u32, DefId>,
     pub(crate) fn_ids: HashMap<DefId, FuncId>,
     /// The lines of `on cores` loops (spec 4.9): only these are spread
@@ -152,7 +154,15 @@ pub fn lower(c: &Compiled) -> Result<Program, Unsupported> {
 /// for a library (decision 0026).
 pub fn lower_with(c: &Compiled, exports: &[&str]) -> Result<Program, Unsupported> {
     // Read once, here: the passes don't read the environment (spec 10.11).
-    let passes = kavach_passes::PassSet::from_env();
+    lower_passes(c, exports, kavach_passes::PassSet::from_env())
+}
+
+/// `lower_with`, running the optional passes and speedups `passes` has on.
+pub(crate) fn lower_passes(
+    c: &Compiled,
+    exports: &[&str],
+    passes: kavach_passes::PassSet,
+) -> Result<Program, Unsupported> {
     let mut clock = kavach_times::Clock::start();
     let decl = c
         .resolution
@@ -163,6 +173,7 @@ pub fn lower_with(c: &Compiled, exports: &[&str]) -> Result<Program, Unsupported
         .collect();
     let mut l = Lowerer {
         c,
+        passes: passes.clone(),
         decl,
         blobs: Vec::new(),
         fn_ids: HashMap::new(),

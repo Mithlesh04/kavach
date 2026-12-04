@@ -65,7 +65,7 @@ impl<'a> Lowerer<'a> {
         // A function that can fail ends the loop at its first error (spec
         // 5.2): a lambda written here is inlined, any other is called.
         let mut rounds = None;
-        if !spread {
+        if !spread && self.passes.on("lambdas") {
             rounds = self.inlined_failing(f, item_value.clone())?;
         }
         if rounds.is_none() {

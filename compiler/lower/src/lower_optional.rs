@@ -33,9 +33,13 @@ impl<'a> Lowerer<'a> {
             return self.unwrap_or(value, inner, leave, ty, line);
         }
         let fallback = self.expr(r)?;
-        let value = match map_get_or(value, &fallback, inner, ty, line) {
-            Ok(one_lookup) => return Ok(one_lookup),
-            Err(value) => value,
+        // `KAVACH_PASSES=-get_or` keeps the optional (spec 10.11).
+        let value = match self.passes.on("get_or") {
+            true => match map_get_or(value, &fallback, inner, ty, line) {
+                Ok(one_lookup) => return Ok(one_lookup),
+                Err(value) => value,
+            },
+            false => value,
         };
         let tmp = self.new_local(value.ty);
         let present = ir::Expr {

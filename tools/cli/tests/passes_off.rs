@@ -20,8 +20,8 @@
 //! `KAVACH_PASSES_OFF_ALL=2/3` the second of three parts, so a long run
 //! can be split. With two workers on Windows (2026-11-29), the default
 //! was 288 programs in 17 to 22 minutes, and half of all 745 in 62 minutes.
-//! Some speedups
-//! happen during lowering and stay on (`compiler/kir/README.md`).
+//! `none` turns off the speedups made during lowering too; the few with
+//! no plain lowering stay on (`compiler/passes/README.md`).
 
 // For `Running`, which `programs::each` uses; not its interpreter run.
 #[allow(dead_code)]

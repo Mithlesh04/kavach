@@ -193,3 +193,6 @@ pub(crate) fn finish(
     }
     (functions, roots, quiet_from, notes)
 }
+
+#[cfg(test)]
+mod tests;
