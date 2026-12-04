@@ -1,0 +1,80 @@
+// Rule: A `Drop` value given by a call that can fail (`try`, `catch`, `json.decode`, a `.timeout`, an `inout` call) and bound inside an inner block drops at the end of that block, before the code after it, as any value does.
+// Spec: 6.1, 5.2, 5.3
+// expect output: made tried
+// expect output: drop tried
+// expect output: after the try
+// expect output: made caught
+// expect output: drop caught
+// expect output: after the catch
+// expect output: round 0 ends
+// expect output: decoded 1
+// expect output: drop decoded 1
+// expect output: round 1 ends
+// expect output: took it
+// expect output: drop taken
+// expect output: after the take
+// expect output: made g1, n is 1
+// expect output: drop g1
+// expect output: after the inout call
+// expect output: end
+
+use std.json
+use std.time
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+fn make(name: String, ok: Bool) -> Guard ! String {
+    if not ok {
+        fail "no"
+    }
+    Guard(name: name)
+}
+
+fn bump(inout n: Int) -> Guard ! String {
+    n += 1
+    if n > 2 {
+        fail "too many"
+    }
+    Guard(name: `g{n}`)
+}
+
+fn main() ! Error {
+    const yes = true
+    if yes {
+        const a = try make("tried", true)
+        print(`made {a.name}`)
+    }
+    print("after the try")
+    if yes {
+        const b = make("caught", true) catch _ => Guard(name: "lost")
+        print(`made {b.name}`)
+    }
+    print("after the catch")
+    for i in 0..2 {
+        if i == 1 {
+            const d = json.decode<Guard>(`\{"name": "decoded {i}"}`) catch _ => return
+            print(d.name)
+        }
+        print(`round {i} ends`)
+    }
+    if yes {
+        const (send, receive) = Channel<Guard>(capacity: 1)
+        send.put(Guard(name: "taken"))
+        const got = receive.take().timeout(2.seconds) catch _ => Taken.Closed
+        print("took it")
+    }
+    print("after the take")
+    let n = 0
+    if yes {
+        const g = bump(n) catch _ => return
+        print(`made {g.name}, n is {n}`)
+    }
+    print("after the inout call")
+    print("end")
+}

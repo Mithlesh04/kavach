@@ -47,4 +47,5 @@ The passes over [KIR](../kir/README.md) after lowering. Each takes KIR and gives
 | `src/unrecurse/counted.rs` | A recursion counting a parameter down by one to zero, as a counted `for` loop |
 | `src/devirt.rs` | Calls through once-stored function-valued fields become direct calls |
 | `src/drop_scopes.rs` | Values holding a `Drop` value end at the end of their block, last made first, and waiting `drop`s run at each statement boundary |
+| `src/drop_scopes/depths.rs` | Where the value of a call that can fail ends: the innermost block that holds every mention of it, past the blocks the compiler wrapped the call in |
 | `src/version.rs` | Loop versioning: a loop that multiplies by a local it never changes gets a copy without checks, run when a test before it shows the local is small; the copy may have locals of its own (`src/version/own.rs`), so its ranges don't mix with the loop as written (tests in `src/version/tests.rs`) |

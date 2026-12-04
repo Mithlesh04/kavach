@@ -15,7 +15,9 @@
 use kavach_kir::RtOp;
 use kavach_kir::ir::*;
 use kavach_kir::walk::{Part, parts};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
+
+mod depths;
 
 /// The types whose values are, or hold, a value of one of the `records`
 /// (the record types that implement `Drop`).
@@ -81,6 +83,7 @@ pub fn scope_drops(f: &mut Function, holders: &HashSet<Type>, runs: bool) {
         .collect();
     let mut pass = Pass {
         holders,
+        depths: depths::of(&mut f.body),
         locals: std::mem::take(&mut f.locals),
         scopes: vec![params],
         loops: Vec::new(),
@@ -95,6 +98,9 @@ pub fn scope_drops(f: &mut Function, holders: &HashSet<Type>, runs: bool) {
 
 struct Pass<'h> {
     holders: &'h HashSet<Type>,
+    /// For each value a call that can fail gave, the `scopes` index of
+    /// the innermost block that holds every mention of it.
+    depths: HashMap<Local, usize>,
     locals: Vec<Type>,
     /// The variables holding `Drop` values of each enclosing block,
     /// outermost first; the first is the function's parameters.
@@ -280,10 +286,12 @@ impl Pass<'_> {
                     line,
                 }));
             }
-            // A call that can fail: its value ends with the innermost loop's
-            // round (or the function), not when the next round overwrites
-            // it. Not with its own block, which its value may outlive (a
-            // `.timeout` wraps the call in one).
+            // A call that can fail: the compiler may wrap it in blocks of
+            // its own (a `.timeout`, an `inout` call's check) and read its
+            // value after them. So its value ends with the innermost block
+            // that holds every mention of it, at most the source block that
+            // holds it; inside a loop, by the end of the round at the
+            // latest, not when the next round overwrites it.
             Stmt::LetResult {
                 value,
                 error,
@@ -292,8 +300,9 @@ impl Pass<'_> {
                 self.expr(&mut call);
                 out.push(Stmt::LetResult { value, error, call });
                 if self.holds(value) {
-                    let at = self.loops.last().copied().unwrap_or(1);
-                    let at = at.min(self.scopes.len() - 1);
+                    let round = self.loops.last().copied().unwrap_or(1);
+                    let held = self.depths.get(&value).copied().unwrap_or(1);
+                    let at = round.max(held).min(self.scopes.len() - 1);
                     self.scopes[at].push(value);
                 }
             }
