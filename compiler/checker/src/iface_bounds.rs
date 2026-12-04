@@ -80,7 +80,7 @@ impl Checker<'_> {
     /// type parameter missing a bound is reported at its signature.
     pub(crate) fn written_bounds_now(&mut self) {
         let mut seen = HashSet::new();
-        for (def, args, span) in std::mem::take(&mut self.written_bounds) {
+        for (def, args, span, value) in std::mem::take(&mut self.written_bounds) {
             // A lambda's body may be checked twice: one message.
             if !seen.insert((def, span.start, span.end)) {
                 continue;
@@ -95,10 +95,29 @@ impl Checker<'_> {
                 if matches!(self.inf.resolve(&t), Ty::Param(p) if wheres(p)) {
                     continue;
                 }
+                let before = self.errors.len();
                 self.number_bound_now(*g, &t, span);
                 self.op_bounds_now(*g, &t, span);
+                if let Some(v) = value {
+                    self.drop_repeats(before, v);
+                }
             }
         }
+    }
+
+    /// Drops the errors before `before` inside `value` that say again
+    /// what one after it says: a value made where a written type is
+    /// expected takes the type's arguments, and so its broken bound.
+    fn drop_repeats(&mut self, before: usize, value: Span) {
+        let new: Vec<String> = (self.errors[before..].iter())
+            .map(|e| e.message.clone())
+            .collect();
+        let mut i = 0;
+        self.errors.retain(|e| {
+            i += 1;
+            let inside = e.span.start >= value.start && e.span.end <= value.end;
+            i > before || !inside || !new.contains(&e.message)
+        });
     }
 
     fn iface_bounds_now(&mut self, bounds: &[DefId], t: &Ty, span: Span) {

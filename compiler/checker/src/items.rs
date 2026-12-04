@@ -290,7 +290,13 @@ impl Checker<'_> {
                 if ty.is_none() && self.defer_lambda(pattern, value) {
                     return;
                 }
+                let at = self.written_bounds.len();
                 let declared = ty.as_ref().map(|t| self.lower(t, None));
+                // A bound the written type breaks is one message, at the
+                // type, not again where the value is made (2.9).
+                for w in &mut self.written_bounds[at..] {
+                    w.3 = Some(value.span);
+                }
                 let actual = match &declared {
                     Some(t) => self.check_expect(value, t),
                     None => self.value(value, None),

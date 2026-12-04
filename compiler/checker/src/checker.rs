@@ -173,8 +173,9 @@ pub(crate) struct Checker<'a> {
     /// the bounds, the type given, and the call.
     pub(crate) iface_checks: Vec<(Vec<DefId>, Ty, Span)>,
     /// Generic types written with their arguments (`Box<Int>`), whose
-    /// interface bounds are checked once every type is collected.
-    pub(crate) written_bounds: Vec<(DefId, Vec<Ty>, Span)>,
+    /// bounds are checked once every type is collected; with the value a
+    /// `let` checks against the type.
+    pub(crate) written_bounds: Vec<(DefId, Vec<Ty>, Span, Option<Span>)>,
     /// Type parameters already reported as missing an interface bound.
     pub(crate) params_told: HashSet<(DefId, DefId)>,
     /// Each method's `where` bounds (spec 2.9), by its type and name: the

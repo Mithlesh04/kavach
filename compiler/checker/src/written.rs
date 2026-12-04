@@ -36,7 +36,7 @@ impl Checker<'_> {
                 let kind = self.res.defs[def].kind;
                 if matches!(kind, DefKind::Type) {
                     let args = self.adt_args(def, written, self_ty, t.span, false);
-                    self.written_bounds.push((def, args.clone(), t.span));
+                    self.written_bounds.push((def, args.clone(), t.span, None));
                     return Ty::Adt(def, args);
                 }
                 // Numbers come after the types (spec 2.9).
