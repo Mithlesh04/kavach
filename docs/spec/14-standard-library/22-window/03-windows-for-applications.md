@@ -74,7 +74,7 @@ fn pressed(win: AppWindow, x: Float, y: Float) uses Window {
 
 ## Pointer shapes
 
-`win.set_cursor(cursor: Cursor)` sets the pointer's shape while it is over the window: an I-beam over text, a hand over a link, arrows on an edge that resizes. A window starts with `Default`, and keeps a shape until it is set again.
+`win.set_cursor(cursor: Cursor)` sets the pointer's shape while it is over the window: an I-beam over text, a hand over a link, arrows on an edge that resizes. A window starts with `Default`, and keeps a shape until it is set again. `win.cursor() -> Cursor` gives the shape last set, `Default` at first.
 
 `Cursor` is a union, named as CSS names its cursors:
 
@@ -101,6 +101,9 @@ fn pressed(win: AppWindow, x: Float, y: Float) uses Window {
 fn hovered(win: AppWindow, over_text: Bool) uses Window {
     win.set_cursor(if over_text { Cursor.Text } else { Cursor.Default })
 }
+
+hovered(win, true)
+print(win.cursor())                     // Text
 ```
 
 - Each system draws its own shapes. A shape it doesn't have shows as the nearest it has.

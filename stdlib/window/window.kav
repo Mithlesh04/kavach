@@ -5,10 +5,12 @@
 // std.window (spec 14.22, decision 0104): windows and the input that
 // comes to them. The runtime opens them and gathers their events
 // (`runtime/window`), by the window's number; this file gives windows
-// their methods and turns the runtime's numbers into `Event`s.
+// their methods; `decoding.kav` turns the runtime's numbers into
+// `Event`s.
 
 use std.input
 use std.window
+use std.window.decoding
 use std.window.desktop
 use std.window.pixels
 pub use std.window.desktop.{preferences}
@@ -62,16 +64,20 @@ pub type NativeHandle {
 /// An open window. It closes when its last holder ends, or at `close()`.
 pub type AppWindow: Drop {
     id: Int
+    /// The title and the pointer's shape last set, which every copy of
+    /// the window sees.
+    titled: Shared<String>
+    pointer: Shared<Cursor>
 
     /// The events that came, waiting for at least one while other tasks
     /// run; none once the window is closed.
     pub fn events(self) -> [Event] uses Window {
-        decoded(self.id, window.events_id(self.id, true))
+        self.decoded(window.events_id(self.id, true))
     }
 
     /// The events that came, without waiting.
     pub fn poll(self) -> [Event] uses Window {
-        decoded(self.id, window.events_id(self.id, false))
+        self.decoded(window.events_id(self.id, false))
     }
 
     /// Calls `f` with each event as it comes, until `f` gives `false` or
@@ -168,6 +174,12 @@ pub type AppWindow: Drop {
     /// The pointer's shape while it is over the window.
     pub fn set_cursor(self, cursor: Cursor) uses Window {
         window.set_id(self.id, 7, [cursor_number(cursor)])
+        self.pointer.update(_ => cursor)
+    }
+
+    /// The pointer's shape `set_cursor` last set; `Default` at first.
+    pub fn cursor(self) -> Cursor uses Window {
+        self.pointer.get()
     }
 
     /// Whether it stays above other windows.
@@ -178,6 +190,12 @@ pub type AppWindow: Drop {
     /// Changes the title.
     pub fn set_title(self, title: String) uses Window {
         window.set_title_id(self.id, title)
+        self.titled.update(_ => title)
+    }
+
+    /// The title `set_title` last gave it, or the one it opened with.
+    pub fn title(self) -> String uses Window {
+        self.titled.get()
     }
 
     /// Fills the screen the window is on, or leaves it.
@@ -244,7 +262,7 @@ pub fn open(title: String, width: Int, height: Int, resizable: Bool = true, deco
     const placed = if let _ = position { 16 } else { 0 }
     const flags = bit(resizable, 1) + bit(decorated, 2) + bit(transparent, 4) + bit(always_on_top, 8) + placed + bit(popup, 32) + bit(modal, 64)
     const id = try window.open_id(title, [width, height, flags, at.x, at.y, least.width, least.height, most.width, most.height, owner?.number() ?? 0])
-    AppWindow(id: id)
+    AppWindow(id: id, titled: Shared(title), pointer: Shared(Cursor.Default))
 }
 
 /// The screens connected, the main one first; none where the system
@@ -328,94 +346,5 @@ fn edge_number(edge: Edge) -> Int
         Edge.NorthWest => 5,
         Edge.SouthEast => 6,
         Edge.SouthWest => 7,
-    }
-}
-
-/// The runtime's events, five numbers each, as `Event`s; texts holds
-/// each one's key or typed text.
-fn decoded(id: Int, numbers: [Float]) -> [Event] uses Window {
-    const texts = window.texts_id(id)
-    let out: [Event] = []
-    for i in 0..texts.len() {
-        const at = i * 5
-        const more = [numbers[at + 3], numbers[at + 4]]
-        out.push(event_of(Int(numbers[at]), numbers[at + 1], numbers[at + 2], more, texts[i]))
-    }
-    out
-}
-
-/// The modifiers in `bits`: 1 Shift, 2 Ctrl, 4 Alt, 8 the Windows or
-/// Command key.
-fn modifiers_of(bits: Float) -> Modifiers
-    require bits >= 0.0 and bits < 16.0
-    example modifiers_of(5.0) == Modifiers(shift: true, alt: true)
-{
-    const n = Int(bits)
-    Modifiers(shift: n % 2 == 1, ctrl: n / 2 % 2 == 1, alt: n / 4 % 2 == 1, meta: n / 8 % 2 == 1)
-}
-
-/// A key from its numbers (down, repeated, modifiers) and its text: its
-/// place and its name, a tab between.
-fn key_of(down: Float, repeat: Float, bits: Float, text: String) -> Event
-    require bits >= 0.0 and bits < 16.0
-    example key_of(1.0, 0.0, 2.0, `KeyZ\tz`) == Event.Key(key: "KeyZ", down: true, name: "z", modifiers: Modifiers(ctrl: true))
-{
-    const parts = text.split(`\t`)
-    const name = if parts.len() > 1 { parts[1:].join(`\t`) } else { "" }
-    Event.Key(key: parts.first() ?? "", down: down > 0.0, name: name, repeat: repeat > 0.0, modifiers: modifiers_of(bits))
-}
-
-/// A touch at `x`, `y` from its text: its phase, id and pressure, as
-/// `Began 3 0.5`.
-fn touch_of(x: Float, y: Float, text: String) -> Event
-    example touch_of(1.0, 2.0, "Moved 7 0.25") == Event.Touch(id: 7, x: 1.0, y: 2.0, phase: "Moved", pressure: 0.25)
-{
-    const parts = text.split(" ")
-    const id = if parts.len() > 1 { Int(parts[1]) catch _ => 0 } else { 0 }
-    const pressure = if parts.len() > 2 { Float(parts[2]) catch _ => 1.0 } else { 1.0 }
-    Event.Touch(id: id, x: x, y: y, phase: parts.first() ?? "", pressure: pressure)
-}
-
-/// One event from its kind's number (as `Event`'s variants are
-/// numbered), four numbers and a text.
-fn event_of(kind: Int, a: Float, b: Float, more: [Float], text: String) -> Event
-    require a.abs() <= 1e15 and b.abs() <= 1e15 and more.len() == 2 and more[0] >= 0.0 and more[0] < 1e6 and more[1] >= 0.0 and more[1] < 16.0
-    example event_of(1, 640.0, 480.0, [0.0, 0.0], "") == Event.Resized(width: 640, height: 480)
-    example event_of(4, 1.0, 0.0, [0.0, 0.0], `KeyW\tw`) == Event.Key(key: "KeyW", down: true, name: "w")
-    example event_of(7, 0.0, 1.0, [2.0, 1.0], "") == Event.MouseButton(button: 0, down: true, clicks: 2, modifiers: Modifiers(shift: true))
-    example event_of(8, 0.0, -12.5, [1.0, 0.0], "Began") == Event.Wheel(x: 0.0, y: -12.5, pixels: true, phase: "Began")
-    example event_of(12, 3.0, 1.0, [0.0, 0.0], "South") == Event.PadButton(pad: 3, button: "South", down: true)
-    example event_of(16, 0.0, 0.0, [0.0, 0.0], "") == Event.Woken
-    example event_of(19, 1.0, 2.0, [0.0, 0.0], "かな") == Event.Composing(text: "かな", from: 1, to: 2)
-    example event_of(20, -1920.0, 40.0, [0.0, 0.0], "") == Event.Moved(x: -1920, y: 40)
-    example event_of(22, 0.0, 0.0, [0.0, 0.0], "notes.txt") == Event.FileDropped(path: "notes.txt")
-    example event_of(24, 0.0, 0.0, [0.0, 0.0], "") == Event.PreferencesChanged
-{
-    match kind {
-        0 => Event.Closed,
-        1 => Event.Resized(width: Int(a), height: Int(b)),
-        2 => Event.Scaled(factor: a),
-        3 => Event.Focused(on: a > 0.0),
-        4 => key_of(a, b, more[0], text),
-        5 => Event.Text(text: text),
-        6 => Event.MouseMoved(x: a, y: b, modifiers: modifiers_of(more[0])),
-        7 => Event.MouseButton(button: Int(a), down: b > 0.0, clicks: Int(more[0]), modifiers: modifiers_of(more[1])),
-        8 => Event.Wheel(x: a, y: b, pixels: more[0] > 0.0, phase: text, modifiers: modifiers_of(more[1])),
-        9 => Event.Motion(x: a, y: b),
-        10 => Event.PadConnected(pad: Int(a), name: text),
-        11 => Event.PadGone(pad: Int(a)),
-        12 => Event.PadButton(pad: Int(a), button: text, down: b > 0.0),
-        13 => Event.PadAxis(pad: Int(a), axis: text, value: b),
-        15 => Event.Redraw,
-        16 => Event.Woken,
-        17 => Event.MouseEntered,
-        18 => Event.MouseLeft,
-        19 => Event.Composing(text: text, from: Int(a), to: Int(b)),
-        20 => Event.Moved(x: Int(a), y: Int(b)),
-        21 => Event.FileHovered(path: text),
-        22 => Event.FileDropped(path: text),
-        23 => Event.FileHoverEnded,
-        24 => Event.PreferencesChanged,
-        _ => touch_of(a, b, text),
     }
 }

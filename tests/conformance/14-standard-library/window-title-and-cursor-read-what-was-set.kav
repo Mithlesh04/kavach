@@ -1,0 +1,18 @@
+// Rule: `win.title()` gives the title the window opened with, then the one `set_title` last gave it; `win.cursor()` gives `Default`, then the shape `set_cursor` last set; every copy of the window sees them.
+// Spec: 14.22, 14.22.3, 11.8
+// expect test pass
+
+use std.window
+
+test "the title and the pointer's shape read back what was set" uses Window with Window = fake {
+    const win = try window.open("Editor", 800, 600)
+    assert win.title() == "Editor"
+    assert win.cursor() == Cursor.Default
+    const same = win
+    win.set_title("notes.txt - Editor")
+    win.set_cursor(Cursor.Text)
+    assert same.title() == "notes.txt - Editor"
+    assert same.cursor() == Cursor.Text
+    same.set_cursor(Cursor.Hidden)
+    assert win.cursor() == Cursor.Hidden
+}

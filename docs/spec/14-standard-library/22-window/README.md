@@ -20,6 +20,7 @@ A function that only draws needs no `Input`, so it can't read what a person type
 | `win.size() -> (width: Int, height: Int)` | The inside of the window, in pixels; `(0, 0)` once `close()` was called |
 | `win.scale() -> Float` | How many pixels make one point on this screen: `2.0` on most high-DPI screens |
 | `win.set_title(title)` | Changes the title |
+| `win.title() -> String` | The title `set_title` last gave the window, or the one it opened with |
 | `win.set_fullscreen(on)` | Fills the screen the window is on, or leaves it |
 | `win.set_text_input(on)` | Lets input methods (IME) compose text in the window: from now on `Composing` events come while a person composes, and `Text` when they finish. Off at first, so a game's keys never open an input method. Needs `Input` |
 | `win.set_caret(x, y, width, height)` | Where the text being typed is, in pixels from the window's top left, so the input method shows its list of choices beside it. Needs `Input` |
@@ -27,6 +28,14 @@ A function that only draws needs no `Input`, so it can't read what a person type
 | `win.number() -> Int` | The window's number, which `std.gpu` (14.24) draws into it by |
 | `win.present(pixels, width, height) ! WindowError` | Shows a picture of the program's own pixels in the window, with no GPU (14.22.5) |
 | `win.close()` | Closes the window; a window is closed anyway when its last holder ends. After it, the window has no events left to give |
+
+`title()`, as `cursor()` (14.22.3), gives what the program set, not what the system shows, so it is the same under `kavach test`'s fake window (11.5), and after `close()`:
+
+```kavach
+const win = try window.open("Editor", 800, 600)
+win.set_title("notes.txt - Editor")
+print(win.title())                      // notes.txt - Editor
+```
 
 `Event` is a union:
 
@@ -119,6 +128,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 - For a maintainer's review (14.22.3): a borderless window is `decorated: false`, as `winit` names it; `start_drag` and `start_resize` hand the move to the system, as each system's own title bar does, rather than the program moving the window at each `MouseMoved`, which lags and can't cross onto another monitor smoothly; `Edge` names the sides by the compass, as `winit` does.
 - For a maintainer's review (14.22.3): `Cursor`'s shapes are named as CSS names its cursors, as a user interface built like a web page knows them, and are a closed union, not text; a picture of the program's own as a pointer is left for later; `set_cursor` needs `Window`, not `Input`, as it changes what is shown, not what is read.
 - A monitor's work area, the part the task bar and docks leave free, isn't in `Monitor` yet: `winit` 0.30 doesn't give it, and reading it from each system needs `unsafe` Rust, which needs a decision record of its own. Until then a program leaves a margin at the screen's edges.
+- For a maintainer's review (14.22, 14.22.3): `title()` and `cursor()` give what the program last set, kept by `std.window` and shared by every copy of the window, not read back from the system; so they need no system call, give the same under the fake window, and still give it after `close()`. They need `Window`, as the window's other getters do.
 - For a maintainer's review (14.22.3): `window.monitors()` is a function of the module, not of a window, so a program can choose a screen before it opens one; it needs `Window`; the main monitor comes first.
 - For a maintainer's review (14.22.3): dropped files come without `listen_input()`, as a person who drops a file gives it to the program; a drop gives paths, not the files' bytes, so reading them still needs `Fs.read`; text or pictures dragged from another program, and the place of the pointer during a drag, are left for later.
 - For a maintainer's review (14.22.3): `transparent` is chosen at `open` only, as some systems choose a window's pixel format when they make it; a transparent window's picture is shown as premultiplied, as drawing over a clear of opacity 0 leaves it; clicks on its transparent parts still go to it (letting them through is left for later).
