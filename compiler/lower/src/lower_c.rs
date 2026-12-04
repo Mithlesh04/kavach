@@ -67,25 +67,8 @@ impl<'a> Lowerer<'a> {
         line: u32,
     ) -> Lowered<ir::Expr> {
         let decl = self.decl_of(fid);
-        let mut values = Vec::new();
-        let text = self.str_type();
         let mut held = Vec::new();
-        for (p, a) in decl.params.iter().zip(args) {
-            let callback =
-                p.ty.as_ref()
-                    .is_some_and(|t| matches!(t.kind, ast::TypeKind::Fn { .. }));
-            if callback {
-                values.push(self.c_callback(a, line)?);
-                continue;
-            }
-            let v = self.expr(&a.value)?;
-            let utf16 = match &p.ty {
-                Some(t) if v.ty == text => self.written_type(t)? != text,
-                _ => false,
-            };
-            let v = self.c_text16(v, utf16);
-            values.push(self.c_shared(v, &mut held));
-        }
+        let mut values = self.c_values(&decl.params, args, line, &mut held)?;
         // After `...`, as C promotes them: small whole numbers to an `int`,
         // a `Float32` to a `double` (spec 10.7).
         for a in args.iter().skip(decl.params.len()) {
@@ -120,6 +103,38 @@ impl<'a> Lowerer<'a> {
         let call = self.c_copied_call(values, ty, line, |args| K::Call(fid, args));
         let call = self.c_shared_given(call, given);
         Ok(self.c_let_go(call, held))
+    }
+
+    /// The values `args` give C parameters `params` (spec 10.7): each
+    /// callback as the address of the Kavach function, a `String` for a
+    /// `Ptr<UInt16>` as UTF-16, and each `Shared` as its address, held in
+    /// `held`. Arguments after `params` (`...`) are left out.
+    pub(crate) fn c_values(
+        &mut self,
+        params: &'a [ast::Param],
+        args: &'a [ast::Arg],
+        line: u32,
+        held: &mut Vec<ir::Local>,
+    ) -> Lowered<Vec<ir::Expr>> {
+        let text = self.str_type();
+        let mut values = Vec::new();
+        for (p, a) in params.iter().zip(args) {
+            let callback =
+                p.ty.as_ref()
+                    .is_some_and(|t| matches!(t.kind, ast::TypeKind::Fn { .. }));
+            if callback {
+                values.push(self.c_callback(a, line)?);
+                continue;
+            }
+            let v = self.expr(&a.value)?;
+            let utf16 = match &p.ty {
+                Some(t) if v.ty == text => self.written_type(t)? != text,
+                _ => false,
+            };
+            let v = self.c_text16(v, utf16);
+            values.push(self.c_shared(v, held));
+        }
+        Ok(values)
     }
 
     /// A C variable's address (spec 10.7): the backends find the symbol
@@ -179,6 +194,20 @@ impl<'a> Lowerer<'a> {
             let v = self.c_text16(v, utf16);
             values.push(self.c_shared(v, &mut held));
         }
+        self.c_address_call(address, values, held, ty, line, span)
+    }
+
+    /// A call of the C function at `address` with `values`, made for C
+    /// (`c_values`), giving `ty`; then each `Shared` in `held` let go.
+    pub(crate) fn c_address_call(
+        &mut self,
+        address: ir::Expr,
+        values: Vec<ir::Expr>,
+        held: Vec<ir::Local>,
+        ty: Type,
+        line: u32,
+        span: ast::Span,
+    ) -> Lowered<ir::Expr> {
         let (given, ty) = (ty, self.c_shared_back(ty));
         let values = match self.c_record_call(address.clone(), values, ty, line, span)? {
             Ok(call) => return Ok(self.c_let_go(call, held)),

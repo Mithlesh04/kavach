@@ -1,0 +1,3 @@
+[package]
+name = "loaded-library-callbacks-are-named-functions"
+unsafe = true

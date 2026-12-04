@@ -183,6 +183,10 @@ impl<'a> Lowerer<'a> {
             .clone()
             .and_then(|o| self.method_ids.get(&(o, name.name.clone())))
         {
+            // A C function of a library loaded while running (spec 10.7).
+            if matches!(self.decl_of(fid).c_loaded, Some(ast::CLoaded::Function(_))) {
+                return self.loaded_call(fid, receiver, args, ty, span);
+            }
             let mut values = vec![receiver];
             values.extend(self.arguments(self.decl_of(fid), args, span)?);
             let call = ir::Expr {

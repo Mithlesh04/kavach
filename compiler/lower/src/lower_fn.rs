@@ -28,6 +28,13 @@ impl<'a> Lowerer<'a> {
         let written_self = self.collection_self(f);
         for p in &f.params {
             let ty = match (&p.ty, &owner, written_self) {
+                // A callback to a library loaded while running: the
+                // function's address (`loaded_body`).
+                (Some(t), _, _)
+                    if f.c_loaded.is_some() && matches!(t.kind, ast::TypeKind::Fn { .. }) =>
+                {
+                    Type::I64
+                }
                 (Some(t), _, _) | (None, _, Some(t)) => self.written_type(t)?,
                 (None, Some(owner), None) => self.owner_type(owner, p.name.span)?,
                 (None, None, None) => {

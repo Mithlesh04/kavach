@@ -5,7 +5,8 @@
 //! Libraries loaded while running (`extern c library`, spec 10.7): a
 //! Kavach library built with `kavach build --lib` is loaded by another
 //! program, in memory and built with each backend; a function it lacks
-//! is a `LibraryError`; the interpreter says to run natively.
+//! is a `LibraryError`; the interpreter says to run natively. The
+//! system C library, loaded so, takes callbacks and UTF-16 text.
 
 use std::process::Command;
 
@@ -247,5 +248,96 @@ fn records_go_to_a_c_library_by_value() {
             expected,
             "{how}: {said}"
         );
+    }
+}
+
+/// The system's C library loaded while running, called as a linked C
+/// library is: `qsort` calls back a Kavach function, and `memcpy` copies
+/// "Zoë 😀" given as UTF-16, the 6 units and the zero after them.
+const SYSTEM: &str = "extern c library Libc {
+    fn qsort(items: Ptr<Int32>, count: UInt64, size: UInt64, compare: fn(Ptr<Int32>, Ptr<Int32>) -> Int32)
+    fn memcpy(to: Ptr<UInt16>, from: Ptr<UInt16>, n: UInt64) -> Ptr<UInt16>
+}
+
+fn by_value(a: Ptr<Int32>, b: Ptr<Int32>) -> Int32 {
+    unsafe { a.read(0) - b.read(0) }
+}
+
+fn main() ! LibraryError {
+    unsafe {
+        const libc = try Libc.open(\"LIBRARY\")
+        const xs: Ptr<Int32> = alloc(4)
+        xs.write(0, 42)
+        xs.write(1, -7)
+        xs.write(2, 13)
+        xs.write(3, 0)
+        libc.qsort(xs, 4, 4, by_value)
+        print(`{xs.read(0)} {xs.read(1)} {xs.read(2)} {xs.read(3)}`)
+        free(xs)
+        const out: Ptr<UInt16> = alloc(16)
+        const _ = libc.memcpy(out, \"Zoë 😀\", 14)
+        print(out.text() ?? \"none\")
+        print(`{out.read(2)} {out.read(4)} {out.read(6)}`)
+        free(out)
+    }
+}
+";
+
+#[test]
+fn a_loaded_library_takes_callbacks_and_utf16_text() {
+    let library = if cfg!(windows) {
+        "msvcrt.dll"
+    } else if cfg!(target_os = "macos") {
+        "/usr/lib/libSystem.B.dylib"
+    } else {
+        "libc.so.6"
+    };
+    let dir = std::env::temp_dir().join(format!("kavach-clib-sys-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("main.kav"), SYSTEM.replace("LIBRARY", library)).unwrap();
+    std::fs::write(
+        dir.join("kavach.toml"),
+        "[package]\nname = \"system\"\nunsafe = true\n",
+    )
+    .unwrap();
+    let mut runs = vec![(
+        "jit",
+        kavach()
+            .env("KAVACH_CHECK_LEAKS", "1")
+            .args(["run", "--native", "main.kav"])
+            .current_dir(&dir)
+            .output()
+            .unwrap(),
+    )];
+    let exe = dir.join(format!("system{}", std::env::consts::EXE_SUFFIX));
+    for backend in ["llvm", "cranelift"] {
+        let made = kavach()
+            .env("KAVACH_BACKEND", backend)
+            .args(["build", "main.kav", "-o"])
+            .arg(&exe)
+            .current_dir(&dir)
+            .output()
+            .unwrap();
+        assert!(
+            made.status.success(),
+            "{backend}: {}",
+            String::from_utf8_lossy(&made.stderr)
+        );
+        let ran = Command::new(&exe)
+            .env("KAVACH_CHECK_LEAKS", "1")
+            .output()
+            .unwrap();
+        runs.push((backend, ran));
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+    for (how, out) in runs {
+        let said = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(
+            String::from_utf8_lossy(&out.stdout),
+            "-7 0 13 42\nZoë 😀\n235 55357 0\n",
+            "{how}: {said}"
+        );
+        assert!(said.trim().is_empty(), "{how}: {said}");
     }
 }

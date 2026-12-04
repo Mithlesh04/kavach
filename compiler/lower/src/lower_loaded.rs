@@ -20,7 +20,10 @@ fn at(kind: K, ty: Type, line: u32) -> ir::Expr {
 impl<'a> Lowerer<'a> {
     /// The body of `f`, a function of a library loaded while running, of
     /// type `owner`; `params` are its locals, `self` first for a C
-    /// function.
+    /// function, each callback already the address of a function (an
+    /// `I64`). A call the program writes is made where it is written
+    /// (`loaded_call`), as a linked C function's is, so text, callbacks
+    /// and `Shared`s go as they go to that.
     pub(crate) fn loaded_body(
         &mut self,
         f: &'a ast::FnDecl,
@@ -33,36 +36,9 @@ impl<'a> Lowerer<'a> {
         let CLoaded::Function(number) = loaded else {
             return self.open_body(owner, params[0], ret, line);
         };
-        let addresses = at(
-            K::GetField(Box::new(self.local_expr(params[0], line)), 0),
-            self.list_type(Type::I64),
-            line,
-        );
-        let index = at(K::Int(number as i128), Type::I64, line);
-        let address = at(
-            K::Index(Box::new(addresses), Box::new(index)),
-            Type::I64,
-            line,
-        );
-        let mut args = Vec::new();
-        for (p, local) in f.params.iter().skip(1).zip(&params[1..]) {
-            if p.ty
-                .as_ref()
-                .is_some_and(|t| matches!(t.kind, ast::TypeKind::Fn { .. }))
-            {
-                return Err(
-                    self.unsupported("a callback to a library loaded while running", p.name.span)
-                );
-            }
-            args.push(self.local_expr(*local, line));
-        }
-        let call = match self.c_record_call(address.clone(), args, ret, line, f.name.span)? {
-            Ok(call) => call,
-            Err(args) => {
-                let values = std::iter::once(address).chain(args).collect();
-                self.c_copied_call(values, ret, line, |args| K::Rt(RtOp::CallAddress, args))
-            }
-        };
+        let address = self.loaded_address(self.local_expr(params[0], line), number, line);
+        let args = (params[1..].iter()).map(|p| self.local_expr(*p, line)).collect();
+        let call = self.c_address_call(address, args, Vec::new(), ret, line, f.name.span)?;
         Ok(if ret == Type::Unit {
             Block {
                 stmts: vec![Stmt::Expr(call)],
@@ -74,6 +50,45 @@ impl<'a> Lowerer<'a> {
                 value: Some(Box::new(call)),
             }
         })
+    }
+
+    /// `lib.f(args)`, `fid` a C function of a library loaded while
+    /// running (spec 10.7) and `lib` the `receiver`: a call through the
+    /// address `lib` keeps, given its arguments as a linked C function is
+    /// (`c_values`): callbacks, UTF-16 text and `Shared`s.
+    pub(crate) fn loaded_call(
+        &mut self,
+        fid: ir::FuncId,
+        receiver: ir::Expr,
+        args: &'a [ast::Arg],
+        ty: Type,
+        span: ast::Span,
+    ) -> Lowered<ir::Expr> {
+        let (decl, line) = (self.decl_of(fid), receiver.line);
+        let Some(CLoaded::Function(number)) = decl.c_loaded else {
+            return Err(self.unsupported("this call", span));
+        };
+        let address = self.loaded_address(receiver, number, line);
+        let mut held = Vec::new();
+        // `self`, the library, is its first parameter.
+        let values = self.c_values(&decl.params[1..], args, line, &mut held)?;
+        self.c_address_call(address, values, held, ty, line, span)
+    }
+
+    /// The address of C function `number` that `lib`, a loaded library,
+    /// keeps in its record.
+    fn loaded_address(&mut self, lib: ir::Expr, number: usize, line: u32) -> ir::Expr {
+        let addresses = at(
+            K::GetField(Box::new(lib), 0),
+            self.list_type(Type::I64),
+            line,
+        );
+        let index = at(K::Int(number as i128), Type::I64, line);
+        at(
+            K::Index(Box::new(addresses), Box::new(index)),
+            Type::I64,
+            line,
+        )
     }
 
     /// `Name.open(path)`: loads the library, then finds each function of

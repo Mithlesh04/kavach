@@ -161,6 +161,7 @@ impl Checker<'_> {
             }
             self.note_frozen_self(base, &held, sig.def);
             let t = self.apply(&sig, subst, generics, args, e.span, &name.name);
+            self.loaded_callbacks(&sig, args);
             self.settle_stats(&name.name, &sig, args, &t);
             // `t.map(f)` that makes rows gives a table (spec 14.34).
             let t = self.table_map(&recv, name, t);
