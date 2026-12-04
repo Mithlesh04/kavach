@@ -63,7 +63,7 @@ export function FileTabs({
                   : "border-transparent bg-transparent text-code-soft hover:text-code-ink"
               }`}
             >
-              <Blades size={11} />
+              {f.path.endsWith(".kav") && <Blades size={11} />}
               {f.path}
             </button>
           ))}

@@ -25,9 +25,11 @@ export const taggedLiteralsDoc: LessonDoc = {
       <Syntax code={'pub(out) literal name: T check f language "x"'} />
       <P>
         Here the package <C>pg</C> declares <C>sql</C>. A <C>Query</C>&apos;s text isn&apos;t <C>pub</C>, so outside{" "}
-        <C>pg</C> a <C>Query</C> comes only from a <C>sql&quot;…&quot;</C> literal:
+        <C>pg</C> a <C>Query</C> comes only from a <C>sql&quot;…&quot;</C> literal. <C>pg</C> lives in the folder{" "}
+        <C>pg/</C>, and the program&apos;s <C>kavach.toml</C> names it under <C>[dependencies]</C>, so{" "}
+        <C>use pg</C> reads <C>pg/src/lib.kav</C>:
       </P>
-      <Files name="literals/sql" first={["pg/src/lib.kav", "src/main.kav"]} />
+      <Files name="literals/sql" first={["pg/src/lib.kav", "src/main.kav", "kavach.toml"]} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>T</C> is a record whose first field is a <C>String</C>. The literal&apos;s value is a <C>T</C> holding its text; its other fields take their defaults. A checker that gives the value (below) may make any <C>T</C>.</li>
         <li>The tag is written right before the quote, with no space: <C>sql&quot;…&quot;</C> after <C>{"use pg.{sql}"}</C>, or <C>pg.sql&quot;…&quot;</C> through the package.</li>
@@ -153,7 +155,7 @@ export const taggedLiteralsDoc: LessonDoc = {
         when the program runs, such as a migration read from a file, is marked <C>audited fn</C>.{" "}
         <C>kavach audit</C> lists each call of it, as it lists <C>reveal</C> and <C>unsafe</C>:
       </P>
-      <Files name="literals/audited" first={["pg/src/lib.kav", "src/main.kav"]} terminal={false} />
+      <Files name="literals/audited" first={["pg/src/lib.kav", "src/main.kav", "kavach.toml"]} terminal={false} />
       <Terminal session={audited.output ?? ""} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>

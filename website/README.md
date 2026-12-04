@@ -103,14 +103,17 @@ npm run check      # BEFORE finishing any change: types + lint + static build
 - A lesson (`LessonDoc`) is one scroll: body, "Try it yourself", the page's
   smart things (automatic), "Go deeper", a quiz. Show samples with `<Ex>`
   from `content/lessons/parts.tsx`.
-- A project sample of several `.kav` files goes in `<Files>`, one window with a tab per file. The build fails if a page shows a project's `src/` and leaves a file out.
+- A project sample of several `.kav` files goes in `<Files>`, one window with a tab per file, a dependency's folder (`shop/src/lib.kav`) included. The build fails if a page shows a project's `src/` and leaves a file out.
+- When code names a package in `use` (its own `[package] name`, or a dependency), list `kavach.toml` in `<Files first={…}>` so its tab shows where the name comes from, and say so in the text.
 - Every width counts, from a 320 px phone to a 2560 px screen: nothing may widen the page. A long line scrolls inside its own box, and lines of text stop at about 72 characters while code and tables take the page's width. After a build, `node scripts/check-widths.mjs` checks every page with an explainer scene at 320 and 2560 px in headless Chrome or Edge; it needs a browser, so it runs by hand, not in `npm run check`.
 - In an old chapter, a construct with several forms gets a `TopicTabs` switcher on its Code tab,
   one verified sample per form; one form visible at a time.
 
 **Before finishing any change:** `npm run check` here, then
 `sh scripts/check-repo.sh` at the repository root. Both must pass. Files we
-write stay under 500 lines like everywhere else in the repo.
+write stay under 500 lines like everywhere else in the repo. On a machine
+shared with other builds, `SITE_BUILD_CPUS=8` caps the workers that render
+pages, and with them the memory the build takes.
 
 ## Deploying the site
 

@@ -201,8 +201,10 @@ export async function CodeBlock({
   /** The command that printed the output, when it isn't `kavach run`, such as `kavach check main.kav`. */
   run?: string;
 }) {
-  const html = await codeHtml(code, lang, notes);
-  const others = await Promise.all(also.map((f) => codeHtml(f.code, lang)));
+  // A project's kavach.toml, shown beside its code, is colored as TOML.
+  const langOf = (p: string) => (p.endsWith(".toml") ? "toml" : lang);
+  const html = await codeHtml(code, also.length && file ? langOf(file) : lang, notes);
+  const others = await Promise.all(also.map((f) => codeHtml(f.code, langOf(f.path))));
   const typed = run ?? command(file);
   const failed = outcome === "refused" || outcome === "panic";
   const label = { output: "", refused: "Compile error", panic: "Panic", warned: "Warning" }[outcome];
@@ -228,9 +230,9 @@ export async function CodeBlock({
       />
     </div>
   );
-  const status = (source: string) => (
+  const status = (source: string, l = lang) => (
     <div aria-hidden="true" className="flex justify-between border-t border-code-line bg-[var(--term-bar)] px-3.5 py-1 font-mono text-[11px] text-code-soft">
-      <span>{languageName[lang] ?? lang}</span>
+      <span>{languageName[l] ?? l}</span>
       <span>
         {lineCount(source)} {lineCount(source) === 1 ? "line" : "lines"} · UTF-8
       </span>
@@ -309,7 +311,7 @@ export async function CodeBlock({
           <FileTabs
             files={[{ path: file, code }, ...also]}
             bodies={[body(code, html), ...also.map((f, i) => body(f.code, others[i]))]}
-            statuses={[status(code), ...also.map((f) => status(f.code))]}
+            statuses={[status(code, langOf(file)), ...also.map((f) => status(f.code, langOf(f.path)))]}
             dots={dots}
             actions={actions}
             terminal={terminal}

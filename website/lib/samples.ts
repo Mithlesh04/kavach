@@ -63,12 +63,24 @@ function kavFiles(base: string): string[] {
     .sort();
 }
 
+/** Every `.kav` file anywhere in a project, a dependency's own folder (`shop/src/lib.kav`) too. */
+function allKavFiles(base: string): string[] {
+  return fs
+    .readdirSync(base, { recursive: true, encoding: "utf8" })
+    .filter((f) => f.endsWith(".kav"))
+    .map((f) => f.replace(/\\/g, "/"))
+    .sort();
+}
+
 /**
  * All of a project's program, ready to show as tabs: `first`, then
  * src/main.kav, then the rest in order. No file can be left out by mistake.
  */
 export function loadProjectFiles(name: string, first: string[] = []): { files: { path: string; code: string }[]; output?: string } {
-  const all = kavFiles(path.join(samplesDir, `${name}.project`));
+  const base = path.join(samplesDir, `${name}.project`);
+  // A kavach.toml shows only when the page asks for it: it says where a name used in `use` comes from.
+  const tomls = first.filter((f) => f.endsWith("kavach.toml") && fs.existsSync(path.join(base, f)));
+  const all = [...allKavFiles(base), ...tomls];
   return loadProject(name, [...new Set([...first, "src/main.kav", ...all])].filter((f) => all.includes(f)));
 }
 

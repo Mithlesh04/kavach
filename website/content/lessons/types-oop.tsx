@@ -60,9 +60,11 @@ export const extendDoc: LessonDoc = {
       <H2>Extending a generic type</H2>
       <P>
         To extend a generic type, name its parameters after <C>extend</C>, as a generic function does:{" "}
-        <C>{"extend<S> App<S>"}</C>. So a type&apos;s many methods can be spread over files:
+        <C>{"extend<S> App<S>"}</C>. So a type&apos;s many methods can be spread over files. Here the package is
+        named <C>shop</C> in its <C>kavach.toml</C>, so <C>use shop.{"{App}"}</C> takes <C>App</C> from the
+        package&apos;s root file, <C>src/lib.kav</C>:
       </P>
-      <Files name="types/extend-generic" first={["src/lib.kav", "src/routes.kav"]} />
+      <Files name="types/extend-generic" first={["src/lib.kav", "src/routes.kav", "src/main.kav", "kavach.toml"]} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>S</C> stands for the type&apos;s own parameter: <C>state_of</C> gives a <C>String</C> for one app and an <C>Int</C> for the other.</li>
         <li>A name after <C>extend</C> that isn&apos;t one of the type&apos;s parameters is an error.</li>

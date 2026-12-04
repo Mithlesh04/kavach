@@ -69,9 +69,11 @@ export const useDoc: LessonDoc = {
       <P>
         <C>pub use</C> makes the names it brings in part of the module too, for the package&apos;s other modules;{" "}
         <C>pub(out) use</C> offers them to other packages as well. So a package can declare each public type in a
-        file of its own and show them all from its root:
+        file of its own and show them all from its root. Here <C>shop</C> is a package in the folder{" "}
+        <C>shop/</C>, named under <C>[dependencies]</C> in the program&apos;s <C>kavach.toml</C>, so{" "}
+        <C>use shop</C> in <C>src/main.kav</C> reads <C>shop/src/lib.kav</C>:
       </P>
-      <Files name="modules/re-export" first={["shop/src/lib.kav", "shop/src/orders.kav", "src/main.kav"]} />
+      <Files name="modules/re-export" first={["shop/src/lib.kav", "shop/src/orders.kav", "src/main.kav", "kavach.toml"]} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A re-exported name is the same declaration, not a copy: <C>shop.Order</C> and <C>shop.orders.Order</C> are one type.</li>
         <li>Each name must be <C>pub</C> where it is declared (<C>pub(out)</C> for <C>pub(out) use</C>), and a re-exported name can be re-exported again.</li>
@@ -133,7 +135,7 @@ export const pubDoc: LessonDoc = {
         packages too: it marks what a library offers. Here <C>geometry</C> offers <C>area</C>, and keeps{" "}
         <C>scale</C> for itself:
       </P>
-      <Files name="projects/pub-only.fails" first={["geometry/src/lib.kav", "src/main.kav"]} outcome="refused" />
+      <Files name="projects/pub-only.fails" first={["geometry/src/lib.kav", "src/main.kav", "kavach.toml"]} outcome="refused" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>pub(out)</C> goes before <C>fn</C>, <C>type</C>, <C>const</C>, <C>interface</C>, <C>capability</C>, <C>agent</C>, <C>literal</C> and <C>use</C>.</li>
         <li>The <C>pub</C> methods of a <C>pub(out)</C> type are offered too. Fields stay <C>pub</C> or private.</li>
@@ -164,9 +166,11 @@ export const pubDoc: LessonDoc = {
       <P>
         An <C>extend</C> of a type in another file of the <strong>same package</strong> counts as the type&apos;s own
         module. It may read, change and build the type&apos;s private fields, so a type&apos;s methods can be spread
-        over files without making its fields <C>pub</C>:
+        over files without making its fields <C>pub</C>. The package is named <C>wallet</C> in its{" "}
+        <C>kavach.toml</C>, so <C>use wallet.{"{Wallet}"}</C> takes <C>Wallet</C> from its root file,{" "}
+        <C>src/lib.kav</C>:
       </P>
-      <Files name="modules/extend-private" first={["src/lib.kav", "src/moves.kav"]} />
+      <Files name="modules/extend-private" first={["src/lib.kav", "src/moves.kav", "src/main.kav", "kavach.toml"]} />
       <P>An <C>extend</C> in another package sees only <C>pub</C> fields.</P>
       <SrcRef file="tests/conformance/10-modules/an-extend-in-the-package-sees-private-fields/src/main.kav" label="tested" />
       <H2>Methods are private to their package</H2>
@@ -175,7 +179,7 @@ export const pubDoc: LessonDoc = {
         modules can share helper methods without making them part of what it offers. Here <C>pricing</C> calls{" "}
         <C>tax</C>, and the program that uses <C>shop</C> can&apos;t:
       </P>
-      <Files name="modules/private-method" first={["shop/src/lib.kav", "shop/src/pricing.kav", "src/main.kav"]} terminal={false} />
+      <Files name="modules/private-method" first={["shop/src/lib.kav", "shop/src/pricing.kav", "src/main.kav", "kavach.toml"]} terminal={false} />
       <Terminal session={privateMethod.output ?? ""} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The same holds on the type: <C>Order.blank()</C> is refused outside <C>shop</C> when <C>blank</C> isn&apos;t <C>pub</C>.</li>
