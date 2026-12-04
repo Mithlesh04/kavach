@@ -58,10 +58,13 @@ pub fn show(which: i64, title: &str, text: &str) -> String {
     }
 }
 
+/// A filter: its name and its extensions.
+type Filter<'a> = (&'a str, Vec<&'a str>);
+
 /// A file dialog's text read back: the file name on the first line, and
 /// each line after it a filter's name and extensions, split by tabs. A
 /// leading dot on an extension is dropped.
-fn filters(text: &str) -> (&str, Vec<(&str, Vec<&str>)>) {
+fn filters(text: &str) -> (&str, Vec<Filter<'_>>) {
     let mut lines = text.split('\n');
     let name = lines.next().unwrap_or_default();
     let kinds = lines
@@ -88,19 +91,22 @@ fn yes(answer: &MessageDialogResult) -> &'static str {
 
 #[cfg(test)]
 mod tests {
-    use super::{filters, yes};
+    use super::{Filter, filters, yes};
     use rfd::MessageDialogResult;
 
     /// The text `std.app` writes is read back as it was asked: the file
     /// name, then each filter in order.
     #[test]
     fn reads_the_name_and_filters() {
-        let cases: [(&str, (&str, Vec<(&str, Vec<&str>)>)); 4] = [
+        let cases: [(&str, (&str, Vec<Filter>)); 4] = [
             ("", ("", vec![])),
             ("a.txt", ("a.txt", vec![])),
             (
                 "\nImages\tpng\t.jpg\nText\ttxt",
-                ("", vec![("Images", vec!["png", "jpg"]), ("Text", vec!["txt"])]),
+                (
+                    "",
+                    vec![("Images", vec!["png", "jpg"]), ("Text", vec!["txt"])],
+                ),
             ),
             ("b.png\nAny\t", ("b.png", vec![("Any", vec![])])),
         ];

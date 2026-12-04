@@ -72,9 +72,9 @@ pub fn confirm(title: String, text: String) -> Bool uses Window {
 /// line for each filter, its name and extensions split by tabs.
 fn asked(name: String, filters: [Filter]) -> String
     example asked("a.txt", []) == "a.txt"
-    example asked("", [Filter(name: "Images", extensions: ["png", "jpg"])]) == "\nImages\tpng\tjpg"
+    example asked("", [Filter(name: "Images", extensions: ["png", "jpg"])]) == `\nImages\tpng\tjpg`
 {
-    name + filters.map(f => "\n" + f.name + "\t" + f.extensions.join("\t")).join("")
+    name + filters.map(f => `\n{f.name}\t` + f.extensions.join(`\t`)).join("")
 }
 
 /// A path the dialog gave, or `none` for nothing chosen.
