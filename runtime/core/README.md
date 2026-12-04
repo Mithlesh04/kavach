@@ -29,7 +29,7 @@ Code that both the interpreter and native code use, so the two give exactly the 
 | `src/app.rs` | `std.app`'s folders by each system's rule, and the crash report a panic writes (spec 14.30) |
 | `src/chrome_trace.rs` | Spans written as a Chrome trace when `KAVACH_TRACE` names a file (spec 14.12) |
 | `src/fine_clock.rs` | A nanosecond clock that never jumps, and the spin at the end of a precise wait (spec 14.4) |
-| `src/journal.rs` | The journal of a durable agent (spec 8.5, decision 0025): events, call outcomes and ends as JSON lines, and the events a crash left unfinished |
+| `src/journal.rs` | The journal of a durable agent (spec 8.5, decision 0025): events, call outcomes and ends as JSON lines, and the events a crash left unfinished; and the journal of a whole run in `src/journal/run.rs` (spec 10.18, decision 0173): each answer from outside written down under `kavach run --record`, given back in order under `--replay` |
 | `src/log.rs` | Where `std.log` writes (spec 14.12): the console, and a file set aside when it grows past a size (tests in the file); whether standard output shows colors (`io.colors()`, spec 14.6) |
 | `src/math.rs` | `std.math`'s inexact functions (`pow`, `sin` to `atan2`, `exp`, `ln`) from the pure-Rust `libm` crate, the same bits on every system (spec 14.5, decision 0122) |
 | `src/profiler.rs` | The hooks a live profiler sets (spec 14.12, decision 0123): a span begins and ends, and the GPU's timed work; `runtime/tracy` sets them |

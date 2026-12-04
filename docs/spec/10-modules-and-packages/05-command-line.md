@@ -5,6 +5,7 @@
 | `kavach new my-app` | Create a project |
 | `kavach run` | Compile quickly and run (a project, or one file: 10.9) |
 | `kavach run --dry-run` | Run without executing capability calls |
+| `kavach run --record <journal>` / `kavach run --replay <journal>` | Run, writing down what the program gets from outside (the clock, random numbers, environment variables, files read); or run again with the answers the journal holds (10.18) |
 | `kavach run --watch` | Run, and run again each time a `.kav` file, `kavach.toml`, an embedded file or a file the program read changes: the running program is stopped first (below) |
 | `kavach run --hot` | Run, and swap in each function changed in a `.kav` file while the program goes on, keeping its values (below) |
 | `kavach build` | Compile to an executable file (a project, or one file: 10.9). The program may be running while it is built again: on Windows, whose running programs can't be overwritten, the old file is set aside and removed by a later build |

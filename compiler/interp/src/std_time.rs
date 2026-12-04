@@ -67,9 +67,11 @@ impl<'a> Interp<'a> {
             }
         }
         Ok(match ("time", name) {
-            // In a durable handler, the time the journal has (spec 8.5).
+            // In a durable handler, the time the journal has (spec 8.5);
+            // in a recorded or replayed run, the run's (10.18).
             ("time", "now_ms") => {
-                let ms = self.journaled_time("time.now_ms", wall_ms(), span)?;
+                let wall = self.recorded_int("time.now_ms()", wall_ms, span)?;
+                let ms = self.journaled_time("time.now_ms", wall, span)?;
                 Value::Int(ms, Prim::Int)
             }
             ("time", "zone_offset") => match (args.first(), args.get(1)) {
@@ -84,8 +86,9 @@ impl<'a> Interp<'a> {
             },
             ("time", "monotonic_ms") => {
                 static START: OnceLock<Instant> = OnceLock::new();
+                let live = || START.get_or_init(Instant::now).elapsed().as_millis() as i128;
                 Value::Int(
-                    START.get_or_init(Instant::now).elapsed().as_millis() as i128,
+                    self.recorded_int("time.monotonic_ms()", live, span)?,
                     Prim::Int,
                 )
             }
@@ -95,17 +98,22 @@ impl<'a> Interp<'a> {
                 }
                 Value::Unit
             }
-            ("time", "monotonic_ns") => Value::Int(
-                i128::from(kavach_runtime_core::fine_clock::monotonic_ns()),
-                Prim::Int,
-            ),
+            ("time", "monotonic_ns") => {
+                let live = || i128::from(kavach_runtime_core::fine_clock::monotonic_ns());
+                Value::Int(
+                    self.recorded_int("time.monotonic_ns()", live, span)?,
+                    Prim::Int,
+                )
+            }
             // Slept to a millisecond before, then spun (spec 14.4).
             ("time", "sleep_ns") => {
                 if let Some(Value::Int(ns, _)) = args.first() {
                     let ns = (*ns).clamp(0, i128::from(i64::MAX)) as i64;
                     let (sleep, end) = kavach_runtime_core::fine_clock::plan(ns);
                     self.sleep_ms(sleep.as_millis() as i128, span)?;
-                    kavach_runtime_core::fine_clock::spin_until(end);
+                    if !kavach_runtime_core::journal::run::replaying() {
+                        kavach_runtime_core::fine_clock::spin_until(end);
+                    }
                 }
                 Value::Unit
             }
@@ -159,6 +167,11 @@ impl<'a> Interp<'a> {
         if self.faking("Clock") {
             self.fake_clock(ms);
             return Ok(());
+        }
+        // A replayed run doesn't wait again (spec 10.18), but other tasks
+        // still get their turn.
+        if self.recorded_sleep(span)? {
+            return self.sleep_until(now, span);
         }
         let wall = wall_ms();
         let due = self.journaled_time("time.sleep", wall + ms, span)?;

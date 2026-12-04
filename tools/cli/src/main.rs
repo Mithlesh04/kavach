@@ -19,6 +19,7 @@ mod native_tests;
 mod pack;
 mod project;
 mod proto;
+mod record;
 mod test_source;
 mod watch;
 mod watched;
@@ -72,6 +73,11 @@ fn cli() -> ExitCode {
     if let Some(code) = help::for_command(&args) {
         return code;
     }
+    // `--record` and `--replay`: the run's answers from outside (spec 10.18).
+    let args = match record::take_flags(args) {
+        Ok(args) => args,
+        Err(e) => return fail(&e),
+    };
     // At a workspace's root, each member in turn (spec 10.14).
     if let Some(code) = project::workspace(&args) {
         return code;
@@ -367,6 +373,11 @@ fn command(path: &str, run: impl FnOnce(&Compiled) -> kavach_interp::Output) -> 
     let output = run(&compiled);
     let _ = std::io::stdout().write_all(output.stdout.as_bytes());
     let _ = std::io::stderr().write_all(output.stderr.as_bytes());
+    // A replay that never asked for some of the journal's answers (10.18).
+    if let Some(why) = kavach_runtime_core::journal::run::unasked() {
+        eprintln!("error: {why}");
+        return ExitCode::from(1);
+    }
     // `main` returned while a stop signal let it finish (decision 0088).
     let code = kavach_runtime_core::stop_holds::asked_code().filter(|_| output.exit_code == 0);
     ExitCode::from(u8::try_from(code.unwrap_or(output.exit_code)).unwrap_or(1))

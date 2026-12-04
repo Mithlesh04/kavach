@@ -15,6 +15,9 @@ usage:
   kavach run <file.kav> [args…]   check a file, then run it with these arguments
   kavach run --native <f>   compile it to machine code first (a growing subset)
   kavach run --dry-run <f>  run it without executing capability calls (spec 8.5)
+  kavach run --record <journal> <f>   write down what it gets from outside: the clock,
+                            random numbers, environment variables, files read (spec 10.18)
+  kavach run --replay <journal> <f>   run it again with the answers the journal holds
   kavach run --watch <f>    run it again each time a file of the project changes (spec 10.5)
   kavach run --hot <f>      swap in changed functions while it runs, keeping its values (spec 10.5)
   kavach run --tracy <f>    show its spans and GPU work live in the Tracy profiler;

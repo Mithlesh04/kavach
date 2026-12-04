@@ -63,10 +63,16 @@ impl<'a> Interp<'a> {
 
     /// A failed file operation as an `FsError` from `std.fs` (spec 14.3).
     pub(crate) fn fs_error(&self, path: &str, e: std::io::Error) -> Flow<'a> {
+        let variant = kavach_runtime_core::files::error_variant(path, &e);
+        self.fs_error_named(path, variant, &e.to_string())
+    }
+
+    /// The `FsError` `variant` for `path`; `reason` is kept by `Failed`.
+    pub(crate) fn fs_error_named(&self, path: &str, variant: &str, reason: &str) -> Flow<'a> {
         let at = ("path", self.str_value(path));
-        let error = match kavach_runtime_core::files::error_variant(path, &e) {
+        let error = match variant {
             "Failed" => {
-                let reason = ("reason", self.str_value(&e.to_string()));
+                let reason = ("reason", self.str_value(reason));
                 self.builtin_variant("FsError", "Failed", vec![at, reason])
             }
             variant => self.builtin_variant("FsError", variant, vec![at]),
@@ -217,6 +223,10 @@ impl<'a> Interp<'a> {
         // Followed for `kavach run --watch` and `--hot` (spec 10.5).
         if module == "fs" {
             crate::reads::note(name, &path, &text(1));
+        }
+        // Recorded or replayed (spec 10.18).
+        if module == "fs" && crate::recorded::on() && crate::recorded::FS_READS.contains(&name) {
+            return self.recorded_fs(name, &path, &args, span);
         }
         if module == "fs" && crate::std_fs::DETAILS.contains(&name) {
             return self.fs_details_call(name, &args);

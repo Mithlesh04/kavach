@@ -41,11 +41,11 @@ impl<'a> Interp<'a> {
             self.refuse_random(span)?;
         }
         if name == "random_bits" {
-            let bits = self.random_bits();
+            let bits = self.random_bits(span)?;
             return Ok(Value::Int(bits as i64 as i128, Prim::Int));
         }
         if name == "random_ints" {
-            return Ok(self.random_ints(&args));
+            return self.random_ints(&args, span);
         }
         if name == "test_random" {
             let span_of = match args.first() {
@@ -98,7 +98,7 @@ impl<'a> Interp<'a> {
                 }
                 Ok(Value::Shared(v))
             }
-            "env" => match self.env_value(&arg.display()) {
+            "env" => match self.env_value(&arg.display(), span)? {
                 Some(v) => Ok(self.str_value(&v)),
                 None => Err(Flow::Fail(Value::BuiltinError(
                     format!("environment variable `{}` is not set", arg.display()).into(),

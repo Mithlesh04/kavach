@@ -44,6 +44,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `src/audit.rs` | `kavach audit`: unsafe code, revealed secrets, `audited fn` calls, capability use and each package's default capabilities; `--fail-on-unsafe` |
 | `src/approvals.rs` | `kavach approvals`, `approve` and `deny`: the requests a project's agents wait on, and a person's answer (spec 8.3) |
 | `src/proto.rs` | `kavach proto`: the `proto3` file for a program's types (spec 14.14) |
+| `src/record.rs` | `kavach run --record` and `--replay`: the flags taken and the run journal opened (spec 10.18) |
 | `src/keep.rs` | `kavach test --keep`: passing found cases become `example` clauses (spec 11.4) |
 | `src/native_tests.rs` | `kavach test` for the examples and `test` blocks that reach C: built as one native program, each run in a process of its own, its results read back (spec 11.2) |
 | `src/test_source.rs` | That native program's source: the program's files without `main`, and each test as functions in its own module |
@@ -84,6 +85,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/hot.rs` | `kavach run --hot`: a function changed while the program runs is swapped in keeping its values, and a new type runs it again, naming the type (spec 10.5) |
 | `tests/watch.rs` | `fs.watch` tells of a file written into a watched folder, interpreted and natively (spec 14.3) |
 | `tests/watch_files.rs` | `kavach run --watch` runs again when a file the program read changes, not one it wrote; `--hot` runs again when an embedded file changes; each saying which file (spec 10.5) |
+| `tests/record_replay.rs` | `kavach run --replay` prints what the recorded run printed though the variables and files changed, and stops where the program asks something else (spec 10.18) |
 | `tests/fs_map.rs` | `fs.map` in native code maps the file instead of reading it (spec 14.3) |
 | `tests/app.rs` | `std.app`: a program's folders, and a crash report naming the functions that were running (spec 14.30) |
 | `tests/log.rs` | `std.log` with a `[log]` section: the level, a file instead of the console, and files set aside when full (spec 14.12) |

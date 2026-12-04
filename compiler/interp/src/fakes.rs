@@ -135,11 +135,15 @@ impl<'a> Interp<'a> {
     }
 
     /// `env(name)`: the case's fake value when `Env` is faked, else the
-    /// real variable.
-    pub(crate) fn env_value(&self, name: &str) -> Option<String> {
+    /// real variable, recorded or replayed (spec 10.18).
+    pub(crate) fn env_value(
+        &self,
+        name: &str,
+        span: kavach_ast::Span,
+    ) -> Result<Option<String>, crate::value::Flow<'a>> {
         match &self.fake {
-            Some(world) if self.faking("Env") => world.borrow().env(name).map(str::to_string),
-            _ => kavach_runtime_core::env_file::get(name),
+            Some(world) if self.faking("Env") => Ok(world.borrow().env(name).map(str::to_string)),
+            _ => self.recorded_env(name, || kavach_runtime_core::env_file::get(name), span),
         }
     }
 

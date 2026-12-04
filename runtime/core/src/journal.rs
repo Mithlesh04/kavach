@@ -13,6 +13,9 @@ use crate::json::{self, Tree};
 use std::io::Write;
 use std::path::PathBuf;
 
+/// The journal of a whole run (spec 10.18).
+pub mod run;
+
 /// What a call gave: its value, or its error.
 #[derive(Clone, Debug)]
 pub enum Outcome {

@@ -70,6 +70,7 @@ mod processes;
 mod provided;
 pub mod reads;
 mod receivers;
+mod recorded;
 mod reflect;
 mod run;
 mod shared_update;

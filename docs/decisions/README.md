@@ -178,6 +178,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0170](0170-editable-playground.md) | The playground runs programs: the interpreter as WebAssembly in a Web Worker, no server; files in memory, network and devices refused, no `spawn`, a time, memory and output limit (replaces 0078's milestone 2) | Accepted |
 | [0171](0171-data-labels.md) | Data labels: `label Confidential may Fs("./designs"), Process` names a kind of data and the capabilities it may reach; `labeled L` marks fields, parameters and results and follows 8.7's secret rules; `reveal(v, L)` lets it out, listed by `kavach audit`; options B (a label on a distinct type) and C (`deny` capabilities for a whole program) compared | Accepted |
 | [0172](0172-lists-kept-on-the-gpu.md) | Lists kept on the GPU, extending 0106: a list stays in GPU memory while the program holds it, with no type or call; `xs[a:b] = ys` sends only those items; `gpu kernel fn` run by `gpu.run(f, n, …)` writes `inout` lists, in the program's order; `gpu.atomic_add`, `atomic_min`, `atomic_max` and `compare_exchange` on `Int32` and `UInt32` items; no raw buffers | Accepted |
+| [0173](0173-record-and-replay.md) | Record and replay a run: `kavach run --record` writes each answer from outside (clock, random numbers, environment, file reads) as the agent journal's call lines (0025), `--replay` gives them back in order and stops where the run differs; network, processes and AI answers next | Proposed |
 
 ## Open decisions
 
