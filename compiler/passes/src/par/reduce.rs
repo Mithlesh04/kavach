@@ -283,7 +283,10 @@ pub(super) fn make_red_chunk(
                 map.push((*var, item));
             }
             map.push((*index, iv));
-            let fields = [read(*list, locals[*list as usize], line), read(*index, i64t, line)];
+            let fields = [
+                read(*list, locals[*list as usize], line),
+                read(*index, i64t, line),
+            ];
             (body, Some((*var, fields)))
         }
         _ => unreachable!("a counted loop or a list loop"),
@@ -321,7 +324,7 @@ pub(super) fn make_red_chunk(
                     unreachable!("an eligible reduction");
                 };
                 let mut value = value.clone();
-                read_in_place(&mut *value);
+                read_in_place(&mut value);
                 remap_expr(&mut value, &mut map);
                 round.push(set(
                     sum,

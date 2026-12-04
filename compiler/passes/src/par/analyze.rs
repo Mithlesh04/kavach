@@ -297,9 +297,12 @@ pub(super) fn value_ok(
             !e.ty.is_ref()
                 && matches!(base.kind, ExprKind::Local(l) | ExprKind::Move(l) if temps.contains(&l))
         }
-        // Only conversions proven to fit: a checked one would panic
-        // inside the runtime, where quiet can't reach.
-        ExprKind::Convert(x, false) => value_ok(x, temps, outs, fresh, locals, caps),
+        // Only conversions proven to fit, or into a float, which never
+        // fail: a checked one would panic inside the runtime, where quiet
+        // can't reach.
+        ExprKind::Convert(x, checked) if !checked || e.ty.is_float() => {
+            value_ok(x, temps, outs, fresh, locals, caps)
+        }
         ExprKind::Rt(RtOp::MathSqrt, args) => value_ok(&args[0], temps, outs, fresh, locals, caps),
         ExprKind::Rt(RtOp::ListLen, args) => {
             matches!(args[0].kind, ExprKind::Local(l) if capture(l, locals, caps).is_some())

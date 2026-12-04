@@ -1,6 +1,11 @@
 // Rule: `on cores xs.sum(f)` gives the one-core bits also when the lambda reads floats from outside, or the number fields of record items, whether the records hold only numbers or text too.
 // Spec: 14.2
-// expect output: TODO
+// expect output: 10000.0 true
+// expect output: 160000.0 true
+// expect output: 10000.0 true
+// expect output: 10000.0 true
+// expect output: 89999700000
+// expect output: true
 
 type Point {
     x: Float
@@ -28,8 +33,9 @@ fn main() {
         ps.push(Point(x: v, n: i))
         named.push(Named(name: "p", x: v))
     }
-    const rate = 0.1
-    const half = Float32(0.5)
+    // Worked out while running, so they reach the cores as captures.
+    const rate = xs[1] * 0.1
+    const half = Float32(xs[1] / 2.0)
     const a = on cores xs.sum(x => x * rate)
     print(`{a} {a.bits() == xs.sum(x => x * rate).bits()}`)
     const b = on cores(2) xs.sum(x => x * rate + Float(half))

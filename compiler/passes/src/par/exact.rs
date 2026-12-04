@@ -197,7 +197,10 @@ pub(super) fn spread(
                 _ => at(ExprKind::Convert(Box::new(x), false), Type::F64, line),
             }
         });
-        made.push(Stmt::Let(held, at(ExprKind::List(items.collect()), ty, line)));
+        made.push(Stmt::Let(
+            held,
+            at(ExprKind::List(items.collect()), ty, line),
+        ));
         plan.caps.push(held);
     }
     let s = &Stmt::ForEach {
@@ -214,7 +217,14 @@ pub(super) fn spread(
         line,
     );
     let cores = loop_cores(before, line);
-    made.extend(call_site(s, &plan, chunk, locals, slots, [int(0, line), len, cores]));
+    made.extend(call_site(
+        s,
+        &plan,
+        chunk,
+        locals,
+        slots,
+        [int(0, line), len, cores],
+    ));
     let func = make_chunk(s, &plan, &floats, locals, locals[slots[0] as usize], name);
     Some((made, func))
 }
@@ -412,15 +422,15 @@ fn make_chunk(
     ];
     stmts.extend(start);
     stmts.push(Stmt::ForRange {
-            var: iv,
-            start: read(0, i64t, line),
-            end: read(1, i64t, line),
-            inclusive: false,
-            body: Block {
-                stmts: round,
-                value: None,
-            },
-        });
+        var: iv,
+        start: read(0, i64t, line),
+        end: read(1, i64t, line),
+        inclusive: false,
+        body: Block {
+            stmts: round,
+            value: None,
+        },
+    });
     Function {
         name: format!("{name} exact sum chunk"),
         params,

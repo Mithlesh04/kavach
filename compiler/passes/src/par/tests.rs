@@ -198,17 +198,25 @@ fn main() {{
     print(count(xs))
 }}
 ",
-            extra = if fields.is_empty() { "" } else { ", name: \"a\"" }
+            extra = if fields.is_empty() {
+                ""
+            } else {
+                ", name: \"a\""
+            }
         )
     };
     let whole_spread = |src: &str| {
         let c = kavach_driver::compile(src, "t.kav", Default::default());
         let p = kavach_lower::lower(&c).expect("lowers");
-        let whole = |f: &Function| f.name.ends_with("sum chunk") && !f.name.ends_with("exact sum chunk");
+        let whole =
+            |f: &Function| f.name.ends_with("sum chunk") && !f.name.ends_with("exact sum chunk");
         p.functions.iter().any(whole)
     };
     for fields in ["", "    name: String\n"] {
-        let s = src(fields, "on cores xs.sum(o => o.price * Float(o.qty) * rate)");
+        let s = src(
+            fields,
+            "on cores xs.sum(o => o.price * Float(o.qty) * rate)",
+        );
         assert!(spreads_exact(&s), "{s}");
         assert!(whole_spread(&s), "{s}");
         let whole = src(fields, "on cores xs.sum(o => Float([o].len()))");

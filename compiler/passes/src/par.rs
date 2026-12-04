@@ -296,6 +296,9 @@ fn rewrite(
                         locals[slots[0] as usize],
                         name,
                     ));
+                    if log {
+                        eprintln!("[par] {name}: sum on line {list_line} spread over the cores");
+                    }
                     b.stmts.extend(stmts);
                     continue;
                 }
@@ -314,6 +317,9 @@ fn rewrite(
                     )
                 {
                     chunks.push(chunk);
+                    if log {
+                        eprintln!("[par] {name}: sum on line {list_line} spread over the cores");
+                    }
                     b.stmts.extend(stmts);
                     continue;
                 }
