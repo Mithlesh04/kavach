@@ -141,13 +141,20 @@ impl Pass<'_> {
 
     /// Whether `s` can leave a `drop` waiting: it handles a value that is
     /// or holds a `Drop` value, or calls a function, whose own values may
-    /// end with it. Only then does a boundary after it run the waiting
-    /// ones, so a loop of plain arithmetic pays nothing (Sakshi's S4).
+    /// end with it, or lets go of the tasks a function spawned, with the
+    /// values they gave (spec 9.2). Only then does a boundary after it
+    /// run the waiting ones, so a loop of plain arithmetic pays nothing
+    /// (Sakshi's S4).
     fn may_leave(&self, s: &Stmt) -> bool {
         self.runs
             && kavach_kir::walk::any_in_stmt(s, &mut |e| {
                 self.holders.contains(&e.ty)
-                    || matches!(e.kind, ExprKind::Call(..) | ExprKind::CallValue(..))
+                    || matches!(
+                        e.kind,
+                        ExprKind::Call(..)
+                            | ExprKind::CallValue(..)
+                            | ExprKind::Rt(RtOp::TaskJoin, _)
+                    )
             })
     }
 

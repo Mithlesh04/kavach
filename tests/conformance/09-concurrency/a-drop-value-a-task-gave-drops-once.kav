@@ -1,0 +1,36 @@
+// Rule: A `Drop` value a task gave is held by the `Task` and by each copy `.wait()` gave; it drops once, when the last of them lets it go: here, when the function that spawned the task returns.
+// Spec: 9.1, 9.2, 6.1
+// expect output: got in work
+// expect output: drop in work
+// expect output: after work
+// expect output: got in main twice
+// expect output: end
+// expect output: drop in main
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+fn make(name: String) -> Guard {
+    Guard(name: name)
+}
+
+fn work() ! Error {
+    const t = spawn make("in work")
+    const g = try t.wait()
+    print(`got {g.name}`)
+}
+
+fn main() ! Error {
+    try work()
+    print("after work")
+    const t = spawn make("in main")
+    const a = try t.wait()
+    const b = try t.wait()
+    print(`got {a.name} {if a.name == b.name { "twice" } else { "two values" }}`)
+    print("end")
+}

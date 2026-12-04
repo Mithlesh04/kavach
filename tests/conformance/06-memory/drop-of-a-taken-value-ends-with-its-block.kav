@@ -1,0 +1,35 @@
+// Rule: A `Drop` value taken from a channel with a plain `receive.take()` and bound inside an inner block drops at the end of that block, as any value does: an `if`'s block, or a loop's round.
+// Spec: 6.1, 9.4
+// expect output: took it
+// expect output: drop in the if
+// expect output: after the if
+// expect output: round 0
+// expect output: drop round 0
+// expect output: round 1
+// expect output: drop round 1
+// expect output: end
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+fn main() {
+    const (send, receive) = Channel<Guard>(capacity: 4)
+    send.put(Guard(name: "in the if"))
+    const yes = true
+    if yes {
+        const got = receive.take()
+        print("took it")
+    }
+    print("after the if")
+    for i in 0..2 {
+        send.put(Guard(name: `round {i}`))
+        const got = receive.take()
+        print(`round {i}`)
+    }
+    print("end")
+}

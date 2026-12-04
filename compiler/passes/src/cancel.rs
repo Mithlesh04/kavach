@@ -129,8 +129,11 @@ fn add_checks(f: &mut Function, can_wait: &[bool], values_wait: bool) {
             locals.push(ty);
             let t = (locals.len() - 1) as Local;
             stmts.push(Stmt::Let(t, inner));
+            // Moved out: the `moves` pass never moves a value holding a
+            // `Drop` value, so a read would keep a second reference to
+            // the function's end, past the block that holds the value.
             Some(Box::new(Expr {
-                kind: ExprKind::Local(t),
+                kind: ExprKind::Move(t),
                 ty,
                 line,
             }))
