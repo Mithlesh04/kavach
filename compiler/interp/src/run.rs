@@ -122,7 +122,7 @@ impl<'a> Interp<'a> {
                     let label = format!("test {}", self.text(t.name.span));
                     // `with Fs = fake`: those capabilities faked (11.8),
                     // and `fake(events: [...])`, a window's events.
-                    let (fakes, events) = crate::std_window::test_fakes(&t.with);
+                    let (fakes, events) = crate::fake_script::test_fakes(&t.with);
                     let run: TestCase<'a> = Box::new(move |i: &mut Self| {
                         if fakes.is_empty() {
                             return i.test_body(&t.body).map(|_| true);

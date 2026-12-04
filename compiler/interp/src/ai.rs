@@ -18,7 +18,9 @@ use kavach_checker::Ty;
 use kavach_runtime_core::agents::costs::Price;
 use kavach_runtime_core::agents::{Asked, largest_ask};
 use kavach_runtime_core::json::{self, Tree};
+#[cfg(feature = "system")]
 use kavach_runtime_net::ai;
+#[cfg(feature = "system")]
 use std::time::Instant;
 
 impl<'a> Interp<'a> {
@@ -90,9 +92,10 @@ impl<'a> Interp<'a> {
             check = Some(c);
         }
         // A dry run, or a generated test (spec 11.5): a generated answer.
+        // So in a build with no sockets too (the playground, decision 0170).
         let mut used = None;
         let mut dry = None;
-        let result = if self.dry_run || self.testing {
+        let result = if self.dry_run || self.testing || !crate::left_out::SYSTEM {
             let written = match &e.kind {
                 kavach_ast::ExprKind::Call { generics, .. } => generics.first(),
                 _ => None,
@@ -144,6 +147,7 @@ impl<'a> Interp<'a> {
     /// in Kavach doing the translating (decision 0140); with the model of
     /// the last try, the tokens every try took, and the models moved on
     /// from (spec 8.4, *Fallbacks*), for the audit log.
+    #[cfg(feature = "system")]
     fn ask_model(
         &mut self,
         t: &Ty,
@@ -284,6 +288,7 @@ impl<'a> Interp<'a> {
 
 /// The interpreter's side of an `ask`, or of a count: the `wire`
 /// function of each model's provider, and the type its answer must have.
+#[cfg(feature = "system")]
 pub(crate) struct Asking<'i, 'a> {
     pub(crate) i: &'i mut Interp<'a>,
     pub(crate) wires: Vec<Value<'a>>,
@@ -291,6 +296,7 @@ pub(crate) struct Asking<'i, 'a> {
     pub(crate) span: kavach_ast::Span,
 }
 
+#[cfg(feature = "system")]
 impl<'a> ai::Side for Asking<'_, 'a> {
     type Value = Value<'a>;
     type Stop = Flow<'a>;
@@ -313,4 +319,5 @@ impl<'a> ai::Side for Asking<'_, 'a> {
     }
 }
 
+#[cfg(feature = "system")]
 mod count;

@@ -83,6 +83,12 @@ pub(crate) fn end_turn(sched: &Scheduler, id: TaskId) {
     sched.end(id);
 }
 
+/// A run starting on this thread: its task holds the turn. Where there
+/// are no threads (WebAssembly), one thread runs one run after another.
+pub(crate) fn start_turn() {
+    GIVEN_UP.with(|g| g.set(false));
+}
+
 /// Whether this thread has given its task's turn up for good, so a value
 /// it let go of now would race with the task holding the turn.
 pub(crate) fn turn_given_up() -> bool {

@@ -2,23 +2,38 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! The playground's engine (decision 0078): reads a Kavach program on
-//! standard input, checks it with the same pipeline every tool uses, and
-//! writes the messages as JSON on standard output. The docs site builds
-//! it for `wasm32-wasip1` and runs it in the reader's browser; natively
-//! it works the same, so it can be tested with `cargo test`.
+//! The playground's engine (decisions 0078 and 0170). With no
+//! arguments it reads a Kavach program on standard input, checks it with
+//! the same pipeline every tool uses, and writes the messages as JSON on
+//! standard output. With `run <file>` it runs the program in the file
+//! (`run.rs`). The docs site builds it for `wasm32-wasip1` and runs it in
+//! the reader's browser; natively it works the same, so it can be tested
+//! with `cargo test`.
+
+mod run;
 
 use kavach_driver::{Options, Severity, compile, render};
 use kavach_runtime_core::json::{Tree, write};
 use std::io::Read;
+use std::process::ExitCode;
 
-fn main() {
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match args.as_slice() {
+        [] => {}
+        [mode, path] if mode == "run" => return ExitCode::from(run::run(path)),
+        _ => {
+            eprintln!("usage: kavach-playground [run <file>]");
+            return ExitCode::from(2);
+        }
+    }
     let mut src = String::new();
     if std::io::stdin().read_to_string(&mut src).is_err() {
         print!("{}", write(&answer(Err("the input isn't UTF-8 text")), 0));
-        return;
+        return ExitCode::SUCCESS;
     }
     print!("{}", write(&answer(Ok(&src)), 0));
+    ExitCode::SUCCESS
 }
 
 /// The engine's whole answer: the messages, or why there are none.

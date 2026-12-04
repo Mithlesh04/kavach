@@ -390,7 +390,7 @@ impl Interp<'_> {
     /// first such agent sets how they are sent.
     fn audit_otlp(&self, wanted: bool) -> Option<(String, String)> {
         let target = wanted.then(|| self.c.config.otlp_collector()).flatten()?;
-        kavach_runtime_core::agents::set_audit_sink(kavach_runtime_net::otlp::export_audit);
+        kavach_runtime_core::agents::set_audit_sink(crate::otlp::export_audit);
         Some(target)
     }
 }

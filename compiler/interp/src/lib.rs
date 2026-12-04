@@ -27,6 +27,7 @@ mod drops;
 mod enums;
 mod eval;
 mod fake_net;
+mod fake_script;
 mod fake_window;
 mod fakes;
 mod files;
@@ -42,6 +43,7 @@ mod inout;
 mod interp;
 mod items;
 mod journal;
+mod left_out;
 mod json;
 mod json_dates;
 mod json_decode;
@@ -54,6 +56,7 @@ mod members;
 mod module_consts;
 mod more_methods;
 mod names;
+#[cfg(feature = "system")]
 mod net;
 mod numbers;
 mod on_threads;
@@ -77,13 +80,16 @@ mod stack;
 mod statics;
 mod std_agents;
 mod std_app;
+#[cfg(feature = "system")]
 mod std_audio;
 mod std_base64;
 mod std_compress;
+#[cfg(feature = "crypto")]
 mod std_crypto;
 mod std_devices;
 mod std_font;
 mod std_fs;
+#[cfg(feature = "system")]
 mod std_gpu;
 mod std_image;
 mod std_lib;
@@ -91,11 +97,14 @@ mod std_log;
 mod std_math;
 mod std_matrix;
 mod std_ops;
+#[cfg(feature = "system")]
 mod std_process;
 mod std_random;
 mod std_readers;
 mod std_time;
+#[cfg(feature = "system")]
 mod std_watch;
+#[cfg(feature = "system")]
 mod std_window;
 mod std_writers;
 mod stmts;
@@ -116,9 +125,23 @@ pub use processes::set_restart;
 pub use run::longest_running;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
+#[cfg(feature = "system")]
 pub use std_gpu::give_pipelines;
 pub use testing::{Kept, NativeKind, NativeOutcome, NativeRunner, NativeTest, TestOptions};
 use value::Flow;
+
+// The OTLP export and the GPU's checks, or what stands in for them in a
+// build without the system's parts (decision 0170).
+#[cfg(feature = "system")]
+use kavach_runtime_gpu as gpu;
+#[cfg(feature = "system")]
+use kavach_runtime_net::{otlp, otlp_metrics};
+#[cfg(not(feature = "system"))]
+use left_out::{gpu, otlp, otlp_metrics};
+
+/// Whether this build has the system's parts (the `system` feature):
+/// without them it is the browser playground's (decision 0170).
+pub const SYSTEM: bool = left_out::SYSTEM;
 
 /// What a run printed, and how it ended.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -132,8 +155,13 @@ pub struct Output {
 /// a small Kavach call uses about 14 KB of it in a debug build and 5 KB in
 /// a release build, and spec 3.8 promises a few thousand calls deep in
 /// every build. It is address space only; memory is used only as deep as
-/// a program goes.
-pub(crate) const STACK_SIZE: usize = 256 * 1024 * 1024;
+/// a program goes. In WebAssembly the program runs on the engine's own
+/// thread, whose stack the playground sets when it is linked: 16 MB
+/// (`tools/playground/build.rs`, decision 0170).
+pub(crate) const STACK_SIZE: usize = match THREADS {
+    true => 256 * 1024 * 1024,
+    false => 16 * 1024 * 1024,
+};
 
 /// Runs `main` (or the top-level statements) of a program that has no
 /// compile errors. Exit codes follow spec 5.8: 1 when `main` returns an
@@ -259,18 +287,18 @@ fn main_of(i: &mut interp::Interp<'_>, args: &[String], dry_run: bool) -> i32 {
     }
     // The last log events go to the collector, if there is one.
     // `std.log` events and agents' audit entries still waiting.
-    kavach_runtime_net::otlp::finish();
+    otlp::finish();
     // A GPU still opening in the background is let finish, so the end
     // never stops a thread inside the driver (it can hang the process).
-    kavach_runtime_gpu::settle(std::time::Duration::from_secs(10));
+    gpu::settle(std::time::Duration::from_secs(10));
     exit_code
 }
 
 /// What runs before `kavach run` ends on Ctrl+C or `SIGTERM`: the last
 /// log events and audit entries are sent, and output is flushed.
 pub fn end_hooks() {
-    kavach_runtime_net::otlp::finish();
-    kavach_runtime_gpu::settle(std::time::Duration::from_secs(10));
+    otlp::finish();
+    gpu::settle(std::time::Duration::from_secs(10));
     let _ = std::io::Write::flush(&mut std::io::stdout());
 }
 
@@ -298,6 +326,8 @@ pub fn check_literals(program: &Compiled) -> Vec<kavach_driver::Message> {
 /// From now on, nothing in this process may change the machine: for a
 /// process that only runs tests, as `kavach test` is (spec 14.25).
 pub fn forbid_changes() {
+    // A build without the system's parts can't change the machine.
+    #[cfg(feature = "system")]
     kavach_runtime_process::acts::forbid();
 }
 
@@ -324,6 +354,11 @@ pub fn keep(program: &Compiled, opts: &TestOptions) -> Kept {
     })
 }
 
+/// Whether threads can be started. In WebAssembly (the browser
+/// playground, decision 0170) they can't: the program runs on the
+/// engine's own thread, whose stack was set when it was linked.
+const THREADS: bool = !cfg!(target_family = "wasm");
+
 /// Runs `body` on a thread with a big stack. Tasks the program spawns
 /// (spec 9) run on threads of their own, started here when asked.
 fn on_big_stack(
@@ -336,9 +371,8 @@ fn on_big_stack(
     let made = std::sync::Arc::default();
     let for_main = std::sync::Arc::clone(&made);
     let mut output = std::thread::scope(|scope| {
-        let main = std::thread::Builder::new()
-            .stack_size(STACK_SIZE)
-            .spawn_scoped(scope, move || {
+        let run = move || {
+                baton::start_turn();
                 let mut i = interp::Interp::new(program);
                 let mut shared = tasks::Tasks::new(spawner);
                 shared.live = live;
@@ -362,7 +396,13 @@ fn on_big_stack(
                     stderr: take(&err),
                     exit_code,
                 }
-            })
+        };
+        if !THREADS {
+            return run();
+        }
+        let main = std::thread::Builder::new()
+            .stack_size(STACK_SIZE)
+            .spawn_scoped(scope, run)
             .expect("start the interpreter thread");
         // Every task thread holds a sender, so this ends when the last
         // task has ended.

@@ -8,11 +8,23 @@
 //! code a program uses without networking never shares a compiled unit
 //! with TLS, and the linker can leave TLS out (decision 0024).
 
+//!
+//! Without the `sockets` feature (the browser playground, decision 0170)
+//! only `random`'s and `crypto`'s parts are here, and without `crypto`
+//! only what needs no system generator.
+
+#[cfg(feature = "sockets")]
 pub mod ai;
+#[cfg(feature = "crypto")]
 pub mod crypto;
+#[cfg(feature = "sockets")]
 pub mod net;
+#[cfg(feature = "sockets")]
 pub mod otlp;
+#[cfg(feature = "sockets")]
 pub mod otlp_metrics;
+#[cfg(feature = "sockets")]
 mod otlp_traces;
 pub mod random;
+#[cfg(feature = "sockets")]
 pub mod websocket;

@@ -3,18 +3,21 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Random bits for `std.random` (spec 14.15): from the operating
-//! system's cryptographically secure generator, through the `ring`
-//! provider TLS already uses (decision 0021), so no new dependency. In
+//! system's cryptographically secure generator, through `ring`,
+//! which TLS already uses (decision 0021), so no new dependency. In
 //! this crate so a program without random numbers or networking doesn't
 //! link it (decision 0024).
 
+#[cfg(feature = "crypto")]
+use ring::rand::{SecureRandom, SystemRandom};
+
 /// 64 random bits.
+#[cfg(feature = "crypto")]
 pub fn bits() -> u64 {
     let mut b = [0u8; 8];
     // The system generator fails only when the system has no randomness
     // to give, and nothing random can be made then.
-    rustls::crypto::ring::default_provider()
-        .secure_random
+    SystemRandom::new()
         .fill(&mut b)
         .expect("the operating system gave no random bytes");
     u64::from_le_bytes(b)
@@ -22,14 +25,14 @@ pub fn bits() -> u64 {
 
 /// 64 random bits at a time, from a buffer the system generator fills
 /// 512 at a time, for drawing many numbers at once.
+#[cfg(feature = "crypto")]
 pub fn many_bits() -> impl FnMut() -> u64 {
     let mut buffer = [0u64; 512];
     let mut next = buffer.len();
     move || {
         if next == buffer.len() {
             let mut b = [0u8; 4096];
-            rustls::crypto::ring::default_provider()
-                .secure_random
+            SystemRandom::new()
                 .fill(&mut b)
                 .expect("the operating system gave no random bytes");
             for (slot, word) in buffer.iter_mut().zip(b.as_chunks::<8>().0) {
@@ -80,7 +83,7 @@ pub fn ints(n: usize, from: i64, until: i64, mut bits: impl FnMut() -> u64) -> V
     out
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "crypto"))]
 mod tests {
     use super::{bits, ints, many_bits};
 

@@ -2,6 +2,8 @@
 
 Networking that both the interpreter and native code use, so the two behave exactly alike. It is a crate of its own, apart from [`core/`](../core/README.md): the code a program uses without networking never shares a compiled unit with TLS, so the linker leaves TLS out of programs that don't use it ([decision 0024](../../docs/decisions/0024-pay-only-for-what-you-use.md)).
 
+Two features, both on by default: `sockets` (TCP, UDP, QUIC, TLS, the model call and the OTLP export) and `crypto` (`std.random` and `std.crypto`, through `ring`, which compiles C). The browser playground builds the crate with neither ([decision 0170](../../docs/decisions/0170-editable-playground.md)).
+
 | File | Job |
 |---|---|
 | `src/lib.rs` | The crate's two modules |

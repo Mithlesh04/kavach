@@ -38,7 +38,7 @@ impl<'a> Interp<'a> {
         }
         if let Some((endpoint, service)) = &settings.otlp {
             let text = line.split_once(' ').map_or(line, |(_, t)| t);
-            kavach_runtime_net::otlp::export(endpoint, service, level, &name, text, span);
+            crate::otlp::export(endpoint, service, level, &name, text, span);
         }
         settings.to_file(line);
         if settings.console {
@@ -107,7 +107,7 @@ impl<'a> Interp<'a> {
         if !ended.is_empty()
             && let Some((endpoint, service)) = self.log_settings().otlp.clone()
         {
-            kavach_runtime_net::otlp::export_spans(&endpoint, &service, ended);
+            crate::otlp::export_spans(&endpoint, &service, ended);
         }
         result
     }
@@ -128,7 +128,7 @@ impl<'a> Interp<'a> {
                 if let (Some(Value::Str(metric)), Some((endpoint, service))) =
                     (args.get(1), self.log_settings().otlp.clone())
                 {
-                    kavach_runtime_net::otlp_metrics::record(
+                    crate::otlp_metrics::record(
                         &endpoint, &service, kind, metric, value,
                     );
                 }

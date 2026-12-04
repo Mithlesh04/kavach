@@ -29,6 +29,8 @@ impl<'a> Interp<'a> {
         values: crate::calls::Args<'a>,
         e: &'a Expr,
     ) -> Eval<'a> {
+        // What this build leaves out (decision 0170).
+        self.refuse_left_out(module, name, e.span)?;
         if module == "json" {
             return self.json_call(name, values, e);
         }
@@ -37,6 +39,7 @@ impl<'a> Interp<'a> {
             return self.ask(values, e);
         }
         // `ai.count(prompt)`: its tokens, before it is sent (8.4).
+        #[cfg(feature = "system")]
         if module == "ai" && name == "count" {
             return self.count_tokens(values, e);
         }
@@ -122,21 +125,29 @@ impl<'a> Interp<'a> {
             return self.clipboard_call(name, &args);
         }
         match module {
+            #[cfg(feature = "crypto")]
             "crypto" => return self.crypto_call(name, &args, span),
             "base64" => return self.base64_call(name, &args),
             "compress" => return self.compress_call(name, &args),
+            #[cfg(feature = "system")]
             "window" => return self.window_call(name, &args, span),
+            #[cfg(feature = "system")]
             "input" => return self.input_call(name, &args),
+            #[cfg(feature = "system")]
             "audio" => return self.audio_call(name, &args),
             "image" => return self.image_call(name, &args, span),
             "font" => return self.font_call(name, &args, span),
             "app" => return self.app_call(name, &args),
+            #[cfg(feature = "system")]
             "process" => return self.process_call(name, &args, span),
+            #[cfg(feature = "system")]
             "system" => return self.system_call(name, &args),
             "matrix" => return self.matrix_call(&args, span),
+            #[cfg(feature = "system")]
             "gpu" => return self.gpu_call(name, &args, span),
             "log" => return self.log_call(name, &args),
             "fs" if name.starts_with("writer_") => return self.writer_call(name, &args),
+            #[cfg(feature = "system")]
             "fs" if name.starts_with("watch_") => return self.watch_call(name, &args),
             "fs" if name.starts_with("reader_") => return self.reader_call(name, &args),
             "text" if name.starts_with("nf") => return Ok(self.normal_form(name, &text(0))),

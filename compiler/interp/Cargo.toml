@@ -8,24 +8,49 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-kavach-runtime-core = { path = "../../runtime/core" }
-kavach-runtime-net = { path = "../../runtime/net" }
-kavach-runtime-window = { path = "../../runtime/window" }
-kavach-runtime-input = { path = "../../runtime/input" }
-kavach-runtime-audio = { path = "../../runtime/audio" }
-kavach-runtime-watch = { path = "../../runtime/watch" }
+# The parts of these the browser playground can't build are turned on by
+# the `system` feature (below).
+kavach-runtime-core = { path = "../../runtime/core", default-features = false }
+kavach-runtime-net = { path = "../../runtime/net", default-features = false }
+kavach-runtime-window = { path = "../../runtime/window", optional = true }
+kavach-runtime-input = { path = "../../runtime/input", optional = true }
+kavach-runtime-audio = { path = "../../runtime/audio", optional = true }
+kavach-runtime-watch = { path = "../../runtime/watch", optional = true }
 kavach-runtime-image = { path = "../../runtime/image" }
 kavach-runtime-font = { path = "../../runtime/font" }
-kavach-runtime-dialog = { path = "../../runtime/dialog" }
-kavach-runtime-process = { path = "../../runtime/process" }
+kavach-runtime-dialog = { path = "../../runtime/dialog", optional = true }
+kavach-runtime-process = { path = "../../runtime/process", optional = true }
 kavach-runtime-matrix = { path = "../../runtime/matrix" }
-kavach-runtime-gpu = { path = "../../runtime/gpu" }
+kavach-runtime-gpu = { path = "../../runtime/gpu", optional = true }
 kavach-ast = { path = "../ast" }
 kavach-checker = { path = "../checker" }
 # The built-in catalog (decision 0168).
 kavach-kir = { path = "../kir" }
 kavach-driver = { path = "../driver" }
 kavach-resolver = { path = "../resolver" }
+
+[features]
+default = ["system"]
+# Windows, input devices, sound, file watching, dialogs, GPUs, other
+# programs, sockets, the clipboard, serial ports and zstd. Off only in the
+# browser playground (decision 0170): its calls are refused there
+# (`src/left_out.rs`), and tasks with them, as it has no threads.
+system = [
+    "crypto",
+    "kavach-runtime-core/devices",
+    "kavach-runtime-core/zstd",
+    "kavach-runtime-net/sockets",
+    "dep:kavach-runtime-window",
+    "dep:kavach-runtime-input",
+    "dep:kavach-runtime-audio",
+    "dep:kavach-runtime-watch",
+    "dep:kavach-runtime-dialog",
+    "dep:kavach-runtime-process",
+    "dep:kavach-runtime-gpu",
+]
+# `std.random` and `std.crypto`, through `ring`, which needs a C compiler
+# for the target.
+crypto = ["kavach-runtime-net/crypto"]
 
 [lints]
 workspace = true

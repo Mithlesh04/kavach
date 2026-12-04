@@ -54,10 +54,14 @@ impl<'a> Interp<'a> {
                 Ok(()) => Value::Unit,
                 Err(why) => return Err(fail(self, why)),
             },
+            #[cfg(feature = "system")]
             _ => {
                 let got = kavach_runtime_dialog::show(int(0), &text(1), &text(2));
                 self.str_value(&got)
             }
+            // A build without dialogs refused the call (`left_out.rs`).
+            #[cfg(not(feature = "system"))]
+            _ => unreachable!("`app.{name}` is refused before it is called"),
         })
     }
 }

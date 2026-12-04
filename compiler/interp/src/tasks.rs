@@ -230,6 +230,8 @@ impl<'a> Interp<'a> {
 
     /// A new task that will run `work`.
     pub(crate) fn spawn_work(&mut self, work: Work<'a>, span: Span) -> Eval<'a> {
+        // A build with no threads to run it on (decision 0170).
+        self.refuse_tasks(span)?;
         let (path, line) = self.c.shown_location(span.start);
         let at = format!("{path}:{line}");
         let event = match &work {

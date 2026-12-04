@@ -22,7 +22,7 @@ impl<'a> Interp<'a> {
             let has_gpu_fns = (self.c.file.items.iter())
                 .any(|it| matches!(&it.kind, ItemKind::Fn(f) if f.is_gpu));
             return match has_gpu_fns {
-                true => kavach_runtime_gpu::check_launch(),
+                true => crate::gpu::check_launch(),
                 false => Ok(()),
             };
         }
@@ -35,14 +35,14 @@ impl<'a> Interp<'a> {
             None => (None, String::new()),
         };
         let n = n.and_then(|n| usize::try_from(n).ok());
-        kavach_runtime_gpu::start(n, &place, device_setting)
+        crate::gpu::start(n, &place, device_setting)
     }
 
     /// Device `n`, chosen while running: a panic when the machine has no
     /// such GPU.
     pub(crate) fn check_device(&self, n: i128, span: Span) -> Result<(), Flow<'a>> {
         let n = n.clamp(i64::MIN as i128, i64::MAX as i128) as i64;
-        match kavach_runtime_gpu::missing(n) {
+        match crate::gpu::missing(n) {
             Some(why) => Err(self.panic(why, span)),
             None => Ok(()),
         }

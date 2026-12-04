@@ -8,7 +8,8 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 
 | File | Job |
 |---|---|
-| `src/lib.rs` | `run` and `test`, run on a thread with a large stack |
+| `src/lib.rs` | `run` and `test`, run on a thread with a large stack, or on the engine's own thread in WebAssembly |
+| `src/left_out.rs` | What a build without the `system` feature leaves out, for the browser playground (decision 0170): windows, input, sound, file watching, dialogs, GPUs, other programs, sockets and tasks, and without `crypto`, `std.random`'s and `std.crypto`'s generator. Each call fails with the spec's `Unavailable` where there is one, or stops the run saying so |
 | `src/interp.rs` | State: the interpreter's fields and each call's frame, the time budget's steps, panics and literals' types |
 | `src/call_frames.rs` | A call of a program's function: its frame, arguments given to parameters, `require` and `ensure` checked (spec 7), `inout` values kept (3.9); C functions and too-deep calls refused |
 | `src/contracts.rs` | Contracts while the program runs (spec 7): `require`, `ensure` and record invariants |
@@ -46,6 +47,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/generics.rs` | The type arguments of a generic function's call, for what needs the type at run time (`json.decode<T>`) |
 | `src/sizes.rs` | Numbers in types (spec 2.9) while running: limits from a type, `try List<Int, max: 2>(xs)`'s `SizeError`, number parameters' values |
 | `src/fake_net.rs` | The fake network of generated tests (spec 11.5): connections that fail, or reach a fake server answering HTTP with HTTP |
+| `src/fake_script.rs` | The capabilities a `test` block fakes, and the window events of `fake(events: [...])` (spec 11.8) |
 | `src/fake_window.rs` | The fake windows of `kavach test` (spec 11.5, 11.8): windows in memory, their settings read back, generated or scripted events that end, and generated gamepads |
 | `src/files.rs` | Files read as a `for` loop goes: `fs.lines`, `fs.chunks` (spec 14.3), from disk or from a generated test's memory |
 | `src/tasks.rs` | Tasks (spec 9): each on its own thread, taking turns through the scheduler in `runtime/core` |

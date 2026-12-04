@@ -8,30 +8,41 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-bytes = "1"
-kavach-runtime-core = { path = "../core" }
-quinn-proto = { version = "0.11", default-features = false, features = ["rustls", "ring"] }
+bytes = { version = "1", optional = true }
+# Without the clipboard, serial ports and zstd, so the crate builds for
+# the browser playground (decision 0170); what turns them on, does.
+kavach-runtime-core = { path = "../core", default-features = false }
+quinn-proto = { version = "0.11", default-features = false, features = ["rustls", "ring"], optional = true }
 # TLS (decision 0021): rustls with ring, and Mozilla's root certificates.
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"], optional = true }
 # The WebSocket handshake's SHA-1 (decision 0092) and std.crypto (0093):
 # the ring TLS uses.
-ring = "0.17"
+ring = { version = "0.17", optional = true }
 # Argon2id passwords for std.crypto (decision 0093); its salt comes from ring.
-argon2 = { version = "0.5", default-features = false, features = ["alloc", "password-hash"] }
+argon2 = { version = "0.5", default-features = false, features = ["alloc", "password-hash"], optional = true }
 # A client certificate's names, for mutual TLS (decision 0099).
-x509-cert = { version = "0.2", default-features = false }
+x509-cert = { version = "0.2", default-features = false, optional = true }
 # `all` for SO_REUSEPORT (decision 0167).
-socket2 = { version = "0.6", features = ["all"] }
-webpki-roots = "0.26"
+socket2 = { version = "0.6", features = ["all"], optional = true }
+webpki-roots = { version = "0.26", optional = true }
 
 # The I/O event loop (decision 0046): epoll and kqueue.
 [target.'cfg(not(windows))'.dependencies]
-mio = { version = "1", features = ["os-poll", "net"] }
+mio = { version = "1", features = ["os-poll", "net"], optional = true }
 
 # Completion-based socket I/O on Windows (decision 0159); the native
 # runtime and runtime/process use the same version.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Networking_WinSock", "Win32_Storage_FileSystem", "Win32_System_IO"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Networking_WinSock", "Win32_Storage_FileSystem", "Win32_System_IO"], optional = true }
+
+[features]
+default = ["sockets"]
+# TCP, UDP, QUIC and TLS, the model call of `ask<T>`, and the OTLP export.
+# Off only in the browser playground (decision 0170), which has no sockets.
+sockets = ["crypto", "dep:bytes", "dep:quinn-proto", "dep:rustls", "dep:x509-cert", "dep:socket2", "dep:webpki-roots", "dep:mio", "dep:windows-sys"]
+# `std.random` and `std.crypto`, through `ring`, which compiles C: off
+# where the build has no C compiler for the target.
+crypto = ["dep:ring", "dep:argon2"]
 
 [lints]
 workspace = true

@@ -37,6 +37,9 @@ impl<'a> Interp<'a> {
         if name == "site_id" {
             return Ok(self.site_id());
         }
+        if name == "random_bits" || name == "random_ints" {
+            self.refuse_random(span)?;
+        }
         if name == "random_bits" {
             let bits = self.random_bits();
             return Ok(Value::Int(bits as i64 as i128, Prim::Int));

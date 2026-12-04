@@ -20,7 +20,7 @@ impl<'a> Interp<'a> {
         match (seeded, &mut self.random) {
             (Some(bits), _) => bits,
             (None, Some(fake)) => fake.next(),
-            (None, None) => random::bits(),
+            (None, None) => system_bits(),
         }
     }
 
@@ -39,7 +39,7 @@ impl<'a> Interp<'a> {
         let drawn = if seeded || self.random.is_some() {
             random::ints(n, from, until, || self.random_bits())
         } else {
-            random::ints(n, from, until, random::many_bits())
+            random::ints(n, from, until, many_system_bits())
         };
         let items = drawn
             .into_iter()
@@ -47,4 +47,26 @@ impl<'a> Interp<'a> {
             .collect();
         Value::List(Rc::new(items))
     }
+}
+
+/// The system generator's bits. A build without it (decision 0170)
+/// refused the call already (`Interp::refuse_random`).
+#[cfg(feature = "crypto")]
+fn system_bits() -> u64 {
+    random::bits()
+}
+
+#[cfg(feature = "crypto")]
+fn many_system_bits() -> impl FnMut() -> u64 {
+    random::many_bits()
+}
+
+#[cfg(not(feature = "crypto"))]
+fn system_bits() -> u64 {
+    unreachable!("`std.random` is refused in a build with no generator")
+}
+
+#[cfg(not(feature = "crypto"))]
+fn many_system_bits() -> impl FnMut() -> u64 {
+    system_bits
 }

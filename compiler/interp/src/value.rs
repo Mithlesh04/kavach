@@ -18,6 +18,12 @@ pub(crate) type Shown = std::collections::HashMap<usize, String>;
 use std::fmt::Write;
 use std::rc::Rc;
 
+/// What a socket value holds; a build without sockets has none (0170).
+#[cfg(feature = "system")]
+pub(crate) type SocketState = kavach_runtime_net::net::Shared;
+#[cfg(not(feature = "system"))]
+pub(crate) type SocketState = crate::left_out::NoSocket;
+
 #[derive(Clone, Debug)]
 pub enum Value<'a> {
     Unit,
@@ -43,7 +49,7 @@ pub enum Value<'a> {
     /// A file read as a `for` loop goes (spec 14.3).
     Reader(crate::files::Shared),
     /// A TCP listener or connection (spec 14.10).
-    Socket(std::sync::Arc<kavach_runtime_net::net::Shared>),
+    Socket(std::sync::Arc<SocketState>),
     /// A connection to a generated test's fake server (spec 11.5).
     FakeConn(crate::fake_net::SharedConn),
     /// Shared until changed (copy-on-write, spec 6.1), so passing a list

@@ -10,8 +10,9 @@
 /// overflow, a panic (spec 3.8): all of it but a margin for the call that
 /// finds it so. Measured, not counted, so a call takes the room it needs
 /// in any build: about 45,000 small calls deep in a release build, 16,000
-/// in a debug one.
-const STACK_USE: usize = crate::STACK_SIZE - 32 * 1024 * 1024;
+/// in a debug one. On the playground's 16 MB stack (decision 0170), an
+/// eighth of it is the margin.
+const STACK_USE: usize = crate::STACK_SIZE - (crate::STACK_SIZE / 8);
 
 thread_local! {
     /// Where this thread's first call was: the top of its stack, near
