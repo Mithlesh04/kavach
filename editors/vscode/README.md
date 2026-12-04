@@ -1,6 +1,8 @@
 # Kavach for VS Code
 
-Kavach in VS Code, Cursor and other VS Code-based editors. Syntax highlighting for:
+[Kavach](https://kavachlang.com) is a programming language that is easy to write, fast to run, and safe for AI agents. It is pre-alpha.
+
+This extension brings Kavach to VS Code, Cursor and other VS Code-based editors. Syntax highlighting for:
 
 - `.kav` files
 - ```` ```kavach ```` code blocks inside Markdown files (the spec and docs are full of them)
@@ -18,7 +20,21 @@ And through the language server (`kavach lsp`, `tools/lsp`), started when a `.ka
 - colors for names the compiler knows: imported names and standard library methods
 - the server's own messages in the **Kavach** output channel, and **Kavach: Restart language server** in the command palette; a server that stops starts again once by itself
 
-To install it, follow the steps in [Install](#install) below.
+## Requirements
+
+Highlighting works on its own. Errors, hover, go to definition, completion and the rest need the `kavach` program, which runs the language server:
+
+1. Install Kavach: ready-built releases for Windows and Linux are on the [releases page](https://github.com/Mithlesh04/kavach/releases), and the [install steps](https://github.com/Mithlesh04/kavach#install) cover macOS too.
+2. Check that typing `kavach` in a terminal runs it. If it isn't on your `PATH`, set **Kavach: Path** (below) to its full path.
+3. Open a `.kav` file. If VS Code says it can't start `kavach lsp`, the path is wrong.
+
+## Settings
+
+| Setting | Default | What it does |
+|---|---|---|
+| `kavach.path` | `kavach` | The `kavach` program that runs the language server: a full path, or a name found on `PATH` |
+
+To build the extension from this repository instead, follow the steps in [Install](#install) below.
 
 ## Files
 
@@ -31,11 +47,15 @@ To install it, follow the steps in [Install](#install) below.
 | `syntaxes/kavach-markdown.tmLanguage.json` | Highlights ```` ```kavach ```` blocks in Markdown |
 | `language-configuration.json` | Comments, brackets, auto-closing, indentation |
 | `icons/kavach.svg` | File icon for `.kav` files: a shield (*kavach* means armor) with a K |
+| `icons/kavach.png` | The extension's icon on the Marketplace, 128×128, made from the site's icon (`website/app/apple-icon.png`) |
 | `tests/` | Grammar tests (each `^` marks a token and the scope it must get), and `client.test.js`, which drives the real server through `client/` |
+| `CHANGELOG.md` | What changed in each published version, shown on the Marketplace |
+| `LICENSE` | The licenses, shipped inside the package |
+| `.vscodeignore` | Files left out of the package: the tests and notes for developers |
 
 ## Install
 
-The extension isn't on the VS Code Marketplace yet: you build it from this repository. Run the commands from the repository's root folder.
+Build the extension from this repository to try changes, or before it is on the Marketplace. Run the commands from the repository's root folder.
 
 **1. Build Kavach.** The extension runs the `kavach` program for errors, hover, go to definition and completion. You need [Rust](https://rustup.rs):
 
@@ -143,3 +163,33 @@ With the language server running (`kavach lsp`), two more colors show what the g
 | A method the program defines (`order.total()`) | `method` | your theme's method color |
 
 So a call shows whether it is the language's or the program's. The colors are the extension's own (`editor.semanticTokenColorCustomizations`), for Kavach files only. The quick fix "Mark `helper` as a `gpu fn`" adds `gpu` to a plain `fn` that a `gpu fn` calls, when it fits the GPU's rules (spec 15.1). "Remove this arm" and "Remove this branch" take out a `match` arm that can't match and an `else if` that can't be true (spec 4.7).
+
+## Publishing
+
+A maintainer publishes the extension to the [VS Code Marketplace](https://marketplace.visualstudio.com/vscode) (VS Code) and [Open VSX](https://open-vsx.org) (Cursor, VSCodium and other editors). Both take the same `.vsix` file.
+
+**Once, for the Marketplace:**
+
+1. Sign in at the [publisher management page](https://marketplace.visualstudio.com/manage) with a Microsoft account and create a publisher whose ID is `Kavach`, the `publisher` in `package.json`. If that ID is taken, use another and change `publisher` in `package.json`.
+2. In [Azure DevOps](https://dev.azure.com), open **User settings → Personal access tokens → New Token**. Set **Organization** to **All accessible organizations** and, under **Scopes**, choose **Custom defined**, then **Marketplace → Manage**. Copy the token; it is shown once.
+
+**Once, for Open VSX:**
+
+1. Sign in at [open-vsx.org](https://open-vsx.org) with GitHub, link an Eclipse account in your profile, and sign the Publisher Agreement there.
+2. Create an access token in **Settings → Access Tokens**.
+3. Create the namespace, the same name as the publisher: `npx --yes ovsx create-namespace Kavach -p <open-vsx-token>`
+
+**Each version.** From `editors/vscode`:
+
+1. Raise `version` in `package.json` (the first one published is 0.2.0) and add its section to `CHANGELOG.md`. Change the file name `kavach-vscode-0.2.0.vsix` in [Install](#install) to match.
+2. Run the tests (see [Test](#test)), then package: `npm run package`. This writes `kavach-<version>.vsix` here (git-ignored), with the README's relative links pointing at GitHub. Check that it lists no warnings and only the files the extension needs (`npx --yes @vscode/vsce@3.2.1 ls` lists them).
+3. Publish that file to both:
+
+   ```
+   npx --yes @vscode/vsce@3.2.1 publish --packagePath kavach-<version>.vsix -p <marketplace-token>
+   npx --yes ovsx publish kavach-<version>.vsix -p <open-vsx-token>
+   ```
+
+4. Check both pages: the Marketplace takes a few minutes to show a new version. Then install it in VS Code from the Extensions view, open a `.kav` file, and check that errors and hover work.
+
+Never commit a token. The `VSCE_PAT` and `OVSX_PAT` environment variables can hold them instead of `-p`.

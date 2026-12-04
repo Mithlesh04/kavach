@@ -5,11 +5,21 @@
   "version": "0.2.0",
   "publisher": "Kavach",
   "license": "Apache-2.0 OR MIT",
+  "icon": "icons/kavach.png",
+  "galleryBanner": {
+    "color": "#1C1917",
+    "theme": "dark"
+  },
+  "homepage": "https://kavachlang.com",
+  "bugs": {
+    "url": "https://github.com/Mithlesh04/kavach/issues"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/Mithlesh04/kavach.git",
     "directory": "editors/vscode"
   },
+  "keywords": ["kavach", "kav", "language server", "lsp", "agents", "syntax highlighting"],
   "engines": {
     "vscode": "^1.75.0"
   },
@@ -130,6 +140,6 @@
   "scripts": {
     "test": "npx --yes vscode-tmgrammar-test@0.1.3 -g syntaxes/kavach.tmLanguage.json \"tests/*.kav\"",
     "test:client": "node tests/client.test.js ../../target/debug/kavach",
-    "package": "npx --yes @vscode/vsce@3.2.1 package --skip-license --allow-missing-repository"
+    "package": "npx --yes @vscode/vsce@3.2.1 package --baseContentUrl https://github.com/Mithlesh04/kavach/blob/HEAD/editors/vscode --baseImagesUrl https://github.com/Mithlesh04/kavach/raw/HEAD/editors/vscode"
   }
 }
