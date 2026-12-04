@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! The signatures of the built-in functions `std.fs`'s `FileWriter` and
-//! `Watcher` (spec 14.3) are built on, by their numbers. A writer changes
-//! files, so it needs `Fs.write`; a watcher reads, so `Fs.read`.
+//! The signatures of the built-in functions `std.fs`'s `FileWriter`,
+//! `FileReader` and `Watcher` (spec 14.3) are built on, by their numbers.
+//! A writer changes files, so it needs `Fs.write`; a reader and a watcher
+//! read, so `Fs.read`.
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
@@ -28,7 +29,16 @@ impl Checker<'_> {
                 vec![p("id", int.clone()), p("sync", Ty::Prim(Prim::Bool))],
                 fails(int),
             ),
-            "writer_close_id" | "watch_close_id" => (vec![p("id", int)], Ty::Unit),
+            "writer_close_id" | "watch_close_id" | "reader_close_id" => {
+                (vec![p("id", int)], Ty::Unit)
+            }
+            // Reading at any offset (spec 14.3): `n` bytes from `at`.
+            "reader_open_id" => (vec![p("path", Ty::Prim(Prim::String))], fails(int)),
+            "reader_read_id" => (
+                vec![p("id", int.clone()), p("at", int.clone()), p("n", int)],
+                fails(Ty::Prim(Prim::Bytes)),
+            ),
+            "reader_size_id" => (vec![p("id", int.clone())], fails(int)),
             // Watching (spec 14.3): each change as its kind's digit, a space
             // and the path.
             "watch_open_id" => (vec![p("path", Ty::Prim(Prim::String))], fails(int)),

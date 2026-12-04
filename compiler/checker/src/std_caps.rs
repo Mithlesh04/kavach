@@ -45,7 +45,7 @@ impl Checker<'_> {
             || (module == "process" && matches!(name, "peak_bytes_id" | "cpu_ms_id"))
             || (module == "system" && name.starts_with("basic_"))
             // Letting a watcher go (spec 14.3).
-            || (module == "fs" && name == "watch_close_id")
+            || (module == "fs" && matches!(name, "watch_close_id" | "reader_close_id"))
             // Sounds are data; playing them needs `Audio` (spec 14.27).
             || (module == "audio"
                 && matches!(name, "sound_id" | "decode_id" | "info_id" | "drop_sound_id" | "drop_recording_id"));
@@ -62,8 +62,9 @@ impl Checker<'_> {
                 }
                 (
                     "fs",
-                    "read_text" | "read_bytes" | "map" | "lines" | "chunks" | "exists" | "list"
-                    | "stat" | "watch_open_id" | "watch_next_id" | "watch_poll_id",
+                    "read_text" | "read_bytes" | "map_part" | "lines" | "chunks" | "exists"
+                    | "list" | "stat" | "watch_open_id" | "watch_next_id" | "watch_poll_id"
+                    | "reader_open_id" | "reader_read_id" | "reader_size_id",
                 ) => "Fs.read",
                 ("fs", _) => "Fs.write",
                 // Folders and crash reports make folders; a dialog is a window (14.30).

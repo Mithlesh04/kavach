@@ -1,0 +1,28 @@
+// Rule: `fs.open` of a missing file fails with `NotFound`, and of a folder with `IsFolder`.
+// Spec: 14.3
+// Checks: misuse
+// expect output: not found
+// expect output: a folder
+
+use std.fs
+
+fn first(path: String) -> Bytes ! FsError uses Fs.read {
+    const f = try fs.open(path)
+    try f.read_at(0, 1)
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "kavach-t-fs-open-fails"
+    try fs.create_dir(dir)
+    for path in [`{dir}/missing.bin`, dir] {
+        const _data = first(path) catch e => {
+            match e {
+                fs.NotFound(_) => print("not found")
+                fs.IsFolder(_) => print("a folder")
+                _ => print(e)
+            }
+            Bytes([])
+        }
+    }
+    try fs.remove_all(dir)
+}

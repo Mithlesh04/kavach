@@ -1,0 +1,13 @@
+// Rule: `fs.open` reads files, so it needs `Fs.read` (or `Fs`): a function whose `uses` clause doesn't list it can't call it.
+// Spec: 14.3, 8.1
+// expect compile error
+
+use std.fs
+
+fn first(path: String) -> Bytes ! FsError uses Console {
+    const f = try fs.open(path)     // error: `first` uses Fs.read (through `open`), but its `uses` clause doesn't list it
+    try f.read_at(0, 1)
+}
+
+fn main() {
+}

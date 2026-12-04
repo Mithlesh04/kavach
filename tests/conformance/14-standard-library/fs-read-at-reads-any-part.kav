@@ -1,0 +1,33 @@
+// Rule: `f.read_at(offset, n)` of a file from `fs.open` gives the bytes `offset..offset + n`, in any order, clamped to the file as a slice is; with `from_end: true` the offset counts back from the end, and `size()` is the file's size.
+// Spec: 14.3, 2.19
+// expect output: 10 bytes
+// expect output: 789 012 89 0 0
+// expect output: 6789 0123456789
+
+use std.fs
+
+fn shown(b: Bytes) -> String {
+    b.text() ?? "?"
+}
+
+fn reads(path: String) -> String ! FsError uses Fs.read {
+    const f = try fs.open(path)
+    const size = try f.size()
+    const late = try f.read_at(7, 3)
+    const early = try f.read_at(0, 3)
+    const past = try f.read_at(8, 100)
+    const beyond = try f.read_at(20, 4)
+    const backwards = try f.read_at(2, -1)
+    const last = try f.read_at(4, 4, from_end: true)
+    const all = try f.read_at(50, 50, from_end: true)
+    `{size} bytes\n{shown(late)} {shown(early)} {shown(past)} {beyond.len()} {backwards.len()}\n{shown(last)} {shown(all)}`
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "kavach-t-fs-read-at"
+    try fs.create_dir(dir)
+    const path = `{dir}/digits.txt`
+    try fs.write_text(path, "0123456789")
+    print(try reads(path))
+    try fs.remove_all(dir)
+}

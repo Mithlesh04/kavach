@@ -56,11 +56,12 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_channels.rs` | Channels (spec 9.4), as in the interpreter |
 | `src/rt_bytes.rs` | `Bytes` (spec 2.13): raw data in one buffer |
 | `src/rt_net.rs` | `std.net` (spec 14.10): TCP, with the code in `runtime/core` |
-| `src/rt_writers.rs` | `FileWriter` (spec 14.3): its own entry, by the writer's number |
+| `src/rt_writers.rs` | `FileWriter` (spec 14.3): its own entry, by the writer's number, which carries `FileReader` too |
+| `src/rt_readers.rs` | `FileReader` (spec 14.3): a file read at any offset, by the reader's number |
 | `src/rt_strings.rs` | Text: making it, string interpolation, its length, comparing and `+` (growing text with one holder in place); split from `rt_data.rs`, which re-exports these |
 | `src/rt_scopes.rs` | Each task's scope stack: folders of `uses Fs(…)`, the program of `uses Process(…)`, spans and seeds of blocks given to a call (spec 4.8), swapped as tasks take turns |
 | `src/rt_files.rs` | Files read as a `for` loop goes: `fs.lines`, `fs.chunks` (spec 14.3) |
-| `src/rt_map.rs` | `fs.map` (spec 14.3): a file mapped into memory, read only, as the bytes of a `Bytes` value; let go with its last holder |
+| `src/rt_map.rs` | `fs.map` (spec 14.3): a file, or part of it, mapped into memory, read only, as the bytes of a `Bytes` value; let go with its last holder |
 | `src/rt_nan.rs` | The NaN watch (spec 5.9): a watched float operation worked out and checked; its own entry, so only programs built with the watch link it |
 | `src/send.rs` | Deep copies of a value for a task that runs ahead on another thread; cells that copies share (`Shared`, channels, tasks) |
 | `src/send/shared.rs` | `Shared` values (spec 6.2): the cell and its lock (decision 0052), making one, `get`, `set` and printing its value, the leak check's list of cells, and `Weak`s around a cell |

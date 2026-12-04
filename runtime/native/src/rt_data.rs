@@ -223,9 +223,9 @@ pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line:
         RtOp::FsScopeEnter | RtOp::ScopeProgram | RtOp::FsScopeLeave => {
             crate::rt_scopes::scope_op(op, a, b)
         }
+        RtOp::FsMap => crate::rt_map::map_op(a, b, c, code),
         RtOp::FsReadText
         | RtOp::FsReadBytes
-        | RtOp::FsMap
         | RtOp::FsWriteBytes
         | RtOp::FsWriteDurable
         | RtOp::FsWriteText

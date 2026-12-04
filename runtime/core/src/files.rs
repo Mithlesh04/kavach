@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! File helpers both runtimes share.
+//! File helpers both runtimes share; files read at any offset in
+//! `files/readers.rs`.
+
+pub mod readers;
 
 /// `path` as a person reads it: on Windows without the `\\?\` that a full
 /// path from the system starts with (`\\?\C:\shop` is `C:\shop`, and

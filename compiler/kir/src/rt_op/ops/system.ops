@@ -53,9 +53,11 @@ FsWriteBytes,
     fs.write_bytes(path: String, data: Bytes) -> nothing ! FsError
 FsWriteDurable,
     fs.write_durable(path: String, data: Bytes) -> nothing ! FsError
-/// `fs.map(path)` (spec 14.3): the file mapped into memory as `Bytes`.
+/// `fs.map(path, at:, len:)` (spec 14.3): the `len` bytes from `at` of
+/// the file, clamped to it, mapped into memory as `Bytes`; `std/fs.kav`'s
+/// `map` gives a `len` below 0 for the rest of the file.
 FsMap,
-    fs.map(path: String) -> Bytes ! FsError
+    fs.map_part(path: String, at: Int, len: Int) -> Bytes ! FsError
 /// Streamed reads (spec 14.3): opening (which can fail), and the next
 /// line or piece, an optional.
 FsLines,
@@ -361,6 +363,14 @@ WindowPresent,
 /// value of type key `a`, as an optional of the result's type.
 ScopeProvide,
 ScopeProvided,
+/// `std.fs`'s `FileReader` (spec 14.3), by the reader's number
+/// (`runtime/native/src/rt_readers.rs`, carried by `kv_rt_writers`): open
+/// path `a` (owned; can fail), read `c` bytes from `b` (can fail), the
+/// file's size (can fail), and let it go.
+FsReaderOpen,
+FsReaderRead,
+FsReaderSize,
+FsReaderClose,
 // Lowered without an op of their own (`compiler/lower/src/lower_std.rs`).
 _,
     time.freeze(ms: Int)

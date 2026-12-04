@@ -44,10 +44,14 @@ impl<'a> Interp<'a> {
                 };
                 return self.open_reader(&path, Some(size));
             }
-            // The interpreter reads a mapped file whole (spec 14.3).
-            RtOp::FsReadBytes | RtOp::FsMap => {
+            RtOp::FsReadBytes => {
                 let b = std::fs::read(&path).map_err(|e| self.fs_error(&path, e))?;
                 Value::Bytes(b.into())
+            }
+            // The interpreter reads a mapped part whole (spec 14.3).
+            RtOp::FsMap => {
+                let b = std::fs::read(&path).map_err(|e| self.fs_error(&path, e))?;
+                Value::Bytes(mapped_part(b, args).into())
             }
             RtOp::FsWriteBytes => {
                 let data = match args.get(1) {
@@ -154,4 +158,18 @@ impl<'a> Interp<'a> {
             _ => return Err(self.panic(format!("std.{module} has no function `{name}`"), span)),
         })
     }
+}
+
+/// The part of a mapped file `fs.map_part(path, at, len)` asks for:
+/// clamped to it as a slice is, and a `len` below 0 the rest of the file.
+pub(crate) fn mapped_part(mut data: Vec<u8>, args: &[Value<'_>]) -> Vec<u8> {
+    let int = |i: usize| match args.get(i) {
+        Some(Value::Int(n, _)) => *n as i64,
+        _ => 0,
+    };
+    let len = if int(2) < 0 { i64::MAX } else { int(2) };
+    let (start, end) = kavach_runtime_core::files::readers::span(data.len() as u64, int(1), len);
+    data.truncate(end as usize);
+    data.drain(..start as usize);
+    data
 }

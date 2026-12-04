@@ -75,6 +75,43 @@ pub fn create_writer(path: String) -> FileWriter ! FsError uses Fs.write {
     FileWriter(id: id)
 }
 
+/// The file's contents, or the `len` bytes of them from byte `at`,
+/// mapped into memory instead of read (spec 14.3). The part is clamped
+/// to the file as a slice is.
+pub fn map(path: String, at: Int = 0, len: Int? = none) -> Bytes ! FsError uses Fs.read {
+    // The runtime maps the rest of the file for a length below 0.
+    const n = if let k = len { if k < 0 { 0 } else { k } } else { -1 }
+    try fs.map_part(path, at, n)
+}
+
+/// A file open to read at any offset (`fs.open`, spec 14.3). It is
+/// closed when its last holder lets go.
+pub type FileReader: Drop {
+    id: Int
+
+    /// At most `n` bytes from byte `offset`, clamped to the file as a
+    /// slice is; with `from_end`, `offset` counts back from the end.
+    pub fn read_at(self, offset: Int, n: Int, from_end: Bool = false) -> Bytes ! FsError uses Fs.read {
+        const start = if from_end { (try fs.reader_size_id(self.id)) - offset } else { offset }
+        try fs.reader_read_id(self.id, start, n)
+    }
+
+    /// The file's size in bytes now.
+    pub fn size(self) -> Int ! FsError uses Fs.read {
+        try fs.reader_size_id(self.id)
+    }
+
+    fn drop(self) {
+        fs.reader_close_id(self.id)
+    }
+}
+
+/// The file at `path`, open to read at any offset.
+pub fn open(path: String) -> FileReader ! FsError uses Fs.read {
+    const id = try fs.reader_open_id(path)
+    FileReader(id: id)
+}
+
 /// What happened to a watched path (spec 14.3).
 pub type ChangeKind = Created | Changed | Removed
 

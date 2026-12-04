@@ -54,7 +54,7 @@ pub fn reset() {
 /// paths it changes to the program.
 pub(crate) fn note(name: &str, path: &str, to: &str) {
     match name {
-        "read_text" | "read_bytes" | "map" | "lines" | "chunks" => noted(path, false),
+        "read_text" | "read_bytes" | "map_part" | "lines" | "chunks" => noted(path, false),
         "rename" | "copy" | "symlink" => {
             if name == "rename" {
                 noted(path, true);

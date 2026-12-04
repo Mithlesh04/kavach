@@ -16,8 +16,12 @@ use kavach_runtime_core::writers;
 
 // `a` is the path (owned) for `FsWriterOpen`, else the writer's number;
 // `b` the `Bytes` (owned) to write, or `finish`'s sync flag.
-crate::rt_data::entry!(kv_rt_writers, |op, a, b, _c, _code, _line| {
+// Files read at any offset come here too (`rt_readers.rs`).
+crate::rt_data::entry!(kv_rt_writers, |op, a, b, c, code, _line| {
     match op {
+        RtOp::FsReaderOpen | RtOp::FsReaderRead | RtOp::FsReaderSize | RtOp::FsReaderClose => {
+            crate::rt_readers::reader_op(op, a, b, c, code)
+        }
         RtOp::FsWriterOpen => {
             let path = str_of(a);
             release(a);

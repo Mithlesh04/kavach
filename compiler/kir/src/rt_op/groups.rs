@@ -54,6 +54,9 @@ impl RtOp {
                 | RtOp::FsWriterOpen
                 | RtOp::FsWriterWrite
                 | RtOp::FsWriterFinish
+                | RtOp::FsReaderOpen
+                | RtOp::FsReaderRead
+                | RtOp::FsReaderSize
                 | RtOp::FsWatchOpen
                 | RtOp::ImageDecode
                 | RtOp::FontMetrics
@@ -192,7 +195,8 @@ impl RtOp {
             "kv_rt_clib"
         } else if group("FsWatch") {
             "kv_rt_watch"
-        } else if group("FsWriter") {
+        } else if group("FsWriter") || group("FsReader") {
+            // Open files, written or read, by number (spec 14.3).
             "kv_rt_writers"
         } else if group("Exact") {
             "kv_rt_exact"

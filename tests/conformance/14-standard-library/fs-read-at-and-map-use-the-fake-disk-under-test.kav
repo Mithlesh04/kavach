@@ -1,0 +1,15 @@
+// Rule: under `kavach test`, `fs.open`'s reads and `fs.map`'s parts come from the fake file system, clamped as on a real one.
+// Spec: 14.3, 11.5
+// expect test pass
+
+use std.fs
+
+test "reads and parts of a fake file" uses Fs with Fs = fake {
+    try fs.write_text("data/digits.txt", "0123456789")
+    const f = try fs.open("data/digits.txt")
+    assert (try f.size()) == 10
+    assert (try f.read_at(7, 5)).text() == "789"
+    assert (try f.read_at(3, 2, from_end: true)).text() == "78"
+    assert (try fs.map("data/digits.txt", at: 2, len: 3)).text() == "234"
+    assert (try fs.map("data/digits.txt", at: 8)).text() == "89"
+}

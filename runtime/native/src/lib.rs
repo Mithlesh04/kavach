@@ -98,6 +98,7 @@ pub mod rt_par;
 mod rt_process;
 mod rt_ptr;
 mod rt_random;
+mod rt_readers;
 pub mod rt_regex;
 mod rt_replays;
 mod rt_run;

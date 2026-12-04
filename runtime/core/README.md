@@ -15,6 +15,7 @@ Code that both the interpreter and native code use, so the two give exactly the 
 | `src/gpu_setting.rs` | What `KAVACH_GPU` and `[run] gpu` ask for (spec 15.6): the system's choice, the CPU, a device's number or a vendor |
 | `src/trace.rs` | Span ids and the W3C `traceparent` header (spec 14.12, decision 0107) |
 | `src/writers.rs` | Files written piece by piece (`fs.create_writer`, spec 14.3): open writers by number, 64 KB gathered at a time, an unfinished file deleted |
+| `src/files/readers.rs` | Files read at any offset (`fs.open`, spec 14.3): open readers by number, each read clamped to the file as a slice is |
 | `src/seeded.rs` | `random.seeded`'s numbers: xoshiro256** seeded through SplitMix64 (spec 14.15) |
 | `src/inbox.rs` | Events a thread of the runtime hears (a child's lines, its end), kept for the task waiting for them, which is woken at the next one |
 | `src/tasks.rs` | The scheduler tasks take turns by (spec 9.7), for the interpreter and native code alike: passing the turn in `src/tasks/turns.rs`, choosing a worker's next task in `src/tasks/pick.rs` (one turn per worker, decision 0049), tasks waiting for sockets in `src/tasks/io.rs` (decision 0046), tests in `src/tasks/tests.rs` |

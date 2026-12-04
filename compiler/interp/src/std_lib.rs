@@ -138,6 +138,7 @@ impl<'a> Interp<'a> {
             "log" => return self.log_call(name, &args),
             "fs" if name.starts_with("writer_") => return self.writer_call(name, &args),
             "fs" if name.starts_with("watch_") => return self.watch_call(name, &args),
+            "fs" if name.starts_with("reader_") => return self.reader_call(name, &args),
             "text" if name.starts_with("nf") => return Ok(self.normal_form(name, &text(0))),
             "math"
                 if matches!(name, "abs" | "min" | "max" | "clamp" | "fma")

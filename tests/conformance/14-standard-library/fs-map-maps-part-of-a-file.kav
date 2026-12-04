@@ -1,0 +1,30 @@
+// Rule: `fs.map(path, at:, len:)` maps the `len` bytes from byte `at`, or from `at` to the end, clamped to the file as a slice is: a part past the end is shorter or empty, never an error.
+// Spec: 14.3, 2.19
+// expect output: 0123 1234 89 2
+// expect output: 0 0 70000
+
+use std.fs
+
+fn parts(path: String) -> String ! FsError uses Fs.read {
+    const head = try fs.map(path, at: 0, len: 4)
+    const middle = try fs.map(path, at: 66001, len: 4)
+    const tail = try fs.map(path, at: 69998)
+    `{head.text() ?? "?"} {middle.text() ?? "?"} {tail.text() ?? "?"} {tail.len()}`
+}
+
+fn clamped(path: String) -> String ! FsError uses Fs.read {
+    const past = try fs.map(path, at: 70005, len: 10)
+    const backwards = try fs.map(path, at: 5, len: -2)
+    const whole = try fs.map(path)
+    `{past.len()} {backwards.len()} {whole.len()}`
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "kavach-t-fs-map-part"
+    try fs.create_dir(dir)
+    const path = `{dir}/digits.txt`
+    try fs.write_text(path, "0123456789".repeat(7000))
+    print(try parts(path))
+    print(try clamped(path))
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,26 @@
+// Rule: with `uses Fs("folder")`, `fs.open` refuses a path outside the folder with `Denied(path)`, and opens one inside.
+// Spec: 14.3, 8.1
+// Checks: misuse
+// expect output: Denied(path: "kavach-t-fs-rscope-out.txt")
+// expect output: in
+
+use std.fs
+
+fn first(path: String) -> String ! FsError uses Fs("./kavach-t-fs-rscope") {
+    const f = try fs.open(path)
+    const data = try f.read_at(0, 2)
+    data.text() ?? "?"
+}
+
+fn main() ! FsError uses Fs, Console {
+    try fs.create_dir("kavach-t-fs-rscope")
+    try fs.write_text("kavach-t-fs-rscope-out.txt", "out")
+    try fs.write_text("kavach-t-fs-rscope/in.txt", "in")
+    const _text = first("kavach-t-fs-rscope-out.txt") catch e => {
+        print(e)
+        ""
+    }
+    print(try first("kavach-t-fs-rscope/in.txt"))
+    try fs.remove("kavach-t-fs-rscope-out.txt")
+    try fs.remove_all("kavach-t-fs-rscope")
+}

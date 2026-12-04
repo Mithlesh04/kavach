@@ -1,0 +1,25 @@
+// Rule: a `FileReader` reads the file as it is when it reads: once the file is written shorter, the same read gives fewer bytes, not an error, and `size()` is the new size.
+// Spec: 14.3
+// expect output: 4567
+// expect output: ef 6
+
+use std.fs
+
+fn shrink(path: String) -> String ! FsError uses Fs {
+    const f = try fs.open(path)
+    const before = try f.read_at(4, 4)
+    const w = try fs.create_writer(path)
+    try w.write_text("abcdef")
+    const _written = try w.finish()
+    const after = try f.read_at(4, 4)
+    `{before.text() ?? "?"}\n{after.text() ?? "?"} {try f.size()}`
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "kavach-t-fs-read-at-shorter"
+    try fs.create_dir(dir)
+    const path = `{dir}/a.txt`
+    try fs.write_text(path, "0123456789")
+    print(try shrink(path))
+    try fs.remove_all(dir)
+}

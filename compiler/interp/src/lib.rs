@@ -94,6 +94,7 @@ mod std_ops;
 mod std_process;
 mod std_random;
 mod std_time;
+mod std_readers;
 mod std_watch;
 mod std_window;
 mod std_writers;
