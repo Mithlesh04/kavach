@@ -72,7 +72,11 @@ impl<'a> Lowerer<'a> {
         let t = start.ty;
         let (next, last) = (self.new_local(t), self.new_local(t));
         let get = |me: &Self, l| me.local_expr(l, line);
-        let op = if inclusive { ir::BinOp::Le } else { ir::BinOp::Lt };
+        let op = if inclusive {
+            ir::BinOp::Le
+        } else {
+            ir::BinOp::Lt
+        };
         let cond = K::Binary(op, Box::new(get(self, next)), Box::new(get(self, last)));
         let one = self.at(K::Decimal("1".into()), t, line);
         let step = K::Binary(ir::BinOp::Add, Box::new(get(self, next)), Box::new(one));
