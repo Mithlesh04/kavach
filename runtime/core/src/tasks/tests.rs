@@ -49,9 +49,7 @@ fn a_spawned_task_runs_when_the_running_one_waits() {
 /// scheduler handed out turns. A sleep counts from when its task became
 /// ready (`sleep_until`), so each time is taken from `now`, as a program's
 /// `time.sleep_ms` does: one taken from a shared start would have the
-/// task's wait for its turn taken off twice. The order still breaks if a
-/// task waits longer for its first turn than its whole sleep (a paging
-/// machine), so the sleeps are long and far apart.
+/// task's wait for its turn taken off twice.
 #[test]
 fn sleeping_tasks_overlap_and_wake_in_time_order() {
     let s = Scheduler::new();
@@ -303,5 +301,31 @@ fn a_late_turn_does_not_reorder_sleepers() {
     s.end(0);
     ha.join().unwrap();
     hb.join().unwrap();
+    assert_eq!(*log.lock().unwrap(), ["fast", "slow"]);
+}
+
+/// Spec 9.7: a sleep already over when its task first runs makes the
+/// task ready at the sleep's end, so it runs before a task whose sleep
+/// ended later, even one that was queued first.
+#[test]
+fn a_sleep_over_before_its_first_turn_keeps_time_order() {
+    let s = Scheduler::new();
+    let log: Log = Arc::default();
+    let mut tasks = Vec::new();
+    for (name, ms) in [("slow", 300), ("fast", 100)] {
+        let l = Arc::clone(&log);
+        tasks.push(start(&s, move |s, me| {
+            s.sleep_until(me, Instant::now() + Duration::from_millis(ms))
+                .unwrap();
+            note(&l, name);
+        }));
+    }
+    // The main task keeps the turn past both sleeps.
+    std::thread::sleep(Duration::from_millis(400));
+    for &(id, _) in &tasks {
+        s.wait_for(0, id).unwrap();
+    }
+    s.end(0);
+    tasks.into_iter().for_each(|(_, h)| h.join().unwrap());
     assert_eq!(*log.lock().unwrap(), ["fast", "slow"]);
 }

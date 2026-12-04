@@ -4,9 +4,10 @@
 
 //! Choosing the next task a worker runs (`pick`): the tasks whose time
 //! has come become ready, then the first ready one runs; with none, the
-//! worker waits for a time, a socket, or another worker's wake-up.
+//! worker waits for a time, a socket, or another worker's wake-up. The
+//! ready tasks are kept in the order they became ready (`push_ready`).
 
-use super::{Scheduler, Sleep, State, TaskId, wake};
+use super::{SLOT_MASK, Scheduler, Sleep, State, TaskId, wake};
 use std::cmp::Reverse;
 use std::sync::MutexGuard;
 use std::sync::atomic::Ordering;
@@ -50,10 +51,9 @@ impl Scheduler {
                 }
                 st.timers.pop();
                 // A shard's timers are its own tasks'. A sleeper became
-                // ready at its time, however late this looks (spec 9.7).
-                if wake(&mut st, t, wait, true).is_some() {
-                    st.tasks[t & super::SLOT_MASK].ready_at = Some(at);
-                }
+                // ready at its time, however late this looks, so it runs
+                // before the tasks that became ready after it (spec 9.7).
+                wake(&mut st, t, wait, Some(at));
             }
             if let Some(t) = st.ready.pop_front() {
                 return (st, Some(t));
@@ -147,4 +147,17 @@ impl Scheduler {
                 .0;
         }
     }
+}
+
+/// Task `t` became ready at `at`: it joins the ready tasks in the order
+/// of when they became ready, after any that became ready at the same
+/// time (spec 9.7). Most become ready now, so the search starts at the
+/// back.
+pub(super) fn push_ready(st: &mut State, t: TaskId, at: Instant) {
+    st.tasks[t & SLOT_MASK].ready_at = Some(at);
+    let tasks = &st.tasks;
+    let place = (st.ready.iter())
+        .rposition(|&o| tasks[o & SLOT_MASK].ready_at.is_none_or(|r| r <= at))
+        .map_or(0, |i| i + 1);
+    st.ready.insert(place, t);
 }

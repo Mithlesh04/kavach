@@ -147,7 +147,7 @@ impl Scheduler {
             added
         };
         if !added {
-            wake(&mut st, me, wait, false);
+            wake(&mut st, me, wait, None);
         }
         st
     }

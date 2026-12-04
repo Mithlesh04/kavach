@@ -129,7 +129,8 @@ struct State {
     worker: usize,
     /// The task the worker runs.
     running: TaskId,
-    /// The worker's tasks that are ready, first come first.
+    /// The worker's tasks that are ready, in the order they became ready
+    /// (`push_ready`).
     ready: VecDeque<TaskId>,
     /// Tasks waiting for a time, earliest first: (time, order, task, the
     /// task's wait). `order` keeps tasks that wait for the same time in
@@ -303,8 +304,7 @@ impl Scheduler {
             // A worker's first task gets its turn at once.
             self.give_turn(&mut st, id);
         } else {
-            st.ready.push_back(id);
-            st.tasks[slot].ready_at = Some(Instant::now());
+            push_ready(&mut st, id, Instant::now());
             sleep = std::mem::take(&mut st.sleeping);
         }
         drop(st);
@@ -337,7 +337,7 @@ impl Scheduler {
             .into_iter()
             .partition(|(t, _)| worker(*t) == st.worker);
         for (t, wait) in here {
-            wake(&mut st, t, wait, false);
+            wake(&mut st, t, wait, None);
         }
         if !away.is_empty() {
             drop(st);
@@ -375,7 +375,7 @@ impl Scheduler {
         t.cancelled = true;
         if t.cancellable {
             let wait = t.wait;
-            let w = wake(&mut st, task, wait, false);
+            let w = wake(&mut st, task, wait, None);
             drop(st);
             self.woke(w);
         }
@@ -391,14 +391,14 @@ impl Scheduler {
         let Some(wait) = st.task(task).map(|t| t.wait) else {
             return;
         };
-        let w = wake(&mut st, task, wait, false);
+        let w = wake(&mut st, task, wait, None);
         drop(st);
         self.woke(w);
     }
 
     /// Wait `wait` of `task`, another worker's, is over.
     fn wake_one(&self, task: TaskId, wait: u64) {
-        let w = wake(&mut self.lock_of(task), task, wait, false);
+        let w = wake(&mut self.lock_of(task), task, wait, None);
         self.woke(w);
     }
 
@@ -458,16 +458,16 @@ impl State {
 }
 
 /// Wait `wait` of task `t` is over: `t` becomes ready, if it is still in
-/// that wait (and `t` still names its slot). When it became ready, gives
-/// its worker and how that sleeps, for `Scheduler::woke`.
-fn wake(st: &mut State, t: TaskId, wait: u64, by_timer: bool) -> Option<(usize, Sleep)> {
+/// that wait (and `t` still names its slot); at `timer`, the time its
+/// wait ended, when that is what ended it, or else now. When it became
+/// ready, gives its worker and how that sleeps, for `Scheduler::woke`.
+fn wake(st: &mut State, t: TaskId, wait: u64, timer: Option<Instant>) -> Option<(usize, Sleep)> {
     st.task(t)?;
     let task = &mut st.tasks[t & SLOT_MASK];
     if task.waiting && task.wait == wait {
         task.waiting = false;
-        task.timer_fired = by_timer;
-        task.ready_at = Some(Instant::now());
-        st.ready.push_back(t);
+        task.timer_fired = timer.is_some();
+        push_ready(st, t, timer.unwrap_or_else(Instant::now));
         return Some((st.worker, std::mem::take(&mut st.sleeping)));
     }
     None
@@ -475,6 +475,7 @@ fn wake(st: &mut State, t: TaskId, wait: u64, by_timer: bool) -> Option<(usize, 
 
 mod io;
 mod pick;
+use pick::push_ready;
 mod shown;
 mod stop;
 pub use io::{

@@ -129,7 +129,7 @@ impl Scheduler {
                 st.tasks[task & SLOT_MASK].early = wait;
                 None
             }
-            Some(_) => wake(&mut st, task, wait, false),
+            Some(_) => wake(&mut st, task, wait, None),
             None => None,
         };
         if self.shards.len() == 1 {

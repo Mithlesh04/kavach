@@ -266,7 +266,7 @@ const next = receive.take().timeout(200.ms) catch e => Taken.Closed
 Tasks take turns in an order the language defines, so a program prints the same every time it runs, whether it is interpreted or built:
 
 - `spawn` makes the new task ready. The task that spawned it keeps running.
-- A task runs until it **waits**: for another task (`.wait()`, or a function that spawned tasks returning, 9.2), for time (`time.sleep_ms`, a round of `time.every_ms`), and later for channels and I/O. Then the task that became ready first runs.
+- A task runs until it **waits**: for another task (`.wait()`, or a function that spawned tasks returning, 9.2), for time (`time.sleep_ms`, a round of `time.every_ms`), and later for channels and I/O. Then the task that became ready first runs. Tasks that became ready at the same time run in the order they were made ready: two sleeps that end together, in the order they began.
 - A waiting task becomes ready when what it waits for happens. When no task is ready, the program waits for the earliest of them.
 - A sleep counts from when its task became ready, not from when the machine got round to running it: a sleeping task becomes ready at its time, and a task that waited for its turn has that wait taken off its next sleep. So a busy machine can't change the order.
 
@@ -292,6 +292,27 @@ fn main() ! Error {
 ```
 
 The two sleeps overlap, so `main` takes about 200 ms, not 300.
+
+A sleep that is already over when it starts, because its task waited for its turn longer than the sleep, makes the task ready at the sleep's end, not now. So it runs before the tasks that became ready after that time, even ones already waiting for their turn (a maintainer chose this, 2026-12-04):
+
+```kavach
+use std.time
+
+fn report(name: String, ms: Int) {
+    time.sleep_ms(ms)
+    print(`{name} done`)
+}
+
+fn main() ! Error {
+    const slow = spawn report("slow", 300)
+    const fast = spawn report("fast", 100)
+    compute_for_ms(400)    // never waits: both sleeps are over before they start
+    try slow.wait()
+    try fast.wait()
+}
+// fast done
+// slow done
+```
 
 Turns fix the order of what tasks do that others can see, not when they compute. For a task spawned with `spawn thread` (9.8), an LLVM build (`kavach build`, decision 0018) lets a new task compute ahead, on another core, until its first such effect (printing, files, channels, spawning, waiting, ending), which then waits for its turn ([decision 0020](../decisions/0020-tasks-take-turns.md)). Values are copied into a task (9.5), so this changes no program's results, only how fast it runs.
 
