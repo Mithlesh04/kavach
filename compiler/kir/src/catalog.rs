@@ -51,6 +51,9 @@ pub struct Builtin {
     pub fresh: &'static str,
     /// The op that carries it out; `None` for one lowered by hand.
     pub op: Option<RtOp>,
+    /// Whether it changes its receiver in place (`inout` before its line),
+    /// so the receiver must be a variable (spec 2.2).
+    pub changes: bool,
 }
 
 include!(concat!(env!("OUT_DIR"), "/catalog.rs"));
@@ -59,4 +62,59 @@ include!(concat!(env!("OUT_DIR"), "/catalog.rs"));
 /// named `recv`, or function `name` of module `recv`.
 pub fn op(recv: &str, name: &str) -> Option<RtOp> {
     builtin(recv, name)?.op
+}
+
+/// Whether built-in method `name` of a receiver whose type is named
+/// `recv` changes the receiver in place. A method a program adds (spec
+/// 2.5) is never one, whatever its name.
+pub fn changes(recv: &str, name: &str) -> bool {
+    builtin(recv, name).is_some_and(|b| b.changes)
+}
+
+/// Whether method `name` changes its receiver in place for some receiver
+/// type: for code that sees a call before its types are known, as
+/// lowering's scan of a lambda's body.
+pub fn changes_some_receiver(name: &str) -> bool {
+    BUILTINS.iter().any(|b| b.changes && b.name == name)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The methods that change their receiver, and no others: a line
+    /// marked `inout` by mistake, or a mark lost, fails here.
+    #[test]
+    fn the_methods_that_change_their_receiver() {
+        let mut found: Vec<(&str, &str)> = (BUILTINS.iter())
+            .filter(|b| b.changes)
+            .map(|b| (b.recv, b.name))
+            .collect();
+        found.sort_unstable();
+        let mut want = vec![
+            ("List", "pop"),
+            ("List", "push"),
+            ("List", "swap"),
+            ("Map", "remove"),
+            ("Ring", "push"),
+            ("Set", "add"),
+            ("Set", "remove"),
+            ("TextBuilder", "clear"),
+            ("TextBuilder", "insert"),
+            ("TextBuilder", "push"),
+            ("TextBuilder", "push_char"),
+            ("TextBuilder", "remove"),
+            ("TextBuilder", "replace"),
+        ];
+        want.sort_unstable();
+        assert_eq!(found, want);
+        for (recv, name) in want {
+            assert!(changes(recv, name) && changes_some_receiver(name));
+            // Only `pop` gives a value back: the item it took.
+            let b = builtin(recv, name).expect("in the catalog");
+            assert_eq!(matches!(b.ret, Tpl::Unit), name != "pop", "{recv}.{name}");
+        }
+        assert!(!changes("String", "replace") && !changes("List", "len"));
+        assert!(!changes_some_receiver("len") && !changes_some_receiver("upper"));
+    }
 }

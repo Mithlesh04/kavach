@@ -31,6 +31,8 @@ pub struct Builtin {
     params: Vec<(Option<String>, Ty, bool)>,
     ret: Option<Ty>,
     op: Option<String>,
+    /// Whether it changes its receiver in place: `inout` before the line.
+    changes: bool,
 }
 
 /// Reads one catalog line; `op` is the op line it is under.
@@ -39,6 +41,7 @@ pub fn parse(line: &str, op: Option<String>) -> Result<Builtin, String> {
         tokens: tokens(line)?,
         at: 0,
     };
+    let changes = p.eat("inout");
     let recv = p.ty()?;
     let (recv, binds) = match recv {
         Ty::List(t) => ("List".to_string(), vec![var(&t)?]),
@@ -73,6 +76,9 @@ pub fn parse(line: &str, op: Option<String>) -> Result<Builtin, String> {
     // A module's function (`fs.read_text(path: String)`) names each of
     // its parameters; a method's named parameters have defaults.
     let function = recv.starts_with(char::is_lowercase);
+    if function && changes {
+        return Err("a function has no receiver to change: `inout` is for a method".into());
+    }
     for (n, _, default) in &params {
         match (function, n, default) {
             (true, None, _) => return Err("a function's parameters have names".into()),
@@ -94,6 +100,7 @@ pub fn parse(line: &str, op: Option<String>) -> Result<Builtin, String> {
         params,
         ret,
         op,
+        changes,
     })
 }
 
@@ -257,12 +264,13 @@ pub fn generate(builtins: &[Builtin]) -> String {
         let _ = std::fmt::Write::write_fmt(
             &mut table,
             format_args!(
-                "    Builtin {{ recv: {:?}, name: {:?}, params: &[{}], named: &[{}], ret: {ret}, fresh: {:?}, op: {op} }},\n",
+                "    Builtin {{ recv: {:?}, name: {:?}, params: &[{}], named: &[{}], ret: {ret}, fresh: {:?}, op: {op}, changes: {} }},\n",
                 b.recv,
                 b.name,
                 params.join(", "),
                 named.join(", "),
                 fresh.iter().collect::<String>(),
+                b.changes,
             ),
         );
         arms += &format!("        ({:?}, {:?}) => {i},\n", b.recv, b.name);

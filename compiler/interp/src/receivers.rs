@@ -78,8 +78,8 @@ impl<'a> Interp<'a> {
     }
 
     /// Whether `base.name(…)` changes `base` in place: `xs.push(x)` and
-    /// `xs.pop()` on a list, and the other methods the checker's one list
-    /// names (`kavach_checker::changes_in_place`). A user type's own
+    /// `xs.pop()` on a list, and the catalog's other methods marked `inout`
+    /// (`kavach_checker::changes_in_place`). A user type's own
     /// `add` or `push`, or a method added to lists (spec 2.5), is a
     /// method like any other, and `7.add(2)` is `7 + 2`.
     pub(crate) fn in_place(&self, base: &'a Expr, name: &'a Ident) -> bool {

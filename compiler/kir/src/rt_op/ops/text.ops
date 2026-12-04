@@ -281,7 +281,9 @@ ViewOwn,
 /// A `TextBuilder` changed in place (spec 2.18): the builder in `a`
 /// (owned), and `insert(b, c)` (`c` the text, owned) or `remove(b, c)`.
 BuilderInsert,
+    inout TextBuilder.insert(Int, String)
 BuilderRemove,
+    inout TextBuilder.remove(Int, Int)
 /// A view's slice with a `#` or a step, `v[a:b:step]` (spec 2.18): the
 /// view in `a` (owned) and the slice's words in `b`, as `StrSlicePart`; a
 /// view of the same string unless the step is other than 1.
@@ -291,9 +293,22 @@ ViewSlicePart,
 /// the text (owned) as a fourth operand, which the backends pass where the
 /// type's code goes: the runtime takes the type from the builder.
 BuilderReplace,
+    inout TextBuilder.replace(Int, Int, String)
 /// `TextBuilder.capacity(n)` (spec 2.18): an empty builder with room for
 /// `a` bytes, clamped to `0..=2^30` as in the interpreter.
 BuilderRoom,
+// A `TextBuilder`'s other methods (spec 2.18), lowered by name
+// (`compiler/lower/src/lower_views.rs`): `push` and `push_char` join text
+// on, `clear` is `remove(0, len)`. The checker takes a `StrView` where
+// these say `String` (`view_call` in `compiler/checker/src/text_views.rs`).
+_,
+    inout TextBuilder.push(String)
+    inout TextBuilder.push_char(Char)
+    inout TextBuilder.clear()
+    TextBuilder.len() -> Int
+    TextBuilder.is_empty() -> Bool
+    TextBuilder.view() -> StrView
+    TextBuilder.to_string() -> String
 // Lowered without an op of their own (`compiler/lower/src/lower_std.rs`,
 // `lower_ops.rs`): a float's checks and `fract`, and `Bool`'s bit
 // operators' methods, `and`, `or` and `not` (spec 2.16).

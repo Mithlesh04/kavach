@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Text views and builders (spec 2.18): the methods of `StrView` and
-//! `TextBuilder`, and `s.view()` on a `String`.
+//! Text views and builders (spec 2.18): the methods of `StrView`, the
+//! calls a builder's catalog signature can't say, and `s.view()` on a
+//! `String`.
 
 use crate::builtins::MethodSig;
 use crate::checker::Checker;
@@ -22,7 +23,8 @@ pub(crate) fn is_text(t: &Ty) -> bool {
 }
 
 impl Checker<'_> {
-    /// The methods of views and builders, and `s.view(start, end)`.
+    /// The methods of a `StrView`. A `TextBuilder`'s are in the catalog
+    /// (`kavach_kir::catalog`).
     pub(crate) fn view_method(&mut self, recv: &Ty, name: &str) -> Option<MethodSig> {
         let int = Ty::Prim(Prim::Int);
         let boolean = Ty::Prim(Prim::Bool);
@@ -36,31 +38,18 @@ impl Checker<'_> {
             })
         };
         let views = Ty::List(Box::new(view.clone()));
-        match (recv, name) {
-            (Ty::Builtin("StrView", _), _) => match name {
-                "len" => sig(vec![], int),
-                "is_empty" => sig(vec![], boolean),
-                "trim" | "trim_start" | "trim_end" => sig(vec![], view),
-                "split" => sig(vec![string], views),
-                "lines" => sig(vec![], views),
-                "find" => sig(vec![string], Ty::Optional(Box::new(int))),
-                "starts_with" | "ends_with" | "contains" => sig(vec![string], boolean),
-                "to_string" => sig(vec![], string),
-                _ => None,
-            },
-            (Ty::Builtin("TextBuilder", _), _) => match name {
-                "push" => sig(vec![string], Ty::Unit),
-                "push_char" => sig(vec![Ty::Prim(Prim::Char)], Ty::Unit),
-                "insert" => sig(vec![int, string], Ty::Unit),
-                "replace" => sig(vec![int.clone(), int, string], Ty::Unit),
-                "remove" => sig(vec![int.clone(), int], Ty::Unit),
-                "clear" => sig(vec![], Ty::Unit),
-                "len" => sig(vec![], int),
-                "is_empty" => sig(vec![], boolean),
-                "view" => sig(vec![], view),
-                "to_string" => sig(vec![], string),
-                _ => None,
-            },
+        if !matches!(recv, Ty::Builtin("StrView", _)) {
+            return None;
+        }
+        match name {
+            "len" => sig(vec![], int),
+            "is_empty" => sig(vec![], boolean),
+            "trim" | "trim_start" | "trim_end" => sig(vec![], view),
+            "split" => sig(vec![string], views),
+            "lines" => sig(vec![], views),
+            "find" => sig(vec![string], Ty::Optional(Box::new(int))),
+            "starts_with" | "ends_with" | "contains" => sig(vec![string], boolean),
+            "to_string" => sig(vec![], string),
             _ => None,
         }
     }

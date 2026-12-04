@@ -323,24 +323,17 @@ impl<'a> Lowerer<'a> {
         Ok(ir::Expr { kind, ty, line })
     }
 
+    /// Whether statement `callee(…)` is a built-in method that changes its
+    /// receiver in place (the catalog's `inout` methods), whose changed
+    /// value goes back to the receiver's place. `xs.pop()` stores the
+    /// shorter list itself (`list_pop`).
     pub(crate) fn is_mutating_call(&self, callee: &ast::Expr) -> bool {
         let ExprKind::Field { base, name, .. } = &callee.kind else {
             return false;
         };
-        matches!(
-            (
-                name.name.as_str(),
-                self.c.expr_types.get(&(base.span.start, base.span.end))
-            ),
-            ("push", Some(Ty::List(_) | Ty::Builtin("Ring", _)))
-                | ("swap", Some(Ty::List(_)))
-                | ("remove", Some(Ty::Map(..) | Ty::Set(_)))
-                | ("add", Some(Ty::Set(_)))
-                | (
-                    "push" | "push_char" | "insert" | "replace" | "remove" | "clear",
-                    Some(Ty::Builtin("TextBuilder", _))
-                )
-        )
+        name.name != "pop"
+            && (self.c.expr_types.get(&(base.span.start, base.span.end)))
+                .is_some_and(|t| kavach_checker::changes_in_place(t, &name.name))
     }
 }
 

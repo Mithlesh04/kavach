@@ -298,7 +298,7 @@ impl Uses<'_, '_> {
                         }
                         let changes = (self.types.get(&(base.span.start, base.span.end)))
                             .is_some_and(|t| {
-                                crate::methods::changes_in_place(&self.c.inf.resolve(t), &name.name)
+                                crate::catalog::changes_in_place(&self.c.inf.resolve(t), &name.name)
                             });
                         for a in args {
                             match changes {

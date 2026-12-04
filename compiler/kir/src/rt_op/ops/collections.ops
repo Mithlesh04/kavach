@@ -6,8 +6,8 @@ ListIsEmpty,
     [T].is_empty() -> Bool
     Ring<T>.is_empty() -> Bool
 ListPush,
-    [T].push(T)
-    Ring<T>.push(T)
+    inout [T].push(T)
+    inout Ring<T>.push(T)
 ListGet,
     [T].get(Int) -> T?
     Ring<T>.get(Int) -> T?
@@ -28,14 +28,14 @@ ListTruncate,
 /// `xs.swap(i, j)`: the list with two items swapped, in place when
 /// nothing else holds it; panics when out of range (spec 2.2).
 ListSwap,
-    [T].swap(Int, Int)
+    inout [T].swap(Int, Int)
 MapGet,
     {K: V}.get(K) -> V?
 MapInsert,
-    Set<T>.add(T)
+    inout Set<T>.add(T)
 MapRemove,
-    {K: V}.remove(K)
-    Set<T>.remove(T)
+    inout {K: V}.remove(K)
+    inout Set<T>.remove(T)
 MapContains,
     {K: V}.contains_key(K) -> Bool
     Set<T>.contains(T) -> Bool
@@ -252,7 +252,7 @@ _,
     Set<T>.find(fn(T) -> Bool) -> T?
     Set<T>.filter(fn(T) -> Bool) -> Set<T>
     Set<T>.map(fn(T) -> U) -> Set<U>
-    [T].pop() -> T?
+    inout [T].pop() -> T?
     [T].filter(fn(T) -> Bool) -> [T]
     [T].any(fn(T) -> Bool) -> Bool
     [T].all(fn(T) -> Bool) -> Bool

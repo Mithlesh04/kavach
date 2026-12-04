@@ -12,7 +12,7 @@ This crate holds only what they share: the KIR types, `RtOp`, `Shape`, how lists
 | `src/c_abi.rs` | How this machine's C passes a `struct` by value (Windows x64, x86-64 System V), and the descriptor the backends follow; `src/c_abi/tests.rs` checks the ABI documents' examples |
 | `build.rs` | Makes `RtOp`, `RtOp::ALL` and the built-in catalog from the op lists in `src/rt_op/ops/` |
 | `build/catalog.rs` | Reads the catalog's lines, the built-in methods under each op, for `build.rs` |
-| `src/catalog.rs` | The built-in catalog (decision 0168): each built-in method's receiver, signature and op, which the checker, lowering and the interpreter read |
+| `src/catalog.rs` | The built-in catalog (decision 0168): each built-in method's receiver, signature, op and whether it changes its receiver (`changes`), which the checker, lowering and the interpreter read |
 | `src/rt_op.rs` | Built-in operations the runtime carries out (`RtOp`), as `build.rs` makes them |
 | [`src/rt_op/ops/`](src/rt_op/ops/README.md) | The ops, one list per family: an op's code is its place in them |
 | `src/rt_op/codes.rs` | The fingerprint of the op codes, and the code of each op |

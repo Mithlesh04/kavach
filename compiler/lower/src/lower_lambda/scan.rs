@@ -55,7 +55,7 @@ pub(super) fn assigned(
         fn expr(&mut self, e: &mut ast::Expr) {
             if let ExprKind::Call { callee, .. } = &e.kind
                 && let ExprKind::Field { base, name, .. } = &callee.kind
-                && kavach_checker::changes_some_receiver(&name.name)
+                && kavach_kir::catalog::changes_some_receiver(&name.name)
             {
                 self.note(base);
             }

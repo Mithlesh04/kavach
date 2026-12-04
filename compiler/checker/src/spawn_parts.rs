@@ -13,7 +13,6 @@
 //! the variable it names anyway.
 
 use crate::checker::Checker;
-use crate::ty::Ty;
 use kavach_ast::{Expr, ExprKind, StrPart};
 use std::collections::HashSet;
 
@@ -26,20 +25,6 @@ pub(crate) struct SpawnParts {
     /// The parts worked out at the spawn, by span.
     pub(crate) parts: HashSet<(u32, u32)>,
 }
-
-/// The built-in methods that change the list, dict or set they are called
-/// on (spec 2.2): it is a place, not a value.
-const CHANGING: &[&str] = &[
-    "push",
-    "pop",
-    "swap",
-    "add",
-    "remove",
-    "insert",
-    "replace",
-    "clear",
-    "push_char",
-];
 
 impl Checker<'_> {
     /// Notes the parts of spawned `x` worked out before its task starts.
@@ -80,19 +65,12 @@ impl Checker<'_> {
         }
     }
 
-    /// Whether `base.name(…)` is a built-in method that changes `base`, a
-    /// list, dict, set, ring or text builder.
+    /// Whether `base.name(…)` is a built-in method that changes `base` in
+    /// place (spec 2.2): it is a place, not a value.
     fn changes_receiver(&self, base: &Expr, name: &str) -> bool {
-        if !CHANGING.contains(&name) {
-            return false;
-        }
         let span = base.span;
         let ty = self.expr_types.iter().rev().find(|(s, _)| *s == span);
-        let ty = ty.map(|(_, t)| self.inf.resolve(t));
-        matches!(
-            ty,
-            Some(Ty::List(_) | Ty::Map(..) | Ty::Set(_) | Ty::Builtin("Ring" | "TextBuilder", _))
-        )
+        ty.is_some_and(|(_, t)| crate::catalog::changes_in_place(&self.inf.resolve(t), name))
     }
 }
 

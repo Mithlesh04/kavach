@@ -16,20 +16,40 @@ use kavach_kir::catalog::{self, Tpl};
 /// result.
 type Signature = (Vec<(String, Ty, bool)>, Ty);
 
+/// The catalog's name for a receiver of type `recv` (`String`, `List`,
+/// `TextBuilder`…), if it can have built-in methods there.
+fn head(recv: &Ty) -> Option<&'static str> {
+    Some(match recv {
+        Ty::Prim(p) => p.name(),
+        Ty::List(_) => "List",
+        Ty::Map(..) => "Map",
+        Ty::Set(_) => "Set",
+        Ty::Optional(_) => "Optional",
+        Ty::Builtin(n, _) => *n,
+        _ => return None,
+    })
+}
+
+/// Whether built-in method `name` changes a receiver of type `recv` in
+/// place, so the receiver must be a `let` (spec 2.2): the catalog's
+/// methods marked `inout`. The interpreter and lowering ask it too.
+/// `recv` is the receiver's type with its variables resolved; a method a
+/// program adds (2.5) is never one, whatever its name.
+pub fn changes_in_place(recv: &Ty, name: &str) -> bool {
+    head(recv).is_some_and(|h| catalog::changes(h, name))
+}
+
 impl Checker<'_> {
     /// Built-in `name` of `recv` from the catalog, with a new type for
     /// each letter of its signature the receiver doesn't settle.
     pub(crate) fn catalog_method(&mut self, recv: &Ty, name: &str) -> Option<MethodSig> {
-        let (head, args) = match recv {
-            Ty::Prim(p) => (p.name(), Vec::new()),
-            Ty::List(t) => ("List", vec![(**t).clone()]),
-            Ty::Map(k, v) => ("Map", vec![(**k).clone(), (**v).clone()]),
-            Ty::Set(t) => ("Set", vec![(**t).clone()]),
-            Ty::Optional(t) => ("Optional", vec![(**t).clone()]),
-            Ty::Builtin(n, args) => (*n, args.clone()),
-            _ => return None,
+        let b = catalog::builtin(head(recv)?, name)?;
+        let args = match recv {
+            Ty::List(t) | Ty::Set(t) | Ty::Optional(t) => vec![(**t).clone()],
+            Ty::Map(k, v) => vec![(**k).clone(), (**v).clone()],
+            Ty::Builtin(_, args) => args.clone(),
+            _ => Vec::new(),
         };
-        let b = catalog::builtin(head, name)?;
         let fresh: Vec<Ty> = self.fresh_types(b.fresh);
         let ty = |t: &Tpl| self.tpl(t, &args, &fresh);
         Some(MethodSig {

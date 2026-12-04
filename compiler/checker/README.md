@@ -36,7 +36,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/show.rs` | Types shown in messages as people write them, with their unknown parts settled |
 | `src/fits.rs` | Whether a value fits where it goes: the one relation every place a value goes asks (table 1 of [type-rules.md](../../docs/architecture/type-rules.md)) |
 | `src/mismatch.rs` | "expected `X`, found `Y`" messages and how a value is described in them |
-| `src/text_views.rs` | `StrView` and `TextBuilder` methods, `s.view()`, and text compared with views (spec 2.18) |
+| `src/text_views.rs` | `StrView` methods, a `StrView` given to a `TextBuilder` (whose methods are in the catalog), `s.view()`, and text compared with views (spec 2.18) |
 | `src/module_consts.rs` | Module constants (spec 1.13), checked before the functions that read them |
 | `src/reflect.rs` | `T.members()`, `m.members()` and `x.has_member(name)` (spec 14.32), worked out while compiling |
 | `src/collect.rs` | Signatures of functions, types and methods |
@@ -95,7 +95,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/loop_place.rs` | `on cores` and `on threads` loops (spec 4.9): each round writes only its own slot or adds whole numbers, and does no I/O on cores |
 | `src/builtins.rs` | Prelude functions |
 | `src/builtin_methods.rs` | Methods of built-in types the catalog doesn't have, and `x.timeout(d)` |
-| `src/catalog.rs` | Methods of built-in types from the built-in catalog (`kavach_kir::catalog`, decision 0168), their signatures made into types for one receiver |
+| `src/catalog.rs` | Methods of built-in types from the built-in catalog (`kavach_kir::catalog`, decision 0168), their signatures made into types for one receiver, and `changes_in_place`, whether a method changes its receiver |
 | `src/stdlib.rs` | The standard library: `Set`, `use std.<module>` and its functions (spec 14) |
 | `src/std_caps.rs` | The capability each call into the standard library needs (spec 8.1) |
 | `src/std_matrix.rs` | The signature of `matrix.product_id<T>`, behind `std.tensor`'s `@` (spec 14.33); only the standard library may use it |
