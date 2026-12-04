@@ -201,7 +201,7 @@ impl Checker<'_> {
         }
     }
 
-    fn number_bound_now(&mut self, g: DefId, t: &Ty, span: Span) {
+    pub(crate) fn number_bound_now(&mut self, g: DefId, t: &Ty, span: Span) {
         let mut ty = self.inf.resolve(t);
         if let Ty::Var(v) = ty
             && self.inf.numbers.get(&g) == Some(&true)

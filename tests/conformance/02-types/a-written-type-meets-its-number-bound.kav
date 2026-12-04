@@ -1,0 +1,29 @@
+// Rule: A generic type's number bound holds wherever the type is written: with `type Sorted<T: Number>`, a `Sorted<String>` in a signature, a field's type or a variable's type is a compile error, as is `Sorted<U>` with a `U` that has no `Number` bound.
+// Spec: 2.9
+// expect compile error
+
+type Sorted<T: Number> {
+    items: [T]
+}
+
+type Shelf {
+    books: [Sorted<String>]     // error: `T` must be a number type
+}
+
+fn count(all: [Sorted<String>]) -> Int {     // error: `T` must be a number type
+    all.len()
+}
+
+fn count_any<U>(all: [Sorted<U>]) -> Int {     // error: and this is `U`
+    all.len()
+}
+
+fn total(all: [Sorted<Int>]) -> Int {
+    all.len()
+}
+
+fn main() {
+    let names: Sorted<String>? = none     // error: `T` must be a number type
+    print(names == none)
+    print(count([]) + total([]))
+}

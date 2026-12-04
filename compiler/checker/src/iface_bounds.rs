@@ -74,15 +74,29 @@ impl Checker<'_> {
         }
     }
 
-    /// The interface bounds of each generic type written with its
-    /// arguments so far. Signatures are collected first, so a type
-    /// parameter missing a bound is reported at its signature.
+    /// The bounds of each generic type written with its arguments so far:
+    /// interface, number and operator ones (`Sorted<String>` with
+    /// `T: Number` is an error). Signatures are collected first, so a
+    /// type parameter missing a bound is reported at its signature.
     pub(crate) fn written_bounds_now(&mut self) {
+        let mut seen = HashSet::new();
         for (def, args, span) in std::mem::take(&mut self.written_bounds) {
+            // A lambda's body may be checked twice: one message.
+            if !seen.insert((def, span.start, span.end)) {
+                continue;
+            }
             let generics = self.types.get(&def).map(|t| t.generics.clone());
             for (g, t) in generics.unwrap_or_default().iter().zip(args) {
                 let bounds = self.bounds.get(g).cloned().unwrap_or_default();
                 self.iface_bounds_now(&bounds, &t, span);
+                // A parameter a method's `where` bounds has that bound
+                // only in the method, which is over by now (2.9).
+                let wheres = |p: DefId| (self.wheres.values().flatten()).any(|(q, _)| *q == p);
+                if matches!(self.inf.resolve(&t), Ty::Param(p) if wheres(p)) {
+                    continue;
+                }
+                self.number_bound_now(*g, &t, span);
+                self.op_bounds_now(*g, &t, span);
             }
         }
     }

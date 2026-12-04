@@ -91,6 +91,7 @@ length(Float32(3.0), Float32(4.0))        // 5.0, a Float32
 - A literal in such code is of type `T`: `x * 2` doubles a `T`. A literal with a fraction, as `x * 0.5`, needs `T: Floating`.
 - Each generic function is compiled once for each type it is called with, so `total` of `Float32`s runs as a loop written for `Float32` would.
 - The bound is `Floating`, not `Float`, as `Float` is a type.
+- A generic type's bounds hold wherever the type is written, not only where a value is made. With `type Sorted<T: Number>`, a `Sorted<String>` in a signature, a field's type or a variable's type is a compile error, as is `Sorted<U>` with a `U` that has no `Number` bound. Interface and operator bounds work the same way.
 - Whole-number overflow and division by zero panic in generic code as elsewhere (5.6).
 
 ## Bounds on one method
