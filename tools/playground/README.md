@@ -34,8 +34,9 @@ way. It is a machine with no GPU: `gpu fn`s and `map`s run on the CPU,
 compiler for WebAssembly (a `random.seeded` block still works). `ask<T>`
 reads its first model's request as `kavach run` does before sending it,
 failing as it would on a bad one, then gives a generated answer, marked
-`[dry run]` on standard error. Files, the clock and `sleep` work through
-WASI, which the page's shim answers.
+`[dry run]` on standard error; `ai.count` counts nothing, as in a dry
+run. Files, the clock and `sleep` work through WASI, which the page's
+shim answers.
 
 The docs site builds it for the browser and runs one fresh instance per
 check:

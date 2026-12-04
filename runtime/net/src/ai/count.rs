@@ -6,10 +6,17 @@
 //! 8.4, decision 0140 choice 10): with the provider's counting call
 //! where it has one, sent as an `ask`'s request is (the key, the address,
 //! the waits and retries), else with its estimate, marked as one.
+//! Without the `sockets` feature (the playground, decision 0170) only
+//! `Counted` is here: every count there is a dry run's.
 
+#[cfg(feature = "sockets")]
 use super::wire::{Call, Failure, Reply, field};
+#[cfg(feature = "sockets")]
 use super::{Request, Side, send};
-use kavach_runtime_core::json::{self, Limits, Tree};
+use kavach_runtime_core::json::Tree;
+#[cfg(feature = "sockets")]
+use kavach_runtime_core::json::{self, Limits};
+#[cfg(feature = "sockets")]
 use std::time::Instant;
 
 /// A prompt's tokens, as `std.ai`'s `Count` holds them.
@@ -50,6 +57,7 @@ impl Counted {
 }
 
 /// The input of one call of the provider's `wire`.
+#[cfg(feature = "sockets")]
 fn input(op: &str, prompt: &str) -> Vec<(String, Tree)> {
     vec![
         ("op".into(), Tree::Text(op.into())),
@@ -59,16 +67,19 @@ fn input(op: &str, prompt: &str) -> Vec<(String, Tree)> {
     ]
 }
 
+#[cfg(feature = "sockets")]
 fn translate<S: Side>(side: &mut S, fields: Vec<(String, Tree)>) -> Result<String, S::Stop> {
     side.translate(0, &json::write(&Tree::Object(fields), 0))
 }
 
+#[cfg(feature = "sockets")]
 fn parse(text: &str) -> Tree {
     json::parse(text, &Limits::default()).unwrap_or(Tree::Null)
 }
 
 /// Counts `prompt`'s tokens for the model whose settings are `model`,
 /// through its provider (`Side::translate` with model 0).
+#[cfg(feature = "sockets")]
 pub fn count<S: Side>(
     side: &mut S,
     model: &Tree,
@@ -127,6 +138,7 @@ pub fn count<S: Side>(
 }
 
 /// The provider has no counting call: its estimate, or why there is none.
+#[cfg(feature = "sockets")]
 fn estimate<S: Side>(
     side: &mut S,
     req: &Request,

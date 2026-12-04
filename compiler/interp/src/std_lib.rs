@@ -41,7 +41,6 @@ impl<'a> Interp<'a> {
             return self.ask(values, e);
         }
         // `ai.count(prompt)`: its tokens, before it is sent (8.4).
-        #[cfg(feature = "system")]
         if module == "ai" && name == "count" {
             return self.count_tokens(values, e);
         }

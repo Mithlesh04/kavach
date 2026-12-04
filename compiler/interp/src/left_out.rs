@@ -59,7 +59,7 @@ fn left_out(module: &str, name: &str, args: &crate::calls::Args<'_>) -> Option<A
             ("audio", _) => Answer::Stop("Audio"),
             ("process", _) => Answer::Stop("Process"),
             ("system", _) => Answer::Stop("System"),
-            ("net", _) | ("ai", "count") => Answer::Stop("Net"),
+            ("net", _) => Answer::Stop("Net"),
             ("fs", n) if n.starts_with("watch_") => Answer::Stop("file watching"),
             ("compress", "encode_bytes" | "decode_bytes") if zstd => Answer::Stop("zstd"),
             _ => return None,
@@ -163,6 +163,18 @@ impl<'a> Interp<'a> {
             ..Default::default()
         };
         (Err(self.panic(refusal("use Net"), span)), asked)
+    }
+
+    /// A count by the provider: never here, as `ai.count` gives a dry
+    /// run's count instead (`Interp::count_tokens`).
+    pub(crate) fn count_sent(
+        &mut self,
+        _: &kavach_driver::AiModel,
+        _: &str,
+        span: Span,
+    ) -> Result<Result<kavach_runtime_net::ai::Counted, kavach_runtime_net::ai::Failure>, Flow<'a>>
+    {
+        Err(self.panic(refusal("use Net"), span))
     }
 
     /// The arguments of a TLS call in order; the call itself is refused.

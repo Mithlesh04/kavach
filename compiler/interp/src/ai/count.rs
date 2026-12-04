@@ -7,7 +7,10 @@
 //! sent, or estimated offline. The counting itself is
 //! `kavach_runtime_net::ai::count`, native code's too. In an agent it has
 //! an audit entry, `Ai.count`; it is not an `ask`, so no limit counts it.
+//! A build with no sockets (the playground, decision 0170) gives a dry
+//! run's count.
 
+#[cfg(feature = "system")]
 use super::Asking;
 use crate::calls::Args;
 use crate::interp::Interp;
@@ -15,7 +18,9 @@ use crate::value::{Eval, Flow, Value};
 use kavach_ast::Expr;
 use kavach_checker::Ty;
 use kavach_runtime_core::agents::Asked;
-use kavach_runtime_net::ai::{self, Counted};
+#[cfg(feature = "system")]
+use kavach_runtime_net::ai;
+use kavach_runtime_net::ai::Counted;
 
 impl<'a> Interp<'a> {
     pub(crate) fn count_tokens(&mut self, args: Args<'a>, e: &'a Expr) -> Eval<'a> {
@@ -46,21 +51,13 @@ impl<'a> Interp<'a> {
             let v = vec![("reason", self.str_value(&why))];
             return Err(Flow::Fail(self.builtin_variant("AiError", "Denied", v)));
         }
-        let dry = self.dry_run || self.testing;
+        // A dry run or a generated test counts nothing (spec 8.4); so a
+        // build with no sockets either, as its `ask` gives a generated
+        // answer (the playground, decision 0170).
+        let dry = self.dry_run || self.testing || !crate::left_out::SYSTEM;
         let counted = match dry {
-            // A dry run or a generated test counts nothing (spec 8.4).
             true => Ok(Counted::dry()),
-            false => {
-                let settings = kavach_driver::model_settings(&model);
-                let wire = self.provider_wire(&model, &settings, span)?;
-                let mut side = Asking {
-                    i: self,
-                    wires: vec![wire],
-                    t: Ty::Error,
-                    span,
-                };
-                ai::count(&mut side, &settings, &prompt)?
-            }
+            false => self.count_sent(&model, &prompt, span)?,
         };
         // The audit log shows the count as it prints, in both modes.
         let shown_count = counted.as_ref().map(Counted::shown).ok();
@@ -91,5 +88,25 @@ impl<'a> Interp<'a> {
             agent.guard.borrow().audit(&c, &shown_result);
         }
         result
+    }
+
+    /// The count of `prompt` for `model`, by its provider: with its
+    /// counting call, sent, or its estimate.
+    #[cfg(feature = "system")]
+    fn count_sent(
+        &mut self,
+        model: &kavach_driver::AiModel,
+        prompt: &str,
+        span: kavach_ast::Span,
+    ) -> Result<Result<Counted, ai::Failure>, Flow<'a>> {
+        let settings = kavach_driver::model_settings(model);
+        let wire = self.provider_wire(model, &settings, span)?;
+        let mut side = Asking {
+            i: self,
+            wires: vec![wire],
+            t: Ty::Error,
+            span,
+        };
+        ai::count(&mut side, &settings, prompt)
     }
 }

@@ -9,7 +9,8 @@
 //! goes, sending, waits and retries, and the gates. Each try is sent on a
 //! helper thread; the program's side waits, so other tasks run meanwhile.
 //! Without the `sockets` feature (the playground, decision 0170) only
-//! `check` is here: a request read as `ask` reads it, never sent.
+//! `check` is here, a request read as `ask` reads it, never sent, and a
+//! dry run's `Counted`.
 
 #[cfg(feature = "sockets")]
 pub(crate) mod http;
@@ -423,7 +424,6 @@ fn sent<S: Side>(side: &mut S, sending: &send::Sending) -> Result<send::Sent, S:
 }
 
 mod compact;
-#[cfg(feature = "sockets")]
 mod count;
 #[cfg(feature = "sockets")]
 mod gate;
@@ -435,8 +435,9 @@ mod send;
 mod sigv4;
 mod wire;
 
+pub use count::Counted;
 #[cfg(feature = "sockets")]
-pub use count::{Counted, count};
+pub use count::count;
 
 #[cfg(all(test, feature = "sockets"))]
 mod tests;

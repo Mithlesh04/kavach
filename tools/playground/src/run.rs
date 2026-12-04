@@ -111,4 +111,18 @@ mod tests {
             assert!(err.contains(&refused("use Net")), "{err}");
         }
     }
+
+    #[test]
+    fn ai_count_counts_nothing_as_a_dry_run_does() {
+        let src = "use std.ai\n\nfn main() ! Error {\n    print(try ai.count(\"Refund?\"))\n}\n";
+        // With sockets, only a dry run counts nothing.
+        let (compiled, shown) = check(src, "playground.kav");
+        let out = match kavach_interp::SYSTEM {
+            true => kavach_interp::run_dry_with_args(&compiled, &[]),
+            false => kavach_interp::run(&compiled),
+        };
+        let printed = (out.stdout.as_str(), out.exit_code);
+        let dry = "about 0 tokens (dry run: nothing was counted)\n";
+        assert_eq!(printed, (dry, 0), "{shown}{}", out.stderr);
+    }
 }
