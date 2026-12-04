@@ -1,6 +1,6 @@
 # 0170. An editable playground that runs programs in the browser
 
-- **Status:** Proposed (for a maintainer's review)
+- **Status:** Accepted (a maintainer, 2026-12-05)
 - **Date:** 2026-12-05 (a maintainer asked for the record)
 
 ## Context

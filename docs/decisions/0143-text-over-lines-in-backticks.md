@@ -34,7 +34,7 @@ const query = sql`
 Chosen in this change, **for a maintainer's review**:
 
 - **`r"""…"""` gets the one `"""` error**, not also the "drop the `r`" error, so a mistake is reported once.
-- **Tabs in the indentation stay an open question** (spec 1.7). Today a tab and a space each count as one character of indentation.
+- **Tabs in the indentation stay an open question** (spec 1.7). Today a tab and a space each count as one character of indentation. *Settled 2026-12-05 by a maintainer, in spec 1.7: the indentation must be the same characters on every line, as Swift and C# require.*
 
 ## Consequences
 

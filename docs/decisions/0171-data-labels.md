@@ -1,6 +1,6 @@
 # 0171. Data labels: named secrets that say where they may go
 
-- **Status:** Proposed (for a maintainer's review; no code until it is accepted)
+- **Status:** Accepted (a maintainer, 2026-12-05: option A, with the choices below)
 - **Date:** 2026-12-05
 
 ## Context
@@ -100,7 +100,7 @@ Cost: tiny. But it is all or nothing. A program that reads designs can't also fe
 
 **Option A.** It is the only option that follows the data itself, through every value made from it, which is what "never leaves the site" needs. It reuses what is already built and tested: 8.7's flow rules, `reveal`, `kavach audit` and 8.1's folder check. One rule set then covers `secret` and every label. B guards only the package boundary and loses the label once the value is read out. C can't tell confidential data from public data.
 
-Choices inside A, for the maintainer:
+Choices inside A, as a maintainer settled them (2026-12-05): the places listed on the label (1); `reveal(v, L)` (2); reveal anywhere, every use listed by `kavach audit` (3); `may Ai` as a whole for now (4).
 
 1. **Where the places are listed:** on the label (`may`, above), so the policy is in one place. Sakshi proposed `allows L` on each function instead, which spreads the policy over many signatures.
 2. **The way out:** `reveal(v, L)`, the word Kavach already has, rather than Sakshi's `declassify(v, L)`: one name for each job.
