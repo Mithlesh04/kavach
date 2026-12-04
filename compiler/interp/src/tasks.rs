@@ -130,6 +130,33 @@ impl std::fmt::Debug for TaskHandle<'_> {
     }
 }
 
+/// The program's hold on a task, which a `Value::Task` and its copies
+/// share. The frame that spawned it and the task's thread hold the
+/// `TaskHandle` itself.
+#[derive(Debug)]
+pub struct TaskRef<'a>(pub(crate) Arc<TaskHandle<'a>>);
+
+impl<'a> std::ops::Deref for TaskRef<'a> {
+    type Target = Arc<TaskHandle<'a>>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+/// When the program lets go of a task, it can no longer wait for it, so
+/// a value the task gave goes now: at the end of the block that held the
+/// `Task`, as one value with the copies `.wait()` gave (spec 9.1, 6.1).
+/// An error stays, for the join to print if nobody read it. A task still
+/// running hands its value over later, and that goes with the handle.
+impl Drop for TaskRef<'_> {
+    fn drop(&mut self) {
+        let mut result = self.0.result.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(Baton(Ok(v))) = result.as_mut() {
+            *v = Value::Unit;
+        }
+    }
+}
+
 /// A copy of a task's result, to give to whoever waits for it.
 pub(crate) fn copy<'a>(r: &Eval<'a>) -> Eval<'a> {
     match r {
@@ -221,7 +248,7 @@ impl<'a> Interp<'a> {
                     ..Default::default()
                 },
             };
-            return Ok(Value::Task(Arc::new(handle)));
+            return Ok(Value::Task(Arc::new(TaskRef(Arc::new(handle)))));
         };
         let id = tasks.sched.add();
         let handle = Arc::new(TaskHandle {
@@ -252,7 +279,7 @@ impl<'a> Interp<'a> {
             frame.spawned.retain(|t| !tasks.sched.is_done(t.id));
         }
         frame.spawned.push(Arc::clone(&handle));
-        Ok(Value::Task(handle))
+        Ok(Value::Task(Arc::new(TaskRef(handle))))
     }
 
     /// The interpreter task `id` runs in: the program's tables, and a

@@ -13,7 +13,7 @@
 
 use crate::interp::Interp;
 use crate::places::Step;
-use crate::tasks::{TaskHandle, Work};
+use crate::tasks::{TaskRef, Work};
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::rounds::{RoundWrites, round_writes};
 use kavach_ast::visit::{VisitMut, walk_expr, walk_pattern, walk_stmt};
@@ -105,7 +105,7 @@ impl<'a> Interp<'a> {
         if rounds.writes.leaves {
             return Ok(None);
         }
-        let mut started: Vec<(Arc<TaskHandle<'a>>, Value<'a>)> = Vec::new();
+        let mut started: Vec<(Arc<TaskRef<'a>>, Value<'a>)> = Vec::new();
         let mut applied = 0;
         let all_rounds = self.tasks.as_ref().map(|t| Arc::clone(&t.rounds));
         let full = || all_rounds.as_ref().is_some_and(|r| r.full());
@@ -192,9 +192,9 @@ impl<'a> Interp<'a> {
         rounds: &'a Rounds,
         lent: &[Lent],
         pattern: &'a Pattern,
-        (task, item): &(Arc<TaskHandle<'a>>, Value<'a>),
+        (task, item): &(Arc<TaskRef<'a>>, Value<'a>),
         span: Span,
-        all: &[(Arc<TaskHandle<'a>>, Value<'a>)],
+        all: &[(Arc<TaskRef<'a>>, Value<'a>)],
     ) -> Result<(), Flow<'a>> {
         let waited = self.wait_task(task, None, span);
         if let Some(t) = &self.tasks {

@@ -52,6 +52,8 @@ pub use update::shared_lock;
 // - `read` is atomic: waiters on several cores may set it at once.
 // - `free_task` runs where the last copy goes, after `turn()`, when the
 //   task's thread has let go of its own copy, before `end`.
+// - `let_go` takes the value out where the program's last copy goes,
+//   after `turn()`, once `is_done` saw the task end: no waiter is left.
 // The `Arc`'s count is atomic. (`ChanObj` needs no such argument: its
 // state is behind a `Spin`, so it is `Send` and `Sync` as it is.)
 #[allow(unsafe_code)]
@@ -84,7 +86,10 @@ pub fn free_cell(p: i64) {
     };
     match &*data(p).borrow() {
         Data::Shared(c) if Arc::strong_count(c) == 1 => release_slot(c.value.get() as i64, item),
-        Data::Task(t) if Arc::strong_count(t) == 1 => crate::rt_tasks::free_task(t, item),
+        Data::Task(t) if Arc::strong_count(t) == 1 => crate::rt_task_errors::free_task(t, item),
+        Data::Task(t) if obj(p).tag != crate::rt_tasks::RUNTIME => {
+            crate::rt_task_errors::let_go(t, item)
+        }
         Data::Channel(c) if Arc::strong_count(c) == 1 => crate::rt_channels::free_chan(c, item),
         Data::Receiver(r) if Arc::strong_count(r.chan()) == 1 => {
             crate::rt_channels::free_chan(r.chan(), item)
@@ -122,6 +127,10 @@ pub fn copy(slot: u64, ty: Type) -> u64 {
             // The document is shared as it is: it never changes. Its list
             // or map is made again on the other side.
             Data::Json(_, _, made) => *made = 0,
+            // One more of the program's objects around the task's cell.
+            Data::Task(t) if tag != crate::rt_tasks::RUNTIME => {
+                t.handles.fetch_add(1, std::sync::atomic::Ordering::AcqRel);
+            }
             _ => {}
         }
         let made = new_obj(own, tag, Vec::new(), d);

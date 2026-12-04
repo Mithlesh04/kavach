@@ -1,0 +1,46 @@
+// Rule: A `Drop` value a task gave that is moved out of the block holding the `Task`, returned from a function or given out of an inner block, lives with its new holder and drops when that holder's block ends.
+// Spec: 9.1, 6.1
+// expect output: got from fetch
+// expect output: drop from fetch
+// expect output: after the first block
+// expect output: holding given out
+// expect output: drop given out
+// expect output: after the second block
+// expect output: end
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+fn make(name: String) -> Guard {
+    Guard(name: name)
+}
+
+fn fetch(name: String) -> Guard ! Error {
+    const t = spawn make(name)
+    try t.wait()
+}
+
+fn main() ! Error {
+    const yes = true
+    if yes {
+        const g = try fetch("from fetch")
+        print(`got {g.name}`)
+    }
+    print("after the first block")
+    if yes {
+        const g = if yes {
+            const t = spawn make("given out")
+            try t.wait()
+        } else {
+            make("other")
+        }
+        print(`holding {g.name}`)
+    }
+    print("after the second block")
+    print("end")
+}

@@ -59,7 +59,7 @@ pub enum Value<'a> {
     /// `time.every_ms(ms)`: rounds of a `for` loop (spec 14.4).
     Ticker(u64),
     /// A spawned task (spec 9.1).
-    Task(std::sync::Arc<crate::tasks::TaskHandle<'a>>),
+    Task(std::sync::Arc<crate::tasks::TaskRef<'a>>),
     /// An end of a channel (spec 9.4): its sender when `true`.
     /// A channel's end: `None` for the `Sender`, the receiver's share
     /// for the `Receiver` (spec 9.4).

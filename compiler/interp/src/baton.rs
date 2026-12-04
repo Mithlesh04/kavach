@@ -44,9 +44,10 @@ impl Crosses for MadeShared<'_> {}
 
 /// `TaskHandle::result`: set by its task holding the turn (`run_task`),
 /// copied by waiters holding it (`task_waits.rs`), and let go of with the
-/// last `Arc<TaskHandle>`. Its holders are `Value::Task`s, frames'
-/// `spawned` lists, and `run_task`'s own, which it drops before
-/// `end_turn`. `Drop for TaskHandle` checks this in debug builds.
+/// last `Arc<TaskHandle>`, or its value with the last `TaskRef`, a
+/// `Value::Task`'s. Its holders are `TaskRef`s, frames' `spawned` lists,
+/// and `run_task`'s own, which it drops before `end_turn`. `Drop for
+/// TaskHandle` checks this in debug builds.
 impl Crosses for Eval<'_> {}
 
 /// A new task (`spawn_work`): made by the spawner holding the turn, then

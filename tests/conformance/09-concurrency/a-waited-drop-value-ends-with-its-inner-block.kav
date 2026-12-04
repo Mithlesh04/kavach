@@ -1,0 +1,39 @@
+// Rule: A `Drop` value a task gave drops once, at the end of the block that holds the `Task` and the copies `.wait()` gave, even an inner one: an `if`'s block, or a loop's round.
+// Spec: 9.1, 6.1
+// expect output: got in the if twice
+// expect output: drop in the if
+// expect output: after the if
+// expect output: got round 0
+// expect output: drop round 0
+// expect output: got round 1
+// expect output: drop round 1
+// expect output: end
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+fn make(name: String) -> Guard {
+    Guard(name: name)
+}
+
+fn main() ! Error {
+    const yes = true
+    if yes {
+        const t = spawn make("in the if")
+        const a = try t.wait()
+        const b = try t.wait()
+        print(`got {a.name} {if a.name == b.name { "twice" } else { "two values" }}`)
+    }
+    print("after the if")
+    for i in 0..2 {
+        const t = spawn make(`round {i}`)
+        const g = try t.wait()
+        print(`got {g.name}`)
+    }
+    print("end")
+}

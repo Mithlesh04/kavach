@@ -24,7 +24,7 @@ use std::sync::Arc;
 pub(crate) struct Replay<'a> {
     handler: String,
     args: Vec<Tree>,
-    task: Arc<crate::tasks::TaskHandle<'a>>,
+    task: Arc<crate::tasks::TaskRef<'a>>,
 }
 
 /// What the task of an event run again after a restart runs.
@@ -338,7 +338,7 @@ impl<'a> Interp<'a> {
         agent: &Running<'a>,
         name: &str,
         args: &crate::calls::Args<'a>,
-    ) -> Option<Arc<crate::tasks::TaskHandle<'a>>> {
+    ) -> Option<Arc<crate::tasks::TaskRef<'a>>> {
         let replays = agent.replays.borrow();
         if replays.is_empty() {
             return None;

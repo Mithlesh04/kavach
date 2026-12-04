@@ -1,4 +1,4 @@
-// Rule: A `Drop` value a task gave is held by the `Task` and by each copy `.wait()` gave; it drops once, when the last of them lets it go: here, when the function that spawned the task returns.
+// Rule: A `Drop` value a task gave is held by the `Task` and by each copy `.wait()` gave; it drops once, when the last of them lets it go: here, at the end of the function's body that holds them.
 // Spec: 9.1, 9.2, 6.1
 // expect output: got in work
 // expect output: drop in work

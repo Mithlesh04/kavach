@@ -6,7 +6,7 @@
 //! for each item, then each result in order.
 
 use crate::interp::Interp;
-use crate::tasks::{TaskHandle, Work};
+use crate::tasks::{TaskHandle, TaskRef, Work};
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::Span;
 use std::sync::Arc;
@@ -26,10 +26,10 @@ impl<'a> Interp<'a> {
             Some(Value::Int(n, _)) => n.max(0) as usize,
             _ => 0,
         };
-        let mut started: Vec<Arc<TaskHandle<'a>>> = Vec::new();
+        let mut started: Vec<Arc<TaskRef<'a>>> = Vec::new();
         // The first error, in the items' order, is the call's (spec 5.2):
         // the other tasks' errors are no one else's to read.
-        let read_all = |started: &[Arc<TaskHandle<'a>>]| {
+        let read_all = |started: &[Arc<TaskRef<'a>>]| {
             for t in started {
                 t.unread
                     .read

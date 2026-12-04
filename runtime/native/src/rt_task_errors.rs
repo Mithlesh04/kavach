@@ -4,12 +4,14 @@
 
 //! What an ended task leaves for whoever waits for it, when it didn't end
 //! with its value: the error of a task that was cancelled or panicked
-//! (spec 9.6, 9.1). And an error nobody reads is not lost (decision 0075):
-//! a task that failed and whose error no `.wait()` read prints it, with
-//! where it was spawned, when it is freed, or when the program ends,
-//! since objects still held then aren't freed one by one. An event run
-//! again after a restart was spawned by no line of the program: its error
-//! says which event it is (spec 8.6).
+//! (spec 9.6, 9.1). A value it gave goes when the program lets go of the
+//! task, with the block that held it (9.1), not at the join of the
+//! function that spawned it. And an error nobody reads is not lost
+//! (decision 0075): a task that failed and whose error no `.wait()` read
+//! prints it, with where it was spawned, when it is freed, or when the
+//! program ends, since objects still held then aren't freed one by one.
+//! An event run again after a restart was spawned by no line of the
+//! program: its error says which event it is (spec 8.6).
 
 use crate::heap::Data;
 use crate::rt_tasks::TaskObj;
@@ -86,8 +88,10 @@ pub(crate) fn taken(task: i64, value_ty: kavach_kir::Type, line: i32) -> i64 {
     // When copies of the task may be on other cores, each waiter gets a
     // copy of the result, as from a `Shared` (`send.rs`): two waiters
     // holding the result itself would change its count at once. With one
-    // copy of the task left, only this thread can reach it.
-    let many = kavach_runtime_core::tasks::many_workers() && copies_of(task) > 1;
+    // copy of the task left, only this thread can reach it: the task has
+    // ended, so its own copy is gone, and the join's is on this thread.
+    let many = kavach_runtime_core::tasks::many_workers()
+        && crate::rt_tasks::with_task(task, |t| t.handles.load(Ordering::Acquire)) > 1;
     let held = |p: i64, ty| {
         if many {
             crate::send::copy(p as u64, ty) as i64
@@ -107,11 +111,34 @@ pub(crate) fn taken(task: i64, value_ty: kavach_kir::Type, line: i32) -> i64 {
     }
 }
 
-/// How many copies of task object `task` share its cell (`send.rs`).
-fn copies_of(task: i64) -> usize {
-    match &*crate::heap::data(task).borrow() {
-        Data::Task(t) => std::sync::Arc::strong_count(t),
-        _ => 1,
+/// Releases what a `Task` object holds, when it is freed. An error nobody
+/// read is printed then.
+pub fn free_task(t: &TaskObj, value_ty: kavach_kir::Type) {
+    unread(t);
+    if let Some((value, error)) = t.result.get() {
+        crate::heap::release_slot(value as i64, value_ty);
+        crate::heap::release(error);
+    }
+}
+
+/// One of the program's objects around task cell `t` is freed while the
+/// runtime's own still holds the cell. When it was the last, the program
+/// can no longer wait for the task, so the value the task gave goes now:
+/// at the end of the block that held the `Task`, and with the copies
+/// `.wait()` gave, as one value (spec 9.1, 6.1). An error stays, for the
+/// join to print if nobody read it. A task still running hands its value
+/// over later, and that goes with the cell.
+pub(crate) fn let_go(t: &TaskObj, value_ty: kavach_kir::Type) {
+    if t.handles.fetch_sub(1, Ordering::AcqRel) != 1 || !value_ty.is_ref() {
+        return;
+    }
+    // Read only once the scheduler saw the task end (`show_ended`).
+    if !crate::rt_tasks::sched().is_done(t.id) {
+        return;
+    }
+    if let Some((value, 0)) = t.result.get() {
+        t.result.set(Some((0, 0)));
+        crate::heap::release_slot(value as i64, value_ty);
     }
 }
 
@@ -228,6 +255,7 @@ mod tests {
             quiet: Cell::new(false),
             line: 0,
             event: RefCell::new(None),
+            handles: std::sync::atomic::AtomicUsize::new(1),
         });
         let failed = [std::sync::Arc::downgrade(&t)];
         show_ended(&failed, &s);

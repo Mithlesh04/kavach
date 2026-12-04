@@ -67,7 +67,11 @@ fn holds(shapes: &[Shape], records: &[u32], t: Type, seen: &mut HashSet<u32>) ->
             .flat_map(|v| v.fields.iter().map(|f| f.ty))
             .collect(),
         Shape::Tuple(ts) | Shape::Closure(ts) => ts.clone(),
-        Shape::List(t) | Shape::Set(t) | Shape::Optional(t) | Shape::Shared(t) => vec![*t],
+        // A `Task` holds the value its task gives, until its block ends
+        // (spec 9.1).
+        Shape::List(t) | Shape::Set(t) | Shape::Optional(t) | Shape::Shared(t) | Shape::Task(t) => {
+            vec![*t]
+        }
         Shape::Map(k, v) => vec![*k, *v],
         _ => Vec::new(),
     };

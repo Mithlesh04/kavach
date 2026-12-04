@@ -56,6 +56,35 @@ A spawned block reads copies of the outside variables it uses, taken at the spaw
 
 The spawned code can fail without `try`: its error comes out of `.wait()`, which gives `T ! Error`. Above, a failed `fetch_profile` makes `try profile.wait()` pass the error on. A task's value or error stays in the `Task` until it is read; `.wait()` can be called again and gives the same.
 
+**A `Drop` value a task gave** is one value with each copy `.wait()` gave, so its `drop` runs once. Like any value, it drops when the last holder's block ends ([6.1](06-memory.md#61-level-1-automatic)): the block that holds the `Task` and the copies, even an inner one, such as an `if` or a loop's round. A copy moved out of that block, returned or kept in a variable outside it, keeps the value alive there. A task still running when its `Task` is let go of hands its value over later; that value drops when the function that spawned the task lets go of it (9.2).
+
+```kavach
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+fn make(name: String) -> Guard {
+    Guard(name: name)
+}
+
+fn main() ! Error {
+    const yes = true
+    if yes {
+        const t = spawn make("a")
+        const g = try t.wait()
+        print(`got {g.name}`)
+    }                               // `t` and `g` end here
+    print("after the if")
+}
+// got a
+// drop a
+// after the if
+```
+
 **An error nobody reads is not lost** ([decision 0075](../decisions/0075-cancelling-tasks.md)). An error in a task never stops the program. But when a task that failed is let go of and no `.wait()` read its error, the error is printed to standard error, with where the task was spawned. That happens when the function that spawned it returns (9.2), or, for a `Task` handed out of that function, when the last holder lets it go. The program goes on, and its exit code doesn't change:
 
 ```kavach

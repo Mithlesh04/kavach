@@ -25,7 +25,7 @@
 //! (`compiler/lower/src/lower_tasks.rs`), which runs the task and hands its
 //! value or error back through `TaskDone` or `TaskFail`.
 
-use crate::heap::{Data, alloc, release, release_slot, retain};
+use crate::heap::{Data, alloc, release, retain};
 use crate::rt::{panic_with, type_of};
 use crate::shapes::shape;
 use kavach_kir::{RtOp, Shape, Type};
@@ -52,7 +52,16 @@ pub struct TaskObj {
     pub(crate) line: i32,
     /// The event it runs again after a restart: `event #17 of request`.
     pub(crate) event: std::cell::RefCell<Option<String>>,
+    /// How many of the program's objects share this cell: one, and one
+    /// more for each copy sent to another thread. The runtime's own
+    /// (tagged [`RUNTIME`]) aren't counted. When the last goes, the value
+    /// the task gave goes with it (`rt_task_errors::let_go`).
+    pub(crate) handles: std::sync::atomic::AtomicUsize,
 }
+
+/// The tag of the runtime's own objects around a task's cell: the one
+/// the join of the function that spawned it and the task itself hold.
+pub(crate) const RUNTIME: u32 = 1;
 
 pub(crate) static SCHED: OnceLock<Arc<Scheduler>> = OnceLock::new();
 
@@ -75,7 +84,7 @@ thread_local! {
     /// ahead, before its first visible effect.
     pub(crate) static HAS_TURN: Cell<bool> = const { Cell::new(true) };
     /// The tasks this task spawned that no join has waited for yet
-    /// (each holds a reference).
+    /// (each holds a reference to the runtime's own object).
     pub(crate) static SPAWNED: RefCell<Vec<i64>> = const { RefCell::new(Vec::new()) };
     /// The results of the sends to agents running now, innermost last
     /// (`rt_events.rs`): an event's thunk hands its value or error here.
@@ -261,30 +270,30 @@ fn spawn(closure: i64, kind: i64, code: i64, line: i32) -> i64 {
     // And runs inside the agent running where it was spawned (spec 8.3).
     let agent = crate::rt_agents::inherited();
     let ty = type_of(code);
-    // The task object, and the task's own reference to it: on another
-    // worker, a copy around the same cell, so no thread shares an object.
-    let objects = move |id: TaskId| -> (i64, i64) {
-        let task = alloc(
-            ty,
-            Data::Task(std::sync::Arc::new(TaskObj {
-                id,
-                result: Cell::new(None),
-                read: std::sync::atomic::AtomicBool::new(false),
-                quiet: Cell::new(false),
-                line,
-                event: std::cell::RefCell::new(None),
-            })),
-        );
-        // One reference each for the program and the join of the function
-        // that spawned it; the task's own comes next.
-        retain(task);
+    // The program's task object; the runtime's own, which the join of
+    // the function that spawned it holds, so the program's objects alone
+    // say when it lets go of the task (spec 9.1); and the task's own
+    // reference: on another worker, a copy around the same cell, so no
+    // thread shares an object.
+    let objects = move |id: TaskId| -> (i64, i64, i64) {
+        let cell = Arc::new(TaskObj {
+            id,
+            result: Cell::new(None),
+            read: std::sync::atomic::AtomicBool::new(false),
+            quiet: Cell::new(false),
+            line,
+            event: std::cell::RefCell::new(None),
+            handles: std::sync::atomic::AtomicUsize::new(1),
+        });
+        let task = alloc(ty, Data::Task(Arc::clone(&cell)));
+        let ours = crate::heap::new_obj(ty, RUNTIME, Vec::new(), Data::Task(cell));
         let theirs = if away.is_some() {
-            crate::send::copy(task as u64, ty) as i64
+            crate::send::copy(ours as u64, ty) as i64
         } else {
-            retain(task);
-            task
+            retain(ours);
+            ours
         };
-        (task, theirs)
+        (task, ours, theirs)
     };
     let body = move |id: TaskId, theirs: i64| {
         let object = theirs as usize;
@@ -295,18 +304,20 @@ fn spawn(closure: i64, kind: i64, code: i64, line: i32) -> i64 {
         }
     };
     if let Some(worker) = away {
+        let mut ours = 0;
         let task = crate::rt_workers::send_to(s, worker, |id| {
-            let (task, theirs) = objects(id);
+            let (task, kept, theirs) = objects(id);
+            ours = kept;
             (task, Box::new(body(id, theirs)))
         });
         let_go_of_finished();
-        SPAWNED.with(|s| s.borrow_mut().push(task));
+        SPAWNED.with(|s| s.borrow_mut().push(ours));
         return task;
     }
     let id = s.add_on(s.worker_of(ME.get()));
-    let (task, theirs) = objects(id);
+    let (task, ours, theirs) = objects(id);
     let_go_of_finished();
-    SPAWNED.with(|s| s.borrow_mut().push(task));
+    SPAWNED.with(|s| s.borrow_mut().push(ours));
     let body = body(id, theirs);
     // A coroutine on the host (decision 0048); a thread elsewhere (a
     // library call's thread, a task running ahead).
@@ -459,16 +470,6 @@ fn task_of(task: i64) -> (TaskId, Type) {
 
 pub(crate) fn data_of(task: i64) -> Option<(u64, i64)> {
     with_task(task, |t| t.result.get())
-}
-
-/// Releases what a `Task` object holds, when it is freed. An error nobody
-/// read is printed then.
-pub fn free_task(t: &TaskObj, value_ty: Type) {
-    crate::rt_task_errors::unread(t);
-    if let Some((value, error)) = t.result.get() {
-        release_slot(value as i64, value_ty);
-        release(error);
-    }
 }
 
 // The group's runtime entry (`RtOp::entry`, decision 0024).
