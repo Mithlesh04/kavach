@@ -58,7 +58,12 @@ impl FnEmit<'_> {
 
     /// `x.f`: field `f` of `x` as an owned value of type `ty`.
     pub(crate) fn get_field(&mut self, x: &Expr, f: u32, ty: Type) -> Option<String> {
-        let (obj, owned) = self.borrow(x, true)?;
+        // A flat list's item (`xs[i].price`) is read in the list's buffer,
+        // not boxed first.
+        let (obj, owned) = match self.is_flat_item(x) {
+            true => (self.flat_item_view(x), false),
+            false => self.borrow(x, true)?,
+        };
         let slot = self.field(&obj, f);
         if ty.is_ref() {
             self.retain(&slot);

@@ -127,33 +127,91 @@ fn an_enumerate_loop_writing_its_slot_is_spread_when_written_on_cores() {
     assert!(!spreads(""));
 }
 
+/// Whether lowering `src` spreads a list's exact float sum (`exact.rs`):
+/// a chunk with an exact sum of its own, merged at the call site.
+fn spreads_exact(src: &str) -> bool {
+    let c = kavach_driver::compile(src, "t.kav", Default::default());
+    let p = kavach_lower::lower(&c).expect("lowers");
+    let chunk = p.functions.iter().any(|f| {
+        kavach_kir::walk::any_in_block(&f.body, &mut |e| {
+            matches!(e.kind, ExprKind::Rt(kavach_kir::RtOp::ExactNew, _))
+        }) && f.name.ends_with("exact sum chunk")
+    });
+    let merged = p.functions.iter().any(|f| {
+        kavach_kir::walk::any_in_block(&f.body, &mut |e| {
+            matches!(e.kind, ExprKind::Rt(kavach_kir::RtOp::ExactMerge, _))
+        })
+    });
+    assert_eq!(chunk, merged, "{src}");
+    chunk
+}
+
 /// `on cores xs.sum(f)` of floats goes on all cores, each chunk with an
-/// exact sum of its own (`exact.rs`); a sum not written `on cores`
-/// doesn't, nor one whose lambda reads a float from outside (a capture
-/// travels as an `Int`).
+/// exact sum of its own (`exact.rs`), also when the lambda reads floats
+/// from outside; a sum not written `on cores` doesn't.
 #[test]
 fn a_float_sum_is_spread_when_written_on_cores() {
     let spreads = |sum: &str| {
-        let src = format!(
-            "fn total(xs: [Float]) -> Float {{\n    const k = xs[0]\n    return {sum}\n}}\n\nfn main() {{\n    print(total([0.1, 0.2, 0.3]))\n}}\n"
-        );
-        let c = kavach_driver::compile(&src, "t.kav", Default::default());
-        let p = kavach_lower::lower(&c).expect("lowers");
-        let chunk = p.functions.iter().any(|f| {
-            kavach_kir::walk::any_in_block(&f.body, &mut |e| {
-                matches!(e.kind, ExprKind::Rt(kavach_kir::RtOp::ExactNew, _))
-            }) && f.name.ends_with("exact sum chunk")
-        });
-        let merged = p.functions.iter().any(|f| {
-            kavach_kir::walk::any_in_block(&f.body, &mut |e| {
-                matches!(e.kind, ExprKind::Rt(kavach_kir::RtOp::ExactMerge, _))
-            })
-        });
-        assert_eq!(chunk, merged, "{sum}");
-        chunk
+        spreads_exact(&format!(
+            "fn total(xs: [Float], w: Float32) -> Float {{
+    const k = xs[0]
+    const j = xs[1]
+    return {sum}
+}}
+
+fn main() {{
+    print(total([0.1, 0.2, 0.3], 0.5))
+}}
+"
+        ))
     };
     assert!(spreads("on cores xs.sum(x => x * 2.0)"));
     assert!(spreads("on cores(2) xs.sum(x => x)"));
     assert!(!spreads("xs.sum(x => x * 2.0)"));
-    assert!(!spreads("on cores xs.sum(x => x * k)"));
+    assert!(spreads("on cores xs.sum(x => x * k)"));
+    assert!(spreads("on cores xs.sum(x => x * k + j - Float(w))"));
+}
+
+/// The items of a list of records, flat (only numbers) or not, are read
+/// field by field: a float sum and a whole-number sum both spread, but
+/// not a lambda that uses the item whole.
+#[test]
+fn a_sum_over_records_is_spread_when_written_on_cores() {
+    let src = |fields: &str, sum: &str| {
+        format!(
+            "type Order {{
+    price: Float
+    qty: Int
+{fields}}}
+
+fn total(xs: [Order], rate: Float) -> Float {{
+    return {sum}
+}}
+
+fn count(xs: [Order]) -> Int {{
+    return on cores xs.sum(o => o.qty * 2)
+}}
+
+fn main() {{
+    const xs = [Order(price: 1.5, qty: 2{extra})]
+    print(total(xs, 0.5))
+    print(count(xs))
+}}
+",
+            extra = if fields.is_empty() { "" } else { ", name: \"a\"" }
+        )
+    };
+    let whole_spread = |src: &str| {
+        let c = kavach_driver::compile(src, "t.kav", Default::default());
+        let p = kavach_lower::lower(&c).expect("lowers");
+        let whole = |f: &Function| f.name.ends_with("sum chunk") && !f.name.ends_with("exact sum chunk");
+        p.functions.iter().any(whole)
+    };
+    for fields in ["", "    name: String\n"] {
+        let s = src(fields, "on cores xs.sum(o => o.price * Float(o.qty) * rate)");
+        assert!(spreads_exact(&s), "{s}");
+        assert!(whole_spread(&s), "{s}");
+        let whole = src(fields, "on cores xs.sum(o => Float([o].len()))");
+        assert!(!spreads_exact(&whole), "{whole}");
+    }
 }

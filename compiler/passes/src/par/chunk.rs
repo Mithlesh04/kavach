@@ -9,7 +9,7 @@
 
 use crate::par::analyze::Plan;
 use kavach_kir::RtOp;
-use kavach_kir::ir::{BinOp, Block, Expr, ExprKind, Function, Local, Stmt, Type};
+use kavach_kir::ir::{BinOp, Block, Expr, ExprKind, Function, Local, Shape, Stmt, Type};
 
 /// The replacement at the call site: `flag = kv_par_for(…)`, then the
 /// plain loop under `if flag != 0`. `cores` is the loop's most cores
@@ -208,7 +208,7 @@ fn for_parts(e: &mut Expr, mut f: impl FnMut(&mut Expr)) {
             f(a);
             f(b);
         }
-        ExprKind::Unary(_, x) | ExprKind::Convert(x, _) => f(x),
+        ExprKind::Unary(_, x) | ExprKind::Convert(x, _) | ExprKind::GetField(x, _) => f(x),
         ExprKind::Rt(_, args) => {
             for a in args {
                 f(a);
@@ -216,4 +216,49 @@ fn for_parts(e: &mut Expr, mut f: impl FnMut(&mut Expr)) {
         }
         _ => {}
     }
+}
+
+/// Whether `ty`, a loop's item, is a record or tuple a chunk may read
+/// fields of in place (`in_place`).
+pub(super) fn fixed_item(ty: Type, shapes: &[Shape]) -> bool {
+    let Type::Ref(id) = ty else {
+        return false;
+    };
+    match &shapes[id as usize] {
+        Shape::Record { name, .. } => name != kavach_kir::SEALED,
+        Shape::Tuple(_) => true,
+        _ => false,
+    }
+}
+
+/// Whether `body` reads the record or tuple item `var` only through its
+/// number fields (`o.price`), never whole: then a chunk reads each field
+/// in its list in place (`in_place`), and no thread touches the item's
+/// count of references.
+pub(super) fn fields_only(body: &Block, var: Local) -> bool {
+    let is_var = |x: &Expr| matches!(x.kind, ExprKind::Local(l) | ExprKind::Move(l) if l == var);
+    let (mut uses, mut fields) = (0, 0);
+    kavach_kir::walk::any_in_block(body, &mut |x| {
+        uses += usize::from(is_var(x));
+        if let ExprKind::GetField(base, _) = &x.kind
+            && is_var(base)
+            && !x.ty.is_ref()
+        {
+            fields += 1;
+        }
+        false
+    });
+    uses == fields
+}
+
+/// `e` with each field read of the item `var` (`fields_only`) made a read
+/// of the same field of `list[index]`, the item it is.
+pub(super) fn in_place(e: &mut Expr, var: Local, list: &Expr, index: &Expr) {
+    if let ExprKind::GetField(base, _) = &mut e.kind
+        && matches!(base.kind, ExprKind::Local(l) | ExprKind::Move(l) if l == var)
+    {
+        base.kind = ExprKind::Index(Box::new(list.clone()), Box::new(index.clone()));
+        return;
+    }
+    for_parts(e, |p| in_place(p, var, list, index));
 }

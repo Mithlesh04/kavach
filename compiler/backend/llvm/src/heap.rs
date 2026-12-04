@@ -172,13 +172,13 @@ impl FnEmit<'_> {
 
     /// Whether `e` is an item of a flat list that is a place: its fields
     /// are read in the list's buffer, through a view (`records.rs`).
-    fn is_flat_item(&self, e: &Expr) -> bool {
+    pub(crate) fn is_flat_item(&self, e: &Expr) -> bool {
         matches!(&e.kind, ExprKind::Index(base, i)
             if self.flat_width(base.ty) > 0 && keeps_base(base, i) && self.is_place(base))
     }
 
     /// A view of `e`, an item of a flat list (see `is_flat_item`).
-    fn flat_item_view(&mut self, e: &Expr) -> String {
+    pub(crate) fn flat_item_view(&mut self, e: &Expr) -> String {
         let ExprKind::Index(base, i) = &e.kind else {
             unreachable!("an item of a flat list")
         };

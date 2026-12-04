@@ -292,6 +292,11 @@ pub(super) fn value_ok(
                 && value_ok(b, temps, outs, fresh, locals, caps)
         }
         ExprKind::Unary(_, x) => value_ok(x, temps, outs, fresh, locals, caps),
+        // A number field of a loop's record item (`fields_only`).
+        ExprKind::GetField(base, _) => {
+            !e.ty.is_ref()
+                && matches!(base.kind, ExprKind::Local(l) | ExprKind::Move(l) if temps.contains(&l))
+        }
         // Only conversions proven to fit: a checked one would panic
         // inside the runtime, where quiet can't reach.
         ExprKind::Convert(x, false) => value_ok(x, temps, outs, fresh, locals, caps),

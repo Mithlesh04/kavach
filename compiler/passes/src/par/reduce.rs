@@ -8,7 +8,7 @@
 
 use crate::par::SLOTS;
 use crate::par::analyze::RedPlan;
-use crate::par::chunk::remap_expr;
+use crate::par::chunk::{in_place, remap_expr};
 use kavach_kir::RtOp;
 use kavach_kir::ir::{BinOp, Block, Expr, ExprKind, FastOp, Function, Local, Stmt, Type};
 
@@ -250,7 +250,7 @@ pub(super) fn make_red_chunk(
     let (body, var) = match loop_stmt {
         Stmt::ForRange { var, body, .. } => {
             map.push((*var, iv));
-            (body, *var)
+            (body, None)
         }
         Stmt::ForEach {
             var,
@@ -265,29 +265,40 @@ pub(super) fn make_red_chunk(
                 .find(|(old, _)| old == list)
                 .expect("the list is captured")
                 .1;
-            let item = new(i64t);
-            round.push(Stmt::Let(
-                item,
-                at(
-                    ExprKind::Index(
-                        Box::new(read(list_param, locals[*list as usize], line)),
-                        Box::new(read(iv, i64t, line)),
+            // A record item is read field by field in the list instead
+            // (`in_place`), as `list[i].field`.
+            if !locals[*var as usize].is_ref() {
+                let item = new(i64t);
+                round.push(Stmt::Let(
+                    item,
+                    at(
+                        ExprKind::Index(
+                            Box::new(read(list_param, locals[*list as usize], line)),
+                            Box::new(read(iv, i64t, line)),
+                        ),
+                        i64t,
+                        line,
                     ),
-                    i64t,
-                    line,
-                ),
-            ));
-            map.push((*var, item));
+                ));
+                map.push((*var, item));
+            }
             map.push((*index, iv));
-            (body, *var)
+            let fields = [read(*list, locals[*list as usize], line), read(*index, i64t, line)];
+            (body, Some((*var, fields)))
         }
         _ => unreachable!("a counted loop or a list loop"),
     };
-    let _ = var;
+    // Reads `list[i].field` in place of `item.field`.
+    let read_in_place = |e: &mut Expr| {
+        if let Some((var, [list, index])) = &var {
+            in_place(e, *var, list, index);
+        }
+    };
     for s in &body.stmts {
         match s {
             Stmt::Let(l, e) => {
                 let mut e = e.clone();
+                read_in_place(&mut e);
                 remap_expr(&mut e, &mut map);
                 let new_l = chunk_locals.len() as Local;
                 chunk_locals.push(locals[*l as usize]);
@@ -310,6 +321,7 @@ pub(super) fn make_red_chunk(
                     unreachable!("an eligible reduction");
                 };
                 let mut value = value.clone();
+                read_in_place(&mut *value);
                 remap_expr(&mut value, &mut map);
                 round.push(set(
                     sum,

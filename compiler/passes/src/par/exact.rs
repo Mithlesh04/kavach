@@ -12,11 +12,16 @@
 //! are freed instead and the plain loop runs, as for every chunked loop:
 //! the loop as written, which hands the sum its values a few thousand at
 //! a time (`ExactAddList`), so one core runs as fast as a plain `sum(f)`.
+//!
+//! Captures travel as 64-bit slots, so the floats the lambda reads from
+//! outside (`x => x * rate`) go in one list of their own, made at the call
+//! site, which each chunk reads once. A record item is read field by
+//! field in its list (`chunk::in_place`), so no thread counts references.
 
 use crate::par::analyze::{RedPlan, value_ok};
-use crate::par::chunk::remap_expr;
+use crate::par::chunk::{fields_only, fixed_item, in_place, remap_expr};
 use crate::par::reduce::stmt_line;
-use crate::par::{SLOTS, loop_cores, scratch_lists};
+use crate::par::{SLOTS, intern_list, loop_cores, scratch_lists};
 use kavach_kir::RtOp;
 use kavach_kir::ir::{BinOp, Block, Expr, ExprKind, Function, Local, Shape, Stmt, Type};
 
@@ -103,37 +108,57 @@ fn round_of(body: &Block) -> Option<(&[Stmt], &Expr, Local)> {
 }
 
 /// The rounds of an exact sum (`round_of`) whose lets are pure and whose
-/// value is pure arithmetic. Gives the sum's local and the captures.
-fn plan(body: &Block, loop_vars: &[Local], locals: &[Type]) -> Option<RedPlan> {
+/// value is pure arithmetic. Gives the sum's local and the captures, and
+/// the floats read from outside the loop (`outside_floats`).
+fn plan(body: &Block, loop_vars: &[Local], locals: &[Type]) -> Option<(RedPlan, Vec<Local>)> {
     let (lets, value, acc) = round_of(body)?;
     let mut temps = loop_vars.to_vec();
     let mut caps = Vec::new();
+    let mut floats = Vec::new();
     for s in lets {
         let Stmt::Let(l, e) = s else {
             return None;
         };
+        outside_floats(e, &mut temps, &mut floats, locals);
         if e.ty.is_ref() || !value_ok(e, &temps, &[], &[], locals, &mut caps) {
             return None;
         }
         temps.push(*l);
     }
+    outside_floats(value, &mut temps, &mut floats, locals);
     if !value_ok(value, &temps, &[], &[], locals, &mut caps)
         || caps.contains(&acc)
         || temps.contains(&acc)
     {
         return None;
     }
-    Some(RedPlan {
+    let plan = RedPlan {
         acc,
         caps,
         modulus: None,
-    })
+    };
+    Some((plan, floats))
+}
+
+/// Adds the float locals `e` reads that the loop doesn't set to `floats`,
+/// and to `temps`, as the chunk sets them before its rounds.
+fn outside_floats(e: &Expr, temps: &mut Vec<Local>, floats: &mut Vec<Local>, locals: &[Type]) {
+    kavach_kir::walk::any_expr(e, &mut |x| {
+        if let ExprKind::Local(l) = x.kind
+            && locals[l as usize].is_float()
+            && !temps.contains(&l)
+        {
+            temps.push(l);
+            floats.push(l);
+        }
+        false
+    });
 }
 
 /// The call site and chunk of `for var in list { body }` (`index` its
-/// round), a walk over a list of numbers adding into an exact sum, when
-/// it qualifies; `before` is the block so far and `chunk` the new chunk's
-/// number.
+/// round), a walk over a list of numbers or records adding into an exact
+/// sum, when it qualifies; `before` is the block so far and `chunk` the
+/// new chunk's number.
 #[expect(clippy::too_many_arguments)]
 pub(super) fn spread(
     [var, index, list]: [Local; 3],
@@ -145,15 +170,36 @@ pub(super) fn spread(
     shapes: &mut Vec<Shape>,
     scratch: &mut Option<[Local; 3]>,
 ) -> Option<(Vec<Stmt>, Function)> {
-    if !matches!(locals[var as usize], Type::I64 | Type::F64 | Type::F32) {
+    let item = locals[var as usize];
+    let record = fixed_item(item, shapes) && fields_only(body, var);
+    if !matches!(item, Type::I64 | Type::F64 | Type::F32) && !record {
         return None;
     }
-    let mut plan = plan(body, &[var, index], locals)?;
-    // The list is one more capture seat; three are the slot lists.
-    if plan.caps.contains(&list) || plan.caps.len() >= 3 {
+    let (mut plan, floats) = plan(body, &[var, index], locals)?;
+    // The list is one more capture seat, and the floats' list another;
+    // three are the slot lists.
+    let seats = plan.caps.len() + 1 + usize::from(!floats.is_empty());
+    if plan.caps.contains(&list) || seats > 3 {
         return None;
     }
     plan.caps.insert(0, list);
+    let line = body.stmts.first().map_or(0, stmt_line);
+    // The floats from outside, in a list the chunks read: its last capture.
+    let mut made = Vec::new();
+    if !floats.is_empty() {
+        let ty = Type::Ref(intern_list(shapes, Type::F64));
+        locals.push(ty);
+        let held = (locals.len() - 1) as Local;
+        let items = floats.iter().map(|f| {
+            let x = read(*f, locals[*f as usize], line);
+            match x.ty {
+                Type::F64 => x,
+                _ => at(ExprKind::Convert(Box::new(x), false), Type::F64, line),
+            }
+        });
+        made.push(Stmt::Let(held, at(ExprKind::List(items.collect()), ty, line)));
+        plan.caps.push(held);
+    }
     let s = &Stmt::ForEach {
         var,
         index,
@@ -161,7 +207,6 @@ pub(super) fn spread(
         body: body.clone(),
     };
     let slots = scratch_lists(locals, shapes, scratch);
-    let line = body.stmts.first().map_or(0, stmt_line);
     let list_ty = locals[list as usize];
     let len = at(
         ExprKind::Rt(RtOp::ListLen, vec![read(list, list_ty, line)]),
@@ -169,9 +214,9 @@ pub(super) fn spread(
         line,
     );
     let cores = loop_cores(before, line);
-    let site = call_site(s, &plan, chunk, locals, slots, [int(0, line), len, cores]);
-    let made = make_chunk(s, &plan, locals, locals[slots[0] as usize], name);
-    Some((site, made))
+    made.extend(call_site(s, &plan, chunk, locals, slots, [int(0, line), len, cores]));
+    let func = make_chunk(s, &plan, &floats, locals, locals[slots[0] as usize], name);
+    Some((made, func))
 }
 
 /// Runs the chunks, then merges each grab's part into the loop's sum,
@@ -246,12 +291,16 @@ fn call_site(
 fn make_chunk(
     loop_stmt: &Stmt,
     plan: &RedPlan,
+    floats: &[Local],
     locals: &[Type],
     scratch_ty: Type,
     name: &str,
 ) -> Function {
     let Stmt::ForEach {
-        var, index, body, ..
+        var,
+        index,
+        list,
+        body,
     } = loop_stmt
     else {
         unreachable!("a walk over a list")
@@ -271,29 +320,58 @@ fn make_chunk(
         chunk_locals.push(ty);
         (chunk_locals.len() - 1) as Local
     };
-    let item_ty = locals[*var as usize];
-    let (part, iv, item) = (new(i64t), new(i64t), new(item_ty));
-    // The list is the first capture.
-    let list_ty = locals[plan.caps[0] as usize];
-    let mut round = vec![Stmt::Let(
-        item,
-        at(
+    let (part, iv) = (new(i64t), new(i64t));
+    // The floats from outside, read once from their list, the last capture.
+    let mut start = Vec::new();
+    let held = (plan.caps.len() + 2) as Local;
+    for (k, f) in floats.iter().enumerate() {
+        let list_ty = locals[*plan.caps.last().expect("the floats' list") as usize];
+        let ty = locals[*f as usize];
+        let at_k = at(
             ExprKind::Index(
-                Box::new(read(3, list_ty, line)),
-                Box::new(read(iv, i64t, line)),
+                Box::new(read(held, list_ty, line)),
+                Box::new(int(k as i128, line)),
             ),
-            item_ty,
+            Type::F64,
             line,
-        ),
-    )];
-    map.push((*var, item));
+        );
+        let value = match ty {
+            Type::F64 => at_k,
+            _ => at(ExprKind::Convert(Box::new(at_k), false), ty, line),
+        };
+        let l = new(ty);
+        start.push(Stmt::Let(l, value));
+        map.push((*f, l));
+    }
+    // The list is the first capture. A record item is read field by
+    // field in it instead (`in_place`).
+    let list_ty = locals[plan.caps[0] as usize];
+    let item_ty = locals[*var as usize];
+    let mut round = Vec::new();
+    if !item_ty.is_ref() {
+        let item = new(item_ty);
+        round.push(Stmt::Let(
+            item,
+            at(
+                ExprKind::Index(
+                    Box::new(read(3, list_ty, line)),
+                    Box::new(read(iv, i64t, line)),
+                ),
+                item_ty,
+                line,
+            ),
+        ));
+        map.push((*var, item));
+    }
     map.push((*index, iv));
+    let (whole, i) = (read(*list, list_ty, line), read(*index, i64t, line));
     let (lets, value, _) = round_of(body).expect("an eligible sum");
     for s in lets {
         let Stmt::Let(l, e) = s else {
             unreachable!("an eligible sum")
         };
         let mut e = e.clone();
+        in_place(&mut e, *var, &whole, &i);
         remap_expr(&mut e, &mut map);
         let new_l = chunk_locals.len() as Local;
         chunk_locals.push(locals[*l as usize]);
@@ -301,6 +379,7 @@ fn make_chunk(
         round.push(Stmt::Let(new_l, e));
     }
     let mut value = value.clone();
+    in_place(&mut value, *var, &whole, &i);
     remap_expr(&mut value, &mut map);
     let add = vec![read(part, i64t, line), value];
     round.push(Stmt::Expr(at(
@@ -320,7 +399,7 @@ fn make_chunk(
         scratch_ty,
         line,
     );
-    let stmts = vec![
+    let mut stmts = vec![
         Stmt::Let(
             part,
             at(ExprKind::Rt(RtOp::ExactNew, Vec::new()), i64t, line),
@@ -330,7 +409,9 @@ fn make_chunk(
             Type::Unit,
             line,
         )),
-        Stmt::ForRange {
+    ];
+    stmts.extend(start);
+    stmts.push(Stmt::ForRange {
             var: iv,
             start: read(0, i64t, line),
             end: read(1, i64t, line),
@@ -339,8 +420,7 @@ fn make_chunk(
                 stmts: round,
                 value: None,
             },
-        },
-    ];
+        });
     Function {
         name: format!("{name} exact sum chunk"),
         params,

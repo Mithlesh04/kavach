@@ -15,7 +15,7 @@
 //! takes the plain loop.
 
 use crate::par::analyze::{eligible, reduction, unshare, unshare_stmt};
-use crate::par::chunk::{call_site, make_chunk};
+use crate::par::chunk::{call_site, fields_only, fixed_item, make_chunk};
 use crate::par::reduce::{make_red_chunk, red_call_site, stmt_line};
 use kavach_kir::RtOp;
 use kavach_kir::ir::{Block, Expr, ExprKind, FuncId, Function, Local, Shape, Stmt, Type};
@@ -125,7 +125,7 @@ fn scratch_lists(
     scratch: &mut Option<[Local; 3]>,
 ) -> [Local; 3] {
     *scratch.get_or_insert_with(|| {
-        let ty = Type::Ref(intern_int_list(shapes));
+        let ty = Type::Ref(intern_list(shapes, Type::I64));
         let mut three = [0; 3];
         for slot in &mut three {
             *slot = locals.len() as Local;
@@ -135,9 +135,9 @@ fn scratch_lists(
     })
 }
 
-/// The `[Int]` heap type, found or added.
-fn intern_int_list(shapes: &mut Vec<Shape>) -> u32 {
-    let want = Shape::List(Type::I64);
+/// The heap type of a list of `item`s, found or added.
+fn intern_list(shapes: &mut Vec<Shape>, item: Type) -> u32 {
+    let want = Shape::List(item);
     if let Some(at) = shapes.iter().position(|s| *s == want) {
         return at as u32;
     }
@@ -256,11 +256,14 @@ fn rewrite(
                 let list_line = on_cores.unwrap_or(0);
                 let on_cores =
                     on_cores.is_some_and(|line| ON_CORES.with(|m| m.borrow().contains(&line)));
+                // Records are read field by field in their list, in place.
+                let item_ok = locals[var as usize] == Type::I64
+                    || (fixed_item(locals[var as usize], shapes) && fields_only(body, var));
                 let plan = reduction(body, &[var, index], locals).filter(|p| {
                     on_cores &&
                     // The chunk reads `list[i]`: one more capture seat,
-                    // and the items must be plain integers.
-                    !p.caps.contains(&list) && p.caps.len() < 3 && locals[var as usize] == Type::I64
+                    // and the items must be integers or records.
+                    !p.caps.contains(&list) && p.caps.len() < 3 && item_ok
                 });
                 if let Some(mut plan) = plan {
                     plan.caps.insert(0, list);
