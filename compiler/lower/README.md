@@ -104,6 +104,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_ai.rs` | `ask<T>` (spec 8.4): through the running agent's guard or straight to the model; the request with its schema, written when compiling |
 | `src/lower_tagged.rs` | Tagged templates whose tag takes parameters (spec 10.15, decision 0142) |
 | `src/lower_gpu.rs` | `list.map(f)` that may run on the GPU (spec 15.2): the runtime's `GpuMap`, or the same `map` on the CPU |
+| `src/lower_gpu_range.rs` | `(a..b).map(f)` that may run on the GPU (spec 15.2): `GpuMap` gets the range's ends, not a list of its numbers |
 | `src/passes.rs` | The passes after lowering, in order: files and tasks, inlining, dropping what no root reaches, then each function's own |
 | `src/library.rs` | What a library exports (`pub fn`s C can call) and its C header (spec 10.10) |
 | `src/collect.rs` | Lowering every function; one native code can't lower yet stops the build only when the program reaches it |

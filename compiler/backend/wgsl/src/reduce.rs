@@ -33,7 +33,7 @@ pub(crate) fn kernel(
     kind: Reduce,
 ) -> Option<String> {
     let p = match stages {
-        Some(stages) => chain_parts(program, stages)?,
+        Some(stages) => chain_parts(program, stages, None)?,
         None => Parts {
             text: format!("// work 1\n{PRELUDE}"),
             setup: String::new(),

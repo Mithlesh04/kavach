@@ -14,6 +14,15 @@ use kavach_ast as ast;
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 
+/// What a GPU `map` reads, held before it runs (`hold`): a list, or a
+/// range's ends (`lower_gpu_range.rs`). `gpu` is what the runtime gets,
+/// and `cpu` the list the CPU maps when the GPU doesn't.
+pub(crate) struct Source {
+    pub hold: Stmt,
+    pub gpu: ir::Expr,
+    pub cpu: ir::Expr,
+}
+
 impl<'a> Lowerer<'a> {
     pub(crate) fn gpu_map(
         &mut self,
@@ -37,21 +46,40 @@ impl<'a> Lowerer<'a> {
         span: ast::Span,
     ) -> Lowered<ir::Expr> {
         let line = self.line(span);
-        let at = |kind, ty| ir::Expr { kind, ty, line };
         let closure = self.expr(f)?;
         if !matches!(closure.kind, K::Closure { .. }) {
             return self.list_loop(method, list, f, ty, span);
         }
         let held = self.new_local(list.ty);
+        let source = Source {
+            hold: Stmt::Let(held, list),
+            gpu: self.local_expr(held, line),
+            cpu: self.local_expr(held, line),
+        };
+        self.gpu_or_cpu(op, method, source, closure, f, ty, span)
+    }
+
+    /// The GPU's try at `op` on `source` with `closure` (lowered from
+    /// `f`), and the CPU's `method` when it gives none.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn gpu_or_cpu(
+        &mut self,
+        op: RtOp,
+        method: &str,
+        source: Source,
+        closure: ir::Expr,
+        f: &'a ast::Expr,
+        ty: Type,
+        span: ast::Span,
+    ) -> Lowered<ir::Expr> {
+        let line = self.line(span);
+        let at = |kind, ty| ir::Expr { kind, ty, line };
         let maybe = self.shapes_intern(Shape::Optional(ty));
         let got = self.new_local(maybe);
         // A `gpu(n) fn`'s device, before the kernel (spec 15.6).
         let text = at(K::Str(self.kernel_device_line(f)), self.str_type());
-        let gpu = at(
-            K::Rt(op, vec![self.local_expr(held, line), closure, text]),
-            maybe,
-        );
-        let cpu = self.list_loop(method, self.local_expr(held, line), f, ty, span)?;
+        let gpu = at(K::Rt(op, vec![source.gpu, closure, text]), maybe);
+        let cpu = self.list_loop(method, source.cpu, f, ty, span)?;
         // `KAVACH_GPU=check` compares it with the GPU's list (spec 15.2).
         let cpu = at(K::Rt(RtOp::GpuCheck, vec![cpu]), ty);
         let on_gpu = at(K::IsSome(Box::new(self.local_expr(got, line))), Type::Bool);
@@ -72,7 +100,7 @@ impl<'a> Lowerer<'a> {
         );
         Ok(at(
             K::Block(Block {
-                stmts: vec![Stmt::Let(held, list), Stmt::Let(got, gpu)],
+                stmts: vec![source.hold, Stmt::Let(got, gpu)],
                 value: Some(Box::new(choose)),
             }),
             ty,
@@ -208,9 +236,8 @@ impl<'a> Lowerer<'a> {
             let middle = self.expr(middle)?;
             return self.gpu_map(middle, g, ty, span);
         }
-        let list = self.expr(list)?;
+        let source = self.gpu_source(list)?;
         let middle_ty = self.ty_of(middle)?;
-        let held = self.new_local(list.ty);
         let maybe = self.shapes_intern(Shape::Optional(ty));
         let got = self.new_local(maybe);
         // Both closures, as a pair: the kernel calls one after the other.
@@ -221,12 +248,9 @@ impl<'a> Lowerer<'a> {
             .filter(|d| !d.is_empty())
             .unwrap_or_else(|| self.kernel_device_line(f));
         let text = at(K::Str(device), self.str_type());
-        let gpu = at(
-            K::Rt(RtOp::GpuMap, vec![self.local_expr(held, line), pair, text]),
-            maybe,
-        );
+        let gpu = at(K::Rt(RtOp::GpuMap, vec![source.gpu, pair, text]), maybe);
         // On the CPU, the two `map`s as written.
-        let mid = self.list_loop("map", self.local_expr(held, line), f, middle_ty, span)?;
+        let mid = self.list_loop("map", source.cpu, f, middle_ty, span)?;
         let cpu = self.list_loop("map", mid, g, ty, span)?;
         let cpu = at(K::Rt(RtOp::GpuCheck, vec![cpu]), ty);
         let on_gpu = at(K::IsSome(Box::new(self.local_expr(got, line))), Type::Bool);
@@ -238,7 +262,7 @@ impl<'a> Lowerer<'a> {
         let choose = at(K::If(Box::new(on_gpu), value(taken), value(cpu)), ty);
         Ok(at(
             K::Block(Block {
-                stmts: vec![Stmt::Let(held, list), Stmt::Let(got, gpu)],
+                stmts: vec![source.hold, Stmt::Let(got, gpu)],
                 value: Some(Box::new(choose)),
             }),
             ty,

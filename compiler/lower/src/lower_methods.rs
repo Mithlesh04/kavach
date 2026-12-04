@@ -123,6 +123,15 @@ impl<'a> Lowerer<'a> {
         if let Some(fused) = self.fused_gpu_maps(base, name, args, ty, span) {
             return fused;
         }
+        // `(a..b).map(f)` on the GPU, with no list made (spec 15.2).
+        if let ("map", [f], true) = (
+            name.name.as_str(),
+            args,
+            self.c.gpu_maps.contains(&(span.start, span.end)),
+        ) && let Some(mapped) = self.gpu_range_map(base, &f.value, ty, span)?
+        {
+            return Ok(mapped);
+        }
         if name.name == "text"
             && let Some(text) = self.bytes_text(base, args, ty, line)?
         {

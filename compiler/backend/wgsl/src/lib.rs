@@ -58,14 +58,15 @@ pub const ITEM_AT: &str = "    let k = i;\n";
 /// (its parameters: the closure, then the item), or `None` when KIR uses
 /// something a kernel can't do; then the CPU runs the `map`.
 pub fn kernel(program: &Program, fid: FuncId) -> Option<String> {
-    chain_kernel(program, &[(fid, 0)])
+    chain_kernel(program, &[(fid, 0)], None)
 }
 
 /// The kernel of a chain of `map`s, `xs.map(f).map(g)` (spec 15.2): each
 /// item goes through every closure function in turn, on the GPU, so the
-/// lists between them never come back.
-fn chain_kernel(program: &Program, stages: &[(FuncId, u32)]) -> Option<String> {
-    let p = chain_parts(program, stages)?;
+/// lists between them never come back. With `range`, the items are a
+/// range's numbers, worked out from its start in `info[range]`.
+fn chain_kernel(program: &Program, stages: &[(FuncId, u32)], range: Option<u32>) -> Option<String> {
+    let p = chain_parts(program, stages, range)?;
     let mut text = p.text;
     let mut value = p.value;
     // An item of four words (a record or tuple of four 32-bit fields) is
@@ -127,8 +128,13 @@ pub(crate) struct Parts {
 
 /// The parts of a chain's kernel. With each function, how many captures
 /// the closures before it have, so its own follow them in `info`. Between
-/// two functions, the value must be one word.
-pub(crate) fn chain_parts(program: &Program, stages: &[(FuncId, u32)]) -> Option<Parts> {
+/// two functions, the value must be one word. With `range`, item `i` is
+/// the word in `info[range]` plus `i`, and no list is read.
+pub(crate) fn chain_parts(
+    program: &Program,
+    stages: &[(FuncId, u32)],
+    range: Option<u32>,
+) -> Option<Parts> {
     let &(fid, _) = stages.first()?;
     let f = program.functions.get(fid as usize)?;
     let [env, item] = f.params[..] else {
@@ -201,9 +207,12 @@ pub(crate) fn chain_parts(program: &Program, stages: &[(FuncId, u32)]) -> Option
             load(&format!("info[{k}u]"), *t)
         ));
     }
-    let item = match fields.len() {
-        0 => load("items[i]", item_ty),
-        width => fields
+    let item = match (range, fields.len()) {
+        // A range's number: its start plus the thread's place (spec 15.2).
+        (Some(at), 0) => load(&format!("(info[{at}u] + i)"), item_ty),
+        (Some(_), _) => return None,
+        (None, 0) => load("items[i]", item_ty),
+        (None, width) => fields
             .iter()
             .enumerate()
             .map(|(k, t)| load(&format!("items[i * {width}u + {k}u]"), *t))
@@ -346,15 +355,19 @@ fn kernel_of(program: &Program, e: &Expr) -> Option<String> {
     let ExprKind::Rt(op, args) = &e.kind else {
         return None;
     };
-    let item = match program.shapes.get(match args.first()?.ty {
+    let (item, range) = match program.shapes.get(match args.first()?.ty {
         Type::Ref(id) => id as usize,
         _ => return None,
     })? {
-        Shape::List(t) => *t,
+        Shape::List(t) => (*t, None),
+        // A range's ends (`compiler/lower/src/lower_gpu_range.rs`): its
+        // start comes after the captured values in `info`.
+        Shape::Tuple(ts) => (*ts.first()?, Some(1 + captured(args.get(1)?)?)),
         _ => return None,
     };
     match op {
-        RtOp::GpuMap | RtOp::GpuMapStay => chain_kernel(program, &stages(args.get(1)?)?),
+        RtOp::GpuMap | RtOp::GpuMapStay => chain_kernel(program, &stages(args.get(1)?)?, range),
+        _ if range.is_some() => None,
         RtOp::GpuFilter | RtOp::GpuFilterStay => {
             let ExprKind::Closure { func, captures, .. } = &args.get(1)?.kind else {
                 return None;
@@ -376,6 +389,22 @@ fn kernel_of(program: &Program, e: &Expr) -> Option<String> {
         }
         _ => None,
     }
+}
+
+/// How many values the closures of a GPU op capture, all together.
+fn captured(arg: &Expr) -> Option<u32> {
+    let closures = match &arg.kind {
+        ExprKind::Tuple(items) => &items[..],
+        _ => std::slice::from_ref(arg),
+    };
+    let mut n = 0;
+    for c in closures {
+        let ExprKind::Closure { captures, .. } = &c.kind else {
+            return None;
+        };
+        n += captures.len() as u32;
+    }
+    Some(n)
 }
 
 /// The closure functions a `GpuMap` or `GpuSum` runs, in order, each with how many

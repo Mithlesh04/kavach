@@ -16,7 +16,7 @@ use kavach_kir::{FuncId, Program, Type};
 /// The kernel for predicate function `fid`, whose closure has `fields`
 /// captured values (`info[1]` to `info[fields]`).
 pub(crate) fn kernel(program: &Program, fid: FuncId, fields: u32) -> Option<String> {
-    let p = chain_parts(program, &[(fid, 0)])?;
+    let p = chain_parts(program, &[(fid, 0)], None)?;
     if p.ret != Type::Bool {
         return None;
     }

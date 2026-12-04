@@ -1,0 +1,26 @@
+// Rule: `(a..b).map(f)` on the GPU gives the CPU's list: each item is the range's start plus its place, and no list of the range's numbers is made first.
+// Spec: 15.2, 2.2
+// expect output: 100000 -7 299990 14999150000
+// expect output: 14999445818
+// expect output: [2000000000, 2000000000, 2000000001, 2000000001, 2000000002, 2000000002, 2000000003, 2000000003, 2000000004, 2000000004]
+// expect output: 44996750000 []
+
+gpu fn mix(x: Int32) -> Int32 {
+    x * 3 - 7
+}
+
+gpu fn half(x: UInt32) -> UInt32 {
+    x / 2
+}
+
+fn main() {
+    const n: Int32 = 100000
+    const ys = (0..n).map(mix)
+    print(`{ys.len()} {ys[0]} {ys[#1]} {ys.sum(x => Int(x))}`)
+    const lo: Int32 = -50
+    print((lo..=n).map(x => mix(x)).sum(x => Int(x)))
+    const top: UInt32 = 4000000000
+    print((top..top + 10).map(half))
+    const twice = (0..n).map(mix).map(x => mix(x))     // one pass on the GPU
+    print(`{twice.sum(x => Int(x))} {(n..0).map(mix)}`)
+}

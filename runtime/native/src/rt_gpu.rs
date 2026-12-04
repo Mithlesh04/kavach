@@ -17,6 +17,7 @@ mod choice;
 mod filter;
 mod kept;
 pub(crate) mod later;
+mod range;
 mod reduce;
 mod slice;
 
@@ -242,18 +243,24 @@ pub(crate) fn with_kernel_bytes<R>(
 }
 
 /// `stay`: the result may stay in GPU memory only, as every read of it
-/// fetches it first.
+/// fetches it first. `list` may be a range's ends instead (`range.rs`).
 fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> i64 {
     let kernel = with_str(text, str::to_string);
     release(text);
-    let n = crate::heap::list_len_items_pub(list);
+    let range = range::range_of(list);
+    let n = match range {
+        Some((_, n)) => n,
+        None => crate::heap::list_len_items_pub(list),
+    };
     let mode = kavach_runtime_core::gpu_mode();
     let checking = mode == "check";
     let wanted = mode == "on" || checking || (mode != "off" && worth_it(&kernel, n));
     // An empty list has nothing to send: a GPU buffer can't be empty.
     if kernel.is_empty() || !wanted || n == 0 {
         // The CPU reads it next.
-        fetch(list);
+        if range.is_none() {
+            fetch(list);
+        }
         release(list);
         release(closure);
         return 0;
@@ -283,10 +290,11 @@ fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> 
     let mut out = vec![0u64; (n * width).div_ceil(2)];
     let bytes = &mut as_bytes_mut(&mut out)[..n * width * 4];
     // A slice not made yet (spec 15.4) is read where its list's items are.
-    let view = view_of(list);
-    let on_gpu = match view {
-        Some(_) => None,
-        None => resident(list),
+    // A range's ends (`range.rs`) are neither.
+    let view = range.is_none().then(|| view_of(list)).flatten();
+    let on_gpu = match (&view, range) {
+        (None, None) => resident(list),
+        _ => None,
     };
     // The list's holders are this call, the `map`'s own copy of it
     // (`lower_gpu.rs`: the local it is held in, or `ps` of `ps =
@@ -297,15 +305,19 @@ fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> 
     let over = stay && alone && on_gpu.as_ref().is_some_and(|r| !viewed(r));
     // A slice read in place that nothing else holds is let go of after.
     let read_in_place = view.is_some() && alone && !checking;
-    let res = match (view, on_gpu) {
-        (Some((whole, v)), _) => kavach_runtime_gpu::map_slice(
+    let res = match (range, view, on_gpu) {
+        // No items to send: the kernel works out each number.
+        (Some((start, _)), _, _) => {
+            kavach_runtime_gpu::map_range(&kernel, start, captures, bytes, stay)
+        }
+        (None, Some((whole, v)), _) => kavach_runtime_gpu::map_slice(
             &kernel, &whole, v.start, v.step, v.width, captures, bytes, stay,
         ),
-        (None, Some(on_gpu)) => {
+        (None, None, Some(on_gpu)) => {
             let items = kavach_runtime_gpu::Items::Resident(&on_gpu);
             kavach_runtime_gpu::map(&kernel, items, captures, bytes, stay, over)
         }
-        (None, None) => with_kernel_bytes(list, item, n, |items| {
+        (None, None, None) => with_kernel_bytes(list, item, n, |items| {
             let items = kavach_runtime_gpu::Items::Bytes(items);
             kavach_runtime_gpu::map(&kernel, items, captures, bytes, stay, false)
         }),
@@ -326,7 +338,7 @@ fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> 
     {
         keep(list, on_gpu.clone(), false);
     }
-    if res.is_err() {
+    if res.is_err() && range.is_none() {
         fetch(list);
     }
     release(list);

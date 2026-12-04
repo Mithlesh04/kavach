@@ -93,6 +93,30 @@ fn chained_maps_become_one_kernel() {
     assert!(call.contains("f2(f1("), "{call}");
 }
 
+/// `(a..b).map(f)`: each item is the range's start, after the captured
+/// values in `info`, plus the thread's place; no list is read.
+#[test]
+fn a_range_item_is_its_start_plus_its_place() {
+    let text = kernel_of(
+        "gpu fn scale(x: Int32, k: Int32) -> Int32 {
+    x * k
+}
+
+fn main() {
+    const n: Int32 = 10
+    const k: Int32 = 3
+    print((2..n).map(x => scale(x, k)))
+}
+",
+    );
+    assert!(text.contains("bitcast<i32>((info[2u] + i))"), "{text}");
+    let out = text
+        .lines()
+        .find(|l| l.contains("out[i] ="))
+        .unwrap_or_default();
+    assert!(!out.contains("items["), "{out}");
+}
+
 /// A record of four 32-bit fields comes in and goes out as one `vec4`,
 /// which the GPU reads and writes faster than four words apart.
 #[test]

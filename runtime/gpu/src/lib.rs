@@ -394,7 +394,7 @@ fn dispatch(n: usize) -> (u32, u32) {
 mod filter;
 pub use filter::filter;
 mod map;
-pub use map::{map, out_width, prepare, read};
+pub use map::{map, map_range, out_width, prepare, read};
 pub mod ktx2;
 mod late;
 mod later;

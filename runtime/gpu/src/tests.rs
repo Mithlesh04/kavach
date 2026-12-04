@@ -27,6 +27,34 @@ out[i] = items[i] * 2u;
 }
 ";
 
+/// Twice each number of a range, from its start in `info[1]`.
+const TWICE_FROM: &str = "
+@group(0) @binding(0) var<storage, read> items: array<u32>;
+@group(0) @binding(1) var<storage, read_write> out: array<u32>;
+@group(0) @binding(2) var<storage, read> info: array<u32>;
+@group(0) @binding(3) var<storage, read_write> stop: array<atomic<u32>, 5>;
+
+@compute @workgroup_size(256)
+fn main(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) groups: vec3<u32>) {
+let i = id.x + id.y * groups.x * 256u;
+if (i >= info[0]) { return; }
+out[i] = (info[1] + i) * 2u;
+}
+";
+
+#[test]
+fn a_range_maps_with_no_items_sent() {
+    if !available() {
+        eprintln!("no GPU: skipped");
+        return;
+    }
+    let mut out = vec![0u8; 4 * 100_000];
+    let kept = map_range(TWICE_FROM, 7, &[], &mut out, false).unwrap();
+    let word = |b: &[u8], i: usize| u32::from_le_bytes(b[4 * i..4 * i + 4].try_into().unwrap());
+    assert!((0..100_000).all(|i| word(&out, i) == 2 * (i as u32 + 7)));
+    assert!(kept.items.is_none());
+}
+
 #[test]
 fn a_kernel_runs_and_stops_like_the_cpu() {
     if !available() {

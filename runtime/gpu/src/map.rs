@@ -91,6 +91,77 @@ pub fn map(
     })
 }
 
+/// A `map` of a range's numbers (spec 15.2): no items are sent, as the
+/// kernel works each one out from `start`, the word after `captures` in
+/// `info`, plus the thread's place. `out`, `stay` and what is kept are as
+/// for [`map`]; a range too long for one dispatch runs in several, each
+/// from its own first number.
+pub fn map_range(
+    wgsl: &str,
+    start: u32,
+    captures: &[u32],
+    out: &mut [u8],
+    stay: bool,
+) -> Result<Kept, GpuError> {
+    on_device(wgsl, Items::Bytes(&[]), |gpu, _| {
+        range_on(gpu, wgsl, start, captures, out, stay)
+    })
+}
+
+/// `map_range` on device `gpu`.
+fn range_on(
+    gpu: &'static Gpu,
+    wgsl: &str,
+    start: u32,
+    captures: &[u32],
+    out: &mut [u8],
+    stay: bool,
+) -> Result<Kept, GpuError> {
+    let out_width = out_width(wgsl);
+    let pipeline = gpu.pipeline(wgsl, false);
+    // The kernel reads no items, but every kernel's layout binds some.
+    let none = gpu.load(&[0; 4]);
+    let from = |first: usize| -> Vec<u32> {
+        let mut info = captures.to_vec();
+        info.push(start.wrapping_add(first as u32));
+        info
+    };
+    let words = out.len() / 4;
+    let chunk = (gpu.max_items / out_width).max(1);
+    if words / out_width > chunk {
+        for (k, out) in out.chunks_mut(4 * out_width * chunk).enumerate() {
+            let words = out.len() / 4;
+            let n = words / out_width;
+            let info = from(k * chunk);
+            gpu.run(&pipeline, &none, n, words, &info, Some(out), None, None)?;
+        }
+        return Ok(Kept {
+            items: None,
+            results: None,
+        });
+    }
+    let n = words / out_width;
+    let back = (!stay).then_some(out);
+    let results = gpu.run(
+        &pipeline,
+        &none,
+        n,
+        words,
+        &from(0),
+        back,
+        stay.then_some(wgsl),
+        None,
+    )?;
+    Ok(Kept {
+        items: None,
+        results: Some(Resident {
+            buffer: Arc::new(results),
+            words,
+            gpu,
+        }),
+    })
+}
+
 /// `map` on device `gpu`, with the items in its memory or in main memory.
 fn map_on(
     gpu: &'static Gpu,

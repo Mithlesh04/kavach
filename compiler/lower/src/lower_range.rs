@@ -30,6 +30,25 @@ impl<'a> Lowerer<'a> {
         };
         let (start, end) = (self.expr(lo)?, self.expr(hi)?);
         let (start, end) = (self.coerce(start, item)?, self.coerce(end, item)?);
+        self.range_list_of(start, end, inclusive, ty, line)
+    }
+
+    /// The list `start..end` (`..=` when `inclusive`) of type `ty`, from
+    /// its ends lowered already.
+    pub(crate) fn range_list_of(
+        &mut self,
+        start: ir::Expr,
+        end: ir::Expr,
+        inclusive: bool,
+        ty: Type,
+        line: u32,
+    ) -> Lowered<ir::Expr> {
+        let Some(Shape::List(item)) = self.shapes.shape(ty).cloned() else {
+            return Err(crate::Unsupported {
+                feature: "this range".into(),
+                line,
+            });
+        };
         let (acc, var) = (self.new_local(ty), self.new_local(item));
         let empty = self.at(K::List(Vec::new()), ty, line);
         let round = self.push_to(acc, self.local_expr(var, line));
