@@ -22,7 +22,7 @@ $out = Join-Path $outDir "kavach-vscode-$version.vsix"
 if (Test-Path $out) { Remove-Item $out -Force }
 
 # The extension's files: what VS Code needs, not its tests.
-$files = @('package.json', 'extension.js', 'language-configuration.json', 'README.md', 'client/rpc.js')
+$files = @('package.json', 'extension.js', 'language-configuration.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'client/rpc.js', 'client/protocol.js')
 foreach ($dir in @('syntaxes', 'icons')) {
     Get-ChildItem (Join-Path $ext $dir) -File | ForEach-Object { $files += "$dir/$($_.Name)" }
 }
@@ -34,6 +34,7 @@ $types = @'
   <Default Extension=".js" ContentType="application/javascript"/>
   <Default Extension=".md" ContentType="text/markdown"/>
   <Default Extension=".svg" ContentType="image/svg+xml"/>
+  <Default Extension=".png" ContentType="image/png"/>
   <Default Extension=".vsixmanifest" ContentType="text/xml"/>
 </Types>
 '@

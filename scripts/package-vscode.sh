@@ -24,8 +24,8 @@ rm -rf "$stage" "$out"
 mkdir -p "$stage/extension/client"
 # The extension's files: what VS Code needs, not its tests.
 cp "$ext/package.json" "$ext/extension.js" "$ext/language-configuration.json" \
-    "$ext/README.md" "$stage/extension/"
-cp "$ext/client/rpc.js" "$stage/extension/client/"
+    "$ext/README.md" "$ext/CHANGELOG.md" "$ext/LICENSE" "$stage/extension/"
+cp "$ext/client/rpc.js" "$ext/client/protocol.js" "$stage/extension/client/"
 cp -r "$ext/syntaxes" "$ext/icons" "$stage/extension/"
 
 cat > "$stage/[Content_Types].xml" <<'EOF'
@@ -35,6 +35,7 @@ cat > "$stage/[Content_Types].xml" <<'EOF'
   <Default Extension=".js" ContentType="application/javascript"/>
   <Default Extension=".md" ContentType="text/markdown"/>
   <Default Extension=".svg" ContentType="image/svg+xml"/>
+  <Default Extension=".png" ContentType="image/png"/>
   <Default Extension=".vsixmanifest" ContentType="text/xml"/>
 </Types>
 EOF
