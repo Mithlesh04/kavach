@@ -79,7 +79,8 @@ mod tests {
     #[test]
     fn a_program_with_gpu_functions_in_its_modules_runs_on_the_cpu() {
         // `std.math` has `gpu fn`s: with no GPU they run on the CPU.
-        let src = "use std.math\n\nfn main() {\n    print(math.atan2(1.0, 1.0) * 180.0 / math.pi)\n}\n";
+        let src =
+            "use std.math\n\nfn main() {\n    print(math.atan2(1.0, 1.0) * 180.0 / math.pi)\n}\n";
         let (out, err, code) = ran(src);
         assert_eq!((out.as_str(), code), ("45.0\n", 0), "{err}");
     }

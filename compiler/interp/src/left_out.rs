@@ -90,7 +90,9 @@ impl<'a> Interp<'a> {
                     vec![reason],
                 )))
             }
-            Answer::Nothing => Ok(crate::value::Value::List(std::rc::Rc::new(Vec::new().into()))),
+            Answer::Nothing => Ok(crate::value::Value::List(std::rc::Rc::new(
+                Vec::new().into(),
+            ))),
             Answer::Stop(what) => Err(self.panic(refusal(&format!("use {what}")), span)),
         })
     }
@@ -199,7 +201,11 @@ pub(crate) mod gpu {
     pub(crate) fn check_launch() -> Result<(), String> {
         Ok(())
     }
-    pub(crate) fn start(highest: Option<usize>, place: &str, file: Option<&str>) -> Result<(), String> {
+    pub(crate) fn start(
+        highest: Option<usize>,
+        place: &str,
+        file: Option<&str>,
+    ) -> Result<(), String> {
         match (highest, file) {
             (Some(n), _) => Err(format!(
                 "this program asks for GPU {n} ({place}), and this machine has none"
