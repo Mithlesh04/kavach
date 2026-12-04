@@ -95,6 +95,7 @@ fn object(t: &Tree) -> String {
 
 /// The JSON in a reply written as text: the outermost object, without the
 /// fences or words a model may put around it.
+#[cfg_attr(not(feature = "sockets"), allow(dead_code))]
 pub fn json_in(reply: &str) -> Option<&str> {
     let start = reply.find('{')?;
     let end = reply.rfind('}')?;

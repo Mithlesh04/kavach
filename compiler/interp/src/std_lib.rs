@@ -30,7 +30,9 @@ impl<'a> Interp<'a> {
         e: &'a Expr,
     ) -> Eval<'a> {
         // What this build leaves out (decision 0170).
-        self.refuse_left_out(module, name, e.span)?;
+        if let Some(done) = self.left_out_call(module, name, &values, e.span) {
+            return done;
+        }
         if module == "json" {
             return self.json_call(name, values, e);
         }

@@ -24,55 +24,63 @@ pub(crate) fn refusal(what: &str) -> String {
     format!("the playground can't {what} here: run this program with kavach run")
 }
 
-/// How `module.name` is answered when it is left out: the error type
-/// whose `Unavailable` it fails with, and what the playground has none
-/// of; or what the run stops saying it can't use. `None`: it runs.
-type Answer = Result<(&'static str, &'static str), &'static str>;
+/// How a left-out call is answered.
+enum Answer {
+    /// It fails with this error type's `Unavailable`, the playground
+    /// having none of the thing.
+    Unavailable(&'static str, &'static str),
+    /// It gives an empty list: the machine has none (`gpu.devices()`).
+    Nothing,
+    /// The run stops, saying it can't use the thing.
+    Stop(&'static str),
+}
 
-fn left_out(module: &str, name: &str) -> Option<Answer> {
+/// How `module.name(args)` is answered when this build leaves it out;
+/// `None`: it runs.
+fn left_out(module: &str, name: &str, args: &crate::calls::Args<'_>) -> Option<Answer> {
+    if !cfg!(feature = "crypto") && module == "crypto" {
+        return Some(Answer::Stop("std.crypto"));
+    }
     if !SYSTEM {
-        let unavailable = match (module, name) {
-            ("window", "open_id") => Some(("WindowError", "windows")),
+        // zstd is C code, built only with the system's parts.
+        let zstd = matches!(args.get(1), Some((_, crate::value::Value::Int(2, _))));
+        let answer = match (module, name) {
+            ("window", "open_id") => Answer::Unavailable("WindowError", "windows"),
             ("gpu", "screen_id" | "canvas_id" | "frame_id" | "texture_id" | "compressed_id") => {
-                Some(("GpuError", "GPU"))
+                Answer::Unavailable("GpuError", "GPU")
             }
             ("audio", "play_id" | "listen_id" | "voice_id" | "stream_id" | "record_id") => {
-                Some(("AudioError", "sound"))
+                Answer::Unavailable("AudioError", "sound")
             }
-            _ => None,
+            ("gpu", "devices_id") => Answer::Nothing,
+            ("gpu", _) => Answer::Stop("a GPU"),
+            ("window", _) | ("app", "dialog_id") => Answer::Stop("Window"),
+            ("input", _) => Answer::Stop("Input"),
+            ("audio", _) => Answer::Stop("Audio"),
+            ("process", _) => Answer::Stop("Process"),
+            ("system", _) => Answer::Stop("System"),
+            ("net", _) | ("ai", "count") => Answer::Stop("Net"),
+            ("fs", n) if n.starts_with("watch_") => Answer::Stop("file watching"),
+            ("compress", "encode_bytes" | "decode_bytes") if zstd => Answer::Stop("zstd"),
+            _ => return None,
         };
-        if let Some(answer) = unavailable {
-            return Some(Ok(answer));
-        }
-        let what = match (module, name) {
-            ("window" | "gpu", _) | ("app", "dialog_id") => Some("Window"),
-            ("input", _) => Some("Input"),
-            ("audio", _) => Some("Audio"),
-            ("process", _) => Some("Process"),
-            ("system", _) => Some("System"),
-            ("net", _) | ("ai", "count") => Some("Net"),
-            ("fs", n) if n.starts_with("watch_") => Some("file watching"),
-            _ => None,
-        };
-        if let Some(what) = what {
-            return Some(Err(what));
-        }
+        return Some(answer);
     }
-    (!cfg!(feature = "crypto") && module == "crypto").then_some(Err("std.crypto"))
+    None
 }
 
 impl<'a> Interp<'a> {
-    /// `module.name(…)` when this build leaves it out: its error, or the
-    /// run stopped at `span`. `Ok` when it runs.
-    pub(crate) fn refuse_left_out(
+    /// `module.name(args)` when this build leaves it out: what it gives,
+    /// or the run stopped at `span`. `None` when it runs.
+    pub(crate) fn left_out_call(
         &self,
         module: &str,
         name: &str,
+        args: &crate::calls::Args<'a>,
         span: Span,
-    ) -> Result<(), Flow<'a>> {
-        match left_out(module, name) {
-            None => Ok(()),
-            Some(Ok((error, thing))) => {
+    ) -> Option<crate::value::Eval<'a>> {
+        Some(match left_out(module, name, args)? {
+            Answer::Unavailable(error, thing) => {
                 let why =
                     format!("the playground has no {thing}: run this program with kavach run");
                 let reason = ("reason", self.str_value(&why));
@@ -82,8 +90,9 @@ impl<'a> Interp<'a> {
                     vec![reason],
                 )))
             }
-            Some(Err(what)) => Err(self.panic(refusal(&format!("use {what}")), span)),
-        }
+            Answer::Nothing => Ok(crate::value::Value::List(std::rc::Rc::new(Vec::new().into()))),
+            Answer::Stop(what) => Err(self.panic(refusal(&format!("use {what}")), span)),
+        })
     }
 
     /// A task, `spawn`, `parallel_map` or `on threads`, where there are
@@ -182,19 +191,29 @@ pub(crate) mod otlp_metrics {
     pub(crate) fn record(_: &str, _: &str, _: i64, _: &str, _: f64) {}
 }
 
-/// `kavach_runtime_gpu`'s checks, on a machine with no GPU.
+/// `kavach_runtime_gpu`'s checks, answered as on a machine with no GPU
+/// (spec 15.6): `gpu fn`s and `map`s run on the CPU, as they do there.
 #[cfg(not(feature = "system"))]
 pub(crate) mod gpu {
-    use super::refusal;
-
+    /// No `KAVACH_GPU` here: nothing to check.
     pub(crate) fn check_launch() -> Result<(), String> {
-        Err(refusal("use a GPU"))
+        Ok(())
     }
-    pub(crate) fn start(_: Option<usize>, _: &str, _: Option<&str>) -> Result<(), String> {
-        Err(refusal("use a GPU"))
+    pub(crate) fn start(highest: Option<usize>, place: &str, file: Option<&str>) -> Result<(), String> {
+        match (highest, file) {
+            (Some(n), _) => Err(format!(
+                "this program asks for GPU {n} ({place}), and this machine has none"
+            )),
+            (None, Some(text)) => Err(format!(
+                "[run] gpu = \"{text}\" asks for a GPU, and this machine has none"
+            )),
+            (None, None) => Ok(()),
+        }
     }
-    pub(crate) fn missing(_: i64) -> Option<String> {
-        Some(refusal("use a GPU"))
+    pub(crate) fn missing(n: i64) -> Option<String> {
+        Some(format!(
+            "there is no GPU {n}: this machine has 0, numbered from 0 (spec 15.6)"
+        ))
     }
     pub(crate) fn settle(_: std::time::Duration) -> bool {
         true

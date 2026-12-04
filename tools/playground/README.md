@@ -28,10 +28,14 @@ A call to one fails with the spec's `Unavailable` error where there is
 one (`window.open`, `gpu.canvas`, `audio.play`), or stops the run with
 `the playground can't use Net here: run this program with kavach run`;
 `spawn`, `parallel_map`, `on threads` and `time.after` stop it the same
-way. `std.random` and `std.crypto` are refused too, as `ring` needs a C
+way. It is a machine with no GPU: `gpu fn`s and `map`s run on the CPU,
+`gpu.devices()` is empty, and drawing is `Unavailable`. `std.random`,
+`std.crypto` and zstd are refused too, as `ring` and zstd need a C
 compiler for WebAssembly (a `random.seeded` block still works). `ask<T>`
-gives a generated answer, marked `[dry run]` on standard error. Files,
-the clock and `sleep` work through WASI, which the page's shim answers.
+reads its first model's request as `kavach run` does before sending it,
+failing as it would on a bad one, then gives a generated answer, marked
+`[dry run]` on standard error. Files, the clock and `sleep` work through
+WASI, which the page's shim answers.
 
 The docs site builds it for the browser and runs one fresh instance per
 check:

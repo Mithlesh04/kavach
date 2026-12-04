@@ -8,11 +8,18 @@
 //! `Side::translate`. Everything else is here: the key, where the call
 //! goes, sending, waits and retries, and the gates. Each try is sent on a
 //! helper thread; the program's side waits, so other tasks run meanwhile.
+//! Without the `sockets` feature (the playground, decision 0170) only
+//! `check` is here: a request read as `ask` reads it, never sent.
 
+#[cfg(feature = "sockets")]
 pub(crate) mod http;
 
-use kavach_runtime_core::agents::costs::{self, Price, Spend, Usage};
-use kavach_runtime_core::json::{self, Limits, Tree};
+#[cfg(feature = "sockets")]
+use kavach_runtime_core::agents::costs;
+use kavach_runtime_core::agents::costs::{Price, Spend, Usage};
+#[cfg(feature = "sockets")]
+use kavach_runtime_core::json::Limits;
+use kavach_runtime_core::json::{self, Tree};
 use std::time::{Duration, Instant};
 
 pub use wire::Failure;
@@ -114,6 +121,7 @@ pub struct Asked<V> {
 }
 
 /// `ask_once`, then what it took counted for the run (`ai.spent`).
+#[cfg(feature = "sockets")]
 pub fn ask<S: Side>(
     side: &mut S,
     models: &[Tree],
@@ -150,7 +158,36 @@ pub fn full_answer<V>(asked: &Asked<V>, model: &str) -> Tree {
     ])
 }
 
+/// The first model's request of an `ask`'s first try, as its provider
+/// writes it, read as `ask` reads it before sending: why it couldn't be
+/// sent (spec 8.4), or `None`. Never sent: for a build with no network,
+/// whose `ask` gives a generated answer (the playground, decision 0170).
+pub fn check<S: Side>(
+    side: &mut S,
+    prompt: &str,
+    schema: &Tree,
+) -> Result<Option<Failure>, S::Stop> {
+    let text = tried_text(prompt, schema, false);
+    let tried = Try {
+        prompt: &text,
+        schema,
+        strict: false,
+    };
+    let request = json::write(&Tree::Object(tried.input("request")), 0);
+    Ok(wire::Call::read(&side.translate(0, &request)?).err())
+}
+
+/// The prompt of an attempt: the type in it first; then, `strict`, held
+/// to it (decision 0057).
+fn tried_text(prompt: &str, schema: &Tree, strict: bool) -> String {
+    match strict {
+        true => prompt.to_string(),
+        false => format!("{prompt}\n\n{}", compact::instruction(schema)),
+    }
+}
+
 /// One try's `usage`, with model `req`'s price, added to `cost`.
+#[cfg(feature = "sockets")]
 fn count_cost(cost: &mut Result<Spend, String>, req: &Request, usage: &Usage) {
     let Ok(spend) = cost else {
         return;
@@ -168,6 +205,7 @@ fn count_cost(cost: &mut Result<Spend, String>, req: &Request, usage: &Usage) {
 /// Asks for a `T` with `prompt`, its JSON Schema `schema` (`wrapped`: the
 /// answer is `{"value": …}`), and the settings of each model, in the
 /// order they are tried (spec 8.4, *Fallbacks*).
+#[cfg(feature = "sockets")]
 fn ask_once<S: Side>(
     side: &mut S,
     models: &[Tree],
@@ -200,10 +238,7 @@ fn ask_once<S: Side>(
     for attempt in 0..=RETRIES {
         // The type in the prompt first; then held to it (0057).
         let strict = attempt > 0;
-        let text = match strict {
-            true => prompt.to_string(),
-            false => format!("{prompt}\n\n{}", compact::instruction(schema)),
-        };
+        let text = tried_text(prompt, schema, strict);
         let tried = Try {
             prompt: &text,
             schema,
@@ -252,6 +287,7 @@ fn ask_once<S: Side>(
 /// Where each model of an `ask` stands, from one attempt to the next:
 /// when it may be sent again, and whether it is left out for the rest of
 /// the call (spec 8.4, *Fallbacks*).
+#[cfg(feature = "sockets")]
 struct Turns {
     ready: Vec<Instant>,
     out: Vec<bool>,
@@ -281,6 +317,7 @@ impl Try<'_> {
     /// model hands the call to the next one at once; the waits start only
     /// when every model left is busy. When every model is left out, the
     /// last try's trouble.
+    #[cfg(feature = "sockets")]
     fn run<S: Side>(
         &self,
         side: &mut S,
@@ -348,6 +385,7 @@ impl Try<'_> {
 
     /// Sends model `i`'s request once, and reads the reply with its
     /// provider.
+    #[cfg(feature = "sockets")]
     fn send<S: Side>(
         &self,
         side: &mut S,
@@ -371,6 +409,7 @@ impl Try<'_> {
 
 /// Sends `sending` once, on a helper thread, and waits for what came
 /// back, letting other tasks run.
+#[cfg(feature = "sockets")]
 fn sent<S: Side>(side: &mut S, sending: &send::Sending) -> Result<send::Sent, S::Stop> {
     let pending = sending.start();
     let mut n = 0;
@@ -384,14 +423,20 @@ fn sent<S: Side>(side: &mut S, sending: &send::Sending) -> Result<send::Sent, S:
 }
 
 mod compact;
+#[cfg(feature = "sockets")]
 mod count;
+#[cfg(feature = "sockets")]
 mod gate;
+#[cfg(feature = "sockets")]
 mod google;
+#[cfg(feature = "sockets")]
 mod send;
+#[cfg(feature = "sockets")]
 mod sigv4;
 mod wire;
 
+#[cfg(feature = "sockets")]
 pub use count::{Counted, count};
 
-#[cfg(test)]
+#[cfg(all(test, feature = "sockets"))]
 mod tests;

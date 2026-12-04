@@ -41,21 +41,8 @@ impl Keys {
     }
 }
 
-/// Where a signature is good: the service and the region.
-#[derive(Clone, Debug, PartialEq)]
-pub(crate) struct Scope {
-    pub service: String,
-    pub region: String,
-}
-
-impl Scope {
-    /// Whether both are made of letters, digits and `-` (spec 8.4).
-    pub(crate) fn valid(&self) -> bool {
-        let ok =
-            |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
-        ok(&self.service) && ok(&self.region)
-    }
-}
+/// Where a signature is good, checked where a request is read.
+pub(crate) use super::wire::Scope;
 
 /// A request signed: each step, which only the tests read (they check
 /// each against AWS's suite), and the headers it gains.

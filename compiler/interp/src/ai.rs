@@ -18,9 +18,7 @@ use kavach_checker::Ty;
 use kavach_runtime_core::agents::costs::Price;
 use kavach_runtime_core::agents::{Asked, largest_ask};
 use kavach_runtime_core::json::{self, Tree};
-#[cfg(feature = "system")]
 use kavach_runtime_net::ai;
-#[cfg(feature = "system")]
 use std::time::Instant;
 
 impl<'a> Interp<'a> {
@@ -102,7 +100,10 @@ impl<'a> Interp<'a> {
             };
             // Which model a real run would use first, at no cost (spec 8.6).
             dry = Some(model.name.clone());
-            Ok(self.simulate(written, &shown))
+            match self.unsendable(&t, &prompt, &model, span)? {
+                Some(e) => Err(e),
+                None => Ok(self.simulate(written, &shown)),
+            }
         } else {
             let (result, asked) = self.ask_model(&t, &prompt, &model, span);
             used = Some(asked);
@@ -161,12 +162,7 @@ impl<'a> Interp<'a> {
             tokens: Some((0, 0)),
             ..Asked::default()
         };
-        // `ai.ask_full<T>`: `t` is `Asked<T>`, and the model answers a `T`.
-        let full = self.c.full_asks.contains(&(span.start, span.end));
-        let answer = match (full, t) {
-            (true, Ty::Adt(_, args)) => args.first().cloned().unwrap_or(Ty::Error),
-            _ => t.clone(),
-        };
+        let (full, answer) = self.answer_type(t, span);
         // Built where native code builds it (`kavach_driver::ask_schema`).
         let Some((schema, wrapped)) = kavach_driver::ask_schema(self.c, &answer) else {
             return (Err(self.panic(kavach_driver::NO_SCHEMA, span)), shown);
@@ -205,6 +201,50 @@ impl<'a> Interp<'a> {
             Err(f) => Err(self.ai_error(&f.tree(), span)),
         };
         (result, shown)
+    }
+
+    /// Whether `ai.ask_full<T>` was called at `span`, and the type the
+    /// model answers: `T`, where `t` is `Asked<T>`; else `t`.
+    fn answer_type(&self, t: &Ty, span: kavach_ast::Span) -> (bool, Ty) {
+        let full = self.c.full_asks.contains(&(span.start, span.end));
+        let answer = match (full, t) {
+            (true, Ty::Adt(_, args)) => args.first().cloned().unwrap_or(Ty::Error),
+            _ => t.clone(),
+        };
+        (full, answer)
+    }
+
+    /// Without the network (the playground, decision 0170), an `ask`
+    /// gives a generated answer; first its first model's request is read
+    /// as `kavach run` reads it before sending (spec 8.4): the `AiError`
+    /// it fails with, if any. `None` in a dry run or a generated test.
+    fn unsendable(
+        &mut self,
+        t: &Ty,
+        prompt: &str,
+        model: &kavach_driver::AiModel,
+        span: kavach_ast::Span,
+    ) -> Result<Option<Flow<'a>>, Flow<'a>> {
+        if crate::left_out::SYSTEM || self.dry_run || self.testing {
+            return Ok(None);
+        }
+        let (_, answer) = self.answer_type(t, span);
+        let Some((schema, _)) = kavach_driver::ask_schema(self.c, &answer) else {
+            return Err(self.panic(kavach_driver::NO_SCHEMA, span));
+        };
+        let Some(first) = model.in_turn().next() else {
+            return Ok(None);
+        };
+        let settings = self.c.priced_settings(first);
+        let wire = self.provider_wire(first, &settings, span)?;
+        let mut side = Asking {
+            i: self,
+            wires: vec![wire],
+            t: answer,
+            span,
+        };
+        let failed = ai::check(&mut side, prompt, &schema)?;
+        Ok(failed.map(|f| self.ai_error(&f.tree(), span)))
     }
 
     /// The function `std.ai`'s `wire` gives for `model`'s provider: what
@@ -274,7 +314,6 @@ impl<'a> Interp<'a> {
     }
 
     /// `AiError` from its JSON (spec 2.12).
-    #[cfg(feature = "system")]
     pub(crate) fn ai_error(&mut self, tree: &Tree, span: kavach_ast::Span) -> Flow<'a> {
         let ty = self
             .c
@@ -290,7 +329,6 @@ impl<'a> Interp<'a> {
 
 /// The interpreter's side of an `ask`, or of a count: the `wire`
 /// function of each model's provider, and the type its answer must have.
-#[cfg(feature = "system")]
 pub(crate) struct Asking<'i, 'a> {
     pub(crate) i: &'i mut Interp<'a>,
     pub(crate) wires: Vec<Value<'a>>,
@@ -298,7 +336,6 @@ pub(crate) struct Asking<'i, 'a> {
     pub(crate) span: kavach_ast::Span,
 }
 
-#[cfg(feature = "system")]
 impl<'a> ai::Side for Asking<'_, 'a> {
     type Value = Value<'a>;
     type Stop = Flow<'a>;

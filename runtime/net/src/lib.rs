@@ -10,10 +10,10 @@
 
 //!
 //! Without the `sockets` feature (the browser playground, decision 0170)
-//! only `random`'s and `crypto`'s parts are here, and without `crypto`
-//! only what needs no system generator.
+//! only `ai`'s check of a request, before it would be sent, and
+//! `random`'s and `crypto`'s parts are here; without `crypto`, only what
+//! needs no system generator.
 
-#[cfg(feature = "sockets")]
 pub mod ai;
 #[cfg(feature = "crypto")]
 pub mod crypto;

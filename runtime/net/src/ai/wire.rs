@@ -7,8 +7,13 @@
 //! with where its key goes, and of a `Reply`. And `AiError`, as the JSON
 //! each backend decodes into the program's value.
 
-use super::sigv4::Scope;
-use super::{Request, gate};
+// A build with no sockets (decision 0170) only reads a request, to check
+// it: the rest of what crosses is never used there.
+#![cfg_attr(not(feature = "sockets"), allow(dead_code))]
+
+use super::Request;
+#[cfg(feature = "sockets")]
+use super::gate;
 use kavach_runtime_core::agents::costs::Usage;
 use kavach_runtime_core::json::{self, Limits, Tree};
 use std::time::Duration;
@@ -71,6 +76,22 @@ impl Failure {
         };
         let fields = fields.into_iter().map(|(k, v)| (k.to_string(), v));
         Tree::Object(vec![(name.into(), Tree::Object(fields.collect()))])
+    }
+}
+
+/// Where a signature is good: the service and the region.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Scope {
+    pub service: String,
+    pub region: String,
+}
+
+impl Scope {
+    /// Whether both are made of letters, digits and `-` (spec 8.4).
+    pub(crate) fn valid(&self) -> bool {
+        let ok =
+            |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
+        ok(&self.service) && ok(&self.region)
     }
 }
 
@@ -273,6 +294,7 @@ impl Reply {
     /// isn't: not after an answer, after trouble a wait can't fix, nor
     /// after the `retries` (spec 8.4). The provider's own hint comes
     /// first, up to the `timeout`.
+    #[cfg(feature = "sockets")]
     pub(crate) fn wait(&self, k: usize, req: &Request) -> Option<Duration> {
         let Reply::Problem(kind, _, hint) = self else {
             return None;
