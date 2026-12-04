@@ -26,7 +26,10 @@ fn in_main(p: &Program, test: impl Fn(&Expr) -> bool) -> bool {
 /// Checks `sped_up` holds for `src` with only the speedup `name` on, and
 /// not with every optional pass and speedup off.
 fn switches(name: &str, src: &str, sped_up: impl Fn(&Program) -> bool) {
-    assert!(sped_up(&lowered(src, &format!("none,+{name}"))), "{name} on");
+    assert!(
+        sped_up(&lowered(src, &format!("none,+{name}"))),
+        "{name} on"
+    );
     assert!(!sped_up(&lowered(src, "none")), "{name} off");
 }
 
@@ -47,7 +50,10 @@ fn lambdas_in_list_and_set_methods_are_called_when_off() {
         main_of("    print([1, 2].map(x => x + 1))"),
         main_of("    print([\"ab\", \"abcd\"].filter(.len() > 3))"),
         main_of("    print(Set.of(3, 1).any(n => n > 2))"),
-        format!("{failing}{}", main_of("    print([1, 9].map(x => try price(x) + 1) catch _ => [])")),
+        format!(
+            "{failing}{}",
+            main_of("    print([1, 9].map(x => try price(x) + 1) catch _ => [])")
+        ),
         format!("{named}{}", main_of("    print([1, 2].map(double))")),
     ] {
         switches("lambdas", &src, inlined);
@@ -97,6 +103,9 @@ fn a_list_added_to_a_variable_is_joined_and_put_back_when_off() {
     let src = main_of("    let xs = [1]\n    xs += [2, 3]\n    print(xs)");
     // Off, `xs = xs + [2, 3]`: the joined list, a block, is put back.
     switches("extend", &src, |p| {
-        !in_main(p, |e| matches!(&e.kind, ExprKind::Assign(_, v) if matches!(v.kind, ExprKind::Block(_))))
+        !in_main(
+            p,
+            |e| matches!(&e.kind, ExprKind::Assign(_, v) if matches!(v.kind, ExprKind::Block(_))),
+        )
     });
 }
