@@ -50,6 +50,18 @@ export const windowDoc: LessonDoc = {
       </P>
       <H2>Every function and method</H2>
       <ModuleTable file={FILE} number="14.22" first="Function or method" />
+      <P>
+        <C>win.title()</C> gives the title the program last set, or the one the window opened with. Like{" "}
+        <Link href="/docs/standard-library/windows/windows-for-applications/#pointer-shapes"><C>win.cursor()</C></Link>,
+        it gives what the program set, not what the system shows. So it gives the same under a test&apos;s{" "}
+        <Link href="/docs/errors/testing/windows-in-tests/">fake window</Link>, and after <C>close()</C>. Every copy of the window
+        sees the same title:
+      </P>
+      <SpecCode file={FILE} number="14.22" text={'win.set_title("notes.txt'} />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/window/window.kav" line={197} symbol="title" />
+        <SrcRef file="tests/conformance/14-standard-library/window-title-and-cursor-read-what-was-set.kav" label="title and cursor, tested" />
+      </div>
       <H2>Events</H2>
       <P>
         <C>Event</C> is a union. The variants from <C>Key</C> on come only after <C>listen_input()</C>, which
@@ -116,8 +128,8 @@ export const windowDoc: LessonDoc = {
         <SrcRef file={`docs/spec/${TEXT}`} label="spec 14.22.2 · text input" />
         <SrcRef file="tests/conformance/14-standard-library/windows-open-or-say-why.kav" label="open, tested" />
         <SrcRef file="tests/conformance/14-standard-library/window-input-needs-input.kav" label="Input, tested" />
-        <SrcRef file="stdlib/window/window.kav" line={187} symbol="set_text_input" />
-        <SrcRef file="stdlib/window/window.kav" line={205} symbol="wake" />
+        <SrcRef file="stdlib/window/window.kav" line={208} symbol="set_text_input" />
+        <SrcRef file="stdlib/window/window.kav" line={226} symbol="wake" />
         <SrcRef file="docs/decisions/0104-windows-through-winit.md" label="decision 0104" />
       </div>
     </>

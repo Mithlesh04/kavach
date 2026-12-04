@@ -52,6 +52,7 @@ export const windowsInTestsDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>set_size</C> keeps the size within the window&apos;s smallest and largest, and a <C>Resized</C> follows. <C>set_position</C> gives a <C>Moved</C>, and <C>wake()</C> a <C>Woken</C>.</li>
         <li><C>set_fullscreen(true)</C> gives the monitor&apos;s size, and <C>false</C> the size before.</li>
+        <li><C>win.title()</C> and <C>win.cursor()</C> give what the program last set, as on a real window.</li>
         <li>There is one monitor: <C>Monitor(name: &quot;Fake&quot;, x: 0, y: 0, width: 1920, height: 1080, scale: 1.0, main: true)</C>. The window&apos;s scale is 1.</li>
         <li><C>handle()</C> gives <C>system: &quot;&quot;</C>: there is no real window to hand to native code.</li>
         <li>The system&apos;s <Link href="/docs/standard-library/desktop-apps/#dialogs">dialogs</Link> show nothing: the person cancels, so they give <C>none</C>, or <C>false</C> for <C>confirm</C>.</li>
@@ -61,6 +62,7 @@ export const windowsInTestsDoc: LessonDoc = {
         <SrcRef file={FAKE} line={20} symbol="MONITOR" label="the fake monitor" />
         <SrcRef file="compiler/interp/src/std_app.rs" line={31} symbol="dialog_id" label="dialogs cancel" />
         <SrcRef file={`${TESTS}/window-fake-reads-back-settings.kav`} label="settings, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/window-title-and-cursor-read-what-was-set.kav" label="title and cursor, tested" />
         <SrcRef file={`${TESTS}/window-fake-shows-nothing.kav`} label="no window, tested" />
         <SrcRef file="tests/conformance/14-standard-library/app-dialogs-are-cancelled-under-test.kav" label="dialogs, tested" />
       </div>

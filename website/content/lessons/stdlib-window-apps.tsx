@@ -74,8 +74,8 @@ export const windowAppsDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.22.3 · size and position" />
-        <SrcRef file={STD} line={232} symbol="open" />
-        <SrcRef file={STD} line={110} symbol="position" />
+        <SrcRef file={STD} line={253} symbol="open" />
+        <SrcRef file={STD} line={119} symbol="position" />
         <SrcRef file={`${RT}/settings.rs`} line={129} symbol="apply" />
         <SrcRef file={`${TESTS}/window-size-and-position-can-change.kav`} label="sizes, tested" />
         <SrcRef file={`${TESTS}/window-open-settings-are-named-and-typed.kav`} label="named settings, tested" />
@@ -101,9 +101,9 @@ export const windowAppsDoc: LessonDoc = {
       <P>Moving a window is a change to the window, so it needs <C>Window</C>; <C>Input</C>, which reads the button press, doesn&apos;t cover it.</P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.22.3 · borderless windows" />
-        <SrcRef file={STD} line={31} symbol="Edge" />
-        <SrcRef file={STD} line={155} symbol="start_drag" />
-        <SrcRef file={STD} line={161} symbol="start_resize" />
+        <SrcRef file={STD} line={36} symbol="Edge" />
+        <SrcRef file={STD} line={164} symbol="start_drag" />
+        <SrcRef file={STD} line={170} symbol="start_resize" />
         <SrcRef file={`${RT}/settings.rs`} line={194} symbol="edge" />
         <SrcRef file={`${TESTS}/window-borderless-windows-can-get-a-border-back.kav`} label="borderless, tested" />
         <SrcRef file={`${TESTS}/window-edges-name-sides-and-corners.kav`} label="Edge, tested" />
@@ -113,7 +113,8 @@ export const windowAppsDoc: LessonDoc = {
       <P>
         <C>win.set_cursor(cursor)</C> sets the pointer&apos;s shape while it is over the window: an I-beam over text, a
         hand over a link, arrows on an edge that resizes. A window starts with <C>Default</C> and keeps a shape until it
-        is set again. <C>Cursor</C> is a union, named as CSS names its cursors:
+        is set again. <C>win.cursor()</C> gives the shape last set, <C>Default</C> at first. <C>Cursor</C> is a union,
+        named as CSS names its cursors:
       </P>
       <ModuleTable file={FILE} number="14.22.3" first="`Cursor`" heading="Pointer shapes" />
       <ul className={list}>
@@ -124,8 +125,9 @@ export const windowAppsDoc: LessonDoc = {
       <Ex name="window/cursor.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.22.3 · pointer shapes" />
-        <SrcRef file={STD} line={35} symbol="Cursor" />
-        <SrcRef file={STD} line={166} symbol="set_cursor" />
+        <SrcRef file={STD} line={40} symbol="Cursor" />
+        <SrcRef file={STD} line={175} symbol="set_cursor" />
+        <SrcRef file={STD} line={181} symbol="cursor" />
         <SrcRef file={`${RT}/settings.rs`} line={183} symbol="cursor" />
         <SrcRef file={`${TESTS}/window-cursor-shapes-are-named-as-in-css.kav`} label="Cursor, tested" />
         <SrcRef file={`${TESTS}/window-pointer-shape-changes-over-a-window.kav`} label="set_cursor, tested" />
@@ -148,7 +150,7 @@ export const windowAppsDoc: LessonDoc = {
       <Ex name="window/monitors.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.22.3 · monitors" />
-        <SrcRef file={STD} line={249} symbol="monitors" />
+        <SrcRef file={STD} line={270} symbol="monitors" />
         <SrcRef file={`${RT}/monitors.rs`} line={21} symbol="read" />
         <SrcRef file={`${TESTS}/window-monitors-are-listed-main-first.kav`} label="main first, tested" />
         <SrcRef file={`${TESTS}/window-monitors-need-window.kav`} label="needs Window, tested" />
@@ -169,7 +171,7 @@ export const windowAppsDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.22.3 · dropped files" />
-        <SrcRef file={STD} line={28} symbol="FileDropped" />
+        <SrcRef file={STD} line={33} symbol="FileDropped" />
         <SrcRef file={`${RT}/events.rs`} line={205} symbol="DroppedFile" />
         <SrcRef file={`${TESTS}/window-dropped-files-are-events.kav`} label="drops, tested" />
       </div>
@@ -208,7 +210,7 @@ export const windowAppsDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.22.3 · the native handle" />
-        <SrcRef file={STD} line={210} symbol="handle" />
+        <SrcRef file={STD} line={231} symbol="handle" />
         <SrcRef file={`${RT}/settings.rs`} line={261} symbol="handle_of" />
         <SrcRef file={`${TESTS}/window-native-handle-names-its-system.kav`} label="handle, tested" />
       </div>
