@@ -34,13 +34,13 @@ impl Checker<'_> {
         if op == BinaryOp::RangeInclusive {
             self.error(
                 span,
-                Code::Check,
+                Code::WrongPlace,
                 "`..=infinity` has no last number to include: write `..infinity`, counted by a `for` (spec 1.8)",
             );
         } else if self.endless_head.take() != Some(r.span.start) {
             self.error(
                 span,
-                Code::Check,
+                Code::WrongPlace,
                 "a range that never ends is counted only by a `for` on one core, as in `for i in 0..infinity`, since anything else would make an endless list: give it an end, as in `0..n`, or number a list's items with `enumerate()` (spec 1.8)",
             );
         }
