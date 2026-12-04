@@ -34,15 +34,23 @@ pub fn crash_reports(folder: String) ! AppError uses Fs.write {
     try app.crash_id(folder)
 }
 
-/// The file the person chose to open, or `none`.
-pub fn open_file(title: String) -> String? uses Window {
-    chosen(app.dialog_id(0, title, ""))
+/// A kind of file the open and save dialogs offer: its name and its
+/// extensions, without the dot.
+pub type Filter {
+    pub name: String
+    pub extensions: [String]
+}
+
+/// The file the person chose to open, or `none`. With `filters`, only
+/// files of the chosen one are shown.
+pub fn open_file(title: String, filters: [Filter] = []) -> String? uses Window {
+    chosen(app.dialog_id(0, title, asked("", filters)))
 }
 
 /// Where the person chose to save, starting from the file name `name`,
-/// or `none`.
-pub fn save_file(title: String, name: String) -> String? uses Window {
-    chosen(app.dialog_id(1, title, name))
+/// or `none`. With `filters`, only files of the chosen one are shown.
+pub fn save_file(title: String, name: String, filters: [Filter] = []) -> String? uses Window {
+    chosen(app.dialog_id(1, title, asked(name, filters)))
 }
 
 /// The folder the person chose, or `none`.
@@ -58,6 +66,15 @@ pub fn message(title: String, text: String) uses Window {
 /// Asks `text` with Yes and No buttons: whether the person chose Yes.
 pub fn confirm(title: String, text: String) -> Bool uses Window {
     app.dialog_id(4, title, text) == "yes"
+}
+
+/// The text a file dialog is given: the file name to start from, then a
+/// line for each filter, its name and extensions split by tabs.
+fn asked(name: String, filters: [Filter]) -> String
+    example asked("a.txt", []) == "a.txt"
+    example asked("", [Filter(name: "Images", extensions: ["png", "jpg"])]) == "\nImages\tpng\tjpg"
+{
+    name + filters.map(f => "\n" + f.name + "\t" + f.extensions.join("\t")).join("")
 }
 
 /// A path the dialog gave, or `none` for nothing chosen.

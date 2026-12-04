@@ -1,0 +1,14 @@
+// Rule: The open and save dialogs take file type filters, `Filter(name:, extensions:)`, as a named argument; with none they show every file.
+// Spec: 14.30
+// expect test pass
+
+use std.app
+
+/// The photo the person chose: under test, the person cancels.
+fn photo(title: String) -> String? uses Window
+    ensure result == none
+{
+    const images = Filter(name: "Images", extensions: ["png", "jpg"])
+    const text = Filter(name: "Text", extensions: ["txt"])
+    app.open_file(title, filters: [images, text]) ?? app.save_file(title, "photo.png", filters: [images]) ?? app.open_file(title)
+}

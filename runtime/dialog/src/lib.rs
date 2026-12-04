@@ -19,22 +19,23 @@ pub const FOLDER: i64 = 2;
 pub const MESSAGE: i64 = 3;
 pub const CONFIRM: i64 = 4;
 
-/// Shows dialog `which` with `title` and `text` (a file name to start
-/// from for `SAVE`, the words for `MESSAGE` and `CONFIRM`): the path
-/// chosen, `"yes"` for a confirmed question, or `""` for none.
+/// Shows dialog `which` with `title` and `text`: the words for `MESSAGE`
+/// and `CONFIRM`; for `OPEN` and `SAVE`, the file name to start from, then
+/// a line for each filter (see `filters`). Gives the path chosen, `"yes"`
+/// for a confirmed question, or `""` for none.
 pub fn show(which: i64, title: &str, text: &str) -> String {
     let path = |p: Option<std::path::PathBuf>| {
         p.map(|p| p.to_string_lossy().into_owned())
             .unwrap_or_default()
     };
+    let (name, kinds) = filters(text);
+    let mut files = FileDialog::new().set_title(title);
+    for (kind, extensions) in kinds {
+        files = files.add_filter(kind, &extensions);
+    }
     match which {
-        OPEN => path(FileDialog::new().set_title(title).pick_file()),
-        SAVE => path(
-            FileDialog::new()
-                .set_title(title)
-                .set_file_name(text)
-                .save_file(),
-        ),
+        OPEN => path(files.pick_file()),
+        SAVE => path(files.set_file_name(name).save_file()),
         FOLDER => path(FileDialog::new().set_title(title).pick_folder()),
         MESSAGE => {
             MessageDialog::new()
@@ -57,6 +58,26 @@ pub fn show(which: i64, title: &str, text: &str) -> String {
     }
 }
 
+/// A file dialog's text read back: the file name on the first line, and
+/// each line after it a filter's name and extensions, split by tabs. A
+/// leading dot on an extension is dropped.
+fn filters(text: &str) -> (&str, Vec<(&str, Vec<&str>)>) {
+    let mut lines = text.split('\n');
+    let name = lines.next().unwrap_or_default();
+    let kinds = lines
+        .map(|line| {
+            let mut parts = line.split('\t');
+            let kind = parts.next().unwrap_or_default();
+            let extensions = parts
+                .map(|e| e.trim_start_matches('.'))
+                .filter(|e| !e.is_empty())
+                .collect();
+            (kind, extensions)
+        })
+        .collect();
+    (name, kinds)
+}
+
 /// `"yes"` for a Yes, `""` for anything else.
 fn yes(answer: &MessageDialogResult) -> &'static str {
     match answer {
@@ -67,8 +88,26 @@ fn yes(answer: &MessageDialogResult) -> &'static str {
 
 #[cfg(test)]
 mod tests {
-    use super::yes;
+    use super::{filters, yes};
     use rfd::MessageDialogResult;
+
+    /// The text `std.app` writes is read back as it was asked: the file
+    /// name, then each filter in order.
+    #[test]
+    fn reads_the_name_and_filters() {
+        let cases: [(&str, (&str, Vec<(&str, Vec<&str>)>)); 4] = [
+            ("", ("", vec![])),
+            ("a.txt", ("a.txt", vec![])),
+            (
+                "\nImages\tpng\t.jpg\nText\ttxt",
+                ("", vec![("Images", vec!["png", "jpg"]), ("Text", vec!["txt"])]),
+            ),
+            ("b.png\nAny\t", ("b.png", vec![("Any", vec![])])),
+        ];
+        for (text, want) in cases {
+            assert_eq!(filters(text), want, "{text:?}");
+        }
+    }
 
     /// Only Yes is a yes: a closed dialog, No and Cancel are no.
     #[test]

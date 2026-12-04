@@ -50,11 +50,18 @@ A built program finds them by walking its stack with the system's unwinder and a
 
 | Function | Gives |
 |---|---|
-| `app.open_file(title) -> String?` | The file the person chose, or `none` when they cancelled |
-| `app.save_file(title, name) -> String?` | Where the person chose to save, starting from the file name `name`, or `none` |
+| `app.open_file(title, filters: [Filter] = []) -> String?` | The file the person chose, or `none` when they cancelled |
+| `app.save_file(title, name, filters: [Filter] = []) -> String?` | Where the person chose to save, starting from the file name `name`, or `none` |
 | `app.pick_folder(title) -> String?` | The folder the person chose, or `none` |
 | `app.message(title, text)` | Shows `text` with an OK button |
 | `app.confirm(title, text) -> Bool` | Asks `text` with Yes and No buttons: whether they chose Yes |
+
+**File types.** A `Filter(name: String, extensions: [String])` names a kind of file and its extensions, without the dot: `Filter(name: "Images", extensions: ["png", "jpg"])`. Given filters, the open and save dialogs list them in order, the first chosen at first, and show only the files of the chosen one. With none, they show every file.
+
+```kavach
+const images = Filter(name: "Images", extensions: ["png", "jpg"])
+const photo = app.open_file("Choose a photo", filters: [images])
+```
 
 - `AppError` is `Unavailable(reason: String)`: the system gives no such folder (no home folder, as for some services), or it can't be made.
 - A dialog gives a path the person chose; reading or writing it still needs `Fs` (8.1).
@@ -65,5 +72,4 @@ A built program finds them by walking its stack with the system's unwinder and a
 ## Open questions
 
 - The line of each call in the list, which needs line tables (debug info) in built programs.
-- File type filters in `open_file`.
 - The program's name in a crash report is its main file's name, as the usage of `cli.parse` gives it (a maintainer chose this, 2026-11-29), so a project's report says `main`. Still open: whether a project's report names its package (10.4) instead, which would say more.
