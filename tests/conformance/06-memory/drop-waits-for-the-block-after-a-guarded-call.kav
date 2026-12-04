@@ -1,0 +1,67 @@
+// Rule: A `Drop` value given by a capability call in an agent lives to the end of the caller's block, as any value does, whether the implementation can fail or not, and with or without an `inout` parameter.
+// Spec: 6.1, 8.8, 3.9
+// expect output: a b2 c3, 3 lines
+// expect output: then none, 3 lines
+// expect output: drop none
+// expect output: drop c3
+// expect output: drop b2
+// expect output: drop a
+// expect output: end
+
+type LogError = Full | Denied(reason: String)
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+capability Log {
+    fn write(text: String) -> Guard ! LogError
+    fn add(inout lines: [String], text: String) -> Guard ! LogError
+    fn push(inout lines: [String], text: String) -> Guard ! LogError
+}
+
+type MemoryLog: Log {
+    fn write(self, text: String) -> Guard {
+        Guard(name: text)
+    }
+
+    fn add(self, inout lines: [String], text: String) -> Guard {
+        lines.push(text)
+        Guard(name: `{text}{lines.len()}`)
+    }
+
+    fn push(self, inout lines: [String], text: String) -> Guard ! LogError {
+        lines.push(text)
+        if lines.len() > 3 {
+            fail LogError.Full
+        }
+        Guard(name: `{text}{lines.len()}`)
+    }
+}
+
+agent Writer {
+    can Log.write
+    can Log.add
+    can Log.push
+    can Console
+
+    on run() -> String ! LogError {
+        let lines = ["x"]
+        const a = try Log.write("a")
+        const b = try Log.add(lines, "b")
+        const c = try Log.push(lines, "c")
+        print(`{a.name} {b.name} {c.name}, {lines.len()} lines`)
+        const d = Log.push(lines, "d") catch _ => Guard(name: "none")
+        print(`then {d.name}, {lines.len()} lines`)
+        "end"
+    }
+}
+
+fn main() ! Error {
+    const bot = Writer.start(Log: MemoryLog())
+    print(try bot.run())
+}

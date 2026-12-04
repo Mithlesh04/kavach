@@ -193,41 +193,68 @@ impl<'a> Lowerer<'a> {
             .collect())
     }
 
-    /// Calls implementation `fid` with `values`: its value goes into
-    /// `value`, its error into `error`, and when it succeeds its `inout`
-    /// values go back into the locals `inout` (spec 3.9).
+    /// Calls implementation `fid` (giving `ret`) with `values`: the block
+    /// gives its value, its error goes into `error`, and when it succeeds
+    /// its `inout` values go back into the locals `inout` (spec 3.9). When
+    /// it fails, the block gives a zero in its value's place.
+    ///
+    /// The caller gives the block's value its `let`, not this block: a
+    /// `Drop` value lives to the end of the block that holds it (spec
+    /// 6.1), so one given its `let` here was dropped here, before its use.
     pub(crate) fn impl_call(
         &mut self,
         fid: FuncId,
         values: Vec<ir::Expr>,
-        (value, error): (ir::Local, ir::Local),
+        (ret, error): (Type, ir::Local),
         inout: &[ir::Local],
         line: u32,
-    ) -> Vec<Stmt> {
-        let ret = self.locals[value as usize];
+    ) -> Block {
         let fails = self.decl_of(fid).errors.is_some();
-        let run = |value: ir::Local, call: ir::Expr| match fails {
-            true => Stmt::LetResult { value, error, call },
-            false => Stmt::Let(value, call),
-        };
-        if inout.is_empty() {
-            return vec![run(value, expr(K::Call(fid, values), ret, line))];
-        }
         let types: Vec<Type> = inout.iter().map(|l| self.locals[*l as usize]).collect();
-        let tuple = self.inout_tuple(ret, &types, fails);
+        let tuple = match inout.is_empty() {
+            true => ret,
+            false => self.inout_tuple(ret, &types, fails),
+        };
+        let call = expr(K::Call(fid, values), tuple, line);
+        let unit = ret == Type::Unit;
+        let give = |stmts, value| gives(unit, stmts, value);
+        if !fails && inout.is_empty() {
+            return give(Vec::new(), Some(call));
+        }
         let held = self.new_local(tuple);
-        let (own, parts) = self.inout_parts(held, tuple, ret, &types, line);
+        let stmts = vec![match fails {
+            true => Stmt::LetResult {
+                value: held,
+                error,
+                call,
+            },
+            false => Stmt::Let(held, call),
+        }];
+        let (own, parts) = match inout.is_empty() {
+            true => ((!unit).then(|| self.local_expr(held, line)), Vec::new()),
+            false => self.inout_parts(held, tuple, ret, &types, line),
+        };
         let set = |l: &ir::Local, p: ir::Expr| {
             Stmt::Expr(expr(K::Assign(*l, Box::new(p)), Type::Unit, line))
         };
-        let mut back: Vec<Stmt> = inout.iter().zip(parts).map(|(l, p)| set(l, p)).collect();
-        back.extend(own.map(|o| Stmt::Let(value, o)));
-        let mut stmts = vec![run(held, expr(K::Call(fid, values), tuple, line))];
-        match fails {
-            true => stmts.push(when(self.succeeded(error, line), back, line)),
-            false => stmts.extend(back),
+        let back: Vec<Stmt> = inout.iter().zip(parts).map(|(l, p)| set(l, p)).collect();
+        if !fails {
+            return give([stmts, back].concat(), own);
         }
-        stmts
+        let zero = (!unit).then(|| Box::new(self.zero_of(ret, line)));
+        let pick = expr(
+            K::If(
+                Box::new(self.succeeded(error, line)),
+                give(back, own),
+                Block {
+                    stmts: Vec::new(),
+                    value: zero,
+                },
+            ),
+            ret,
+            line,
+        );
+        give(stmts, Some(pick))
     }
 
     /// A capability method's return and error types.
@@ -261,5 +288,20 @@ impl<'a> Lowerer<'a> {
             err,
             line,
         ))
+    }
+}
+
+/// A block of `stmts` giving `value`; when that has no type (`unit`), the
+/// value runs as its last statement instead.
+pub(crate) fn gives(unit: bool, mut stmts: Vec<Stmt>, value: Option<ir::Expr>) -> Block {
+    match unit {
+        true => {
+            stmts.extend(value.map(Stmt::Expr));
+            Block { stmts, value: None }
+        }
+        false => Block {
+            stmts,
+            value: value.map(Box::new),
+        },
     }
 }

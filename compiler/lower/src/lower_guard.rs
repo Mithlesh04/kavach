@@ -11,6 +11,7 @@
 
 use crate::lower::{Lowered, Lowerer, Owner};
 use crate::lower_agents::{Called, expr, int, not, rt, target_of, when};
+use crate::lower_dispatch::gives;
 use kavach_ast::{self as ast, AgentMember};
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type};
@@ -339,6 +340,11 @@ impl<'a> Lowerer<'a> {
             slot_ty,
             line,
         );
+        // The chain gives the call's value, and its `let` is here, outside
+        // the chain: in it, a `Drop` value would end with its branch.
+        let (value, error) = at;
+        let ret = self.locals[value as usize];
+        let unit = ret == Type::Unit;
         let mut chain: Option<Block> = None;
         for (k, def) in impls.iter().enumerate().rev() {
             let Some(&fid) = self.method_ids.get(&(Owner::Adt(*def), method.to_string())) else {
@@ -348,10 +354,7 @@ impl<'a> Lowerer<'a> {
             let it = expr(K::GetField(Box::new(slot.clone()), 0), it_ty, line);
             let mut values = vec![it];
             values.extend(named.iter().map(|(_, l)| self.local_expr(*l, line)));
-            let this = Block {
-                stmts: self.impl_call(fid, values, at, inout, line),
-                value: None,
-            };
+            let this = self.impl_call(fid, values, (ret, error), inout, line);
             chain = Some(match chain {
                 None => this,
                 Some(rest) => {
@@ -360,19 +363,16 @@ impl<'a> Lowerer<'a> {
                         Type::Bool,
                         line,
                     );
-                    let choice = expr(K::If(Box::new(is_k), this, rest), Type::Unit, line);
-                    Block {
-                        stmts: vec![Stmt::Expr(choice)],
-                        value: None,
-                    }
+                    let choice = expr(K::If(Box::new(is_k), this, rest), ret, line);
+                    gives(unit, Vec::new(), Some(choice))
                 }
             });
         }
-        Ok(Stmt::Expr(expr(
-            K::Block(chain.unwrap_or_default()),
-            Type::Unit,
-            line,
-        )))
+        let chain = expr(K::Block(chain.unwrap_or_default()), ret, line);
+        Ok(match unit {
+            true => Stmt::Expr(chain),
+            false => Stmt::Let(value, chain),
+        })
     }
 
     /// Binds the parameters a rule names (as the resolver defined them) to
