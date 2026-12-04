@@ -248,7 +248,9 @@ impl Checker<'_> {
             ("gpu", _) => self.draw_signature(name)?,
             ("log", _) => self.log_signature(name)?,
             ("fs", n)
-                if n.starts_with("writer_") || n.starts_with("watch_") || n.starts_with("reader_") =>
+                if n.starts_with("writer_")
+                    || n.starts_with("watch_")
+                    || n.starts_with("reader_") =>
             {
                 self.writer_signature(name)?
             }
