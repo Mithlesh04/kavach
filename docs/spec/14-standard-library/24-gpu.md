@@ -193,10 +193,30 @@ gpu = "low-power"
 
 `low-power` (or `KAVACH_GPU=low-power` for one run) makes the best integrated GPU the program's GPU, or leaves the system's choice on a machine with none. It is a setting of the program, not an argument of `gpu.screen`: a program's screens, canvases, textures and pipelines all live on one GPU, and a texture made on one GPU can't be drawn on another.
 
+## 14.24.4 Pipelines kept between runs
+
+*Not built yet; waits for a maintainer's review of [decision 0174](../../decisions/0174-gpu-pipeline-cache-on-disk.md).*
+
+The GPU's driver turns each pipeline into the GPU's own machine code when it is made. A program's second start needn't do that again: the driver's **pipeline cache** is saved when the program ends and read when it opens the GPU. Nothing in the program changes:
+
+```kavach
+// shop.kav: the first start compiles this pipeline; the next one
+// makes it from the cache saved in shop's cache folder.
+const flat = gpu.pipeline(corner, paint)
+```
+
+- The file is in the program's cache folder, as `app.cache_dir(name)` gives it (14.30), with `name` the main file's name: `gpu/` and a name for the GPU in it, so each GPU keeps its own. The system may clear it; the next start compiles again.
+- Only GPUs drawn through Vulkan have such a cache. On others, no file is read or written, and pipelines are compiled at each start, as before.
+- A file that is damaged, cut short, or made by another GPU, another driver or another version of Kavach is not used: the program compiles its pipelines as on a first start, and saves a new file at its end.
+- It is written only when it changed, and so that a program reading it never sees half a file. A file that can't be written is let go.
+- `KAVACH_PAR_LOG=1` notes a pipeline compiled while a frame is drawn, as a form compiled at its first draw is (14.24.1): `kavach: pipeline 3 was compiled during a frame (Bgra8UnormSrgb, 4 samples, mask Inside); the frame waited for it`. A game makes such a form ahead by drawing it once before its first frame.
+- Under `kavach test`, nothing is read or written.
+
 ## Open questions
 
 - For a maintainer's review (14.24.1): a frame's clip, blending and mask are state the draws after them follow, not arguments of each draw, so `frame.draw` keeps its shape. The mask is one mark a pixel, not nested masks. A canvas needs `Window`, as `gpu.texture` does, though it opens no window. Pipelines' other forms are compiled at their first draw, not ahead.
-- Compiling pipelines when the program is built (`kavach build`), kept with it, so no shader compiles while a game runs (decision 0106's next stage).
+- Compiling pipelines when the program is built (`kavach build`), kept with it, so no shader compiles while a game runs (decision 0106's next stage). The machine code depends on the player's driver, so the driver's cache is kept after the first run instead (14.24.4); checking every shader at `kavach build` still waits (it needs `naga` as a direct dependency, a decision record).
+- **For a maintainer's review** ([decision 0174](../../decisions/0174-gpu-pipeline-cache-on-disk.md)): the pipeline cache in each program's own cache folder rather than one folder for every Kavach program, and the second `unsafe` call in `runtime/gpu` it needs.
 - Samplers that repeat at the edges, and mipmaps made from `gpu.texture`'s pixels. GPU timers are in the trace (14.12).
 - KTX2 files supercompressed with Basis Universal (ETC1S, UASTC), which a GPU of any kind can read once they are turned into its blocks. Zstandard is read (14.24).
 - Reading image files into textures: left to packages, which give `gpu.texture` the pixels.
