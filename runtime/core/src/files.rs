@@ -51,6 +51,11 @@ pub fn write_durably(path: &str, data: &[u8]) -> std::io::Result<()> {
 /// temporary file, so a full disk leaves nothing behind. Its name is
 /// the program's and a count, so two tasks never share one.
 fn through_temp(target: &std::path::Path, data: &[u8], durable: bool) -> std::io::Result<()> {
+    // WASI has no process numbers (`std::process::id` panics) and no file
+    // locks. There only the browser playground runs, one program writing
+    // into a folder in memory no other program sees (decision 0170): its
+    // temporary files are named for process 0, never locked or swept.
+    #[cfg(not(target_os = "wasi"))]
     sweep_once(target);
     // Another program's sweep can take the temporary file in the moment
     // before it is locked or after it is let go: the rename then finds
@@ -73,10 +78,11 @@ fn write_and_rename(target: &std::path::Path, data: &[u8], durable: bool) -> std
         .file_name()
         .map_or("file".into(), |n| n.to_string_lossy().to_string());
     let n = COUNT.fetch_add(1, Ordering::Relaxed);
-    let temp = target.with_file_name(format!(".{name}.kavach-{}-{n}.tmp", std::process::id()));
+    let temp = target.with_file_name(format!(".{name}.kavach-{}-{n}.tmp", process_id()));
     std::fs::File::create(&temp)
         .and_then(|mut file| {
             // Held until the file is complete, so a sweep leaves it alone.
+            #[cfg(not(target_os = "wasi"))]
             file.lock()?;
             file.write_all(data)?;
             if durable {
@@ -97,10 +103,20 @@ fn write_and_rename(target: &std::path::Path, data: &[u8], durable: bool) -> std
     }
 }
 
+/// This program's number, in its temporary files' names: 0 on WASI,
+/// which has none (`through_temp`).
+fn process_id() -> u32 {
+    #[cfg(target_os = "wasi")]
+    return 0;
+    #[cfg(not(target_os = "wasi"))]
+    std::process::id()
+}
+
 /// Removes, at the first whole-file write into a folder in a run, the
 /// temporary files that writes cut short left there (spec 14.3): those
 /// of other programs that nobody holds locked. This program's own are
 /// writes in progress. A failure only leaves a file where it was.
+#[cfg(not(target_os = "wasi"))]
 fn sweep_once(target: &std::path::Path) {
     use std::collections::HashSet;
     use std::sync::Mutex;
@@ -136,6 +152,7 @@ fn sweep_once(target: &std::path::Path) {
 
 /// The process number in a temporary file's name,
 /// `.name.kavach-<pid>-<n>.tmp`; `None` for any other name.
+#[cfg_attr(target_os = "wasi", allow(dead_code))]
 fn temp_owner(name: &str) -> Option<&str> {
     let middle = name.strip_prefix('.')?.strip_suffix(".tmp")?;
     let (target, tail) = middle.rsplit_once(".kavach-")?;

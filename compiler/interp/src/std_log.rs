@@ -128,9 +128,7 @@ impl<'a> Interp<'a> {
                 if let (Some(Value::Str(metric)), Some((endpoint, service))) =
                     (args.get(1), self.log_settings().otlp.clone())
                 {
-                    crate::otlp_metrics::record(
-                        &endpoint, &service, kind, metric, value,
-                    );
+                    crate::otlp_metrics::record(&endpoint, &service, kind, metric, value);
                 }
                 Value::Unit
             }

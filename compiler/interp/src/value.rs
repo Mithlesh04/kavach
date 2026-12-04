@@ -49,6 +49,7 @@ pub enum Value<'a> {
     /// A file read as a `for` loop goes (spec 14.3).
     Reader(crate::files::Shared),
     /// A TCP listener or connection (spec 14.10).
+    #[cfg_attr(not(feature = "system"), allow(dead_code))]
     Socket(std::sync::Arc<SocketState>),
     /// A connection to a generated test's fake server (spec 11.5).
     FakeConn(crate::fake_net::SharedConn),

@@ -234,6 +234,7 @@ impl<'a> Interp<'a> {
 
     /// The `Asked<T>` (type `t`) of `ai.ask_full`: the answer `value`, and
     /// what the `ask` took, from the model that answered (spec 8.4).
+    #[cfg(feature = "system")]
     fn asked_value(
         &mut self,
         value: Value<'a>,
@@ -273,6 +274,7 @@ impl<'a> Interp<'a> {
     }
 
     /// `AiError` from its JSON (spec 2.12).
+    #[cfg(feature = "system")]
     pub(crate) fn ai_error(&mut self, tree: &Tree, span: kavach_ast::Span) -> Flow<'a> {
         let ty = self
             .c

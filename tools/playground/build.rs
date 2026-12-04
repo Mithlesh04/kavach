@@ -10,7 +10,13 @@
 fn main() {
     let family = std::env::var("CARGO_CFG_TARGET_FAMILY").unwrap_or_default();
     if family.split(',').any(|f| f == "wasm") {
-        println!("cargo:rustc-link-arg-bins=--max-memory={}", 512 * 1024 * 1024);
-        println!("cargo:rustc-link-arg-bins=-zstack-size={}", 16 * 1024 * 1024);
+        println!(
+            "cargo:rustc-link-arg-bins=--max-memory={}",
+            512 * 1024 * 1024
+        );
+        println!(
+            "cargo:rustc-link-arg-bins=-zstack-size={}",
+            16 * 1024 * 1024
+        );
     }
 }

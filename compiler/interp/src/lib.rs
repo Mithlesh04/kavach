@@ -43,12 +43,12 @@ mod inout;
 mod interp;
 mod items;
 mod journal;
-mod left_out;
 mod json;
 mod json_dates;
 mod json_decode;
 mod json_encode;
 mod json_texts;
+mod left_out;
 mod literal_checks;
 mod literal_values;
 mod map;
@@ -372,30 +372,29 @@ fn on_big_stack(
     let for_main = std::sync::Arc::clone(&made);
     let mut output = std::thread::scope(|scope| {
         let run = move || {
-                baton::start_turn();
-                let mut i = interp::Interp::new(program);
-                let mut shared = tasks::Tasks::new(spawner);
-                shared.live = live;
-                shared.made = for_main;
-                shared.stop = stop;
-                i.tasks = Some(shared.clone());
-                let exit_code = body(&mut i);
-                i.flush();
-                // What holds values goes before the turn passes on: the
-                // program's state, and what ended it (`tasks::Baton`).
-                drop(i);
-                let (sched, out, err) =
-                    (shared.sched.clone(), shared.out.clone(), shared.err.clone());
-                drop(shared);
-                baton::end_turn(&sched, 0);
-                let take = |s: &std::sync::Mutex<String>| {
-                    std::mem::take(&mut *s.lock().unwrap_or_else(|e| e.into_inner()))
-                };
-                Output {
-                    stdout: take(&out),
-                    stderr: take(&err),
-                    exit_code,
-                }
+            baton::start_turn();
+            let mut i = interp::Interp::new(program);
+            let mut shared = tasks::Tasks::new(spawner);
+            shared.live = live;
+            shared.made = for_main;
+            shared.stop = stop;
+            i.tasks = Some(shared.clone());
+            let exit_code = body(&mut i);
+            i.flush();
+            // What holds values goes before the turn passes on: the
+            // program's state, and what ended it (`tasks::Baton`).
+            drop(i);
+            let (sched, out, err) = (shared.sched.clone(), shared.out.clone(), shared.err.clone());
+            drop(shared);
+            baton::end_turn(&sched, 0);
+            let take = |s: &std::sync::Mutex<String>| {
+                std::mem::take(&mut *s.lock().unwrap_or_else(|e| e.into_inner()))
+            };
+            Output {
+                stdout: take(&out),
+                stderr: take(&err),
+                exit_code,
+            }
         };
         if !THREADS {
             return run();

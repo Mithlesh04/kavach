@@ -64,13 +64,23 @@ fn left_out(module: &str, name: &str) -> Option<Answer> {
 impl<'a> Interp<'a> {
     /// `module.name(…)` when this build leaves it out: its error, or the
     /// run stopped at `span`. `Ok` when it runs.
-    pub(crate) fn refuse_left_out(&self, module: &str, name: &str, span: Span) -> Result<(), Flow<'a>> {
+    pub(crate) fn refuse_left_out(
+        &self,
+        module: &str,
+        name: &str,
+        span: Span,
+    ) -> Result<(), Flow<'a>> {
         match left_out(module, name) {
             None => Ok(()),
             Some(Ok((error, thing))) => {
-                let why = format!("the playground has no {thing}: run this program with kavach run");
+                let why =
+                    format!("the playground has no {thing}: run this program with kavach run");
                 let reason = ("reason", self.str_value(&why));
-                Err(Flow::Fail(self.builtin_variant(error, "Unavailable", vec![reason])))
+                Err(Flow::Fail(self.builtin_variant(
+                    error,
+                    "Unavailable",
+                    vec![reason],
+                )))
             }
             Some(Err(what)) => Err(self.panic(refusal(&format!("use {what}")), span)),
         }
@@ -145,7 +155,11 @@ impl<'a> Interp<'a> {
     }
 
     /// The arguments of a TLS call in order; the call itself is refused.
-    pub(crate) fn tls_args(&self, _: &str, args: crate::calls::Args<'a>) -> Vec<crate::value::Value<'a>> {
+    pub(crate) fn tls_args(
+        &self,
+        _: &str,
+        args: crate::calls::Args<'a>,
+    ) -> Vec<crate::value::Value<'a>> {
         args.into_iter().map(|(_, v)| v).collect()
     }
 }

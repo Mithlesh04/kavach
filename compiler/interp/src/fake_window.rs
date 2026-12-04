@@ -9,6 +9,10 @@
 //! them (`kavach_runtime_window`): a kind and four numbers, and a text,
 //! which `std.window` turns into `Event`s.
 
+// A build without windows (decision 0170) keeps the fakes `kavach test`
+// is given, but has no `std.window` to read them.
+#![cfg_attr(not(feature = "system"), allow(dead_code))]
+
 use std::collections::{BTreeMap, VecDeque};
 
 /// Fake screens and frames of `std.gpu` are numbered from here, apart

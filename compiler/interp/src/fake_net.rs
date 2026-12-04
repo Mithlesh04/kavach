@@ -63,6 +63,7 @@ impl Conn {
 impl<'a> Interp<'a> {
     /// `net.connect` and the others in a generated test: an error, or a
     /// connection to the fake server.
+    #[cfg(feature = "system")]
     pub(crate) fn fake_net(&mut self, name: &str, address: &str) -> Eval<'a> {
         let seed = self.fake.as_ref().map_or(0, |w| w.borrow().seed());
         let h = mix(seed, address);

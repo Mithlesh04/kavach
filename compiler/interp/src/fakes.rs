@@ -71,6 +71,7 @@ impl World {
     }
 
     /// What the case's world is decided from.
+    #[cfg(feature = "system")]
     pub(crate) fn seed(&self) -> u64 {
         self.seed
     }
