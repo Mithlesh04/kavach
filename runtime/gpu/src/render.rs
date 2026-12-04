@@ -93,7 +93,9 @@ pub(crate) fn draw_into(
         premultiplied: state.premultiplied,
         mask: state.mask,
     };
-    let (m, layout) = made(draw.pipeline, form).ok_or("this pipeline couldn't be made")?;
+    // A form not compiled ahead is compiled now, in the frame, which
+    // waits for it.
+    let (m, layout) = made(draw.pipeline, form, true).ok_or("this pipeline couldn't be made")?;
     let textures = match &m.textures {
         Some(l) => Some(crate::texture::group(l, layout.textures, draw.textures)?),
         None => None,

@@ -105,6 +105,7 @@ fn panel(frame: Frame, ui: Ui) uses Window {
 - The mask is one mark a pixel: marking an area twice marks it once. So a box with rounded corners clips its contents the same way a rectangle does with `set_clip`, which is cheaper.
 - `set_clip` with a negative number is a panic (a contract).
 - A pipeline is compiled ahead in its usual form (14.24). Its first draw with premultiplied blending or a mask compiles that form then: draw it once while a program loads, so no frame waits for it.
+- `KAVACH_PAR_LOG=1` notes each form compiled at its first draw, with the pipeline's number, the picture's colour format and samples a pixel, and the blending and mask when they are used: `kavach: pipeline 3 was compiled during a frame (Bgra8UnormSrgb, 4 samples, mask Inside); the frame waited for it`. A game finds this way the forms to draw once before its first frame.
 
 **Smooth edges.** `gpu.screen(win, samples: 4)` and `gpu.canvas(width, height, samples: 4)` draw each pixel from 4 samples, which are blended when the frame is shown, so a triangle's edge is smooth instead of stepped. It costs the GPU about four times the memory for the picture. Any other number than 1 or 4 is a panic (a contract). A picture's depths and mask have the same samples.
 
@@ -209,7 +210,6 @@ const flat = gpu.pipeline(corner, paint)
 - Only GPUs drawn through Vulkan have such a cache. On others, no file is read or written, and pipelines are compiled at each start, as before.
 - A file that is damaged, cut short, or made by another GPU, another driver or another version of Kavach is not used: the program compiles its pipelines as on a first start, and saves a new file at its end.
 - It is written only when it changed, and so that a program reading it never sees half a file. A file that can't be written is let go.
-- `KAVACH_PAR_LOG=1` notes a pipeline compiled while a frame is drawn, as a form compiled at its first draw is (14.24.1): `kavach: pipeline 3 was compiled during a frame (Bgra8UnormSrgb, 4 samples, mask Inside); the frame waited for it`. A game makes such a form ahead by drawing it once before its first frame.
 - Under `kavach test`, nothing is read or written.
 
 ## Open questions

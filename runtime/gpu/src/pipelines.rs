@@ -13,7 +13,7 @@
 //! (spec 14.24.1). The plain form is compiled ahead, never in the middle
 //! of a frame: for every screen's format when the screen opens, and when
 //! it is made while a screen is open. Another form is compiled at its
-//! first draw.
+//! first draw, which `KAVACH_PAR_LOG` notes (spec 14.24.1).
 
 use crate::devices::gpu;
 use std::collections::HashMap;
@@ -155,7 +155,7 @@ pub fn pipeline(wgsl: &str) -> Result<i64, String> {
     let places = p.places.clone();
     drop(p);
     for (format, samples) in places {
-        made(n, Form::plain(format, samples));
+        made(n, Form::plain(format, samples), false);
     }
     Ok(n)
 }
@@ -172,7 +172,7 @@ pub(crate) fn ready_for(format: wgpu::TextureFormat, samples: u32) {
     let all: Vec<i64> = p.all.keys().copied().collect();
     drop(p);
     for n in all {
-        made(n, Form::plain(format, samples));
+        made(n, Form::plain(format, samples), false);
     }
 }
 
@@ -186,8 +186,9 @@ pub fn has_depth(n: i64) -> bool {
     pipelines().all.get(&n).is_some_and(|p| p.layout.depth)
 }
 
-/// Pipeline `n` compiled in `form`, and its layout.
-pub(crate) fn made(n: i64, form: Form) -> Option<(Arc<Made>, Layout)> {
+/// Pipeline `n` compiled in `form`, and its layout. One compiled now
+/// `in_frame`, at its first draw, is noted with `KAVACH_PAR_LOG`.
+pub(crate) fn made(n: i64, form: Form, in_frame: bool) -> Option<(Arc<Made>, Layout)> {
     let mut p = pipelines();
     let pipe = p.all.get_mut(&n)?;
     if let Some(m) = pipe.made.get(&form) {
@@ -195,7 +196,24 @@ pub(crate) fn made(n: i64, form: Form) -> Option<(Arc<Made>, Layout)> {
     }
     let m = Arc::new(compile(&pipe.wgsl, &pipe.layout, form)?);
     pipe.made.insert(form, m.clone());
+    if in_frame && std::env::var_os("KAVACH_PAR_LOG").is_some() {
+        eprintln!("{}", frame_note(n, form));
+    }
     Some((m, pipe.layout.clone()))
+}
+
+/// What `KAVACH_PAR_LOG` prints when pipeline `n` is compiled in `form`
+/// while a frame is drawn (spec 14.24.1).
+fn frame_note(n: i64, form: Form) -> String {
+    let s = if form.samples == 1 { "" } else { "s" };
+    let mut how = format!("{:?}, {} sample{s}", form.format, form.samples);
+    if form.premultiplied {
+        how.push_str(", premultiplied");
+    }
+    if form.mask != Mask::Off {
+        how.push_str(&format!(", mask {:?}", form.mask));
+    }
+    format!("kavach: pipeline {n} was compiled during a frame ({how}); the frame waited for it")
 }
 
 fn attributes(formats: &[wgpu::VertexFormat], first: u32) -> Vec<wgpu::VertexAttribute> {
@@ -349,4 +367,46 @@ fn compile(wgsl: &str, layout: &Layout, form: Form) -> Option<Made> {
         shared,
         textures,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Form, Mask, frame_note};
+    use wgpu::TextureFormat::{Bgra8UnormSrgb, Rgba8Unorm};
+
+    #[test]
+    fn a_form_compiled_in_a_frame_is_noted_by_its_parts() {
+        let form = |format, samples, premultiplied, mask| Form {
+            format,
+            samples,
+            premultiplied,
+            mask,
+        };
+        let table = [
+            (
+                3,
+                form(Bgra8UnormSrgb, 4, false, Mask::Inside),
+                "Bgra8UnormSrgb, 4 samples, mask Inside",
+            ),
+            (
+                1,
+                form(Rgba8Unorm, 1, true, Mask::Off),
+                "Rgba8Unorm, 1 sample, premultiplied",
+            ),
+            (
+                2,
+                form(Rgba8Unorm, 1, true, Mask::Write),
+                "Rgba8Unorm, 1 sample, premultiplied, mask Write",
+            ),
+        ];
+        for (n, f, parts) in table {
+            assert_eq!(
+                frame_note(n, f),
+                format!(
+                    "kavach: pipeline {n} was compiled during a frame ({parts}); \
+                     the frame waited for it"
+                )
+            );
+        }
+    }
 }
