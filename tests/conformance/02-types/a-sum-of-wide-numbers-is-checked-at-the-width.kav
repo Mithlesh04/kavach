@@ -1,0 +1,15 @@
+// Rule: A sum of `bits` numbers wider than 64 bits is worked out at their width, and panics when a partial sum doesn't fit.
+// Spec: 2.1, 2.2, 5.6
+// expect output: 340282366920938463463374607431768211450
+// expect output: 0
+// expect panic: integer overflow: 340282366920938463463374607431768211450 + 10 doesn't fit in UInt<bits: 128>
+
+fn total(xs: [UInt<bits: 128>]) -> UInt<bits: 128> {
+    xs.sum(x => x)
+}
+
+fn main() {
+    print(total([340282366920938463463374607431768211400, 50]))
+    print(total([]))
+    print(total([340282366920938463463374607431768211400, 50, 10]))
+}

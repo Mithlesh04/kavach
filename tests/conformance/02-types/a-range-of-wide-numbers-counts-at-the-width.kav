@@ -1,0 +1,35 @@
+// Rule: A range of `bits` numbers wider than 64 bits counts in that type: a `for` walks it, and list methods read it as the list of its numbers.
+// Spec: 2.1, 1.8, 4.4
+// expect output: 340282366920938463463374607431768211453
+// expect output: 340282366920938463463374607431768211455
+// expect output: 3 4 5
+// expect output: [6, 8, 10]
+// expect output: 170141183460469231731687303715884105726
+
+fn main() {
+    const top: UInt<bits: 128> = 340282366920938463463374607431768211455
+    const from: UInt<bits: 128> = 340282366920938463463374607431768211453
+    // `..=` up to the type's largest value ends there, without overflow.
+    for n in from..=top {
+        if n == top - 1 {
+            continue
+        }
+        print(n)
+    }
+    const a: Int<bits: 128> = 3
+    const b: Int<bits: 128> = 6
+    let seen = ""
+    for i in a..b {
+        seen = seen + `{i} `
+    }
+    print(seen.trim())
+    print((a..b).map(i => i * 2))
+    const big: Int<bits: 128> = 170141183460469231731687303715884105720
+    const last: Int<bits: 128> = 170141183460469231731687303715884105727
+    for i in big..last {
+        if i > big + 5 {
+            print(i)
+            break
+        }
+    }
+}

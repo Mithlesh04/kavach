@@ -161,7 +161,21 @@ impl<'a> Interp<'a> {
         let mut ticker = None;
         let mut receiver = None;
         let mut reader = None;
-        let looped = self.eval(iter)?;
+        // A range wider than 64 bits (spec 2.1) is counted one at a time.
+        let mut wide = None;
+        let looped = match &iter.kind {
+            ExprKind::Binary(op @ (BinaryOp::Range | BinaryOp::RangeInclusive), l, r) => {
+                match (self.eval(l)?, self.eval(r)?) {
+                    (Value::Wide(a, p), Value::Wide(b, _)) => {
+                        let inclusive = *op == BinaryOp::RangeInclusive;
+                        wide = Some(crate::wide::counted(&a, &b, inclusive, p));
+                        Value::Unit
+                    }
+                    (a, b) => self.range(*op, a, b, iter.span)?,
+                }
+            }
+            _ => self.eval(iter)?,
+        };
         // `for i in 0..infinity` (spec 4.4): past the largest `Int` it
         // overflows, as `i + 1` would.
         let endless = matches!(looped, Value::Range(_, end, _) if end == crate::ops::ENDLESS);
@@ -181,6 +195,7 @@ impl<'a> Interp<'a> {
             }
         }
         let items: Box<dyn Iterator<Item = Value<'a>>> = match looped {
+            Value::Unit if wide.is_some() => Box::new(wide.take().into_iter().flatten()),
             // Values taken until the channel is closed and empty
             // (spec 9.4).
             Value::Channel(c, Some(_)) => {

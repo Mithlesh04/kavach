@@ -42,7 +42,11 @@ impl<'a> Lowerer<'a> {
             "any" => K::Bool(false),
             "all" => K::Bool(true),
             _ if ty.is_float() => K::Float(0.0),
-            _ if matches!(self.shapes.shape(ty), Some(Shape::Decimal)) => K::Decimal("0".into()),
+            // `kv_dec_new` makes a `BigInt` too, by the type: a sum of
+            // a type wider than 64 bits starts there (spec 2.1).
+            _ if matches!(self.shapes.shape(ty), Some(Shape::Decimal | Shape::BigInt)) => {
+                K::Decimal("0".into())
+            }
             _ => K::Int(0),
         };
         // `on cores xs.sum(f)` (spec 14.2): each round a flat list of

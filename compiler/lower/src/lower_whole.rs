@@ -203,6 +203,9 @@ impl<'a> Lowerer<'a> {
         ty: Type,
         line: u32,
     ) -> Option<ir::Expr> {
+        if name == "abs" && p.is_wide() && values.len() == 1 {
+            return Some(self.wide_abs(values.pop()?, p, ty, line));
+        }
         if !name.starts_with("wrapping_") && !name.starts_with("checked_") {
             return None;
         }
@@ -212,6 +215,38 @@ impl<'a> Lowerer<'a> {
         let b = values.pop()?;
         let a = values.pop()?;
         Some(self.whole_call(name, a, b, p, ty, line))
+    }
+
+    /// `x.abs()` in a type `p` wider than 64 bits: `-x` at its width when
+    /// `x` is below 0, so the smallest value panics, as `-x` does.
+    fn wide_abs(&mut self, x: ir::Expr, p: Prim, ty: Type, line: u32) -> ir::Expr {
+        let held = self.new_local(x.ty);
+        let get = |me: &Self| me.local_expr(held, line);
+        let zero = self.at(K::Decimal("0".into()), x.ty, line);
+        let below = self.at(
+            K::Binary(BinOp::Lt, Box::new(get(self)), Box::new(zero)),
+            Type::Bool,
+            line,
+        );
+        let unused = self.at(K::Int(0), Type::I64, line);
+        let negated = self.whole_call("neg", get(self), unused, p, ty, line);
+        let value = self.at(
+            K::If(
+                Box::new(below),
+                crate::lower_expr::wrap(negated, true),
+                crate::lower_expr::wrap(get(self), true),
+            ),
+            ty,
+            line,
+        );
+        self.at(
+            K::Block(Block {
+                stmts: vec![Stmt::Let(held, x)],
+                value: Some(Box::new(value)),
+            }),
+            ty,
+            line,
+        )
     }
 
     /// The type of conversion `name(…)` at `span` when it checks a whole

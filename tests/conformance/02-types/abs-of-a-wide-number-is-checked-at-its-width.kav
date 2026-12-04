@@ -1,0 +1,17 @@
+// Rule: `abs` works on a `bits` number wider than 64 bits; its smallest value has no positive twin, so `abs` of it panics.
+// Spec: 2.1, 14.2, 5.6
+// expect output: 170141183460469231731687303715884105727
+// expect output: 5
+// expect panic: integer overflow: -(-170141183460469231731687303715884105728) doesn't fit in Int<bits: 128>
+
+fn size(n: Int<bits: 128>) -> Int<bits: 128> {
+    n.abs()
+}
+
+fn main() {
+    const near: Int<bits: 128> = -170141183460469231731687303715884105727
+    print(size(near))
+    print(size(5))
+    const smallest: Int<bits: 128> = -170141183460469231731687303715884105728
+    print(size(smallest))
+}

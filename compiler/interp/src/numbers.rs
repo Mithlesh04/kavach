@@ -141,6 +141,11 @@ impl<'a> Interp<'a> {
                 Value::BigInt(std::rc::Rc::new(-(**n).clone()))
             }
             (Value::BigInt(_), "abs") => recv.clone(),
+            // Wider than 64 bits: `-x` at the width, so the smallest panics.
+            (Value::Wide(n, p), "abs") if **n < kavach_runtime_core::BigInt::from(0) => {
+                return self.wide_op("neg", n, n, *p, span).map(Some);
+            }
+            (Value::Wide(..), "abs") => recv.clone(),
             (
                 Value::Int(..)
                 | Value::Float(_)

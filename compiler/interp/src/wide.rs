@@ -86,6 +86,20 @@ pub(crate) fn generate<'a>(
     Value::Wide(Rc::new(n), p)
 }
 
+/// The numbers of `a..b` (`a..=b` when `inclusive`) in wide type `p`,
+/// made one at a time, so a `for` over a long range starts at once.
+pub(crate) fn counted<'a>(
+    a: &BigInt,
+    b: &BigInt,
+    inclusive: bool,
+    p: Prim,
+) -> impl Iterator<Item = Value<'a>> + use<'a> {
+    let end = if inclusive { b + 1 } else { b.clone() };
+    std::iter::successors(Some(a.clone()), |n| Some(n + 1))
+        .take_while(move |n| *n < end)
+        .map(move |n| Value::Wide(Rc::new(n), p))
+}
+
 impl<'a> Interp<'a> {
     /// `a op b` in wide type `p`, `op` as in `kavach_kir::WHOLE_OPS`:
     /// a result that doesn't fit panics, or is `none` for `checked_*`.

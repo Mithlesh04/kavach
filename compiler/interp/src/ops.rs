@@ -135,7 +135,7 @@ impl<'a> Interp<'a> {
 
     /// `a..b` and `a..=b`.
     #[inline(never)]
-    fn range(&self, op: BinaryOp, a: Value<'a>, b: Value<'a>, span: Span) -> Eval<'a> {
+    pub(crate) fn range(&self, op: BinaryOp, a: Value<'a>, b: Value<'a>, span: Span) -> Eval<'a> {
         match (a, b) {
             (Value::Int(x, p), Value::Int(y, _)) => {
                 let end = if op == BinaryOp::RangeInclusive {
@@ -148,6 +148,13 @@ impl<'a> Interp<'a> {
             // `a..infinity` (spec 1.8), which only a `for` counts.
             (Value::Int(x, p), Value::Float(f)) if f == f64::INFINITY => {
                 Ok(Value::Range(x, ENDLESS, p))
+            }
+            // Wider than 64 bits (spec 2.1): the list of its numbers, as
+            // native code makes it; a `for` counts them one at a time.
+            (Value::Wide(x, p), Value::Wide(y, _)) => {
+                let inclusive = op == BinaryOp::RangeInclusive;
+                let items: Vec<Value<'a>> = crate::wide::counted(&x, &y, inclusive, p).collect();
+                Ok(Value::List(std::rc::Rc::new(items.into())))
             }
             _ => Err(self.panic("ranges need integers", span)),
         }

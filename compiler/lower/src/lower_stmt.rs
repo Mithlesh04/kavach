@@ -300,11 +300,18 @@ impl<'a> Lowerer<'a> {
             }
             let mut b = ir::Block::default();
             self.block_into(body, false, &mut b)?;
+            let inclusive = *op == ast::BinaryOp::RangeInclusive;
+            // Wider than 64 bits: `BigInt`s (spec 2.1).
+            if start.ty.is_ref() {
+                let line = self.line(iter.span);
+                out.extend(self.wide_count(var, start, end, inclusive, b, line));
+                return Ok(());
+            }
             out.push(Stmt::ForRange {
                 var,
                 start,
                 end,
-                inclusive: *op == ast::BinaryOp::RangeInclusive,
+                inclusive,
                 body: b,
             });
             return Ok(());
