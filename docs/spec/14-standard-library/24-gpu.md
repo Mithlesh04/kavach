@@ -46,7 +46,7 @@ fn main() ! Error uses Window {
 | `gpu.texture(width, height, pixels, channels: 1)` | A texture of one byte a pixel: a value from 0 to 1, not a colour, as a glyph atlas's coverage (14.24.1) |
 | `gpu.texture(width, height, pixels, nearest: true)` | A texture sampled to the nearest pixel, not blended between pixels (14.24.1) |
 | `gpu.update(t, x, y, width, height, pixels)` | Changes part of texture `t`, an `inout` parameter (3.9): from pixel `x`, `y`, `width` × `height` pixels (14.24.1) |
-| `gpu.compressed_texture(file) -> Texture ! GpuError` | A texture of the compressed blocks in a KTX2 file's bytes, given to the GPU as they are, mip levels and all: 4 to 8 times less of its memory than `gpu.texture`'s pixels. The blocks are BC1 to BC7, which desktop GPUs read, or ASTC 4×4, which phones read; width and height are each a multiple of 4. A file that isn't such a KTX2 file is `BadTexture`; a GPU that can't read its blocks is `Unavailable`. Only the GPU reads it, so `sample` on the CPU is a panic (a contract) |
+| `gpu.compressed_texture(file) -> Texture ! GpuError` | A texture of the compressed blocks in a KTX2 file's bytes, given to the GPU as they are, mip levels and all: 4 to 8 times less of its memory than `gpu.texture`'s pixels. The blocks are BC1 to BC7, which desktop GPUs read, or ASTC 4×4, which phones read; width and height are each a multiple of 4. A file may be supercompressed with Zstandard: each mip level is decompressed before the GPU gets it. A file that isn't such a KTX2 file, or one supercompressed another way (Basis Universal), is `BadTexture`; a GPU that can't read its blocks is `Unavailable`. Only the GPU reads it, so `sample` on the CPU is a panic (a contract) |
 | `texture.width`, `texture.height: Int` | Its size in pixels |
 | `texture.sample(u, v) -> (Float32, Float32, Float32, Float32)` | The texture's color at `u` (0 left, 1 right) and `v` (0 top, 1 bottom), blended between the nearest pixels; in a `gpu fragment fn` and on the CPU alike |
 | `gpu.devices() -> [GpuDevice]` | Each GPU the program could use, the best first, as `system.gpus()` lists them (14.25): `GpuDevice(index:, name:, vendor:, kind:, backend:)`, `index` its number from 0, the rest as `GpuInfo`'s. Needs `Gpu` |
@@ -187,7 +187,7 @@ gpu = "low-power"
 - For a maintainer's review (14.24.1): a frame's clip, blending and mask are state the draws after them follow, not arguments of each draw, so `frame.draw` keeps its shape. The mask is one mark a pixel, not nested masks. A canvas needs `Window`, as `gpu.texture` does, though it opens no window. Pipelines' other forms are compiled at their first draw, not ahead.
 - Compiling pipelines when the program is built (`kavach build`), kept with it, so no shader compiles while a game runs (decision 0106's next stage).
 - Samplers that repeat at the edges, and mipmaps made from `gpu.texture`'s pixels. GPU timers are in the trace (14.12).
-- Supercompressed KTX2 files (Basis Universal, Zstandard), which a GPU of any kind can read once they are turned into its blocks.
+- KTX2 files supercompressed with Basis Universal (ETC1S, UASTC), which a GPU of any kind can read once they are turned into its blocks. Zstandard is read (14.24).
 - Reading image files into textures: left to packages, which give `gpu.texture` the pixels.
 - Lines and points as well as triangles, and blending other than drawing over, plain or premultiplied.
 - Choosing a screen's colour format, and reading back which present mode a screen got (14.24.2).
