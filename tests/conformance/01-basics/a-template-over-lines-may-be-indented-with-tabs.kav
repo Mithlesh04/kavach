@@ -1,0 +1,22 @@
+// Rule: The indentation removed from a template over lines may be tabs or spaces, when it is the same characters on every line that holds text.
+// Spec: 1.7
+// expect output: [first]
+// expect output: [	second]
+// expect output: [third]
+// expect output: [  fourth]
+
+fn main() {
+    const tabs = `
+		first
+			second
+		`
+    const spaces = `
+        third
+          fourth
+        `
+    for text in [tabs, spaces] {
+        for line in text.lines() {
+            print(`[{line}]`)
+        }
+    }
+}

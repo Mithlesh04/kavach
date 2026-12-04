@@ -81,6 +81,11 @@ const big = a >>
         "fn a() {\nconst s = `\n   keep   \n  this\n   `\n}\n",
         "fn a() {\n    const s = `\n   keep   \n  this\n   `\n}\n",
     ),
+    // So is text over lines indented with tabs.
+    (
+        "fn a() {\nconst s = `\n\t\tkeep\n\t\t\tthis\n\t\t`\n}\n",
+        "fn a() {\n    const s = `\n\t\tkeep\n\t\t\tthis\n\t\t`\n}\n",
+    ),
 ];
 
 #[test]

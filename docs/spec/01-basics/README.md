@@ -21,7 +21,6 @@ Each section is a file of its own: new sections go at the end, with the next num
 
 ## Open questions
 
-- **Tabs in the indentation of text over lines (1.7):** today a tab and a space each count as one character when the common indentation is found, so a file that mixes them may keep or remove the wrong amount. Refusing a mix, counting a tab as four spaces, or allowing only spaces are the options.
 - **The same place twice in a tuple assignment (1.14):** `(a, a) = (1, 2)` sets `a` to 1, then to 2, as in Python. A compile error may be clearer.
 - **Throwing a value away in a tuple assignment (1.14):** `(a, _) = pair()` is not allowed today, as `_` is not a place. Allowing it, as `const (a, _) = pair()` does, is an option.
 - **List patterns in `match`:** there a pattern would test the length (`[a, b]` only for two items), unlike `const`, which never fails. Wanted, but the two meanings must not be confused.

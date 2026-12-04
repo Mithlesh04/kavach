@@ -44,7 +44,8 @@ Text over lines is written only in backticks ([decision 0143](../../decisions/01
 
 - The line break right after the opening backtick is left out. So is the one right before the closing backtick, when that backtick is on a line of its own.
 - Then the common leading indentation is removed: the smallest indentation of the lines that hold text. A line indented deeper keeps the rest of its indentation.
-- Empty lines stay. A line of only spaces doesn't count when the common indentation is found, and loses as much of it as it has.
+- The indentation removed must be the same characters on every line that holds text, as in Swift and C#: tabs or spaces both work. A line whose indentation starts with other characters than most lines' is a compile error at that line that says what it has and what the others have: "this line's indentation uses a tab where the text's other lines use a space".
+- Empty lines stay. A line of only spaces or tabs doesn't count when the common indentation is found, and loses as much of it as it has.
 - It is a template like any other: `{…}` is filled in and escapes are read, so `\{` writes a brace, `` \` `` a backtick and `\\` a backslash. `"` and `'` need no escape.
 - A template whose text starts on the same line as its opening backtick stays on that line: a line break in its text is a compile error that says to start the text on the line after the backtick.
 - `"""…"""` is a compile error that shows the backtick form: write the text in backticks, with `\{` for a brace, `` \` `` for a backtick and `\\` for a backslash. So is a tagged `sql"""…"""` (10.15), which is written `` sql`…` ``.
@@ -60,6 +61,13 @@ const body = `
     \{"name": "{name}", "tags": ["a", "b"]}
     `
 // with name "Ana", body is {"name": "Ana", "tags": ["a", "b"]}
+
+const mixed = `
+    first
+	second
+    third
+    `
+// error at `second`, indented with a tab: "this line's indentation uses a tab where the text's other lines use a space"
 ```
 
 ### Infinity

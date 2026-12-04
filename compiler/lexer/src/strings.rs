@@ -29,6 +29,8 @@ struct LineStart {
     token: usize,
     /// Byte offset of the line's start inside that token's text.
     offset: usize,
+    /// Byte offset of the line's start in the source.
+    pos: usize,
     /// Number of leading spaces and tabs.
     indent: usize,
     /// Only whitespace; blank lines don't count for the common indentation.
@@ -192,6 +194,7 @@ impl Lexer<'_> {
 
     fn line_start(&mut self, text: &mut String) {
         let offset = text.len();
+        let pos = self.pos;
         let mut indent = 0;
         while let Some(c @ (' ' | '\t')) = self.peek() {
             text.push(c);
@@ -209,6 +212,7 @@ impl Lexer<'_> {
         m.lines.push(LineStart {
             token,
             offset,
+            pos,
             indent,
             blank,
         });
@@ -238,7 +242,40 @@ impl Lexer<'_> {
         self.push(TokenKind::StrEnd, start);
         self.in_string = None;
         if kind.is_multi() {
-            self.dedent();
+            self.dedent(!kind.is_raw());
+        }
+    }
+
+    /// Reports each line that holds text whose first `common` characters of
+    /// indentation differ from most lines' (a tab where they have a space).
+    fn same_indentation(&mut self, lines: &[LineStart], common: usize) {
+        let src = self.src;
+        let indents: Vec<(usize, &str)> = lines
+            .iter()
+            .filter(|l| !l.blank)
+            .map(|l| (l.pos, &src[l.pos..l.pos + common]))
+            .collect();
+        let shared = |a: &str| indents.iter().filter(|(_, b)| *b == a).count();
+        // The indentation most lines have; on a tie, the first line's.
+        let Some(&(_, usual)) = indents
+            .iter()
+            .rev()
+            .max_by_key(|(_, indent)| shared(indent))
+        else {
+            return;
+        };
+        let name = |c: u8| if c == b'\t' { "a tab" } else { "a space" };
+        for &(pos, indent) in &indents {
+            let mut pairs = indent.bytes().zip(usual.bytes()).enumerate();
+            let Some((i, (has, others))) = pairs.find(|(_, (a, b))| a != b) else {
+                continue;
+            };
+            let message = format!(
+                "this line's indentation uses {} where the text's other lines use {}: indent every line of text over lines with the same characters, tabs or spaces (spec 1.7)",
+                name(has),
+                name(others)
+            );
+            self.error(pos + i, pos + i + 1, Code::Syntax, message);
         }
     }
 
@@ -249,12 +286,14 @@ impl Lexer<'_> {
         self.push(TokenKind::StrEnd, self.pos);
         self.in_string = None;
         if kind.is_multi() {
-            self.dedent();
+            self.dedent(false);
         }
     }
 
-    /// Removes the common indentation of the multi-line string that just ended.
-    fn dedent(&mut self) {
+    /// Removes the common indentation of the multi-line string that just
+    /// ended. With `check`, that indentation must be the same characters on
+    /// every line that holds text (spec 1.7).
+    fn dedent(&mut self, check: bool) {
         let Some(m) = self.multiline.pop() else {
             return;
         };
@@ -265,6 +304,9 @@ impl Lexer<'_> {
             .map(|l| l.indent)
             .min()
             .unwrap_or(0);
+        if check {
+            self.same_indentation(&m.lines, common);
+        }
         for line in m.lines.iter().rev() {
             let n = line.indent.min(common);
             if n == 0 {

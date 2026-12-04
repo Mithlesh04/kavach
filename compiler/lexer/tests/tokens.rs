@@ -127,7 +127,27 @@ fn multi_line_strings() {
         ),
         // Spaces after the opening backtick, and `\r\n`, are not text.
         ("` \r\n  a\r\n  b\r\n  `", "\"< text:\"a\\nb\" >\""),
+        // Tabs work as well as spaces, when every line has the same.
+        ("`\n\t\ta\n\t\t\tb\n\t\t`", "\"< text:\"a\\n\\tb\" >\""),
+        ("`\n\t a\n\t   b\n\t `", "\"< text:\"a\\n  b\" >\""),
     ]);
+}
+
+#[test]
+fn text_over_lines_is_indented_with_the_same_characters() {
+    // 1.7: the common indentation is the same characters on every line
+    // that holds text; the line that differs from most gets the error.
+    let tab = "this line's indentation uses a tab where the text's other lines use a space: indent every line of text over lines with the same characters, tabs or spaces (spec 1.7)";
+    let space = "this line's indentation uses a space where the text's other lines use a tab: indent every line of text over lines with the same characters, tabs or spaces (spec 1.7)";
+    assert_eq!(errors("`\n    a\n\tb\n    c\n    `"), [format!("3: {tab}")]);
+    assert_eq!(
+        errors("`\n\t\ta\n\t    b\n\t\tc\n`"),
+        [format!("3: {space}")]
+    );
+    // Only the common part counts: deeper lines may differ after it.
+    assert!(errors("`\n\ta\n\t\tb\n\t    c\n\t`").is_empty());
+    // Blank lines, and the closing backtick's line, aren't checked.
+    assert!(errors("`\n    a\n\t\n    b\n\t`").is_empty());
 }
 
 #[test]

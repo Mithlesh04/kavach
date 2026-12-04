@@ -22,6 +22,8 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.7 | [quoted-text-is-the-characters-written.kav](quoted-text-is-the-characters-written.kav) | `"\d{3}"` is the 5 characters between its quotes. | runs |
 | 1.7 | [a-template-over-lines-drops-common-indentation.kav](a-template-over-lines-drops-common-indentation.kav) | A template over lines loses the common indentation; deeper lines keep the rest of theirs. | runs |
 | 1.7 | [a-template-over-lines-keeps-empty-lines.kav](a-template-over-lines-keeps-empty-lines.kav) | Empty lines stay, and a line of only spaces doesn't count for the common indentation. | runs |
+| 1.7 | [a-template-over-lines-may-be-indented-with-tabs.kav](a-template-over-lines-may-be-indented-with-tabs.kav) | The indentation removed from a template over lines may be tabs or spaces, the same on every line. | runs |
+| 1.7 | [a-template-over-lines-is-indented-the-same-way.kav](a-template-over-lines-is-indented-the-same-way.kav) | A line whose indentation uses other characters than the other lines' (a tab among spaces) is a compile error at that line. | compile error |
 | 1.7 | [a-template-line-of-only-a-value.kav](a-template-line-of-only-a-value.kav) | A line of a template over lines may hold only a `{…}`. | runs |
 | 1.7 | [json-over-lines-in-a-template.kav](json-over-lines-in-a-template.kav) | JSON over lines is written with `\{` for a brace, and decodes through `json`. | runs |
 | 1.7 | [a-template-over-lines-reads-escapes.kav](a-template-over-lines-reads-escapes.kav) | A template over lines reads `` \` ``, `\\` and `\{`. | runs |
