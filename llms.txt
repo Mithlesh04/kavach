@@ -73,6 +73,8 @@ pub fn transfer(from: Account, amount: Decimal, _note: String = "") -> Account !
 }
 ```
 Clause order is fixed: `->`, `!`, `uses`, `require`, `ensure`, `example`. The last expression is the result. Lambdas: `x => x * 2`, `(a, b) => a + b`; dot shorthand in arguments: `orders.filter(.status == Status.Paid).sum(.amount)`.
+A `hook fn` (UI state and the like) is called only in straight-line code, never under `if`, `match`, a loop or a lambda; inside it, `site_id()` gives its call's id.
+`provide Theme = dark { … }` gives a value of a program's own type to every call inside the block; `Theme.current()` reads it as `Theme?` (`none` outside), and tasks spawned inside keep it.
 
 ## Control flow
 ```kavach
@@ -141,7 +143,7 @@ A function without `uses` is pure. Built-in capabilities: `Console`, `Fs`, `Net`
 Automatic, no garbage collector. `Shared(0)` for shared state, `arena { … }` for bulk allocation (values can't escape), `unsafe { … }` only when `kavach.toml` sets `unsafe = true`.
 
 ## Standard library (spec 14)
-`use std.fs` then `fs.read_text(path)`, `fs.write_text(path, text)` (atomic); also `std.time` (`for tick in time.every_ms(500)`), `std.math`, `std.io`, `std.cli` (`cli.parse<Args>()` reads options into a record), `std.regex` (`regex.new(r"\d+")`, linear time; `regex.advanced` for lookaround). Calling them needs the capability (`uses Fs`). Lists: `xs.len()`, `push`, `pop` (`T?`), `swap(i, j)` (in place), `sort`, `sort_by`, `join`, `find`, `count(test)`, `contains`; like a table (keys and columns are lambdas): `group_by(.region)`, `count_by(key)`, `unique()`, `min_by(f)`, `max_by(f)`, `mean(.amount)`, `median`, `var`, `std`, `describe`, `inner_join(other, key, other_key, (a, b) => row)`, `left_join`, `pivot`; dicts: `map_values(f)`, `to_list()`; a sum per key is `group_by(k).map_values(g => g.sum(f))`; `xs + ys` is a new list, `xs += ys` appends; text: `len`, `chars`, `split`, `replace`, `lines`; `Set.of(1, 2)`. Slices (lists, text, `Bytes`): `xs[1:3]`, `xs[:n]`, `xs[n:]`, `xs[::-1]`; `#k` counts from the end: `xs[#1]` is the last item, `xs[#2:]` the last two; a negative index is out of range, and `xs[-1]` is a compile error; `s[i]` is a `Char`; no `slice`, `take`, `skip`, `reverse` or `truncate` methods.
+`use std.fs` then `fs.read_text(path)`, `fs.write_text(path, text)` (atomic); also `std.time` (`for tick in time.every_ms(500)`), `std.math` (`math.sqrt(x)`, `pow`, `floor`, `ceil`, `round`, `round(x, places)`, `trunc`, `sign`, `copysign`, `fma` (rounded once), `sin` to `atan2`, `sinh` to `atanh`, `exp`, `exp2`, `expm1`, `ln`, `log(x, base)`, `log2`, `log10`, `log1p`, `cbrt`, `hypot`, `remainder`, `erf`, `erfc`, `gamma`, `lgamma`, `to_radians`, `to_degrees` of a `Float` or `Float32`, the same bits on every system; `abs`, `min`, `max`, `clamp`; `gcd`, `lcm`, `isqrt`, `comb`, `perm`, `factorial`, `is_prime` of `Int`s; `pi`, `e`, `tau`, `inf`, `nan`), `std.io`, `std.cli` (`cli.parse<Args>()` reads options into a record), `std.regex` (`regex.new(r"\d+")`, linear time; `regex.advanced` for lookaround). Calling them needs the capability (`uses Fs`). Lists: `xs.len()`, `push`, `pop` (`T?`), `swap(i, j)` (in place), `sort`, `sort_by`, `join`, `find`, `count(test)`, `contains`; like a table (keys and columns are lambdas): `group_by(.region)`, `count_by(key)`, `unique()`, `min_by(f)`, `max_by(f)`, `mean(.amount)`, `median`, `var`, `std`, `describe`, `inner_join(other, key, other_key, (a, b) => row)`, `left_join`, `pivot`; dicts: `map_values(f)`, `to_list()`; a sum per key is `group_by(k).map_values(g => g.sum(f))`; `xs + ys` is a new list, `xs += ys` appends; text: `len`, `chars`, `split`, `replace`, `lines`; `Set.of(1, 2)`. Slices (lists, text, `Bytes`): `xs[1:3]`, `xs[:n]`, `xs[n:]`, `xs[::-1]`; `#k` counts from the end: `xs[#1]` is the last item, `xs[#2:]` the last two; a negative index is out of range, and `xs[-1]` is a compile error; `s[i]` is a `Char`; no `slice`, `take`, `skip`, `reverse` or `truncate` methods.
 
 ## Testing: write contracts, not test files
 `kavach test` generates inputs from types and `require`, checks `ensure` and invariants, fakes capabilities, and runs every `example`. Write a `test "name" { … }` block only for multi-step stories.
@@ -297,6 +299,8 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Recursion](https://kavachlang.com/docs/functions/recursion/): A function may call itself, as long as each call gets closer to a case that stops.
 - [inout Parameters](https://kavachlang.com/docs/functions/inout-parameters/): A parameter marked inout lets the function change the caller's variable, and only when it succeeds.
 - [Evaluation Order](https://kavachlang.com/docs/functions/evaluation-order/): Everything is worked out once, left to right, as it is written: the same in kavach run and in a built program.
+- [Hooks](https://kavachlang.com/docs/functions/hooks/): A hook is a function that keeps something for the place it is called from, such as a UI component's state. The compiler gives each place a stable id, and refuses a call that might not run every time.
+- [Provided Values](https://kavachlang.com/docs/functions/provided-values/): provide gives a value to all the code its block runs, however deep in its calls, so the value doesn't have to be passed down through every function in between. A theme, a locale and a request's id are such values.
 - [Signatures](https://kavachlang.com/docs/functions/signatures/): A function's first lines say what it takes, gives, may fail with, may touch, and promises.
 - [Deprecating a Function](https://kavachlang.com/docs/functions/deprecating-a-function/): deprecated marks a function that is on its way out: every call warns, and kavach fix rewrites the calls to the new one.
 
@@ -370,6 +374,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Panics](https://kavachlang.com/docs/errors/panics/): A panic stops the program at once, or only its task in a task. It is for bugs, not for failures you expect.
 - [Panics: Panics](https://kavachlang.com/docs/errors/panics/panics/): Write panic("message") for a state that must never happen. For overflow you expect, use checked_add.
 - [Panics: When a program stops](https://kavachlang.com/docs/errors/panics/when-a-program-stops/): How a program ends tells the shell what happened: 0 for success, 1 for an error from main, 101 for a panic in main.
+- [Panics: Containing a panic](https://kavachlang.com/docs/errors/panics/containing-a-panic/): To keep one part's bug from stopping the whole program, run that part in a task. Its panic stops only the task, .wait() gives it as an error, and what the task held is let go of.
 - [Watching for NaN](https://kavachlang.com/docs/errors/watching-for-nan/): The NaN watch stops a program at the first float operation that gives NaN, and names it, instead of letting NaN spread through every sum it touches.
 - [Contracts](https://kavachlang.com/docs/errors/contracts/): A contract states in one line what a function needs and what it promises, and Kavach checks it.
 - [Contracts: require](https://kavachlang.com/docs/errors/contracts/require/): require states what callers must make true. A call that breaks it stops the program, naming the rule.
@@ -394,7 +399,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Automatic Memory: How it stays fast](https://kavachlang.com/docs/memory/automatic-memory/how-it-stays-fast/): Values look copied, but the compiler moves them, shares them and copies only when it must.
 - [Automatic Memory: Freed immediately](https://kavachlang.com/docs/memory/automatic-memory/freed-immediately/): A value is freed when its last use ends: no garbage collector, no pauses. A type can run its own cleanup with Drop.
 - [Shared State](https://kavachlang.com/docs/memory/shared-state/): When several parts of a program must change the same thing, say so with Shared<T>: the one value that is shared.
-- [Arenas](https://kavachlang.com/docs/memory/arenas/): An arena frees every value made inside it together, when it ends. Only its block's value comes out.
+- [Arenas](https://kavachlang.com/docs/memory/arenas/): An arena frees every value made inside it together, when it ends. Its block's value, and a return or fail inside it, are copied out.
 - [Unsafe](https://kavachlang.com/docs/memory/unsafe/): unsafe { … } turns off the safety checks for a block, to work with raw memory and C. A package must allow it.
 - [Hardware Registers](https://kavachlang.com/docs/memory/hardware-registers/): A device's registers are memory with side effects. read_volatile and write_volatile read and write them exactly once each time the code runs, in order, and kavach svd turns a chip's description into typed register blocks.
 
@@ -463,17 +468,21 @@ version's git tag; benchmarks carry one command to reproduce them.
 
 ## Part 8: Networks
 
-- [HTTP](https://kavachlang.com/docs/networks/http/): std.http calls web APIs and serves them: HTTP/1.1 and HTTP/2, with HTTP/3 for calls, written in Kavach itself.
+- [HTTP](https://kavachlang.com/docs/networks/http/): std.http calls web APIs and serves them: HTTP/1.1, HTTP/2 and HTTP/3, written in Kavach itself.
 - [HTTP: Calling an API](https://kavachlang.com/docs/networks/http/calling-an-api/): http.get and http.post call a URL and give its Response: the status, the headers and the body.
 - [HTTP: Serving](https://kavachlang.com/docs/networks/http/serving/): A server is one function from Request to Response. Route by r.method and r.path; answer with http.text or http.json_response.
 - [HTTP: JSON over HTTP](https://kavachlang.com/docs/networks/http/json-over-http/): post_json and get_json send and read your own types; read_json and json_response do it on the server. The type is the contract.
 - [HTTP: Sessions](https://kavachlang.com/docs/networks/http/sessions/): http.open keeps one connection open for many requests, instead of connecting again for each.
 - [HTTP: WebSockets and events](https://kavachlang.com/docs/networks/http/websockets-and-events/): A handler can answer with a connection that stays open: a WebSocket, for messages both ways, or an event stream, for news the server sends.
+- [HTTP: Safe URLs and headers](https://kavachlang.com/docs/networks/http/safe-urls-and-headers/): A URL, a method or a header often comes from outside the program. In std.http none of them can add a line to a request or a response, so header injection and response splitting can't happen.
+- [HTTP: Serving HTTP/3](https://kavachlang.com/docs/networks/http/serving-http-3/): With http3: true, http.serve answers HTTP/3 over QUIC as well, with the same handler, on the same port number.
 - [Sockets](https://kavachlang.com/docs/networks/sockets/): std.net speaks the protocols under HTTP: TCP connections, UDP datagrams, TLS encryption and QUIC.
 - [Sockets: TCP](https://kavachlang.com/docs/networks/sockets/tcp/): TCP is a connection: bytes arrive complete and in order. net.listen and accept on one side, net.connect on the other.
 - [Sockets: UDP](https://kavachlang.com/docs/networks/sockets/udp/): UDP sends datagrams: single messages with no connection, fast, but each may be lost, doubled or come out of order.
 - [Sockets: TLS](https://kavachlang.com/docs/networks/sockets/tls/): net.connect_tls encrypts a connection and checks the server's certificate; there is no way to skip the check.
 - [Sockets: Timeouts](https://kavachlang.com/docs/networks/sockets/timeouts/): Every network wait gives up after 30 seconds. .timeout(d) sets a shorter or longer deadline for one call.
+- [Sockets: Socket options](https://kavachlang.com/docs/networks/sockets/socket-options/): Three settings tune a socket: whether each write goes out at once, whether listeners share a port, and which multicast groups a UDP socket hears. For everything else, the system's defaults hold.
+- [Sockets: QUIC](https://kavachlang.com/docs/networks/sockets/quic/): QUIC carries many streams in one encrypted connection over UDP, each in order, none waiting for another's lost packets. It is what HTTP/3 runs on.
 - [gRPC](https://kavachlang.com/docs/networks/grpc/): gRPC services from your own Kavach types: no .proto file to write first, no code generator, and any gRPC library can call them.
 - [gRPC: Server streaming](https://kavachlang.com/docs/networks/grpc/server-streaming/): The server answers with many messages, and the client handles each as it arrives: order tracking, live prices, logs.
 - [gRPC: Client streaming](https://kavachlang.com/docs/networks/grpc/client-streaming/): The client sends many messages on one call, and the server answers once: uploads, batches, totals.
