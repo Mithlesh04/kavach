@@ -60,7 +60,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0052](0052-shared-update-holds-its-lock-and-never-waits.md) | `Shared.update` holds its lock, and never waits | Accepted; amended by [0153](0153-crossed-updates-panic.md) |
 | [0053](0053-terminal-questions-are-prompt.md) | Terminal questions are `prompt`, not `ask` | Accepted |
 | [0054](0054-loops-can-have-labels.md) | Loops can have labels | Accepted |
-| [0055](0055-gpu-results-stay-until-read.md) | GPU results stay on the GPU until the CPU reads them | Accepted |
+| [0055](0055-gpu-results-stay-until-read.md) | GPU results stay on the GPU until the CPU reads them | Accepted; the cap of 4 lists replaced by [0172](0172-lists-kept-on-the-gpu.md) |
 | [0056](0056-the-model-is-chosen-in-code.md) | The AI model is chosen in the code | Accepted |
 | [0057](0057-ask-puts-the-type-in-the-prompt.md) | `ask` puts the type in the prompt, and checks the answer | Accepted |
 | [0058](0058-dates-in-std-time.md) | Dates in `std.time`, and reading the clock needs no capability | Accepted |
@@ -111,7 +111,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0103](0103-std-compress.md) | `std.compress`: gzip, deflate, zstd, brotli and lz4 through one `encode`/`decode` pair with a `Format` value; decoding stops at `most` (64 MB) | Accepted |
 | [0104](0104-windows-through-winit.md) | `std.window`: windows through `winit`; `Window` and `Input` capabilities; events read with `events()` or `poll()`, and a callback form | Accepted |
 | [0105](0105-std-process.md) | `std.process`: other programs run with no shell, as trees that end together; `Process` and `Process("name")`; our own system calls in `runtime/process`, allowed `unsafe` | Accepted |
-| [0106](0106-drawing-on-the-gpu.md) | Drawing on the GPU: shaders as `gpu vertex fn` and `gpu fragment fn`, a thin `std.gpu`, GPU lists drawn with no copy, pipelines built ahead | Accepted |
+| [0106](0106-drawing-on-the-gpu.md) | Drawing on the GPU: shaders as `gpu vertex fn` and `gpu fragment fn`, a thin `std.gpu`, GPU lists drawn with no copy, pipelines built ahead | Accepted; extended by [0172](0172-lists-kept-on-the-gpu.md) |
 | [0107](0107-traces-and-metrics.md) | Traces and metrics in `std.log`: `log.span(name) { … }` blocks, the trace kept per task, `http` joining traces by `traceparent`, `log.count`/`gauge`/`histogram`; blocks given to a call, also for `random.seeded` | Accepted |
 | [0108](0108-no-user-defined-decorators.md) | No user-defined decorators: what they do elsewhere is said in the signature (contracts, `uses`, `example`) or in plain code; a recurring need becomes a checked clause | Accepted |
 | [0109](0109-operators-through-interfaces.md) | Operators for a program's own types through built-in interfaces (`Add` … `Neg`, `Comparable`); the other operand the same type or one other per operator; operator methods pure | Accepted (one other operand per operator: replaced by [0136](0136-tensor-the-one-array-type.md)) |
@@ -177,6 +177,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0169](0169-sealed-values-as-a-record.md) | A sealed value is held while running as a hidden built-in record `Sealed<T, K>`, not the pair `(value, key)`; `print`, text, `==`, ordering, hashing and JSON use only the value, everywhere, in both engines (amends 0141) | Accepted (a maintainer's choice, 2026-12-04) |
 | [0170](0170-editable-playground.md) | The playground runs programs: the interpreter as WebAssembly in a Web Worker, no server; files in memory, network and devices refused, no `spawn`, a time, memory and output limit (replaces 0078's milestone 2) | Accepted |
 | [0171](0171-data-labels.md) | Data labels: `label Confidential may Fs("./designs"), Process` names a kind of data and the capabilities it may reach; `labeled L` marks fields, parameters and results and follows 8.7's secret rules; `reveal(v, L)` lets it out, listed by `kavach audit`; options B (a label on a distinct type) and C (`deny` capabilities for a whole program) compared | Accepted |
+| [0172](0172-lists-kept-on-the-gpu.md) | Lists kept on the GPU, extending 0106: a list stays in GPU memory while the program holds it, with no type or call; `xs[a:b] = ys` sends only those items; `gpu kernel fn` run by `gpu.run(f, n, …)` writes `inout` lists, in the program's order; `gpu.atomic_add`, `atomic_min`, `atomic_max` and `compare_exchange` on `Int32` and `UInt32` items; no raw buffers | Accepted |
 
 ## Open decisions
 

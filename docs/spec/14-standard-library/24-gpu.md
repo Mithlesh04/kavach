@@ -51,12 +51,23 @@ fn main() ! Error uses Window {
 | `texture.sample(u, v) -> (Float32, Float32, Float32, Float32)` | The texture's color at `u` (0 left, 1 right) and `v` (0 top, 1 bottom), blended between the nearest pixels; in a `gpu fragment fn` and on the CPU alike |
 | `gpu.devices() -> [GpuDevice]` | Each GPU the program could use, the best first, as `system.gpus()` lists them (14.25): `GpuDevice(index:, name:, vendor:, kind:, backend:)`, `index` its number from 0, the rest as `GpuInfo`'s. Needs `Gpu` |
 | `gpu.on(device) { … }` | The block, with its GPU work on `device` (15.6): a block given to a call (4.8). Needs `Gpu` |
+| `gpu.run(kernel, n, args…)` | Runs the `gpu kernel fn` `kernel` for each number from 0 to `n - 1`, with `args` as its other parameters; its `inout` lists change, and stay in GPU memory (15.7). It doesn't wait for the GPU, and needs no capability. *Not built yet* |
+| `gpu.atomic_add(xs[j], v)`, `gpu.atomic_min`, `gpu.atomic_max` | In a `gpu kernel fn`: changes the item `xs[j]` of an `inout` list of `Int32`s or `UInt32`s safely while other items change it too, and gives its old value (15.7). *Not built yet* |
+| `gpu.compare_exchange(xs[j], expected, new) -> (T, Bool)` | In a `gpu kernel fn`: sets `xs[j]` to `new` if it is `expected`, and gives the old value and whether it was set (15.7). *Not built yet* |
 
 - `GpuError` is `Unavailable(reason: String)`: there is no GPU, not even a software one (14.24.3), or the window can't be drawn into, as on a server with no screen; or `BadTexture(reason: String)`: a KTX2 file that can't be read. A frame that can't be had (the window is minimized, or its surface was lost) is `Unavailable` too; the next `frame()` tries again.
 - A frame not shown before its last holder ends is thrown away: nothing reaches the screen.
 - A window is drawn either by a screen or by `win.present`'s pixels (14.22.5), never both: `gpu.screen` on a window that was given pixels is a panic (a contract).
 - The vertices are a list of a record type; without `indices:`, each three make a triangle. An index past the last vertex is a panic, before anything is drawn. A draw draws over what the frame already holds, blending by opacity.
 - A list that a GPU `map` made, and that is still in GPU memory (15.2), is drawn from there with nothing copied, as vertices or as instances: a particle swarm moved by a `map` each frame is drawn where it is, and never comes back to the CPU.
+- *Not built yet* (15.7): a list a draw used, as vertices, instances or indices, stays in GPU memory while the program holds it, so drawing it again unchanged sends nothing and checks no index again. Setting some of its items (`ground[3] = c`) sends only those items. A list a `gpu.run` wrote is drawn where it is, as a `map`'s is:
+
+```kavach
+gpu.run(move, dots.len(), dots, 0.016)       // writes dots in GPU memory
+frame.draw(swarm, quad, instances: dots)     // drawn from there: nothing copied
+frame.draw(scene, ground)                    // a mesh drawn every frame: sent once
+```
+
 - `frame.draw` without `instances:` or `shared:` that its pipeline's vertex fn takes is a compile error.
 - A texture's width and height are each 1 to 8192 pixels.
 - Choosing a GPU (15.6) needs `Gpu`, not `Window`: `gpu.devices()` and `gpu.on` draw nothing. `GpuKind` is `std.system`'s.

@@ -41,9 +41,9 @@ for _ in 0..300 {
 
 Inside a `gpu fn`, a number with no other type is an `Int32` or a `Float32`, not an `Int` or a `Float`: `for _ in 0..100` counts in `Int32`, and `const k = 0.5` is a `Float32`.
 
-Anything else (lists, text, dicts, `print`, capabilities, a function that isn't a `gpu fn`, recursion) is a compile error that names what isn't allowed. So a `gpu fn` never fails on the GPU in a way it couldn't on the CPU. It can't fail on purpose either: `!` in its signature, and `try`, `catch` and `fail` in its body, are compile errors, since the GPU has no error to give back; it checks values with `if` and gives a result for every item.
+Anything else (lists, text, dicts, `print`, capabilities, a function that isn't a `gpu fn`, recursion) is a compile error that names what isn't allowed; a `gpu kernel fn` may also take lists (15.7). So a `gpu fn` never fails on the GPU in a way it couldn't on the CPU. It can't fail on purpose either: `!` in its signature, and `try`, `catch` and `fail` in its body, are compile errors, since the GPU has no error to give back; it checks values with `if` and gives a result for every item.
 
-A `gpu fn` gives its result back: `inout` parameters (3.9) are a compile error, with a message showing the function that returns the new value instead (`gpu fn bump(x: Float32) -> Float32`). This holds for a `gpu fn` called from another too, so every `gpu fn` follows one rule.
+A `gpu fn` gives its result back: `inout` parameters (3.9) are a compile error, with a message showing the function that returns the new value instead (`gpu fn bump(x: Float32) -> Float32`). This holds for a `gpu fn` called from another too, so every `gpu fn` follows one rule. Only a `gpu kernel fn` takes `inout` lists, to write them (15.7).
 
 A `gpu fn` is also an ordinary function: it can be called anywhere, and runs on the CPU when called directly.
 
@@ -76,7 +76,7 @@ The code the GPU runs and the code the CPU runs give the same results:
 - A `map` whose list stays in GPU memory (below) doesn't wait for the GPU to finish, so frames run back to back ([decision 0061](../decisions/0061-gpu-maps-dont-wait.md)). A panic in its `gpu fn` is reported the next time the program reads the list on the CPU, or when another GPU call waits for its own result, or when the program ends, with the message and the `gpu fn`'s line as always; code after the `map` may have run by then.
 - `+`, `-` and `*` on `Float32` give the same bits as on the CPU, unless the GPU fuses a multiply with an add (one rounding instead of two). `/`, `%`, `**`, `math.pow`, `math.sqrt` and the angle, hyperbolic, `exp`, `ln`, `log2` and `exp2` functions, `to_radians` and `to_degrees` may differ in the last bits, and `fma` may round twice, as WGSL allows; `floor`, `ceil`, `round`, `trunc` and `sign` are exact.
 
-A list that a GPU `map` read or made may stay in GPU memory for a while (the runtime decides how long), so a later `map` of it doesn't copy it over again. This is invisible to the program: the runtime holds such a list, so changing it copies it first, as changing any list held twice does (2.2).
+A list that a GPU `map` read or made may stay in GPU memory for a while (the runtime decides how long), so a later `map` of it doesn't copy it over again. This is invisible to the program: the runtime holds such a list, so changing it copies it first, as changing any list held twice does (2.2). 15.7 keeps it while the program holds it, and sends only the items changed (not built yet).
 
 ```kavach
 const steps = xs.map(p => glow(p, 0.5))      // xs and steps stay in GPU memory
@@ -373,10 +373,77 @@ How it is cut, and what it gives:
 
 *Not built yet:* a matrix product split across GPUs. Kavach's matrix products run on the CPU for now (14.33).
 
+## 15.7 Lists kept on the GPU
+
+*Not built yet,* except what 15.2 already does: a `map`'s result kept in GPU memory until the CPU reads it.
+
+A game keeps data on the GPU for its whole run: meshes drawn every frame, a swarm moved every frame, counters that many GPU threads add to. In Kavach this data is lists, as everywhere else ([decision 0172](../decisions/0172-lists-kept-on-the-gpu.md), which extends [decision 0106](../decisions/0106-drawing-on-the-gpu.md)). There is no buffer type, and no call that keeps a list.
+
+```kavach
+use std.gpu
+
+gpu kernel fn move(i: Int32, inout dots: [Dot], dt: Float32) {
+    const d = dots[i]
+    dots[i] = Dot(x: d.x + d.vx * dt, y: d.y + d.vy * dt, vx: d.vx, vy: d.vy)
+}
+
+gpu kernel fn count(i: Int32, inout cells: [UInt32], dots: [Dot]) {
+    const c = Int32((dots[i].x + 1.0) * 32.0).clamp(0, 63)
+    const _ = gpu.atomic_add(cells[c], 1)        // many items add to one cell at once
+}
+
+// dots: a `let` [Dot] of a million; cells: a `let` [UInt32] of 64 zeros
+for _ in 0..frames {
+    gpu.run(move, dots.len(), dots, 0.016)        // dots stays in GPU memory
+    gpu.run(count, dots.len(), cells, dots)       // runs after move, and sees its writes
+    dots[0] = Dot(x: 0.0, y: 0.0, vx: 0.0, vy: 0.0)   // only this item goes over
+    const frame = try screen.frame()
+    frame.draw(swarm, quad, instances: dots)      // drawn where it is
+    frame.show()
+}
+print(cells[7])                                   // the one copy back of cells
+```
+
+**A list stays on the GPU while the program holds it.** A list any GPU call used (a `map`, `filter` or slice, a `gpu.run`, a draw's vertices, instances or indices) stays in GPU memory until its last holder ends. Its type stays `[T]`. This replaces 15.2's "for a while":
+
+- **Copied back once:** at the first CPU read of its items after a GPU call changed it (15.2). Then the CPU and the GPU both have it, until the next change. `xs.len()` reads no items, so it copies nothing.
+- **The CPU side:** a list whose items came from the CPU keeps its CPU copy, so reading it costs nothing. A list a GPU call made or changed has no CPU copy until it is read.
+- **A draw of an unchanged list sends nothing,** and its indices aren't checked again: a mesh is sent at its first draw only.
+- **When GPU memory runs out,** the list used longest ago leaves it, copied back first if the CPU has no copy. `KAVACH_PAR_LOG=1` notes each one.
+- **No capability:** keeping GPU memory needs none, as a `map` needs none.
+
+**Writing items sends only those items.** `xs[i] = v` and `xs[a:b:step] = ys` (2.19) change a kept list in place when nothing else holds it; the runtime's own hold doesn't count. Only the items set go to the GPU, and a list whose items are only there isn't copied back for it. A list held twice is copied first, as any list is (2.2), on the GPU when its items are there. A change of length (`push`, `pop`, `+=`, `remove`) copies the list back first if it must; the next GPU use sends it whole.
+
+**Kernels.** A `gpu kernel fn` writes lists. `gpu.run(f, n, …)` runs it once for each number from 0 to `n - 1`, all at once, with the other arguments given to every run:
+
+- It takes the item's number (`Int32`) first, then up to 6 lists and any values a `gpu fn` takes (15.1). It gives nothing.
+- Its body follows 15.1, and may also read any list it takes by index (`xs[j]`, `xs.len()`, an `Int32`), and set items of its `inout` lists (`xs[j] = v`). Its other lists it only reads. It may call `gpu fn`s, which still take no lists.
+- An `inout` argument is a `let` list or a field of one, and one list can't be given twice when one is `inout` (3.9). So no two names reach one list.
+- `n` is 0 to 2,147,483,647; more is a panic (a contract). An index out of range and an overflow panic with the CPU's message and line, as in a `map` (15.2).
+- `gpu.run` doesn't wait for the GPU ([decision 0061](../decisions/0061-gpu-maps-dont-wait.md)). It runs where its lists are, on the GPU chosen as 15.6 says. With no GPU, with `KAVACH_GPU=off`, or when its lists don't fit in GPU memory, it runs on the CPU, the numbers in order from 0. Called directly, a kernel runs one number on the CPU, as an ordinary function.
+- `kernel` is a word only between `gpu` and `fn`, as `vertex` and `fragment` are (15.3).
+
+**A fixed order.** GPU calls (maps, `gpu.run`s, draws, writes of items) happen in the order the program makes them: each sees what the calls before it wrote, and nothing the calls after it write. A draw sees a list as it was when `frame.draw` was called. Inside one `gpu.run`, the numbers run in no fixed order.
+
+**Atomics.** In a `gpu kernel fn`, these work on an item of an `inout` list of `Int32`s or `UInt32`s, safely when many items change it at once. Anywhere else they are a compile error.
+
+| Call | Does | Gives |
+|---|---|---|
+| `gpu.atomic_add(xs[j], v)` | `xs[j] += v` | the old value |
+| `gpu.atomic_min(xs[j], v)`, `gpu.atomic_max(xs[j], v)` | `xs[j] = xs[j].min(v)`, or `.max(v)` | the old value |
+| `gpu.compare_exchange(xs[j], expected, new)` | sets `new` when `xs[j]` is `expected` | `(old, swapped)` |
+
+- An add is checked as `+` is: an overflow panics.
+- `compare_exchange` fails only when the item isn't `expected`, never by chance.
+- A list an atomic touches can be read and set as usual in the same kernel.
+
+**Same results as the CPU,** unless items race: two set one item, or one reads an item another sets, in one run. A race gives one of the values written, never broken memory, since every index is checked. Sums, minimums and maximums made by atomics are the same on every run; the old values they give, and `compare_exchange`'s results, depend on the order. `KAVACH_GPU=check` (15.2) compares a kernel's lists, except a kernel that uses those.
+
+Left out on purpose: GPU buffer and pointer types; other atomics (sub, and, or, xor, exchange), and `Float32` and 64-bit ones; writes and atomics in vertex and fragment fns, so a draw stays read-only; workgroup size, workgroup memory and barriers, which come with kernels in `unsafe`; and order between groups inside one run.
+
 ## Open questions
 
 - A `Slice` method in a `gpu fn`: its `Part` holds `Int?`s, which a `gpu fn` can't take (15.1). **Chosen 2026-11-22, for a maintainer's review:** no. Any slice in a `gpu fn` is a compile error that says why (15.4): it is the simplest rule, and the GPU has no lists to slice there. A `Part` of `Int32`s for the GPU could come later.
 - **For a maintainer's review** (15.4, 2026-11-22): the GPU makes a slice of a list in its memory as a copy there, not yet a view read in place; it does so when the list's items are only there, or when the slice stays there too, and otherwise the CPU makes it; an empty slice is made on the CPU.
 - `min` and `max` of `Float32` on the GPU, and `filter` of records and tuples. Float `min` and `max` must keep `NaN` last (14.2). Float sums are decided: exact and rounded once, in any order ([decision 0135](../decisions/0135-tables-and-grouping.md), which replaces [decision 0031](../decisions/0031-loops-on-all-cores.md)'s in-order float sums for lists).
-- Whether code that keeps GPU memory itself, as the platform plan describes, needs `uses Gpu` too, as choosing a device does (15.6).
 - **For a maintainer's review** (15.6, decision 0144): the size that pays for a split (a second of the CPU's time, 100 units of work for each word moved, then a tenth sooner by measured speeds with 2 ms a part); speeds guessed by kind at first (a discrete GPU as 8 integrated ones), then measured; a device not open yet not waited for; the first part's panic reported; `KAVACH_GPU_SPLIT`; no ranking by memory unless Kavach reads it through each system's own interface, which needs `unsafe` code and a decision record.
