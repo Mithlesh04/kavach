@@ -259,32 +259,36 @@ impl<'a> Lowerer<'a> {
     }
 
     /// After `LetResult` put call `p`'s tuple in `held` and its error in
-    /// `error`: when it succeeded, the `inout` values go back and its own
-    /// value goes into `value`.
+    /// `error`: when it succeeded, the `inout` values go back and the
+    /// `if` gives its own value; when it failed, a zero in its place.
     pub(crate) fn give_back_on_success(
         &mut self,
         p: &Pending<'a>,
         held: Local,
-        value: Local,
         error: Local,
         line: u32,
-    ) -> Lowered<Stmt> {
+    ) -> Lowered<ir::Expr> {
         let tuple = self.locals[held as usize];
-        let mut stmts = self.give_back(p, held, tuple, line)?;
-        if p.ty != Type::Unit {
-            let own = self.tuple_item(held, tuple, 0, p.ty, line);
-            stmts.push(Stmt::Let(value, own));
-        }
-        let then = Block { stmts, value: None };
-        Ok(Stmt::Expr(ir::Expr {
+        let stmts = self.give_back(p, held, tuple, line)?;
+        let (own, zero) = match p.ty {
+            Type::Unit => (None, None),
+            t => (
+                Some(Box::new(self.tuple_item(held, tuple, 0, t, line))),
+                Some(Box::new(self.zero_of(t, line))),
+            ),
+        };
+        Ok(ir::Expr {
             kind: K::If(
                 Box::new(self.succeeded(error, line)),
-                then,
-                Block::default(),
+                Block { stmts, value: own },
+                Block {
+                    stmts: Vec::new(),
+                    value: zero,
+                },
             ),
-            ty: Type::Unit,
+            ty: p.ty,
             line,
-        }))
+        })
     }
 
     /// The outcome of `call` (of kind `kind`, giving `tuple`), a call
@@ -306,19 +310,32 @@ impl<'a> Lowerer<'a> {
             ty: tuple,
             line,
         };
-        let stmts = vec![
-            Stmt::LetResult {
+        let mut all = Block {
+            stmts: vec![Stmt::LetResult {
                 value: held,
                 error,
                 call,
-            },
-            self.give_back_on_success(&p, held, value, error, line)?,
-        ];
-        let stmt = Stmt::Expr(ir::Expr {
-            kind: K::Block(Block { stmts, value: None }),
-            ty: Type::Unit,
+            }],
+            value: None,
+        };
+        let pick = self.give_back_on_success(&p, held, error, line)?;
+        // The value's `let` is here, not inside the `if`: a `Drop` value
+        // lives to the end of the block that holds it (spec 6.1), so one
+        // given its `let` in the `if` was dropped there, before its use.
+        let unit = p.ty == Type::Unit;
+        match unit {
+            true => all.stmts.push(Stmt::Expr(pick)),
+            false => all.value = Some(Box::new(pick)),
+        }
+        let all = ir::Expr {
+            kind: K::Block(all),
+            ty: p.ty,
             line,
-        });
+        };
+        let stmt = match unit {
+            true => Stmt::Expr(all),
+            false => Stmt::Let(value, all),
+        };
         Ok(crate::lower_errors::Outcome {
             stmt,
             value,

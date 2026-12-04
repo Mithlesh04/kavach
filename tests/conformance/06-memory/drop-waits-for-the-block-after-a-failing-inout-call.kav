@@ -1,0 +1,33 @@
+// Rule: A `Drop` value given by a call that can fail and has an `inout` parameter lives to the end of the caller's block, as any value does: not only to the end of the check that the call succeeded.
+// Spec: 6.1, 3.9
+// expect output: made g1, n is 1
+// expect output: then none (too many), n is 2
+// expect output: end
+// expect output: drop none (too many)
+// expect output: drop g1
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+fn make(inout n: Int) -> Guard ! String {
+    n += 1
+    if n > 2 {
+        fail "too many"
+    }
+    Guard(name: `g{n}`)
+}
+
+fn main() uses Console {
+    let n = 0
+    const g = make(n) catch _ => return
+    print(`made {g.name}, n is {n}`)
+    n = 2
+    const h = make(n) catch e => Guard(name: `none ({e})`)
+    print(`then {h.name}, n is {n}`)
+    print("end")
+}
