@@ -19,6 +19,8 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.4 | [for-over-a-map-a-call-gives.kav](for-over-a-map-a-call-gives.kav) | `for (key, value)` walks a map in insertion order, also when a call gives the map. | runs |
 | 4.4 | [for-over-ranges.kav](for-over-ranges.kav) | `..` excludes the end; `..=` includes it. | runs |
 | 4.4 | [for-underscore-discards.kav](for-underscore-discards.kav) | `for _ in …` discards the value and repeats the body. | runs |
+| 4.4 | [for-takes-items-apart-by-a-record-pattern.kav](for-takes-items-apart-by-a-record-pattern.kav) | A `for` loop's name may be a record pattern with its type's name, alone or inside a tuple. | runs |
+| 4.4 | [for-refuses-a-pattern-that-may-not-match.kav](for-refuses-a-pattern-that-may-not-match.kav) | A `for` loop's name can't be a pattern that may not match, as a variant or a literal. | compile error |
 | 4.9 | [big-loops-give-plain-results.kav](big-loops-give-plain-results.kav) | An `on cores` loop's results don't depend on how it is run: it stores exactly what the plain loop stores (decision 0126). | runs |
 | 4.4 | [big-loops-keep-their-panic-round.kav](big-loops-keep-their-panic-round.kav) | A loop panics at its first failing round, however it is run: a loop on all cores runs again serially to panic there. | panic |
 | 4.4 | [big-sums-give-plain-results.kav](big-sums-give-plain-results.kav) | A sum's result doesn't depend on how the loop is run. | runs |

@@ -36,3 +36,14 @@ const [config: [port = 8080]] = settings  // settings: {String: {String: Int}}
 - When the part a nested pattern takes apart may be missing (a list item, a dict value, a `T?` field), every name inside it is `none` when it is, so their types are optional, unless they have defaults. A part with a default of its own (`[x, y] = [0, 0]`) is never missing.
 - With `let`, the names are variables; with `const`, they never change.
 - To set variables that already exist from a tuple, use tuple assignment (1.14): `(low, high) = (high, low)`.
+- **A record pattern with its type's name** (4.3) takes a record apart as `{ … }` does, by place or by field name: `const Point(x, y) = p`. It works in `const`, `let` and `for`, and inside a tuple pattern, as every value of the type fits it. Each field's own pattern must fit every value too.
+- **A pattern that may not match** can't go in `const`, `let` or `for`: a union variant, a literal, a range, `none`, `ok(…)` or `err(…)`, or a record pattern on a value that may be `none`. Each is a compile error that says to use `match`, which says what happens when the value doesn't fit. The same holds inside a tuple or a record pattern.
+
+```kavach
+const Point(x, y) = p                     // x and y are p's fields
+for (i, Point(x: a, y: b)) in points.enumerate() { … }
+
+const Shape.Circle(radius) = s            // error: `s` may be another shape: use `match`
+const Point(x: 0, y) = p                  // error: `x` may not be 0
+const (n, 5) = pair                       // error: the second item may not be 5
+```

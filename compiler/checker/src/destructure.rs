@@ -28,6 +28,30 @@ impl Checker<'_> {
         true
     }
 
+    /// Binds `const`, `let` or `for` pattern `p` to a value of type
+    /// `ty`. It must match every value: a variant, a literal, a range,
+    /// `none` or `ok(…)` may not, so it is refused (`unsure`).
+    pub(crate) fn bind_sure(&mut self, p: &Pattern, ty: &Ty) {
+        self.sure_pattern = true;
+        self.bind(p, ty);
+        self.sure_pattern = false;
+    }
+
+    /// Refuses pattern `p`, which may not match, when it is bound by
+    /// `bind_sure`: once for the whole pattern. True when it refused it.
+    pub(crate) fn unsure(&mut self, p: &Pattern) -> bool {
+        if !self.sure_pattern {
+            return false;
+        }
+        self.sure_pattern = false;
+        self.error(
+            p.span,
+            Code::WrongPlace,
+            "this pattern may not match, so it can't go in `const`, `let` or `for`: use `match` (spec 1.12)",
+        );
+        true
+    }
+
     /// Takes a value of type `ty` apart with list or record pattern `p`;
     /// `missing` says the value itself may not be there.
     fn take_apart(&mut self, p: &Pattern, ty: &Ty, missing: bool, known: usize) {

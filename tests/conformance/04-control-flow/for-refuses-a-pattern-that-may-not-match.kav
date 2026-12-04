@@ -1,0 +1,15 @@
+// Rule: A `for` loop's name can't be a pattern that may not match, as a variant or a literal: a compile error that says to use `match`.
+// Spec: 4.4
+// expect compile error
+
+type Shape = Circle(radius: Float) | Square(side: Float)
+
+fn main() {
+    const shapes = [Shape.Circle(radius: 1.0), Shape.Square(side: 2.0)]
+    for Shape.Circle(radius) in shapes {        // error: use `match`
+        print(radius)
+    }
+    for (i, 0) in [(1, 0)] {                    // error: use `match`
+        print(i)
+    }
+}

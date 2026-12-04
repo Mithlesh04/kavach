@@ -269,6 +269,8 @@ impl<'a> Lowerer<'a> {
                     self.destructure(item, local, t, out)?;
                 }
             }
+            // `Point(x, y)`: a record pattern, which every value fits.
+            PatternKind::Variant { .. } => self.bind_sure(p, whole, ty, out)?,
             _ => return Err(self.unsupported("this pattern", p.span)),
         }
         Ok(())

@@ -225,6 +225,25 @@ impl<'a> Lowerer<'a> {
         e
     }
 
+    /// Binds the names of `p`, a pattern every value matches (a record
+    /// pattern in `const`, `let` or `for`, spec 1.12), to parts of local
+    /// `whole`, as a `match` arm would.
+    pub(crate) fn bind_sure(
+        &mut self,
+        p: &'a ast::Pattern,
+        whole: ir::Local,
+        ty: Type,
+        out: &mut Vec<Stmt>,
+    ) -> Lowered<()> {
+        let (mut conds, mut binds) = (Vec::new(), Vec::new());
+        self.pattern(p, whole, &mut Vec::new(), ty, &mut conds, &mut binds)?;
+        if !conds.is_empty() {
+            return Err(self.unsupported("a pattern that may not match here", p.span));
+        }
+        out.extend(binds.into_iter().map(|(l, e)| Stmt::Let(l, e)));
+        Ok(())
+    }
+
     /// Adds the conditions under which `p` matches, and the names it binds.
     fn pattern(
         &mut self,

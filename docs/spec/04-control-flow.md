@@ -137,6 +137,14 @@ for _ in 0..3 {
 }
 ```
 
+The loop's name may take each item apart, as `const` does (1.12): a tuple, or a record pattern with its type's name. A pattern that may not match, as `Shape.Circle(radius)`, is a compile error that says to use `match` inside the loop.
+
+```kavach
+for Point(x, y) in points {
+    print(x + y)
+}
+```
+
 ## 4.5 while
 
 ```kavach

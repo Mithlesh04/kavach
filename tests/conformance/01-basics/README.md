@@ -94,6 +94,8 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.12 | [destructuring-nests.kav](destructuring-nests.kav) | Patterns nest; inside a part that may be missing, names are `none` unless they have defaults. | runs |
 | 1.12 | [destructuring-needs-the-field.kav](destructuring-needs-the-field.kav) | A record pattern names only fields the record has. | compile error |
 | 1.12, 8.7 | [destructuring-keeps-secrets.kav](destructuring-keeps-secrets.kav) | A name taken from a `secret` field is a secret. | compile error |
+| 1.12 | [destructuring-by-a-record-pattern.kav](destructuring-by-a-record-pattern.kav) | A record pattern with its type's name takes a record apart in `const` and `let`, also inside a tuple or another record pattern. | runs |
+| 1.12 | [destructuring-refuses-a-pattern-that-may-not-match.kav](destructuring-refuses-a-pattern-that-may-not-match.kav) | A pattern that may not match (a variant, a literal, a range, `none`, `ok(…)`, `err(…)`, a record pattern on an optional) can't go in `const` or `let`. | compile error |
 | 1.12 | [list-patterns-are-not-for-match.kav](list-patterns-are-not-for-match.kav) | List and record patterns go in `const` and `let`, not `match`. | compile error |
 | 1.13 | [module-constants-are-read-by-functions.kav](module-constants-are-read-by-functions.kav) | A top-level `const` is a module constant every function of the file reads, worked out before `main`. | runs |
 | 1.13 | [module-constants-use-no-capability.kav](module-constants-use-no-capability.kav) | A module constant can't use a capability. | compile error |

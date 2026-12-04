@@ -306,7 +306,7 @@ impl Checker<'_> {
                 let ty = declared.unwrap_or_else(|| self.let_type(actual, *mutable));
                 self.warn_unnamed_drop(pattern, &ty);
                 if !self.destructure(pattern, &ty, value) {
-                    self.bind(pattern, &ty);
+                    self.bind_sure(pattern, &ty);
                 }
                 self.flow_pattern(pattern, value);
             }
@@ -353,7 +353,7 @@ impl Checker<'_> {
             } => {
                 let t = self.value(iter, None);
                 let item = self.item_type(&t, iter);
-                self.bind(pattern, &item);
+                self.bind_sure(pattern, &item);
                 self.flow_pattern(pattern, iter);
                 match place {
                     Some(p) => {

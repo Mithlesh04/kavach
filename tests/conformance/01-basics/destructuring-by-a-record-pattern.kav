@@ -1,0 +1,32 @@
+// Rule: A record pattern with its type's name takes a record apart in `const` and `let`, by place or by field name, and inside a tuple or another record pattern.
+// Spec: 1.12
+// expect output: 1 2
+// expect output: 1 20
+// expect output: 3
+// expect output: 7 2
+// expect output: 1 2 3 4
+
+type Point {
+    x: Int
+    y: Int
+}
+
+type Line {
+    from: Point
+    to: Point
+}
+
+fn main() {
+    const p = Point(x: 1, y: 2)
+    const Point(x, y) = p
+    print(`{x} {y}`)
+    const Point(y: b, x: a) = Point(x: 1, y: 20)
+    print(`{a} {b}`)
+    let Point(y: down) = p
+    down += 1
+    print(down)
+    const (n, Point(y: v)) = (7, p)
+    print(`{n} {v}`)
+    const Line(from: Point(x: x1, y: y1), to: Point(x: x2, y: y2)) = Line(from: p, to: Point(x: 3, y: 4))
+    print(`{x1} {y1} {x2} {y2}`)
+}

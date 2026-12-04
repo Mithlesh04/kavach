@@ -1,0 +1,27 @@
+// Rule: A pattern that may not match (a variant, a literal, a range, `none`, `ok(…)`, `err(…)`, a record pattern on an optional) can't go in `const` or `let`, alone or inside a tuple or record pattern.
+// Spec: 1.12
+// expect compile error
+
+type Point {
+    x: Int
+    y: Int
+}
+
+type Shape = Circle(radius: Float) | Square(side: Float)
+
+fn main() {
+    const s = Shape.Circle(radius: 1.0)
+    const p = Point(x: 0, y: 2)
+    const maybe: Point? = p
+    const Shape.Circle(radius) = s              // error: this pattern may not match
+    let Shape.Square(side) = s                  // error: this pattern may not match
+    const 5 = 5                                 // error: this pattern may not match
+    const 1..=9 = 4                             // error: this pattern may not match
+    const none = maybe                          // error: this pattern may not match
+    const ok(v) = 5                             // error: this pattern may not match
+    const err(e) = 5                            // error: this pattern may not match
+    const Point(x, y) = maybe                   // error: this pattern may not match
+    const Point(x: 0, y: b) = p                 // error: this pattern may not match
+    const (n, 7) = (1, 7)                       // error: this pattern may not match
+    const (m, Shape.Circle(r)) = (1, s)         // error: this pattern may not match
+}

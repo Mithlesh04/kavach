@@ -21,6 +21,8 @@ impl Checker<'_> {
                     self.locals.insert(def, ty.clone());
                 }
             }
+            PatternKind::Literal(_) | PatternKind::Range { .. } | PatternKind::None
+                if self.unsure(p) => {}
             PatternKind::Literal(e) => {
                 self.check_expect(e, ty);
             }
@@ -64,6 +66,9 @@ impl Checker<'_> {
                     "list and record patterns go in `const` and `let` (spec 1.12)",
                 );
             }
+            PatternKind::Ok(inner) | PatternKind::Err(inner) if self.unsure(p) => {
+                self.bind(inner, &Ty::Error)
+            }
             PatternKind::Ok(inner) | PatternKind::Err(inner) => {
                 let is_ok = matches!(p.kind, PatternKind::Ok(_));
                 match self.inf.shallow(ty) {
@@ -82,7 +87,10 @@ impl Checker<'_> {
             PatternKind::Variant { path, fields } => {
                 self.bind_variant(p, path, fields.as_deref(), ty)
             }
-            PatternKind::Typed(name, t) => self.bind_typed(p, name, t, ty),
+            PatternKind::Typed(name, t) => {
+                self.unsure(p);
+                self.bind_typed(p, name, t, ty)
+            }
         }
     }
 
@@ -194,9 +202,14 @@ impl Checker<'_> {
         };
         self.pattern_variants.insert(last.span.start, def);
         let DefKind::Variant { of } = self.res.defs[def].kind else {
-            // `Customer(name, age)`: a record of that type (spec 4.3).
+            // `Customer(name, age)`: a record of that type (spec 4.3),
+            // which may not match only when the value may be `none`.
+            if present.is_some() {
+                self.unsure(p);
+            }
             return self.bind_record(p, last, def, fields, ty);
         };
+        self.unsure(p);
         // An `Error` holds an error of any type: a pattern names the type
         // and matches only an error of it (spec 5.5, decision 0050).
         let any = matches!(self.inf.resolve(ty), Ty::Builtin("Error", _));
