@@ -28,7 +28,28 @@ thread_local! {
 /// A stack for a new task: a kept one, or a new one of `size` bytes.
 pub(super) fn take(size: usize) -> Option<DefaultStack> {
     let kept = SPARE.with(|s| s.borrow_mut().pop());
-    kept.or_else(|| DefaultStack::new(size).ok())
+    kept.or_else(|| DefaultStack::new(size).ok().map(small_pages))
+}
+
+/// On Linux with transparent huge pages set to `always`, the first touch
+/// of a stack's top could map a whole 2 MB page: each task would then
+/// hold 2 MB, not the few KB it used, and a shallow stack would look deep.
+/// Asks for small pages before the stack is used.
+#[cfg(target_os = "linux")]
+fn small_pages(stack: DefaultStack) -> DefaultStack {
+    let low = stack.limit().get();
+    let len = stack.base().get() - low;
+    // SAFETY: `low..low + len` is the stack's own mapping, page-aligned
+    // (corosensei maps it whole), and not in use yet; `madvise` only sets
+    // how the kernel backs it. A failure leaves it as it was.
+    #[allow(unsafe_code)]
+    let _ = unsafe { libc::madvise(low as *mut _, len, libc::MADV_NOHUGEPAGE) };
+    stack
+}
+
+#[cfg(not(target_os = "linux"))]
+fn small_pages(stack: DefaultStack) -> DefaultStack {
+    stack
 }
 
 /// The stack of a task that ended: kept for the next one, or freed.
