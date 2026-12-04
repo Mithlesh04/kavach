@@ -1,0 +1,26 @@
+// Rule: A `T` can be used wherever a `T?` is expected, also as a lambda's last value after a `return none`, and as a key given to a type's own `index`.
+// Spec: 2.7, 2.16, 3.3
+// expect output: [none, 2, 4]
+// expect output: first
+// expect output: none
+
+type Lookup: Index<Int?, String> {
+    names: [String]
+
+    fn index(self, key: Int?) -> String {
+        if let k = key { self.names.get(k) ?? "missing" } else { "none" }
+    }
+}
+
+fn main() {
+    const doubled = [-1, 1, 2].map(x => {
+        if x < 0 {
+            return none
+        }
+        x * 2
+    })
+    print(doubled)
+    const l = Lookup(names: ["first"])
+    print(l[0])
+    print(l[none])
+}

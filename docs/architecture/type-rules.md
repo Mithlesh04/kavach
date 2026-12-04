@@ -68,9 +68,9 @@ A function type's `uses` limit (spec 3.4) holds wherever the function type is wr
 
 Making a generic record or variant where its type is expected takes the expected type's arguments that hold a limited function type, so `Box(item: f)` where a `Box<fn() -> Int uses Random>` is expected checks `f` against the limit (`construct.rs`). When two branches give a function with a limit and one without, the branches give the one without (`wider_fn`).
 
-## Table 2: the flow matrix (first draft)
+## Table 2: the flow matrix
 
-The ways a value moves, and which property each checks. **fits** means `Checker::fits`, so every row of table 1, numbers in types and frozen values included. **open** is a gap, or a cell not reviewed yet.
+The ways a value moves, and which property each checks. **fits** means `Checker::fits`, so every row of table 1, numbers in types and frozen values included. **—** means the property doesn't apply there.
 
 | Flow | Type (table 1) | Function limit | Where |
 |---|---|---|---|
@@ -91,8 +91,8 @@ The ways a value moves, and which property each checks. **fits** means `Checker:
 | `??` right side | fits | fits | `operators.rs` |
 | Condition | fits `Bool` | — | `items.rs` (`condition`) |
 | Comparison operand | fits, as a read (a frozen value may be compared) | — | `frozen.rs` (`expect_read`) |
-| Lambda result, with a type written on the lambda | `Infer::unify`: open | open | `lambdas.rs` |
-| Key given to a program's own indexer | `Infer::unify`: open | open | `user_index.rs` (`key_fits`) |
+| Lambda's last value, after a `return` in it | fits, as a typed value: a `T` fills a `return none`'s `T?` | fits | `lambdas.rs` |
+| Key given to a program's own indexer | fits, as a typed value | fits | `user_index.rs` (`key_fits`) |
 | Error passed on by `try` | `error_fits` | — | `failures.rs` |
 | Text interpolation `{x}` | any type | — | `exprs.rs` |
 | Field of a generic record made where its type is expected | fits, against the expected type argument when it holds a limited function | fits | `construct.rs` |
@@ -105,9 +105,4 @@ Three properties are not checked per flow, so they have no column:
 
 ### `Infer::unify` sites that are not "fits"
 
-Most of the direct `unify` calls work a type out, and are right as they are: a pattern's shape (`patterns.rs`, `destructure.rs`, `record_patterns.rs`), a literal's type when nothing else says (`tagged_templates.rs`, `where_bounds.rs`, `numbers.rs`, `gpu.rs`), the type arguments of a generic call or type (`instances.rs`, `size_calls.rs`, `table_methods.rs`), and trying each of several methods to choose one (`op_impls.rs`, `list_keys.rs`, `std_tensor.rs`). Two give a value where a type is written, and are open in table 2: a lambda's written result (`lambdas.rs`) and a key given to an indexer (`user_index.rs`).
-
-## Open
-
-- **A type in parentheses is a tuple of one.** `(fn() -> Int)?` and `(Int)?` are read as an optional of a one-item tuple, so a function type can't be made optional, and `const o: (Int)? = 1` is refused. The spec doesn't say whether parentheses group a type; one-item tuples have no values, so reading them as grouping looks safe. This needs a spec line in 2.3 or 3.4 and a parser change.
-- **Table 2's open cells:** a lambda's written result and a key given to an indexer still use `Infer::unify`, so a `T` doesn't fill a `T?` there and limits inside are not compared.
+The direct `unify` calls work a type out, and are right as they are: a pattern's shape (`patterns.rs`, `destructure.rs`, `record_patterns.rs`), a literal's type when nothing else says (`tagged_templates.rs`, `where_bounds.rs`, `numbers.rs`, `gpu.rs`), the type arguments of a generic call or type (`instances.rs`, `size_calls.rs`, `table_methods.rs`), and trying each of several methods to choose one (`op_impls.rs`, `list_keys.rs`, `std_tensor.rs`).

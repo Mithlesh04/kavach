@@ -85,7 +85,7 @@ A `try` or `fail` inside a lambda belongs to the lambda: it ends that call of th
 const prices = try orders.map(o => try price(o))    // the first order that fails stops `map`
 ```
 
-A `return` inside a lambda belongs to the lambda too: it ends that call of the lambda with its value, as in Rust, Swift and JavaScript, and the function the lambda was written in goes on. Its value has the type of the lambda's last value:
+A `return` inside a lambda belongs to the lambda too: it ends that call of the lambda with its value, as in Rust, Swift and JavaScript, and the function the lambda was written in goes on. The `return` gives the lambda's result type, and the last value must fit it as a value fits where it goes: after a `return none`, a last value `x` of type `Int` makes the lambda's result an `Int?` (2.7):
 
 ```kavach
 const labels = xs.map(x => {

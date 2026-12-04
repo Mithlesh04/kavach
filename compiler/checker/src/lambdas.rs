@@ -124,9 +124,15 @@ impl Checker<'_> {
                 self.check_expect(body, &r);
                 r
             }
+            // The last value fits what a `return` gave, as a value fits
+            // where it goes: a `T` fills a `return none`'s `T?` (spec 3.3).
             None => {
                 let t = self.value(body, None);
-                if !self.inf.unify(&own_ret, &t) {
+                if matches!(self.inf.shallow(&t), Ty::Never)
+                    || self.fits(&t, &own_ret, crate::fits::Flow::Typed)
+                {
+                    own_ret
+                } else {
                     let (want, got) = (self.show(&own_ret), self.show(&t));
                     self.error(
                         body.span,
@@ -135,10 +141,7 @@ impl Checker<'_> {
                             "this lambda's `return` gives `{want}`, but its last value is `{got}`"
                         ),
                     );
-                }
-                match self.inf.shallow(&t) {
-                    Ty::Never => own_ret,
-                    _ => t,
+                    t
                 }
             }
         };

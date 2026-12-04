@@ -296,8 +296,11 @@ impl Checker<'_> {
         }
     }
 
+    /// The key fits the indexer's key type as any value fits where it
+    /// goes (spec 2.16): an `Int` key fills an `Int?` one.
     fn key_fits(&mut self, index: &Expr, got: &Ty, want: &Ty) {
-        if !self.inf.unify(got, want) && !matches!(self.inf.resolve(got), Ty::Error) {
+        let fits = self.fits(got, want, crate::fits::Flow::Typed);
+        if !fits && !matches!(self.inf.resolve(got), Ty::Error) {
             let (g, w) = (self.show(got), self.show(want));
             self.error(
                 index.span,
