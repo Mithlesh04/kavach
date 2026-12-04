@@ -89,7 +89,8 @@ pub(super) fn view_of(list: i64) -> Option<(kavach_runtime_gpu::Resident, View)>
 pub(super) fn viewed(items: &kavach_runtime_gpu::Resident) -> bool {
     RESIDENT.with(|r| {
         let r = r.borrow();
-        r.0.iter().any(|k| k.view.is_some() && k.items.shares(items))
+        r.0.iter()
+            .any(|k| k.view.is_some() && k.items.shares(items))
     })
 }
 
@@ -100,9 +101,8 @@ fn made(
     view: View,
 ) -> kavach_runtime_gpu::Resident {
     let n = crate::heap::list_len_items_pub(list);
-    kavach_runtime_gpu::slice(items, view.start, view.step, n, view.width).unwrap_or_else(|_| {
-        panic_with("the GPU stopped working while it held a list's items", 0)
-    })
+    kavach_runtime_gpu::slice(items, view.start, view.step, n, view.width)
+        .unwrap_or_else(|_| panic_with("the GPU stopped working while it held a list's items", 0))
 }
 
 /// `k`'s items, a slice made first if it isn't yet.

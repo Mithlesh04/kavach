@@ -293,7 +293,10 @@ fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> 
     // ps.map(f)`, which the result replaces) and `keep`. With no other,
     // nothing can read its items again, so the GPU writes its results
     // over them, unless a slice not made yet reads them.
-    let over = stay && obj(list).rc == 3 && on_gpu.as_ref().is_some_and(|r| !viewed(r));
+    let alone = obj(list).rc == 3;
+    let over = stay && alone && on_gpu.as_ref().is_some_and(|r| !viewed(r));
+    // A slice read in place that nothing else holds is let go of after.
+    let read_in_place = view.is_some() && alone && !checking;
     let res = match (view, on_gpu) {
         (Some((whole, v)), _) => kavach_runtime_gpu::map_slice(
             &kernel, &whole, v.start, v.step, v.width, captures, bytes, stay,
@@ -310,7 +313,7 @@ fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> 
     // Results too big for one pass came back into `out` (spec 15.2):
     // none stay on the GPU to be fetched.
     let stay = stay && matches!(&res, Ok(k) if k.results.is_some());
-    if over && res.is_ok() {
+    if (over || read_in_place) && res.is_ok() {
         forget(list);
     }
     if !stay {
