@@ -17,6 +17,7 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing.m
 | 11.2 | [errors-are-not-failures.kav](errors-are-not-failures.kav) | Returning a declared error is not a failure. | tests pass |
 | 11.2, 10.7 | [examples-reaching-c-are-not-run/](examples-reaching-c-are-not-run/src/main.kav) | An `example` whose call reaches C runs in native code; where none can be built, it is listed as not run, and it doesn't fail the tests. | tests pass |
 | 11.2 | [ensure-is-checked.kav](ensure-is-checked.kav) | Every result of a generated call must meet `ensure`. | tests fail |
+| 11.2 | [generic-code-is-tested-with-built-in-types.kav](generic-code-is-tested-with-built-in-types.kav) | Generic code is tested with built-in types that meet its type parameters' bounds, so a broken `ensure` in it is found. | tests fail |
 | 11.3 | [invariants-guide-generation.kav](invariants-guide-generation.kav) | Generated records never break their invariants. | tests pass |
 | 11.3 | [sample-makes-values.kav](sample-makes-values.kav) | A type that implements `Sample` gets its generated values from its own `sample`. | tests pass |
 | 11.9 | [endless-loops-fail.kav](endless-loops-fail.kav) | A call that doesn't finish within its time budget is a failure. | tests fail |

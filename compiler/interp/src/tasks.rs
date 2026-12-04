@@ -338,6 +338,7 @@ impl<'a> Interp<'a> {
             round_slots: Vec::new(),
             checked_ctor: None,
             next_generics: None,
+            filled: self.filled.clone(),
             leaving: false,
             fake: self.fake.clone(),
             frozen: self.frozen.clone(),

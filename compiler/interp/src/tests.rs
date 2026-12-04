@@ -48,11 +48,10 @@ fn map_keys_are_indexed() {
     assert!(start.elapsed() < Duration::from_secs(10));
 }
 
-/// A method of a generic type is skipped with that reason, not
-/// reported as a `require` no input met (values of `Boxed<S>` aren't
-/// generated).
+/// A method of a generic type is tested with built-in types put in for
+/// the type's parameter (spec 11.2): `Boxed<Int>` and `Boxed<String>`.
 #[test]
-fn methods_of_generic_types_say_why_they_are_skipped() {
+fn methods_of_generic_types_are_tested_with_built_in_types() {
     let method = |t: &str| {
         format!(
             "    fn sized(self, n: Int) -> {t}
@@ -80,14 +79,13 @@ type Plain {{
     );
     let compiled = kavach_driver::compile(&src, "gen.kav", Default::default());
     let output = super::test(&compiled, &Default::default());
-    assert!(
-        output
-            .stdout
-            .contains("not generated: Boxed.sized: its type is generic"),
-        "{}",
-        output.stdout
-    );
-    assert!(output.stdout.contains("✓ Plain.sized"), "{}", output.stdout);
+    for name in ["Boxed<Int>.sized", "Boxed<String>.sized", "Plain.sized"] {
+        assert!(
+            output.stdout.contains(&format!("✓ {name}  ")),
+            "{}",
+            output.stdout
+        );
+    }
     assert!(
         !output.stdout.contains("no generated input"),
         "{}",

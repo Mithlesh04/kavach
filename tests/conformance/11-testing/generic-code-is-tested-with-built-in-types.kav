@@ -1,0 +1,12 @@
+// Rule: Generic code is tested with built-in types that meet its type parameters' bounds, so a broken `ensure` in it is found.
+// Spec: 11.2
+// expect test fail
+
+fn smaller<T: Comparable>(a: T, b: T) -> T
+    ensure result <= a and result <= b
+{
+    if a < b {
+        return a
+    }
+    a       // planted bug: `b` is the smaller one here
+}

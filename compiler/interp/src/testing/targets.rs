@@ -8,7 +8,9 @@
 use super::values::Gen;
 use crate::interp::Interp;
 use kavach_ast::FnDecl;
+use kavach_checker::Ty;
 use kavach_resolver::DefId;
+use std::collections::HashMap;
 
 /// A function to test: its name in reports and found cases, and how to
 /// generate its arguments (`self` first, for a method).
@@ -19,100 +21,120 @@ pub(super) struct Target<'a> {
     pub(super) params: Vec<Gen>,
     /// Numbers in its `require`s; values next to them are tried (11.3).
     pub(super) near: Vec<i128>,
+    /// The built-in types put in for its type parameters (11.2).
+    pub(super) filled: HashMap<DefId, Ty>,
 }
 
 impl<'a> Interp<'a> {
-    pub(super) fn targets(&self) -> (Vec<Target<'a>>, Vec<String>) {
+    /// The functions to test, and the others with why they aren't. A
+    /// generic one is tested once for each filling of its type
+    /// parameters (`fill.rs`).
+    pub(super) fn targets(&mut self) -> (Vec<Target<'a>>, Vec<String>) {
         let (mut targets, mut skipped) = (Vec::new(), Vec::new());
-        let mut add = |i: &Self, name: String, f: &'a FnDecl, owner: Option<DefId>| {
-            let has_self = f.params.iter().any(|p| p.ty.is_none());
-            let decl = owner.and_then(|d| i.records.get(&d).or_else(|| i.unions.get(&d)));
-            // `Boxed<S>.sized`: values of a generic type aren't generated.
-            let generic_self = has_self && decl.is_some_and(|t| !t.generics.is_empty());
-            let owner = owner.map(Gen::Adt);
-            let mut params: Vec<Gen> = owner.into_iter().filter(|_| has_self).collect();
-            let typed = f.params.iter().filter_map(|p| p.ty.as_ref());
-            let gens: Option<Vec<Gen>> = typed.map(|t| i.gen_of(t)).collect();
-            // Capabilities are faked (11.5): printing is hidden, declared
-            // capabilities and `ask` give generated answers, and the
-            // built-in ones have fakes of their own (`faked`).
-            let def = i.decl.get(&f.name.span.start);
-            let uses = def
-                .and_then(|d| i.c.uses.get(d))
-                .cloned()
-                .unwrap_or_default();
-            let written = f.uses.iter().map(|u| i.text(u.span).to_string());
-            let real = uses.into_iter().chain(written).find(|c| !i.faked(c));
-            let why = match gens {
-                _ if f.c_library.is_some() || f.c_loaded.is_some() => {
-                    Some("a C function, which runs only in native code (10.7)".to_string())
-                }
-                _ if !f.generics.is_empty() => Some("generic".to_string()),
-                _ if generic_self => Some("its type is generic".to_string()),
-                // Never called: it would change or read the real machine.
-                _ if real.as_deref().is_some_and(critical) => Some(format!(
-                    "uses {}, which generated tests never call (14.25)",
-                    real.unwrap_or_default()
-                )),
-                _ if real.is_some() => Some(format!(
-                    "uses {} (no fake for it yet)",
-                    real.unwrap_or_default()
-                )),
-                Some(g) => {
-                    params.extend(g);
-                    None
-                }
-                None => Some(String::new()),
-            };
-            // A record holding a `Shared`, or a type that holds something
-            // open, as the receiver or a parameter.
-            let cant = String::from("takes values that can't be generated yet");
-            let why = match why {
-                Some(w) if w.is_empty() => Some(cant),
-                None if !params.iter().all(|g| i.generable(g, &mut Vec::new())) => {
-                    Some(match params.iter().find_map(|g| i.open_type(g)) {
-                        Some(d) => format!(
-                            "takes a `{}`, which holds something open (it has a `drop`)",
-                            i.c.resolution.defs[d].name
-                        ),
-                        None => cant,
-                    })
-                }
-                other => other,
-            };
-            match why {
-                Some(why) => skipped.push(format!("{name}: {why}")),
-                None => targets.push(Target {
-                    near: numbers_in(f.requires.iter().map(|r| i.text(r.span))),
-                    name,
-                    f,
-                    has_self,
-                    params,
-                }),
-            }
-        };
+        // Each function, and the type it is a method of.
+        let mut todo: Vec<(&'a FnDecl, Option<DefId>)> = Vec::new();
         let mut fns: Vec<&'a FnDecl> = self.fns.values().copied().collect();
         fns.sort_by_key(|f| f.name.span.start);
         // The program's own functions, not the standard library's.
-        let own = |f: &&FnDecl| self.c.is_own(f.name.span.start);
-        for f in fns
-            .into_iter()
-            .filter(|f| f.name.name != "main")
-            .filter(own)
-        {
-            add(self, f.name.name.clone(), f, None);
-        }
+        let own = |i: &Self, f: &FnDecl| i.c.is_own(f.name.span.start);
+        let plain = fns.into_iter().filter(|f| f.name.name != "main");
+        todo.extend(plain.filter(|f| own(self, f)).map(|f| (f, None)));
         let mut types: Vec<_> = self.methods.iter().collect();
         types.sort_by_key(|(d, _)| **d);
         for (def, methods) in types {
-            let type_name = &self.c.resolution.defs[*def].name;
             let mut ms: Vec<&'a FnDecl> = methods.values().copied().collect();
             ms.sort_by_key(|f| f.name.span.start);
-            for f in ms.into_iter().filter(own) {
-                add(self, format!("{type_name}.{}", f.name.name), f, Some(*def));
+            todo.extend(
+                ms.into_iter()
+                    .filter(|f| own(self, f))
+                    .map(|f| (f, Some(*def))),
+            );
+        }
+        for (f, owner) in todo {
+            let type_name = owner.map(|d| self.c.resolution.defs[d].name.clone());
+            let name = |of_type: &str, of_fn: &str| match &type_name {
+                Some(t) => format!("{t}{of_type}.{}{of_fn}", f.name.name),
+                None => format!("{}{of_fn}", f.name.name),
+            };
+            let fills = match self.fillings(f, owner) {
+                Ok(fills) => fills,
+                Err(why) => {
+                    skipped.push(format!("{}: {why}", name("", "")));
+                    continue;
+                }
+            };
+            for fill in fills {
+                let name = name(&fill.of_type, &fill.of_fn);
+                self.filled = fill.types;
+                match self.target(f, owner) {
+                    Ok(t) => targets.push(Target { name, ..t }),
+                    Err(why) => skipped.push(format!("{name}: {why}")),
+                }
             }
         }
+        self.filled.clear();
         (targets, skipped)
+    }
+
+    /// `f` as a function to test, its type parameters filled with the
+    /// types in `self.filled`, or why it can't be called.
+    fn target(&self, f: &'a FnDecl, owner: Option<DefId>) -> Result<Target<'a>, String> {
+        let has_self = f.params.iter().any(|p| p.ty.is_none());
+        let mut params: Vec<Gen> = owner
+            .map(Gen::Adt)
+            .into_iter()
+            .filter(|_| has_self)
+            .collect();
+        let typed = f.params.iter().filter_map(|p| p.ty.as_ref());
+        let gens: Option<Vec<Gen>> = typed.map(|t| self.gen_of(t)).collect();
+        // Capabilities are faked (11.5): printing is hidden, declared
+        // capabilities and `ask` give generated answers, and the
+        // built-in ones have fakes of their own (`faked`).
+        let def = self.decl.get(&f.name.span.start);
+        let uses = def
+            .and_then(|d| self.c.uses.get(d))
+            .cloned()
+            .unwrap_or_default();
+        let written = f.uses.iter().map(|u| self.text(u.span).to_string());
+        let real = uses.into_iter().chain(written).find(|c| !self.faked(c));
+        let cant = String::from("takes values that can't be generated yet");
+        match gens {
+            _ if f.c_library.is_some() || f.c_loaded.is_some() => {
+                return Err("a C function, which runs only in native code (10.7)".to_string());
+            }
+            // Never called: it would change or read the real machine.
+            _ if real.as_deref().is_some_and(critical) => {
+                return Err(format!(
+                    "uses {}, which generated tests never call (14.25)",
+                    real.unwrap_or_default()
+                ));
+            }
+            _ if real.is_some() => {
+                let real = real.unwrap_or_default();
+                return Err(format!("uses {real} (no fake for it yet)"));
+            }
+            Some(g) => params.extend(g),
+            None => return Err(cant),
+        }
+        // A record holding a `Shared`, or a type that holds something
+        // open, as the receiver or a parameter.
+        if !params.iter().all(|g| self.generable(g, &mut Vec::new())) {
+            return Err(match params.iter().find_map(|g| self.open_type(g)) {
+                Some(d) => format!(
+                    "takes a `{}`, which holds something open (it has a `drop`)",
+                    self.c.resolution.defs[d].name
+                ),
+                None => cant,
+            });
+        }
+        Ok(Target {
+            near: numbers_in(f.requires.iter().map(|r| self.text(r.span))),
+            name: String::new(),
+            f,
+            has_self,
+            params,
+            filled: self.filled.clone(),
+        })
     }
 
     /// Whether type `def` holds something open (it implements `Drop`: a

@@ -33,6 +33,8 @@ impl<'a> Interp<'a> {
             let target = targets
                 .iter()
                 .find(|t| line.starts_with(&format!("{}(", t.name)));
+            // Values of its type parameters are of the types filled in.
+            self.filled = target.map(|t| t.filled.clone()).unwrap_or_default();
             let Some((t, args)) = target.and_then(|t| Some((t, self.read_case(t, &line)?))) else {
                 kept.notes
                     .push(format!("{line}: no function takes this case any more"));
@@ -70,6 +72,7 @@ impl<'a> Interp<'a> {
                 }
             }
         }
+        self.filled.clear();
         kept
     }
 }

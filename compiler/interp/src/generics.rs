@@ -114,7 +114,13 @@ impl<'a> Interp<'a> {
     /// The parameters of generic type `def`, given `ts`, as method `f`
     /// names them: the type's own in its body, or an `extend<S> T<S>`
     /// block's (spec 2.5).
-    fn owner_generics(&self, f: &FnDecl, def: DefId, ts: &[Ty], out: &mut HashMap<DefId, Ty>) {
+    pub(crate) fn owner_generics(
+        &self,
+        f: &FnDecl,
+        def: DefId,
+        ts: &[Ty],
+        out: &mut HashMap<DefId, Ty>,
+    ) {
         let has = |items: &[kavach_ast::Item]| {
             items
                 .iter()

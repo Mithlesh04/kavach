@@ -44,9 +44,25 @@ With no test file, `kavach test` checks `withdraw` with zero balances, huge amou
 
 A function with no contract and no example is still checked: it must not panic for any input. The report lists it as **weakly tested** (11.7).
 
+**Generic code is tested with built-in types.** A generic function, or a method of a generic type, is checked with built-in types put in for its type parameters. Each parameter takes the first two types, in the order `Int`, `String`, `Float`, `Float32`, `Bool`, `Decimal`, `Char`, that meet all its bounds, a method's `where` bounds too (2.9): `Int` and `String` with no bound or with `Comparable`, `Int` and `Float` with `Number` or an arithmetic operator's interface (2.16), `Float` and `Float32` with `Floating`, `Int` and `Bool` with a bit operator's interface, and with an interface of the program's own, the built-in types the program extends with it (`extend Int: Describe`, 2.8). The first filling gives every parameter its first type, the second its second. Each filling is checked as a function of its own, named with its types, and its found cases are saved under that name (11.4):
+
+```kavach
+fn clamp<T: Comparable>(x: T, lo: T, hi: T) -> T
+    require lo <= hi
+    ensure lo <= result and result <= hi
+{ … }
+```
+
+```
+✓ clamp<Int>  200 cases
+✓ clamp<String>  200 cases
+```
+
+A method of a generic type is named with the type's: `Pair<Int>.sum`.
+
 Some functions get no generated arguments. The report lists each as **not generated**, with the reason:
 
-- a generic function, or a method of a generic type;
+- a generic function, or a method of a generic type, with a type parameter no built-in type meets, as one bounded by an interface of the program's own that no built-in type implements, or with a number parameter (2.9);
 - a parameter whose values can't be generated, such as a record holding a `Shared`, unless its type has a `Sample` (11.3), or a type that holds something open (it implements `Drop`), such as an `AppWindow`, a `Frame`, a `FileWriter` or a program's own: only the functions that open it make one, so a made-up one would name nothing, and its `drop` would let go of what was never held;
 - a capability with no fake yet (11.5);
 - a C function (10.7), or a function a generated case found reaching C or raw memory (`alloc`, `*p`, 6.4): they run only in native code, and generated values are made in the interpreter. Such a function is checked by its examples and `test` blocks, which run in native code.

@@ -7,6 +7,7 @@
 //! or broken invariant is a failure, shrunk to the smallest input, saved
 //! as a found case and shown with fix suggestions.
 
+mod fill;
 mod fixes;
 mod found;
 mod keep;
@@ -117,6 +118,10 @@ impl<'a> Interp<'a> {
             false => (None, args),
         };
         let call_args = rest.iter().map(|v| (None, v.clone())).collect();
+        // A generic function runs with the types its case was made for.
+        if !t.filled.is_empty() {
+            self.next_generics = Some(t.filled.clone());
+        }
         // Fake answers come from the arguments: the same case gets the
         // same answers again (when shrinking, or replaying found cases).
         self.dry_calls = args.iter().fold(0x5EED, |h: u64, v| {
@@ -203,6 +208,8 @@ impl<'a> Interp<'a> {
         let (mut failed, mut weak) = (0, Vec::new());
         let mut rng = Rng::new(opts.seed);
         for t in &targets {
+            // Values of its type parameters are of the types filled in.
+            self.filled = t.filled.clone();
             // Found cases first, so a fixed bug stays fixed (11.4).
             let mut failure = None;
             let file = self.found_file(opts, t);
@@ -323,6 +330,7 @@ impl<'a> Interp<'a> {
                 }
             }
         }
+        self.filled.clear();
         self.save_found(&new_found);
         let checked = targets.len() - native;
         let functions = if checked == 1 {
@@ -404,10 +412,8 @@ impl<'a> Interp<'a> {
     }
 
     fn read_case(&self, t: &Target<'a>, line: &str) -> Option<Vec<Value<'a>>> {
-        let mut r = Reader::new(line);
-        if r.name() != t.name {
-            return None;
-        }
+        // The name as written, with a generic function's types (11.2).
+        let mut r = Reader::new(line.strip_prefix(t.name.as_str())?);
         r.expect("(")?;
         let mut args = Vec::new();
         for (n, g) in t.params.iter().enumerate() {

@@ -114,6 +114,9 @@ pub(crate) struct Interp<'a> {
     pub(crate) checked_ctor: Option<Span>,
     /// The type arguments for the generic function about to be called.
     pub(crate) next_generics: Option<HashMap<DefId, kavach_checker::Ty>>,
+    /// The built-in types a generated test puts in for a generic
+    /// function's or type's parameters (spec 11.2), for making values.
+    pub(crate) filled: HashMap<DefId, kavach_checker::Ty>,
     /// Whether the failure travelling now was raised by `fail` or `try` in
     /// the running function, so it leaves the function: a call's `catch`
     /// handles only the call's own error (spec 5.3). A call boundary
@@ -212,6 +215,7 @@ impl<'a> Interp<'a> {
             round_slots: Vec::new(),
             checked_ctor: None,
             next_generics: None,
+            filled: HashMap::new(),
             leaving: false,
             fake: None,
             frozen: None,

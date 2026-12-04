@@ -100,6 +100,8 @@ impl<'a> Interp<'a> {
                         },
                         _ => return None,
                     },
+                    // A type parameter, filled with a built-in type (11.2).
+                    DefKind::GenericParam => super::fill::gen_for(self.filled.get(&def)?)?,
                     _ => return None,
                 }
             }
