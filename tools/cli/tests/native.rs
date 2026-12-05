@@ -200,7 +200,9 @@ fn inline_unions_build_with_llvm() {
             .output()
             .unwrap();
         let said = String::from_utf8_lossy(&built.stderr);
-        let not_for = said.lines().find(|l| l.starts_with("LLVM backend: not for"));
+        let not_for = said
+            .lines()
+            .find(|l| l.starts_with("LLVM backend: not for"));
         if !built.status.success() || not_for.is_some() {
             let why = not_for.map_or_else(|| said.to_string(), String::from);
             return Some(vec![format!("{}: {why}", path.display())]);
