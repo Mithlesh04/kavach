@@ -86,6 +86,7 @@ mod lower_provide;
 mod lower_ptr;
 mod lower_ptr_syntax;
 mod lower_range;
+mod lower_range_value;
 mod lower_reflect;
 mod lower_replay;
 mod lower_round;

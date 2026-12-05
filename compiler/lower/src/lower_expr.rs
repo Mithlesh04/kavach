@@ -32,6 +32,9 @@ impl<'a> Lowerer<'a> {
     /// Lowers `e`, whose type is `ty`. (A dot lambda and its body share a
     /// span, so the checker's type for that span is the lambda's.)
     pub(crate) fn expr_as(&mut self, e: &'a ast::Expr, ty: Type) -> Lowered<ir::Expr> {
+        if let Some(list) = self.range_read_as_list(e, ty) {
+            return list;
+        }
         // Made where its type has a `max` (spec 2.2): with that limit.
         if let Some(n) = self.limit_of(e) {
             let made = self.expr_plain(e, ty)?;
@@ -194,6 +197,12 @@ impl<'a> Lowerer<'a> {
                 if self.is_list_type(ty) =>
             {
                 return self.range_list(l, r, *op == BinaryOp::RangeInclusive, ty, line);
+            }
+            // A range held in a value (spec 2.2).
+            ExprKind::Binary(op @ (BinaryOp::Range | BinaryOp::RangeInclusive), l, r)
+                if self.range_item(ty).is_some() =>
+            {
+                return self.range_value(l, r, *op == BinaryOp::RangeInclusive, ty, line);
             }
             ExprKind::Binary(op, l, r) => {
                 let (l, r) = (self.expr(l)?, self.expr(r)?);

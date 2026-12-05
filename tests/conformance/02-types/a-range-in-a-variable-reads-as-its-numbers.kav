@@ -1,0 +1,37 @@
+// Rule: A variable, a list or a lambda's parameter can hold a range, and a `for` and the list methods read it as the same range written in place.
+// Spec: 2.2
+// expect output: 0 1 2
+// expect output: 3 true false [0, 1, 2] 3
+// expect output: [2, 4, 6] 12
+// expect output: 1 2 3 4
+// expect output: [2, 3]
+// expect output: 6 255
+// expect output: 0:5
+// expect output: 1:6
+
+fn main() {
+    const r = 0..3
+    let seen = ""
+    for i in r {
+        seen += `{i} `
+    }
+    print(seen.trim())
+    print(`{r.len()} {r.contains(2)} {r.contains(3)} {r.to_list()} {r.sum(i => i)}`)
+    let m = 1..=3
+    print(`{m.map(i => i * 2)} {m.map(i => i * 2).sum(i => i)}`)
+    m = 1..=4
+    print(m.to_list().map(i => `{i}`).join(" "))
+    const parts = [0..2, 5..=7]
+    print(parts.map(p => p.len()))
+    const low: UInt8 = 250
+    const bytes = low..=255
+    let last: UInt8 = 0
+    for b in bytes {
+        last = b
+    }
+    print(`{bytes.len()} {last}`)
+    const e = 5..7
+    for (i, n) in e.enumerate() {
+        print(`{i}:{n}`)
+    }
+}

@@ -30,6 +30,13 @@ pub fn is_inline_union(name: &str) -> bool {
 /// decision 0169): its `value`, then its `key`. No declared type has it.
 pub const SEALED: &str = "<sealed>";
 
+/// The name of the record a range held in a value is while running
+/// (spec 2.2): its `start`, its `end` and whether it is `inclusive`, as
+/// written. The runtime prints it as `start..end` with the end left out,
+/// as the interpreter does, and compares and hashes it so. No declared
+/// type has the name.
+pub const RANGE: &str = "<range>";
+
 /// The type of the value inside a sealed value of shape `shape`, when it
 /// is one: printing, `==`, ordering, hashing and JSON use only the value.
 pub fn sealed_value(shape: &Shape) -> Option<Type> {

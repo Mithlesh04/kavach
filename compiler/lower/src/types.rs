@@ -173,6 +173,13 @@ impl Lowerer<'_> {
                 let item = self.kir_type(t, span)?;
                 self.shapes.intern(Shape::Set(item))
             }
+            // A range held in a value (spec 2.2, `lower_range_value.rs`).
+            Ty::Range(t) => match self.kir_type(t, span)? {
+                item if item.is_ref() => {
+                    return Err(self.unsupported("ranges wider than 64 bits held in values", span));
+                }
+                item => self.range_type(item),
+            },
             // A ring is a list with a limit that drops its oldest item
             // when full (spec 2.2): the runtime's ring flag says so.
             Ty::Builtin("Ring", args) if !args.is_empty() => {

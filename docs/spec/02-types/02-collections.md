@@ -172,6 +172,17 @@ const has = (0..10).contains(10)                // false: 10 is past the end
 const digits = (0..10).to_list()                // [0, 1, …, 9]
 ```
 
+A range is a value: a variable, a list or a lambda's parameter can hold it, and a `for` and the methods above read it as they read `a..b` written in place. It prints as its start and its end left out, so `0..=4` prints `0..5`. Two ranges are equal when their starts are equal and their ends, counted as left out, are equal: `0..=4 == 0..5` is `true`. Its type has no name to write yet, so a parameter or a field can't be a range (see Open questions).
+
+```kavach
+const r = 1..=3
+print(r)                     // 1..4
+print(r.sum(i => i))         // 6
+const parts = [0..2, 5..7]
+print(parts.map(p => p.len()))  // [2, 2]
+print(parts[0] == 0..=1)     // true
+```
+
 **Rings.** `Ring<T, max: n>` keeps the last `n` items pushed. `Ring<T, max: n>()`, or `Ring()` where the variable's type says it, makes an empty one; when it is full, `push` drops the oldest item to make room, where a full list would panic. The items are in the order they were pushed, oldest first: `first()` is the oldest, `last()` the newest, `get(0)` the oldest, and `for` visits them in that order. A list given, as in `Ring<T, max: n>(items)` or `Ring.capacity(n, items)`, makes the first items; given more than `n`, the ring keeps the last `n`, so making a ring never fails. `Ring.capacity(n)` makes a `Ring<T>` whose size is known only while running, as for a list.
 
 ```kavach

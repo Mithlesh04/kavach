@@ -21,6 +21,19 @@ pub(crate) fn is_builtin(path: &str) -> bool {
     BUILTIN.iter().any(|(p, ..)| *p == path)
 }
 
+/// Every standard library module's name (`std.fs`), for editors: those
+/// written in Kavach and those built in.
+pub fn std_module_names() -> Vec<String> {
+    let built_in = kavach_checker::STD_MODULES
+        .iter()
+        .map(|(m, _)| format!("std.{m}"));
+    let written = BUILTIN.iter().map(|(_, m, _)| m.to_string());
+    let mut all: Vec<String> = built_in.chain(written).collect();
+    all.sort();
+    all.dedup();
+    all
+}
+
 /// Each module's public types and variants: the words that bring it in.
 fn names() -> &'static Vec<HashSet<String>> {
     static NAMES: OnceLock<Vec<HashSet<String>>> = OnceLock::new();

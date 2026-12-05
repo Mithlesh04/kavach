@@ -88,14 +88,18 @@ impl<'a> Lowerer<'a> {
                     _ => Err(self.unsupported("calling a function value", e.span)),
                 }
             }
-            // `(0..n).to_list()`: the range, built as a list (spec 2.2).
+            // `(0..n).to_list()` and `r.to_list()`: the range, built as a
+            // list (spec 2.2).
             ExprKind::Field { base, name, .. }
                 if name.name == "to_list"
                     && args.is_empty()
-                    && matches!(
+                    && (matches!(
                         base.kind,
                         ExprKind::Binary(ast::BinaryOp::Range | ast::BinaryOp::RangeInclusive, ..)
-                    ) =>
+                    ) || self
+                        .c
+                        .range_lists
+                        .contains(&(base.span.start, base.span.end))) =>
             {
                 self.expr(base)
             }

@@ -71,6 +71,12 @@ impl Checker<'_> {
             Ty::Range(item) if !matches!(name.name.as_str(), "push" | "pop") => {
                 let list = Ty::List(item);
                 self.expr_types.push((base.span, list.clone()));
+                if !matches!(
+                    base.kind,
+                    ExprKind::Binary(BinaryOp::Range | BinaryOp::RangeInclusive, ..)
+                ) {
+                    self.range_lists.insert((base.span.start, base.span.end));
+                }
                 if name.name == "to_list" && args.is_empty() {
                     return list;
                 }

@@ -37,6 +37,7 @@ mod conversions;
 mod costly_invariants;
 mod coverage;
 mod decimal_places;
+mod decl_info;
 mod decode_access;
 mod deprecated;
 mod destructure;
@@ -289,6 +290,10 @@ pub struct Checked {
     /// Where a sealed value, the record `Sealed<T, K>` while running, is
     /// read as its value, by span.
     pub frozen_reads: HashSet<(u32, u32)>,
+    /// Where a range held in a value (`const r = 0..5`, then `r.sum()`)
+    /// is read as the list of its numbers, by span (spec 2.2): its type
+    /// there is that list's.
+    pub range_lists: HashSet<(u32, u32)>,
     /// Inline unions and type checks, for running code (spec 2.6, 2.15).
     pub unions: UnionFacts,
     /// The number of each place a hook is called, by span (spec 3.11).
@@ -479,6 +484,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
         numbers,
         frozen_calls: std::mem::take(&mut checker.frozen.calls),
         frozen_reads: std::mem::take(&mut checker.frozen.reads),
+        range_lists: std::mem::take(&mut checker.range_lists),
         unions: std::mem::take(&mut checker.unions.facts),
         hook_sites,
         provided: std::mem::take(&mut checker.provided),

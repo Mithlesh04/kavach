@@ -33,6 +33,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/lib.rs` | Public API: `check`, `Options`, `Checked` |
 | `src/ty.rs`, `src/infer.rs` | Types; type variables, unification, substitution |
 | `src/checker.rs` | State, type display, mismatch messages |
+| `src/decl_info.rs` | What the checker keeps about each declaration: fields, parameters, signatures, variants, types |
 | `src/show.rs` | Types shown in messages as people write them, with their unknown parts settled |
 | `src/fits.rs` | Whether a value fits where it goes: the one relation every place a value goes asks (table 1 of [type-rules.md](../../docs/architecture/type-rules.md)) |
 | `src/mismatch.rs` | "expected `X`, found `Y`" messages and how a value is described in them |

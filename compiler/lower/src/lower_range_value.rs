@@ -1,0 +1,128 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! A range held in a value (spec 2.2): `const r = 0..5`, a list of ranges,
+//! a lambda's parameter. It is the hidden record `<range>`
+//! (`kavach_kir::RANGE`): its start, its end and whether it is inclusive,
+//! as written, which the runtime prints, compares and hashes as the
+//! interpreter does. A `for` over it and the list methods read it as the
+//! list of its numbers, built here (`lower_range.rs`).
+
+use crate::lower::{Lowered, Lowerer};
+use kavach_ast as ast;
+use kavach_kir::ir::{self, Block, ExprKind as K, FieldShape, Shape, Stmt, Type};
+
+impl<'a> Lowerer<'a> {
+    /// The record type of a range of numbers of type `item`.
+    pub(crate) fn range_type(&mut self, item: Type) -> Type {
+        let field = |name: &str, ty| FieldShape {
+            name: name.to_string(),
+            ty,
+            secret: false,
+        };
+        self.shapes_intern(Shape::Record {
+            name: kavach_kir::RANGE.to_string(),
+            fields: vec![
+                field("start", item),
+                field("end", item),
+                field("inclusive", Type::Bool),
+            ],
+            drop: false,
+        })
+    }
+
+    /// The type of the numbers of range type `ty`, when it is one.
+    pub(crate) fn range_item(&self, ty: Type) -> Option<Type> {
+        match self.shapes.shape(ty) {
+            Some(Shape::Record { name, fields, .. }) if name == kavach_kir::RANGE => {
+                Some(fields[0].ty)
+            }
+            _ => None,
+        }
+    }
+
+    /// The range `lo..hi` (`lo..=hi` when `inclusive`) as a value of range
+    /// type `ty`.
+    pub(crate) fn range_value(
+        &mut self,
+        lo: &'a ast::Expr,
+        hi: &'a ast::Expr,
+        inclusive: bool,
+        ty: Type,
+        line: u32,
+    ) -> Lowered<ir::Expr> {
+        let Some(item) = self.range_item(ty) else {
+            return Err(crate::Unsupported {
+                feature: "this range".into(),
+                line,
+            });
+        };
+        let (start, end) = (self.expr(lo)?, self.expr(hi)?);
+        let fields = vec![
+            self.coerce(start, item)?,
+            self.coerce(end, item)?,
+            self.at(K::Bool(inclusive), Type::Bool, line),
+        ];
+        Ok(self.at(K::Record { variant: 0, fields }, ty, line))
+    }
+
+    /// `e`, a range held in a value that a list method reads (the checker's
+    /// `range_lists`), as the list of its numbers, of list type `ty`.
+    pub(crate) fn range_read_as_list(
+        &mut self,
+        e: &'a ast::Expr,
+        ty: Type,
+    ) -> Option<Lowered<ir::Expr>> {
+        if !self.c.range_lists.contains(&(e.span.start, e.span.end)) {
+            return None;
+        }
+        let Some(Shape::List(item)) = self.shapes.shape(ty).cloned() else {
+            return None;
+        };
+        let range_ty = self.range_type(item);
+        Some(
+            self.expr_as(e, range_ty)
+                .and_then(|range| self.range_as_list(range, ty)),
+        )
+    }
+
+    /// The list of the numbers of `range`, a range value, of list type
+    /// `list`: `{ let r = range; if r.inclusive { r.start..=r.end } else
+    /// { r.start..r.end } }`, each built as `lower_range.rs` builds one.
+    pub(crate) fn range_as_list(&mut self, range: ir::Expr, list: Type) -> Lowered<ir::Expr> {
+        let line = range.line;
+        let Some(item) = self.range_item(range.ty) else {
+            return Err(crate::Unsupported {
+                feature: "this range".into(),
+                line,
+            });
+        };
+        let held = self.new_local(range.ty);
+        let part = |me: &Self, i: u32, ty: Type| {
+            me.at(
+                K::GetField(Box::new(me.local_expr(held, line)), i),
+                ty,
+                line,
+            )
+        };
+        let built = |me: &mut Self, inclusive: bool| -> Lowered<Block> {
+            let (start, end) = (part(me, 0, item), part(me, 1, item));
+            let value = me.range_list_of(start, end, inclusive, list, line)?;
+            Ok(Block {
+                stmts: Vec::new(),
+                value: Some(Box::new(value)),
+            })
+        };
+        let (with_end, without_end) = (built(self, true)?, built(self, false)?);
+        let choose = K::If(Box::new(part(self, 2, Type::Bool)), with_end, without_end);
+        Ok(self.at(
+            K::Block(Block {
+                stmts: vec![Stmt::Let(held, range)],
+                value: Some(Box::new(self.at(choose, list, line))),
+            }),
+            list,
+            line,
+        ))
+    }
+}

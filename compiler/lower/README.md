@@ -59,6 +59,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_draw.rs` | `gpu.pipeline(v, f)` and a frame's draws (spec 15.3) |
 | `src/lower_gpu_choice.rs` | Choosing a GPU (spec 15.6): `xs.map(f, on: device)` inside a `GpuPlace` scope, a `gpu(n) fn`'s `// gpu n` kernel line, and `GpuStart` at the program's start |
 | `src/lower_range.rs` | A range a list method reads, built as the list of its numbers (spec 2.2) |
+| `src/lower_range_value.rs` | A range held in a value (spec 2.2): the hidden record `<range>`, made, and read as the list of its numbers by a `for` and the list methods |
 | `src/lower_slices.rs` | Indexing and slicing (spec 2.19): `x[#k]`, `x[a:b:step]` and setting a slice, worked out by the runtime |
 | `src/lower_chain.rs` | Chained comparisons, `a < b <= c` (spec 1.8, decision 0040): each operand once, left to right, stopping at the first pair that fails |
 | `src/lower_power.rs` | `a ** b` (spec 1.8): floats through `math.pow`'s op, whole numbers through `IntPow`, which panics when the result doesn't fit |

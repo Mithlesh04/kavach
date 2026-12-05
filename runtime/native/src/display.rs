@@ -200,6 +200,11 @@ fn display_ref(p: i64, ty: Type, top: bool) -> String {
         Shape::Record { name, fields, .. } if name == kavach_kir::SEALED => {
             display(crate::heap::slots(p)[0] as i64, fields[0].ty, top)
         }
+        // A range held in a value, as the interpreter shows it (spec 2.2).
+        Shape::Record { name, fields, .. } if name == kavach_kir::RANGE => {
+            let (start, end) = range_ends(p, fields[0].ty);
+            format!("{start}..{end}")
+        }
         Shape::Record { name, fields, .. } => fields_text(name, fields, &items_of(p)),
         // A `Json` prints as compact JSON text (spec 2.12).
         Shape::Union { .. } if crate::rt_json::is_json(ty) => {
@@ -219,6 +224,22 @@ fn display_ref(p: i64, ty: Type, top: bool) -> String {
             )
         }
     }
+}
+
+/// The start and the end, left out, of `p`, a range held in a value of
+/// numbers of type `item` (spec 2.2, `kavach_kir::RANGE`). An inclusive
+/// end is one more, which may not fit `item`, so both are `i128`s:
+/// printing, `==` and hashing read a range so, as the interpreter does.
+pub(crate) fn range_ends(p: i64, item: Type) -> (i128, i128) {
+    let s = items_of(p);
+    let wide = |slot: u64| {
+        if item.is_signed() {
+            i128::from(slot as i64)
+        } else {
+            i128::from(slot)
+        }
+    };
+    (wide(s[0]), wide(s[1]) + i128::from(s[2] != 0))
 }
 
 fn fields_text(name: &str, fields: &[FieldShape], items: &[u64]) -> String {

@@ -6,7 +6,7 @@
 //! 2.2): structural `==`, map keys and set items where NaN equals NaN,
 //! and a hash that agrees with equality. Split from `display.rs`.
 
-use crate::display::{boxed, f32_of};
+use crate::display::{boxed, f32_of, range_ends};
 use crate::hashing::FastHasher;
 use crate::heap::{Data, items_of, obj, shape, with_str};
 use kavach_kir::{Shape, Type};
@@ -102,6 +102,10 @@ pub fn equal(a: i64, b: i64, ty: Type) -> bool {
                 Shape::Record { name, fields, .. } if name == kavach_kir::SEALED => {
                     let value = |p: i64| crate::heap::slots(p)[0] as i64;
                     equal(value(a), value(b), fields[0].ty)
+                }
+                // A range by its numbers: `0..=4` equals `0..5` (spec 2.2).
+                Shape::Record { name, fields, .. } if name == kavach_kir::RANGE => {
+                    range_ends(a, fields[0].ty) == range_ends(b, fields[0].ty)
                 }
                 Shape::Record { fields, .. } => with_items(a, |x| {
                     with_items(b, |y| {
@@ -276,6 +280,9 @@ fn hash_into(slot: i64, ty: Type, h: &mut FastHasher) {
                 .hash(h),
             Shape::Record { name, fields, .. } if name == kavach_kir::SEALED => {
                 hash_into(crate::heap::slots(slot)[0] as i64, fields[0].ty, h);
+            }
+            Shape::Record { name, fields, .. } if name == kavach_kir::RANGE => {
+                range_ends(slot, fields[0].ty).hash(h);
             }
             Shape::Tuple(_) | Shape::Record { .. } => {
                 let types = crate::heap::slot_types(slot);

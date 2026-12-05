@@ -12,63 +12,7 @@ use kavach_ast::{Code, Expr, Span};
 use kavach_resolver::{DefId, Diagnostic, Resolution};
 use std::collections::{HashMap, HashSet};
 
-#[derive(Clone, Debug)]
-pub(crate) struct FieldInfo {
-    pub(crate) name: String,
-    pub(crate) ty: Ty,
-    pub(crate) has_default: bool,
-    pub(crate) secret: bool,
-    pub(crate) is_pub: bool,
-    /// `pub(read)` (spec 10.1): read anywhere, changed only in its module.
-    pub(crate) read_only: bool,
-}
-
-#[derive(Clone, Debug)]
-pub(crate) struct ParamInfo {
-    pub(crate) name: String,
-    pub(crate) ty: Ty,
-    pub(crate) has_default: bool,
-    /// `secret card: String` (spec 8.7).
-    pub(crate) secret: bool,
-    /// `inout n: Int` (spec 3.9).
-    pub(crate) inout: bool,
-}
-
-#[derive(Clone, Debug)]
-pub(crate) struct FnSig {
-    pub(crate) generics: Vec<(DefId, Vec<DefId>)>,
-    pub(crate) params: Vec<ParamInfo>,
-    pub(crate) ret: Ty,
-    /// `-> secret T` (spec 8.7).
-    pub(crate) ret_secret: bool,
-    pub(crate) errors: Option<Ty>,
-    pub(crate) uses: Vec<String>,
-    pub(crate) has_self: bool,
-    /// The function's own definition, for following calls (spec 8.1).
-    pub(crate) def: Option<DefId>,
-}
-
-#[derive(Clone, Debug)]
-pub(crate) struct VariantInfo {
-    pub(crate) name: String,
-    pub(crate) def: DefId,
-    pub(crate) fields: Vec<FieldInfo>,
-    /// An enum variant's value (spec 2.6).
-    pub(crate) value: Option<kavach_ast::VariantValue>,
-}
-
-#[derive(Clone, Debug)]
-pub(crate) enum Shape {
-    Record(Vec<FieldInfo>),
-    Union(Vec<VariantInfo>),
-    Other,
-}
-
-#[derive(Clone, Debug)]
-pub(crate) struct TypeInfo {
-    pub(crate) generics: Vec<DefId>,
-    pub(crate) shape: Shape,
-}
+pub(crate) use crate::decl_info::{FieldInfo, FnSig, ParamInfo, Shape, TypeInfo, VariantInfo};
 
 /// The function being checked.
 #[derive(Clone)]
@@ -281,6 +225,9 @@ pub(crate) struct Checker<'a> {
     pub(crate) float_texts: Vec<(Span, String)>,
     /// The `infinity` of a `for` head's `a..infinity` (`endless.rs`).
     pub(crate) endless_head: Option<u32>,
+    /// Where a range held in a value, not written as `a..b`, is read as
+    /// the list of its numbers by a list method (spec 2.2, `methods.rs`).
+    pub(crate) range_lists: HashSet<(u32, u32)>,
     /// Constants typed `BigInt`, with their digits (`constants.rs`).
     pub(crate) big_constants: HashMap<(u32, u32), String>,
     /// Constants with an operator, exactly, for those that turn out to be
@@ -431,6 +378,7 @@ impl<'a> Checker<'a> {
             literals: Vec::new(),
             float_texts: Vec::new(),
             endless_head: None,
+            range_lists: HashSet::new(),
             big_constants: HashMap::new(),
             exact_constants: Vec::new(),
             gpu_fns: HashSet::new(),

@@ -50,6 +50,7 @@ pub use render::{display_path, render};
 pub use run_config::set_watch_nan;
 pub use schema::{NO_SCHEMA, ask_schema, describe_def, describe_fn, json_schema};
 use std::collections::HashMap;
+pub use std_modules::std_module_names;
 use std_modules::{BUILTIN, is_builtin};
 pub use version::{
     compiler_version, find_marked, marked, program_icon, program_version, set_build_options,
@@ -160,6 +161,9 @@ pub struct Compiled {
     pub hook_sites: HashMap<(u32, u32), i64>,
     /// The type a `provide` or `T.current()` is for, by span (spec 3.12).
     pub provided: HashMap<(u32, u32), i64>,
+    /// Where a range held in a value is read as the list of its numbers
+    /// (spec 2.2, `kavach_checker::Checked::range_lists`).
+    pub range_lists: std::collections::HashSet<(u32, u32)>,
     /// The program's `kavach.toml` (spec 10.4), read once when compiling:
     /// the defaults without one, or when it can't be read. Lowering takes
     /// its `[log]`, `[run]`, `[build]` and agent settings from here.
@@ -241,19 +245,6 @@ impl Compiled {
     pub fn line_of(&self, offset: u32) -> usize {
         self.src[..offset as usize].matches('\n').count() + 1
     }
-}
-
-/// Every standard library module's name (`std.fs`), for editors: those
-/// written in Kavach and those built in.
-pub fn std_module_names() -> Vec<String> {
-    let built_in = kavach_checker::STD_MODULES
-        .iter()
-        .map(|(m, _)| format!("std.{m}"));
-    let written = std_table::BUILTIN.iter().map(|(_, m, _)| m.to_string());
-    let mut all: Vec<String> = built_in.chain(written).collect();
-    all.sort();
-    all.dedup();
-    all
 }
 
 /// Checks one file. Later stages run even after errors, so one run reports
@@ -493,6 +484,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         unions: checked.unions,
         hook_sites: checked.hook_sites,
         provided: checked.provided,
+        range_lists: checked.range_lists,
         watch_nan: run_config::watch_nan_in(&config),
         config,
         messages,
