@@ -24,7 +24,8 @@ fn main() ! Error uses Window {
 ";
 
 fn run(native: bool) -> (String, String) {
-    let dir = std::env::temp_dir().join(format!("kavach-textures-{native}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-textures-{native}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("main.kav");
     std::fs::write(&file, SAMPLED).unwrap();

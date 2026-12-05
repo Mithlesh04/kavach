@@ -41,7 +41,8 @@ fn run(exe: &Path, cache: &Path, args: &[&str]) -> (Option<i32>, String, String)
 
 #[test]
 fn a_packed_program_is_smaller_and_runs_the_same() {
-    let dir = std::env::temp_dir().join(format!("kavach-packed-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-packed-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("app.kav"), PROGRAM).unwrap();

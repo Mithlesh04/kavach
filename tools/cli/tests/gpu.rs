@@ -308,7 +308,8 @@ fn main() {
 ";
 
 fn run(src: &str, name: &str, native: bool, mode: &str) -> (String, String) {
-    let dir = std::env::temp_dir().join(format!("kavach-gpu-{name}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-gpu-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("main.kav");
     std::fs::write(&file, src).unwrap();

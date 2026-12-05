@@ -45,7 +45,8 @@ Basic Render|Microsoft|software|dx12
 
 #[test]
 fn a_fake_gpu_list_is_ranked_like_the_machines() {
-    let dir = std::env::temp_dir().join(format!("kavach-fake-gpus-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-fake-gpus-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("gpus.kav");
     std::fs::write(&file, PROGRAM).unwrap();

@@ -192,7 +192,8 @@ fn certificates(dir: &Path) {
 /// Runs `program` with the test's certificates, in the interpreter and
 /// natively, and checks what it prints.
 fn run_with_certificates(name: &str, program: &str, expected: &str) {
-    let dir = std::env::temp_dir().join(format!("kavach-{name}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     certificates(&dir);

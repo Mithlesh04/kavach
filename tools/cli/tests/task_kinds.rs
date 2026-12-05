@@ -57,7 +57,8 @@ fn program(producer: &str, slow: &str, fast: &str) -> String {
 /// Builds `program` in a project whose `kavach.toml` is `toml`, runs
 /// it, and gives its output; `Err` with the error when it doesn't build.
 fn build_and_run(name: &str, toml: &str, program: &str) -> Result<String, String> {
-    let dir = std::env::temp_dir().join(format!("kavach-tasks-{name}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-tasks-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(dir.join("kavach.toml"), toml).unwrap();

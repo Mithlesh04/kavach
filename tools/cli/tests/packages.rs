@@ -52,7 +52,8 @@ fn a_git_dependency_stays_at_its_locked_commit() {
     if Command::new("git").arg("--version").output().is_err() {
         return;
     }
-    let dir = std::env::temp_dir().join(format!("kavach-packages-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-packages-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     let (lib, app) = (dir.join("money"), dir.join("app"));
 

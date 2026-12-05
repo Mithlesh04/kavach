@@ -95,7 +95,8 @@ print(lib.geometry_label(40, None), lib.geometry_label(-5, None), flush=True)
 
 #[test]
 fn other_languages_call_a_kavach_library() {
-    let dir = std::env::temp_dir().join(format!("kavach-lib-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-lib-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(dir.join("kavach.toml"), "[package]\nname = \"geometry\"\n").unwrap();
@@ -160,7 +161,8 @@ fn other_languages_call_a_kavach_library() {
 /// functions (spec 10.10).
 #[test]
 fn a_single_file_given_to_lib_offers_its_functions() {
-    let dir = std::env::temp_dir().join(format!("kavach-lib-file-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-lib-file-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let file = "pub(out) fn add(a: Int, b: Int) -> Int {\n    a + b\n}\n";

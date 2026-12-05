@@ -18,7 +18,8 @@ fn kavach(dir: &Path, args: &[&str]) -> Output {
 
 #[test]
 fn query_and_context_work_on_the_project_without_a_file() {
-    let base = std::env::temp_dir().join(format!("kavach-context-{}", std::process::id()));
+    let base = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-context-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     std::fs::create_dir_all(&base).unwrap();
     let outside = kavach(&base, &["query", "find", "x"]);

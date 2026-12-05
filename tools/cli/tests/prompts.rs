@@ -29,7 +29,8 @@ fn main() {
 
 #[test]
 fn prompts_read_answers_from_standard_input() {
-    let dir = std::env::temp_dir().join(format!("kavach-prompts-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-prompts-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("ask.kav");
     std::fs::write(&file, PROGRAM).unwrap();
@@ -73,7 +74,8 @@ fn prompts_read_answers_from_standard_input() {
 #[test]
 fn the_old_ask_names_say_the_new_ones() {
     // Decision 0053: `ask` is the AI's call; the terminal's is `prompt`.
-    let dir = std::env::temp_dir().join(format!("kavach-old-ask-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-old-ask-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("old.kav");
     std::fs::write(

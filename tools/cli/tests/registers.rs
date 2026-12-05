@@ -20,7 +20,8 @@ fn kavach() -> Command {
 /// a built executable: each must print `expected`. Gives what the native
 /// run said on standard error, with the variables `env` set.
 fn native(name: &str, files: &[(&str, &str)], env: &[(&str, &str)], expected: &str) -> String {
-    let dir = std::env::temp_dir().join(format!("kavach-reg-{name}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-reg-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     let toml = format!("[package]\nname = \"{name}\"\nunsafe = true\n");
@@ -179,7 +180,8 @@ fn a_module_from_kavach_svd_sets_and_reads_fields() {
 
 #[test]
 fn kavach_svd_says_what_is_wrong_with_a_file() {
-    let dir = std::env::temp_dir().join(format!("kavach-svd-bad-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-svd-bad-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let bad = dir.join("bad.svd");
     std::fs::write(&bad, "<device>\n  <peripherals>\n    <peripheral>\n").unwrap();

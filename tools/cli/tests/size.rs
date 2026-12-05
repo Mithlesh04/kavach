@@ -58,7 +58,8 @@ const HELLO: &str = "print(\"hi\")\n";
 /// Builds `source` with `kavach build`, runs it, and gives its size, its
 /// bytes and what it printed.
 fn build_and_run(name: &str, source: &str) -> (u64, Vec<u8>, String) {
-    let dir = std::env::temp_dir().join(format!("kavach-size-{name}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-size-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join(format!("{name}.kav"));
     std::fs::write(&file, source).unwrap();

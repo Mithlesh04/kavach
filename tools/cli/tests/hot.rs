@@ -53,7 +53,8 @@ fn next(rx: &mpsc::Receiver<String>) -> String {
 
 #[test]
 fn a_changed_function_is_swapped_in_keeping_values() {
-    let dir = std::env::temp_dir().join(format!("kavach-hot-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-hot-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("main.kav"), PROGRAM).unwrap();
     let (mut child, rx) = start(&dir);

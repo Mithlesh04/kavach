@@ -13,7 +13,8 @@ use std::process::Command;
 #[test]
 #[ignore = "needs the internet"]
 fn https_checks_certificates() {
-    let dir = std::env::temp_dir().join(format!("kavach-online-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-online-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("https.kav");
     std::fs::write(
@@ -48,7 +49,8 @@ fn https_checks_certificates() {
 #[test]
 #[ignore = "needs the internet"]
 fn http3_gets_a_page_over_quic() {
-    let dir = std::env::temp_dir().join(format!("kavach-online-h3-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-online-h3-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("h3.kav");
     std::fs::write(
@@ -87,7 +89,8 @@ true
 #[test]
 #[ignore = "needs the internet"]
 fn tls_offers_protocols() {
-    let dir = std::env::temp_dir().join(format!("kavach-alpn-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-alpn-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("alpn.kav");
     std::fs::write(
@@ -127,7 +130,8 @@ none
 #[test]
 #[ignore = "needs the internet and an API key; costs money"]
 fn ask_gets_a_typed_answer_from_the_model() {
-    let dir = std::env::temp_dir().join(format!("kavach-ask-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-ask-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("ask.kav");
     std::fs::write(
@@ -176,7 +180,8 @@ fn main() ! Error uses Clipboard, Console {
     print(got)
 }
 ";
-    let dir = std::env::temp_dir().join(format!("kavach-clipboard-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-clipboard-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("main.kav");
     std::fs::write(&file, src).unwrap();

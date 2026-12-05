@@ -63,7 +63,8 @@ fn kavach() -> Command {
 
 #[test]
 fn a_program_loads_a_library_while_running() {
-    let dir = std::env::temp_dir().join(format!("kavach-clib-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-clib-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("adder/src")).unwrap();
     std::fs::create_dir_all(dir.join("app")).unwrap();
@@ -194,7 +195,8 @@ fn records_go_to_a_c_library_by_value() {
     if cfg!(windows) || Command::new("cc").arg("--version").output().is_err() {
         return;
     }
-    let dir = std::env::temp_dir().join(format!("kavach-shapes-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-shapes-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("shapes.c"), SHAPES_C).unwrap();
@@ -292,7 +294,8 @@ fn a_loaded_library_takes_callbacks_and_utf16_text() {
     } else {
         "libc.so.6"
     };
-    let dir = std::env::temp_dir().join(format!("kavach-clib-sys-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-clib-sys-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("main.kav"), SYSTEM.replace("LIBRARY", library)).unwrap();

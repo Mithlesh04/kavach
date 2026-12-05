@@ -50,8 +50,8 @@ fn text_is_shaped_and_drawn_into_an_atlas() {
         "/../../runtime/font/src/sample.ttf"
     );
     for native in [false, true] {
-        let dir =
-            std::env::temp_dir().join(format!("kavach-fonts-{native}-{}", std::process::id()));
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-fonts-{native}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("main.kav"), PROGRAM).unwrap();
         std::fs::copy(font, dir.join("sample.ttf")).unwrap();

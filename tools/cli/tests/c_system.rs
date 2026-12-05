@@ -24,7 +24,8 @@ fn native(name: &str, program: &str, expected: &str) {
 
 /// The package of `program`, in a new folder; its main file.
 fn package(name: &str, program: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("kavach-csys-{name}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-csys-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     let toml = format!("[package]\nname = \"{name}\"\nunsafe = true\n");

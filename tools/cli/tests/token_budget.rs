@@ -109,7 +109,7 @@ fn each_way_of_counting_asks_under_way_keeps_its_promise() {
         for native in [false, true] {
             let done = Arc::new(AtomicBool::new(false));
             let (url, server) = model(done.clone());
-            let dir = std::env::temp_dir().join(format!(
+            let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!(
                 "kavach-budget-{}-{way}-{native}",
                 std::process::id()
             ));

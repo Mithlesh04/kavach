@@ -85,7 +85,8 @@ fn run_in(dir: &Path, mode: Mode) -> (String, String) {
 #[test]
 fn folders_are_made_and_a_panic_writes_a_report() {
     for mode in [Mode::Interpreted, Mode::Native, Mode::Built] {
-        let dir = std::env::temp_dir().join(format!("kavach-app-{mode:?}-{}", std::process::id()));
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-app-{mode:?}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("main.kav"), PROGRAM).unwrap();
         let (out, err) = run_in(&dir, mode);

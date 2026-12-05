@@ -50,7 +50,8 @@ fn members_share_one_lock_and_run_together() {
     if Command::new("git").arg("--version").output().is_err() {
         return;
     }
-    let dir = std::env::temp_dir().join(format!("kavach-workspaces-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-workspaces-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
 
     // A repository holding a package in a folder of it.

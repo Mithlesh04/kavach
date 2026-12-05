@@ -62,7 +62,8 @@ fn with_settings(src: &str, settings: &str) -> String {
 /// Writes the project (`kavach.toml` and `src/main.kav`, its agent with
 /// these `settings`) and runs it.
 fn run_project(name: &str, settings: &str) -> (String, PathBuf) {
-    let dir = std::env::temp_dir().join(format!("kavach-agents-{name}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-agents-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(dir.join("kavach.toml"), TOML).unwrap();
@@ -177,7 +178,8 @@ fn main() ! Error {
 /// every call is printed, and two runs print the same.
 #[test]
 fn a_dry_run_answers_calls_without_running_them() {
-    let dir = std::env::temp_dir().join(format!("kavach-agents-dry-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-agents-dry-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("dry.kav");
     std::fs::write(&file, DRY).unwrap();
@@ -246,7 +248,8 @@ fn main() ! Error {
 /// The audit log writes `<secret>` for a secret argument (spec 8.7).
 #[test]
 fn the_audit_log_never_shows_a_secret() {
-    let dir = std::env::temp_dir().join(format!("kavach-agents-secret-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-agents-secret-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(dir.join("kavach.toml"), TOML).unwrap();
@@ -312,7 +315,8 @@ fn main() {
 /// its state by default.
 #[test]
 fn limit_totals_survive_a_restart() {
-    let dir = std::env::temp_dir().join(format!("kavach-agents-state-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-agents-state-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(dir.join("kavach.toml"), TOML).unwrap();
@@ -344,7 +348,8 @@ fn limit_totals_survive_a_restart() {
 /// would use (spec 8.6), so it can be checked before a run that costs.
 #[test]
 fn a_dry_run_names_each_asks_model() {
-    let dir = std::env::temp_dir().join(format!("kavach-agents-model-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-agents-model-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(dir.join("kavach.toml"), TOML).unwrap();
@@ -369,7 +374,8 @@ fn a_dry_run_names_each_asks_model() {
 /// the model of an `ask`.
 #[test]
 fn the_audit_log_can_be_json_lines() {
-    let dir = std::env::temp_dir().join(format!("kavach-agents-json-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-agents-json-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(dir.join("kavach.toml"), TOML).unwrap();
@@ -407,8 +413,8 @@ fn a_dry_run_says_which_calls_are_refused() {
         .replace("    can Ai, Payments.refund\n", "    can Ai, Payments.refund\n\n    limit Payments.refund {\n        amount <= 100\n    }\n")
         .replace("        const d = try ask<Decision>(`Refund {order_id}?`)\n        if d.refund {\n            const _r = try Payments.refund(order_id, amount)\n        }", "        const _r = try Payments.refund(order_id, amount)")
         .replace("try bot.refund(7, 50)", "bot.refund(7, 500) catch e => print(`{e}`)");
-    let dir =
-        std::env::temp_dir().join(format!("kavach-agents-dry-refused-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-agents-dry-refused-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("dry.kav");
     std::fs::write(&file, src).unwrap();

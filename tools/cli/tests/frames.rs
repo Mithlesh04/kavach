@@ -25,8 +25,8 @@ fn main() uses Clock {
 #[test]
 fn a_frame_is_timed_and_written_as_a_chrome_trace() {
     for native in [false, true] {
-        let dir =
-            std::env::temp_dir().join(format!("kavach-frames-{native}-{}", std::process::id()));
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-frames-{native}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("main.kav"), PROGRAM).unwrap();
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
@@ -80,7 +80,8 @@ fn main() {
 
 #[test]
 fn the_gpus_work_is_timed_in_the_trace() {
-    let dir = std::env::temp_dir().join(format!("kavach-gpu-trace-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-gpu-trace-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("main.kav"), GPU_MAP).unwrap();
     let out = Command::new(env!("CARGO_BIN_EXE_kavach"))
@@ -118,7 +119,8 @@ fn the_gpus_work_is_timed_in_the_trace() {
 /// without one.
 #[test]
 fn only_a_program_built_with_tracy_holds_it() {
-    let dir = std::env::temp_dir().join(format!("kavach-tracy-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-tracy-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("main.kav"), PROGRAM).unwrap();
     let exe = |name: &str| dir.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));

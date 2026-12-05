@@ -30,7 +30,8 @@ fn kavach(dir: &Path, args: &[&str], vars: &[(&str, &str)]) -> String {
 
 #[test]
 fn programs_read_the_dot_env_file() {
-    let dir = std::env::temp_dir().join(format!("kavach-env-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-env-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(dir.join("src")).unwrap();
     fs::write(
@@ -106,7 +107,8 @@ fn programs_read_the_dot_env_file() {
 
 #[test]
 fn values_in_kavach_toml_become_text() {
-    let dir = std::env::temp_dir().join(format!("kavach-env-types-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-env-types-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(dir.join("src")).unwrap();
     let toml = |vars: &str| {

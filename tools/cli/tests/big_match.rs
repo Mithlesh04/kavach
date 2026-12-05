@@ -19,7 +19,8 @@ const ARMS: usize = 100;
 
 /// Builds `src` within `LIMIT` and gives what the program prints.
 fn build_and_run(name: &str, src: &str) -> String {
-    let dir = std::env::temp_dir().join(format!("kavach-big-match-{name}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-big-match-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let source = dir.join(format!("{name}.kav"));
     std::fs::write(&source, src).unwrap();

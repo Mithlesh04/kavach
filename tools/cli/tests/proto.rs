@@ -10,7 +10,8 @@ use std::process::Command;
 
 #[test]
 fn proto_writes_messages_and_oneof_wrappers() {
-    let dir = std::env::temp_dir().join(format!("kavach-proto-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-proto-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     let path = dir.join("shop.kav");
     fs::write(

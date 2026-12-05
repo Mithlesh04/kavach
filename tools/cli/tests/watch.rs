@@ -33,8 +33,8 @@ fn main() ! Error uses Fs, Clock {
 #[test]
 fn a_watched_folder_tells_of_a_new_file() {
     for native in [false, true] {
-        let dir =
-            std::env::temp_dir().join(format!("kavach-fswatch-{native}-{}", std::process::id()));
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-fswatch-{native}-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("data")).unwrap();
         std::fs::write(dir.join("main.kav"), WATCHED).unwrap();
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));

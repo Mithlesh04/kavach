@@ -10,7 +10,8 @@ use std::process::Command;
 
 #[test]
 fn passing_found_cases_become_examples() {
-    let dir = std::env::temp_dir().join(format!("kavach-keep-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-keep-{}", std::process::id()));
     std::fs::create_dir_all(dir.join("tests/found")).unwrap();
     // Found cases belong to a project (spec 11.4).
     std::fs::write(dir.join("kavach.toml"), "[package]\nname = \"bank\"\n").unwrap();
@@ -65,7 +66,8 @@ fn passing_found_cases_become_examples() {
 /// nothing behind.
 #[test]
 fn a_lone_files_found_cases_are_shown_not_saved() {
-    let dir = std::env::temp_dir().join(format!("kavach-lone-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-lone-{}", std::process::id()));
     std::fs::create_dir_all(dir.join("tools")).unwrap();
     std::fs::write(
         dir.join("tools/fee.kav"),

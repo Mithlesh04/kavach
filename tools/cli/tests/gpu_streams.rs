@@ -15,7 +15,8 @@ use std::time::{Duration, Instant};
 const LIMIT: Duration = Duration::from_secs(120);
 
 fn run(src: &str, name: &str, native: bool, mode: &str) -> (String, String) {
-    let dir = std::env::temp_dir().join(format!("kavach-streams-{name}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-streams-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("main.kav");
     std::fs::write(&file, src).unwrap();
@@ -288,7 +289,8 @@ fn a_short_program_ends_while_a_gpu_opens() {
 
 /// `kavach check` says which loops wait for the GPU, and why (spec 15.2).
 fn notes_of(src: &str, name: &str) -> String {
-    let dir = std::env::temp_dir().join(format!("kavach-streams-{name}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-streams-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("main.kav");
     std::fs::write(&file, src).unwrap();

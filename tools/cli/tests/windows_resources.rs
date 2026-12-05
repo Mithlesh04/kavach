@@ -185,7 +185,8 @@ fn version_info(exe: &[u8]) -> ([u16; 4], Vec<(String, String)>) {
 
 #[test]
 fn a_built_program_has_its_icon_and_a_manifest() {
-    let dir = std::env::temp_dir().join(format!("kavach-icon-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-icon-{}", std::process::id()));
     let out = build(&dir, &png());
     let exe = std::fs::read(dir.join(format!("main{}", std::env::consts::EXE_SUFFIX)));
     let not_png = build(&dir.join("bad"), b"GIF89a, not a PNG at all");
@@ -213,7 +214,8 @@ fn subsystem(exe: &[u8]) -> u16 {
 
 #[test]
 fn console_false_makes_a_window_program() {
-    let dir = std::env::temp_dir().join(format!("kavach-console-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-console-{}", std::process::id()));
     let made = |sub: &str, build: &str| {
         let d = dir.join(sub);
         std::fs::create_dir_all(&d).unwrap();
@@ -296,7 +298,8 @@ fn bundle(dir: &Path, toml: &str) -> std::process::Output {
 
 #[test]
 fn a_bundle_holds_the_app_for_this_system() {
-    let dir = std::env::temp_dir().join(format!("kavach-bundle-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-bundle-{}", std::process::id()));
     let out = bundle(
         &dir,
         &notes_toml("categories = [\"Office\", \"Utility\"]\n"),

@@ -29,7 +29,8 @@ fn main() {
 fn run(src: &str, toml: Option<&str>, native: bool, env: &[(&str, &str)]) -> (String, String, i32) {
     static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("kavach-gpu-choice-{}-{n}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-gpu-choice-{}-{n}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("main.kav"), src).unwrap();
     if let Some(toml) = toml {

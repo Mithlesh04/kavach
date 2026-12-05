@@ -58,7 +58,7 @@ fn main() ! Error uses Console, Payments.refund {
 fn a_total_holds_when_thirty_handlers_pay_at_once() {
     for native in [false, true] {
         for round in 0..3 {
-            let dir = std::env::temp_dir().join(format!(
+            let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!(
                 "kavach-limits-{}-{native}-{round}",
                 std::process::id()
             ));

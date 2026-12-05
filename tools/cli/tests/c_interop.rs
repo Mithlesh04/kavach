@@ -160,7 +160,8 @@ fn kavach() -> Command {
 /// as a built executable: each must print `expected`, with no leaks.
 /// Gives the folder, for more runs.
 fn native(name: &str, program: &str, expected: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("kavach-c-{name}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-c-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     let toml = format!("[package]\nname = \"{name}\"\nunsafe = true\n");
@@ -337,7 +338,8 @@ fn main() {
 #[test]
 fn c_functions_take_more_after_dots() {
     let expected = "31: 42 9000000000 2.500 hi -3 0.5 7\n1 2 3 4 5 6 7 8 9 10.5 11\n";
-    let dir = std::env::temp_dir().join(format!("kavach-c-va-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-c-va-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(
         dir.join("kavach.toml"),

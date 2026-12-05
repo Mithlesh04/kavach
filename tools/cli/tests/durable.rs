@@ -76,7 +76,8 @@ fn kavach() -> Command {
 /// The story of one durable agent: the program stops half way through an
 /// event (run `first`), then finishes it when it starts again (`then`).
 fn story(name: &str, first: Way, then: Way) {
-    let dir = std::env::temp_dir().join(format!("kavach-durable-{name}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-durable-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     // In a project, an agent keeps a journal by default (decision 0060).
@@ -214,7 +215,7 @@ fn main() ! Error {
 #[test]
 fn a_refused_ask_is_journaled_by_both_runs() {
     for native in [false, true] {
-        let dir = std::env::temp_dir().join(format!(
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!(
             "kavach-durable-refused-{native}-{}",
             std::process::id()
         ));
@@ -312,7 +313,8 @@ fn a_call_keeps_its_key_after_a_crash() {
         (Way::Native, Way::Native),
         (Way::Interpreted, Way::Native),
     ] {
-        let dir = std::env::temp_dir().join(format!("kavach-durable-key-{}", std::process::id()));
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-durable-key-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("src")).unwrap();
         std::fs::write(dir.join("kavach.toml"), "[package]\nname = \"shop\"\n").unwrap();

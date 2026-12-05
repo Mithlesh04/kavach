@@ -65,7 +65,8 @@ fn kavach() -> Command {
 
 /// A project in a folder of its own, with `files` in `src/`.
 fn project(name: &str, files: &[(&str, &str)]) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("kavach-ctests-{name}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-ctests-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     let toml = format!("[package]\nname = \"{name}\"\nunsafe = true\n");

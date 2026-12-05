@@ -11,7 +11,8 @@ use std::process::{Command, Output};
 
 /// A fresh folder of its own for each test, outside any project.
 fn folder(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("kavach-replay-{name}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-replay-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir

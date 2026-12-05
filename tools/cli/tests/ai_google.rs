@@ -82,7 +82,8 @@ fn ok() -> (&'static str, &'static str, String) {
 /// A fake key file whose token server is the fake server's `/token`, in
 /// a folder of its own; its path.
 fn key_file(url: &str, name: &str) -> String {
-    let dir = std::env::temp_dir().join(format!("kavach-google-{}-{name}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-google-{}-{name}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("key.json");
     std::fs::write(&file, fake_google_key::key_file(&format!("{url}/token"))).unwrap();
@@ -199,7 +200,8 @@ fn no_key_file_is_no_key_or_a_bad_key_and_sends_nothing() {
             "native: {native}"
         );
         let (url, server) = fake_server(vec![]);
-        let missing = std::env::temp_dir().join("kavach-no-such-google-key.json");
+        let missing = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join("kavach-no-such-google-key.json");
         let missing = missing.to_string_lossy().into_owned();
         let (out, _) = run_forced(GOOGLE, &url, &[(VARIABLE, &missing)], native);
         assert!(server.join().unwrap().is_empty(), "native: {native}");

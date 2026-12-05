@@ -78,7 +78,7 @@ fn main() {
 const TOML: &str = "[package]\nname = \"bot\"\n";
 
 fn project(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!(
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!(
         "kavach-native-agents-{name}-{}",
         std::process::id()
     ));
@@ -150,8 +150,8 @@ approval needed by finance: Payments.refund(order_id: 2, amount: 70, card: <secr
 ";
     let state = "agents/Bot/state.json";
     let (from_interp, from_native) = (interp.join(state), native.join(state));
-    let swapped =
-        std::env::temp_dir().join(format!("kavach-native-agents-{}.json", std::process::id()));
+    let swapped = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-native-agents-{}.json", std::process::id()));
     std::fs::rename(&from_interp, &swapped).unwrap();
     std::fs::rename(&from_native, &from_interp).unwrap();
     std::fs::rename(&swapped, &from_native).unwrap();

@@ -49,7 +49,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `src/native_tests.rs` | `kavach test` for the examples and `test` blocks that reach C: built as one native program, each run in a process of its own, its results read back (spec 11.2) |
 | `src/test_source.rs` | That native program's source: the program's files without `main`, and each test as functions in its own module |
 
-**Tests** of the commands themselves:
+**Tests** of the commands themselves. They write their projects and programs under Cargo's `CARGO_TARGET_TMPDIR` (in the build folder), never in the system temp folder:
 
 | File | Checks |
 |---|---|

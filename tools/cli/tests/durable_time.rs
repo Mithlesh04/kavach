@@ -102,8 +102,8 @@ fn main() ! Error {
 fn a_run_after_a_crash_sees_the_same_time_and_waits_no_more() {
     for (first, then) in [(false, false), (true, true), (false, true)] {
         let name = format!("timed-{first}-{then}");
-        let dir =
-            std::env::temp_dir().join(format!("kavach-durable-{name}-{}", std::process::id()));
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-durable-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("src")).unwrap();
         std::fs::write(dir.join("kavach.toml"), "[package]\nname = \"bot\"\n").unwrap();
@@ -184,8 +184,8 @@ fn main() ! Error {
 fn every_round_already_waited_for_passes_at_once() {
     for (first, then) in [(false, false), (true, true)] {
         let name = format!("ticks-{first}-{then}");
-        let dir =
-            std::env::temp_dir().join(format!("kavach-durable-{name}-{}", std::process::id()));
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-durable-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("src")).unwrap();
         std::fs::write(dir.join("kavach.toml"), "[package]\nname = \"bot\"\n").unwrap();
@@ -251,8 +251,8 @@ fn main() ! Error {
 fn a_timeout_ends_when_it_would_have_after_a_restart() {
     for native in [false, true] {
         let name = format!("timeout-{native}");
-        let dir =
-            std::env::temp_dir().join(format!("kavach-durable-{name}-{}", std::process::id()));
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-durable-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("src")).unwrap();
         std::fs::write(dir.join("kavach.toml"), "[package]\nname = \"bot\"\n").unwrap();

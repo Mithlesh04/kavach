@@ -10,7 +10,8 @@ use std::process::Command;
 
 #[test]
 fn audit_lists_unsafe_reveal_and_capability_use() {
-    let dir = std::env::temp_dir().join(format!("kavach-audit-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-audit-{}", std::process::id()));
     fs::create_dir_all(dir.join("src")).unwrap();
     fs::write(
         dir.join("kavach.toml"),
@@ -98,7 +99,8 @@ fn main() {
 /// `--fail-on-unsafe`, unsafe code fails the audit (exit 1).
 #[test]
 fn audit_lists_what_the_program_has_and_can_fail_on_unsafe() {
-    let dir = std::env::temp_dir().join(format!("kavach-audit-reach-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-audit-reach-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     fs::write(
         dir.join("reads.kav"),

@@ -18,7 +18,8 @@ fn kavach(dir: &Path, args: &[&str]) -> Output {
 
 #[test]
 fn new_projects_run_build_and_check_without_a_file() {
-    let base = std::env::temp_dir().join(format!("kavach-project-{}", std::process::id()));
+    let base = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-project-{}", std::process::id()));
     std::fs::create_dir_all(&base).unwrap();
     assert!(!kavach(&base, &["new", "Not_Kebab"]).status.success());
     assert!(kavach(&base, &["new", "demo-app"]).status.success());
@@ -96,7 +97,8 @@ fn a_dry_run_inside_a_project_executes_nothing() {
 /// module beside it is an error.
 #[test]
 fn test_files_sit_beside_their_module() {
-    let root = std::env::temp_dir().join(format!("kavach-test-files-{}", std::process::id()));
+    let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-test-files-{}", std::process::id()));
     std::fs::create_dir_all(root.join("src/billing")).unwrap();
     std::fs::write(root.join("kavach.toml"), "[package]\nname = \"shop\"\n").unwrap();
     let write = |file: &str, text: &str| std::fs::write(root.join(file), text).unwrap();
@@ -145,7 +147,8 @@ fn test_files_sit_beside_their_module() {
 /// the module they were found in, and the report's paths are relative.
 #[test]
 fn found_cases_go_to_their_modules_file() {
-    let root = std::env::temp_dir().join(format!("kavach-found-{}", std::process::id()));
+    let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-found-{}", std::process::id()));
     std::fs::create_dir_all(root.join("src")).unwrap();
     std::fs::write(root.join("kavach.toml"), "[package]\nname = \"shop\"\n").unwrap();
     std::fs::write(
@@ -173,7 +176,8 @@ fn found_cases_go_to_their_modules_file() {
 /// out of its file, and the run says so, instead of failing for good.
 #[test]
 fn found_cases_that_break_an_invariant_are_dropped() {
-    let root = std::env::temp_dir().join(format!("kavach-found-inv-{}", std::process::id()));
+    let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-found-inv-{}", std::process::id()));
     std::fs::create_dir_all(root.join("src")).unwrap();
     std::fs::create_dir_all(root.join("tests/found")).unwrap();
     std::fs::write(
@@ -229,7 +233,8 @@ pub fn failed(runs: [Run]) -> Int
 /// (spec 11.9): no example, ensure, invariant or test, in it or beside it.
 #[test]
 fn the_report_names_modules_nothing_checks() {
-    let root = std::env::temp_dir().join(format!("kavach-missed-{}", std::process::id()));
+    let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-missed-{}", std::process::id()));
     std::fs::create_dir_all(root.join("src/billing")).unwrap();
     std::fs::write(root.join("kavach.toml"), "[package]\nname = \"shop\"\n").unwrap();
     let write = |file: &str, text: &str| std::fs::write(root.join(file), text).unwrap();
@@ -269,7 +274,8 @@ fn the_report_names_modules_nothing_checks() {
 /// and names it (spec 11.9): one stuck in `accept` would wait forever.
 #[test]
 fn a_stuck_test_is_named_and_stopped() {
-    let root = std::env::temp_dir().join(format!("kavach-stuck-{}", std::process::id()));
+    let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-stuck-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(root.join("src")).unwrap();
     let toml = "[package]\nname = \"stuck\"\n\n[test]\ntime_budget = \"50ms\"\n";

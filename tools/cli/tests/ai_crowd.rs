@@ -107,8 +107,8 @@ fn main() ! Error uses Ai, Console {
 fn forty_asks_at_once_all_get_through_a_provider_that_takes_four() {
     for native in [false, true] {
         let (url, server) = crowded_model(40);
-        let dir =
-            std::env::temp_dir().join(format!("kavach-crowd-{}-{native}", std::process::id()));
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-crowd-{}-{native}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("many.kav");
         std::fs::write(&file, MANY).unwrap();

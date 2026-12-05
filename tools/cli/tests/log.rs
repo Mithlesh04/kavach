@@ -28,7 +28,8 @@ fn main() {
 const TOML: &str = "[package]\nname = \"steps\"\n\n[log]\nlevel = \"debug\"\nconsole = false\nfile = \"logs/app.log\"\nmax_bytes = 80\nkeep = 1\n";
 
 fn project(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("kavach-log-{name}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-log-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(dir.join("kavach.toml"), TOML).unwrap();
@@ -105,7 +106,8 @@ fn main() {
 }
 ";
     let toml = "[package]\nname = \"shop\"\n\n[log]\nlevel = \"warn\"\n\n[log.levels]\nbilling = \"debug\"\nRetrying = \"error\"\n";
-    let dir = std::env::temp_dir().join(format!("kavach-log-levels-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-log-levels-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(dir.join("kavach.toml"), toml).unwrap();
@@ -196,7 +198,8 @@ fn main() {
     for native in [false, true] {
         let (url, collector) = fake_collector();
         let toml = format!("[package]\nname = \"shop\"\n\n[log.otlp]\nendpoint = \"{url}\"\n");
-        let dir = std::env::temp_dir().join(format!("kavach-otlp-{native}-{}", std::process::id()));
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-otlp-{native}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("src")).unwrap();
         std::fs::write(dir.join("kavach.toml"), toml).unwrap();
@@ -269,8 +272,8 @@ fn main() {
     for native in [false, true] {
         let (url, collector) = fake_collector();
         let toml = format!("[package]\nname = \"shop\"\n\n[log.otlp]\nendpoint = \"{url}\"\n");
-        let dir =
-            std::env::temp_dir().join(format!("kavach-audit-otlp-{native}-{}", std::process::id()));
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-audit-otlp-{native}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("src")).unwrap();
         std::fs::write(dir.join("kavach.toml"), toml).unwrap();
@@ -338,8 +341,8 @@ fn main() {
     for native in [false, true] {
         let (url, collector) = fake_collector();
         let toml = format!("[package]\nname = \"shop\"\n\n[log.otlp]\nendpoint = \"{url}\"\n");
-        let dir =
-            std::env::temp_dir().join(format!("kavach-spans-{native}-{}", std::process::id()));
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-spans-{native}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("src")).unwrap();
         std::fs::write(dir.join("kavach.toml"), toml).unwrap();
@@ -406,8 +409,8 @@ name = \"shop\"
 endpoint = \"{url}\"
 "
         );
-        let dir =
-            std::env::temp_dir().join(format!("kavach-route-{native}-{}", std::process::id()));
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-route-{native}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("src")).unwrap();
         std::fs::write(dir.join("kavach.toml"), toml).unwrap();

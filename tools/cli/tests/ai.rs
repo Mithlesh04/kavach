@@ -107,8 +107,11 @@ fn run(url: Option<&str>, key: Option<&str>, native: bool) -> String {
 }
 
 fn run_program(program: &str, url: Option<&str>, key: Option<&str>, native: bool) -> String {
-    let dir =
-        std::env::temp_dir().join(format!("kavach-ai-{}-{}", std::process::id(), rand_part()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!(
+        "kavach-ai-{}-{}",
+        std::process::id(),
+        rand_part()
+    ));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("ask.kav");
     std::fs::write(&file, program).unwrap();
@@ -253,7 +256,8 @@ fn main() {
 
 #[test]
 fn a_limit_on_ai_refuses_the_call_before_it_is_sent() {
-    let dir = std::env::temp_dir().join(format!("kavach-ai-limit-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-ai-limit-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("limited.kav");
     std::fs::write(&file, LIMITED).unwrap();

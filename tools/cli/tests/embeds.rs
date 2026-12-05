@@ -27,7 +27,8 @@ const WANT: &str =
     "Bytes(00ff7f)\nhelp text\n[\"close.bin\", \"menu/open.bin\"]\nBytes(0102)\n258\n";
 
 fn scratch(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("kavach-embeds-{name}-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-embeds-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
     dir
