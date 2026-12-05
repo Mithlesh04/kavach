@@ -16,7 +16,8 @@ impl<'a> Interp<'a> {
     /// `math.abs(x)`, `math.min(a, b)`, `math.max(a, b)` and
     /// `math.clamp(x, lo, hi)` (spec 14.5): the number methods of 14.2,
     /// the first argument their receiver. Also `math.fma(a, b, c)` and
-    /// `math.round(x, places)`, of floats and more than two arguments.
+    /// `math.round(x, places, even)`, of floats, its arguments in their
+    /// places (one left out is `Unit`).
     pub(crate) fn math_method(&mut self, name: &str, args: &[Value<'a>], span: Span) -> Eval<'a> {
         let wide = |i: usize| match args.get(i) {
             Some(Value::Float(f)) => *f,
@@ -46,7 +47,8 @@ impl<'a> Interp<'a> {
                     Some(Value::Int(n, _)) => i64::try_from(*n).unwrap_or(i64::MAX),
                     _ => 0,
                 };
-                let v = match math::round_to(wide(0), places, narrow) {
+                let even = matches!(args.get(2), Some(Value::Bool(true)));
+                let v = match math::round_to(wide(0), places, narrow, even) {
                     Ok(v) => v,
                     Err(message) => return Err(self.panic(message, span)),
                 };

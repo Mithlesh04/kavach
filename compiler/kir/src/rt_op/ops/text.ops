@@ -46,7 +46,7 @@ MathFloor,
 MathCeil,
     math.ceil(x: F) -> F
 MathRound,
-    math.round(x: F, places: Int = default) -> F
+    math.round(x: F, places: Int = default, even: Bool = default) -> F
 /// `math.sin` and the other angle functions, `exp` and `ln` (spec 14.5),
 /// on `Float`s; `MathAtan2` takes `y`, then `x`.
 MathSin,
@@ -261,7 +261,8 @@ MathToDegrees,
 MathFma,
     math.fma(a: F, b: F, c: F) -> F
 /// `math.round(x, places)` (spec 14.5): `x` as a `Float`, the places, and
-/// 1 when the result is a `Float32`. Places below 0 panic.
+/// 1 when the result is a `Float32`, plus 2 when `even: true` rounds a
+/// half to the even neighbour. Places below 0 panic.
 FloatRoundTo,
 /// `x.checked_pow(n)` (spec 14.2): `none` when `x ** n` would panic.
 CheckedPow,

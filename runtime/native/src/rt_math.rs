@@ -61,9 +61,9 @@ pub(crate) fn float_op(op: RtOp, a: i64, b: i64) -> i64 {
 }
 
 /// `math.fma(a, b, c)` (`d` 1 for `Float32`s, rounded to once) and
-/// `math.round(x, places)` (`c` 1 for a `Float32`), as bits; places below
-/// 0 panic. And a whole number's `count_ones` and the others
-/// (`IntBitCount`).
+/// `math.round(x, places)` (`c` 1 for a `Float32`, plus 2 for `even:
+/// true`), as bits; places below 0 panic. And a whole number's
+/// `count_ones` and the others (`IntBitCount`).
 pub(crate) fn more(op: RtOp, a: i64, b: i64, c: i64, d: i64, line: i32) -> i64 {
     let float = |slot: i64| f64::from_bits(slot as u64);
     let narrow = |slot: i64| float(slot) as f32;
@@ -71,7 +71,7 @@ pub(crate) fn more(op: RtOp, a: i64, b: i64, c: i64, d: i64, line: i32) -> i64 {
         RtOp::IntBitCount => return math::bit_count(a as u64, b as u32, c),
         RtOp::MathFma if d == 1 => f64::from(math::fma32(narrow(a), narrow(b), narrow(c))),
         RtOp::MathFma => math::fma(float(a), float(b), float(c)),
-        _ => math::round_to(float(a), b, c == 1)
+        _ => math::round_to(float(a), b, c & 1 == 1, c & 2 == 2)
             .unwrap_or_else(|message| crate::rt::panic_with(&message, line)),
     };
     got.to_bits() as i64

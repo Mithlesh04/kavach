@@ -1,0 +1,14 @@
+// Rule: `math.round(x, even: true)` is for the CPU only: a `gpu fn` can't call it.
+// Spec: 15.1, 14.5
+// expect compile error
+
+use std.math
+
+gpu fn whole(x: Float32) -> Float32 {
+    math.round(x, even: true)           // error: a `gpu fn` can't use `math.round(x, places)` or `math.round(x, even: true)`
+}
+
+fn main() {
+    const xs: [Float32] = [2.5]
+    print(xs.map(whole))
+}

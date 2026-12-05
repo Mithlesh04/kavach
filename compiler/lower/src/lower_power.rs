@@ -55,19 +55,28 @@ impl Lowerer<'_> {
         )
     }
 
-    /// `math.round(x, places)` (spec 14.5): `FloatRoundTo` of `x` as a
-    /// `Float`, the places, and 1 when it gives a `Float32` (`ty`), which
-    /// the runtime rounds to once, from the decimal.
+    /// `math.round(x, places, even: …)` (spec 14.5): `FloatRoundTo` of
+    /// `x` as a `Float`, the places, and 1 when it gives a `Float32`
+    /// (`ty`), which the runtime rounds to once, from the decimal, plus 2
+    /// when `even` is true.
     pub(crate) fn round_to(
         &mut self,
         x: ir::Expr,
         places: ir::Expr,
+        even: Option<ir::Expr>,
         ty: Type,
         line: u32,
     ) -> ir::Expr {
         let at = |kind, ty| ir::Expr { kind, ty, line };
         let wide = at(K::Convert(Box::new(x), false), Type::F64);
-        let narrow = at(K::Int(i128::from(ty == Type::F32)), Type::I64);
+        let flag = |n: i128| ir::Block {
+            stmts: Vec::new(),
+            value: Some(Box::new(at(K::Int(i128::from(ty == Type::F32) + n), Type::I64))),
+        };
+        let narrow = match even {
+            Some(even) => at(K::If(Box::new(even), flag(2), flag(0)), Type::I64),
+            None => at(K::Int(i128::from(ty == Type::F32)), Type::I64),
+        };
         let r = at(
             K::Rt(RtOp::FloatRoundTo, vec![wide, places, narrow]),
             Type::F64,

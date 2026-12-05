@@ -89,11 +89,25 @@ impl<'a> Lowerer<'a> {
                     .more_method(name, values, ty, line)
                     .unwrap_or(Err(unsupported));
             }
-            // `math.round(x, places)`: of the exact value (14.5).
-            ("math", "round") if args.len() == 2 => {
+            // `math.round(x, places, even: …)`: of the exact value (14.5).
+            ("math", "round") if args.len() > 1 => {
+                let mut given: [Option<&'a ast::Expr>; 3] = [None; 3];
+                for (i, a) in args.iter().enumerate() {
+                    let at = match &a.name {
+                        Some(n) => ["x", "places", "even"].iter().position(|p| *p == n.name),
+                        None => Some(i),
+                    };
+                    if let Some(slot) = at.and_then(|p| given.get_mut(p)) {
+                        *slot = Some(&a.value);
+                    }
+                }
                 let x = self.expr(&args[0].value)?;
-                let places = self.expr(&args[1].value)?;
-                return Ok(self.round_to(x, places, ty, line));
+                let places = match given[1] {
+                    Some(e) => self.expr(e)?,
+                    None => self.at(K::Int(0), Type::I64, line),
+                };
+                let even = given[2].map(|e| self.expr(e)).transpose()?;
+                return Ok(self.round_to(x, places, even, ty, line));
             }
             // `math.fma(a, b, c)`: of `Float32`s, rounded once (14.5).
             ("math", "fma") if args.len() == 3 => {

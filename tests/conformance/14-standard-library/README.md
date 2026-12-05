@@ -269,6 +269,7 @@ The tests are listed in five files, by area:
 | 14.5 | [math-tau-inf-and-nan.kav](math-tau-inf-and-nan.kav) | `math.tau` is `2 * pi`, `math.inf` is infinity and `math.nan` is `NaN`, all `Float`s. | runs |
 | 14.5 | [math-round-to-places.kav](math-round-to-places.kav) | `math.round(x, places)` rounds a float's exact value to `places` digits after the point, a half away from zero, and keeps `Float32`. | runs |
 | 14.5 | [math-round-to-negative-places-panics.kav](math-round-to-negative-places-panics.kav) | `math.round(x, places)` with `places` below 0 panics, as `d.round(places)` does. | panic |
+| 14.5 | [math-round-half-to-even.kav](math-round-half-to-even.kav) | `math.round(x, even: true)` rounds a half to the even neighbour, of negatives and to places too, and keeps `Float32`; `even: false`, the default, rounds it away from zero. | runs |
 | 14.5 | [math-trunc-sign-and-copysign.kav](math-trunc-sign-and-copysign.kav) | `math.trunc` drops the digits after the point toward zero; `math.sign` gives -1, 0 or 1 (0 for both zeros, `NaN` for `NaN`); `math.copysign(x, y)` gives `x` with `y`'s sign. | runs |
 | 14.5 | [math-fma-rounds-once.kav](math-fma-rounds-once.kav) | `math.fma(a, b, c)` is `a * b + c` rounded once, not twice. | runs |
 | 14.5 | [math-fma-of-float32-rounds-once.kav](math-fma-of-float32-rounds-once.kav) | `math.fma(a, b, c)` of `Float32`s is `a * b + c` rounded once to a `Float32`, not first to a `Float`. | runs |

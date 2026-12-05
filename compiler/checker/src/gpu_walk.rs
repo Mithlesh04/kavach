@@ -274,7 +274,8 @@ impl<'t> Walk<'t> {
     }
 
     fn call(&mut self, c: &Checker<'_>, e: &Expr, callee: &Expr, args: &[Arg]) {
-        // WGSL has no rounding to places: it is for the CPU only (14.5).
+        // WGSL has no rounding to places, nor this choice of how a half
+        // rounds: they are for the CPU only (14.5).
         if let ExprKind::Field { base, name, .. } = &callee.kind
             && is_math(c, base)
             && name.name == "round"
@@ -282,7 +283,7 @@ impl<'t> Walk<'t> {
         {
             return self.no(
                 e.span,
-                "`math.round(x, places)`, which is for the CPU only (14.5)",
+                "`math.round(x, places)` or `math.round(x, even: true)`, which are for the CPU only (14.5)",
             );
         }
         let before = self.errors.len();

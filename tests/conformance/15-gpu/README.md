@@ -49,6 +49,7 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu.md). Form
 | 15.1, 14.5 | [gpu-fn-uses-hyperbolic-functions.kav](gpu-fn-uses-hyperbolic-functions.kav) | A `gpu fn` may use `math.sinh`, `cosh`, `tanh`, `asinh`, `acosh` and `atanh` on `Float32`. | runs |
 | 15.1, 14.5 | [gpu-fn-uses-trunc-sign-fma-and-degrees.kav](gpu-fn-uses-trunc-sign-fma-and-degrees.kav) | A `gpu fn` may use `math.trunc`, `sign`, `fma`, `to_radians` and `to_degrees` on `Float32`. | runs |
 | 15.1, 14.5 | [gpu-fn-has-no-round-to-places.kav](gpu-fn-has-no-round-to-places.kav) | `math.round(x, places)` is for the CPU only: a `gpu fn` can't call it, though it may call `math.round(x)`. | compile error |
+| 15.1, 14.5 | [gpu-fn-has-no-round-half-to-even.kav](gpu-fn-has-no-round-half-to-even.kav) | `math.round(x, even: true)` is for the CPU only: a `gpu fn` can't call it. | compile error |
 | 15.1 | [gpu-fn-uses-no-maps.kav](gpu-fn-uses-no-maps.kav) | A `gpu fn` uses no maps. | compile error |
 | 15.1 | [gpu-fn-uses-no-text.kav](gpu-fn-uses-no-text.kav) | A `gpu fn` uses no text. | compile error |
 | 15.1 | [gpu-fn-uses-while-if-and-return.kav](gpu-fn-uses-while-if-and-return.kav) | A `gpu fn` may use `let`, assignment, `if` and `else`, `while`, `for` over a range and `return`. | runs |

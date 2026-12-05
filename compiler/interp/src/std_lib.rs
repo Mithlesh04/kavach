@@ -57,6 +57,11 @@ impl<'a> Interp<'a> {
                 let placed = crate::json::arrange(values, names).into_iter();
                 placed.map(|v| v.unwrap_or(Value::Unit)).collect()
             }
+            // `math.round(x, places, even: …)`: the same, past `x`.
+            ("math", "round") if values.len() > 1 => {
+                let placed = crate::json::arrange(values, &["x", "places", "even"]);
+                placed.into_iter().map(|v| v.unwrap_or(Value::Unit)).collect()
+            }
             _ => values.into_iter().map(|(_, v)| v).collect(),
         };
         self.std_call(module, name, generics, values, e.span)
@@ -160,7 +165,7 @@ impl<'a> Interp<'a> {
             "text" if name.starts_with("nf") => return Ok(self.normal_form(name, &text(0))),
             "math"
                 if matches!(name, "abs" | "min" | "max" | "clamp" | "fma")
-                    || (name == "round" && args.len() == 2) =>
+                    || (name == "round" && args.len() > 1) =>
             {
                 return self.math_method(name, &args, span);
             }

@@ -1,0 +1,18 @@
+// Rule: `math.round(x, even: true)` rounds a half to the even neighbour, of negatives and to places too, and keeps `Float32`; `even: false`, the default, rounds it away from zero.
+// Spec: 14.5
+// expect output: 2.0 4.0 -2.0 -4.0 0.12 3.0
+// expect output: 3.0 -3.0 3.0 2.0
+// expect output: 2.0 2.67
+
+use std.math
+
+fn half(x: Float, even: Bool) -> Float {
+    math.round(x, even: even)
+}
+
+fn main() {
+    print(`{math.round(2.5, even: true)} {math.round(3.5, even: true)} {math.round(-2.5, even: true)} {math.round(-3.5, even: true)} {math.round(0.125, 2, even: true)} {math.round(2.6, even: true)}`)
+    print(`{math.round(2.5, even: false)} {math.round(-2.5, even: false)} {half(2.5, false)} {half(2.5, true)}`)
+    const f: Float32 = 2.5
+    print(`{math.round(f, even: true)} {math.round(2.675, places: 2, even: true)}`)
+}
