@@ -1,6 +1,6 @@
 # 0173. Record a run's answers from outside, and replay them
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-05: values marked `secret` (spec 8.7) are never written to a journal; a replay that needs one stops and says so)
 - **Date:** 2026-12-05
 
 ## Context
