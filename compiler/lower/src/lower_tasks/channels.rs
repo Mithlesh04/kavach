@@ -160,9 +160,10 @@ impl<'a> Lowerer<'a> {
         Ok(())
     }
 
-    /// `x.timeout(d)` (spec 9.6), where `x` is `task.wait()`,
-    /// `receive.take()` or `send.put(v)`: that wait, for at most `d`, as
-    /// the interpreter runs it (`d` first). Any other call runs as a task
+    /// `x.timeout(d)` (spec 9.6), where `x` is a wait the catalog gives a
+    /// `.timeout` form, carried out by its op (`task.wait()` by
+    /// `TaskWaitFor`, the network's waits after `NetDeadline`): that wait,
+    /// for at most `d`, as the interpreter runs it (`d` first). Any other call runs as a task
     /// with a time limit (`timed_call`). `None` when `x` is no call.
     pub(crate) fn timeout(
         &mut self,
@@ -182,17 +183,8 @@ impl<'a> Lowerer<'a> {
         let ast::ExprKind::Field { base, name, .. } = &callee.kind else {
             return self.timed_call(x, args, ty, line).map(Some);
         };
-        if !self.waits_with_limit(base, &name.name) {
+        let Some(op) = self.timed_op(base, &name.name) else {
             return self.timed_call(x, args, ty, line).map(Some);
-        }
-        let op = match name.name.as_str() {
-            "wait" => RtOp::TaskWaitFor,
-            "take" => RtOp::ChanTakeFor,
-            "put" => RtOp::ChanPutFor,
-            "accept" | "read" | "write" | "send" | "receive" | "read_stream" | "write_stream"
-            | "connect" | "connect_tls" | "connect_quic" | "start_tls" | "accept_tls"
-            | "accept_stream" => RtOp::NetDeadline,
-            _ => return Ok(None),
         };
         let Some(d) = args.first() else {
             return Ok(None);
@@ -218,11 +210,11 @@ impl<'a> Lowerer<'a> {
         Ok(Some(at(K::Rt(op, operands), ty, line)))
     }
 
-    /// Whether `base.name(…)` is a wait `.timeout` limits itself (spec
-    /// 9.6), as the checker found.
-    fn waits_with_limit(&self, base: &ast::Expr, name: &str) -> bool {
+    /// The op of `base.name(…)`'s `.timeout` form, if it is a wait
+    /// `.timeout` limits itself (spec 9.6), as the checker found.
+    fn timed_op(&self, base: &ast::Expr, name: &str) -> Option<RtOp> {
         let recv = self.c.expr_types.get(&(base.span.start, base.span.end));
-        kavach_checker::waits_with_limit(recv, name)
+        kavach_checker::timed_wait(recv, name)?.timed
     }
 
     /// `x.timeout(d)` on any other call (spec 9.6): `x` runs as a task

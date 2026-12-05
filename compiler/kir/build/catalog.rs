@@ -35,6 +35,10 @@ pub struct Builtin {
     changes: bool,
     /// Whether only the standard library may call it: `std` before the line.
     std_only: bool,
+    /// Whether it waits: `wait` before the line.
+    waits: bool,
+    /// The op of its `.timeout(d)` form: `wait(Op)` before the line.
+    timed: Option<String>,
 }
 
 /// Reads one catalog line; `op` is the op line it is under.
@@ -45,6 +49,14 @@ pub fn parse(line: &str, op: Option<String>) -> Result<Builtin, String> {
     };
     let std_only = p.eat("std");
     let changes = p.eat("inout");
+    let waits = p.eat("wait");
+    let timed = if waits && p.eat("(") {
+        let op = p.word()?;
+        p.expect(")")?;
+        Some(op)
+    } else {
+        None
+    };
     let recv = p.ty()?;
     let (recv, binds) = match recv {
         Ty::List(t) => ("List".to_string(), vec![var(&t)?]),
@@ -108,6 +120,8 @@ pub fn parse(line: &str, op: Option<String>) -> Result<Builtin, String> {
         op,
         changes,
         std_only,
+        waits,
+        timed,
     })
 }
 
@@ -265,13 +279,15 @@ pub fn generate(builtins: &[Builtin]) -> String {
             .filter_map(|(n, t, d)| Some(format!("({:?}, {}, {d})", n.as_ref()?, tpl(t))))
             .collect();
         let ret = b.ret.as_ref().map_or("Tpl::Unit".to_string(), &mut tpl);
-        let op =
-            b.op.as_ref()
-                .map_or("None".into(), |o| format!("Some(RtOp::{o})"));
+        let op_of = |o: &Option<String>| {
+            o.as_ref()
+                .map_or("None".into(), |o| format!("Some(RtOp::{o})"))
+        };
+        let (op, timed) = (op_of(&b.op), op_of(&b.timed));
         let _ = std::fmt::Write::write_fmt(
             &mut table,
             format_args!(
-                "    Builtin {{ recv: {:?}, name: {:?}, params: &[{}], named: &[{}], ret: {ret}, fresh: {:?}, op: {op}, changes: {}, std_only: {} }},\n",
+                "    Builtin {{ recv: {:?}, name: {:?}, params: &[{}], named: &[{}], ret: {ret}, fresh: {:?}, op: {op}, changes: {}, std_only: {}, waits: {}, timed: {timed} }},\n",
                 b.recv,
                 b.name,
                 params.join(", "),
@@ -279,6 +295,7 @@ pub fn generate(builtins: &[Builtin]) -> String {
                 fresh.iter().collect::<String>(),
                 b.changes,
                 b.std_only,
+                b.waits,
             ),
         );
         arms += &format!("        ({:?}, {:?}) => {i},\n", b.recv, b.name);

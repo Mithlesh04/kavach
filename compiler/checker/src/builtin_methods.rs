@@ -5,9 +5,11 @@
 //! Methods of built-in types (spec 14.2), and `x.timeout(d)` (spec 9.6).
 
 use crate::builtins::MethodSig;
+use crate::catalog::{is_function, timed_wait};
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
 use kavach_ast::{Arg, Code, Expr, ExprKind, Span};
+use kavach_kir::RtOp;
 
 impl Checker<'_> {
     /// Methods of built-in types, with fresh types for generic results.
@@ -19,9 +21,10 @@ impl Checker<'_> {
             .or_else(|| self.view_method(recv, name))
     }
 
-    /// `x.timeout(d)` (spec 9.6), where `x` is `task.wait()`,
-    /// `receive.take()` or `send.put(v)`: `x`'s value, or an error when
-    /// `d` passes first. Any other call runs as a task with a time limit
+    /// `x.timeout(d)` (spec 9.6), where `x` is a wait the catalog gives a
+    /// `.timeout` form (`task.wait()`, `receive.take()`, `send.put(v)`,
+    /// the network's waits): `x`'s value, or an error when `d` passes
+    /// first. Any other call runs as a task with a time limit
     /// (`timed_call`). `None` when `x` is no call, or its value has a
     /// `timeout` method of its own.
     pub(crate) fn timeout(&mut self, x: &Expr, args: &[Arg], span: Span) -> Option<Ty> {
@@ -31,30 +34,16 @@ impl Checker<'_> {
         let ExprKind::Field { base, name, .. } = &callee.kind else {
             return self.timed_call(x, None, args, span);
         };
-        let net = matches!(
-            name.name.as_str(),
-            "accept"
-                | "read"
-                | "write"
-                | "send"
-                | "receive"
-                | "read_stream"
-                | "write_stream"
-                | "accept_stream"
-                | "connect"
-                | "connect_tls"
-                | "connect_quic"
-                | "start_tls"
-                | "accept_tls"
-        );
-        if !net && !matches!(name.name.as_str(), "wait" | "take" | "put") {
+        if kavach_kir::catalog::timed_by_name(&name.name).is_none() {
             return self.timed_call(x, None, args, span);
         }
-        // `net.connect(address).timeout(d)` (spec 14.10).
-        let from_net = matches!(&base.kind, ExprKind::Name(id)
-            if self.res.uses.get(&id.span.start)
+        // `net.connect(address).timeout(d)` (spec 14.10): the module.
+        let module = match &base.kind {
+            ExprKind::Name(id) => (self.res.uses.get(&id.span.start))
                 .and_then(|d| self.std_modules.get(d))
-                .is_some_and(|m| m == "net"));
+                .cloned(),
+            _ => None,
+        };
         let inferred = self.infer(x, None);
         let ok = match inferred.clone() {
             Ty::Result(ok, _) => *ok,
@@ -69,23 +58,19 @@ impl Checker<'_> {
             .map(|(_, t)| t.clone())
             .unwrap_or(Ty::Error);
         let recv = self.inf.resolve(&recv);
-        let connect = matches!(
-            name.name.as_str(),
-            "connect" | "connect_tls" | "connect_quic"
-        );
-        // The module `net` is checked by name here: `connect` on any other
-        // value runs as a task.
-        let fits = if connect {
-            from_net
-        } else {
-            waits_with_limit(Some(&recv), &name.name)
+        let found = timed_wait(Some(&recv), &name.name);
+        // A module's function is checked by the module's name here:
+        // `connect` on any other value runs as a task.
+        let fits = match found {
+            Some(b) if is_function(b) => module.as_deref() == Some(b.recv),
+            found => found.is_some(),
         };
-        if !fits {
+        let Some(b) = found.filter(|_| fits) else {
             return self.timed_call(x, Some(inferred), args, span);
-        }
+        };
         self.timeout_arg(args, span);
         // A network wait fails with its own `NetError.TimedOut`.
-        if net {
+        if b.timed == Some(RtOp::NetDeadline) {
             return Some(inferred);
         }
         Some(Ty::Result(Box::new(ok), Box::new(self.error_ty())))
@@ -168,116 +153,7 @@ impl Checker<'_> {
                     _ => None,
                 }
             }
-            // `std.net` (spec 14.10).
-            Ty::Builtin("Listener", _) => {
-                let fails = |t: Ty| Ty::Result(Box::new(t), Box::new(self.builtin_ty("NetError")));
-                match name {
-                    "accept" => sig(vec![], fails(Ty::Builtin("Connection", Vec::new()))),
-                    "address" => sig(vec![], string),
-                    "close" => sig(vec![], Ty::Unit),
-                    _ => None,
-                }
-            }
-            Ty::Builtin("UdpSocket", _) => {
-                let fails = |t: Ty| Ty::Result(Box::new(t), Box::new(self.builtin_ty("NetError")));
-                match name {
-                    "send" => sig(vec![Ty::Prim(Prim::Bytes), string], fails(Ty::Unit)),
-                    "receive" => sig(vec![], fails(self.builtin_ty("Datagram"))),
-                    // Multicast groups (spec 14.10, decision 0167).
-                    "join_multicast" | "leave_multicast" => sig(vec![string], fails(Ty::Unit)),
-                    "address" => sig(vec![], string),
-                    "close" => sig(vec![], Ty::Unit),
-                    _ => None,
-                }
-            }
-            Ty::Builtin("Connection", _) => {
-                let fails = |t: Ty| Ty::Result(Box::new(t), Box::new(self.builtin_ty("NetError")));
-                let bytes = Ty::Prim(Prim::Bytes);
-                match name {
-                    "read" => sig(vec![], fails(opt(bytes.clone()))),
-                    "write" => sig(vec![bytes.clone()], fails(Ty::Unit)),
-                    "protocol" => sig(vec![], opt(Ty::Prim(Prim::String))),
-                    // TCP_NODELAY (spec 14.10, decision 0167).
-                    "set_no_delay" => sig(vec![Ty::Prim(Prim::Bool)], Ty::Unit),
-                    // The other side's address (spec 14.10).
-                    "peer" => sig(vec![], Ty::Prim(Prim::String)),
-                    // A client's certificate, with mutual TLS (decision 0099).
-                    "client_cert" => sig(vec![], opt(self.builtin_ty("ClientCert"))),
-                    // The other side's certificate, as DER (spec 14.10).
-                    "peer_certificate" => sig(vec![], opt(bytes.clone())),
-                    // TLS begun on a plain connection (spec 14.10).
-                    "start_tls" | "accept_tls" => {
-                        let text = Ty::Prim(Prim::String);
-                        let texts = Ty::List(Box::new(text.clone()));
-                        let (params, named) = match name {
-                            "start_tls" => (
-                                vec![text.clone()],
-                                vec![
-                                    ("protocols", texts),
-                                    ("roots", text.clone()),
-                                    ("cert", text.clone()),
-                                    ("key", text),
-                                ],
-                            ),
-                            _ => (
-                                vec![text.clone(), text.clone()],
-                                vec![("protocols", texts), ("clients", text)],
-                            ),
-                        };
-                        Some(MethodSig {
-                            params,
-                            ret: fails(Ty::Builtin("Connection", Vec::new())),
-                            named,
-                        })
-                    }
-                    // QUIC streams (spec 14.10).
-                    "open_stream" => sig(vec![Ty::Prim(Prim::Bool)], fails(Ty::Prim(Prim::Int))),
-                    "write_stream" => sig(
-                        vec![Ty::Prim(Prim::Int), bytes.clone(), Ty::Prim(Prim::Bool)],
-                        fails(Ty::Unit),
-                    ),
-                    "read_stream" => sig(vec![Ty::Prim(Prim::Int)], fails(opt(bytes.clone()))),
-                    "accept_stream" => sig(vec![], fails(opt(Ty::Prim(Prim::Int)))),
-                    "close" => sig(vec![], Ty::Unit),
-                    _ => None,
-                }
-            }
             _ => None,
         }
-    }
-}
-
-/// Whether `recv.name()` is a wait `.timeout(d)` gives a time limit of
-/// its own (spec 9.6, 14.10): `task.wait()`, `receive.take()`,
-/// `send.put(v)`, the sockets' waits, and `net.connect(…)` and its kin
-/// (called on the module, which has no type). A `.timeout` on any other
-/// call runs it as a task with a time limit. `recv` is the type of the
-/// value before the dot, when it is known.
-pub fn waits_with_limit(recv: Option<&Ty>, name: &str) -> bool {
-    let connect = matches!(name, "connect" | "connect_tls" | "connect_quic");
-    let socket = matches!(
-        name,
-        "accept"
-            | "read"
-            | "write"
-            | "send"
-            | "receive"
-            | "read_stream"
-            | "write_stream"
-            | "accept_stream"
-            | "start_tls"
-            | "accept_tls"
-    );
-    match recv {
-        Some(Ty::Builtin("Task", _)) => name == "wait",
-        Some(Ty::Builtin("Receiver", _)) => name == "take",
-        Some(Ty::Builtin("Sender", _)) => name == "put",
-        Some(Ty::Builtin("Listener" | "Connection" | "UdpSocket", _)) => socket,
-        Some(Ty::Adt(..) | Ty::Param(_)) => false,
-        // No type known: by name alone.
-        None | Some(Ty::Var(_) | Ty::Error) => {
-            connect || socket || matches!(name, "wait" | "take" | "put")
-        }
-        Some(_) => connect,
     }
 }

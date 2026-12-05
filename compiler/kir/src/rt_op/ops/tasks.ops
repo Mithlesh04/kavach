@@ -6,7 +6,7 @@
 /// or error, handed over when it ends.
 TaskSpawn,
 TaskWait,
-    Task<T>.wait() -> T ! Error
+    wait(TaskWaitFor) Task<T>.wait() -> T ! Error
 TaskMark,
 TaskJoin,
 TaskDone,
@@ -34,11 +34,11 @@ ChanPutFor,
 /// `close`, and `take` (a `Taken<T>`, decision 0097).
 ChanNew,
 ChanPut,
-    Sender<T>.put(T)
+    wait(ChanPutFor) Sender<T>.put(T)
 ChanClose,
     Sender<T>.close()
 ChanTake,
-    Receiver<T>.take() -> Taken<T>
+    wait(ChanTakeFor) Receiver<T>.take() -> Taken<T>
 /// `for v in receive` over values held by value (spec 9.4): the next
 /// value itself, with no optional made for it; `ChanEnded` then says
 /// whether there was none, as the channel was closed and empty.

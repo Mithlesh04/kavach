@@ -1,0 +1,17 @@
+// Rule: the function given to `update` can't reach the network: a connection's method in it is a compile error.
+// Spec: 6.2
+// expect compile error
+
+use std.net
+
+fn count(conn: Connection, sent: Shared<Int>) uses Net {
+    sent.update(n => {
+        conn.write("hi".bytes()) catch _ => {}       // error: `.write` waits, and the function given to `update` can't wait
+        n + 1
+    })
+}
+
+fn main() ! Error {
+    const conn = try net.connect("127.0.0.1:9")
+    count(conn, Shared(0))
+}

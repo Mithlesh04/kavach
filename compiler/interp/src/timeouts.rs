@@ -10,13 +10,15 @@
 use crate::interp::Interp;
 use crate::value::{Eval, Value};
 use kavach_ast::{Expr, Span};
+use kavach_kir::RtOp;
+use kavach_kir::catalog::Builtin;
 use std::time::Instant;
 
 impl<'a> Interp<'a> {
-    /// `x.timeout(d)` (spec 9.6), where `x` is `task.wait()`,
-    /// `receive.take()` or `send.put(v)`: that wait, for at most `d`. Any
-    /// other call runs as a task with a time limit. `None` when `x` is no
-    /// call.
+    /// `x.timeout(d)` (spec 9.6), where `x` is a wait the catalog gives a
+    /// `.timeout` form (`task.wait()`, `receive.take()`, `send.put(v)`,
+    /// the network's waits): that wait, for at most `d`. Any other call
+    /// runs as a task with a time limit. `None` when `x` is no call.
     pub(crate) fn timeout(
         &mut self,
         x: &'a Expr,
@@ -35,15 +37,13 @@ impl<'a> Interp<'a> {
         let kavach_ast::ExprKind::Field { base, name, .. } = &callee.kind else {
             return Some(self.timed_call(x, ms, span));
         };
-        if !self.waits_with_limit(base, &name.name) {
+        let Some(wait) = self.timed_wait(base, &name.name) else {
             return Some(self.timed_call(x, ms, span));
-        }
+        };
         let run = |me: &mut Self| -> Eval<'a> {
             let d = std::time::Duration::from_millis(ms as u64);
-            if matches!(
-                name.name.as_str(),
-                "connect" | "connect_tls" | "connect_quic"
-            ) {
+            // `net.connect(…)` and its kin: functions of the module.
+            if kavach_checker::is_function(wait) {
                 let mut values = Vec::new();
                 for a in inner {
                     values.push(me.eval(&a.value)?);
@@ -75,10 +75,12 @@ impl<'a> Interp<'a> {
             let due = me.journaled_time("time.timeout", now + ms as i128, span)?;
             let left = (due - now).clamp(0, ms as i128) as u64;
             let limit = Some((Instant::now() + std::time::Duration::from_millis(left), ms));
-            match (target, name.name.as_str()) {
-                (Value::Task(t), "wait") => me.wait_task(&t, limit, span),
-                (Value::Channel(c, Some(_)), "take") => me.channel_take(&c, limit, span),
-                (Value::Channel(c, None), "put") => {
+            match (target, wait.timed) {
+                (Value::Task(t), Some(RtOp::TaskWaitFor)) => me.wait_task(&t, limit, span),
+                (Value::Channel(c, Some(_)), Some(RtOp::ChanTakeFor)) => {
+                    me.channel_take(&c, limit, span)
+                }
+                (Value::Channel(c, None), Some(RtOp::ChanPutFor)) => {
                     let v = match inner.first() {
                         Some(a) => me.eval(&a.value)?,
                         None => Value::Unit,
@@ -91,11 +93,11 @@ impl<'a> Interp<'a> {
         Some(run(self))
     }
 
-    /// Whether `base.name(…)` is a wait `.timeout` limits itself (spec
-    /// 9.6), as the checker found.
-    fn waits_with_limit(&self, base: &Expr, name: &str) -> bool {
+    /// The built-in `base.name(…)` calls, if it is a wait `.timeout`
+    /// limits itself (spec 9.6), as the checker found.
+    fn timed_wait(&self, base: &Expr, name: &str) -> Option<&'static Builtin> {
         let recv = self.c.expr_types.get(&(base.span.start, base.span.end));
-        kavach_checker::waits_with_limit(recv, name)
+        kavach_checker::timed_wait(recv, name)
     }
 
     /// `x.timeout(d)` on any other call (spec 9.6): `x` runs as a task

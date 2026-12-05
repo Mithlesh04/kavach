@@ -10,7 +10,7 @@ use crate::builtins::MethodSig;
 use crate::checker::Checker;
 use crate::infer::VarKind;
 use crate::ty::{Prim, Ty};
-use kavach_kir::catalog::{self, Tpl};
+use kavach_kir::catalog::{self, Builtin, Tpl};
 
 /// A function's parameters (name, type, whether it has a default) and
 /// result.
@@ -37,6 +37,40 @@ fn head(recv: &Ty) -> Option<&'static str> {
 /// program adds (2.5) is never one, whatever its name.
 pub fn changes_in_place(recv: &Ty, name: &str) -> bool {
     head(recv).is_some_and(|h| catalog::changes(h, name))
+}
+
+/// Whether built-in method `name` of a receiver of type `recv` waits,
+/// or reaches the network, so the function given to `update` can't call
+/// it (spec 6.2): the catalog's methods marked `wait`.
+pub fn waits(recv: &Ty, name: &str) -> bool {
+    head(recv).is_some_and(|h| catalog::waits(h, name))
+}
+
+/// The built-in `recv.name(…)` calls, if it is a wait `.timeout(d)` gives
+/// a time limit of its own (spec 9.6, 14.10): one the catalog marks
+/// `wait(Op)`, as `task.wait()`, `receive.take()`, `send.put(v)`, the
+/// sockets' waits, and `net.connect(…)` and its kin (called on the
+/// module, which has no type). A `.timeout` on any other call runs it as
+/// a task with a time limit. `recv` is the type of the value before the
+/// dot, when it is known. The interpreter and lowering ask it too.
+pub fn timed_wait(recv: Option<&Ty>, name: &str) -> Option<&'static Builtin> {
+    let found = match recv {
+        Some(Ty::Adt(..) | Ty::Param(_)) => return None,
+        // No type known: by name alone.
+        None | Some(Ty::Var(_) | Ty::Error) => return catalog::timed_by_name(name),
+        Some(t) => head(t).and_then(|h| catalog::builtin(h, name)),
+    };
+    match found {
+        Some(b) => b.timed.is_some().then_some(b),
+        // A module's function: the module has no type.
+        None => (catalog::BUILTINS.iter())
+            .find(|b| b.timed.is_some() && b.name == name && is_function(b)),
+    }
+}
+
+/// Whether `b` is a module's function (`net.connect`), not a method.
+pub fn is_function(b: &Builtin) -> bool {
+    b.recv.starts_with(char::is_lowercase)
 }
 
 impl Checker<'_> {

@@ -4,21 +4,33 @@
 NetListen,
     net.listen(address: String, reuse_port: Bool = default) -> Listener ! NetError
 NetConnect,
-    net.connect(address: String) -> Connection ! NetError
+    wait(NetDeadline) net.connect(address: String) -> Connection ! NetError
 NetAccept,
+    wait(NetDeadline) Listener.accept() -> Connection ! NetError
+/// A listener's or UDP socket's address, or a connection's other side's.
 NetAddress,
+    wait Listener.address() -> String
+    wait UdpSocket.address() -> String
+    wait Connection.peer() -> String
 NetRead,
+    wait(NetDeadline) Connection.read() -> Bytes? ! NetError
 NetWrite,
+    wait(NetDeadline) Connection.write(Bytes) -> nothing ! NetError
 NetClose,
+    wait Listener.close()
+    wait UdpSocket.close()
+    wait Connection.close()
 /// `net.connect_tls(address)` (decision 0021).
 NetConnectTls,
-    net.connect_tls(address: String, protocols: [String] = default, roots: String = default, cert: String = default, key: String = default) -> Connection ! NetError
+    wait(NetDeadline) net.connect_tls(address: String, protocols: [String] = default, roots: String = default, cert: String = default, key: String = default) -> Connection ! NetError
 /// UDP: `net.bind`, `sock.send(data, to)`, `sock.receive()`. They can
 /// fail; sending and receiving wait.
 NetBind,
     net.bind(address: String) -> UdpSocket ! NetError
 NetSend,
+    wait(NetDeadline) UdpSocket.send(Bytes, String) -> nothing ! NetError
 NetReceive,
+    wait(NetDeadline) UdpSocket.receive() -> Datagram ! NetError
 /// `net.send_file(conn, path, length)`, for `http.file`: the file sent by
 /// the system (`sendfile` on Linux), whether it was (spec 14.11).
 NetSendFile,
@@ -28,6 +40,7 @@ NetSendFile,
 NetDeadline,
 /// `conn.protocol()`: what TLS agreed to speak (ALPN).
 NetProtocol,
+    wait Connection.protocol() -> String?
 /// QUIC (spec 14.10, decision 0022): `net.connect_quic(address,
 /// protocols, roots, cert, key)`, the roots, certificate and key in a
 /// list (`lower_tls.rs`); a connection's `open_stream(two_way)`,
@@ -35,10 +48,13 @@ NetProtocol,
 /// operand: `stream * 2 + done`) and `read_stream(stream)`. All wait
 /// and can fail.
 NetConnectQuic,
-    net.connect_quic(address: String, protocols: [String], roots: String = default, cert: String = default, key: String = default) -> Connection ! NetError
+    wait(NetDeadline) net.connect_quic(address: String, protocols: [String], roots: String = default, cert: String = default, key: String = default) -> Connection ! NetError
 NetOpenStream,
+    wait Connection.open_stream(Bool) -> Int ! NetError
 NetWriteStream,
+    wait(NetDeadline) Connection.write_stream(Int, Bytes, Bool) -> nothing ! NetError
 NetReadStream,
+    wait(NetDeadline) Connection.read_stream(Int) -> Bytes? ! NetError
 /// `net.listen_tls` (spec 14.10): the address, the protocols, and the
 /// certificate, key and clients' roots in a list (`lower_tls.rs`).
 NetListenTls,
@@ -83,20 +99,27 @@ _,
     crypto.decrypt(key: Bytes, sealed: Bytes) -> Bytes ! CryptoError
 /// `conn.client_cert()` (decision 0099): a `ClientCert?`.
 NetClientCert,
+    wait Connection.client_cert() -> ClientCert?
 /// `conn.peer_certificate()`: the other side's TLS certificate, a `Bytes?`.
 NetPeerCertificate,
+    wait Connection.peer_certificate() -> Bytes?
 /// `conn.start_tls(host, …)`: TLS begun as a client on a plain connection;
 /// the protocols, then the host, roots, cert and key in a list.
 NetStartTls,
+    wait(NetDeadline) Connection.start_tls(String, protocols: [String] = default, roots: String = default, cert: String = default, key: String = default) -> Connection ! NetError
 /// `conn.accept_tls(cert, key, …)`: TLS begun as a server; the protocols,
 /// then the cert, key and clients in a list.
 NetAcceptTls,
+    wait(NetDeadline) Connection.accept_tls(String, String, protocols: [String] = default, clients: String = default) -> Connection ! NetError
 /// `conn.set_no_delay(on)` (decision 0167): TCP_NODELAY.
 NetSetNoDelay,
+    wait Connection.set_no_delay(Bool)
 /// `sock.join_multicast(group)` and `sock.leave_multicast(group)` on a
 /// UDP socket (decision 0167). They can fail.
 NetJoinMulticast,
+    wait UdpSocket.join_multicast(String) -> nothing ! NetError
 NetLeaveMulticast,
+    wait UdpSocket.leave_multicast(String) -> nothing ! NetError
 /// QUIC servers (spec 14.10, decision 0022): `net.listen_quic`, the
 /// address, the protocols, and the certificate, key and clients' roots
 /// in a list (`lower_tls.rs`); and a connection's `accept_stream()`,
@@ -104,3 +127,4 @@ NetLeaveMulticast,
 NetListenQuic,
     net.listen_quic(address: String, cert: String, key: String, protocols: [String] = default, clients: String = default) -> Listener ! NetError
 NetAcceptStream,
+    wait(NetDeadline) Connection.accept_stream() -> Int? ! NetError

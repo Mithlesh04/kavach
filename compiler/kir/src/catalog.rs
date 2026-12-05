@@ -58,6 +58,13 @@ pub struct Builtin {
     /// before its line): a hook its functions are built on, so neither
     /// `m.members()` nor completion lists it.
     pub std_only: bool,
+    /// Whether it waits, or reaches the network (`wait` before its line):
+    /// the function given to `update` can't call it (spec 6.2).
+    pub waits: bool,
+    /// The op of its `.timeout(d)` form (spec 9.6), a wait for at most
+    /// `d` (`wait(Op)` before its line); `NetDeadline` for a network wait,
+    /// which then fails with its own `NetError.TimedOut`.
+    pub timed: Option<RtOp>,
 }
 
 include!(concat!(env!("OUT_DIR"), "/catalog.rs"));
@@ -80,6 +87,20 @@ pub fn changes(recv: &str, name: &str) -> bool {
 /// lowering's scan of a lambda's body.
 pub fn changes_some_receiver(name: &str) -> bool {
     BUILTINS.iter().any(|b| b.changes && b.name == name)
+}
+
+/// Whether built-in method `name` of a receiver whose type is named
+/// `recv` waits, so the function given to `update` can't call it (spec
+/// 6.2).
+pub fn waits(recv: &str, name: &str) -> bool {
+    builtin(recv, name).is_some_and(|b| b.waits)
+}
+
+/// A built-in named `name` with a `.timeout(d)` form of its own (spec
+/// 9.6), of any receiver or module: for a call whose receiver's type
+/// isn't known.
+pub fn timed_by_name(name: &str) -> Option<&'static Builtin> {
+    (BUILTINS.iter()).find(|b| b.timed.is_some() && b.name == name)
 }
 
 /// The constants of standard library modules (spec 14.5), each a
@@ -168,6 +189,60 @@ mod tests {
             wait.ret,
             Tpl::Fails(Tpl::Arg(0), Tpl::Named("Error", []))
         ));
+    }
+
+    /// The waits (spec 6.2), and those with a `.timeout(d)` form of their
+    /// own (9.6), and no others: a mark lost or added by mistake fails
+    /// here. Every method of a listener, connection or UDP socket reaches
+    /// the network, so all of them wait.
+    #[test]
+    fn the_waits_and_their_timed_forms() {
+        let mut found: Vec<(&str, &str, Option<RtOp>)> = (BUILTINS.iter())
+            .filter(|b| b.waits)
+            .map(|b| (b.recv, b.name, b.timed))
+            .collect();
+        found.sort_unstable_by_key(|w| (w.0, w.1));
+        let net = Some(RtOp::NetDeadline);
+        let want = [
+            ("Connection", "accept_stream", net),
+            ("Connection", "accept_tls", net),
+            ("Connection", "client_cert", None),
+            ("Connection", "close", None),
+            ("Connection", "open_stream", None),
+            ("Connection", "peer", None),
+            ("Connection", "peer_certificate", None),
+            ("Connection", "protocol", None),
+            ("Connection", "read", net),
+            ("Connection", "read_stream", net),
+            ("Connection", "set_no_delay", None),
+            ("Connection", "start_tls", net),
+            ("Connection", "write", net),
+            ("Connection", "write_stream", net),
+            ("Listener", "accept", net),
+            ("Listener", "address", None),
+            ("Listener", "close", None),
+            ("Receiver", "take", Some(RtOp::ChanTakeFor)),
+            ("Sender", "put", Some(RtOp::ChanPutFor)),
+            ("Task", "wait", Some(RtOp::TaskWaitFor)),
+            ("UdpSocket", "address", None),
+            ("UdpSocket", "close", None),
+            ("UdpSocket", "join_multicast", None),
+            ("UdpSocket", "leave_multicast", None),
+            ("UdpSocket", "receive", net),
+            ("UdpSocket", "send", net),
+            ("net", "connect", net),
+            ("net", "connect_quic", net),
+            ("net", "connect_tls", net),
+        ];
+        assert_eq!(found, want);
+        let sockets = ["Listener", "Connection", "UdpSocket"];
+        for b in BUILTINS.iter().filter(|b| sockets.contains(&b.recv)) {
+            assert!(waits(b.recv, b.name), "{}.{}", b.recv, b.name);
+        }
+        assert!(!waits("Task", "cancel") && !waits("Sender", "try_put"));
+        let read = timed_by_name("read").expect("a timed wait");
+        assert_eq!((read.recv, read.timed), ("Connection", net));
+        assert!(timed_by_name("cancel").is_none() && timed_by_name("open_stream").is_none());
     }
 
     /// The hooks `std.fs`, `std.cli`, `std.net`, `std.devices`,

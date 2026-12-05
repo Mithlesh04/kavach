@@ -5,7 +5,7 @@
 //! Method calls: dispatch to a type's own methods, built-in methods,
 //! `.timeout(d)`, and fields holding functions (spec 3.4).
 
-use crate::catalog::changes_in_place;
+use crate::catalog::{changes_in_place, waits};
 use crate::checker::{Checker, Shape};
 use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
@@ -222,15 +222,9 @@ impl Checker<'_> {
             return t;
         }
         if let Some(m) = self.builtin_method(&recv, &name.name) {
-            // Waiting for a task, a channel or the network (spec 6.2).
-            let waits = matches!(
-                (&recv, name.name.as_str()),
-                (Ty::Builtin("Task", _), "wait")
-                    | (Ty::Builtin("Sender", _), "put")
-                    | (Ty::Builtin("Receiver", _), "take")
-                    | (Ty::Builtin("Listener" | "Connection" | "UdpSocket", _), _)
-            );
-            if waits {
+            // Waiting for a task, a channel or the network: the catalog's
+            // methods marked `wait` (spec 6.2).
+            if waits(&recv, &name.name) {
                 self.no_wait_in_update(e.span, &format!("`.{}`", name.name));
             }
             if matches!(recv, Ty::Builtin("Ptr", _)) {

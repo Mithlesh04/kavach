@@ -28,7 +28,7 @@ Waiting is waiting in the sense of 9.7: while a task waits for the network, othe
 
 A TLS listener's `accept` also runs the handshake, within the same deadline: a client that doesn't finish it is dropped, and `accept` waits for the next one. Handshakes go on side by side, so a slow or silent client holds up neither the other clients nor the program's other tasks.
 
-`.timeout(d)` (9.6) sets a wait's deadline to `d` instead: on `accept`, `read`, `write`, `send`, `receive`, `read_stream`, `write_stream`, `start_tls`, `accept_tls`, `net.connect` and `net.connect_tls`. When `d` passes, the call fails with `TimedOut`; a `write` may have sent part of its data by then.
+`.timeout(d)` (9.6) sets a wait's deadline to `d` instead: on `accept`, `read`, `write`, `send`, `receive`, `read_stream`, `write_stream`, `accept_stream`, `start_tls`, `accept_tls`, `net.connect`, `net.connect_tls` and `net.connect_quic`. When `d` passes, the call fails with `TimedOut`; a `write` may have sent part of its data by then.
 
 ```kavach
 const data = try conn.read().timeout(5.seconds)
