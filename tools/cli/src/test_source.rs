@@ -130,9 +130,16 @@ pub(crate) fn body(c: &Compiled, i: usize, t: &NativeTest) -> String {
     }
 }
 
-/// The `pub` wrapper of test `i`, which prints how it ended.
+/// The `pub` wrapper of test `i`, which prints how it ended. It uses
+/// what the test's `with` gives, as a faked `Env`.
 pub(crate) fn wrapper(i: usize, t: &NativeTest) -> String {
     let error = format!("print(`{MARK}error {{e}}`)");
+    let mut uses = String::from("Console");
+    if let NativeKind::Block { with, .. } = &t.kind {
+        for cap in with {
+            uses.push_str(&format!(", {cap}"));
+        }
+    }
     let (call, end) = match t.kind {
         NativeKind::Example { .. } => (
             format!("const ok = kavach_native_body_{i}()"),
@@ -144,7 +151,7 @@ pub(crate) fn wrapper(i: usize, t: &NativeTest) -> String {
         ),
     };
     format!(
-        "\npub fn kavach_native_test_{i}() uses Console {{\n    {call} catch e => {{\n        {error}\n        return\n    }}\n    {end}\n}}\n"
+        "\npub fn kavach_native_test_{i}() uses {uses} {{\n    {call} catch e => {{\n        {error}\n        return\n    }}\n    {end}\n}}\n"
     )
 }
 

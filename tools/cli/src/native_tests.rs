@@ -33,7 +33,10 @@ fn run(c: &Compiled, tests: &[NativeTest], limit: Duration) -> Vec<NativeOutcome
     let mut outcomes: Vec<Option<NativeOutcome>> = vec![None; tests.len()];
     // A test given a capability with `with` needs that fake.
     for (o, t) in outcomes.iter_mut().zip(tests) {
-        if let Some(cap) = fakes(t).iter().find(|c| !NATIVE_FAKES.contains(&c.as_str())) {
+        if let Some(cap) = fakes(t)
+            .iter()
+            .find(|c| !NATIVE_FAKES.contains(&c.as_str()))
+        {
             *o = Some(NativeOutcome::NotRun(no_fake(cap)));
         }
     }
@@ -131,7 +134,7 @@ fn run(c: &Compiled, tests: &[NativeTest], limit: Duration) -> Vec<NativeOutcome
         return all_not_run(outcomes, &not_built(&e));
     }
     for i in todo {
-        outcomes[i] = Some(run_one(&exe, i, &fakes(&tests[i]), limit));
+        outcomes[i] = Some(run_one(&exe, i, fakes(&tests[i]), limit));
     }
     let _ = std::fs::remove_dir_all(&folder);
     finish(outcomes)
