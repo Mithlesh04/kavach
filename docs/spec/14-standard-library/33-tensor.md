@@ -41,6 +41,8 @@ fn main() {
 
 *Not built yet:* the `dims:` in these result types ([the number of dimensions in the type](#the-number-of-dimensions-in-the-type), below). Today each gives a plain `Tensor<T>`, and a program writes `Tensor<T>` too.
 | `tensor.random_int(shape: [Int], from: Int, until: Int) -> Tensor<Int> uses Random` | Each a whole number from `from` up to, not including, `until`, drawn as `random.int` draws it, so a seed gives the same numbers either way (14.15); at most 16,777,216 (2^24) numbers at a time (a `require`) |
+| `tensor.random_from<T: Floating>(key: random.Key, shape: [Int]) -> Tensor<T>` | *Not built yet.* Each number as `key.uniform<T>()` gives it (14.15), with no `uses Random` |
+| `tensor.normal_from<T: Floating>(key: random.Key, shape: [Int], mean: T = 0.0, std: T = 1.0) -> Tensor<T>` | *Not built yet.* Each number `mean + std * z`, `z` as `key.normal<T>()` gives it (14.15), with no `uses Random` |
 
 ```kavach
 print(tensor.arange(0, 10, 3).items)          // [0, 3, 6, 9]
@@ -56,6 +58,11 @@ random.seeded(7) {
 - `arange` requires a `step` other than 0. Each number is worked out as `start + i * step`, not by adding `step` again and again, so no rounding builds up.
 - `linspace`'s number `i` is `start + T(i) * ((end - start) / T(count - 1))`, and the last is exactly `end`. A `count` of 1 gives `[start]`, of 0 an empty tensor; it requires one of 0 or more.
 - Random tensors draw their numbers in order, through `std.random` (14.15). So `random.seeded(s) { … }` gives the same tensor on every machine and device, and under `kavach test` the `Random` fake gives repeatable ones (11.5). A `Float32` from `random` is never 1.0: a number that rounds up to 1.0 is drawn again. `normal` uses the Box–Muller method, with `std.math`'s functions, which give the same bits everywhere (decision 0122). It draws two numbers for each two it gives: `u = 1.0 - random.float()` and `v = random.float()` give `sqrt(-2 ln u) cos(2πv)`, then `sqrt(-2 ln u) sin(2πv)`, worked out as `Float`s; each `z` becomes `mean + std * T(z)`. For an odd count the last sine is not used.
+- *Not built yet* ([decision 0181](../../decisions/0181-keyed-random-numbers.md)): `random_from` and `normal_from` take number `i`, in `items` order, from word `i` of the key's numbers: two words for each `Float` from `random_from`, four for each `Float` from `normal_from`. So number `i` depends only on the key and `i`, and the tensor is the same on any number of cores and on the GPU. `key.uniform<T>()` is number 0 of `tensor.random_from<T>(key, [1])`. `mean + std * z` is a multiply, then an add, each rounded.
+
+  ```kavach
+  const w = tensor.normal_from<Float32>(random.key(0).fold(3), [256, 256], std: 0.02)   // layer 3's weights
+  ```
 
 ## Shape, items and indexing
 
@@ -120,7 +127,7 @@ row_sums(tensor.of([1.0, 2.0]))   // error: `row_sums` takes a `Tensor<Float, di
 |---|---|
 | `tensor.of`, `arange`, `linspace`, `t[mask]`, `t.unique()` | 1 |
 | `tensor.of_rows`, `eye` | 2 |
-| `full`, `zeros`, `ones`, `random`, `normal`, `random_int`, `reshape` | The length of the shape |
+| `full`, `zeros`, `ones`, `random`, `normal`, `random_int`, `random_from`, `normal_from`, `reshape` | The length of the shape |
 | `a + b` and the other item-by-item operators, comparisons, `tensor.where` | The most of the operands' (a number counts as 0) |
 | `a @ b` | 2 and 2 give 2; 1 and 2, or 2 and 1, give 1; 1 and 1 give 0; more give the most of the two |
 | A reduction with `axis:` (`sum`, `mean`, `argmax`, `norm`, `percentile` …) | One fewer; without `axis:` it gives a number, not a tensor |
@@ -388,7 +395,7 @@ fn embed<b: Int>(x: Tensor<Float32, shape: [b, 768]>) -> Tensor<Float32, shape: 
 - **How `dims:` rules are written.** `@` and `sum(axis:)` work out the result's `dims` from the operands'. This needs arithmetic on numbers in types (`dims: n - 1`) or rules the checker knows for `std.tensor` (to-do 29).
 - **Passing a plain `Tensor<T>` where `dims: 2` is asked for.** Written here as `try Tensor<T, dims: 2>(t)`, as to-do 29 does for limited lists; it could instead be checked as the program runs, with no `try`.
 - **Exact routines on every GPU.** Some GPUs fuse a multiply with an add (15.2). Whether every vendor can be made not to, or such GPUs fall back to the CPU for floats, needs testing on real hardware.
-- **Random tensors on the GPU.** Making them there with the CPU's numbers needs a generator that can jump ahead (a counter-based one, such as Philox). `random.seeded`'s generator (14.15) doesn't say which it is.
+- **Random tensors on the GPU.** Making them there with the CPU's numbers needs a generator that can jump ahead. Keyed tensors (`random_from`, `normal_from`) have one, Threefry ([decision 0181](../../decisions/0181-keyed-random-numbers.md)); `random`, `normal` and `random_int` draw from xoshiro256** inside `random.seeded`, which can't, so they stay on the CPU.
 - **Choices made for linear algebra and the FFT, closest to NumPy, for review:** `Singular` is a record holding the matrix's shape; `solve`'s `x` has `b`'s shape; `det` of a `[0, 0]` matrix is 1.0 and its `inv` is `[0, 0]`, as NumPy's; the pivot of each column is the first number of largest size; a vector's sign is set by its number of largest size, and for `svd` by `u`'s column, `vt`'s row turned with it; `svd` fills a column of `u` for a singular value of 0 with the first unit vector not in the others' span, made orthogonal to them, so `u` stays orthonormal; `eig` and `svd` stop after 100 sweeps if they have not settled; `fft`'s `axis` is `Int? = none`, `none` meaning the last, as `cumsum`'s; the products and sums inside `solve`, `eig`, `svd` and the FFT go in order, not exactly as `sum` does, while `norm` sums its squares exactly; `@` of a tensor of shape `[]` is a panic naming both shapes.
 - **`cumsum` without an axis.** NumPy's flattens the tensor first; here it runs along the last axis, as `sort` does.
 - **More of NumPy:** several axes at once (`axis: [0, 1]`), keeping the reduced dimension (`keepdims`), `cumprod`, other norms (`ord`), `eig` of matrices that aren't symmetric (complex results), `svd`'s full form, linear algebra on batches of matrices, and `unique`'s counts.

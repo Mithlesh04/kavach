@@ -46,5 +46,105 @@ fn world(seed: Int) -> [Int] uses Random {
 - They are not safe for keys, tokens or passwords: anyone who knows the seed knows the numbers.
 - `uses Random` is still needed, and under `kavach test` the seed wins over the `Random` fake.
 - Seeds nest: an inner `seeded` block draws from its own seed, and the outer one goes on after it where it left off.
-- The seed belongs to the task running the block. A task spawned inside it draws from the operating system: tasks may take turns in different orders on different machines (`spawn cores`, 9.8).
+- The seed belongs to the task running the block. A task spawned inside it draws from the operating system: tasks may take turns in different orders on different machines (`spawn cores`, 9.8). For numbers that repeat across tasks, give each task a key ([below](#keys)).
 
+## Keys
+
+*Not built yet* ([decision 0181](../../decisions/0181-keyed-random-numbers.md)): everything in this section.
+
+A **key** gives random numbers that repeat across tasks, cores and the GPU, as JAX's keys do. A number is worked out from a key alone, so no task's numbers depend on what another did first, or on how many threads ran.
+
+```kavach
+use std.random
+
+fn simulate(key: random.Key) -> Float {
+    key.normal<Float>()
+}
+
+const keys = random.key(42).split(8)
+const runs = keys.map(k => spawn cores simulate(k))   // the same 8 numbers on 1 core or 64
+```
+
+| Call | Gives |
+|---|---|
+| `random.key(seed: Int) -> Key` | The key for `seed` |
+| `key.split(n: Int) -> [Key]` | `n` new keys, each unlike `key` and the others; `n` is from 0 to 2^32 (a `require`) |
+| `key.fold(i: Int) -> Key` | The key for the number `i`, from 0 up to 2^32 (a `require`): a step, a layer, an item, a task |
+| `key.uniform<T: Floating>() -> T` | A number from `0.0` up to, not including, `1.0` |
+| `key.normal<T: Floating>() -> T` | A number from the standard normal distribution: mean 0, standard deviation 1 |
+| `key.categorical<T: Floating>(weights: [T]) -> Int` | An index of `weights`, each as likely as its weight. Weights are 0 or more and not all 0 (a `require`) |
+| `key.shuffle<T>(items: [T]) -> [T]` | A copy of `items` in an order the key chooses, every order equally likely |
+
+- **A key is a value.** `random.Key` is a record of two `UInt32`s, `high` and `low`; `random.key(seed)` puts the seed's top 32 bits in `high` and the bottom 32 in `low`. A key can be printed, compared, stored in a checkpoint and passed to a task or a `gpu fn`.
+
+  ```kavach
+  print(random.key(7))    // Key(high: 0, low: 7)
+  ```
+
+- **No capability.** Keyed functions need no `uses Random`: the same key and arguments give the same result on every run, every machine and in both engines. Under `kavach test`, the `Random` fake doesn't change them.
+
+  ```kavach
+  fn noise(key: random.Key) -> Float32 {   // no `uses Random`
+      key.uniform<Float32>()
+  }
+  ```
+
+- **One key, one draw.** Every draw starts at the beginning of its key's numbers, so two draws from one key use the same bits. Split or fold the key for each draw.
+
+  ```kavach
+  const k = random.key(1)
+  const a = k.uniform<Float>()
+  const b = k.uniform<Float>()           // a == b
+  const c = k.fold(1).uniform<Float>()   // another number
+  ```
+
+- **Splitting and folding.** `split` and `fold` make keys with Threefry, from counters no draw uses, so a new key's numbers are unrelated to its parent's. `key.split(n)[j]` and `key.fold(j)` are different keys.
+
+  ```kavach
+  const k = random.key(42)
+  const rates = (0..1000).map(step => k.fold(step).uniform<Float>())   // each step its own key
+  ```
+
+- **The generator** is Threefry-2x32 with 20 rounds (decision 0181 gives every step). Word `n` of a key's numbers is word `n % 2` of Threefry's result for the key and the counter `n / 2`.
+- **`uniform`** is made exactly: a `Float32` is `Float32(w >> 8) * 2^-24` from the first word `w`, a `Float` is the first two words' top 53 bits times `2^-53`, as `random.float()` has.
+
+  ```kavach
+  const x = random.key(3).uniform<Float32>()   // x >= 0.0 and x < 1.0
+  ```
+
+- **`normal`** of a `Float32` takes one word, and reads the normal distribution's quantile from a fixed table with only `+` and `*` (decision 0181), so the CPU and the GPU agree. Its numbers reach about ±6.3. A `Float` takes four words, by Box–Muller as `tensor.normal` does (14.33): `math.sqrt(-2.0 * math.ln(u)) * math.cos(math.tau * v)`, `u` being `1.0` minus the first uniform and `v` the next.
+
+  ```kavach
+  const z = random.key(3).normal<Float32>()   // the same bits on the CPU and the GPU
+  ```
+
+- **`categorical`** draws `u` as a `Float` `uniform`, then gives the first index whose running sum of weights, added in order as `Float`s, is above `u` times their total; if rounding leaves none, the last index whose weight is above 0. A weight of 0 is never chosen. It takes weights, not logits: turn logits into weights with `math.exp` or a softmax first.
+
+  ```kavach
+  const i = random.key(5).categorical([0.1, 0.0, 0.9])   // 0 or 2, 2 nine times in ten
+  ```
+
+- **`shuffle`** is `random.shuffle`'s Fisher–Yates shuffle, each index drawn as `random.int` draws it, from the key's words instead of the operating system.
+
+  ```kavach
+  const order = random.key(9).shuffle([1, 2, 3, 4])   // the same order on every run
+  ```
+
+- **On the GPU.** A `gpu fn` may take a `random.Key` and call `fold`, with a `UInt32`, and `uniform` and `normal` of `Float32` on it, and gets the CPU's bits. So each item can have its own number, whatever the GPU's thread count:
+
+  ```kavach
+  gpu fn drop(x: Float32, i: UInt32, key: random.Key) -> Float32 {
+      if key.fold(i).uniform<Float32>() < 0.1 { 0.0 } else { x / 0.9 }
+  }
+  ```
+
+  `tensor.random_from` and `tensor.normal_from` (14.33) make whole tensors from a key, on the CPU or the GPU.
+- **Keys sit beside the rest.** Without a key, every function above draws from the operating system or from `random.seeded`'s seed, as before. Keys are for numbers that must repeat across tasks and devices.
+
+## Open questions
+
+- **A warning for a key drawn from twice.** Two draws from one key give the same bits (above). The checker could warn when a key is used after a `split`, or drawn from twice, as JAX's documentation asks people not to do.
+- **A fresh key from the system.** `random.key(seed)` needs a seed; a `random.new_key() -> Key uses Random` could take one from the operating system, for runs that need to repeat only once recorded.
+- **Logits for `categorical`**, as JAX takes them, through Gumbel-max, which needs `ln(-ln u)` per category, and a batch form over a tensor's rows (to-do item G6's sampling).
+- **The `Float32` normal's table size.** Decision 0181 fixes 23 octaves of 8 segments, each a polynomial of degree 4. A fit may show degree 3 meets the bound; this is settled when the table is first made, and frozen after.
+- **Fused multiply-add on the GPU.** Some GPUs fuse a multiply with an add (15.2), which would change a `Float32` normal's last bits there; the same question stands for every exact routine on the GPU (14.33).
