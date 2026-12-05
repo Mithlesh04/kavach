@@ -189,7 +189,7 @@ impl Checker<'_> {
             }
             // Only inside `[ ]`, where `index` types them (spec 2.19).
             ExprKind::FromEnd(_) | ExprKind::Part { .. } | ExprKind::Dims(_) => Ty::Error,
-            ExprKind::With { base, fields } => self.with(base, fields),
+            ExprKind::With { base, fields } => self.with(e.span, base, fields),
             ExprKind::If { .. } | ExprKind::IfLet { .. } | ExprKind::Match { .. } => {
                 let t = self.branching(e, expected);
                 self.flow_branches(e);

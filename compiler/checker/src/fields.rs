@@ -215,7 +215,7 @@ impl Checker<'_> {
         }
     }
 
-    pub(crate) fn with(&mut self, base: &Expr, fields: &[(Ident, Expr)]) -> Ty {
+    pub(crate) fn with(&mut self, span: Span, base: &Expr, fields: &[(Ident, Expr)]) -> Ty {
         let t = self.value(base, None);
         if let Ty::Anon(shape) = self.inf.resolve(&t) {
             return self.with_anon(&t, shape, fields);
@@ -230,6 +230,8 @@ impl Checker<'_> {
             return Ty::Error;
         };
         let subst = self.subst_of(def, &args);
+        // Its fields take secrets as the record's literal's do (spec 8.7).
+        self.secret_flow.checked.insert((span.start, span.end));
         if self.c_unions.contains(&def) {
             let name = self.def_name(def).to_string();
             self.c_union_changed(base.span, &name);
@@ -241,6 +243,7 @@ impl Checker<'_> {
                     self.check_read_only_name(name, "set with `with`");
                     let ft = self.inf.subst(&f.ty, &subst);
                     self.check_expect(value, &ft);
+                    self.check_with_secret(f.secret, value, &name.name, def);
                 }
                 None => {
                     let owner = self.def_name(def);

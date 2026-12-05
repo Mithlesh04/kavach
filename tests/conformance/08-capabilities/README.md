@@ -48,6 +48,8 @@ Conformance tests for spec chapter [8. Capabilities and agents](../../../docs/sp
 | 8.7 | [loops-over-a-secret-take-secrets.kav](loops-over-a-secret-take-secrets.kav) | The names a `for` takes from a secret are secret. | compile error |
 | 8.7 | [names-taken-from-a-secret-are-secret.kav](names-taken-from-a-secret-are-secret.kav) | The names an `if let` or `match` takes from a secret are secret. | compile error |
 | 8.7 | [fields-take-a-secret-only-when-secret.kav](fields-take-a-secret-only-when-secret.kav) | A field that isn't `secret` can't be given a secret, later as when the record is made. | compile error |
+| 8.7, 2.4 | [with-puts-a-secret-in-a-secret-field.kav](with-puts-a-secret-in-a-secret-field.kav) | `with` puts a secret in a `secret` field as the record's literal does: the copy isn't secret. | runs |
+| 8.7, 2.4 | [with-puts-no-secret-in-a-plain-field.kav](with-puts-no-secret-in-a-plain-field.kav) | `with` can't put a secret in a field that isn't `secret`, as the record's literal can't. | compile error |
 | 8.7 | [secret-values-go-where-secrets-may.kav](secret-values-go-where-secrets-may.kav) | Values made from a secret still go to `secret` parameters, `reveal(…)`, and lambdas or dot lambdas given to a method of a secret. | runs |
 | 8.7, 3.3 | [dot-lambdas-over-a-secret-take-secrets.kav](dot-lambdas-over-a-secret-take-secrets.kav) | The value a dot lambda given to a method of a secret takes is a secret. | compile error |
 | 8.7, 3.3 | [dot-lambdas-return-no-secrets.kav](dot-lambdas-return-no-secrets.kav) | A dot lambda can't return a secret, as a lambda can't: `customers.map(.card)` is refused. | compile error |

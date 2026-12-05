@@ -52,6 +52,21 @@ impl Checker<'_> {
         }
     }
 
+    /// A field of record `def` set with `with`: as in the record's literal,
+    /// only a `secret` field may take a secret (spec 8.7).
+    pub(crate) fn check_with_secret(
+        &mut self,
+        secret: bool,
+        value: &Expr,
+        field: &str,
+        def: DefId,
+    ) {
+        if !secret {
+            let owner = format!("`{}`", self.def_name(def));
+            self.check_secret_arg(value, "field", field, &owner);
+        }
+    }
+
     /// The secret parts of `e`: everything made from a secret is one, up
     /// to `reveal(…)` (spec 8.7).
     pub(crate) fn secrets_in(&self, e: &Expr) -> Vec<Hit> {
@@ -161,9 +176,13 @@ impl Checker<'_> {
             ExprKind::AnonRecord(fields) => {
                 fields.iter().for_each(|(_, x)| self.find_secrets(x, out))
             }
+            // A named record's fields were checked as its literal's are
+            // (`fields.rs`): a `secret` one holds a secret, the copy doesn't.
             ExprKind::With { base, fields } => {
                 self.find_secrets(base, out);
-                fields.iter().for_each(|(_, x)| self.find_secrets(x, out));
+                if !self.secret_flow.checked.contains(&here) {
+                    fields.iter().for_each(|(_, x)| self.find_secrets(x, out));
+                }
             }
             ExprKind::Part { start, end, step } => {
                 for x in [start, end, step].into_iter().flatten() {
