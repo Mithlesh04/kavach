@@ -213,8 +213,13 @@ impl<'a> Interp<'a> {
     }
 
     /// Replays found cases, then generates cases for every function.
-    /// Returns the number of functions that failed.
-    pub(crate) fn generated_tests(&mut self, opts: &TestOptions) -> usize {
+    /// Returns the number of functions that failed: a function in
+    /// `examples_failed` (where its name starts) had an `example` fail.
+    pub(crate) fn generated_tests(
+        &mut self,
+        opts: &TestOptions,
+        examples_failed: &std::collections::HashSet<u32>,
+    ) -> usize {
         let (targets, mut skipped) = self.targets();
         let mut native = 0;
         self.out.push_str(&format!("seed {}\n", opts.seed));
@@ -312,6 +317,12 @@ impl<'a> Interp<'a> {
                 continue;
             }
             match failure {
+                // Its failing example is shown above, with the others.
+                None if examples_failed.contains(&t.f.name.span.start) => {
+                    failed += 1;
+                    self.out
+                        .push_str(&format!("✗ {}: an example failed\n", t.name));
+                }
                 None if too_much.is_some() => {
                     let (why, args) = too_much.unwrap_or_default();
                     match why == TOO_SLOW {

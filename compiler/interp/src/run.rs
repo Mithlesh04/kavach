@@ -130,10 +130,16 @@ impl<'a> Interp<'a> {
     }
 
     /// Runs every `example` (spec 7.6) and `test` block (11.8). Returns the
-    /// number of failures.
-    pub(crate) fn run_tests(&mut self, opts: &crate::TestOptions) -> usize {
+    /// number of failures, and the functions (by where their names start)
+    /// with an `example` that failed: each counts as failed (11.7).
+    pub(crate) fn run_tests(
+        &mut self,
+        opts: &crate::TestOptions,
+    ) -> (usize, std::collections::HashSet<u32>) {
         let seed = opts.seed;
         let mut counts = Counts::default();
+        // Each example's function, by the example's label.
+        let mut owners: std::collections::HashMap<String, u32> = Default::default();
         // The tests that reached C, each with its place in the report.
         let mut native: Vec<(usize, NativeTest)> = Vec::new();
         for item in self.c.own_items() {
@@ -148,11 +154,11 @@ impl<'a> Interp<'a> {
                 ItemKind::Extend(x) => methods_of(self.text(x.target.span), &x.methods),
                 _ => Vec::new(),
             };
-            let cases: Vec<(String, TestCase<'a>, NativeKind)> = match &item.kind {
+            let cases: Vec<(String, TestCase<'a>, NativeKind, Option<u32>)> = match &item.kind {
                 ItemKind::Fn(_) | ItemKind::Type(_) | ItemKind::Extend(_) => fns
                     .into_iter()
-                    .flat_map(|(name, f)| f.examples.iter().map(move |x| (name.clone(), x)))
-                    .map(|(name, x)| {
+                    .flat_map(|(name, f)| f.examples.iter().map(move |x| (name.clone(), f, x)))
+                    .map(|(name, f, x)| {
                         let fails = x
                             .fails
                             .as_ref()
@@ -171,7 +177,7 @@ impl<'a> Interp<'a> {
                             expr: x.expr.span,
                             fails: x.fails.as_ref().map(|e| e.span),
                         };
-                        (label, run, kind)
+                        (label, run, kind, Some(f.name.span.start))
                     })
                     .collect(),
                 ItemKind::Test(t) => {
@@ -206,11 +212,14 @@ impl<'a> Interp<'a> {
                         body: t.body.span,
                         with: t.with.iter().map(|(c, _)| c.name.clone()).collect(),
                     };
-                    vec![(label, run, kind)]
+                    vec![(label, run, kind, None)]
                 }
                 _ => Vec::new(),
             };
-            for (label, run, kind) in cases {
+            for (label, run, kind, owner) in cases {
+                if let Some(start) = owner {
+                    owners.insert(label.clone(), start);
+                }
                 // Each test's own numbers, whatever runs before it.
                 let salt = crate::testing::values::Rng::hash(seed, &label);
                 self.random = Some(crate::testing::values::Rng::new(salt));
@@ -240,9 +249,11 @@ impl<'a> Interp<'a> {
                     Ok(false) => {
                         counts.failed += 1;
                         self.out.push_str(&format!("✗ {label}\n"));
+                        counts.failed_labels.push(label);
                     }
                     Err(flow) => {
                         counts.failed += 1;
+                        counts.failed_labels.push(label.clone());
                         let why = match flow {
                             Flow::Panic(m, _) => format!("panic: {m}"),
                             Flow::Fail(e) => format!("failed with error {}", e.display()),
@@ -259,10 +270,13 @@ impl<'a> Interp<'a> {
             passed,
             failed,
             not_run,
+            failed_labels,
         } = counts;
+        let failed_fns = failed_labels.iter().filter_map(|l| owners.get(l));
+        let failed_fns = failed_fns.copied().collect();
         // Nothing written by hand: no line counting it (spec 11.7).
         if passed + failed + not_run == 0 {
-            return 0;
+            return (0, failed_fns);
         }
         let not_run = match not_run {
             0 => String::new(),
@@ -270,7 +284,7 @@ impl<'a> Interp<'a> {
         };
         self.out
             .push_str(&format!("{passed} passed, {failed} failed{not_run}\n"));
-        failed
+        (failed, failed_fns)
     }
 
     /// A `test` block's body, in a frame of its own: the tasks it spawned

@@ -39,6 +39,33 @@ fn an_overflow_is_reported_from_its_smallest_input() {
     );
 }
 
+/// A function whose `example` fails counts as failed in the summary, even
+/// when its generated cases pass, and the run fails (spec 11.7).
+#[test]
+fn a_failing_example_fails_its_function() {
+    let src = "fn half(n: Int) -> Int\n    example half(4) == 3\n{\n    n / 2\n}\n";
+    let compiled = kavach_driver::compile(src, "half.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    let out = crate::test(&compiled, &Default::default());
+    assert_eq!(out.exit_code, 1, "{}", out.stdout);
+    assert!(
+        out.stdout.contains("✗ half: example half(4) == 3\n"),
+        "{}",
+        out.stdout
+    );
+    assert!(
+        out.stdout.contains("✗ half: an example failed\n"),
+        "{}",
+        out.stdout
+    );
+    assert!(
+        out.stdout
+            .contains("\n1 function   0 ✓   1 ✗   0 weakly tested\n"),
+        "{}",
+        out.stdout
+    );
+}
+
 /// Generic code is tested with the first two built-in types that meet
 /// each type parameter's bounds, named with them; with none, it is
 /// listed as not generated (spec 11.2).

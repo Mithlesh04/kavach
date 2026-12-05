@@ -303,6 +303,8 @@ never reached:
   billing.kav:88  BankError.Frozen is declared but never returned
 ```
 
+A function whose `example` fails counts as `✗` there, even when its generated cases pass (`✗ half: an example failed`), and the run fails, as with any other failure.
+
 The goal is not a coverage percentage. The goal is that every **weakly tested** line is a conscious choice.
 
 `kavach test --suggest` asks an AI model to propose `ensure` and `example` lines for weakly tested functions. Suggestions are shown for review and are **never written without the developer accepting them**.

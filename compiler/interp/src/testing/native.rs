@@ -60,6 +60,8 @@ pub(crate) struct Counts {
     pub(crate) passed: usize,
     pub(crate) failed: usize,
     pub(crate) not_run: usize,
+    /// The labels of the tests that failed.
+    pub(crate) failed_labels: Vec<String>,
 }
 
 /// Runs `tests` with `runner`, or lists them as not run without one,
@@ -92,6 +94,7 @@ pub(crate) fn run_and_place(
             }
             NativeOutcome::Failed { output, why } => {
                 counts.failed += 1;
+                counts.failed_labels.push(label.clone());
                 let why = why.map(|w| format!("    {w}\n")).unwrap_or_default();
                 format!("{output}✗ {label}\n{why}")
             }
