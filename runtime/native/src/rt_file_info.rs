@@ -22,10 +22,7 @@ crate::rt_data::entry!(kv_rt_file_info, |op, a, b, c, code, _line| {
     release(a);
     let two_paths = matches!(
         op,
-        RtOp::FileInfoRename
-            | RtOp::FileInfoCopy
-            | RtOp::FileInfoCopyAll
-            | RtOp::FileInfoSymlink
+        RtOp::FileInfoRename | RtOp::FileInfoCopy | RtOp::FileInfoCopyAll | RtOp::FileInfoSymlink
     );
     let to = if two_paths {
         let to = str_of(b);

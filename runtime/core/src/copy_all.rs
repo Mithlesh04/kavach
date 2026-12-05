@@ -119,7 +119,10 @@ mod tests {
         assert_eq!(read("one.txt"), "new");
 
         let e = copy_all(&at("src"), &at("src/sub/inner")).unwrap_err();
-        assert_eq!(e.to_string(), "the copy would be inside the folder it copies");
+        assert_eq!(
+            e.to_string(),
+            "the copy would be inside the folder it copies"
+        );
         assert!(!dir.join("src/sub/inner").exists());
         assert!(copy_all(&at("missing"), &at("x")).is_err());
 
@@ -135,7 +138,11 @@ mod tests {
             assert_eq!(read("to/link.txt"), "new");
             assert_eq!(read("outside.txt"), "outside");
             assert_eq!(read("to/sub/b.txt"), "deep");
-            assert!(!std::fs::symlink_metadata(dir.join("to/sub/b.txt")).unwrap().is_symlink());
+            assert!(
+                !std::fs::symlink_metadata(dir.join("to/sub/b.txt"))
+                    .unwrap()
+                    .is_symlink()
+            );
         }
         remove_all(&dir.to_string_lossy()).unwrap();
     }

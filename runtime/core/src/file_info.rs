@@ -272,7 +272,10 @@ pub(crate) mod tests {
         } else {
             assert_eq!((owner, group), (-1, -1));
             let e = set_owner(&file, 0, -1).unwrap_err();
-            assert_eq!(e.to_string(), "owners and groups are Unix ids: Windows has none");
+            assert_eq!(
+                e.to_string(),
+                "owners and groups are Unix ids: Windows has none"
+            );
         }
         let e = set_owner(&file, -5, -1).unwrap_err();
         assert_eq!(e.to_string(), "owner and group ids are 0 to 4294967295");
