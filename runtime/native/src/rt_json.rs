@@ -439,7 +439,11 @@ crate::rt_data::entry!(kv_rt_json, |op, a, b, c, code, line| {
         }
         RtOp::JsonDecodeTexts => crate::rt_json_texts::decode_texts(a, b, c, code, line),
         RtOp::JsonEncodeTexts => crate::rt_json_texts::texts(a, code),
-        RtOp::JsonParse | RtOp::JsonStringify | RtOp::JsonOf => json_op(op, a, b, c, code),
+        // A `Shared` written as JSON names the call's line if its wait
+        // would close a circle of `update`s (spec 6.2).
+        RtOp::JsonParse | RtOp::JsonStringify | RtOp::JsonOf => {
+            crate::send::crossed::shown_at(line, || json_op(op, a, b, c, code))
+        }
         RtOp::JsonCheckRegister => crate::rt_json_checks::register(a, b, c),
         _ => crate::rt_json_read::read_op(op, a, b, code),
     }

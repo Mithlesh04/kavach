@@ -22,7 +22,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 /// Each waiting task that holds a lock (its number plus one, as
 /// `SharedCell::owner` holds it), and the cell whose lock it waits for.
-static WAITING: Mutex<Vec<(usize, Arc<SharedCell>)>> = Mutex::new(Vec::new());
+pub(super) static WAITING: Mutex<Vec<(usize, Arc<SharedCell>)>> = Mutex::new(Vec::new());
 
 /// What the task that would close the circle panics with.
 const CROSSED: &str = "these `update`s wait for each other: another task's `update` holds this \
@@ -37,9 +37,9 @@ type Panic = fn(&str, i32) -> !;
 static PANIC: OnceLock<Panic> = OnceLock::new();
 
 thread_local! {
-    /// The line of the `print` or text template showing values on this
-    /// thread now (`shown_at`), or 0: where a wait to show a `Shared`
-    /// that would close a circle panics.
+    /// The line of the `print`, text template or `json.of` showing values
+    /// on this thread now (`shown_at`), or 0: where a wait to show a
+    /// `Shared` that would close a circle panics.
     static SHOWN_AT: Cell<i32> = const { Cell::new(0) };
 }
 
@@ -48,7 +48,8 @@ pub(super) fn arm() {
     PANIC.get_or_init(|| crate::rt::panic_with as Panic);
 }
 
-/// Runs `f`, which shows values, for the `print` or template at `line`.
+/// Runs `f`, which shows values, for the `print`, template or JSON writer
+/// at `line`.
 pub(crate) fn shown_at<R>(line: i32, f: impl FnOnce() -> R) -> R {
     let was = SHOWN_AT.replace(line);
     let r = f();

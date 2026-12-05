@@ -153,3 +153,49 @@ fn a_wait_with_no_circle_only_waits() {
     holder.join().unwrap();
     assert_eq!(listed(), 0);
 }
+
+/// `json.of` on a `Shared` whose holder waits for a lock this task holds
+/// (spec 6.2): the wait would close a circle, so the task panics at the
+/// `json.of` call's line, which the JSON writer is given. The other task
+/// is faked, its wait noted by hand, so the circle never depends on
+/// timing.
+#[test]
+fn a_crossed_wait_in_json_of_panics_at_its_line() {
+    use super::tests::{SHARED_CMD, SHARED_IN_TUPLE, set_shapes};
+    use crate::heap::{Data, alloc_fixed, data, slots_mut};
+    set_shapes();
+    let why = std::thread::spawn(|| {
+        ME.set(400);
+        TASK.set(1);
+        let mine = cell();
+        take_for_update(&mine, 1);
+        let shared = super::shared::new_shared_on(false, 0, SHARED_CMD, 0);
+        let theirs = match &*data(shared).borrow() {
+            Data::Shared(c) => Arc::clone(c),
+            _ => unreachable!("a Shared"),
+        };
+        // Task 500 holds `theirs` and waits for `mine`.
+        theirs.owner.store(500 + 1, Ordering::Release);
+        theirs.depth.set(1);
+        let noted = || super::crossed::WAITING.lock().unwrap_or_else(|e| e.into_inner());
+        noted().push((500 + 1, Arc::clone(&mine)));
+        let tuple = alloc_fixed(SHARED_IN_TUPLE, 0, 1);
+        slots_mut(tuple)[0] = shared as u64;
+        // `Json` is `Type::Ref(10)` in send's tests, so its code is 110.
+        let of = kavach_kir::RtOp::JsonOf.code();
+        let ended =
+            std::panic::catch_unwind(|| crate::rt_json::kv_rt_json(of, tuple, 0, 0, 110, 42));
+        noted().retain(|(t, _)| *t != 500 + 1);
+        theirs.owner.store(0, Ordering::Release);
+        let_go_after_panic();
+        crate::heap::release(tuple);
+        let panic = ended.err().expect("json.of panics");
+        panic.downcast_ref::<crate::rt::TaskPanic>().map(|p| p.0.clone())
+    })
+    .join()
+    .unwrap()
+    .expect("a task's panic");
+    let (path, line) = crate::rt::location(42);
+    assert!(why.contains("wait for each other"), "{why}");
+    assert!(why.ends_with(&format!(" at {path}:{line}")), "{why}");
+}

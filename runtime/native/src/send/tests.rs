@@ -23,12 +23,14 @@ pub(crate) const PAIR: Type = Type::Ref(6);
 pub(crate) const PAIRS: Type = Type::Ref(7);
 /// `[UInt8]`, a packed list (`lists.rs`'s tests).
 pub(crate) const BYTES: Type = Type::Ref(8);
-const SHARED_CMD: Type = Type::Ref(9);
+pub(crate) const SHARED_CMD: Type = Type::Ref(9);
 /// `std.json`'s `Json`, its arrays' lists and its objects' maps
 /// (`rt_json_of.rs`'s tests).
 pub(crate) const JSON: Type = Type::Ref(10);
 pub(crate) const JSON_LIST: Type = Type::Ref(11);
 pub(crate) const JSON_MAP: Type = Type::Ref(12);
+/// `(Shared<Cmd>,)`, how `json.of` gets a `Shared` (`lock_tests.rs`).
+pub(crate) const SHARED_IN_TUPLE: Type = Type::Ref(13);
 
 fn field(name: &str, ty: Type) -> FieldShape {
     FieldShape {
@@ -40,7 +42,7 @@ fn field(name: &str, ty: Type) -> FieldShape {
 
 /// The types of S16's probe: `Word = Text(text: String) | Items(items:
 /// [Word])`, `Cmd {name: String, words: [Word], line: Int}`, lists, and
-/// `Shared<Cmd>`; and `Json`.
+/// `Shared<Cmd>`; `Json`; and `Shared<Cmd>` in a tuple of one.
 /// The shape table is set once per process, so the crate's other tests
 /// that need shapes use this one too.
 pub(crate) fn set_shapes() {
@@ -97,6 +99,7 @@ pub(crate) fn set_shapes() {
             },
             Shape::List(JSON),
             Shape::Map(STR, JSON),
+            Shape::Tuple(vec![SHARED_CMD]),
         ]);
     });
 }
