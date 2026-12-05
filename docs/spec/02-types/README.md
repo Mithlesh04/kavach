@@ -27,6 +27,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 | 2.19 Indexing and slicing | [19-indexing-and-slicing.md](19-indexing-and-slicing.md) |
 | 2.20 Frozen values | [20-frozen-values.md](20-frozen-values.md) |
 | 2.21 Distinct types | [21-distinct-types.md](21-distinct-types.md) |
+| 2.22 Streams | [22-streams.md](22-streams.md) |
 
 ## Open questions
 

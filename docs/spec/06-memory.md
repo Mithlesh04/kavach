@@ -80,7 +80,7 @@ Copying everything would be slow, so the compiler avoids it:
 2. **Reference counting under the hood.** Large values are shared internally and counted. The compiler removes most count updates at compile time.
 3. **Copy-on-write, reused in place.** A value is copied only when it is changed *while* someone else still holds it. If nobody else holds it, it is changed in place. So `text += part` or `items.push(x)` in a loop copies only what is added, not the whole value each time. This holds for a list or map in a field or an item too, and through `inout` (3.9): `state.items.push(x)`, `rows[i].push(x)` and `state.names[k] = v` change it where it is.
 
-4. **Chains fused into one loop.** A chain such as `xs.map(f).filter(g).sum(h)` may run as one loop that builds no list between its steps. Its value is the one the steps give in turn, over the list as it was when the chain ran:
+4. **Chains joined into one loop.** A chain of methods over a list or a range runs as one loop that builds no list between its steps, in the interpreter and in native code alike ([decision 0177](../decisions/0177-streams.md)). Its steps are `map`, `filter`, `flat_map`, `enumerate` and slices `[a:b:step]`, and it may end in a method that reads the result (`sum`, `count`, `any`, `all`, `find`, `min`, `max`, `for_each`, …) or in a `for` over it. Its value is the one the steps give in turn, over the list as it was when the chain ran:
 
    ```kavach
    let xs = [1, 2, 3]
@@ -89,7 +89,31 @@ Copying everything would be slow, so the compiler avoids it:
    // ys is still [4, 6]
    ```
 
-You never see any of this. You write simple value code and get performance close to hand-managed memory. **No optimization changes what a program does:** moving, sharing underneath, changing in place, fusing loops, keeping a record in registers or spreading work over cores gives the same output, the same panics at the same lines and the same values in every copy as running each step on its own copies would. Native code and the interpreter are checked against each other on every conformance test, and chapter 6's tests change one copy through each optimized path and check the others.
+   Only values nobody can name are skipped. A named value is a list: `const sq = xs.map(f)` can be passed, stored or indexed, and a chain that ends in a step (`xs.map(f)`) gives its list, built once. `to_list()` asks for a list, so it builds one. A list too big for one go panics (1 GB, 5.6), but a list that is never built can't be too big, so a chain over a range of any size needs no more memory than one item:
+
+   ```kavach
+   const total = (1..10_000_000_000).map(i => i % 7).sum(x => x)   // one loop, no list
+   const all = (1..10_000_000_000).to_list()                       // panics: more than 1 GB in one go
+   ```
+
+   **What keeps today's order.** Joining never changes what a program prints, writes or gives, which error or panic comes, or what happens before it. The exact rule, where the body of a `for` over the chain counts as its last step:
+
+   - A step is *quiet* when its function only computes: it uses no capability (8.1), not even a default one such as `Console` for `print`, and it doesn't log (14.12), read the clock or random numbers, change a `Shared` value (6.2), use a channel (9.4), or start or wait for a task. It may fail and panic. Every other step is *loud*, and so is a `for` body that changes a variable declared outside the loop.
+   - Quiet steps always join. When one fails or panics, the chain gives what the steps in turn would: the error or panic of the first step in the chain that fails or panics on any item, at its first such item. A step that stops early (`any`, `all`, `find`, the end of a slice, a `for` left by `break`) doesn't spare the steps before it: what they would fail or panic on past that point still fails or panics.
+   - A loud step joins only when no other step in its chain is loud, none can fail or panic, and none after it stops early. Otherwise the chain is cut around it, as written: the steps before it build their list, it runs over all of that list, and builds its own.
+
+   ```kavach
+   const n = xs.map(x => x * 2).filter(x => x > 10).count(x => x % 3 == 0)   // quiet: one loop
+   for x in xs.map(x => x * 2) {     // `x * 2` may overflow and the body prints: the list is built first
+       print(x)
+   }
+   ```
+
+   A stream's steps go item by item instead, loud or quiet: that is what a stream is (2.22).
+
+   *Not built yet:* today only LLVM builds (`kavach build`) join chains, and only steps that do nothing but compute; when a check in one fails, the chain runs again as written, building its lists. The interpreter, Cranelift builds, ranges, slices, early stops, loud steps, and finding a failure without building lists are still to come.
+
+You never see any of this. You write simple value code and get performance close to hand-managed memory. **No optimization changes what a program does:** moving, sharing underneath, changing in place, joining loops, keeping a record in registers or spreading work over cores gives the same output, the same panics at the same lines and the same values in every copy as running each step on its own copies would. Native code and the interpreter are checked against each other on every conformance test, and chapter 6's tests change one copy through each optimized path and check the others.
 
 What is counted, as the compiler does it today (a program can't tell the difference):
 

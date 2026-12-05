@@ -65,6 +65,7 @@ const order: Json = {
 | `json.parse(text, comments: true) ! JsonError` | The same, also taking `//` and `/* */` comments and a trailing comma in arrays and objects (JSONC, as configuration files are written) |
 | `json.decode<T>(text) ! JsonError` | A `T` read straight from `text`, with no `Json` in between |
 | `json.decode_value<T>(j) ! JsonError` | A `T` read from the `Json` value `j` |
+| `json.items<T>(source) -> Stream<T> ! JsonError` | The items of the JSON array in `source`, a `Stream<Bytes>`, read one at a time (below) |
 | `json.decode<T>(text, unknown: JsonUnknown.Ignore)` | The same, skipping fields `T` doesn't have (`decode_value` takes it too) |
 | `json.of(value, big_as_text: false)` | `value` as a `Json`; `big_as_text: true` writes each `BigInt` and `Decimal` as text |
 | `json.stringify(value, indent: 0, big_as_text: false)` | JSON text for any value; `indent` above 0 puts each field on its own line |
@@ -232,6 +233,17 @@ fn summary(handler: fn() -> [Order]) -> String {
 
 print(summary(list_orders))         // Lists the orders.
 print(summary(() => []))            // no description
+```
+
+**An array read item by item.** `json.items<T>(source)` reads a JSON array from `source`, a `Stream<Bytes>` such as `fs.chunks` (14.3) or a request's `r.body_chunks()` (14.11) gives, and gives its items as a `Stream<T>` (2.22). Each item is decoded as `json.decode<T>` decodes it, when the stream reaches it, and takes `json.decode`'s named arguments. Only the item being read is in memory, so the array may be of any size: the limits below hold for each item, `max_bytes` included. Text that isn't one array, or an item that isn't a `T`, fails with a `JsonError` at that item, after the items before it were given; the error goes where a failed read goes (2.22). *Not built yet.*
+
+```kavach
+type Order {
+    id: Int
+    total: Decimal
+}
+
+const big = try json.items<Order>(try fs.chunks("orders.json", 65_536)).count(o => o.total > 100.0)
 ```
 
 **Safe by default.** Text from outside can be hostile, so parsing and decoding have limits, which a call can raise: nesting deeper than `max_depth: 128` (at most 10_000, whatever the call says), text longer than `max_bytes: 64_000_000`, or an object with more than `max_fields: 100_000` fields is an error, not a stack overflow or a memory blow-up. A key that appears twice in one object is an error. Reading a number never rounds it silently: a number a field can't hold is an error, and a method gives `none`. A number whose exponent puts it beyond 10^10_000, or below 10^-10_000, is out of range for `decimal()` and `bigint()` too, so a short text like `1e999999999` can't make a huge value. Invalid escapes, control characters in text and unpaired surrogates are errors too. `NaN`, `Infinity`, hex numbers and the rest of JSON5 are syntax errors, even with `comments: true`.
