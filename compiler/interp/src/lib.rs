@@ -298,11 +298,13 @@ fn main_of(i: &mut interp::Interp<'_>, args: &[String], dry_run: bool) -> i32 {
 }
 
 /// What runs before `kavach run` ends on Ctrl+C or `SIGTERM`: the last
-/// log events and audit entries are sent, and output is flushed.
+/// log events and audit entries are sent, output is flushed, and the
+/// errors of tasks nobody waited for are printed (spec 9.1).
 pub fn end_hooks() {
     otlp::finish();
     gpu::settle(std::time::Duration::from_secs(10));
     let _ = std::io::Write::flush(&mut std::io::stdout());
+    task_errors::show_on_stop();
 }
 
 /// Runs each tag's checker on each tagged literal (spec 10.15), and each

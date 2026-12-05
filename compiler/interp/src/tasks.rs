@@ -120,8 +120,9 @@ pub(crate) type Limit = (Instant, i64);
 pub struct TaskHandle<'a> {
     pub(crate) id: TaskId,
     pub(crate) result: Mutex<Option<Baton<Eval<'a>>>>,
-    /// For an error nobody reads (`task_errors.rs`).
-    pub(crate) unread: crate::task_errors::Unread,
+    /// For an error nobody reads (`task_errors.rs`); a stop's hooks
+    /// hold it too.
+    pub(crate) unread: Arc<crate::task_errors::Unread>,
 }
 
 impl std::fmt::Debug for TaskHandle<'_> {
@@ -244,11 +245,11 @@ impl<'a> Interp<'a> {
             let handle = TaskHandle {
                 id: 0,
                 result: Mutex::new(Some(Baton(result))),
-                unread: crate::task_errors::Unread {
+                unread: Arc::new(crate::task_errors::Unread {
                     at,
                     event,
                     ..Default::default()
-                },
+                }),
             };
             return Ok(Value::Task(Arc::new(TaskRef(Arc::new(handle)))));
         };
@@ -256,12 +257,12 @@ impl<'a> Interp<'a> {
         let handle = Arc::new(TaskHandle {
             id,
             result: Mutex::new(None),
-            unread: crate::task_errors::Unread {
+            unread: Arc::new(crate::task_errors::Unread {
                 at,
                 event,
                 sink: Some((Arc::clone(&tasks.err), tasks.live)),
                 ..Default::default()
-            },
+            }),
         });
         let child = self.child(tasks.clone(), id);
         let job = Baton((child, Arc::clone(&handle), work));
@@ -440,6 +441,12 @@ impl<'a> Interp<'a> {
                 tasks.sched.stop();
             }
             self.flush();
+            // Its error's text is kept now, for a stop's hooks.
+            if let Err(Flow::Fail(e)) = &result
+                && !handle.unread.cancelled.load(std::sync::atomic::Ordering::Relaxed)
+            {
+                crate::task_errors::note_failed(&handle.unread, e);
+            }
             *handle.result.lock().unwrap_or_else(|e| e.into_inner()) = Some(Baton(result));
         } else {
             // The program is ending: the task never ran.

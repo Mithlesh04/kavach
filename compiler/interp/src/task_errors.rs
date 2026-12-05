@@ -7,13 +7,15 @@
 //! error, the error is printed to standard error, with where the task was
 //! spawned. The program goes on. An event run again after a restart was
 //! spawned by no line of the program: its error says which event it is
-//! (spec 8.6).
+//! (spec 8.6). On a stop (Ctrl+C), the stop's hooks print the errors
+//! nobody read, as native code does: the text each had when its task
+//! failed, kept then, in the order the tasks failed.
 
 use crate::baton::Baton;
 use crate::tasks::TaskHandle;
 use crate::value::Flow;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 /// What a task's handle needs to tell of an error nobody read.
 #[derive(Default)]
@@ -29,6 +31,47 @@ pub(crate) struct Unread {
     /// Where the program's standard error goes, and whether it is shown
     /// as it comes; none without tasks (then straight to the terminal).
     pub(crate) sink: Option<(Arc<Mutex<String>>, bool)>,
+    /// The error's text, kept on the task's thread when it failed: a
+    /// stop's hooks show it, as the error's values can't leave that
+    /// thread (`note_failed`).
+    pub(crate) text: OnceLock<String>,
+}
+
+/// The tasks that failed, in the order they failed, for a stop's hooks.
+static FAILED: Mutex<Vec<Weak<Unread>>> = Mutex::new(Vec::new());
+
+/// Task `u` failed with error `e`, its result for good: its text is kept
+/// for a stop's hooks (`show_on_stop`).
+pub(crate) fn note_failed(u: &Arc<Unread>, e: &crate::value::Value<'_>) {
+    let _ = u.text.set(e.display());
+    let mut failed = FAILED.lock().unwrap_or_else(|e| e.into_inner());
+    failed.retain(|w| w.strong_count() > 0);
+    failed.push(Arc::downgrade(u));
+}
+
+/// A stop (Ctrl+C) ends the program: each error nobody read is printed
+/// to standard error, with the text kept when its task failed. The
+/// tasks' threads may still run, so this reads none of their values.
+pub(crate) fn show_on_stop() {
+    let failed = std::mem::take(&mut *FAILED.lock().unwrap_or_else(|e| e.into_inner()));
+    for u in failed.iter().filter_map(Weak::upgrade) {
+        let Some(text) = u.text.get() else { continue };
+        if u.cancelled.load(Ordering::Relaxed) || u.read.swap(true, Ordering::Relaxed) {
+            continue;
+        }
+        eprint!("{}", line(&u, text));
+    }
+}
+
+/// The line for error `error` of task `u`, which nobody read.
+fn line(u: &Unread, error: &str) -> String {
+    match &u.event {
+        Some(event) => replay_error(event, error),
+        None => format!(
+            "error in a task nobody waited for: {error} (spawned at {})\n",
+            u.at
+        ),
+    }
 }
 
 /// The line for an error nobody read of an event run again after a restart.
@@ -45,21 +88,15 @@ impl Drop for TaskHandle<'_> {
             "a task's handle was let go of after its thread gave up the turn"
         );
         let u = &self.unread;
-        if u.read.load(Ordering::Relaxed) || u.cancelled.load(Ordering::Relaxed) {
+        // `swap`: a stop's hooks may print it at the same time.
+        if u.cancelled.load(Ordering::Relaxed) || u.read.swap(true, Ordering::Relaxed) {
             return;
         }
         let result = self.result.lock().unwrap_or_else(|e| e.into_inner());
         let Some(Baton(Err(Flow::Fail(e)))) = result.as_ref() else {
             return;
         };
-        let line = match &u.event {
-            Some(event) => replay_error(event, &e.display()),
-            None => format!(
-                "error in a task nobody waited for: {} (spawned at {})\n",
-                e.display(),
-                u.at
-            ),
-        };
+        let line = line(u, &e.display());
         match &u.sink {
             Some((err, false)) => err
                 .lock()

@@ -100,7 +100,7 @@ fn main() {
 // on standard error: error in a task nobody waited for: disk full (spawned at main.kav:6)
 ```
 
-When the program ends early instead, by a stop (Ctrl+C), a panic or `cli.exit`, native code prints such errors in their plain form, without calling a `Display` the error's type gives: that code may need state the stop has already let go of (a maintainer's review, 2026-11-28). Each shows the text it had when its task failed, kept from that moment: as the program ends, another thread may be letting go of the task, and of its error with it (a maintainer's choice, 2026-12-06).
+When the program ends early instead, by a stop (Ctrl+C), a panic or `cli.exit`, such errors are still printed, by the interpreter (`kavach run`) and native code alike; on a stop, in the order their tasks failed. They show in their plain form, without calling a `Display` the error's type gives: that code may need state the stop has already let go of (a maintainer's review, 2026-11-28). Each shows the text it had when its task failed, kept from that moment: as the program ends, another thread may be letting go of the task, and of its error with it (a maintainer's choice, 2026-12-06).
 
 A `spawn` on a line of its own starts a task nobody waits for, as `go f()` does in Go: `spawn serve(app)` is the same as `const _t = spawn serve(app)`. The task is still cancelled when the function that spawned it returns (9.2), and an error in it is still printed. A `Task` kept in a name that is never used gets a warning (1.4); a name starting with `_`, as above, says nobody waits for it on purpose and silences the warning.
 

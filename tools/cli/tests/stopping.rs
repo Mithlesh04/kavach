@@ -5,8 +5,9 @@
 //! Finishing before a stop (spec 5.8 and 14.11, decision 0088): a program
 //! holding its stop finishes its work after `SIGTERM`, and a server
 //! answers the request under way before the program ends, in the
-//! interpreter, in native code and in a built program. Signals are sent
-//! with `kill`, so these run on Unix.
+//! interpreter, in native code and in a built program, and the errors of
+//! tasks nobody waited for are printed (spec 9.1). Signals are sent with
+//! `kill`, so these run on Unix.
 
 #![cfg(unix)]
 
@@ -155,6 +156,39 @@ fn a_stop_while_displaying_on_every_core_ends_cleanly() {
             let err = String::from_utf8_lossy(&out.stderr);
             assert_eq!(out.status.code(), Some(143), "{name}: {err}");
         }
+    }
+    let _ = fs::remove_dir_all(&dir);
+}
+
+/// A stop prints the error of each task that failed and that nobody
+/// waited for, in the order they failed, the same in every way the
+/// program runs (spec 9.1).
+#[test]
+fn a_stop_prints_the_errors_nobody_read() {
+    let dir = folder("unread");
+    let ready = dir.join("ready");
+    let src = format!(
+        "use std.fs\nuse std.time\n\nfn risky(why: String, started: Sender<Bool>) -> Int ! Error {{\n    started.put(true)\n    fail Error(why)\n}}\n\nfn main() ! Error {{\n    const (started, ran) = Channel<Bool>(capacity: 1)\n    const _first = spawn risky(\"disk full\", started)\n    const _a = ran.take()\n    const _second = spawn risky(\"no network\", started)\n    const _b = ran.take()\n    try fs.write_text(\"{}\", \"yes\")\n    while true {{\n        time.sleep(20.ms)\n    }}\n}}\n",
+        ready.display()
+    );
+    let file = dir.join("main.kav");
+    fs::write(&file, src).unwrap();
+    for (name, mut cmd) in ways(&file, &dir) {
+        let (child, _) = start(&mut cmd, &ready);
+        term(&child);
+        let out = child.wait_with_output().unwrap();
+        let err = String::from_utf8_lossy(&out.stderr);
+        let lines: Vec<&str> = err
+            .lines()
+            .filter(|l| l.starts_with("error in a task"))
+            .collect();
+        assert_eq!(lines.len(), 2, "{name}: {err}");
+        for (line, (why, at)) in lines.iter().zip([("disk full", 11), ("no network", 13)]) {
+            let start = format!("error in a task nobody waited for: {why} (spawned at ");
+            assert!(line.starts_with(&start), "{name}: {err}");
+            assert!(line.ends_with(&format!("main.kav:{at})")), "{name}: {err}");
+        }
+        assert_eq!(out.status.code(), Some(143), "{name}: {err}");
     }
     let _ = fs::remove_dir_all(&dir);
 }
