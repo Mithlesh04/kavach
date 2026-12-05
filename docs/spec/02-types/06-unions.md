@@ -89,6 +89,27 @@ type Item = String | Int                    // a name for it, once it's shared
 - **No value:** `none` may be a member, meaning the whole is optional: `String | Int | none` is `(String | Int)?`, written either way, and is used with `match` or `??` as any optional is (2.7). JavaScript's `null` and `undefined` are both `none` here.
 - **Which member a value is** is fixed where it fits, from its type when compiling, and kept with it, so `match` never has to guess: in `[Int] | [String]`, a list made as `[1]` is the `[Int]` one. A value whose member can't be told, such as `[]` for `[Int] | [String]`, is a compile error that asks for its type: give the value one first, as `const none_yet: [Int] = []`.
 - **Fitting:** a value of a member type fits where the inline union is expected, and an inline union fits where one with more members is expected: `String | Int` fits `String | Int | Bool`. A number literal takes its own default type, so `2` is an `Int` there, and `Int | Float` takes `2` as an `Int` and `2.0` as a `Float`. A collection of a member type is not a collection of the union: `[String]` doesn't fit `[String | Int]`, while a list literal written where one is expected does, item by item (for a maintainer's review). The branches of an `if` or `match` that give different members need the union written where the value goes, as `const a: String | Int = if …`. Without it, branches that give different types are a compile error whose help line says to write the union: `` help: if either is meant, write the union where the value goes: `const v: String | Int = …` ``.
-- **Using one:** `match` on its type, with a name for each member, `s: String =>`, covering every member (4.3); an arm takes one member, and `_: Int =>` takes it without a name. Or check one member with `is`, which narrows (2.15): `if x is String { x.upper() }`. No other method can be called on it directly: the error's help line shows the check, `` help: check which member it holds first, with `is` or `match`: `if x is String { x.upper() }` ``. `print`, interpolation and `==` (same member type and equal values) work.
+- **Using one:** `match` on its type, with a name for each member, `s: String =>`, covering every member (4.3); `_: Int =>` takes a member without a name. Or check one member with `is`, which narrows (2.15): `if x is String { x.upper() }`. No other method can be called on it directly: the error's help line shows the check, `` help: check which member it holds first, with `is` or `match`: `if x is String { x.upper() }` ``. `print`, interpolation and `==` (same member type and equal values) work.
+- **Several members at once** (a maintainer, 2026-12-06): an arm or an `is` may take more than one member, joined by `|`. The name is then the smaller union, and `else` narrows to the members left:
+
+  ```kavach
+  fn show(x: Int | String | Bool) {
+      match x {
+          v: Int | String => print(`not a bool: {v}`),   // `v` is an `Int | String`
+          b: Bool => print(`bool {b}`),
+      }
+      if x is Int | Bool { print("number or bool") }
+  }
+  ```
+
+- **Keys** (a maintainer, 2026-12-06): an inline union may be a dict's key or a set's item, as any value may (2.2). Keys compare as `==` does, so the same value as two members is two keys: `1` as an `Int` and `1.0` as a `Float`.
+
+  ```kavach
+  const ids: {String | Int: String} = {"a": "first", 2: "second"}
+  const k: String | Int = 2
+  print(ids[k] ?? "-")                        // second
+  ```
+
+- **Not members** (a maintainer, 2026-12-06): a type parameter (`fn f<T>(x: T | Int)`) is a compile error, as a value's member must be known when compiling; and so is an inline union that holds itself through an alias, `type Tree = Int | [Tree]`. Each error's help line says to declare a union with variants, as `type Tree = Leaf(value: Int) | Node(items: [Tree])`.
 - **JSON** writes the value as it is (`none` as `null`). `json.decode` takes the first member, in the order written, that the JSON fits, and a `Json` member takes whatever the others don't, wherever it is written; two members whose JSON looks the same (`Int | Int32`, `[Int] | [Int32]`) are a compile error there. When a program writes one set of members in two orders, the first one written is the order of both (for a maintainer's review).
 - **Names:** `type Item = String | Int` is a name for the inline union, as an alias is for an anonymous record (2.14), because every member is a type. When any member is not a type, the line declares variants, as before: `type Kind = List | Other` (for a maintainer's review). A bare name counts as a type when it is a built-in type that needs no type arguments (`List` alone doesn't), a type or interface its module declares or imports by name, or a public type of the standard library; a member written as only a type can be (`[Int]`, `Int?`, `Box<Int>`, `geo.Point`, `none`) makes the line an inline union whatever the others are.

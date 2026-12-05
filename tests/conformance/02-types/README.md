@@ -459,8 +459,16 @@ The tests are listed in three files, by section:
 | 2.6 | [inline-unions-write-and-read-json.kav](inline-unions-write-and-read-json.kav) | JSON writes an inline union's value as it is; `json.decode` takes the first member the JSON fits. | runs |
 | 2.6 | [members-alike-in-json-cant-be-decoded.kav](members-alike-in-json-cant-be-decoded.kav) | `json.decode` into an inline union with two members whose JSON looks the same is a compile error. | compile error |
 | 2.6 | [json-that-fits-no-member-is-a-problem.kav](json-that-fits-no-member-is-a-problem.kav) | `json.decode` into an inline union gives a problem at the path of each value that fits none of its members. | runs |
+| 2.6 | [an-inline-union-can-be-a-key.kav](an-inline-union-can-be-a-key.kav) | An inline union may be a dict's key or a set's item; keys compare by member and value. | runs |
+| 2.6 | [an-arm-takes-several-members.kav](an-arm-takes-several-members.kav) | A `match` arm may take several members at once, `v: Int \| String =>`, naming the smaller union. | runs |
+| 2.6 | [a-type-parameter-cant-be-a-member.kav](a-type-parameter-cant-be-a-member.kav) | A type parameter as a member of an inline union is a compile error whose help line says to declare a union with variants. | compile error |
+| 2.6 | [an-inline-union-cant-hold-itself.kav](an-inline-union-cant-hold-itself.kav) | An inline union that holds itself through an alias is a compile error whose help line says to declare a union with variants. | compile error |
 | 2.15 | [is-narrows-an-inline-union.kav](is-narrows-an-inline-union.kav) | `x is T` narrows `x` inside `if` and after `and`; `else` has the members left. | runs |
 | 2.15 | [is-checks-an-interface-value.kav](is-checks-an-interface-value.kav) | `x is T` checks the type an interface value holds, and narrows it. | runs |
+| 2.15 | [is-takes-several-members.kav](is-takes-several-members.kav) | `x is A \| B` checks for several members at once; inside, `x` is the smaller union, and `else` has the members left. | runs |
+| 2.15 | [a-match-checks-the-type-an-interface-value-holds.kav](a-match-checks-the-type-an-interface-value-holds.kav) | A `match` arm `c: Circle =>` takes an interface value holding a `Circle`, as `is` checks it. | runs |
+| 2.15 | [a-match-on-an-interface-value-needs-a-wildcard.kav](a-match-on-an-interface-value-needs-a-wildcard.kav) | A `match` on an interface value needs a `_ =>` arm. | compile error |
+| 2.15 | [an-arm-with-a-type-that-doesnt-implement-the-interface.kav](an-arm-with-a-type-that-doesnt-implement-the-interface.kav) | A `match` arm with a type that doesn't implement the interface is a compile error. | compile error |
 | 2.15 | [is-checks-a-variant.kav](is-checks-a-variant.kav) | `x is Union.Variant` checks a declared union's variant. | runs |
 | 2.15 | [is-checks-a-generic-types-arguments.kav](is-checks-a-generic-types-arguments.kav) | `x is T` checks a generic type's arguments too: a `Slot<String>` is not a `Slot<Int>`, inside a generic function as well. | runs |
 | 2.15 | [is-checks-the-arguments-a-value-was-made-with.kav](is-checks-the-arguments-a-value-was-made-with.kav) | `x is T` checks the type arguments a generic value was made with, even when its fields don't show them: an empty list, `none`, a function or an interface value. | runs |

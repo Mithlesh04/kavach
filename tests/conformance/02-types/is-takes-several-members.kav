@@ -1,0 +1,19 @@
+// Rule: `x is A | B` checks for several members of an inline union at once; inside, `x` is that smaller union, and `else` has the members left.
+// Spec: 2.6, 2.15
+// expect output: number or bool: 3
+// expect output: text A
+// expect output: number or bool: false
+
+fn show(x: Int | String | Bool) {
+    if x is Int | Bool {
+        print(`number or bool: {x}`)
+    } else {
+        print(`text {x.upper()}`)
+    }
+}
+
+fn main() {
+    show(3)
+    show("a")
+    show(false)
+}

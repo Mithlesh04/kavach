@@ -30,7 +30,7 @@ impl Checker<'_> {
                     return t.clone();
                 }
                 if self.unions.aliases.contains(&def) {
-                    self.error(t.span, Code::TypeMismatch, "an inline union that holds itself is not built yet: declare a union with variants, as `type Tree = Leaf(value: Int) | Node(items: [Tree])` (spec 2.6)");
+                    self.error(t.span, Code::TypeMismatch, "an inline union can't hold itself (spec 2.6)\nhelp: declare a union with variants, as `type Tree = Leaf(value: Int) | Node(items: [Tree])`");
                     return Ty::Error;
                 }
                 let kind = self.res.defs[def].kind;

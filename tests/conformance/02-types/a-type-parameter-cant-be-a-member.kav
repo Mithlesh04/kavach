@@ -1,0 +1,11 @@
+// Rule: A type parameter as a member of an inline union is a compile error whose help line says to declare a union with variants.
+// Spec: 2.6
+// expect compile error
+
+fn keep<T>(x: T, other: T | Int) -> T {     // error: help: declare a union with variants
+    x
+}
+
+fn main() {
+    print(keep(1, 2))
+}

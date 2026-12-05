@@ -51,7 +51,7 @@ Patterns:
 | `Shape.Circle(radius)` | A variant, binding its field |
 | `Shape.Rect(width: w, height: _)` | Binding a field under another name, ignoring one |
 | `Customer(name, age)` | A record of that type, binding its fields as a variant pattern does |
-| `s: String`, `_: Int` | A member of an inline union, by its type (2.6) |
+| `s: String`, `_: Int`, `v: Int \| String` | A member of an inline union, or several, by its type (2.6); the type an interface value holds (2.15) |
 | `1..=9` | A value in a range |
 | `(0, y)` | A tuple |
 | `none` | A missing optional |

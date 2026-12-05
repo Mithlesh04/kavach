@@ -1,0 +1,19 @@
+// Rule: An inline union may be a dict's key or a set's item; keys compare as `==` does, by member and value.
+// Spec: 2.6
+// expect output: second
+// expect output: first
+// expect output: 2
+// expect output: true
+
+fn main() {
+    const ids: {String | Int: String} = {"a": "first", 2: "second"}
+    const k: String | Int = 2
+    print(ids[k] ?? "-")
+    print(ids["a"] ?? "-")
+
+    const one: Int | Float = 1
+    const also_one: Int | Float = 1.0
+    const seen = Set.of(one, also_one, one)
+    print(seen.len())                       // `1` and `1.0` are two members
+    print(seen.contains(also_one))
+}

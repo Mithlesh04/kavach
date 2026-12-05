@@ -359,21 +359,18 @@ impl<'a> Lowerer<'a> {
                 let fields = fields.as_deref().unwrap_or_default();
                 self.field_patterns(p, fields, &shape, tmp, path, conds, binds)?;
             }
-            // `s: String` (spec 2.6): that member, its value named `s`.
+            // `s: String`, `v: Int | String` (spec 2.6), `c: Circle` on an
+            // interface value (2.15): the value named `s` once it passes.
             PatternKind::Typed(id, _) => {
-                let (index, member_ty) = (self.tested_member(ty, p.span))
+                let test = (self.c.unions.tests.get(&(p.span.start, p.span.end)).cloned())
                     .ok_or_else(|| self.unsupported("this pattern", p.span))?;
-                conds.push(ir::Expr {
-                    kind: K::HasVariant(Box::new(self.part(tmp, path, line)), index),
-                    ty: Type::Bool,
-                    line,
-                });
+                let cond = self.type_cond(self.part(tmp, path, line), &test, p.span)?;
+                conds.push(cond);
                 if id.name != "_" {
-                    path.push((Step::Field(0), member_ty));
-                    let local = self.new_local(member_ty);
+                    let bound = self.type_bound(self.part(tmp, path, line), &test, p.span)?;
+                    let local = self.new_local(bound.ty);
                     self.bind(id, local);
-                    binds.push((local, self.part(tmp, path, line)));
-                    path.pop();
+                    binds.push((local, bound));
                 }
             }
             PatternKind::Variant { path: name, fields } => {

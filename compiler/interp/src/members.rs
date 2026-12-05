@@ -42,7 +42,9 @@ impl<'a> Interp<'a> {
     }
 
     /// `s: String` in a `match`: whether `v` holds that member, binding
-    /// it to `s`.
+    /// it to `s`. `v: Int | String` binds the value as it is, a member of
+    /// the smaller union, and `c: Circle` an interface value's (spec 2.6,
+    /// 2.15).
     pub(crate) fn match_typed(
         &mut self,
         p: &Pattern,
@@ -51,18 +53,22 @@ impl<'a> Interp<'a> {
         out: &mut Vec<(DefId, Value<'a>)>,
     ) -> bool {
         let at = (p.span.start, p.span.end);
-        let Some(TypeTest::Member(tag)) = self.c.unions.tests.get(&at) else {
-            return false;
-        };
-        match v {
-            Value::Member(t, inner) if t == tag => {
-                if let Some(&def) = self.decl.get(&id.span.start) {
-                    out.push((def, (**inner).clone()));
+        let bound = match (self.c.unions.tests.get(&at), v) {
+            (Some(TypeTest::Member(tag)), Value::Member(t, inner)) if t == tag => (**inner).clone(),
+            (Some(TypeTest::Members(tags)), Value::Member(t, _)) if tags.contains(t) => v.clone(),
+            (Some(TypeTest::Type(ty)), _) => {
+                let ty = self.concrete(ty);
+                if !(holds(v, &ty) && self.args_fit(v, &ty)) {
+                    return false;
                 }
-                true
+                v.clone()
             }
-            _ => false,
+            _ => return false,
+        };
+        if let Some(&def) = self.decl.get(&id.span.start) {
+            out.push((def, bound));
         }
+        true
     }
 
     /// `json.decode` into an inline union (spec 2.6): the first member,
@@ -97,6 +103,7 @@ impl<'a> Interp<'a> {
         };
         Ok(Value::Bool(match test {
             TypeTest::Member(tag) => matches!(&v, Value::Member(t, _) if t == tag),
+            TypeTest::Members(tags) => matches!(&v, Value::Member(t, _) if tags.contains(t)),
             TypeTest::Type(ty) => {
                 // `s is Slot<T>` in a generic function: the call's `T`.
                 let ty = self.concrete(ty);

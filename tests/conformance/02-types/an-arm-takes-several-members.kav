@@ -1,0 +1,31 @@
+// Rule: A `match` arm may take several members of an inline union at once, `v: Int | String =>`; the name is then the smaller union.
+// Spec: 2.6
+// expect output: not a bool: 1
+// expect output: not a bool: a
+// expect output: bool true
+// expect output: Int
+
+fn show(x: Int | String | Bool) {
+    match x {
+        v: Int | String => print(`not a bool: {v}`),
+        b: Bool => print(`bool {b}`),
+    }
+}
+
+fn kind(v: Int | String) -> String {
+    match v {
+        _: Int => "Int",
+        _: String => "String",
+    }
+}
+
+fn main() {
+    show(1)
+    show("a")
+    show(true)
+    const x: Int | String | Bool = 5
+    match x {
+        v: String | Int => print(kind(v)),
+        _: Bool => print("Bool"),
+    }
+}

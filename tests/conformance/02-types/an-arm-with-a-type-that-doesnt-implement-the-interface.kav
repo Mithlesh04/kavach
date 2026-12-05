@@ -1,0 +1,28 @@
+// Rule: A `match` arm on an interface value with a type that doesn't implement the interface is a compile error, as it could never match.
+// Spec: 2.15
+// expect compile error
+
+interface Describe {
+    fn describe(self) -> String
+}
+
+type Circle: Describe {
+    radius: Float
+    fn describe(self) -> String { "circle" }
+}
+
+type Point {
+    x: Int
+}
+
+fn area(s: Describe) -> Float {
+    match s {
+        c: Circle => 3.14 * c.radius * c.radius,
+        p: Point => 0.0,                    // error: `Point` doesn't implement `Describe`, so this arm never matches
+        _ => 0.0,
+    }
+}
+
+fn main() {
+    print(area(Circle(radius: 2.0)))
+}

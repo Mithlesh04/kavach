@@ -252,9 +252,13 @@ impl Checker<'_> {
         }
     }
 
-    /// Whether an arm `s: T` takes member `m` of an inline union.
+    /// Whether an arm `s: T`, or `v: T | U`, takes member `m` of an
+    /// inline union.
     fn member_covered(&self, pats: &[&Pattern], m: &Ty) -> bool {
-        (pats.iter()).any(|p| self.unions.patterns.get(&p.span.start) == Some(m))
+        (pats.iter()).any(|p| match self.unions.patterns.get(&p.span.start) {
+            Some(Ty::Union(taken)) => taken.contains(m),
+            taken => taken == Some(m),
+        })
     }
 }
 

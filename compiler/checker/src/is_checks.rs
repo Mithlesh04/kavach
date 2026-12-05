@@ -26,40 +26,86 @@ pub(crate) struct Narrowed {
 }
 
 impl Checker<'_> {
-    /// `s: String` in a `match`: the member of that type, named `s`.
+    /// `s: String` in a `match`: the member of that type, or the members
+    /// (`v: Int | String`), named `s`; on an interface value, the type it
+    /// holds (spec 2.6, 2.15).
     pub(crate) fn bind_typed(&mut self, p: &Pattern, name: &Ident, t: &TypeExpr, ty: &Ty) {
         let want = self.lower(t, None);
         let want = self.inf.resolve(&want);
+        let at = (p.span.start, p.span.end);
         let bound = match self.union_inside(ty) {
-            Some(members) if members.contains(&want) => {
-                let tag = self.member_tag(&want);
-                let at = (p.span.start, p.span.end);
-                self.unions.facts.tests.insert(at, TypeTest::Member(tag));
-                self.unions.patterns.insert(p.span.start, want.clone());
-                want
-            }
-            Some(members) => {
-                let (code, message) = match want {
-                    Ty::Union(_) => (Code::Arguments, "an arm takes one member: write an arm for each, as `s: String => …` (spec 2.6)".to_string()),
-                    _ => (Code::TypeMismatch, format!(
-                        "`{}` is not a member of `{}` (spec 2.6)",
-                        self.show(&want),
-                        self.show(&Ty::Union(members))
-                    )),
-                };
-                self.error(t.span, code, message);
-                Ty::Error
-            }
-            None if matches!(self.inf.shallow(ty), Ty::Error) => Ty::Error,
-            None => {
-                let shown = self.show(ty);
-                self.error(p.span, Code::Check, format!("`{}: {}` matches a member of an inline union, and this value is `{shown}` (spec 2.6)", name.name, self.show(&want)));
-                Ty::Error
-            }
+            Some(_) if matches!(want, Ty::Error) => Ty::Error,
+            Some(members) => match self.members_test(&members, &want) {
+                Some(test) => {
+                    self.unions.facts.tests.insert(at, test);
+                    self.unions.patterns.insert(p.span.start, want.clone());
+                    want
+                }
+                None => {
+                    let message = self.not_a_member(&members, &want);
+                    self.error(t.span, Code::TypeMismatch, format!("{message} (spec 2.6)"));
+                    Ty::Error
+                }
+            },
+            None => match self.inf.shallow(ty) {
+                Ty::Error => Ty::Error,
+                _ if matches!(want, Ty::Error) => Ty::Error,
+                iface @ Ty::Adt(d, _) if self.res.defs[d].kind == DefKind::Interface => {
+                    if self.implements_interface(&want, &iface) {
+                        self.unions.facts.tests.insert(at, TypeTest::Type(want.clone()));
+                        want
+                    } else {
+                        let message = format!(
+                            "`{}` doesn't implement `{}`, so this arm never matches (spec 2.15)",
+                            self.show(&want),
+                            self.show(&iface)
+                        );
+                        self.error(t.span, Code::TypeMismatch, message);
+                        Ty::Error
+                    }
+                }
+                _ => {
+                    let shown = self.show(ty);
+                    self.error(p.span, Code::Check, format!("`{}: {}` matches a member of an inline union or the type an interface value holds, and this value is `{shown}` (spec 2.6)", name.name, self.show(&want)));
+                    Ty::Error
+                }
+            },
         };
         if let Some(&def) = self.decl.get(&name.span.start) {
             self.locals.insert(def, bound);
         }
+    }
+
+    /// The check that a value of inline union `members` is `want`: one
+    /// member, or several written as a union (spec 2.6). `None` when
+    /// `want` has a type that is not a member.
+    fn members_test(&mut self, members: &[Ty], want: &Ty) -> Option<TypeTest> {
+        if members.contains(want) {
+            return Some(TypeTest::Member(self.member_tag(want)));
+        }
+        let Ty::Union(wanted) = want else {
+            return None;
+        };
+        if !wanted.iter().all(|w| members.contains(w)) {
+            return None;
+        }
+        Some(TypeTest::Members(
+            wanted.iter().map(|w| self.member_tag(w)).collect(),
+        ))
+    }
+
+    /// "`Float` is not a member of `Int | String`", naming the first type
+    /// of `want` that is not one.
+    fn not_a_member(&self, members: &[Ty], want: &Ty) -> String {
+        let first = match want {
+            Ty::Union(ws) => ws.iter().find(|w| !members.contains(w)).unwrap_or(want),
+            _ => want,
+        };
+        format!(
+            "`{}` is not a member of `{}`",
+            self.show(first),
+            self.show(&Ty::Union(members.to_vec()))
+        )
     }
 
     /// The members of `ty`, an inline union or an optional one.
@@ -95,18 +141,16 @@ impl Checker<'_> {
         match &inner {
             Ty::Error | Ty::Var(_) => {}
             _ if matches!(want, Ty::Error) => {}
-            Ty::Union(members) if members.contains(&want) => {
-                let tag = self.member_tag(&want);
-                self.unions.facts.tests.insert(at, TypeTest::Member(tag));
-            }
-            Ty::Union(members) => {
-                let message = format!(
-                    "`{}` is not a member of `{}`, so this is always false (spec 2.15)",
-                    self.show(&want),
-                    self.show(&Ty::Union(members.clone()))
-                );
-                self.error(t.span, Code::TypeMismatch, message);
-            }
+            Ty::Union(members) => match self.members_test(members, &want) {
+                Some(test) => {
+                    self.unions.facts.tests.insert(at, test);
+                }
+                None => {
+                    let message = self.not_a_member(members, &want);
+                    let message = format!("{message}, so this is always false (spec 2.15)");
+                    self.error(t.span, Code::TypeMismatch, message);
+                }
+            },
             _ if interface && self.implements_interface(&want, &inner) => {
                 self.unions.facts.tests.insert(at, TypeTest::Type(want));
             }
@@ -209,14 +253,17 @@ impl Checker<'_> {
                 let Some(own) = self.locals.get(&def).cloned() else {
                     return Vec::new();
                 };
-                let then = match self
-                    .unions
-                    .facts
-                    .tests
+                let test = (self.unions.facts.tests)
                     .get(&(cond.span.start, cond.span.end))
-                {
-                    Some(TypeTest::Member(tag)) => self.unions.facts.members[*tag as usize].clone(),
-                    Some(TypeTest::Type(t)) => t.clone(),
+                    .cloned();
+                let then = match test {
+                    Some(TypeTest::Member(tag)) => self.unions.facts.members[tag as usize].clone(),
+                    Some(TypeTest::Members(tags)) => {
+                        let members = &self.unions.facts.members;
+                        let taken = tags.iter().map(|t| members[*t as usize].clone()).collect();
+                        self.union_of(taken)
+                    }
+                    Some(TypeTest::Type(t)) => t,
                     _ => return Vec::new(),
                 };
                 if changed(&id.name) && self.may_change(def) {
@@ -245,11 +292,15 @@ impl Checker<'_> {
     }
 
     /// What `own`, an inline union or an optional one, is when it isn't
-    /// `taken`: the members left.
+    /// `taken`, one member or several: the members left.
     fn members_left(&mut self, own: &Ty, taken: &Ty) -> Option<Ty> {
         let optional = matches!(self.inf.shallow(own), Ty::Optional(_));
         let members = self.union_inside(own)?;
-        let mut left: Vec<Ty> = members.into_iter().filter(|m| m != taken).collect();
+        let is_taken = |m: &Ty| match taken {
+            Ty::Union(ts) => ts.contains(m),
+            t => m == t,
+        };
+        let mut left: Vec<Ty> = members.into_iter().filter(|m| !is_taken(m)).collect();
         let t = match left.len() {
             0 => return None,
             1 => left.remove(0),

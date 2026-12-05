@@ -22,6 +22,9 @@ use std::collections::{HashMap, HashSet};
 pub enum TypeTest {
     /// An inline union's value holds the member with this tag.
     Member(u32),
+    /// An inline union's value holds one of the members with these tags,
+    /// in the order of the smaller union they make (`v: Int | String`).
+    Members(Vec<u32>),
     /// An interface value holds a value of this type.
     Type(Ty),
     /// A declared union's value is this variant.
@@ -151,7 +154,8 @@ impl Checker<'_> {
             }
             Ty::Param(_) => self.error(
                 span,
-                Code::Arguments, "a type parameter in an inline union is not built yet: declare a union with variants (spec 2.6)",
+                Code::Arguments,
+                "a type parameter can't be a member of an inline union: a member must be known while compiling (spec 2.6)\nhelp: declare a union with variants, as `type Slot<T> = Given(value: T) | Count(n: Int)`",
             ),
             t if members.contains(&t) => {}
             t => members.push(t),

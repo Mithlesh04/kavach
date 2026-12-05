@@ -231,45 +231,54 @@ impl Lowerer<'_> {
         ))
     }
 
-    /// The variant of inline union `ty` that the type test at `at` names,
-    /// with the member's type.
-    pub(crate) fn tested_member(&self, ty: Type, at: Span) -> Option<(u32, Type)> {
-        let Some(TypeTest::Member(tag)) = self.c.unions.tests.get(&(at.start, at.end)) else {
-            return None;
-        };
-        let name = &self.c.unions.names[*tag as usize];
+    /// The variant of inline union `ty` that holds the member with `tag`.
+    fn member_index(&self, ty: Type, tag: u32) -> Option<u32> {
+        let name = &self.c.unions.names[tag as usize];
         let variants = self.members_of(ty)?;
-        let i = variants.iter().position(|v| v.name == *name)?;
-        Some((i as u32, variants[i].fields[0].ty))
+        variants.iter().position(|v| v.name == *name).map(|i| i as u32)
     }
 
-    /// `x is T` (spec 2.15), `x` already lowered.
-    pub(crate) fn is_test(&mut self, x: ir::Expr, at: Span) -> Lowered<ir::Expr> {
-        let line = x.line;
-        let test = self.c.unions.tests.get(&(at.start, at.end)).cloned();
-        let tmp = self.new_local(x.ty);
-        let value = self.local_expr(tmp, line);
-        let (value, optional) = match self.shapes.shape(x.ty).cloned() {
-            Some(Shape::Optional(inner)) => (expr(K::Unwrap(Box::new(value)), inner, line), true),
-            _ => (value, false),
-        };
-        let found = match test {
-            Some(TypeTest::Member(_)) => {
-                let (i, _) = self
-                    .tested_member(value.ty, at)
+    /// Whether `value` passes type check `test`: an inline union's
+    /// member, or one of several, a declared union's variant, or the type
+    /// an interface value holds (spec 2.6, 2.15). `value` is read once per
+    /// member, so it is a plain read.
+    pub(crate) fn type_cond(
+        &mut self,
+        value: ir::Expr,
+        test: &TypeTest,
+        at: Span,
+    ) -> Lowered<ir::Expr> {
+        let line = value.line;
+        let has = |value: ir::Expr, i: u32| expr(K::HasVariant(Box::new(value), i), Type::Bool, line);
+        Ok(match test {
+            TypeTest::Member(tag) => {
+                let i = (self.member_index(value.ty, *tag))
                     .ok_or_else(|| self.unsupported("this type check", at))?;
-                expr(K::HasVariant(Box::new(value), i), Type::Bool, line)
+                has(value, i)
             }
-            Some(TypeTest::Variant(name)) => {
+            TypeTest::Members(tags) => {
+                let mut found: Option<ir::Expr> = None;
+                for tag in tags {
+                    let i = (self.member_index(value.ty, *tag))
+                        .ok_or_else(|| self.unsupported("this type check", at))?;
+                    let one = has(value.clone(), i);
+                    found = Some(match found {
+                        Some(f) => expr(K::Or(Box::new(f), Box::new(one)), Type::Bool, line),
+                        None => one,
+                    });
+                }
+                found.ok_or_else(|| self.unsupported("this type check", at))?
+            }
+            TypeTest::Variant(name) => {
                 let Some(Shape::Union { variants, .. }) = self.shapes.shape(value.ty) else {
                     return Err(self.unsupported("this type check", at));
                 };
-                let i = (variants.iter().position(|v| v.name == name))
+                let i = (variants.iter().position(|v| v.name == *name))
                     .ok_or_else(|| self.unsupported("this variant", at))?;
-                expr(K::HasVariant(Box::new(value), i as u32), Type::Bool, line)
+                has(value, i as u32)
             }
-            Some(TypeTest::Type(t)) => {
-                let t = self.kir_type(&t, at)?;
+            TypeTest::Type(t) => {
+                let t = self.kir_type(t, at)?;
                 let code = expr(K::GetField(Box::new(value), 1), Type::I64, line);
                 let want = expr(K::Int(ir::type_code(t) as i128), Type::I64, line);
                 expr(
@@ -278,9 +287,53 @@ impl Lowerer<'_> {
                     line,
                 )
             }
-            Some(TypeTest::Always(b)) => expr(K::Bool(b), Type::Bool, line),
-            None => return Err(self.unsupported("this type check", at)),
+            TypeTest::Always(b) => expr(K::Bool(*b), Type::Bool, line),
+        })
+    }
+
+    /// The value a type pattern names once `value` passed `test`: the
+    /// member read out, the smaller union (`v: Int | String`), or an
+    /// interface value's concrete value (spec 2.6, 2.15).
+    pub(crate) fn type_bound(
+        &mut self,
+        value: ir::Expr,
+        test: &TypeTest,
+        at: Span,
+    ) -> Lowered<ir::Expr> {
+        match test {
+            TypeTest::Member(tag) => {
+                let variants = self.members_of(value.ty).unwrap_or_default();
+                let i = (self.member_index(value.ty, *tag))
+                    .ok_or_else(|| self.unsupported("this pattern", at))?;
+                let ty = variants[i as usize].fields[0].ty;
+                Ok(self.read_member(value, ty))
+            }
+            TypeTest::Members(tags) => {
+                let members = &self.c.unions.members;
+                let taken = tags.iter().map(|t| members[*t as usize].clone()).collect();
+                let want = self.kir_type(&Ty::Union(taken), at)?;
+                self.make_member(value, want)
+            }
+            TypeTest::Type(t) => {
+                let ty = self.kir_type(t, at)?;
+                Ok(self.read_member(value, ty))
+            }
+            _ => Err(self.unsupported("this pattern", at)),
+        }
+    }
+
+    /// `x is T` (spec 2.15), `x` already lowered.
+    pub(crate) fn is_test(&mut self, x: ir::Expr, at: Span) -> Lowered<ir::Expr> {
+        let line = x.line;
+        let test = (self.c.unions.tests.get(&(at.start, at.end)).cloned())
+            .ok_or_else(|| self.unsupported("this type check", at))?;
+        let tmp = self.new_local(x.ty);
+        let value = self.local_expr(tmp, line);
+        let (value, optional) = match self.shapes.shape(x.ty).cloned() {
+            Some(Shape::Optional(inner)) => (expr(K::Unwrap(Box::new(value)), inner, line), true),
+            _ => (value, false),
         };
+        let found = self.type_cond(value, &test, at)?;
         let found = match optional {
             true => {
                 let some = expr(

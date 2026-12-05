@@ -1,0 +1,9 @@
+// Rule: An inline union that holds itself through an alias is a compile error whose help line says to declare a union with variants.
+// Spec: 2.6
+// expect compile error
+
+type Tree = Int | [Tree]                    // error: help: declare a union with variants
+
+fn main() {
+    print(1)
+}
