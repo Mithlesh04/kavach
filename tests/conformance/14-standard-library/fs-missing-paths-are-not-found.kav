@@ -21,7 +21,7 @@ fn main() uses Fs, Console {
     }
     const _info = fs.info(path) catch e => {
         print(e)
-        FileInfo(kind: FileKind.File, size: 0, modified_ms: 0, read_only: false, permissions: 0)
+        FileInfo(kind: FileKind.File, size: 0, modified_ms: 0, read_only: false, permissions: 0, owner: none, group: none)
     }
     fs.remove(path) catch e => print(e)
     fs.copy(path, "kavach-t-copy.txt") catch e => print(e)
