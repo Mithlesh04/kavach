@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Hooks (spec 3.11): a `hook fn` is called only in straight-line code,
-//! never as a function value; `site_id()` only in a hook's own body. Each
-//! place a hook is called gets a number, 1, 2, 3 and on, in the order
-//! written, which the interpreter and KIR give the hook as its id.
+//! Hooks (spec 3.11): a `hook fn` is called only in straight-line code
+//! that runs every time, never as a function value; `site_id()` only in a
+//! hook's own body. A top-level function that calls a hook is one too,
+//! and [`mark`] marks it so. Each place a hook is called gets a number,
+//! 1, 2, 3 and on, in the order written, which the interpreter and KIR
+//! give the hook as its id.
 
 use crate::checker::Checker;
 use kavach_ast::Code;
@@ -46,45 +48,139 @@ const OUTSIDE: Under = Some((
     "in a contract, an `example` or a default",
     "call it in the function's body",
 ));
+const RETURNED: Under = Some((
+    "after an early `return`, `try` or `fail`",
+    "call it before the first `return`, `try` or `fail`, so it runs every time the function does",
+));
+const SHORT: Under = Some((
+    "on the right of `and`, `or` or `??`",
+    "call it before, keep its value in a `const`, and use that on the right",
+));
+const CATCH: Under = Some((
+    "inside a `catch` handler",
+    "call it before the `catch`, and use its value in the handler",
+));
+
+/// Marks each function [`Checker::check_hooks`] found to be a hook, by its
+/// name's start, so the interpreter and KIR give it an id (spec 3.11).
+pub(crate) fn mark(file: &mut File, found: &HashSet<u32>) {
+    for item in &mut file.items {
+        if let ItemKind::Fn(f) = &mut item.kind
+            && found.contains(&f.name.span.start)
+        {
+            f.is_hook = true;
+        }
+    }
+}
 
 impl Checker<'_> {
     /// Checks every call of a hook and of `site_id()`, and gives each
-    /// place a hook is called its number, by the call's span.
-    pub(crate) fn check_hooks(&mut self, file: &File) -> HashMap<(u32, u32), i64> {
-        let hooks: HashSet<DefId> = (file.items.iter())
-            .filter_map(|i| match &i.kind {
-                ItemKind::Fn(f) if f.is_hook => self.decl.get(&f.name.span.start).copied(),
-                _ => None,
-            })
-            .collect();
+    /// place a hook is called its number, by the call's span. Also gives
+    /// the functions found to be hooks because they call one, by their
+    /// name's start.
+    pub(crate) fn check_hooks(&mut self, file: &File) -> (HashMap<(u32, u32), i64>, HashSet<u32>) {
+        let marked = (file.items.iter()).any(|i| matches!(&i.kind, ItemKind::Fn(f) if f.is_hook));
         let site_id =
             (self.res.defs.iter()).position(|d| d.kind == DefKind::Builtin && d.name == "site_id");
-        if hooks.is_empty() && !site_id.is_some_and(|s| self.res.uses.values().any(|d| *d == s)) {
-            return HashMap::new();
+        if !marked && !site_id.is_some_and(|s| self.res.uses.values().any(|d| *d == s)) {
+            return Default::default();
         }
+        let mut file = file.clone();
+        let hooks = self.find_hooks(&mut file);
+        let found = (file.items.iter())
+            .filter_map(|i| match &i.kind {
+                ItemKind::Fn(f) if !f.is_hook => Some(f.name.span.start),
+                _ => None,
+            })
+            .filter(|start| (self.decl.get(start)).is_some_and(|d| hooks.contains_key(d)))
+            .collect();
         let mut walk = Walk {
             c: self,
             hooks,
             under: None,
             in_hook: false,
+            returned: false,
             sites: Vec::new(),
         };
-        for item in &mut file.clone().items {
+        for item in &mut file.items {
             walk.item(item);
         }
         let mut sites = walk.sites;
         sites.sort();
         sites.dedup();
-        (sites.into_iter().zip(1..)).collect()
+        ((sites.into_iter().zip(1..)).collect(), found)
+    }
+
+    /// The hooks: each marked one, with no reason, and each top-level
+    /// function but `main` that calls a hook, with the name of the hook
+    /// it calls (spec 3.11).
+    fn find_hooks(&self, file: &mut File) -> HashMap<DefId, Option<String>> {
+        let mut hooks = HashMap::new();
+        let mut callers = Vec::new();
+        for item in &mut file.items {
+            let ItemKind::Fn(f) = &mut item.kind else {
+                continue;
+            };
+            let Some(&def) = self.decl.get(&f.name.span.start) else {
+                continue;
+            };
+            if f.is_hook {
+                hooks.insert(def, None);
+            } else if f.name.name != "main"
+                && let Some(body) = &mut f.body
+            {
+                let mut calls = Calls {
+                    uses: &self.res.uses,
+                    found: Vec::new(),
+                };
+                walk_block(&mut calls, body);
+                callers.push((def, calls.found));
+            }
+        }
+        let mut added = true;
+        while added {
+            added = false;
+            for (def, calls) in &callers {
+                if hooks.contains_key(def) {
+                    continue;
+                }
+                if let Some((_, name)) = calls.iter().find(|(d, _)| hooks.contains_key(d)) {
+                    hooks.insert(*def, Some(name.clone()));
+                    added = true;
+                }
+            }
+        }
+        hooks
+    }
+}
+
+/// The functions a body calls by name, with the names.
+struct Calls<'u> {
+    uses: &'u HashMap<u32, DefId>,
+    found: Vec<(DefId, String)>,
+}
+
+impl VisitMut for Calls<'_> {
+    fn expr(&mut self, e: &mut Expr) {
+        if let ExprKind::Call { callee, .. } = &e.kind
+            && let ExprKind::Name(id) = &callee.kind
+            && let Some(&def) = self.uses.get(&id.span.start)
+        {
+            self.found.push((def, id.name.clone()));
+        }
+        walk_expr(self, e);
     }
 }
 
 struct Walk<'c, 'r> {
     c: &'c mut Checker<'r>,
-    hooks: HashSet<DefId>,
+    /// Each hook, with the hook it calls when it isn't marked.
+    hooks: HashMap<DefId, Option<String>>,
     under: Under,
     /// In a hook's own body, not inside a lambda or `spawn` in it.
     in_hook: bool,
+    /// Past a `return`, `try` or `fail` of the function being walked.
+    returned: bool,
     sites: Vec<(u32, u32)>,
 }
 
@@ -112,7 +208,13 @@ impl Walk<'_, '_> {
             }
             // A type's field defaults and invariants.
             ItemKind::Type(_) => self.within(OUTSIDE, false, |w| walk_item(w, item)),
-            _ => walk_item(self, item),
+            // Top-level statements run one after another, as a body does.
+            ItemKind::Stmt(_) => walk_item(self, item),
+            _ => {
+                let outer = std::mem::take(&mut self.returned);
+                walk_item(self, item);
+                self.returned = outer;
+            }
         }
     }
 
@@ -122,7 +224,10 @@ impl Walk<'_, '_> {
         let body = f.body.take();
         self.within(OUTSIDE, false, |w| walk_fn(w, f));
         if let Some(mut b) = body {
-            self.within(None, f.is_hook, |w| walk_block(w, &mut b));
+            let is_hook = (self.c.decl.get(&f.name.span.start)).is_some_and(|d| self.hooks.contains_key(d));
+            let outer = std::mem::take(&mut self.returned);
+            self.within(None, is_hook, |w| walk_block(w, &mut b));
+            self.returned = outer;
             f.body = Some(b);
         }
     }
@@ -136,7 +241,20 @@ impl Walk<'_, '_> {
     }
 
     fn is_hook(&self, id: &Ident) -> bool {
-        (self.c.res.uses.get(&id.span.start)).is_some_and(|d| self.hooks.contains(d))
+        (self.c.res.uses.get(&id.span.start)).is_some_and(|d| self.hooks.contains_key(d))
+    }
+
+    /// Why a function that isn't marked is a hook: the hook it calls.
+    fn reason(&self, id: &Ident) -> Option<&String> {
+        let def = self.c.res.uses.get(&id.span.start)?;
+        self.hooks.get(def)?.as_ref()
+    }
+
+    /// Walks a lambda or `spawn`, whose `return` leaves only itself.
+    fn apart(&mut self, under: Under, walk: impl FnOnce(&mut Self)) {
+        let outer = std::mem::take(&mut self.returned);
+        self.within(under, false, walk);
+        self.returned = outer;
     }
 
     fn is_site_id(&self, id: &Ident) -> bool {
@@ -154,11 +272,16 @@ impl VisitMut for Walk<'_, '_> {
         match &mut e.kind {
             ExprKind::Call { callee, args, .. } => match &callee.kind {
                 ExprKind::Name(id) if self.is_hook(id) => {
-                    match self.under {
-                        Some((place, help)) => self.c.error(id.span, Code::WrongPlace, format!("`{}` is a hook, so it can't be called {place}: a hook's call runs every time the code around it runs (spec 3.11)\nhelp: {help}", id.name)),
+                    args.iter_mut().for_each(|a| self.expr(&mut a.value));
+                    let under = self.under.or(if self.returned { RETURNED } else { None });
+                    match under {
+                        Some((place, help)) => {
+                            let why = (self.reason(id)).map(|h| format!("`{}` calls the hook `{h}`, so it is one too; ", id.name));
+                            let why = why.unwrap_or_default();
+                            self.c.error(id.span, Code::WrongPlace, format!("`{}` is a hook, so it can't be called {place}: a hook's call runs every time the code around it runs (spec 3.11)\nhelp: {why}{help}", id.name));
+                        }
                         None => self.sites.push((span.start, span.end)),
                     }
-                    args.iter_mut().for_each(|a| self.expr(&mut a.value));
                 }
                 ExprKind::Name(id) if self.is_site_id(id) && !in_hook => {
                     self.c.error(id.span, Code::WrongPlace, "`site_id()` is only for a hook's own body (spec 3.11)\nhelp: mark the function `hook fn`; for a lambda inside a hook, keep the id in a `const` first");
@@ -200,10 +323,28 @@ impl VisitMut for Walk<'_, '_> {
                     }
                 });
             }
-            ExprKind::Lambda { .. } | ExprKind::DotLambda(_) => {
-                self.within(LAMBDA, false, |w| walk_expr(w, e))
+            ExprKind::Binary(BinaryOp::And | BinaryOp::Or | BinaryOp::Default, left, right) => {
+                self.expr(left);
+                self.within(SHORT, in_hook, |w| w.expr(right));
             }
-            ExprKind::Spawn(..) => self.within(SPAWN, false, |w| walk_expr(w, e)),
+            ExprKind::Catch { expr, handler, .. } => {
+                self.expr(expr);
+                self.within(CATCH, in_hook, |w| w.expr(handler));
+            }
+            // Each can leave the function, so a hook after it may not run.
+            ExprKind::Return(_) | ExprKind::Fail(_) => {
+                walk_expr(self, e);
+                self.returned = true;
+            }
+            ExprKind::Try { expr, context } => {
+                self.expr(expr);
+                self.returned = true;
+                context.iter_mut().for_each(|c| self.expr(c));
+            }
+            ExprKind::Lambda { .. } | ExprKind::DotLambda(_) => {
+                self.apart(LAMBDA, |w| walk_expr(w, e))
+            }
+            ExprKind::Spawn(..) => self.apart(SPAWN, |w| walk_expr(w, e)),
             _ => walk_expr(self, e),
         }
     }

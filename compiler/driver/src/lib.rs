@@ -327,7 +327,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
     resolution.errors.extend(twice);
     project::unqualify(&mut parsed.file, &resolution);
     clock.lap("resolve");
-    let mut checked = kavach_checker::check(&parsed.file, &resolution, options.checker());
+    let mut checked = kavach_checker::check(&mut parsed.file, &resolution, options.checker());
     clock.lap("check");
     // A script's constants that use a capability are its statements (1.13).
     resolution

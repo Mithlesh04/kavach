@@ -137,7 +137,7 @@ Conformance tests for spec chapter [3. Functions](../../../docs/spec/03-function
 | 3.10 | [a-changed-places-keys-are-worked-out-once.kav](a-changed-places-keys-are-worked-out-once.kav) | `place op= value` and a method that changes a place work out the place's keys once, before the value or arguments. | runs |
 | 3.10, 3.9 | [an-inout-arguments-keys-are-worked-out-once.kav](an-inout-arguments-keys-are-worked-out-once.kav) | An `inout` argument's keys are worked out once, with the call's other arguments, as written, and its value goes back to the place they named. | runs |
 | 3.4 | [uses-nothing-in-a-function-type.kav](uses-nothing-in-a-function-type.kav) | `uses ()` in a function type lists nothing: its function values may use no capability, not even the package's defaults. | compile error |
-| 3.11 | [a-hook-call-keeps-its-id-each-run.kav](a-hook-call-keeps-its-id-each-run.kav) | Each place a hook is called gets an id, numbered in the order written, and it is the same every time that code runs. | runs |
+| 3.11 | [a-hook-call-keeps-its-id-each-run.kav](a-hook-call-keeps-its-id-each-run.kav) | Each place a hook is called gets an id, numbered in the order written, not the order run, and the same program gives the same ids on every run. | runs |
 | 3.11 | [two-hook-calls-get-two-ids.kav](two-hook-calls-get-two-ids.kav) | Two places that call the same hook get two different ids. | runs |
 | 3.11 | [a-hook-in-a-hook-combines-the-ids.kav](a-hook-in-a-hook-combines-the-ids.kav) | A hook called from a hook whose id is `outer` has the id `outer * 1_000_003 + n`, so each place the outer hook is called gives it a different id. | runs |
 | 3.11 | [a-hook-may-be-called-in-an-ifs-condition.kav](a-hook-may-be-called-in-an-ifs-condition.kav) | An `if`'s condition, a `match`'s value and a `for`'s list run once each, so a hook may be called there. | runs |
@@ -147,6 +147,11 @@ Conformance tests for spec chapter [3. Functions](../../../docs/spec/03-function
 | 3.11 | [a-hook-cant-be-called-in-a-match-arm.kav](a-hook-cant-be-called-in-a-match-arm.kav) | A hook can't be called inside a `match` arm. | compile error |
 | 3.11 | [a-hook-isnt-a-function-value.kav](a-hook-isnt-a-function-value.kav) | A hook isn't a function value. | compile error |
 | 3.11 | [site-id-is-only-for-a-hooks-body.kav](site-id-is-only-for-a-hooks-body.kav) | `site_id()` may be called only in a hook's own body. | compile error |
+| 3.11 | [a-hook-cant-be-called-after-an-early-return.kav](a-hook-cant-be-called-after-an-early-return.kav) | A hook can't be called after an early `return`, `try` or `fail` in the same function. | compile error |
+| 3.11 | [a-hook-cant-be-called-on-the-right-of-and-or.kav](a-hook-cant-be-called-on-the-right-of-and-or.kav) | A hook can't be called on the right of `and`, `or` or `??`. | compile error |
+| 3.11 | [a-hook-cant-be-called-in-a-catch-handler.kav](a-hook-cant-be-called-in-a-catch-handler.kav) | A hook can't be called inside a `catch` handler. | compile error |
+| 3.11 | [a-function-that-calls-a-hook-is-a-hook.kav](a-function-that-calls-a-hook-is-a-hook.kav) | A function that calls a hook is a hook too, without the `hook` mark, so its own calls follow the rules of hooks. | compile error |
+| 3.11 | [a-hooks-caller-gets-an-id-at-each-place.kav](a-hooks-caller-gets-an-id-at-each-place.kav) | A function that calls a hook gets an id at each place it is called, so the hook it calls gets a different id for each. | runs |
 | 3.12 | [provide-gives-a-value-to-the-calls-in-its-block.kav](provide-gives-a-value-to-the-calls-in-its-block.kav) | `provide T = value { … }` gives the value to every function its block calls, however deep, which reads it with `T.current()`; the expression's value is the block's. | runs |
 | 3.12 | [current-gives-none-when-nothing-provides.kav](current-gives-none-when-nothing-provides.kav) | `T.current()` gives a `T?`, `none` when nothing around the call provides a `T`. | runs |
 | 3.12 | [an-inner-provide-hides-the-outer-one.kav](an-inner-provide-hides-the-outer-one.kav) | An inner `provide` of the same type hides the outer one until it ends; other types are not affected. | runs |

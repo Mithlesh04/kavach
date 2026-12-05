@@ -9,9 +9,9 @@ use kavach_checker::{Options, check};
 
 /// All errors from parsing, resolving and checking `src`, as "line: message".
 fn errors(src: &str) -> Vec<String> {
-    let parsed = kavach_parser::parse(src);
+    let mut parsed = kavach_parser::parse(src);
     let resolved = kavach_resolver::resolve(&parsed.file);
-    let checked = check(&parsed.file, &resolved, Options::default());
+    let checked = check(&mut parsed.file, &resolved, Options::default());
     let line = |start: u32| src[..start as usize].matches('\n').count() + 1;
     let syntax = parsed.errors.iter().map(|e| (e.span.start, &e.message));
     let later = resolved
@@ -282,17 +282,17 @@ fn match_must_cover_every_case() {
 #[test]
 fn unsafe_is_allowed_when_the_package_opts_in() {
     let src = "fn main() {\n  unsafe {\n    const p = alloc(8)\n  }\n}";
-    let parsed = kavach_parser::parse(src);
+    let mut parsed = kavach_parser::parse(src);
     let resolved = kavach_resolver::resolve(&parsed.file);
     assert_eq!(
-        check(&parsed.file, &resolved, Options::default())
+        check(&mut parsed.file, &resolved, Options::default())
             .errors
             .len(),
         1
     );
     assert!(
         check(
-            &parsed.file,
+            &mut parsed.file,
             &resolved,
             Options {
                 allow_unsafe: true,

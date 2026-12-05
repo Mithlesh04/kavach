@@ -9,9 +9,9 @@ use kavach_checker::{Options, check};
 
 /// The checker's warnings for `src`, as "line: start of the message".
 fn warnings(src: &str) -> Vec<String> {
-    let parsed = kavach_parser::parse(src);
+    let mut parsed = kavach_parser::parse(src);
     let resolved = kavach_resolver::resolve(&parsed.file);
-    let checked = check(&parsed.file, &resolved, Options::default());
+    let checked = check(&mut parsed.file, &resolved, Options::default());
     assert!(checked.errors.is_empty(), "{:?}", checked.errors);
     let line = |start: u32| src[..start as usize].matches('\n').count() + 1;
     checked
@@ -128,9 +128,9 @@ fn changes_to_a_copy_inside_a_lambda_or_task() {
 #[test]
 fn a_repeated_record_arm_is_named_as_a_record() {
     let src = "type P {\n  x: Int\n}\nfn f(p: P) -> Int {\n  match p {\n    P(x) => x\n    P(x) => x + 1\n  }\n}";
-    let parsed = kavach_parser::parse(src);
+    let mut parsed = kavach_parser::parse(src);
     let resolved = kavach_resolver::resolve(&parsed.file);
-    let checked = check(&parsed.file, &resolved, Options::default());
+    let checked = check(&mut parsed.file, &resolved, Options::default());
     let messages: Vec<&str> = checked
         .warnings
         .iter()
@@ -162,9 +162,9 @@ fn an_is_check_known_while_compiling_names_the_value() {
         ),
     ];
     for (src, want) in cases {
-        let parsed = kavach_parser::parse(src);
+        let mut parsed = kavach_parser::parse(src);
         let resolved = kavach_resolver::resolve(&parsed.file);
-        let checked = check(&parsed.file, &resolved, Options::default());
+        let checked = check(&mut parsed.file, &resolved, Options::default());
         let messages: Vec<&str> = (checked.warnings.iter())
             .map(|w| w.message.as_str())
             .collect();

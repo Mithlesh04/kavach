@@ -307,8 +307,9 @@ pub fn builtin_methods(t: &Ty, resolution: &Resolution) -> Vec<&'static str> {
         .collect()
 }
 
-/// Type-checks one parsed and resolved file.
-pub fn check(file: &File, resolution: &Resolution, options: Options) -> Checked {
+/// Type-checks one parsed and resolved file, and marks each function
+/// found to be a hook because it calls one (spec 3.11).
+pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Checked {
     let mut checker = checker::Checker::new(resolution, options);
     checker.collect(file);
     checker.written_bounds_now();
@@ -337,7 +338,8 @@ pub fn check(file: &File, resolution: &Resolution, options: Options) -> Checked 
     checker.check_deprecated(file);
     checker.check_unwraps(file);
     checker.check_secrets_later();
-    let hook_sites = checker.check_hooks(file);
+    let (hook_sites, found_hooks) = checker.check_hooks(file);
+    hooks::mark(file, &found_hooks);
     let models = checker.ai_models(file);
     let agent_settings = checker.agent_settings(file);
     let param_literals = (checker.literals.iter())

@@ -322,6 +322,33 @@ fn render(big: Bool) -> [String] {
 
 - `hook` goes before `fn`, after `pub`: `pub hook fn use_state<T>(first: T) -> Shared<T>`. It is a keyword only there (1.6). Only a top-level function can be a hook, and `main` can't be one, as nothing in the program calls it.
 - **Where a hook is called.** Any function, test or top-level code may call a hook in its own straight-line code. A call inside an `if` or `if let` branch, a `match` arm, a `for` or `while` loop (a `while`'s condition too), a lambda or a `spawn` is a compile error, with a help line that says where to call it instead. An `if`'s condition, a `match`'s value and a `for`'s list run once each, so a hook may be called there. A contract, an `example` and a parameter's default can't call a hook either: call it in the body.
+- **Calls that run only sometimes, without `if`.** Three more places are compile errors, as a call there may be skipped: after an early `return`, `try` or `fail` in the same function (each can leave the function before the call), on the right of `and`, `or` or `??`, and inside a `catch` handler.
+
+```kavach
+fn render(name: String?) -> String {
+    const shown = name ?? use_label("anonymous")   // error: on the right of `??`
+    const title = use_label("title")               // fine: before any `return`
+    if shown == "" {
+        return title
+    }
+    use_label(shown)                               // error: after an early `return`
+}
+```
+
+- **A function that calls a hook is a hook.** It needs no `hook` mark: calling one makes it a hook, so its own callers follow these rules and it gets an id at each place it is called, as a marked hook does. `main` and methods are the exceptions: `main` isn't a hook (nothing calls it), and a method that calls a hook isn't one.
+
+```kavach
+fn header() -> String {                   // calls a hook, so it is one
+    use_label("title")
+}
+
+fn main() {
+    for n in 0..2 {
+        print(header())                   // error: `header` is a hook, so it can't be called inside a loop
+    }
+}
+```
+
 - **A hook isn't a function value.** `const f = use_label` is a compile error, as for a function with `inout` parameters (3.9), since a value could be called in a loop.
 - **`site_id()`** gives the id of the call running the hook, an `Int`. It is a prelude function (10.2) that only a hook's own body may call, not a lambda or `spawn` inside it. To use the id in a lambda, keep it in a `const` first.
 - **The ids.** The compiler numbers the places where hooks are called, 1, 2, 3 and on, in the order they are written in the program. A hook called from code that isn't a hook has its call's number as its id. A hook called from another hook, whose id is `outer`, has `outer * 1_000_003 + n`, where `n` is its call's number, wrapping as `wrapping_mul` and `wrapping_add` do (5.6). So a hook inside a hook has a different id for each place the outer hook is called from. The same program gives the same ids on every run, in the interpreter and in native code.
@@ -398,10 +425,8 @@ fn main() {
 ## Open questions
 
 - **For a maintainer's review: the order of 3.10.** Left to right as written was chosen under the standing rule to take the recommended option, as Java, C#, JavaScript and Go do. In particular, `place = value` works out the place's keys before the value, while a tuple assignment (1.14) keeps its right side first, as Python does for both.
-- **Hook calls that run only sometimes, without `if` (3.11).** A hook call after an early `return`, on the right of `and`, `or` or `??`, or in a `catch` handler may be skipped, and this isn't refused. Each place keeps its own id, so a skipped call doesn't change the others' ids, as it would with React's call order.
-- **A function that calls a hook, called in a loop (3.11).** A function that isn't a hook may call one, and may itself be called in a loop: each round then gives the hook the same id. React asks such a function to be a hook too. Should calling a hook make a function one, or need it marked?
 - **Hook ids after an edit (3.11).** Ids follow the order of the calls, so an added call changes the ids of the calls after it, and state kept by id doesn't reliably survive `--hot` (10.5).
-- **Hooks left out (3.11):** methods that are hooks, and a key for a hook called once per item, as Compose has.
+- **Hooks left out (3.11):** methods that are hooks (a method that calls a hook isn't one, so it may still be called in a loop); a hook call in the arguments of a `?.` call, which is skipped when the value is `none`; and a key for a hook called once per item, as Compose has. A maintainer chose its form, `use_label(name, key: k)` (2026-12-06); what a key may be and how it joins the id are not yet written.
 - **Provided values left out (3.12):** a type with type parameters (`provide Slot<Int> = …`); a type named through its module (`provide ui.Theme`, `ui.Theme.current()`), which needs `use ui.{Theme}` first; a clause that makes a missing value a compile error, which every function between the block and the read would have to carry.
 - **Agents and provided values (3.12).** Whether the handlers of an agent started inside a `provide` block (8.3) see its values is not decided.
 
