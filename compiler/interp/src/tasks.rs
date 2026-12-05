@@ -442,8 +442,9 @@ impl<'a> Interp<'a> {
             }
             self.flush();
             // Its error's text is kept now, for a stop's hooks.
+            let quiet = &handle.unread.cancelled;
             if let Err(Flow::Fail(e)) = &result
-                && !handle.unread.cancelled.load(std::sync::atomic::Ordering::Relaxed)
+                && !quiet.load(std::sync::atomic::Ordering::Relaxed)
             {
                 crate::task_errors::note_failed(&handle.unread, e);
             }
