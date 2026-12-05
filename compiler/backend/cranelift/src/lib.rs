@@ -167,7 +167,14 @@ fn run_here(program: &Program) -> Result<i32, String> {
     let code = module.get_finalized_function(entry);
     clock.lap("codegen");
     let main = &program.functions[program.entry as usize];
-    Ok(runtime::run_entry(code, main.fails))
+    // The one `unsafe` in this crate (decision 0178).
+    #[allow(unsafe_code)]
+    // SAFETY: `code` is `program`'s entry function, just compiled and
+    // finalized by `module`, which never frees it; its signature is
+    // `fn() -> i64` exactly when `main.fails` (`codegen`). `start` ran at
+    // the top, and `run_with_args` gave this thread `STACK_SIZE` bytes.
+    let code = unsafe { runtime::run_entry(code, main.fails) };
+    Ok(code)
 }
 
 /// The kind of machine this compiler runs on, as a code generation

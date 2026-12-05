@@ -190,15 +190,16 @@ pub fn start(path: &str, shapes: impl Into<Vec<kavach_kir::Shape>>) {
 /// process directly with 101 (spec 5.8).
 ///
 /// `fails` says whether the entry function returns an error pointer.
+/// Only the backends call it (decision 0178).
 ///
-/// For the backends only: `entry` must point to a program's entry
-/// function, compiled by Kavach's code generator as `fn()`, or as
-/// `fn() -> i64` when `fails`, whose code lives as long as the program,
-/// with `start` called first. It is called as it is: any other pointer is
-/// undefined behaviour. This is a safe function only because `unsafe` is
-/// not allowed in `compiler/backend/cranelift`, its caller (AGENTS.md
-/// section 8); making it `unsafe` there needs a decision record.
-pub fn run_entry(entry: *const u8, fails: bool) -> i32 {
+/// # Safety
+/// `entry` points to a program's entry function, compiled by Kavach's
+/// code generator as `fn()`, or as `fn() -> i64` when `fails`, whose code
+/// lives as long as the program; `start` was called first with that
+/// program's path and shapes; and this thread's stack is `STACK_SIZE`
+/// bytes. The pointer is called as it is: any other is undefined
+/// behaviour.
+pub unsafe fn run_entry(entry: *const u8, fails: bool) -> i32 {
     rt::set_stack_limit(STACK_SIZE);
     rt_coroutines::make_host();
     let check_leaks = std::env::var_os("KAVACH_CHECK_LEAKS").is_some();
@@ -328,7 +329,10 @@ pub unsafe extern "C-unwind" fn kv_main(
     let entry = entry as usize;
     let run = std::thread::Builder::new()
         .stack_size(STACK_SIZE)
-        .spawn(move || run_entry(entry as *const u8, fails != 0));
+        // SAFETY: `entry` is the program's entry function, as this
+        // function's caller promised, compiled into the executable;
+        // `start` ran above, and this thread has `STACK_SIZE` bytes.
+        .spawn(move || unsafe { run_entry(entry as *const u8, fails != 0) });
     match run.map(|t| t.join()) {
         Ok(Ok(code)) => code,
         _ => {
