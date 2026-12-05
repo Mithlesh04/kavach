@@ -55,7 +55,8 @@ crate::rt_data::entry!(kv_rt_clipboard, |op, a, b, c, code, _line| {
         // `a` and `b` are the size, `c` the pixels (owned).
         RtOp::ClipWriteImage => {
             let fit = |v: i64| usize::try_from(v).unwrap_or(0);
-            let done = crate::rt_bytes::with_bytes(c, |px| clipboard::write_image(fit(a), fit(b), px));
+            let done =
+                crate::rt_bytes::with_bytes(c, |px| clipboard::write_image(fit(a), fit(b), px));
             release(c);
             done.map_or_else(fail, |()| 0)
         }

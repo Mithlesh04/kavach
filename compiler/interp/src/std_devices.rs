@@ -109,7 +109,11 @@ impl<'a> Interp<'a> {
                 let kept = picture.map_or(-1, |(width, height, rgba)| {
                     let fit = |v: usize| u32::try_from(v).unwrap_or(0);
                     let (width, height) = (fit(width), fit(height));
-                    kavach_runtime_image::keep(kavach_runtime_image::Image { width, height, rgba })
+                    kavach_runtime_image::keep(kavach_runtime_image::Image {
+                        width,
+                        height,
+                        rgba,
+                    })
                 });
                 Value::Int(i128::from(kept), Prim::Int)
             }),

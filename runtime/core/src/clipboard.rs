@@ -82,7 +82,10 @@ pub fn read_image() -> Result<Option<Picture>, ClipError> {
 #[cfg(feature = "devices")]
 pub fn write_image(width: usize, height: usize, rgba: &[u8]) -> Result<(), ClipError> {
     if Some(rgba.len()) != width.checked_mul(height).and_then(|n| n.checked_mul(4)) {
-        let why = format!("{width} × {height} pixels take 4 bytes each, not {} in all", rgba.len());
+        let why = format!(
+            "{width} × {height} pixels take 4 bytes each, not {} in all",
+            rgba.len()
+        );
         return Err(ClipError::Unavailable(why));
     }
     let img = arboard::ImageData {
