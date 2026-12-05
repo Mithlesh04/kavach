@@ -65,6 +65,7 @@ const order: Json = {
 | `json.parse(text, comments: true) ! JsonError` | The same, also taking `//` and `/* */` comments and a trailing comma in arrays and objects (JSONC, as configuration files are written) |
 | `json.decode<T>(text) ! JsonError` | A `T` read straight from `text`, with no `Json` in between |
 | `json.decode_value<T>(j) ! JsonError` | A `T` read from the `Json` value `j` |
+| `json.decode_fields<T>(names, values) ! JsonError` | A record `T` read from its fields' names and `Json` values, such as a database row's columns: field `names[i]` from `values[i]` (below) |
 | `json.items<T>(source) -> Stream<T> ! JsonError` | The items of the JSON array in `source`, a `Stream<Bytes>`, read one at a time (below) |
 | `json.decode<T>(text, unknown: JsonUnknown.Ignore)` | The same, skipping fields `T` doesn't have (`decode_value` takes it too) |
 | `json.of(value, big_as_text: false)` | `value` as a `Json`; `big_as_text: true` writes each `BigInt` and `Decimal` as text |
@@ -270,6 +271,18 @@ type Reading {
 
 const r = try json.decode_texts<Reading>(["sensor", "value"], ["a7", "0.1"])
 print(json.encode_texts(r))            // ["a7", "0.1", "true"]
+```
+
+**Fields read from `Json` values.** `json.decode_fields<T>(names, values)` makes a record `T` from a `Json` value for each field, as a database row has them, with no object to build first: `names` and `values` are two lists of the same length (a panic otherwise). It reads them as `json.decode_value<T>` reads an object with those fields, so defaults, problems, invariants and `unknown:` are as there. A name given twice is a problem at that name, expecting `one value for this field`, and nothing more is read, as a key given twice in JSON text is an error.
+
+```kavach
+type Row {
+    id: Int
+    name: String
+}
+
+const r = try json.decode_fields<Row>(["id", "name"], [json.of(7), json.of("pen")])
+print(r)    // Row(id: 7, name: "pen")
 ```
 
 A `JsonError` says what went wrong and where:

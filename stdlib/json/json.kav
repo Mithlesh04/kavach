@@ -4,9 +4,12 @@
 
 // std.json (spec 2.12): the `Json` and `JsonError` types, and reading a
 // `Json` value, written in Kavach. Every program has them (spec 2.1).
+// `decode_fields` is here too, on the runtime's `decode_value`.
 // Variants are written `Json.Text`: a program may have its own `Text`.
 // Parsing and writing JSON text are built into the compiler and runtime
 // (`runtime/core/src/json.rs`), so they are fast and exactly alike.
+
+use std.json
 
 /// A JSON value whose shape is known only when the program runs. A
 /// `Number` keeps the digits it was written with (decision 0071).
@@ -199,6 +202,29 @@ pub type FnSchema {
 pub type ParamSchema {
     pub name: String
     pub schema: Json
+}
+
+/// A record `T` read from its fields' names and `Json` values, such as a
+/// database row's columns (spec 2.12): field `names[i]` from `values[i]`,
+/// as `decode_value` reads an object of them. A name given twice is a
+/// problem, as a key given twice in JSON text is an error.
+pub fn decode_fields<T>(names: [String], values: [Json], unknown: JsonUnknown = JsonUnknown.Refuse) -> T ! JsonError
+    require names.len() == values.len()
+    example decode_fields<ParamSchema>(["name", "schema"], [Json.Text(value: "id"), Json.Null]).name == "id"
+    example decode_fields<ParamSchema>(["name", "schema", "name"], [Json.Text(value: "a"), Json.Null, Json.Text(value: "b")]) fails JsonError.Invalid(problems: [JsonProblem(path: "name", expected: "one value for this field")])
+{
+    let fields: {String: Json} = {:}
+    let twice: [JsonProblem] = []
+    for (i, name) in names.enumerate() {
+        if fields.contains_key(name) {
+            twice.push(JsonProblem(path: name, expected: "one value for this field"))
+        }
+        fields[name] = values[i]
+    }
+    if twice.len() > 0 {
+        fail JsonError.Invalid(problems: twice)
+    }
+    try json.decode_value<T>(Json.Object(fields: fields), unknown: unknown)
 }
 
 /// The `FnSchema` in `d`, the description the compiler made for

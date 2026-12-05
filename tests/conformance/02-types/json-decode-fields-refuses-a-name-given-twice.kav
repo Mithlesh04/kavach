@@ -1,0 +1,19 @@
+// Rule: A name given twice to `json.decode_fields` is a problem at that name, and nothing more is read.
+// Spec: 2.12
+// Checks: misuse
+// expect output: Invalid(problems: [JsonProblem(path: "id", expected: "one value for this field")])
+
+use std.json
+
+type Row {
+    id: Int
+    name: String
+}
+
+fn main() {
+    const values = [json.of(1), json.of(2), json.of(3)]
+    const _ = json.decode_fields<Row>(["id", "name", "id"], values) catch e => {
+        print(e)
+        return
+    }
+}

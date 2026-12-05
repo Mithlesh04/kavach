@@ -1,0 +1,31 @@
+// Rule: `json.decode_fields<T>(names, values)` reads field `names[i]` from `values[i]` as `json.decode_value<T>` reads an object of them: defaults, problems at each field, and `unknown:` as there.
+// Spec: 2.12
+// expect output: Row(id: 7, name: "pen", note: "-")
+// expect output: Row(id: 1, name: "ink", note: "-")
+// expect output: x: no field of this name
+// expect output: id: a whole number that fits `Int`
+
+use std.json
+
+type Row {
+    id: Int
+    name: String
+    note: String = "-"
+}
+
+fn main() {
+    const r = json.decode_fields<Row>(["id", "name"], [json.of(7), json.of("pen")]) catch _ => return
+    print(r)
+    const names = ["id", "name", "x"]
+    const s = json.decode_fields<Row>(names, [json.of(1), json.of("ink"), Json.Null], unknown: JsonUnknown.Ignore) catch _ => return
+    print(s)
+    const _ = json.decode_fields<Row>(names, [json.of("7"), json.of("pen"), Json.Null]) catch e => match e {
+        JsonError.Invalid(problems) => {
+            for p in problems {
+                print(`{p.path}: {p.expected}`)
+            }
+            return
+        }
+        _ => return,
+    }
+}

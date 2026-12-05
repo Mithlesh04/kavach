@@ -1,0 +1,20 @@
+// Rule: `json.decode_fields` takes as many values as names: lists of different lengths are a panic.
+// Spec: 2.12
+// expect output: 1
+// expect panic
+
+use std.json
+
+type Row {
+    id: Int
+}
+
+fn read(values: [Json]) -> Int {
+    const r = json.decode_fields<Row>(["id"], values) catch _ => Row(id: 0)
+    r.id
+}
+
+fn main() {
+    print(read([json.of(1)]))
+    print(read([]))
+}
