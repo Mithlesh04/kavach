@@ -143,12 +143,14 @@ Asking the four at once, each on its own thread, was taken back on 2026-11-23: w
 
 ## Running it
 
+Run the Kavach programs with `KAVACH_GPU` pinned (spec 15.2): `on` for the GPU, `off` for the CPU. With the default, the first `map`s run on the CPU while the GPU opens, and a GPU may fuse a multiply with an add, so both the time and the last digits `frames.kav` prints change from run to run. `scripts/run-benchmarks.sh` (and its `.ps1` twin) sets `KAVACH_GPU=on` unless `KAVACH_GPU` is already set. To compare two machines, name the device too, as `KAVACH_GPU=nvidia` (15.6), and expect the last digits to differ between devices.
+
 ```
 kavach build benchmarks/gpu/kavach/glow.kav -o glow
-./glow                     # on the GPU
+KAVACH_GPU=on ./glow       # on the GPU
 KAVACH_GPU=off ./glow      # on the CPU
 g++ -O3 -march=native -fopenmp benchmarks/gpu/cpp/glow.cpp -o glow-cpp && ./glow-cpp
-kavach build benchmarks/gpu/kavach/frames.kav -o frames && ./frames
+kavach build benchmarks/gpu/kavach/frames.kav -o frames && KAVACH_GPU=on ./frames
 g++ -O2 benchmarks/gpu/cpp/frames.cpp -o frames-cpp && ./frames-cpp
 nvcc -O2 benchmarks/gpu/cpp/frames.cu -o frames-cuda && ./frames-cuda
 nvcc -O2 benchmarks/gpu/cpp/stream.cu -o stream-cuda && ./stream-cuda data.bin 200 2
