@@ -127,7 +127,7 @@ Conformance tests for spec chapter [6. Memory](../../../docs/spec/06-memory.md).
 | 6.4 | [pointer-write-needs-unsafe.kav](pointer-write-needs-unsafe.kav) | `p.write(i, v)` writes raw memory, so it is allowed only inside `unsafe { … }`. | compile error |
 | 6.4 | [pointer-offset-needs-unsafe.kav](pointer-offset-needs-unsafe.kav) | `p.offset(n)` moves a raw address by bytes, so it is allowed only inside `unsafe { … }`. | compile error |
 | 6.4 | [pointer-cast-needs-unsafe.kav](pointer-cast-needs-unsafe.kav) | `p.cast<U>()` reads raw memory as another type, so it is allowed only inside `unsafe { … }`. | compile error |
-| 6.4 | [pointer-cast-points-only-at-c-types.kav](pointer-cast-points-only-at-c-types.kav) | `p.cast<U>()` gives a `Ptr<U>`, so `U` must be a type a `Ptr` may point at: `p.cast<String>()` is a compile error. | compile error |
+| 6.4 | [pointer-cast-points-only-at-c-types/](pointer-cast-points-only-at-c-types/src/main.kav) | `p.cast<U>()` gives a `Ptr<U>`, so `U` must be a type a `Ptr` may point at: `p.cast<String>()` is a compile error. | compile error |
 | 6.4 | [pointer-ansi-text-needs-unsafe.kav](pointer-ansi-text-needs-unsafe.kav) | `p.text_ansi()` copies text out of raw memory, so it is allowed only inside `unsafe { … }`. | compile error |
 | 6.4 | [ptr-from-int-needs-unsafe.kav](ptr-from-int-needs-unsafe.kav) | `Ptr.from_int(n)` makes a raw address, so it is allowed only inside `unsafe { … }`. | compile error |
 | 6.5 | [read-volatile-needs-unsafe.kav](read-volatile-needs-unsafe.kav) | `p.read_volatile()` reads a register or other raw memory, so it is allowed only inside `unsafe { … }`. | compile error |

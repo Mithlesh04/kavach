@@ -1,0 +1,3 @@
+[package]
+name = "pointer-cast-points-only-at-c-types"
+unsafe = true

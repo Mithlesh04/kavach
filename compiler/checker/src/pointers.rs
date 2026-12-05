@@ -70,10 +70,18 @@ impl Checker<'_> {
     pub(crate) fn ptr_cast(&mut self, generics: &[TypeExpr], args: &[Arg], span: Span) -> Ty {
         self.need_unsafe("`.cast` of a `Ptr`", span);
         if !args.is_empty() {
-            self.error(span, Code::Arguments, "`cast` takes no arguments: `p.cast<UInt8>()`");
+            self.error(
+                span,
+                Code::Arguments,
+                "`cast` takes no arguments: `p.cast<UInt8>()`",
+            );
         }
         let [g] = generics else {
-            self.error(span, Code::Check, "write the type to point at: `p.cast<UInt8>()`");
+            self.error(
+                span,
+                Code::Check,
+                "write the type to point at: `p.cast<UInt8>()`",
+            );
             return Ty::Error;
         };
         let u = self.lower(g, None);
