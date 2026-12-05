@@ -33,7 +33,7 @@ A value of type **A** fits where **B** is needed when the row for the first matc
 | 7 | `[T]<len: 3>` → `[T]<len: n>` | The same kind of number, and the same number | 2.9 | `coerce_sized` |
 | 8 | `Frozen<T>` → `Frozen<T>` | The same `T`; sealed with the same key type, or neither sealed | 2.20 | `coerce_frozen` (`frozen.rs`) |
 | 9 | `Frozen<T>` → `T` | Only as an argument of a function that only reads that parameter, or where a value is only read (a comparison) | 2.20 | `coerce_frozen`, `frozen_reads.rs` |
-| 10 | `T` → `Frozen<T>` | Never: call `.freeze()` | 2.20 | `coerce_frozen` |
+| 10 | `T` → `Frozen<T>` | As a copy (a maintainer, 2026-12-06); a sealed `Frozen<T, K>` still needs `.freeze(key:)` | 2.20 | `coerce_frozen` |
 | 11 | type → interface | The type implements it (`type X: I` or `extend X: I`), and the type arguments it implements it with are the interface's | 2.8, 2.15 | `implements_interface`, `iface_args_fit` |
 | 12 | number literal → interface | Its own type, `Int` or `Float`, implements it | 2.8, 2.15 | `fits_ty` |
 | 13 | `T` → `I?`, `T?` → `I?` | `T` implements `I` | 2.7, 2.15 | `fits_ty` |

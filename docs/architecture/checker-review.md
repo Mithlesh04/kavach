@@ -77,7 +77,7 @@ pub fn open(user: String) -> Frozen<Session, SessionKey> { … .freeze(key: key)
 // main.kav
 const s = session.open("asha")
 const forged = json.decode<session.SessionKey>(`\{"n": 1}`) catch _ => return
-let opened = s.unfreeze(key: forged)
+let opened = s.unfreeze(key: forged) catch _ => return
 opened.roles.push("admin")       // runs: ["reader", "admin"]
 ```
 
