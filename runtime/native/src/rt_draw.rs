@@ -116,10 +116,12 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
         }
         RtOp::DrawShow => {
             draw::show(a);
+            crate::rt_gpu::shown(a);
             0
         }
         RtOp::DrawDropFrame => {
             draw::drop_frame(a);
+            crate::rt_gpu::shown(a);
             0
         }
         // `a` and `b` are the gpu fns, as closures; `c` the module's text.
@@ -157,11 +159,12 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
         // instances, shared value, textures and indices.
         RtOp::DrawDraw => {
             let parts = slots(c).to_vec();
-            // A list a GPU `map` left in GPU memory is drawn from there,
-            // with nothing copied (decision 0106); any other, as words.
+            // A list kept in GPU memory is drawn from there, and one drawn
+            // first is sent there and kept, so drawing it again unchanged
+            // sends nothing (spec 15.7); any other goes as words.
             let kept = [
-                crate::rt_gpu::resident(parts[0] as i64),
-                crate::rt_gpu::resident(parts[1] as i64),
+                crate::rt_gpu::for_draw(parts[0] as i64, a),
+                crate::rt_gpu::for_draw(parts[1] as i64, a),
             ];
             let words = |k: usize| match kept[k] {
                 Some(_) => Vec::new(),
@@ -180,15 +183,33 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
             let textures: Vec<i64> = (crate::heap::items_of(parts[3] as i64).iter())
                 .map(|t| slots(*t as i64)[0] as i64)
                 .collect();
-            // The indices, when given: `none` is 0.
-            let indices = (parts[4] != 0).then(|| list_words(parts[4] as i64));
+            // The indices, when given: `none` is 0. Kept ones are checked
+            // here, once until they change.
+            let ix = parts[4] as i64;
+            let kept_ix = (ix != 0).then(|| crate::rt_gpu::for_draw(ix, a)).flatten();
+            let checked = match &kept_ix {
+                Some(_) => {
+                    let n = crate::heap::list_len_items_pub(parts[0] as i64);
+                    crate::rt_gpu::check_indices(ix, n)
+                }
+                None => Ok(()),
+            };
+            if let Err(why) = checked {
+                release(c);
+                crate::rt::panic_with(&why, line);
+            }
+            let ix_words = (ix != 0 && kept_ix.is_none()).then(|| list_words(ix));
+            let indices = match &kept_ix {
+                Some(r) => Some(render::Items::Kept(r)),
+                None => ix_words.as_deref().map(render::Items::Words),
+            };
             let drawn = draw::draw(
                 a,
                 render::Draw {
                     pipeline: b,
                     parts: (vertices, instances, &shared),
                     textures: &textures,
-                    indices: indices.as_deref(),
+                    indices,
                 },
             );
             release(c);

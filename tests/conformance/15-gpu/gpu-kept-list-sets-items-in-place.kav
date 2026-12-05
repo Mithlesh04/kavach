@@ -1,0 +1,19 @@
+// Rule: Setting items of a list a GPU `map` left in GPU memory, by index and by slice, gives the CPU's items, and the next `map` reads the items set.
+// Spec: 15.7, 2.19
+// expect output: 8
+// expect output: [101, 3, 31, 5, 51, 7, 8, 201]
+
+gpu fn step(x: Int32) -> Int32 {
+    x + 1
+}
+
+fn main() {
+    let xs: [Int32] = [0, 1, 2, 3, 4, 5, 6, 7]
+    xs = xs.map(step)          // [1, 2, 3, 4, 5, 6, 7, 8], left in GPU memory
+    xs[0] = 100                // only this item goes over
+    xs[#1] = 200
+    xs[2:6:2] = [30, 50]
+    print(xs.len())            // reads no items
+    xs = xs.map(step)
+    print(xs)
+}

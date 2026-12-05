@@ -76,7 +76,7 @@ The code the GPU runs and the code the CPU runs give the same results:
 - A `map` whose list stays in GPU memory (below) doesn't wait for the GPU to finish, so frames run back to back ([decision 0061](../decisions/0061-gpu-maps-dont-wait.md)). A panic in its `gpu fn` is reported the next time the program reads the list on the CPU, or when another GPU call waits for its own result, or when the program ends, with the message and the `gpu fn`'s line as always; code after the `map` may have run by then.
 - `+`, `-` and `*` on `Float32` give the same bits as on the CPU, unless the GPU fuses a multiply with an add (one rounding instead of two). `/`, `%`, `**`, `math.pow`, `math.sqrt` and the angle, hyperbolic, `exp`, `ln`, `log2` and `exp2` functions, `to_radians` and `to_degrees` may differ in the last bits, and `fma` may round twice, as WGSL allows; `floor`, `ceil`, `round`, `trunc` and `sign` are exact.
 
-A list that a GPU `map` read or made may stay in GPU memory for a while (the runtime decides how long), so a later `map` of it doesn't copy it over again. This is invisible to the program: the runtime holds such a list, so changing it copies it first, as changing any list held twice does (2.2). 15.7 keeps it while the program holds it, and sends only the items changed (not built yet).
+A list that a GPU `map` read or made may stay in GPU memory for a while (the runtime decides how long), so a later `map` of it doesn't copy it over again. This is invisible to the program. 15.7 keeps it while the program holds it, and sends only the items set.
 
 ```kavach
 const steps = xs.map(p => glow(p, 0.5))      // xs and steps stay in GPU memory
@@ -382,7 +382,7 @@ How it is cut, and what it gives:
 
 ## 15.7 Lists kept on the GPU
 
-*Not built yet,* except what 15.2 already does: a `map`'s result kept in GPU memory until the CPU reads it.
+*Not built yet:* kernels (`gpu kernel fn`, `gpu.run`) and atomics. Lists kept while the program holds them, and items written by index and by slice, are built.
 
 A game keeps data on the GPU for its whole run: meshes drawn every frame, a swarm moved every frame, counters that many GPU threads add to. In Kavach this data is lists, as everywhere else ([decision 0172](../decisions/0172-lists-kept-on-the-gpu.md), which extends [decision 0106](../decisions/0106-drawing-on-the-gpu.md)). There is no buffer type, and no call that keeps a list.
 
@@ -415,7 +415,7 @@ print(cells[7])                                   // the one copy back of cells
 
 - **Copied back once:** at the first CPU read of its items after a GPU call changed it (15.2). Then the CPU and the GPU both have it, until the next change. `xs.len()` reads no items, so it copies nothing.
 - **The CPU side:** a list whose items came from the CPU keeps its CPU copy, so reading it costs nothing. A list a GPU call made or changed has no CPU copy until it is read.
-- **A draw of an unchanged list sends nothing,** and its indices aren't checked again: a mesh is sent at its first draw only.
+- **A draw of an unchanged list sends nothing,** and its indices aren't checked again: a mesh is sent at its first draw only. `KAVACH_PAR_LOG=1` notes each list a draw sends: `kavach: a draw sent a list of 4 items to the GPU, which keeps it`.
 - **When GPU memory runs out,** the list used longest ago leaves it, copied back first if the CPU has no copy. `KAVACH_PAR_LOG=1` notes each one.
 - **No capability:** keeping GPU memory needs none, as a `map` needs none.
 

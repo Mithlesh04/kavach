@@ -1,0 +1,49 @@
+// Rule: A draw sees a list as it was when `frame.draw` was called: setting its items before the frame is shown doesn't change that draw.
+// Spec: 15.7, 14.24
+// expect output: [255, 0, 0, 255]
+// expect output: [0, 0, 255, 255]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+    red: Float32
+}
+
+type Lit {
+    position: (Float32, Float32, Float32, Float32)
+    red: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Lit {
+    Lit(position: (c.x, c.y, 0.0, 1.0), red: c.red)
+}
+
+gpu fragment fn paint(l: Lit) -> (Float32, Float32, Float32, Float32) {
+    (l.red, 0.0, 1.0 - l.red, 1.0)
+}
+
+fn drawn() -> [UInt8] ! GpuError uses Window {
+    const canvas = try gpu.canvas(2, 2)
+    const p = gpu.pipeline(place, paint)
+    let cover = [Corner(x: -1.0, y: -1.0, red: 1.0), Corner(x: 3.0, y: -1.0, red: 1.0), Corner(x: -1.0, y: 3.0, red: 1.0)]
+    const frame = try canvas.frame()
+    frame.draw(p, cover)
+    for i in 0..3 {
+        cover[i] = Corner(x: cover[i].x, y: cover[i].y, red: 0.0)
+    }
+    frame.show()                                // drawn red, as `cover` was
+    let seen = canvas.pixels()[0:4]
+    const next = try canvas.frame()
+    next.draw(p, cover)
+    next.show()
+    seen += canvas.pixels()[0:4]
+    seen
+}
+
+fn main() uses Window, Console {
+    const seen = drawn() catch _ => [255, 0, 0, 255, 0, 0, 255, 255]
+    print(seen[0:4])
+    print(seen[4:8])
+}

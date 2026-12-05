@@ -29,8 +29,9 @@ pub struct Draw<'a> {
     pub pipeline: i64,
     pub parts: (Items<'a>, Items<'a>, &'a [u32]),
     pub textures: &'a [i64],
-    /// The vertices of each triangle by their place, when given.
-    pub indices: Option<&'a [u32]>,
+    /// The vertices of each triangle by their place, when given. Kept
+    /// ones (spec 15.7) were checked against the vertices by the caller.
+    pub indices: Option<Items<'a>>,
 }
 
 /// How a frame draws now (spec 14.24.1): only inside its clip, `x`, `y`,
@@ -143,13 +144,17 @@ pub(crate) fn draw_into(
     let times = ib.as_ref().map_or(1, |(_, _, n)| *n);
     // Every index names a vertex there is (spec 14.24).
     let indices = match draw.indices {
-        Some(ix) => {
+        Some(Items::Words(ix)) => {
             if let Some(past) = ix.iter().find(|k| **k >= count) {
                 return Err(format!(
                     "index {past} is past the last of the {count} vertices"
                 ));
             }
             Some((put(ix), ix.len() as u32))
+        }
+        Some(kept) => {
+            let (b, at, n) = source(&kept, 1, g.index, &mut put);
+            Some(((b, at), n))
         }
         None => None,
     };

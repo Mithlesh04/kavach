@@ -19,9 +19,22 @@ use kavach_kir::{RtOp, Shape, Type};
 mod item_keys;
 pub(crate) mod known_keys;
 
+/// What setting an item of a list held twice does first, and then, when
+/// the list is kept in GPU memory (spec 15.7, `rt_gpu/written.rs`): set
+/// once a GPU call keeps a list. A hook, so a program with no GPU calls
+/// doesn't link the GPU's runtime (decision 0024).
+pub(crate) type KeptSet = (fn(i64, i64) -> Option<i64>, fn(i64, usize));
+pub(crate) static KEPT_SET: std::sync::OnceLock<KeptSet> = std::sync::OnceLock::new();
+
 /// `list[i] = v`: a copy of the list (unless unshared) with item `i` set.
+/// A list kept in GPU memory that only the program and the runtime hold
+/// changes in place, and the GPU's copy gets the item too (spec 15.7).
 pub fn list_set(list: i64, i: i64, value: i64, line: i32) -> i64 {
-    let q = unique(list);
+    let kept = match KEPT_SET.get() {
+        Some((before, _)) if obj(list).rc > 1 => before(list, i),
+        _ => None,
+    };
+    let q = kept.unwrap_or_else(|| unique(list));
     let o = obj(q);
     let item = match shape(o.ty()) {
         Shape::List(t) => *t,
@@ -38,10 +51,14 @@ pub fn list_set(list: i64, i: i64, value: i64, line: i32) -> i64 {
         // A flat list: the item's fields are copied in.
         let at = i as usize * w;
         crate::flat::store(&mut crate::heap::slots_mut(q)[at..at + w], value);
-        return q;
+    } else {
+        let old =
+            crate::heap::with_slots(q, |s| std::mem::replace(&mut s[i as usize], value as u64));
+        release_slot(old as i64, item);
     }
-    let old = crate::heap::with_slots(q, |s| std::mem::replace(&mut s[i as usize], value as u64));
-    release_slot(old as i64, item);
+    if let (Some(_), Some((_, after))) = (kept, KEPT_SET.get()) {
+        after(q, i as usize);
+    }
     q
 }
 

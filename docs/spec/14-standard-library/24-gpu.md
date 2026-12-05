@@ -60,7 +60,7 @@ fn main() ! Error uses Window {
 - A window is drawn either by a screen or by `win.present`'s pixels (14.22.5), never both: `gpu.screen` on a window that was given pixels is a panic (a contract).
 - The vertices are a list of a record type; without `indices:`, each three make a triangle. An index past the last vertex is a panic, before anything is drawn. A draw draws over what the frame already holds, blending by opacity.
 - A list that a GPU `map` made, and that is still in GPU memory (15.2), is drawn from there with nothing copied, as vertices or as instances: a particle swarm moved by a `map` each frame is drawn where it is, and never comes back to the CPU.
-- *Not built yet* (15.7): a list a draw used, as vertices, instances or indices, stays in GPU memory while the program holds it, so drawing it again unchanged sends nothing and checks no index again. Setting some of its items (`ground[3] = c`) sends only those items. A list a `gpu.run` wrote is drawn where it is, as a `map`'s is:
+- A list a draw used, as vertices, instances or indices, stays in GPU memory while the program holds it, so drawing it again unchanged sends nothing and checks no index again (15.7). Setting some of its items (`ground[3] = c`) sends only those items. A list a `gpu.run` wrote is drawn where it is, as a `map`'s is (`gpu.run` is not built yet):
 
 ```kavach
 gpu.run(move, dots.len(), dots, 0.016)       // writes dots in GPU memory

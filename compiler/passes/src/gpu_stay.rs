@@ -271,6 +271,16 @@ fn stmt(s: &mut Stmt, set_by_gpu: &HashSet<Local>, fetched: &HashSet<Local>, typ
 }
 
 fn expr(e: &mut Expr, set_by_gpu: &HashSet<Local>, fetched: &HashSet<Local>, types: &[Type]) {
+    // `xs.len()` reads no items, and setting items of a list in GPU memory
+    // sends only those there (spec 15.7): neither brings the list back.
+    if let K::Rt(RtOp::ListLen | RtOp::ListSet | RtOp::ListSetPart, args) = &mut e.kind
+        && matches!(args.first().map(|a| &a.kind), Some(K::Local(_) | K::Move(_)))
+    {
+        for a in args.iter_mut().skip(1) {
+            expr(a, set_by_gpu, fetched, types);
+        }
+        return;
+    }
     match &e.kind {
         K::Local(l) | K::Move(l) if set_by_gpu.contains(l) && !fetched.contains(l) => {
             let read = std::mem::replace(
@@ -336,9 +346,29 @@ mod tests {
     fn a_loop_of_maps_fetches_once_after_it() {
         let src = "gpu fn step(x: Int32) -> Int32 {\n    x + 1\n}\n\nfn main() {\n    let xs: [Int32] = [1, 2]\n    for _ in 0..9 {\n        xs = xs.map(step)\n    }\n    let t = 0\n    for i in 0..xs.len() {\n        t += Int(xs[i])\n    }\n    print(t)\n}\n";
         assert_eq!(ops(src, RtOp::GpuMapStay), 1);
-        // One fetch for `xs.len()` and one before the second loop, none
-        // for the `map`'s own list.
-        assert_eq!(ops(src, RtOp::GpuFetch), 2);
+        // One fetch before the second loop: none for `xs.len()`, which
+        // reads no items, nor for the `map`'s own list.
+        assert_eq!(ops(src, RtOp::GpuFetch), 1);
+    }
+
+    /// Setting items of a list in GPU memory sends them there: the list
+    /// isn't brought back for it (spec 15.7).
+    #[test]
+    fn setting_items_doesnt_fetch() {
+        let src = "gpu fn step(x: Int32) -> Int32 {
+    x + 1
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3]
+    xs = xs.map(step)
+    xs[0] = 7
+    xs[1:3] = [8, 9]
+    xs = xs.map(step)
+    print(xs.len())
+}
+";
+        assert_eq!(ops(src, RtOp::GpuFetch), 0);
     }
 
     #[test]

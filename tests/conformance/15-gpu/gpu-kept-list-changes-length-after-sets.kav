@@ -1,0 +1,21 @@
+// Rule: A change of length of a list kept in GPU memory, after some of its items were set, keeps every item set.
+// Spec: 15.7
+// expect output: [10, 4, 5, 11]
+// expect output: [10, 4]
+
+gpu fn step(x: Int32) -> Int32 {
+    x + 1
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3]
+    xs = xs.map(step)
+    xs[0] = 9
+    xs.push(10)                // copied back first, then sent whole
+    xs = xs.map(step)
+    print(xs)
+    xs[2] = 0
+    const _ = xs.pop()
+    const _ = xs.pop()
+    print(xs)
+}

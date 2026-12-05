@@ -100,6 +100,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/gpu_streams.rs` | Sums a loop doesn't wait for: the CPU's answers and panics (spec 15.2, decision 0067) |
 | `tests/gpu_passes.rs` | A `map` too big for one pass of the GPU, made small by `KAVACH_GPU_WORDS`, gives the CPU's results (spec 15.2) |
 | `tests/gpu_slices.rs` | Slices of lists in GPU memory, made there, give the CPU's items (spec 15.4) |
+| `tests/gpu_kept.rs` | Lists kept in GPU memory (spec 15.7): items set and lists drawn give the CPU's results, and an unchanged list is drawn without sending it again |
 | `tests/gpu_choice.rs` | Choosing a GPU (spec 15.6), with fake AMD and NVIDIA GPUs and Windows' WARP as a real second device |
 | `tests/gpu_split.rs` | One `map` split across GPUs (spec 15.6, decision 0144) |
 | `tests/fake_gpus.rs` | `system.gpus()` with `KAVACH_FAKE_GPUS`: GPUs of every vendor on any machine, best kind first (spec 14.25) |

@@ -10,12 +10,13 @@
 
 use std::sync::Mutex;
 
-/// The usage of every buffer of items or results: also as vertices or
-/// instances, so a draw reads a `map`'s results where they are (15.3).
+/// The usage of every buffer of items or results: also as vertices,
+/// instances or indices, so a draw reads a kept list where it is (15.7).
 pub(crate) const RESULTS: wgpu::BufferUsages = wgpu::BufferUsages::STORAGE
     .union(wgpu::BufferUsages::COPY_SRC)
     .union(wgpu::BufferUsages::COPY_DST)
-    .union(wgpu::BufferUsages::VERTEX);
+    .union(wgpu::BufferUsages::VERTEX)
+    .union(wgpu::BufferUsages::INDEX);
 
 /// The spare buffers, each with its device's number, the newest last.
 static SPARE: Mutex<Vec<(usize, wgpu::Buffer)>> = Mutex::new(Vec::new());
@@ -41,4 +42,10 @@ pub(crate) fn take(device: usize, size: u64) -> Option<wgpu::Buffer> {
     let mut spare = SPARE.lock().unwrap_or_else(|e| e.into_inner());
     let at = (spare.iter()).rposition(|(d, b)| *d == device && b.size() == size)?;
     Some(spare.remove(at).1)
+}
+
+/// Lets go of device `device`'s spare buffers: its memory is full.
+pub(crate) fn clear(device: usize) {
+    let mut spare = SPARE.lock().unwrap_or_else(|e| e.into_inner());
+    spare.retain(|(d, _)| *d != device);
 }

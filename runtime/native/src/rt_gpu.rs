@@ -20,9 +20,11 @@ pub(crate) mod later;
 mod range;
 mod reduce;
 mod slice;
+mod written;
 
-pub(crate) use kept::resident;
-use kept::{bring_back, fetch, forget, keep, take_alone, view_of, viewed};
+pub(crate) use kept::{resident, shown};
+use kept::{bring_back, drawn, fetch, forget, keep, take_alone, view_of, viewed};
+pub(crate) use written::{check_indices, for_draw};
 
 /// The least work worth sending to an open GPU, in nanoseconds of the
 /// CPU: below it, starting the GPU costs more than it saves.
@@ -300,9 +302,10 @@ fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> 
     // (`lower_gpu.rs`: the local it is held in, or `ps` of `ps =
     // ps.map(f)`, which the result replaces) and `keep`. With no other,
     // nothing can read its items again, so the GPU writes its results
-    // over them, unless a slice not made yet reads them.
+    // over them, unless a slice not made yet reads them, or a frame not
+    // shown yet draws them.
     let alone = obj(list).rc == 3;
-    let over = stay && alone && on_gpu.as_ref().is_some_and(|r| !viewed(r));
+    let over = stay && alone && !drawn(list) && on_gpu.as_ref().is_some_and(|r| !viewed(r));
     // A slice read in place that nothing else holds is let go of after.
     let read_in_place = view.is_some() && alone && !checking;
     let res = match (range, view, on_gpu) {

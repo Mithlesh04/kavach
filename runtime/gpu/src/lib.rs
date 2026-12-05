@@ -80,7 +80,7 @@ impl Resident {
     }
 
     /// The number of the device holding it.
-    pub(crate) fn device(&self) -> usize {
+    pub fn device(&self) -> usize {
         self.gpu.index
     }
 
@@ -137,14 +137,7 @@ impl Gpu {
     /// when no spare one is there.
     fn load(&self, items: &[u8]) -> wgpu::Buffer {
         let size = items.len().max(4) as u64;
-        let buffer = spare::take(self.index, size).unwrap_or_else(|| {
-            self.device.create_buffer(&wgpu::BufferDescriptor {
-                label: None,
-                size,
-                usage: spare::RESULTS,
-                mapped_at_creation: false,
-            })
-        });
+        let buffer = spare::take(self.index, size).unwrap_or_else(|| self.items_buffer(size));
         self.upload(&buffer, 0, items);
         buffer
     }
@@ -242,14 +235,7 @@ impl Gpu {
         let info = init(&bytes(&info), wgpu::BufferUsages::STORAGE);
         let out_size = (out_words.max(1) * 4) as u64;
         let output = into.cloned().or_else(|| spare::take(self.index, out_size));
-        let output = output.unwrap_or_else(|| {
-            self.device.create_buffer(&wgpu::BufferDescriptor {
-                label: None,
-                size: out_size,
-                usage: spare::RESULTS,
-                mapped_at_creation: false,
-            })
-        });
+        let output = output.unwrap_or_else(|| self.items_buffer(out_size));
         let stop = init(
             &[0u8; 20],
             wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
@@ -397,6 +383,8 @@ mod map;
 pub use map::{map, map_range, out_width, prepare, read};
 pub mod ktx2;
 mod late;
+mod kept;
+pub use kept::{on_full, send, write};
 mod later;
 mod pipeline;
 mod slice;

@@ -231,7 +231,7 @@ impl<'a> Interp<'a> {
                         &parts[2],
                     ),
                     textures: &textures,
-                    indices: indices.as_deref(),
+                    indices: indices.as_deref().map(kavach_runtime_gpu::render::Items::Words),
                 };
                 if let Err(why) = draw::draw(n, made) {
                     return Err(self.panic(why, span));

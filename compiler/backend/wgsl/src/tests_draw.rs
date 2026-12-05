@@ -203,7 +203,7 @@ fn indices_name_the_vertices_of_each_triangle() {
         pipeline: n,
         parts: (Words(&square), Words(&[]), &[]),
         textures: &[],
-        indices: Some(ix),
+        indices: Some(Words(ix)),
     };
     let pixels = render::picture(vec![indexed(&[0, 1, 2, 0, 2, 3])], (8, 8)).expect("drawn");
     assert!(
