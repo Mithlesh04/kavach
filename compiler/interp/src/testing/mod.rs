@@ -68,7 +68,14 @@ enum Outcome {
     Fail(String, Span),
     /// The call reached a C function, which runs only in native code.
     Native,
+    /// The call ran past its time budget, or asked for more memory than
+    /// Kavach makes in one go (5.6): too much for a generated case, not a
+    /// failure (11.9). What to report.
+    TooMuch(&'static str),
 }
+
+const TOO_SLOW: &str = "too slow for the budget (11.9)";
+const TOO_BIG: &str = "too big for one go (5.6)";
 
 /// Why a function or `example` that reaches C or raw memory isn't
 /// checked (spec 11.2).
@@ -95,6 +102,10 @@ impl<'a> Interp<'a> {
             Err(Flow::Panic(_, span)) if t.f.requires.iter().any(|r| r.span == span) => {
                 Outcome::Invalid
             }
+            Err(Flow::Panic(m, _)) if m == crate::interp::OUT_OF_BUDGET => {
+                Outcome::TooMuch(TOO_SLOW)
+            }
+            Err(Flow::Panic(m, _)) if m.starts_with("out of memory:") => Outcome::TooMuch(TOO_BIG),
             Err(Flow::Panic(message, span)) => Outcome::Fail(message, span),
             _ => Outcome::Pass,
         }
@@ -162,11 +173,15 @@ impl<'a> Interp<'a> {
                     calls += 1;
                     let mut tried = args.clone();
                     tried[p] = c;
-                    if let Outcome::Fail(_, span) = self.run_case(t, &tried, budget)
-                        && span == at
-                    {
-                        args = tried;
-                        continue 'outer;
+                    match self.run_case(t, &tried, budget) {
+                        Outcome::Fail(_, span) if span == at => {
+                            args = tried;
+                            continue 'outer;
+                        }
+                        // Each such try costs a whole budget: the
+                        // smallest found so far is kept.
+                        Outcome::TooMuch(_) => break 'outer,
+                        _ => {}
                     }
                 }
             }
@@ -205,7 +220,7 @@ impl<'a> Interp<'a> {
         // Each module's found cases, read once; the new ones, by file.
         let mut saved: std::collections::HashMap<PathBuf, Vec<String>> = Default::default();
         let mut new_found: Vec<(PathBuf, String)> = Vec::new();
-        let (mut failed, mut weak) = (0, Vec::new());
+        let (mut failed, mut weak, mut slow, mut big) = (0, Vec::new(), 0, 0);
         let mut rng = Rng::new(opts.seed);
         for t in &targets {
             // Values of its type parameters are of the types filled in.
@@ -242,8 +257,16 @@ impl<'a> Interp<'a> {
             let mut valid = 0;
             let mut k = 0;
             let mut reaches_c = false;
+            // The first case that is too much ends the function's run:
+            // listed, not shrunk, not a failure (11.9).
+            let mut too_much = None;
             let cases = if t.params.is_empty() { 1 } else { opts.cases };
-            while failure.is_none() && !reaches_c && valid < cases && k < cases * 5 {
+            while failure.is_none()
+                && !reaches_c
+                && too_much.is_none()
+                && valid < cases
+                && k < cases * 5
+            {
                 let pick = if k < 40 { Pick::Edge(k) } else { Pick::Random };
                 k += 1;
                 let args: Option<Vec<Value<'a>>> = t
@@ -263,6 +286,7 @@ impl<'a> Interp<'a> {
                     Outcome::Pass => valid += 1,
                     Outcome::Invalid => {}
                     Outcome::Native => reaches_c = true,
+                    Outcome::TooMuch(why) => too_much = Some((why, args)),
                     Outcome::Fail(m, at) => {
                         let small = self.shrink(t, args, at, opts.step_budget);
                         // The message of the smallest input, not the first:
@@ -287,6 +311,15 @@ impl<'a> Interp<'a> {
                 continue;
             }
             match failure {
+                None if too_much.is_some() => {
+                    let (why, args) = too_much.unwrap_or_default();
+                    match why == TOO_SLOW {
+                        true => slow += 1,
+                        false => big += 1,
+                    }
+                    let case = write_case(self, &t.name, &args);
+                    self.out.push_str(&format!("! {}: {why}: {case}\n", t.name));
+                }
                 Some((m, at, args)) => {
                     failed += 1;
                     self.report_failure(t, &m, at, &args);
@@ -338,9 +371,14 @@ impl<'a> Interp<'a> {
         } else {
             "functions"
         };
+        let shown = |n: usize, what: &str| match n {
+            0 => String::new(),
+            n => format!("   {n} {what}"),
+        };
+        let too_much = shown(slow, "too slow") + &shown(big, "too big");
         self.out.push_str(&format!(
-            "{checked} {functions}   {} ✓   {failed} ✗   {} weakly tested\n",
-            checked - failed,
+            "{checked} {functions}   {} ✓   {failed} ✗{too_much}   {} weakly tested\n",
+            checked - failed - slow - big,
             weak.len()
         ));
         if !weak.is_empty() {

@@ -1,6 +1,6 @@
 # compiler/interp/src/testing
 
-Generated tests for `kavach test` (spec [chapter 11](../../../../docs/spec/11-testing.md)): every function is called with generated arguments that meet its `require`; a panic, a broken `ensure` or a broken invariant is a failure.
+Generated tests for `kavach test` (spec [chapter 11](../../../../docs/spec/11-testing.md)): every function is called with generated arguments that meet its `require`; a panic, a broken `ensure` or a broken invariant is a failure. A case past its time budget, or one that asks for more than Kavach makes in one go, is listed as too slow or too big instead, and not shrunk (11.9).
 
 | File | Job |
 |---|---|

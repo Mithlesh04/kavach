@@ -63,12 +63,6 @@ pub(crate) fn suggest(message: &str, at: &str, ret: &str) -> Vec<String> {
             require("…  (a condition that rules this input out)"),
         ];
     }
-    if message.contains("time budget") {
-        return vec![
-            "Find the loop or recursion that doesn't end for this input.".into(),
-            require("…  (a condition that bounds the input)"),
-        ];
-    }
     if message.starts_with("stack overflow") {
         return vec![
             "Make sure the recursion reaches its base case for this input.".into(),

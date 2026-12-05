@@ -20,7 +20,7 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing.m
 | 11.2 | [generic-code-is-tested-with-built-in-types.kav](generic-code-is-tested-with-built-in-types.kav) | Generic code is tested with built-in types that meet its type parameters' bounds, so a broken `ensure` in it is found. | tests fail |
 | 11.3 | [invariants-guide-generation.kav](invariants-guide-generation.kav) | Generated records never break their invariants. | tests pass |
 | 11.3 | [sample-makes-values.kav](sample-makes-values.kav) | A type that implements `Sample` gets its generated values from its own `sample`. | tests pass |
-| 11.9 | [endless-loops-fail.kav](endless-loops-fail.kav) | A call that doesn't finish within its time budget is a failure. | tests fail |
+| 11.9 | [endless-loops-are-too-slow.kav](endless-loops-are-too-slow.kav) | A call that doesn't finish within its time budget, and doesn't panic, is listed as too slow for the budget, not a failure. | tests pass |
 | 11.2 | [bytes-are-generated.kav](bytes-are-generated.kav) | Functions that take `Bytes` get generated `Bytes` arguments. | tests pass |
 | 11.2 | [float32-is-generated.kav](float32-is-generated.kav) | Functions that take `Float32` get generated `Float32` arguments, floats of that type. | tests pass |
 | 11.2 | [bigints-are-generated.kav](bigints-are-generated.kav) | Functions that take a `BigInt` get generated `BigInt` arguments, which compare with other `BigInt`s. | tests pass |

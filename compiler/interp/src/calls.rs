@@ -161,6 +161,8 @@ impl<'a> Interp<'a> {
     ) -> Eval<'a> {
         match f {
             Value::Closure(c) => {
+                // A call, as a named function's is (spec 11.9).
+                self.count_step(span)?;
                 if self.frames.len() > 2_000 {
                     return Err(self.panic(
                         "stack overflow: calls are nested too deeply (spec 3.8)",

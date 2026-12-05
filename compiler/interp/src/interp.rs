@@ -14,6 +14,9 @@ use kavach_resolver::DefId;
 use std::collections::HashMap;
 use std::rc::Rc;
 
+/// The panic of a call that ran past its time budget (spec 11.9).
+pub(crate) const OUT_OF_BUDGET: &str = "did not finish within its time budget (spec 11.9)";
+
 pub(crate) struct Frame<'a> {
     pub(crate) vars: HashMap<DefId, Value<'a>>,
     pub(crate) self_value: Option<Value<'a>>,
@@ -238,12 +241,16 @@ impl<'a> Interp<'a> {
 
     /// Counts one loop round or call against the time budget.
     pub(crate) fn step(&mut self, span: Span) -> Result<(), Flow<'a>> {
-        self.steps += 1;
         self.stop_point()?;
+        self.count_step(span)
+    }
+
+    /// Counts one round or call against the time budget, with no stop
+    /// point: a lambda's call (spec 11.9).
+    pub(crate) fn count_step(&mut self, span: Span) -> Result<(), Flow<'a>> {
+        self.steps += 1;
         match self.step_limit {
-            Some(limit) if self.steps > limit => {
-                Err(self.panic("did not finish within its time budget (spec 11.9)", span))
-            }
+            Some(limit) if self.steps > limit => Err(self.panic(OUT_OF_BUDGET, span)),
             _ => Ok(()),
         }
     }

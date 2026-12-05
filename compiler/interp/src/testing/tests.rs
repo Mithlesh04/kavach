@@ -49,16 +49,23 @@ fn generic_code_is_filled_with_built_in_types() {
     let extended = format!(
         "{describe}\nextend Int: Describe {{\n    fn describe(self) -> String {{ \"n\" }}\n}}\n"
     );
-    let cases: [(&str, &[&str], &[&str]); 6] = [
+    let cases: [(&str, &[&str], &[&str]); 7] = [
         (
             "fn same<T>(x: T) -> T {\n    x\n}\n",
             &["✓ same<Int>  ", "✓ same<String>  "],
             &[],
         ),
+        // Floats first for arithmetic: an `Int`'s overflow comes with the
+        // type put in, not with the code.
         (
             "fn same<T: Number>(x: T) -> T {\n    x\n}\n",
-            &["✓ same<Int>  ", "✓ same<Float>  "],
-            &["String"],
+            &["✓ same<Float>  ", "✓ same<Float32>  "],
+            &["same<Int>", "String"],
+        ),
+        (
+            "fn same<T: Number + BitAnd>(x: T) -> T {\n    x\n}\n",
+            &["✓ same<Int>  "],
+            &["same<Float", "same<Bool"],
         ),
         (
             "fn same<T: Floating>(x: T) -> T {\n    x\n}\n",
@@ -73,14 +80,8 @@ fn generic_code_is_filled_with_built_in_types() {
         (&extended, &["✓ show<Int>  "], &["String>"]),
         // A method's `where` bound narrows the type's own.
         (
-            "type Pair<T: Number> {
-    a: T
-
-                 fn half(self) -> T where T: Floating {
-        self.a / 2.0
-    }
-}
-",
+            "type Pair<T: Number> {\n    a: T\n\n    \
+             fn half(self) -> T where T: Floating {\n        self.a / 2.0\n    }\n}\n",
             &["✓ Pair<Float>.half  ", "✓ Pair<Float32>.half  "],
             &["Pair<Int>"],
         ),
@@ -96,4 +97,50 @@ fn generic_code_is_filled_with_built_in_types() {
             assert!(!out.contains(n), "{src}\n{out}");
         }
     }
+}
+
+/// A case past the time budget that doesn't panic is listed as too slow,
+/// not shrunk and not a failure (spec 11.9).
+#[test]
+fn a_case_past_the_budget_is_too_slow_not_a_failure() {
+    let src = "fn count_to(n: Int) -> Int {\n    let i = 0\n    while i != n {\n        i += 1\n    }\n    i\n}\n";
+    let compiled = kavach_driver::compile(src, "slow.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    let out = crate::test(&compiled, &Default::default());
+    assert_eq!(out.exit_code, 0, "{}", out.stdout);
+    assert!(
+        out.stdout
+            .contains("! count_to: too slow for the budget (11.9): count_to("),
+        "{}",
+        out.stdout
+    );
+    assert!(
+        out.stdout
+            .contains("1 function   0 ✓   0 ✗   1 too slow   0 weakly tested"),
+        "{}",
+        out.stdout
+    );
+}
+
+/// A case that asks for more than Kavach makes in one go is listed as too
+/// big, not shrunk and not a failure (spec 11.9, 5.6).
+#[test]
+fn a_case_too_big_for_one_go_is_not_a_failure() {
+    let src = "fn numbers(n: Int) -> Int {\n    (0..n).to_list().len()\n}\n";
+    let compiled = kavach_driver::compile(src, "big.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    let out = crate::test(&compiled, &Default::default());
+    assert_eq!(out.exit_code, 0, "{}", out.stdout);
+    assert!(
+        out.stdout
+            .contains("! numbers: too big for one go (5.6): numbers("),
+        "{}",
+        out.stdout
+    );
+    assert!(
+        out.stdout
+            .contains("1 function   0 ✓   0 ✗   1 too big   0 weakly tested"),
+        "{}",
+        out.stdout
+    );
 }

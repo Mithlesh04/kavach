@@ -23,6 +23,22 @@ const TYPES: [Prim; 7] = [
     Prim::Char,
 ];
 
+/// The order for a parameter with an arithmetic bound: floats first, so
+/// whole-number overflow, which comes with the type put in, isn't taken
+/// for the code's bug (spec 11.2).
+const FLOATS_FIRST: [Prim; 7] = [
+    Prim::Float,
+    Prim::Float32,
+    Prim::Int,
+    Prim::String,
+    Prim::Bool,
+    Prim::Decimal,
+    Prim::Char,
+];
+
+/// The bounds that allow arithmetic (spec 2.9, 2.16).
+const ARITHMETIC: [&str; 7] = ["Number", "Add", "Sub", "Mul", "Div", "Rem", "Neg"];
+
 /// One way to fill a function's type parameters: the types written after
 /// its type's name and after its own (`<Int>`, or empty), and the type
 /// put in for each parameter.
@@ -84,7 +100,12 @@ impl<'a> Interp<'a> {
                 let wheres = f.where_bounds.iter().filter(|w| w.name.name == g.name.name);
                 bounds.extend(wheres.flat_map(|w| &w.bounds));
             }
-            let fit = TYPES
+            let arithmetic = bounds.iter().any(|b| {
+                self.builtin_bound(b)
+                    .is_some_and(|n| ARITHMETIC.contains(&n))
+            });
+            let order = if arithmetic { FLOATS_FIRST } else { TYPES };
+            let fit = order
                 .into_iter()
                 .filter(|p| bounds.iter().all(|b| self.meets(*p, b)));
             let fit: Vec<Prim> = fit.take(2).collect();
@@ -126,17 +147,10 @@ impl<'a> Interp<'a> {
     /// Whether built-in type `p` meets `bound`: a built-in bound as spec
     /// 2.9 and 2.16 say, or an interface the program extends `p` with.
     fn meets(&self, p: Prim, bound: &TypeExpr) -> bool {
-        let TypeKind::Named { path, .. } = &bound.kind else {
-            return false;
-        };
-        let res = &self.c.resolution;
         let number = matches!(p, Prim::Int | Prim::Float | Prim::Float32 | Prim::Decimal);
-        // A `where` bound is found by its name (spec 2.9).
-        let def = self.def_of(bound);
-        if def.is_none_or(|d| res.defs[d].kind == DefKind::Builtin) {
-            let name = path.segments.last().map_or("", |s| s.name.as_str());
+        if let Some(name) = self.builtin_bound(bound) {
             return match name {
-                "Number" | "Add" | "Sub" | "Mul" | "Div" | "Rem" | "Neg" => number,
+                n if ARITHMETIC.contains(&n) => number,
                 "Floating" => matches!(p, Prim::Float | Prim::Float32),
                 "Comparable" => number || p == Prim::String,
                 "BitAnd" | "BitOr" | "BitNot" => matches!(p, Prim::Int | Prim::Bool),
@@ -144,6 +158,7 @@ impl<'a> Interp<'a> {
             };
         }
         // `extend Int: Describe` (spec 2.8).
+        let def = self.def_of(bound);
         self.c.file.items.iter().any(|item| match &item.kind {
             ItemKind::Extend(x) => {
                 matches!(&x.target.kind, TypeKind::Named { path, args }
@@ -152,6 +167,18 @@ impl<'a> Interp<'a> {
             }
             _ => false,
         })
+    }
+
+    /// The name of a built-in bound, as `Number`; `None` for an interface
+    /// of the program's own. A `where` bound is found by its name (2.9).
+    fn builtin_bound<'t>(&self, bound: &'t TypeExpr) -> Option<&'t str> {
+        let TypeKind::Named { path, .. } = &bound.kind else {
+            return None;
+        };
+        let def = self.def_of(bound);
+        let res = &self.c.resolution;
+        (def.is_none_or(|d| res.defs[d].kind == DefKind::Builtin))
+            .then(|| path.segments.last().map_or("", |s| s.name.as_str()))
     }
 
     /// What a written named type refers to.

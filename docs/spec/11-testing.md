@@ -28,8 +28,9 @@ A run **fails** when:
 
 - an `ensure` is false,
 - an invariant is broken,
-- the function panics (index out of range, overflow, division by zero, failed contract of a function it calls),
-- the function does not finish within its time budget (11.9).
+- the function panics (index out of range, overflow, division by zero, failed contract of a function it calls).
+
+A case that runs past its time budget (11.9) without panicking is **not** a failure: the input may simply ask for much work, as a shape of a million numbers does. The report lists the function as **too slow for the budget**, with that input, and its generated cases stop there; the input isn't shrunk. So is a case that asks for more memory than Kavach makes in one go (5.6), as a list of every number below the largest `Int`: it is listed as **too big for one go**. Every other panic is a failure. Shrinking a failure (11.4) stops, too, at the first smaller input that is too slow or too big, and shows the smallest found until then.
 
 Returning a declared error is **not** a failure. Errors are values (chapter 5), so `! BankError` means `InsufficientFunds` is an expected result.
 
@@ -44,18 +45,22 @@ With no test file, `kavach test` checks `withdraw` with zero balances, huge amou
 
 A function with no contract and no example is still checked: it must not panic for any input. The report lists it as **weakly tested** (11.7).
 
-**Generic code is tested with built-in types.** A generic function, or a method of a generic type, is checked with built-in types put in for its type parameters. Each parameter takes the first two types, in the order `Int`, `String`, `Float`, `Float32`, `Bool`, `Decimal`, `Char`, that meet all its bounds, a method's `where` bounds too (2.9): `Int` and `String` with no bound or with `Comparable`, `Int` and `Float` with `Number` or an arithmetic operator's interface (2.16), `Float` and `Float32` with `Floating`, `Int` and `Bool` with a bit operator's interface, and with an interface of the program's own, the built-in types the program extends with it (`extend Int: Describe`, 2.8). The first filling gives every parameter its first type, the second its second. Each filling is checked as a function of its own, named with its types, and its found cases are saved under that name (11.4):
+**Generic code is tested with built-in types.** A generic function, or a method of a generic type, is checked with built-in types put in for its type parameters. Each parameter takes the first two types, in the order `Int`, `String`, `Float`, `Float32`, `Bool`, `Decimal`, `Char`, that meet all its bounds, a method's `where` bounds too (2.9): `Int` and `String` with no bound or with `Comparable`, `Float` and `Float32` with `Floating`, `Int` and `Bool` with a bit operator's interface, and with an interface of the program's own, the built-in types the program extends with it (`extend Int: Describe`, 2.8). A parameter with `Number` or an arithmetic operator's interface (2.16) tries the floats first, so it takes `Float` and `Float32`: whole-number overflow comes with the type put in, not with the generic code, and an `Int` would report it as the code's bug. It takes `Int` only when its bounds need a whole number, as `T: Number, BitAnd` does. The first filling gives every parameter its first type, the second its second. Each filling is checked as a function of its own, named with its types, and its found cases are saved under that name (11.4):
 
 ```kavach
 fn clamp<T: Comparable>(x: T, lo: T, hi: T) -> T
     require lo <= hi
     ensure lo <= result and result <= hi
 { … }
+
+fn total<T: Number>(items: [T]) -> T { … }
 ```
 
 ```
 ✓ clamp<Int>  200 cases
 ✓ clamp<String>  200 cases
+✓ total<Float>  200 cases
+✓ total<Float32>  200 cases
 ```
 
 A method of a generic type is named with the type's: `Pair<Int>.sum`.
@@ -366,7 +371,14 @@ nothing checked by hand (no example, ensure, invariant or test) in:
   src/billing/invoice.kav
 ```
 
-Every run prints its seed. The same seed and the same code always give the same result. So the time budget is counted in work done (loop rounds and calls, scaled from `time_budget`), not in seconds, which would vary between machines.
+Every run prints its seed. The same seed and the same code always give the same result. So the time budget is counted in work done (loop rounds and calls, a lambda's too, scaled from `time_budget`), not in seconds, which would vary between machines.
+
+A generated case past its time budget is listed, not failed (11.2), and counted in the summary:
+
+```
+! count_to: too slow for the budget (11.9): count_to(-1)
+1 function   0 ✓   0 ✗   1 too slow   0 weakly tested
+```
 
 ```toml
 [test]
