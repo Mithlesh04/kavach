@@ -5,7 +5,9 @@
 //! Tuple assignment, `(a, b) = (b, a)` (spec 1.14): every value on the
 //! right goes into a local of its own first, then each place is set from
 //! its local, left to right. A tuple written out on the right is never
-//! made: its values go straight into their locals.
+//! made: its values go straight into their locals. An item of a program's
+//! own type is set through the `index_set` call the driver made of it
+//! (`compiler/driver/src/indexing.rs`).
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast::{self as ast, ExprKind};
@@ -25,6 +27,19 @@ impl<'a> Lowerer<'a> {
         self.hold_parts(target, value, &mut held, out)?;
         let line = self.line(target.span);
         for (place, local) in held {
+            // `g[k]` of a program's own type, made `g.index_set(k, ·)`
+            // by the driver: `g` is set to the call, given the value
+            // (spec 2.16).
+            if let ExprKind::Call { callee, args, .. } = &place.kind
+                && let (ExprKind::Field { base, .. }, Some(given)) = (&callee.kind, args.last())
+            {
+                let at = (given.value.span.start, given.value.span.end);
+                self.held_parts.insert(at, (local, false));
+                let made = self.expr(place);
+                self.held_parts.remove(&at);
+                out.push(self.assign_path(base, made?)?);
+                continue;
+            }
             let v = self.local_expr(local, line);
             out.push(self.assign_path(place, v)?);
         }

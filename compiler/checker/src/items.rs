@@ -323,7 +323,7 @@ impl Checker<'_> {
                 }
                 let t = self.value(target, None);
                 self.check_frozen_assign(target, *op);
-                if self.own_index_set(target, *op, value) {
+                if self.own_index_set(target, *op, crate::user_index::Given::Expr(value)) {
                     return;
                 }
                 // `c += a` on a program's own type: `c = c.add(a)` (2.16).

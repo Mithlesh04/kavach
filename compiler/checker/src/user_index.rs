@@ -37,6 +37,23 @@ const INDEXERS: &[(&str, &str)] = &[
     ("Slice", "slice"),
 ];
 
+/// The value `index_set` is given: written out, or a part of a tuple
+/// value, known by its type and where the value is (spec 1.14).
+#[derive(Clone, Copy)]
+pub(crate) enum Given<'e> {
+    Expr(&'e Expr),
+    Part(&'e Ty, Span),
+}
+
+impl Given<'_> {
+    pub(crate) fn span(self) -> Span {
+        match self {
+            Given::Expr(e) => e.span,
+            Given::Part(_, span) => span,
+        }
+    }
+}
+
 /// Where a use of `base[index]` is noted.
 pub(crate) fn at(base: &Expr, index: &Expr) -> (u32, u32) {
     (base.span.start, index.span.end)
@@ -317,7 +334,7 @@ impl Checker<'_> {
 
     /// `x[k] = v` on a program's own type with `IndexSet`: checks `v`,
     /// notes the call, and says whether it did.
-    pub(crate) fn own_index_set(&mut self, target: &Expr, op: AssignOp, value: &Expr) -> bool {
+    pub(crate) fn own_index_set(&mut self, target: &Expr, op: AssignOp, value: Given) -> bool {
         let ExprKind::Index { base, index } = &target.kind else {
             return false;
         };
@@ -362,7 +379,7 @@ impl Checker<'_> {
                 .then(|| self.choose_set(def, &set_of, &subst, &key_ty, value))
                 .flatten();
             let Some(i) = chosen else {
-                self.value(value, None);
+                self.given_type(value);
                 let ty = self.show(&Ty::Adt(def, targs));
                 let shown = if known {
                     self.show(&key_ty)
@@ -392,11 +409,37 @@ impl Checker<'_> {
         if op != AssignOp::Set {
             self.error(target.span, Code::TypeMismatch, "`x[k] op= v` is not for a program's own type: write `x[k] = x[k] op v` (spec 2.16)");
         }
-        self.check_expect(value, &want);
+        self.expect_given(value, &want);
         self.check_read_only_target(target, "assigned");
         self.user_index
             .insert(key, if from_end { "set#" } else { "set" });
         true
+    }
+
+    /// The type of a value `index_set` is given; one written out is
+    /// checked here.
+    pub(crate) fn given_type(&mut self, value: Given) -> Ty {
+        match value {
+            Given::Expr(e) => self.value(e, None),
+            Given::Part(t, _) => t.clone(),
+        }
+    }
+
+    /// Checks that a value `index_set` is given fits `want`.
+    pub(crate) fn expect_given(&mut self, value: Given, want: &Ty) {
+        match value {
+            Given::Expr(e) => {
+                self.check_expect(e, want);
+            }
+            Given::Part(got, span) => {
+                if !self.fits(got, want, crate::fits::Flow::Typed)
+                    && !matches!(self.inf.resolve(got), Ty::Error)
+                {
+                    let (g, w) = (self.show(got), self.show(want));
+                    self.error(span, Code::TypeMismatch, format!("this part of the value is {}, but its place takes {} (spec 1.14)", crate::op_impls::a_shown(&g), crate::op_impls::a_shown(&w)));
+                }
+            }
+        }
     }
 
     fn def_of_base(&self, base: &Expr) -> Option<(DefId, Vec<Ty>)> {

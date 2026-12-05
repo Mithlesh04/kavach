@@ -18,7 +18,7 @@
 use crate::checker::Checker;
 use crate::op_impls::Impl;
 use crate::ty::{Prim, Ty};
-use crate::user_index::at;
+use crate::user_index::{Given, at};
 use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
@@ -178,7 +178,7 @@ impl Checker<'_> {
         def: DefId,
         subst: &HashMap<DefId, Ty>,
         target: &Expr,
-        value: &Expr,
+        value: Given,
     ) -> Option<()> {
         let ExprKind::Index { base, index } = &target.kind else {
             return None;
@@ -208,7 +208,7 @@ impl Checker<'_> {
         impls: &[Impl],
         subst: &HashMap<DefId, Ty>,
         key_ty: &Ty,
-        value: &Expr,
+        value: Given,
     ) -> Option<usize> {
         let mut fits = Vec::new();
         for (i, (k, ..)) in impls.iter().enumerate() {
@@ -224,10 +224,10 @@ impl Checker<'_> {
             let k = self.inf.subst(&impls[*only].0, subst);
             self.inf.unify(key_ty, &k);
             let want = self.inf.subst(&impls[*only].1, subst);
-            self.check_expect(value, &want);
+            self.expect_given(value, &want);
             return Some(*only);
         }
-        let got = self.value(value, None);
+        let got = self.given_type(value);
         for &i in &fits {
             let want = self.inf.subst(&impls[i].1, subst);
             let before = self.inf.clone();
@@ -245,7 +245,7 @@ impl Checker<'_> {
             let (ty, shown) = (self.res.defs[def].name.clone(), self.show(&got));
             let takes = self.shown_impls(&chosen, subst);
             self.error(
-                value.span,
+                value.span(),
                 Code::Check,
                 format!(
                     "this value is {}, but `{ty}` is set with {takes} for this key (spec 2.16)",

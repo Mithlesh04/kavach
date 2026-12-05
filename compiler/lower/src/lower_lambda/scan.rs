@@ -48,7 +48,18 @@ pub(super) fn assigned(
     impl kavach_ast::visit::VisitMut for Find<'_> {
         fn stmt(&mut self, s: &mut ast::Stmt) {
             if let ast::StmtKind::Assign { target, .. } = &s.kind {
-                target.places().into_iter().for_each(|p| self.note(p));
+                for p in target.places() {
+                    // `g.index_set(k, ·)`, made of `g[k]` by the driver,
+                    // sets `g` (spec 1.14).
+                    match &p.kind {
+                        ExprKind::Call { callee, .. } => {
+                            if let ExprKind::Field { base, .. } = &callee.kind {
+                                self.note(base);
+                            }
+                        }
+                        _ => self.note(p),
+                    }
+                }
             }
             kavach_ast::visit::walk_stmt(self, s);
         }

@@ -4,10 +4,12 @@
 
 //! Tuple assignment, `(a, b) = (b, a)` (spec 1.14): each place is checked
 //! as `=` checks it alone, and the right side gives one fitting value for
-//! each.
+//! each. An item of a program's own type is set through `index_set`
+//! (spec 2.16), checked once its value's type is known.
 
 use crate::checker::Checker;
 use crate::ty::Ty;
+use crate::user_index::{Given, at};
 use kavach_ast::Code;
 use kavach_ast::*;
 
@@ -16,6 +18,10 @@ impl Checker<'_> {
     pub(crate) fn assign_tuple(&mut self, target: &Expr, value: &Expr) {
         let ExprKind::Tuple(places) = &target.kind else {
             let slot = self.tuple_place(target, value);
+            if self.own_item(target) {
+                self.own_index_set(target, AssignOp::Set, Given::Expr(value));
+                return;
+            }
             self.check_expect(value, &slot);
             self.check_arena_store(target, value);
             return;
@@ -57,6 +63,31 @@ impl Checker<'_> {
         for p in target.places() {
             self.check_arena_store(p, value);
         }
+        self.set_own_items(target, &want, value.span);
+    }
+
+    /// Whether `target` is an item of a program's own type (spec 2.16).
+    fn own_item(&self, target: &Expr) -> bool {
+        matches!(&target.kind, ExprKind::Index { base, index }
+            if self.user_index.contains_key(&at(base, index)))
+    }
+
+    /// Checks each item of a program's own type among `target`'s places
+    /// as set through `index_set` with its part of the value, of type
+    /// `ty`.
+    fn set_own_items(&mut self, target: &Expr, ty: &Ty, span: Span) {
+        let ty = self.inf.resolve(ty);
+        match (&target.kind, &ty) {
+            (ExprKind::Tuple(places), Ty::Tuple(parts)) => {
+                for (p, t) in places.iter().zip(parts) {
+                    self.set_own_items(p, t, span);
+                }
+            }
+            _ if self.own_item(target) => {
+                self.own_index_set(target, AssignOp::Set, Given::Part(&ty, span));
+            }
+            _ => {}
+        }
     }
 
     fn count_mismatch(&mut self, places: usize, values: usize, span: Span) {
@@ -78,12 +109,10 @@ impl Checker<'_> {
     fn tuple_place(&mut self, target: &Expr, value: &Expr) -> Ty {
         let t = self.value(target, None);
         self.check_frozen_assign(target, AssignOp::Set);
-        // `x[k] = v` on a program's own type becomes a call of its own,
-        // which can't be one of several places (spec 2.16).
-        if let ExprKind::Index { base, .. } = &target.kind
-            && let Some(Ty::Adt(..)) = self.type_at(base.span).map(|b| self.inf.resolve(&b))
-        {
-            self.error(target.span, Code::TypeMismatch, "an item of a program's own type can't be one of several places set at once yet: set it on its own line (spec 1.14)");
+        // `x[k] = v` on a program's own type: the type its `index_set`
+        // takes is known once the value's is (spec 2.16).
+        if self.own_item(target) {
+            return self.fresh();
         }
         self.check_unsafe_index_target(target);
         self.check_slice_target(target, AssignOp::Set);

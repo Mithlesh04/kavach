@@ -185,6 +185,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.13 | [module-constants-cannot-hold-state-inside.kav](module-constants-cannot-hold-state-inside.kav) | A module constant can't hold a `Shared`, a task, a channel or a `Drop` value anywhere inside it: a record's field, a list, an optional. | compile error |
 | 1.14 | [tuple-assignment-sets-several-places.kav](tuple-assignment-sets-several-places.kav) | `(p, q) = (v, w)` sets several places at once: names, items, fields and dict entries. | runs |
 | 1.14 | [tuple-assignment-sets-tuple-fields.kav](tuple-assignment-sets-tuple-fields.kav) | A tuple field of a `let` tuple is a place a tuple assignment can set. | runs |
+| 1.14 | [tuple-assignment-sets-own-type-items.kav](tuple-assignment-sets-own-type-items.kav) | An item of a program's own type is a place a tuple assignment can set, through `IndexSet`. | runs |
 | 1.14 | [tuple-assignment-takes-any-tuple-value.kav](tuple-assignment-takes-any-tuple-value.kav) | The right side may be any value whose type is a tuple, and tuples nest on both sides. | runs |
 | 1.14 | [tuple-assignment-works-out-the-right-side-first.kav](tuple-assignment-works-out-the-right-side-first.kav) | Every value on the right is worked out before any place on the left is set. | runs |
 | 1.14 | [tuple-assignment-sets-places-in-order.kav](tuple-assignment-sets-places-in-order.kav) | The places are set left to right, each worked out when it is set. | runs |

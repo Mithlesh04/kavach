@@ -14,6 +14,12 @@
 //! A method written more than once is called by the name the checker
 //! chose. So the interpreter and native code run them as any method
 //! call. The nodes made here get their types too.
+//!
+//! An item set as one of several places, `(g[0], g[1]) = (b, a)` (spec
+//! 1.14), becomes the place `g.index_set(0, ·)`: its last argument is a
+//! stand-in, with the place's span the other way round, for the part of
+//! the value the interpreter and native code give it when the place is
+//! set, and `g` is set to what the call gives.
 
 use kavach_ast::visit::{VisitMut, walk_expr, walk_stmt};
 use kavach_ast::*;
@@ -278,6 +284,9 @@ impl VisitMut for Calls<'_> {
         let StmtKind::Assign { target, op, value } = &mut s.kind else {
             return;
         };
+        if matches!(target.kind, ExprKind::Tuple(_)) {
+            return self.tuple_places(target, Some(&*value), None);
+        }
         let ExprKind::Index { base, index } = &target.kind else {
             return;
         };
@@ -313,8 +322,19 @@ impl VisitMut for Calls<'_> {
                 span,
             },
         );
-        let k = match (note, index.kind) {
-            ("set#", ExprKind::FromEnd(k)) => self.counted_from_end(&base, k, index.span),
+        let k = self.set_key(note, &base, *index);
+        let method = self.name_at(at, "index_set");
+        *value = method_call((*base).clone(), &method, vec![k, v], span);
+        *target = *base;
+        *op = AssignOp::Set;
+    }
+}
+
+impl Calls<'_> {
+    /// The key `index_set` is given for `base[index]`, noted `note`.
+    fn set_key(&mut self, note: &str, base: &Expr, index: Expr) -> Expr {
+        match (note, index.kind) {
+            ("set#", ExprKind::FromEnd(k)) => self.counted_from_end(base, k, index.span),
             ("set[]", kind) => self.list_of(Expr {
                 kind,
                 span: index.span,
@@ -323,11 +343,62 @@ impl VisitMut for Calls<'_> {
                 kind,
                 span: index.span,
             }),
+        }
+    }
+
+    /// The places of a tuple assignment (spec 1.14): each item of a
+    /// program's own type becomes `base.index_set(key, ·)`. `value` is
+    /// the place's value when written out, `ty` its type otherwise.
+    fn tuple_places(&mut self, target: &mut Expr, value: Option<&Expr>, ty: Option<Ty>) {
+        let ty = (value.and_then(|v| self.checked.expr_types.get(&key(v.span)).cloned())).or(ty);
+        match &mut target.kind {
+            ExprKind::Tuple(places) => {
+                let n = places.len();
+                let values: Vec<Option<&Expr>> = match value.map(|v| &v.kind) {
+                    Some(ExprKind::Tuple(vs)) if vs.len() == n => vs.iter().map(Some).collect(),
+                    _ => vec![None; n],
+                };
+                let tys: Vec<Option<Ty>> = match ty {
+                    Some(Ty::Tuple(ts)) if ts.len() == n => ts.into_iter().map(Some).collect(),
+                    _ => vec![None; n],
+                };
+                for ((p, v), t) in places.iter_mut().zip(values).zip(tys) {
+                    self.tuple_places(p, v, t);
+                }
+            }
+            ExprKind::Index { .. } => self.set_place(target, ty),
+            _ => {}
+        }
+    }
+
+    /// `g[k]`, one of several places, set to a value of type `ty`.
+    fn set_place(&mut self, target: &mut Expr, ty: Option<Ty>) {
+        let ExprKind::Index { base, index } = &target.kind else {
+            return;
         };
+        let at = (base.span.start, index.span.end);
+        let (Some(&note @ ("set" | "set#" | "set[]")), Some(ty)) =
+            (self.checked.user_index.get(&at), ty)
+        else {
+            return;
+        };
+        let span = target.span;
+        let given = Span::new(span.end as usize, span.start as usize);
+        self.made.insert(key(given), ty);
+        if let Some(t) = self.checked.expr_types.get(&key(base.span)) {
+            self.made.insert(key(span), t.clone());
+        }
+        let ExprKind::Index { base, index } = std::mem::replace(&mut target.kind, ExprKind::None)
+        else {
+            return;
+        };
+        let k = self.set_key(note, &base, *index);
         let method = self.name_at(at, "index_set");
-        *value = method_call((*base).clone(), &method, vec![k, v], span);
-        *target = *base;
-        *op = AssignOp::Set;
+        let stand_in = Expr {
+            kind: ExprKind::It,
+            span: given,
+        };
+        *target = method_call(*base, &method, vec![k, stand_in], span);
     }
 }
 

@@ -23,5 +23,5 @@ let high = 0
 - Tuples nest on both sides: `((a, b), c) = ((b, a), c)`.
 - The places are set in order, each worked out when it is set, as in Python: `(i, xs[i]) = (1, 9)` sets `i` first, so `xs[1]` becomes 9.
 - Only `=` sets several places: `(a, b) += (1, 1)` is a compile error that says to write each on its own line.
-- An item of a program's own type (`grid[k]` through `IndexSet`, 2.16) can't be a place yet: set it on its own line.
+- An item of a program's own type is a place too: `grid[k]` through `IndexSet` (2.16) is set, when its turn comes, as `grid = grid.index_set(k, v)` is. So `(row[0], row[1]) = (row[1], row[0])` swaps two items of a `Row`. With several `IndexSet`s, the value's type chooses, as for `=`.
 - Python writes it without parentheses, `a, b = b, a`. In Kavach that is a compile error that shows the form with them, and `xs.swap(i, j)` for two items of a list.

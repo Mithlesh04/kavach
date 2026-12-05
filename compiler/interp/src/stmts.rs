@@ -299,6 +299,22 @@ impl<'a> Interp<'a> {
                 }
                 Ok(())
             }
+            // `g[k]` of a program's own type, made `g.index_set(k, ·)`
+            // by the driver: `g` is set to the call, given `value`
+            // (spec 1.14, 2.16).
+            (ExprKind::Call { callee, args, .. }, value) => {
+                let (ExprKind::Field { base, .. }, Some(given)) = (&callee.kind, args.last())
+                else {
+                    return self.assign(target, value, span);
+                };
+                let at = (given.value.span.start, given.value.span.end);
+                self.held.push((at, value));
+                let made = self.eval(target);
+                if let Some(i) = self.held.iter().position(|(s, _)| *s == at) {
+                    self.held.swap_remove(i);
+                }
+                self.assign(base, made?, span)
+            }
             (_, value) => self.assign(target, value, span),
         }
     }
