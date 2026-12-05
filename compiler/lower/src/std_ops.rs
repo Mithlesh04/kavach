@@ -15,10 +15,6 @@ pub(crate) fn std_op(module: &str, name: &str) -> Option<RtOp> {
         return Some(op);
     }
     Some(match (module, name) {
-        ("net", "listen") => RtOp::NetListen,
-        ("net", "connect") => RtOp::NetConnect,
-        ("net", "bind") => RtOp::NetBind,
-        ("net", "send_file") => RtOp::NetSendFile,
         ("ai", "spent_text") => RtOp::AiSpent,
         ("window", "open_id") => RtOp::WindowOpen,
         ("window", "events_id") => RtOp::WindowEvents,
@@ -116,11 +112,6 @@ pub(crate) fn std_op(module: &str, name: &str) -> Option<RtOp> {
         ("clipboard", "write_text") => RtOp::ClipWriteText,
         ("clipboard", "read_image_id") => RtOp::ClipReadImage,
         ("clipboard", "write_image_id") => RtOp::ClipWriteImage,
-        ("devices", "serial_ports") => RtOp::SerialPorts,
-        ("devices", "open_serial_id") => RtOp::SerialOpen,
-        ("devices", "read_serial") => RtOp::SerialRead,
-        ("devices", "write_serial") => RtOp::SerialWrite,
-        ("devices", "close_serial") => RtOp::SerialClose,
         _ => return None,
     })
 }

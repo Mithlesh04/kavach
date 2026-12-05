@@ -82,6 +82,24 @@ pub fn changes_some_receiver(name: &str) -> bool {
     BUILTINS.iter().any(|b| b.changes && b.name == name)
 }
 
+/// The constants of standard library modules (spec 14.5), each a
+/// `Float`: the checker types `math.pi` from here, and lowering and the
+/// interpreter take its value.
+pub const CONSTANTS: [(&str, &str, f64); 5] = [
+    ("math", "pi", std::f64::consts::PI),
+    ("math", "e", std::f64::consts::E),
+    ("math", "tau", std::f64::consts::TAU),
+    ("math", "inf", f64::INFINITY),
+    ("math", "nan", f64::NAN),
+];
+
+/// The value of constant `name` of standard library module `module`.
+pub fn constant(module: &str, name: &str) -> Option<f64> {
+    (CONSTANTS.iter())
+        .find(|(m, n, _)| *m == module && *n == name)
+        .map(|c| c.2)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -175,12 +193,28 @@ mod tests {
             ("cli", "stop_hold", RtOp::CliStopHold),
             ("cli", "stop_asked", RtOp::CliStopAsked),
             ("cli", "stop_done", RtOp::CliStopDone),
+            ("net", "send_file", RtOp::NetSendFile),
+            ("net", "websocket_accept", RtOp::NetWebSocket),
+            ("net", "websocket_key", RtOp::NetWebSocket),
+            ("net", "websocket_mask", RtOp::NetWebSocket),
+            ("devices", "open_serial_id", RtOp::SerialOpen),
+            ("devices", "read_serial", RtOp::SerialRead),
+            ("devices", "write_serial", RtOp::SerialWrite),
+            ("devices", "close_serial", RtOp::SerialClose),
         ];
         for (module, name, o) in hooks {
             let b = builtin(module, name).expect("in the catalog");
             assert_eq!((b.op, b.std_only), (Some(o), true), "{module}.{name}");
         }
-        for (module, name) in [("fs", "read_text"), ("fs", "copy"), ("cli", "args")] {
+        let open = [
+            ("fs", "read_text"),
+            ("fs", "copy"),
+            ("cli", "args"),
+            ("net", "connect"),
+            ("net", "listen_tls"),
+            ("devices", "serial_ports"),
+        ];
+        for (module, name) in open {
             assert!(!builtin(module, name).expect("in the catalog").std_only);
         }
         // Only a module's functions are marked, never a method.
@@ -191,8 +225,45 @@ mod tests {
                 .all(|b| b.recv.starts_with(char::is_lowercase))
         );
         assert_eq!(
-            marked.filter(|b| ["fs", "cli"].contains(&b.recv)).count(),
+            marked
+                .filter(|b| ["fs", "cli", "net", "devices"].contains(&b.recv))
+                .count(),
             hooks.len()
         );
+    }
+
+    /// `std.net`'s and `std.devices`' functions (spec 14.10, 14.18) are
+    /// the catalog's, each with its op, and so are `std.math`'s constants:
+    /// the checker, lowering and the interpreter have no other list.
+    #[test]
+    fn net_devices_and_math_constants_are_in_the_catalog() {
+        let want = [
+            ("net", "listen", RtOp::NetListen),
+            ("net", "connect", RtOp::NetConnect),
+            ("net", "bind", RtOp::NetBind),
+            ("net", "connect_tls", RtOp::NetConnectTls),
+            ("net", "listen_tls", RtOp::NetListenTls),
+            ("net", "connect_quic", RtOp::NetConnectQuic),
+            ("net", "listen_quic", RtOp::NetListenQuic),
+            ("devices", "serial_ports", RtOp::SerialPorts),
+        ];
+        for (module, name, o) in want {
+            assert_eq!(op(module, name), Some(o), "{module}.{name}");
+        }
+        let family = |m: &str| BUILTINS.iter().filter(|b| b.recv == m).count();
+        assert_eq!(family("net"), 11);
+        assert_eq!(family("devices"), 5);
+        // `connect_tls` has the defaults a program may leave out.
+        let tls = builtin("net", "connect_tls").expect("in the catalog");
+        let defaults: Vec<&str> = (tls.named.iter())
+            .filter(|(_, _, d)| *d)
+            .map(|(n, ..)| *n)
+            .collect();
+        assert_eq!(defaults, ["protocols", "roots", "cert", "key"]);
+        assert_eq!(constant("math", "pi"), Some(std::f64::consts::PI));
+        assert_eq!(constant("math", "inf"), Some(f64::INFINITY));
+        assert!(constant("math", "nan").is_some_and(f64::is_nan));
+        assert_eq!(constant("math", "sqrt"), None);
+        assert_eq!(constant("net", "pi"), None);
     }
 }

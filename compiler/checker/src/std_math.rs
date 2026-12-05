@@ -91,11 +91,10 @@ impl Checker<'_> {
         Some(t)
     }
 
-    /// `module.name` for a constant, such as `math.pi`.
+    /// `module.name` for a constant, such as `math.pi`: a `Float`, from
+    /// the catalog's constants.
     pub(crate) fn std_constant(&mut self, module_def: DefId, name: &str) -> Option<Ty> {
-        match (self.std_modules.get(&module_def)?.as_str(), name) {
-            ("math", "pi" | "e" | "tau" | "inf" | "nan") => Some(Ty::Prim(Prim::Float)),
-            _ => None,
-        }
+        let module = self.std_modules.get(&module_def)?;
+        kavach_kir::catalog::constant(module, name).map(|_| Ty::Prim(Prim::Float))
     }
 }

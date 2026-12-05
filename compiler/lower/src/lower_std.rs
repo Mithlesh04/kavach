@@ -39,7 +39,7 @@ impl<'a> Lowerer<'a> {
         ir::Expr { kind, ty, line }
     }
 
-    /// `math.pi`.
+    /// `math.pi`, from the catalog's constants.
     pub(crate) fn std_constant(
         &self,
         module: &str,
@@ -47,13 +47,9 @@ impl<'a> Lowerer<'a> {
         span: ast::Span,
     ) -> Lowered<ir::Expr> {
         let line = self.line(span);
-        match (module, name) {
-            ("math", "pi") => Ok(self.at(K::Float(std::f64::consts::PI), Type::F64, line)),
-            ("math", "e") => Ok(self.at(K::Float(std::f64::consts::E), Type::F64, line)),
-            ("math", "tau") => Ok(self.at(K::Float(std::f64::consts::TAU), Type::F64, line)),
-            ("math", "inf") => Ok(self.at(K::Float(f64::INFINITY), Type::F64, line)),
-            ("math", "nan") => Ok(self.at(K::Float(f64::NAN), Type::F64, line)),
-            _ => Err(self.unsupported(format!("`{module}.{name}`"), span)),
+        match kavach_kir::catalog::constant(module, name) {
+            Some(v) => Ok(self.at(K::Float(v), Type::F64, line)),
+            None => Err(self.unsupported(format!("`{module}.{name}`"), span)),
         }
     }
 
@@ -115,14 +111,17 @@ impl<'a> Lowerer<'a> {
                 let values = values.collect::<Lowered<Vec<_>>>()?;
                 return Ok(self.fma(values, ty, line));
             }
-            _ if simple.is_some() => simple.expect("just checked"),
+            // Their ops take the TLS settings in a list, and a WebSocket
+            // handshake's piece by its number.
             ("net", "connect_tls" | "listen_tls" | "connect_quic" | "listen_quic") => {
                 return self.tls_call(name, args, ty, line, span);
             }
-            ("crypto", "rsa_verify") => return self.rsa_verify(args, ty, line, span),
-            ("crypto", _) | ("net", "websocket_accept" | "websocket_key" | "websocket_mask") => {
+            ("net", "websocket_accept" | "websocket_key" | "websocket_mask") => {
                 return self.selected_call(module, name, args, ty, line);
             }
+            _ if simple.is_some() => simple.expect("just checked"),
+            ("crypto", "rsa_verify") => return self.rsa_verify(args, ty, line, span),
+            ("crypto", _) => return self.selected_call(module, name, args, ty, line),
             ("base64", _) => return self.base64_call(name, args, ty, line, span),
             ("gpu", "pipeline" | "draw_id") => return self.draw_call(name, args, ty, line, span),
             // `text.nfkc(s)` and the other normal forms (spec 14.9).

@@ -104,15 +104,9 @@ impl<'a> Interp<'a> {
         }
     }
 
+    /// `math.pi`, from the catalog's constants.
     pub(crate) fn std_constant(&self, module: &str, name: &str) -> Option<Value<'a>> {
-        match (module, name) {
-            ("math", "pi") => Some(Value::Float(std::f64::consts::PI)),
-            ("math", "e") => Some(Value::Float(std::f64::consts::E)),
-            ("math", "tau") => Some(Value::Float(std::f64::consts::TAU)),
-            ("math", "inf") => Some(Value::Float(f64::INFINITY)),
-            ("math", "nan") => Some(Value::Float(f64::NAN)),
-            _ => None,
-        }
+        kavach_kir::catalog::constant(module, name).map(Value::Float)
     }
 
     /// `module.name(args)`: a standard library function (spec 14.3–14.6).
@@ -173,8 +167,10 @@ impl<'a> Interp<'a> {
             }
             _ => {}
         }
-        if module == "devices" {
-            return self.devices_call(name, &args);
+        if module == "devices"
+            && let Some(op) = kavach_kir::catalog::op(module, name)
+        {
+            return self.devices_call(op, &args);
         }
         // What the run's `ask`s took, or one agent's (`ai.spent`, 8.4).
         if (module, name) == ("ai", "spent_text") {

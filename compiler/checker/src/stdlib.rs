@@ -119,9 +119,10 @@ impl Checker<'_> {
         let p = |n: &str, t: &Ty| (n.to_string(), t.clone(), false);
         let with_default = |n: &str, t: &Ty| (n.to_string(), t.clone(), true);
         let json = self.builtin_ty("Json");
-        // A file's details as numbers, for `fs.info` in `std/fs.kav`, and
+        // A file's details as numbers, for `fs.info` in `std/fs.kav`,
         // holds on the program's stop, for `cli.on_stop` in `std/cli.kav`
-        // (decision 0088): in the catalog, for the standard library only.
+        // (decision 0088), and `std.http`'s hooks: in the catalog, for the
+        // standard library only.
         let file = &self.res.modules[self.res.module_at(span.start)].name;
         let wrong = match (module.as_str(), name) {
             _ if file.starts_with("std.") => None,
@@ -133,6 +134,16 @@ impl Checker<'_> {
                 Code::Check,
                 "this is for the standard library: use `cli.on_stop(grace)` (spec 14.6)",
             )),
+            // `http.file`'s file, sent by the system, and a WebSocket
+            // handshake's pieces, for `std.http` (spec 14.11).
+            ("net", "send_file") => Some((
+                Code::Check,
+                "this is for the standard library: use `http.file` (spec 14.11)",
+            )),
+            ("net", "websocket_accept" | "websocket_key" | "websocket_mask") => Some((
+                Code::Check,
+                "this is for the standard library: use `http.websocket` (spec 14.11)",
+            )),
             _ => None,
         };
         if let Some((code, message)) = wrong {
@@ -142,93 +153,12 @@ impl Checker<'_> {
         let (params, ret) = match (module.as_str(), name) {
             // In the catalog (decision 0168).
             _ if catalog.is_some() => catalog.expect("just checked"),
-            // A WebSocket handshake's pieces, for `std/http/websocket.kav`.
-            // `http.file`'s file, sent by the system (spec 14.11): for the
-            // standard library, whose `http.file` was allowed to read it.
-            ("net", "send_file") => {
-                let module = &self.res.modules[self.res.module_at(span.start)].name;
-                if !module.starts_with("std.") {
-                    self.error(
-                        span,
-                        Code::Check,
-                        "this is for the standard library: use `http.file` (spec 14.11)",
-                    );
-                }
-                let conn = Ty::Builtin("Connection", Vec::new());
-                let fails = Ty::Result(
-                    Box::new(Ty::Prim(Prim::Bool)),
-                    Box::new(self.builtin_ty("NetError")),
-                );
-                (
-                    vec![p("conn", &conn), p("path", &string), p("length", &int)],
-                    fails,
-                )
-            }
-            ("net", "websocket_accept" | "websocket_key" | "websocket_mask") => {
-                let module = &self.res.modules[self.res.module_at(span.start)].name;
-                if !module.starts_with("std.") {
-                    self.error(
-                        span,
-                        Code::Check,
-                        "this is for the standard library: use `http.websocket` (spec 14.11)",
-                    );
-                }
-                match name {
-                    "websocket_accept" => (vec![p("key", &string)], string.clone()),
-                    "websocket_key" => (vec![], string.clone()),
-                    _ => (vec![], Ty::Prim(Prim::Bytes)),
-                }
-            }
-            (
-                "net",
-                "listen" | "listen_tls" | "connect" | "connect_tls" | "connect_quic" | "bind"
-                | "listen_quic",
-            ) => {
-                let made = match name {
-                    "listen" | "listen_tls" | "listen_quic" => "Listener",
-                    "bind" => "UdpSocket",
-                    _ => "Connection",
-                };
-                let fails = Ty::Result(
-                    Box::new(Ty::Builtin(made, Vec::new())),
-                    Box::new(self.builtin_ty("NetError")),
-                );
-                let mut params = vec![p("address", &string)];
-                let list = Ty::List(Box::new(string.clone()));
-                match name {
-                    "connect_tls" => params.extend([
-                        with_default("protocols", &list),
-                        with_default("roots", &string),
-                        with_default("cert", &string),
-                        with_default("key", &string),
-                    ]),
-                    "listen_tls" => params.extend([
-                        p("cert", &string),
-                        p("key", &string),
-                        with_default("protocols", &list),
-                        with_default("clients", &string),
-                    ]),
-                    "connect_quic" => {
-                        params.extend([p("protocols", &list), with_default("roots", &string)]);
-                    }
-                    // QUIC always runs over TLS 1.3 (decision 0022).
-                    "listen_quic" => params.extend([
-                        p("cert", &string),
-                        p("key", &string),
-                        with_default("protocols", &list),
-                    ]),
-                    "listen" => params.push(with_default("reuse_port", &Ty::Prim(Prim::Bool))),
-                    _ => {}
-                }
-                (params, fails)
-            }
-            // Serial ports (spec 14.18), behind `Serial`, by the port's number.
-            ("devices", _) => self.devices_signature(name)?,
             // std.crypto's hashes (spec 14.19): no capability.
             ("crypto", _) => self.crypto_signature(name)?,
-            // The rest of std.base64 and std.compress is in the catalog; a
-            // name it doesn't have gets the message `crypto`'s does.
-            ("base64" | "compress", _) => return None,
+            // The rest of std.base64, std.compress and std.devices is in
+            // the catalog; a name it doesn't have gets the message
+            // `crypto`'s does.
+            ("base64" | "compress" | "devices", _) => return None,
             // Windows (spec 14.22), behind `Window`, and `Input`.
             ("window", _) => self.window_signature(name)?,
             // Gamepads (spec 14.26), behind `Input`.

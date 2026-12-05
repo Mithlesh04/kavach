@@ -137,10 +137,15 @@ FileInfoRemoveAll,
 /// (can fail), read and write (can fail), close
 /// (`runtime/native/src/rt_serial.rs`).
 SerialPorts,
+    devices.serial_ports() -> [String]
 SerialOpen,
+    std devices.open_serial_id(path: String, baud: Int) -> Int ! DeviceError
 SerialRead,
+    std devices.read_serial(id: Int, max: Int) -> Bytes ! DeviceError
 SerialWrite,
+    std devices.write_serial(id: Int, data: Bytes) -> nothing ! DeviceError
 SerialClose,
+    std devices.close_serial(id: Int)
 /// At the start of `main` (spec 10.5): what built the program, between
 /// its marks; whether it answers `--version` with it; and the
 /// compiler's `RtOp::FINGERPRINT`, which the runtime checks.

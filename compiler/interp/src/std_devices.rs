@@ -9,32 +9,34 @@
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
 use kavach_checker::Prim;
+use kavach_kir::RtOp;
 
 impl<'a> Interp<'a> {
-    /// Serial ports (spec 14.18), by the port's number.
-    pub(crate) fn devices_call(&mut self, name: &str, args: &[Value<'a>]) -> Eval<'a> {
+    /// Serial ports (spec 14.18), by the port's number: `op` is the
+    /// catalog's for the function called.
+    pub(crate) fn devices_call(&mut self, op: RtOp, args: &[Value<'a>]) -> Eval<'a> {
         use kavach_runtime_core::serial::{self, DevError};
         let int = |i: usize| match args.get(i) {
             Some(Value::Int(n, _)) => (*n).clamp(i64::MIN as i128, i64::MAX as i128) as i64,
             _ => 0,
         };
-        let done = match name {
-            "serial_ports" => {
+        let done = match op {
+            RtOp::SerialPorts => {
                 let names = serial::ports().iter().map(|n| self.str_value(n)).collect();
                 return Ok(Value::List(std::rc::Rc::new(names)));
             }
-            "close_serial" => {
+            RtOp::SerialClose => {
                 serial::close(int(0));
                 return Ok(Value::Unit);
             }
-            "open_serial_id" => {
+            RtOp::SerialOpen => {
                 let path = match args.first() {
                     Some(Value::Str(s)) => s.to_string(),
                     _ => String::new(),
                 };
                 serial::open(&path, int(1)).map(|id| Value::Int(id as i128, Prim::Int))
             }
-            "read_serial" => serial::read(int(0), int(1)).map(|b| Value::Bytes(b.into())),
+            RtOp::SerialRead => serial::read(int(0), int(1)).map(|b| Value::Bytes(b.into())),
             _ => {
                 let data = match args.get(1) {
                     Some(Value::Bytes(b)) => b.to_vec(),

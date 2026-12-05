@@ -1,12 +1,18 @@
-// Rule: `m.members()` of a standard library module leaves out the functions only the standard library may call, such as `fs.stat` and `cli.stop_hold`, and lists the functions built on them.
+// Rule: `m.members()` of a standard library module leaves out the functions only the standard library may call, such as `fs.stat`, `cli.stop_hold` and `net.send_file`, and lists the functions built on them.
 // Spec: 14.32
+// expect output: true
+// expect output: false
+// expect output: true
+// expect output: false
 // expect output: true
 // expect output: false
 // expect output: true
 // expect output: false
 
 use std.cli
+use std.devices
 use std.fs
+use std.net
 
 fn main() {
     const files = fs.members().map(m => m.name)
@@ -15,4 +21,10 @@ fn main() {
     const command_line = cli.members().map(m => m.name)
     print(command_line.contains("on_stop"))
     print(command_line.contains("stop_hold"))
+    const network = net.members().map(m => m.name)
+    print(network.contains("connect_tls"))
+    print(network.contains("send_file") or network.contains("websocket_key"))
+    const ports = devices.members().map(m => m.name)
+    print(ports.contains("serial_ports"))
+    print(ports.contains("read_serial") or ports.contains("open_serial_id"))
 }
