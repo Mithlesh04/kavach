@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Google access tokens from a service account's key (`Auth.GoogleToken`,
-//! spec 8.4, *Google access tokens*), end to end against a fake server on
-//! this machine that is both the token server and the provider
-//! (`KAVACH_AI_URL`): no real service is called. The key file is a FAKE
-//! one the test writes, given to the child process only, with `--env`.
+//! Google access tokens (`Auth.GoogleToken`, spec 8.4, *Google access
+//! tokens*), end to end against a fake server on this machine that is
+//! both the token server and the provider (`KAVACH_AI_URL`): no real
+//! service is called. The credentials files are FAKE ones the test
+//! writes, given to the child process only, with `--env`.
 //! Each test runs with the interpreter and as native code.
 
 mod ai_fake;
@@ -205,7 +205,7 @@ fn no_key_file_is_no_key_or_a_bad_key_and_sends_nothing() {
         assert!(server.join().unwrap().is_empty(), "native: {native}");
         assert_eq!(
             out,
-            "failed: BadKey(message: \"the service account key file that GOOGLE_APPLICATION_CREDENTIALS names is not there (spec 8.4)\")\n",
+            "failed: BadKey(message: \"the Google credentials file that GOOGLE_APPLICATION_CREDENTIALS names is not there (spec 8.4)\")\n",
             "native: {native}"
         );
     }
@@ -257,5 +257,53 @@ fn a_counting_call_gets_a_token_too() {
             sent[1]
         );
         assert_eq!(header(&sent[2], "authorization"), Some("Bearer ya29.count"));
+    }
+}
+
+#[test]
+fn a_token_the_provider_refuses_is_fetched_again() {
+    let program = GOOGLE.replace("            return\n", "            continue\n");
+    let refused = ("401 Unauthorized", "", "{}".to_string());
+    for native in MODES {
+        let replies = vec![
+            token("ya29.old", 3599),
+            refused.clone(),
+            token("ya29.new", 3599),
+            ok(),
+        ];
+        let (url, server) = fake_server(replies);
+        let key = key_file(&url, &format!("refused-token-{native}"));
+        let (out, _) = run_forced(&program, &url, &[(VARIABLE, &key)], native);
+        let sent = server.join().unwrap();
+        assert!(
+            out.starts_with("failed: Failed(status: 401") && out.ends_with("\ntrue\n"),
+            "native: {native}: {out}"
+        );
+        assert_eq!(sent.len(), 4, "native: {native}");
+        check_token_request(&sent[2], &url);
+        assert_eq!(header(&sent[3], "authorization"), Some("Bearer ya29.new"));
+    }
+}
+
+#[test]
+fn gclouds_default_file_gives_a_users_token() {
+    for native in MODES {
+        let (url, server) = fake_server(vec![token("ya29.user", 3599), ok(), ok()]);
+        let dir =
+            std::env::temp_dir().join(format!("kavach-gcloud-{}-{native}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let user = format!(
+            r#"{{"type":"authorized_user","client_id":"fake-id","client_secret":"fake-secret","refresh_token":"fake-refresh","token_uri":"{url}/token"}}"#
+        );
+        std::fs::write(dir.join("application_default_credentials.json"), user).unwrap();
+        let config = dir.to_string_lossy().into_owned();
+        let forced = [("CLOUDSDK_CONFIG", config.as_str())];
+        let (out, _) = run_forced(GOOGLE, &url, &forced, native);
+        let sent = server.join().unwrap();
+        assert_eq!(out, "true\ntrue\n", "native: {native}");
+        assert_eq!(sent.len(), 3, "native: {native}");
+        let form = "grant_type=refresh_token&client_id=fake-id&client_secret=fake-secret&refresh_token=fake-refresh";
+        assert!(sent[0].ends_with(form), "{}", sent[0]);
+        assert_eq!(header(&sent[1], "authorization"), Some("Bearer ya29.user"));
     }
 }

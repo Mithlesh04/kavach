@@ -9,7 +9,7 @@
 //! Google gets an access token then, kept while it lasts.
 
 use super::wire::{Auth, Call, Failure, Kind};
-use super::{Request, gate, google, http, sigv4};
+use super::{Request, gate, google, google_creds, http, sigv4};
 use std::sync::{Arc, mpsc};
 
 /// A request ready to send, as often as it is sent again.
@@ -21,8 +21,8 @@ pub(crate) struct Sending {
     gate: String,
     /// The credentials and scope a request for AWS is signed with.
     aws: Option<Arc<Signer>>,
-    /// The service account and scope of a request for Google.
-    google: Option<Arc<(google::Account, String)>>,
+    /// The credentials and scope of a request for Google.
+    google: Option<Arc<(google_creds::Credentials, String)>>,
 }
 
 struct Signer {
@@ -58,8 +58,8 @@ impl Pending {
 impl Sending {
     /// `call` with its key, or why it can't be sent: its key's variable
     /// (the `Model`'s `api_key_env`, else the provider's) is not set, or
-    /// for AWS, a credential's (spec 8.4); or, for Google, the key file
-    /// can't be read.
+    /// for AWS, a credential's (spec 8.4); or, for Google, no credentials
+    /// are found, or their file can't be used.
     pub(crate) fn new(call: Call, req: &Request) -> Result<Sending, Failure> {
         // As the program sees variables: `--env`, the environment, then
         // `[env.vars]` and `.env` (spec 10.13).
@@ -74,14 +74,8 @@ impl Sending {
                 sigv4::KEY_ID.to_string()
             }
             Auth::GoogleToken(scope) => {
-                // The variable names the key file; empty text is not set.
-                let variable = (req.api_key_env.clone()).unwrap_or_else(|| google::VARIABLE.into());
-                let path = get(&variable)
-                    .map(|p| p.trim().to_string())
-                    .filter(|p| !p.is_empty())
-                    .ok_or_else(|| Failure::NoKey(variable.clone()))?;
-                let account = google::Account::load(&path, &variable).map_err(Failure::BadKey)?;
-                google = Some(Arc::new((account, scope)));
+                let (found, variable) = google_creds::find(req.api_key_env.as_deref(), get)?;
+                google = Some(Arc::new((found, scope)));
                 variable
             }
             Auth::NoKey => req.api_key_env.clone().unwrap_or(call.key_variable),
@@ -164,6 +158,10 @@ impl Sending {
             // Turned away as rate limited (429): the provider took the
             // others under way, not this one.
             let busy = matches!(sent, Sent::Reply(429, ..));
+            // A token the provider refuses is fetched again next time.
+            if let (Some(g), Sent::Reply(401, ..)) = (&google, &sent) {
+                google::forget(&g.0, &g.1);
+            }
             let answered = matches!(sent, Sent::Reply(200..=299, ..));
             gate.leave(busy, answered);
             let _ = send.send(sent);

@@ -2,13 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Google access tokens from a service account's key (`Auth.GoogleToken`,
-//! spec 8.4, *Google access tokens*), as Google's "OAuth 2.0 for Server to
-//! Server Applications" says: a JWT signed RS256 with the account's
-//! private key, exchanged at the key's `token_uri` for an access token,
-//! which is kept until shortly before it ends. Nothing here prints or
-//! keeps in an error the key, the JWT or the token.
+//! Google access tokens (`Auth.GoogleToken`, spec 8.4, *Google access
+//! tokens*), got from the credentials `google_creds.rs` finds: a service
+//! account's signed JWT, a user's refresh token, a subject token
+//! exchanged at Google's STS, another account's token through
+//! impersonation, or the metadata server's. A token is kept until
+//! shortly before it ends. Nothing here prints or keeps in an error a
+//! key, a secret, the JWT or a token.
 
+use super::google_creds::{Account, Credentials, External, Source, Subject};
 use super::http;
 use super::wire::Kind;
 use kavach_runtime_core::base64;
@@ -17,97 +19,15 @@ use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-/// The variable naming the key file, when the `Model` names no other.
-pub(crate) const VARIABLE: &str = "GOOGLE_APPLICATION_CREDENTIALS";
-
 /// How long before its end a token is no longer used.
 const MARGIN: Duration = Duration::from_secs(300);
 
-/// How long a JWT is good for: the most Google takes.
+/// How long a JWT, or an impersonated token, is asked to last: the most
+/// Google gives.
 const LIFETIME: i64 = 3600;
 
-/// A service account's key, read from its file. It has no `Debug`, so it
-/// can't be printed by mistake.
-pub(crate) struct Account {
-    email: String,
-    key_id: Option<String>,
-    /// The private key, PKCS #8.
-    key: Vec<u8>,
-    token_uri: String,
-}
-
-impl Account {
-    /// The key file `path` (named by `variable`), read; else why not, in
-    /// words that never quote the file.
-    pub(crate) fn load(path: &str, variable: &str) -> Result<Account, String> {
-        let why = |what: &str| {
-            format!("the service account key file that {variable} names {what} (spec 8.4)")
-        };
-        let text = std::fs::read_to_string(path).map_err(|e| {
-            why(&match e.kind() {
-                std::io::ErrorKind::NotFound => "is not there".to_string(),
-                _ => format!("can't be read: {}", e.kind()),
-            })
-        })?;
-        Account::read(&text).map_err(why)
-    }
-
-    /// A key file's text, read.
-    pub(crate) fn read(text: &str) -> Result<Account, &'static str> {
-        let tree = json::parse(text, &Limits::default()).map_err(|_| "is not JSON")?;
-        let field = |name: &str| match super::wire::field(&tree, name) {
-            Some(Tree::Text(s)) if !s.trim().is_empty() => Some(s.trim().to_string()),
-            _ => None,
-        };
-        if field("type").as_deref() != Some("service_account") {
-            return Err("is not a service account's key (\"type\": \"service_account\")");
-        }
-        let email = field("client_email").ok_or("has no client_email")?;
-        let pem = field("private_key").ok_or("has no private_key")?;
-        let key = pkcs8(&pem).ok_or("has a private_key that is not an RSA key in PEM")?;
-        let token_uri =
-            field("token_uri").unwrap_or_else(|| "https://oauth2.googleapis.com/token".into());
-        if !allowed(&token_uri) {
-            return Err("has a token_uri that is not https:// (http:// only on this machine)");
-        }
-        Ok(Account {
-            email,
-            key_id: field("private_key_id"),
-            key,
-            token_uri,
-        })
-    }
-}
-
-/// The DER bytes of a PEM `PRIVATE KEY`, if `ring` takes it as RSA.
-fn pkcs8(pem: &str) -> Option<Vec<u8>> {
-    let body = pem
-        .split("-----BEGIN PRIVATE KEY-----")
-        .nth(1)?
-        .split("-----END PRIVATE KEY-----")
-        .next()?;
-    let body: String = body.chars().filter(|c| !c.is_whitespace()).collect();
-    let der = base64::decode(&body, false).ok()?;
-    ring::signature::RsaKeyPair::from_pkcs8(&der).ok()?;
-    Some(der)
-}
-
-/// Whether a token is fetched from `uri`: over TLS, or over plain HTTP
-/// to this machine only (a test server).
-fn allowed(uri: &str) -> bool {
-    if uri.starts_with("https://") {
-        return true;
-    }
-    let Some(rest) = uri.strip_prefix("http://") else {
-        return false;
-    };
-    let host = rest.split('/').next().unwrap_or("");
-    let name = match host.strip_prefix('[') {
-        Some(v6) => v6.split(']').next().unwrap_or(""),
-        None => host.split(':').next().unwrap_or(""),
-    };
-    matches!(name, "127.0.0.1" | "localhost" | "::1")
-}
+/// The scope a token is got with to impersonate another account.
+const CLOUD_PLATFORM: &str = "https://www.googleapis.com/auth/cloud-platform";
 
 /// The JWT that asks for a token for `scope`, issued at `now` (seconds
 /// since 1970): RS256, header `alg`, `typ` and `kid`; claims `iss`,
@@ -133,8 +53,8 @@ pub(crate) fn assertion(account: &Account, scope: &str, now: i64) -> Result<Stri
         )
     };
     let signed = format!("{}.{}", part(header), part(claims));
-    let pair = ring::signature::RsaKeyPair::from_pkcs8(&account.key)
-        .map_err(|_| "the service account's private key can't sign".to_string())?;
+    let cant = || "the service account's private key can't sign".to_string();
+    let pair = ring::signature::RsaKeyPair::from_pkcs8(&account.key).map_err(|_| cant())?;
     let mut signature = vec![0; pair.public().modulus_len()];
     pair.sign(
         &ring::signature::RSA_PKCS1_SHA256,
@@ -142,16 +62,16 @@ pub(crate) fn assertion(account: &Account, scope: &str, now: i64) -> Result<Stri
         signed.as_bytes(),
         &mut signature,
     )
-    .map_err(|_| "the service account's private key can't sign".to_string())?;
+    .map_err(|_| cant())?;
     Ok(format!(
         "{signed}.{}",
         base64::encode(&signature, true, false)
     ))
 }
 
-/// The tokens fetched: by account, key, scope and token server, each
-/// with the moment it is no longer used.
-type Kept = HashMap<(String, String, String, String), (String, Instant)>;
+/// The tokens fetched: by credentials and scope, each with the moment it
+/// is no longer used.
+type Kept = HashMap<(String, String), (String, Instant)>;
 
 fn kept() -> &'static Mutex<Kept> {
     static KEPT: OnceLock<Mutex<Kept>> = OnceLock::new();
@@ -159,23 +79,17 @@ fn kept() -> &'static Mutex<Kept> {
 }
 
 /// An access token for `scope`: the one kept, while it has more than
-/// `MARGIN` left, else a new one from the token server. Else what went
-/// wrong, as the provider's trouble would be.
+/// `MARGIN` left, else a new one. Else what went wrong, as the
+/// provider's trouble would be.
 pub(crate) fn token(
-    account: &Account,
+    credentials: &Credentials,
     scope: &str,
     timeout: Duration,
 ) -> Result<String, (Kind, String)> {
     // One fetch at a time, so `ask`s started together share one token.
     static FETCHING: Mutex<()> = Mutex::new(());
     let _one = FETCHING.lock().unwrap_or_else(|e| e.into_inner());
-    let digest = ring::digest::digest(&ring::digest::SHA256, &account.key);
-    let id = (
-        account.email.clone(),
-        base64::encode(digest.as_ref(), true, false),
-        scope.to_string(),
-        account.token_uri.clone(),
-    );
+    let id = (credentials.id.clone(), scope.to_string());
     let now = Instant::now();
     {
         let all = kept().lock().unwrap_or_else(|e| e.into_inner());
@@ -185,21 +99,7 @@ pub(crate) fn token(
             return Ok(token.clone());
         }
     }
-    let seconds = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs() as i64);
-    let jwt = assertion(account, scope, seconds).map_err(|m| (Kind::BadKey, m))?;
-    let body =
-        format!("grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion={jwt}");
-    let headers = [("content-type", "application/x-www-form-urlencoded")];
-    let (status, _, reply) =
-        match http::post(&account.token_uri, &headers, body.as_bytes(), timeout) {
-            Ok(r) => r,
-            Err(http::Trouble::TimedOut(m)) => return Err((Kind::TimedOut, fetching(&m))),
-            Err(http::Trouble::Network(m)) => return Err((Kind::Network, fetching(&m))),
-            Err(http::Trouble::TooLarge(m)) => return Err((Kind::Other(0), fetching(&m))),
-        };
-    let (token, lasts) = read_reply(status, &String::from_utf8_lossy(&reply))?;
+    let (token, lasts) = fetch(&credentials.source, scope, timeout)?;
     // A token that lasts no longer than the margin is used once.
     if let Some(lasts) = lasts.and_then(|s| s.checked_sub(MARGIN)) {
         let mut all = kept().lock().unwrap_or_else(|e| e.into_inner());
@@ -208,25 +108,229 @@ pub(crate) fn token(
     Ok(token)
 }
 
+/// Drops the token kept for `scope`: the provider refused it (401).
+pub(crate) fn forget(credentials: &Credentials, scope: &str) {
+    let mut all = kept().lock().unwrap_or_else(|e| e.into_inner());
+    all.remove(&(credentials.id.clone(), scope.to_string()));
+}
+
+/// A new token from `source`, and how long it lasts.
+fn fetch(
+    source: &Source,
+    scope: &str,
+    timeout: Duration,
+) -> Result<(String, Option<Duration>), (Kind, String)> {
+    match source {
+        Source::Service(account) => {
+            let seconds = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |d| d.as_secs() as i64);
+            let jwt = assertion(account, scope, seconds).map_err(|m| (Kind::BadKey, m))?;
+            let grant = "urn:ietf:params:oauth:grant-type:jwt-bearer";
+            let form = [("grant_type", grant), ("assertion", jwt.as_str())];
+            post_form(&account.token_uri, &form, timeout)
+        }
+        Source::User {
+            client_id,
+            secret,
+            refresh,
+            token_uri,
+        } => {
+            let form = [
+                ("grant_type", "refresh_token"),
+                ("client_id", client_id.as_str()),
+                ("client_secret", secret.as_str()),
+                ("refresh_token", refresh.as_str()),
+            ];
+            post_form(token_uri, &form, timeout)
+        }
+        Source::External(external) => exchange(external, scope, timeout),
+        Source::Impersonated { of, url, delegates } => {
+            let (first, _) = fetch(of, CLOUD_PLATFORM, timeout)?;
+            impersonate(url, &first, scope, delegates, timeout)
+        }
+        Source::Metadata(host) => {
+            let scopes: Vec<&str> = scope.split_whitespace().collect();
+            let url = format!(
+                "http://{host}/computeMetadata/v1/instance/service-accounts/default/token?scopes={}",
+                encode(&scopes.join(","))
+            );
+            let (status, _, body) =
+                reached(http::get(&url, &[("metadata-flavor", "Google")], timeout))?;
+            read_reply(status, &String::from_utf8_lossy(&body))
+        }
+    }
+}
+
+/// An external account's subject token, exchanged at Google's STS.
+fn exchange(
+    external: &External,
+    scope: &str,
+    timeout: Duration,
+) -> Result<(String, Option<Duration>), (Kind, String)> {
+    let text = match &external.subject {
+        Subject::File(path) => std::fs::read_to_string(path).map_err(|e| {
+            let m = format!("the subject token file can't be read: {}", e.kind());
+            (Kind::BadKey, fetching(&m))
+        })?,
+        Subject::Url(url, headers) => {
+            let shown: Vec<(&str, &str)> = (headers.iter())
+                .map(|(k, v)| (k.as_str(), v.as_str()))
+                .collect();
+            let (status, _, body) = reached(http::get(url, &shown, timeout))?;
+            if !(200..300).contains(&status) {
+                let m = format!("the subject token's address said {status}");
+                return Err((Kind::Other(status), fetching(&m)));
+            }
+            String::from_utf8_lossy(&body).into_owned()
+        }
+    };
+    let subject = match &external.json_field {
+        None => Some(text.trim().to_string()),
+        Some(name) => match json::parse(&text, &Limits::default()) {
+            Ok(tree) => match super::wire::field(&tree, name) {
+                Some(Tree::Text(s)) => Some(s.trim().to_string()),
+                _ => None,
+            },
+            Err(_) => None,
+        },
+    };
+    let Some(subject) = subject.filter(|s| !s.is_empty()) else {
+        return Err((
+            Kind::BadKey,
+            fetching("the subject token is empty or not there"),
+        ));
+    };
+    let form = [
+        (
+            "grant_type",
+            "urn:ietf:params:oauth:grant-type:token-exchange",
+        ),
+        ("audience", external.audience.as_str()),
+        ("scope", scope),
+        (
+            "requested_token_type",
+            "urn:ietf:params:oauth:token-type:access_token",
+        ),
+        ("subject_token", subject.as_str()),
+        ("subject_token_type", external.subject_type.as_str()),
+    ];
+    post_form(&external.token_url, &form, timeout)
+}
+
+/// The token of the account `url` names, for `scope`, got with `first`.
+/// It lasts the `LIFETIME` asked for.
+fn impersonate(
+    url: &str,
+    first: &str,
+    scope: &str,
+    delegates: &[String],
+    timeout: Duration,
+) -> Result<(String, Option<Duration>), (Kind, String)> {
+    let texts =
+        |all: Vec<&str>| Tree::Array(all.into_iter().map(|s| Tree::Text(s.into())).collect());
+    let mut body = vec![
+        ("scope".into(), texts(scope.split_whitespace().collect())),
+        ("lifetime".into(), Tree::Text(format!("{LIFETIME}s"))),
+    ];
+    if !delegates.is_empty() {
+        body.push((
+            "delegates".into(),
+            texts(delegates.iter().map(String::as_str).collect()),
+        ));
+    }
+    let bearer = format!("Bearer {first}");
+    let headers = [
+        ("authorization", bearer.as_str()),
+        ("content-type", "application/json"),
+    ];
+    let body = json::write(&Tree::Object(body), 0);
+    let (status, _, reply) = reached(http::post(url, &headers, body.as_bytes(), timeout))?;
+    let tree =
+        json::parse(&String::from_utf8_lossy(&reply), &Limits::default()).unwrap_or(Tree::Null);
+    if (200..300).contains(&status) {
+        return match super::wire::field(&tree, "accessToken") {
+            Some(Tree::Text(t)) if usable(t) => {
+                Ok((t.clone(), Some(Duration::from_secs(LIFETIME as u64))))
+            }
+            _ => Err((
+                Kind::Other(status),
+                fetching("the reply has no accessToken"),
+            )),
+        };
+    }
+    let message = match super::wire::field(&tree, "error") {
+        Some(error) => match super::wire::field(error, "message") {
+            Some(Tree::Text(m)) => m.as_str(),
+            _ => "",
+        },
+        None => "",
+    };
+    Err(trouble(status, "", message))
+}
+
+/// Posts `form` to a token server and reads its reply.
+fn post_form(
+    url: &str,
+    form: &[(&str, &str)],
+    timeout: Duration,
+) -> Result<(String, Option<Duration>), (Kind, String)> {
+    let body: Vec<String> = (form.iter())
+        .map(|(k, v)| format!("{}={}", encode(k), encode(v)))
+        .collect();
+    let headers = [("content-type", "application/x-www-form-urlencoded")];
+    let sent = http::post(url, &headers, body.join("&").as_bytes(), timeout);
+    let (status, _, reply) = reached(sent)?;
+    read_reply(status, &String::from_utf8_lossy(&reply))
+}
+
+/// `text` percent-encoded for a form or a query: all but letters,
+/// digits, `-`, `.`, `_` and `~`.
+fn encode(text: &str) -> String {
+    let mut out = String::new();
+    for b in text.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
+                out.push(b as char)
+            }
+            _ => out.push_str(&format!("%{b:02X}")),
+        }
+    }
+    out
+}
+
+/// A reply, or the trouble of getting none.
+fn reached(sent: Result<http::Whole, http::Trouble>) -> Result<http::Whole, (Kind, String)> {
+    sent.map_err(|t| match t {
+        http::Trouble::TimedOut(m) => (Kind::TimedOut, fetching(&m)),
+        http::Trouble::Network(m) => (Kind::Network, fetching(&m)),
+        http::Trouble::TooLarge(m) => (Kind::Other(0), fetching(&m)),
+    })
+}
+
 fn fetching(why: &str) -> String {
     format!("getting a Google access token failed: {why}")
 }
 
-/// The token in the token server's reply, and how long it lasts; else
-/// the trouble its error means. Only the error's code and description
-/// are kept, never the reply itself.
+/// Whether `token` can go in a header as it is.
+fn usable(token: &str) -> bool {
+    !token.is_empty() && token.bytes().all(|b| b.is_ascii_graphic())
+}
+
+/// The token in a token server's reply, and how long it lasts; else the
+/// trouble its error means. Only the error's code and description are
+/// kept, never the reply itself.
 pub(crate) fn read_reply(
     status: i64,
     body: &str,
 ) -> Result<(String, Option<Duration>), (Kind, String)> {
     let tree = json::parse(body, &Limits::default()).unwrap_or(Tree::Null);
     let field = |name| match super::wire::field(&tree, name) {
-        Some(Tree::Text(s)) => Some(s.as_str()),
-        _ => None,
+        Some(Tree::Text(s)) => s.as_str(),
+        _ => "",
     };
     if (200..300).contains(&status) {
-        let token = field("access_token")
-            .filter(|t| !t.is_empty() && t.bytes().all(|b| b.is_ascii_graphic()));
+        let token = Some(field("access_token")).filter(|t| usable(t));
         let Some(token) = token else {
             let m = "the token server's reply has no access_token";
             return Err((Kind::Other(status), fetching(m)));
@@ -237,7 +341,12 @@ pub(crate) fn read_reply(
         };
         return Ok((token.to_string(), lasts));
     }
-    let code = field("error").unwrap_or("");
+    Err(trouble(status, field("error"), field("error_description")))
+}
+
+/// What a token server's error `status`, with its `code` and
+/// `description`, means.
+fn trouble(status: i64, code: &str, description: &str) -> (Kind, String) {
     let kind = match status {
         400 if code == "invalid_scope" => Kind::BadRequest,
         400 | 401 | 403 => Kind::BadKey,
@@ -247,11 +356,11 @@ pub(crate) fn read_reply(
         s => Kind::Other(s),
     };
     let mut why = format!("the token server said {status}");
-    for part in [code, field("error_description").unwrap_or("")] {
+    for part in [code, description] {
         if !part.is_empty() {
             why.push_str(": ");
             why.push_str(part);
         }
     }
-    Err((kind, fetching(&why)))
+    (kind, fetching(&why))
 }

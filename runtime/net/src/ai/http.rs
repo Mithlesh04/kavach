@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! A small HTTP/1.1 client for the model call: one POST on a connection
-//! that closes after it. It runs on the call's helper thread, so it may
+//! A small HTTP/1.1 client for the model call: one POST (or a GET, for a
+//! Google token) on a connection that closes after it. It runs on the call's helper thread, so it may
 //! block; `wait` tries the non-blocking network steps until a deadline,
 //! waiting on the socket's queue between tries.
 
@@ -89,6 +89,25 @@ pub(crate) fn post(
     body: &[u8],
     timeout: std::time::Duration,
 ) -> Result<Whole, Trouble> {
+    send("POST", url, headers, body, timeout)
+}
+
+/// Asks `url` with `GET`, as `post` sends.
+pub(crate) fn get(
+    url: &str,
+    headers: &[(&str, &str)],
+    timeout: std::time::Duration,
+) -> Result<Whole, Trouble> {
+    send("GET", url, headers, &[], timeout)
+}
+
+fn send(
+    method: &str,
+    url: &str,
+    headers: &[(&str, &str)],
+    body: &[u8],
+    timeout: std::time::Duration,
+) -> Result<Whole, Trouble> {
     let Target {
         secure,
         address,
@@ -107,7 +126,7 @@ pub(crate) fn post(
     };
     let conn = wait(deadline, (&connecting, Want::Any), || connecting.poll())?;
     let mut head = format!(
-        "POST {path} HTTP/1.1\r\nhost: {host}\r\ncontent-length: {}\r\nconnection: close\r\n",
+        "{method} {path} HTTP/1.1\r\nhost: {host}\r\ncontent-length: {}\r\nconnection: close\r\n",
         body.len()
     );
     for (k, v) in headers {

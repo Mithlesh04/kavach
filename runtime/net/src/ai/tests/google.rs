@@ -6,12 +6,21 @@
 //! access tokens*), with a FAKE key (`fake_google_key`) and a fake token
 //! server on this machine: no real account or Google server is used.
 
-use super::super::google::{self, Account};
+use super::super::google;
+use super::super::google_creds::{Account, Credentials, Source};
 use super::super::wire::Kind;
 use super::fake_google_key::{EMAIL, key_file, modulus};
 use super::*;
 
 const SCOPE: &str = "https://www.googleapis.com/auth/cloud-platform";
+
+/// The service account a key file's text has.
+fn account(text: &str) -> Account {
+    match Credentials::read(text).ok().map(|c| c.source) {
+        Some(Source::Service(a)) => a,
+        _ => panic!("{text} is not a service account's key"),
+    }
+}
 
 fn part(text: &str) -> String {
     let bytes = kavach_runtime_core::base64::decode(text, true).unwrap();
@@ -20,8 +29,8 @@ fn part(text: &str) -> String {
 
 #[test]
 fn the_jwt_has_googles_header_and_claims_and_an_rs256_signature() {
-    let account = Account::read(&key_file("https://oauth2.googleapis.com/token")).ok();
-    let jwt = google::assertion(&account.unwrap(), SCOPE, 1_700_000_000).unwrap();
+    let account = account(&key_file("https://oauth2.googleapis.com/token"));
+    let jwt = google::assertion(&account, SCOPE, 1_700_000_000).unwrap();
     let parts: Vec<&str> = jwt.split('.').collect();
     assert_eq!(parts.len(), 3);
     assert_eq!(
@@ -55,8 +64,8 @@ fn key_files_that_cant_be_used_say_why() {
     let cases: [(String, &str); 6] = [
         ("not json".into(), "is not JSON"),
         (
-            good.replace("service_account", "authorized_user"),
-            "is not a service account's key",
+            good.replace("service_account", "a_robot"),
+            "is not a kind Kavach reads",
         ),
         (good.replace("client_email", "email"), "has no client_email"),
         (
@@ -65,15 +74,15 @@ fn key_files_that_cant_be_used_say_why() {
         ),
         (
             key_file("http://oauth2.googleapis.com/token"),
-            "has a token_uri that is not https://",
+            "has a token server that is not https://",
         ),
         (
             key_file("ftp://127.0.0.1/token"),
-            "has a token_uri that is not https://",
+            "has a token server that is not https://",
         ),
     ];
     for (text, why) in cases {
-        match Account::read(&text) {
+        match Credentials::read(&text).map(|_| ()) {
             Err(m) => assert!(m.starts_with(why), "{m}"),
             Ok(_) => panic!("{text} was taken"),
         }
@@ -84,19 +93,20 @@ fn key_files_that_cant_be_used_say_why() {
         "http://localhost/t",
         "http://[::1]:9/t",
     ] {
-        assert!(Account::read(&key_file(uri)).is_ok(), "{uri}");
+        assert!(Credentials::read(&key_file(uri)).is_ok(), "{uri}");
     }
 }
 
 #[test]
 fn a_key_file_that_is_not_there_is_named_by_its_variable_only() {
     let path = std::env::temp_dir().join("kavach-no-such-google-key.json");
-    let Err(m) = Account::load(path.to_str().unwrap(), "SHOP_GOOGLE_KEY") else {
+    let what = "the Google credentials file that SHOP_GOOGLE_KEY names";
+    let Err(m) = Credentials::load(path.to_str().unwrap(), what) else {
         panic!("a missing file was read");
     };
     assert_eq!(
         m,
-        "the service account key file that SHOP_GOOGLE_KEY names is not there (spec 8.4)"
+        "the Google credentials file that SHOP_GOOGLE_KEY names is not there (spec 8.4)"
     );
 }
 
@@ -163,8 +173,8 @@ fn token_reply(token: &str, seconds: i64) -> &'static str {
     Box::leak(reply.into_boxed_str())
 }
 
-fn account_at(url: &str) -> Account {
-    Account::read(&key_file(&format!("{url}/token")))
+fn account_at(url: &str) -> Credentials {
+    Credentials::read(&key_file(&format!("{url}/token")))
         .ok()
         .unwrap()
 }

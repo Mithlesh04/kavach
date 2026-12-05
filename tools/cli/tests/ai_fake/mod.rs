@@ -134,14 +134,18 @@ fn run_in(
     for (variable, value) in forced {
         cmd.arg("--env").arg(format!("{variable}={value}"));
     }
-    // No real key, AWS credential or Google key file reaches the
-    // program: only the fake ones a test gives.
+    // No real key, AWS credential or Google credentials reach the
+    // program: only the fake ones a test gives. `gcloud`'s default file
+    // is looked for in the test's own folder, and the metadata server at
+    // port 0, which is never there.
     cmd.arg(&file)
         .env_remove("ANTHROPIC_API_KEY")
         .env_remove("AWS_ACCESS_KEY_ID")
         .env_remove("AWS_SECRET_ACCESS_KEY")
         .env_remove("AWS_SESSION_TOKEN")
         .env_remove("GOOGLE_APPLICATION_CREDENTIALS")
+        .env("CLOUDSDK_CONFIG", &dir)
+        .env("GCE_METADATA_HOST", "127.0.0.1:0")
         .env("KAVACH_AI_URL", url);
     for (variable, key) in keys {
         cmd.env(variable, key);
