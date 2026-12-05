@@ -275,7 +275,16 @@ pub(crate) fn resident_passes(
         let mut info = captures.to_vec();
         info.extend([(p * chunk) as u32, 1]);
         let out = Some(out);
-        gpu.run(&pipeline, &items.buffer, words / width, words, &info, out, None, None)?;
+        gpu.run(
+            &pipeline,
+            &items.buffer,
+            words / width,
+            words,
+            &info,
+            out,
+            None,
+            None,
+        )?;
     }
     Ok(())
 }

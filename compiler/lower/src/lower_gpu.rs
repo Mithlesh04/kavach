@@ -67,7 +67,12 @@ impl<'a> Lowerer<'a> {
     pub(crate) fn gpu_closure(&mut self, f: &'a ast::Expr) -> Lowered<ir::Expr> {
         let mut closure = self.expr(f)?;
         let line = closure.line;
-        let K::Closure { func, env, captures } = &mut closure.kind else {
+        let K::Closure {
+            func,
+            env,
+            captures,
+        } = &mut closure.kind
+        else {
             return Ok(closure);
         };
         let (func, n) = (*func, captures.len());
@@ -84,7 +89,14 @@ impl<'a> Lowerer<'a> {
                 fields::Slot::Whole(i) => (old[i].clone(), old[i].ty),
                 fields::Slot::Field(i, k, t) => {
                     let read = K::GetField(Box::new(old[i].clone()), k);
-                    (ir::Expr { kind: read, ty: t, line }, t)
+                    (
+                        ir::Expr {
+                            kind: read,
+                            ty: t,
+                            line,
+                        },
+                        t,
+                    )
                 }
             };
             captures.push(value);

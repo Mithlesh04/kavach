@@ -298,8 +298,13 @@ impl Checker<'_> {
             _ => false,
         };
         if ok {
-            self.gpu_candidates
-                .push(((call.start, call.end), item.clone(), captures, fields, kind));
+            self.gpu_candidates.push((
+                (call.start, call.end),
+                item.clone(),
+                captures,
+                fields,
+                kind,
+            ));
         }
     }
 

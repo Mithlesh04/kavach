@@ -402,7 +402,9 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
             fits && captures.iter().all(|d| {
                 let t = checker.locals.get(d).map(|t| checker.defaulted(t));
                 t.is_some_and(|t| gpu::gpu_type(&t))
-            }) && fields.iter().all(|f| expr_types.get(f).is_some_and(gpu::gpu_type))
+            }) && fields
+                .iter()
+                .all(|f| expr_types.get(f).is_some_and(gpu::gpu_type))
         })
         .map(|(span, ..)| *span)
         .collect();
