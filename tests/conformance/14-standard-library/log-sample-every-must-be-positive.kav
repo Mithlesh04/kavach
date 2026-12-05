@@ -9,9 +9,13 @@ type Retrying: LogEvent {
     attempt: Int
 }
 
+fn sampler(every: Int) -> LogSampler<Retrying> {
+    log.sample<Retrying>(every: every)
+}
+
 fn main() {
-    const _ = log.sample<Retrying>(every: 1)
+    const _ = sampler(1)
     print("made")
-    const _ = log.sample<Retrying>(every: 0)
+    const _ = sampler(0)
     print("not reached")
 }
