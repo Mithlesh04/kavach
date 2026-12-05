@@ -301,7 +301,7 @@ fn batch(rows: Int) -> Tensor<Float32> {
 | `r.to_list()` of a range (2.2) | its list would take more than the 1 GB Kavach makes in one go (5.6) |
 | `tensor.full`, `zeros`, `ones`, `eye`, `linspace`, `random`, `normal` (14.33) | the system won't give the memory for its numbers, or their size in bytes doesn't fit an `Int` |
 
-**Not handled, it is a panic.** *For a maintainer's review.* A call whose only error is `MemoryError` may be written without `try`, `catch` or `match`. When it fails there, the program panics with the error's message, as it did before `MemoryError` existed (5.6). So a script that makes a tensor writes nothing new, and only code that can do something better handles it. This is the one error that may go unhandled: a call that can fail with any other error, alone or with `MemoryError`, still needs `try`, `catch` or `match` (5.2).
+**Not handled, it is a panic** (a maintainer, 2026-12-06). A call whose only error is `MemoryError` may be written without `try`, `catch` or `match`. When it fails there, the program panics with the error's message, as it did before `MemoryError` existed (5.6). So a script that makes a tensor writes nothing new, and only code that can do something better handles it. This is the one error that may go unhandled: a call that can fail with any other error, alone or with `MemoryError`, still needs `try`, `catch` or `match` (5.2).
 
 ```kavach
 fn main() {
@@ -319,7 +319,6 @@ fn main() {
 
 ## Open questions
 
-- **An unhandled `MemoryError` as a panic** (5.10, for a maintainer's review). The other ways are in [decision 0183](../decisions/0183-a-typed-error-for-big-allocations.md): every such call needs `try` or `catch`, or a second name for each call (`tensor.try_zeros`) that fails while the plain one panics.
 - **More calls that fail with `MemoryError`** (5.10): `"ab".repeat(n)` past 1 GB, `tensor.arange` (which counts its numbers as it makes them), `Bytes` of a size, reading a whole file (`fs.read`, naming `fs.lines`) and parsing a whole JSON text (`json.parse`, naming `json.items`), once streams are built (2.22).
 - **Each task's peak memory** (5.10), for run records of work spread over tasks. `process.peak_bytes()` counts the whole program. A task's own count needs the runtime to charge each allocation to the task running, which costs every allocation a little, so it would be compiled in only when a program reads it (decision 0024). Open: what a task's memory is when one task makes a value and another frees it (charged to the maker until it is freed, wherever that is, is the simplest), and whether it is `t.peak_bytes()` on a `Task` or a block that measures what runs inside it.
 - Where a panic in the standard library points (5.6): at the program's innermost call into the library that is running, as Rust's `#[track_caller]` points at the caller, with the library's line under it (a maintainer chose this, 2026-11-29). Still open: a package's (10.12) panics still point inside the package, and a library function called through a function value points inside the library in native code. Native code pays for it only on calls of library functions that can panic: two quick calls into the runtime each.

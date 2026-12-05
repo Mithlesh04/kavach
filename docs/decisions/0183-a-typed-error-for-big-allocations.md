@@ -1,6 +1,6 @@
 # 0183. A typed error for big allocations, a panic when not handled
 
-- **Status:** Proposed (the typed error is a maintainer's choice, 2026-12-06; how an unhandled one behaves is for a maintainer's review)
+- **Status:** Accepted (a maintainer chose the typed error and the unhandled panic, 2026-12-06)
 - **Date:** 2026-12-06
 - **Changes:** spec [5.6](../spec/05-errors.md#56-panics) and [5.10](../spec/05-errors.md#510-running-out-of-memory), [14.33](../spec/14-standard-library/33-tensor.md#making-tensors); to-do step 4, item 1, G12
 
