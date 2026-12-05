@@ -93,6 +93,14 @@ fn read(r: &mut Pull<'_>, ty: Type, templates: i64, node: usize) -> Read {
                 _ => Err(Wrong),
             }
         }
+        // A `Decimal<digits: d, places: p>` (spec 2.1).
+        Shape::Decimal if crate::rt_json_wholes::places(node).is_some() => {
+            let text = match r.peek() {
+                Some(b'"') => r.text().map_err(|_| Wrong)?.to_string(),
+                _ => number(r)?.0.to_string(),
+            };
+            crate::rt_json_wholes::decimal_at(node, &text, ty).ok_or(Wrong)
+        }
         // Written as text, as `big_as_text` writes it (decision 0132).
         Shape::Decimal | Shape::BigInt if r.peek() == Some(b'"') => {
             let text = r.text().map_err(|_| Wrong)?;

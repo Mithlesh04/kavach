@@ -218,6 +218,12 @@ impl<'a> Lowerer<'a> {
                 if *op == BinaryOp::Pow {
                     return Ok(self.power(l, r, line));
                 }
+                // In a `Decimal<digits: …, places: …>` (spec 2.1).
+                if let Some(p) = self.places_at(e.span)
+                    && let Some(bin) = binary_op(*op)
+                {
+                    return Ok(self.places_binary(bin, l, r, p, line));
+                }
                 let (l, r) = (Box::new(l), Box::new(r));
                 match op {
                     BinaryOp::And => K::And(l, r),

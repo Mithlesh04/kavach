@@ -220,6 +220,14 @@ impl<'a> Interp<'a> {
             (Ty::Prim(Prim::Float32), Tree::Float(f)) => Ok(Value::Float32(*f as f32)),
             (Ty::Prim(Prim::Float), Tree::Int(n)) => Ok(Value::Float(*n as f64)),
             (Ty::Prim(Prim::Float), Tree::Float(f)) => Ok(Value::Float(*f)),
+            // Only a number it holds with no rounding (spec 2.1, 2.12).
+            (Ty::Prim(p @ Prim::Places(..)), _) => {
+                let v = self.decode(t, &Ty::Prim(Prim::Decimal), path)?;
+                match crate::decimal_places::held(&v, *p) {
+                    Some(v) => Ok(v),
+                    None => self.problem(path, &format!("a number that fits `{}`", p.name())),
+                }
+            }
             (Ty::Prim(Prim::Decimal), Tree::Int(n)) => {
                 Ok(Value::Decimal(Decimal::from_int(*n as i128)))
             }

@@ -309,6 +309,11 @@ impl<'a> Lowerer<'a> {
                 return self.convert_text(arg, ty, line, span);
             }
             "Char" if self.ty_of(arg)?.is_int() => return self.char_of(arg, ty, line),
+            // `Decimal<digits: 10, places: 2>(x)` (spec 2.1).
+            "Decimal" if let Some(p) = self.places_at(span) => {
+                let checked = self.checked_ctor == Some((span.start, span.end));
+                return self.places_convert(arg, p, checked, line);
+            }
             // `UInt<bits: 12>(x)`, and `try Int8(x)` (spec 2.1).
             _ if let Some((p, checked)) = self.whole_target(name, span) => {
                 return self.whole_convert(arg, p, ty, line, checked);

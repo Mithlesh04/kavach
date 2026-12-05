@@ -1,0 +1,13 @@
+// Rule: A result with more digits before the point than a `Decimal<digits: d, places: p>` holds panics, as overflow does.
+// Spec: 2.1, 5.6
+// expect output: 99999999.99
+// expect panic: decimal overflow: 99999999.99 + 0.01 doesn't fit in Decimal<digits: 10, places: 2>
+
+fn add(a: Decimal<digits: 10, places: 2>, b: Decimal<digits: 10, places: 2>) -> Decimal<digits: 10, places: 2> {
+    a + b
+}
+
+fn main() {
+    print(add(99999999.98, 0.01))
+    print(add(99999999.99, 0.01))
+}

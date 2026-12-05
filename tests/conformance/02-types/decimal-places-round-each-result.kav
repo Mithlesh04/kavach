@@ -1,0 +1,33 @@
+// Rule: Arithmetic on a `Decimal<digits: d, places: p>` gives the same type, each result rounded to `p` places, a half away from zero.
+// Spec: 2.1, 14.2
+// expect output: 3.60
+// expect output: 23.59
+// expect output: -2.35
+// expect output: 0.33
+// expect output: 1.5
+// expect output: 59.97
+// expect output: -19.99
+// expect output: true
+
+fn half(x: Decimal<digits: 10, places: 2>) -> Decimal<digits: 10, places: 2> {
+    x / 2
+}
+
+fn main() {
+    const price: Decimal<digits: 10, places: 2> = 19.99
+    const tax = price * 0.18
+    print(tax)
+    print(price + tax)
+    print(half(-4.69))
+    let third: Decimal<digits: 10, places: 2> = 1.00
+    print(third / 3)
+    const small: Decimal<digits: 10, places: 2> = 1.5
+    print(small)
+    let total: Decimal<digits: 10, places: 2> = 0
+    for _ in 0..3 {
+        total += price
+    }
+    print(total)
+    print(-price)
+    print(tax > price * 0.17)
+}

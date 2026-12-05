@@ -1,0 +1,11 @@
+// Rule: A `Decimal`'s `places` is from 0 to its `digits`.
+// Spec: 2.1
+// expect compile error
+
+const ok: Decimal<digits: 2, places: 2> = 0.5
+const bad: Decimal<digits: 2, places: 3> = 0.5     // error: `places` is from 0 to `digits`
+
+fn main() {
+    print(ok)
+    print(bad)
+}

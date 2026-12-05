@@ -1,0 +1,11 @@
+// Rule: Text is not read straight into a `Decimal<digits: d, places: p>`: it is read as a `Decimal` first.
+// Spec: 2.1
+// expect compile error
+
+fn main() {
+    const text = "19.99"
+    const ok = Decimal<digits: 10, places: 2>(Decimal(text) catch _ => 0)
+    const bad = Decimal<digits: 10, places: 2>(text)     // error: text is not read straight into
+    print(ok)
+    print(bad)
+}

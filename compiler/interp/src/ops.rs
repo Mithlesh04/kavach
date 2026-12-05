@@ -112,7 +112,11 @@ impl<'a> Interp<'a> {
         match op {
             Eq | NotEq | Lt | Le | Gt | Ge => self.compared(op, &a, &b, span).map(Value::Bool),
             Range | RangeInclusive => self.range(op, a, b, span),
-            _ => self.arith(op, a, b, span),
+            // In a `Decimal<digits: …, places: …>` (spec 2.1).
+            _ => match self.places_of(&a, span) {
+                Some(p) => self.places_arith(op, a, b, p, span),
+                None => self.arith(op, a, b, span),
+            },
         }
     }
 

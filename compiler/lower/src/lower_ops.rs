@@ -160,6 +160,10 @@ impl<'a> Lowerer<'a> {
         Ok(match crate::lower_expr::binary_op(bin) {
             // `x += 1` on an `Int<bits: n>` or a range (spec 2.1).
             _ if let Some(p) = whole => self.whole_binary(bin, current, value, p, line),
+            // `x += y` in a `Decimal<digits: …, places: …>` (spec 2.1).
+            Some(bin) if let Some(p) = self.places_at(target.span) => {
+                self.places_binary(bin, current, value, p, line)
+            }
             _ if bin == ast::BinaryOp::Pow => self.power(current, value, line),
             _ if self.is_list_type(ty) => self.list_concat(current, value, line, true)?,
             // `data += piece`: a bytes join, as `data + piece` is

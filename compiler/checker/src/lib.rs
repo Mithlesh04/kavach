@@ -36,6 +36,7 @@ mod construct;
 mod conversions;
 mod costly_invariants;
 mod coverage;
+mod decimal_places;
 mod decode_access;
 mod deprecated;
 mod destructure;

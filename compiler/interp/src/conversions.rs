@@ -17,6 +17,12 @@ use std::rc::Rc;
 impl<'a> Interp<'a> {
     /// `Float(n)`, `Int(x)`, `Decimal(n)`, `String(v)`: explicit conversions (spec 2.1).
     pub(crate) fn convert(&mut self, name: &str, v: Value<'a>, span: Span) -> Eval<'a> {
+        // `Decimal<digits: 10, places: 2>(v)`: as to a `Decimal`, then
+        // rounded to its places (spec 2.1).
+        let places = match name {
+            "Decimal" => self.places_at(span),
+            _ => None,
+        };
         let Some(target) = self.int_type_target(name, span).or(Prim::from_name(name)) else {
             return Ok(Value::Unit);
         };
@@ -64,11 +70,16 @@ impl<'a> Interp<'a> {
             (p, Value::Decimal(d)) => fits(d.trunc(), p).map(|n| Value::Int(n, p)),
             _ => None,
         };
-        let why = || format!("{} doesn't fit in {}", v.display(), target.name());
+        let out = match (places, out) {
+            (Some(p), Some(d)) => crate::decimal_places::fit(&d, p),
+            (_, out) => out,
+        };
+        let shown = places.unwrap_or(target);
+        let why = || format!("{} doesn't fit in {}", v.display(), shown.name());
         match out {
             Some(out) => Ok(out),
             // `try Int8(n)`, `try UInt<bits: 12>(n)` (spec 2.1).
-            None if self.checked_ctor == Some(span) && target.is_int() => {
+            None if self.checked_ctor == Some(span) && (shown.is_int() || places.is_some()) => {
                 Err(Flow::Fail(Value::BuiltinError(why().into())))
             }
             None => Err(self.panic(why(), span)),

@@ -263,7 +263,7 @@ fn fits(kind: VarKind, ty: &Ty) -> bool {
         (VarKind::Any, _) => true,
         (VarKind::IntLiteral, Ty::Prim(p)) => p.is_numeric(),
         (VarKind::FloatLiteral, Ty::Prim(p)) => {
-            matches!(p, Prim::Float | Prim::Float32 | Prim::Decimal)
+            matches!(p, Prim::Float | Prim::Float32) || p.is_decimal()
         }
         _ => false,
     }

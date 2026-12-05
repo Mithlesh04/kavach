@@ -78,9 +78,12 @@ impl Checker<'_> {
                 };
                 let t = self.inf.fresh(kind);
                 self.literals.push((e.span.start, t.clone()));
-                if let ExprKind::Float(text) = &e.kind {
-                    self.float_texts.push((e.span, text.clone()));
-                }
+                let text = match &e.kind {
+                    ExprKind::Float(text) => text.clone(),
+                    ExprKind::Int(n) => n.to_string(),
+                    _ => unreachable!("matched above"),
+                };
+                self.float_texts.push((e.span, text));
                 t
             }
             ExprKind::Char(_) => Ty::Prim(Prim::Char),

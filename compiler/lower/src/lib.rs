@@ -78,6 +78,7 @@ mod lower_ops;
 mod lower_optional;
 mod lower_order;
 mod lower_own_order;
+mod lower_places;
 mod lower_power;
 mod lower_print;
 mod lower_process;

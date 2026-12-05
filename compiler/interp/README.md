@@ -33,6 +33,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/bigint.rs` | `BigInt` (spec 2.1, decision 0041): the constants the checker worked out, arithmetic and conversions |
 | `src/wide.rs` | Whole numbers of a `bits` type wider than 64 (spec 2.1), worked through `kavach_runtime_core::wide` as native code does |
 | `src/conversions.rs` | `T(value)` between built-in types (spec 2.1): a number that doesn't fit panics, or under `try` fails with a `SizeError` |
+| `src/decimal_places.rs` | `Decimal<digits: 10, places: 2>` (spec 2.1): each operator's result and each conversion rounded to the places and checked against the digits; JSON numbers that fit it |
 | `src/distinct.rs` | Distinct types (spec 2.21): a value is the value it holds, as in native code |
 | `src/enums.rs` | Enums (spec 2.6): `Type.all()`, `Type.parse`, `Type.from`, `v.name()` and `v.value()` |
 | `src/slicing.rs` | Indexing and slicing (spec 2.19), with the rules native code shares in `kavach_runtime_core::slices` |

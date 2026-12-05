@@ -276,7 +276,8 @@ pub(crate) struct Checker<'a> {
     pub(crate) secret_flow: crate::secret_flow::Flow,
     /// Every number literal and its (possibly still unknown) type.
     pub(crate) literals: Vec<(u32, Ty)>,
-    /// Each float literal's span and text, to check it fits its type.
+    /// Each number literal's span and text, to check it fits its type: a
+    /// `Float32`, or a `Decimal<digits: …, places: …>` (`decimal_places.rs`).
     pub(crate) float_texts: Vec<(Span, String)>,
     /// The `infinity` of a `for` head's `a..infinity` (`endless.rs`).
     pub(crate) endless_head: Option<u32>,

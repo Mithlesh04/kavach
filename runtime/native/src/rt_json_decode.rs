@@ -247,6 +247,9 @@ pub(crate) fn decode_at(
             None => wrong(&expected::integer(&w.name())),
         };
     }
+    if let Some(made) = crate::rt_json_wholes::decimal_tree(t, ty, path, node) {
+        return made; // A `Decimal<digits: d, places: p>` (spec 2.1).
+    }
     match (shape(ty), t) {
         (Shape::Str, Tree::Text(s)) => Ok(new_text(s, ty) as u64),
         (Shape::Str, _) => wrong(expected::TEXT),

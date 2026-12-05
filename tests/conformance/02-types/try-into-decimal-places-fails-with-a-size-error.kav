@@ -1,0 +1,18 @@
+// Rule: Under `try` or `catch`, a number that doesn't fit its `Decimal<digits: d, places: p>` fails with a `SizeError`.
+// Spec: 2.1, 2.9
+// expect output: 12.35
+// expect output: 1000 doesn't fit in Decimal<digits: 4, places: 2>
+// expect output: 0
+
+fn money(n: Decimal) -> Decimal<digits: 4, places: 2> ! SizeError {
+    try Decimal<digits: 4, places: 2>(n)
+}
+
+fn main() {
+    print(money(12.345) catch _ => 0)
+    let big = money(1000) catch e => {
+        print(e)
+        0
+    }
+    print(big)
+}

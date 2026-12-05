@@ -6,7 +6,7 @@
 | `Int8`, `Int16`, `Int32`, `UInt8`, `UInt16`, `UInt32`, `UInt64` | Sized integers; any other width is `Int<bits: n>` or `UInt<bits: n>`, and a range is `Int<range: a..=b>` (below) |
 | `Float` | 64-bit floating point |
 | `Float32` | 32-bit floating point: rounded to single precision at every step, and printed as the shortest text that reads back as the same `Float32` (`0.1`). What GPUs compute fastest (chapter 15) |
-| `Decimal` | Exact base-10 number, with as many digits as it needs. Use it for money; `Decimal<digits: 10, places: 2>` fixes the places (below; *not built yet*) |
+| `Decimal` | Exact base-10 number, with as many digits as it needs. Use it for money; `Decimal<digits: 10, places: 2>` fixes the places (below) |
 | `BigInt` | A whole number of any size. Slower than `Int`: use it when values may not fit in 64 bits |
 | `Bool` | `true` or `false` |
 | `Char` | One Unicode character |
@@ -121,7 +121,7 @@ fn port_of(n: Int) -> Int<range: 1..=65535> {
 - The bit operators `& | ^ << >> ~` work on bits, not on values in a range: they are compile errors on a range. `Int(p) & 1` converts first.
 - Two ranges are two types, and a range is not a `bits` type: `Int<range: 0..=255>` is not `UInt8`. `Int(port)` always converts back. `Int<range: 1..=65535>(n)` converts, and panics when `n` is out of the range; under `try` or `catch` it fails with a `SizeError`, as above.
 
-*Not built yet:* **Fixed places: `Decimal<digits: 10, places: 2>`.** At most 10 digits in all, 2 of them after the point, as SQL's `NUMERIC(10, 2)`: from −99,999,999.99 to 99,999,999.99. `places` is from 0 to `digits`. A plain `Decimal` keeps any number of digits, as above.
+**Fixed places: `Decimal<digits: 10, places: 2>`.** At most 10 digits in all, 2 of them after the point, as SQL's `NUMERIC(10, 2)`: from −99,999,999.99 to 99,999,999.99. `digits` is from 1 to 65,535 and `places` from 0 to `digits`, each a literal or a constant known while compiling. A plain `Decimal` keeps any number of digits, as above.
 
 ```kavach
 const price: Decimal<digits: 10, places: 2> = 19.99
@@ -129,6 +129,15 @@ const tax = price * 0.18                                // 3.5982, rounded to 2 
 const bad: Decimal<digits: 10, places: 2> = 1.234       // compile error: 3 places, the type has 2
 ```
 
-- *Not built yet:* A literal with more places or digits than the type has is a compile error: it is never rounded without a word.
-- *Not built yet:* Arithmetic gives the same type. A result with more places is rounded to `places`, a half away from zero, as `d.round(places)` does (14.2). A result with more digits before the point than `digits - places` panics, as overflow does (5.6).
-- *Not built yet:* `Decimal<digits: 10, places: 2>(x)` converts, rounding the same way, and panics when `x` doesn't fit.
+- A literal with more places or digits than the type has is a compile error: it is never rounded without a word. Its places are counted as written, so `1.230` has 3.
+- Arithmetic gives the same type. A result with more places is rounded to `places`, a half away from zero, as `d.round(places)` does (14.2). A result with more digits before the point than `digits - places` panics, as overflow does (5.6): `decimal overflow: 99999999.99 + 1 doesn't fit in Decimal<digits: 10, places: 2>`. `**` is a compile error, as on any `Decimal`.
+- `Decimal<digits: 10, places: 2>(x)` converts any number, rounding the same way, and panics when `x` doesn't fit: `123456789 doesn't fit in Decimal<digits: 10, places: 2>`. Under `try` or `catch` it fails with a `SizeError` instead, with the same text, as a conversion into a whole-number type does. Text is read as a `Decimal` first: `Decimal<digits: 10, places: 2>(try Decimal(text))`. `Decimal(price)` converts back.
+- A plain `Decimal`, and a `Decimal` with other numbers, are other types: there are no implicit conversions between them.
+- It prints as a `Decimal` does, keeping its scale (1.11): `19.99`, `3.60`, and `1.5` for a value given as `1.5`. It is written to JSON as the number it is. Read from JSON, a number that doesn't fit with no rounding is an error (2.12), wherever it is in the type: ``a number that fits `Decimal<digits: 10, places: 2>` ``; `1.50` fits 1 place, as `1.5`.
+- *Not built yet:* a generic function given one (`T: Number`, 2.9); its methods (`round`, `abs` and the others); a list's `sum` and the other methods that add; reading one from text (`json.decode_texts`, `cli.parse`). Convert with `Decimal(x)` first.
+
+```kavach
+fn cents(n: Int) -> Decimal<digits: 10, places: 2> ! SizeError {
+    try Decimal<digits: 10, places: 2>(Decimal(n) / 100)
+}
+```

@@ -6,6 +6,7 @@ Code that both the interpreter and native code use, so the two give exactly the 
 |---|---|
 | `src/lib.rs` | How a `Float` prints (spec 1.11) |
 | `src/decimal.rs` | `Decimal`: exact base-10 numbers (spec 2.1) |
+| `src/decimal_places.rs` | `Decimal<digits: d, places: p>` (spec 2.1): a value rounded to its places and checked against its digits, for the interpreter and native code |
 | `src/wide.rs` | `bits` types wider than 64 bits (`Int<bits: 128>`, spec 2.1): their limits, and each operation checked against them, for the interpreter and native code |
 | `src/file_info.rs` | A file's details and permissions, renaming, copying and removing a folder with its contents (spec 14.3), for the interpreter and native code |
 | `src/env_file.rs` | Environment variables and `.env` files (spec 10.13, decision 0084): reading a file, and which value wins (`--env`, the real environment, then the file) |

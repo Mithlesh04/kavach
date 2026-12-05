@@ -1,0 +1,15 @@
+// Rule: A literal with more places or digits than its `Decimal<digits: d, places: p>` has is a compile error: it is never rounded without a word.
+// Spec: 2.1
+// expect compile error
+
+const price: Decimal<digits: 10, places: 2> = 19.99
+const precise: Decimal<digits: 10, places: 2> = 1.234       // error: `1.234` has 3 places
+const written: Decimal<digits: 10, places: 2> = 1.230       // error: `1.230` has 3 places
+const huge: Decimal<digits: 10, places: 2> = 123456789      // error: `123456789` has 9 digits before the point
+
+fn main() {
+    print(price)
+    print(precise)
+    print(written)
+    print(huge)
+}

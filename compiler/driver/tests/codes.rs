@@ -168,8 +168,8 @@ fn each_message_has_the_code_its_kind_is_given_in_the_spec() {
             "no-field",
         ),
         (
-            "fn f(d: Decimal<digits: 5, places: 2>) {}\n\nfn main() {}\n",
-            "not built yet",
+            "fn main() {\n    print(Decimal<digits: 5, places: 2>(\"1\"))\n}\n",
+            "not read straight",
             "check",
         ),
         (

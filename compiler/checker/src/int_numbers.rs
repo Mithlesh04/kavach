@@ -14,19 +14,25 @@ use kavach_ast::*;
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
-/// The names made so far, by width or range ends and sign.
-type Names = Mutex<HashMap<(i64, i64, bool), &'static str>>;
+/// The names made so far, by kind, then width, range ends or digits
+/// and places, and sign.
+type Names = Mutex<HashMap<(u8, i64, i64, bool), &'static str>>;
 
-/// The name of an `Int<bits: n>`, `UInt<bits: n>` or `Int<range: …>`,
-/// made once for each type and kept for the rest of the run.
+/// The name of an `Int<bits: n>`, `UInt<bits: n>`, `Int<range: …>` or
+/// `Decimal<digits: d, places: p>`, made once for each type and kept for
+/// the rest of the run.
 pub(crate) fn name(p: Prim) -> &'static str {
     static NAMES: OnceLock<Names> = OnceLock::new();
     let (key, text) = match p {
         Prim::Bits(n, signed) => (
-            (i64::from(n), 0, signed),
+            (0, i64::from(n), 0, signed),
             format!("{}Int<bits: {n}>", if signed { "" } else { "U" }),
         ),
-        Prim::Ranged(lo, hi) => ((lo, hi, true), format!("Int<range: {lo}..={hi}>")),
+        Prim::Ranged(lo, hi) => ((1, lo, hi, true), format!("Int<range: {lo}..={hi}>")),
+        Prim::Places(d, p) => (
+            (2, i64::from(d), i64::from(p), true),
+            format!("Decimal<digits: {d}, places: {p}>"),
+        ),
         _ => return "?",
     };
     let names = NAMES.get_or_init(Default::default);
@@ -237,15 +243,16 @@ impl Checker<'_> {
         expr: &Expr,
         expected: Option<&Ty>,
     ) -> Option<Ty> {
+        // `try Decimal<digits: 10, places: 2>(x)` too.
         let whole = Prim::from_name(name).is_some_and(Prim::is_int) || name == "UInt";
-        if !whole {
+        if !whole && name != "Decimal" {
             return None;
         }
         match self.infer(expr, expected) {
             // A constant the compiler reads, and which fits, can't fail:
             // `Int("2") catch 0` keeps its warning (spec 2.1, 5.3).
             Ty::Prim(p) if p.is_int() && constant_fits(expr, p) => None,
-            made @ Ty::Prim(p) if p.is_int() => {
+            made @ Ty::Prim(p) if p.is_int() || matches!(p, Prim::Places(..)) => {
                 let failing = Ty::Result(
                     Box::new(made),
                     Box::new(Ty::Builtin("SizeError", Vec::new())),
@@ -261,7 +268,6 @@ impl Checker<'_> {
     pub(crate) fn not_built_numbers(&mut self, what: &str, span: Span) {
         let (code, message) = match what {
             "Int" | "UInt" => (Code::Check, "`Int<bits: n>`, `UInt<bits: n>` and `Int<range: …>` are not built yet: use `Int8` … `UInt64` (spec 2.1)".to_string()),
-            "Decimal" => (Code::Check, "`Decimal<digits: …, places: …>` is not built yet: use `Decimal` (spec 2.1)".to_string()),
             "Tensor" => (Code::Check, "a tensor's `dims` and `shape` in its type are not built yet (spec 14.33)".to_string()),
             _ => (Code::Arguments, format!("`{what}` takes no numbers (spec 2.9)")),
         };

@@ -79,6 +79,15 @@ impl Checker<'_> {
         let whole = |q: Prim| q.is_int() || q == Prim::BigInt;
         let ok = match (&from, p) {
             (_, Prim::String) => true,
+            // Text is read as a `Decimal` first (spec 2.1).
+            (Ty::Prim(Prim::String) | Ty::Builtin("StrView", _), Prim::Places(..)) => {
+                self.error(
+                    span,
+                    Code::Check,
+                    format!("text is not read straight into a `{name}`: read it as a `Decimal`, then convert, as `{name}(try Decimal(text))` (spec 2.1)"),
+                );
+                return Ty::Prim(p);
+            }
             (Ty::Prim(Prim::String), q)
                 if q.is_numeric() || matches!(q, Prim::Bool | Prim::Char) =>
             {

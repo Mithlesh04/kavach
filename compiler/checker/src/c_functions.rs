@@ -143,7 +143,10 @@ impl Checker<'_> {
                 Ty::Var(v) => self.inf.kind(*v) != crate::infer::VarKind::Any,
                 Ty::Builtin("Ptr", _) => true,
                 Ty::Prim(Prim::String) => true,
-                t => number(t) && !matches!(t, Ty::Prim(Prim::Decimal | Prim::BigInt | Prim::Bool)),
+                t => {
+                    number(t)
+                        && !matches!(t, Ty::Prim(Prim::Decimal | Prim::Places(..) | Prim::BigInt | Prim::Bool))
+                }
             };
             if !fits && t != Ty::Error {
                 let shown = self.show(&t);
@@ -316,7 +319,7 @@ fn shared(t: &Ty) -> bool {
 
 /// A number or a `Bool`: what C passes as it is.
 fn number(t: &Ty) -> bool {
-    matches!(t, Ty::Prim(p) if p.is_numeric() && *p != Prim::Decimal || *p == Prim::Bool)
+    matches!(t, Ty::Prim(p) if p.is_numeric() && !p.is_decimal() || *p == Prim::Bool)
 }
 
 impl Checker<'_> {

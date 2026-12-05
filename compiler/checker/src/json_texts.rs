@@ -29,6 +29,7 @@ impl Checker<'_> {
             self.error(span, Code::TypeMismatch, why);
         }
         self.check_decode_access(&t, span, "`json.decode_texts`");
+        self.no_places_from_text(&t, span);
         self.json_reads.push((self.current_fn, t.clone(), span));
         let error = self.builtin_ty("JsonError");
         (

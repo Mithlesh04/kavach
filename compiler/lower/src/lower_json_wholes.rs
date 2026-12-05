@@ -5,7 +5,8 @@
 //! `json.decode` into a type that holds whole numbers with their own
 //! limits (spec 2.1, 2.12): `[UInt<bits: 12>]`, a record with an
 //! `Int<range: 1..=65535>` field. Such values are kept in an `Int`, so
-//! the type the runtime reads doesn't say their limits. The call passes
+//! the type the runtime reads doesn't say their limits. The same holds
+//! for a `Decimal<digits: d, places: p>`, kept in a `Decimal`. The call passes
 //! a *plan* of where they are, which the decoder walks beside the type
 //! (`runtime/native/src/rt_json_wholes.rs` describes its numbers).
 
@@ -64,6 +65,8 @@ impl<'a> Lowerer<'a> {
         let at = plan.nodes.len();
         plan.nodes.push(Vec::new());
         let node = match t {
+            // `Decimal<digits: d, places: p>` (spec 2.1).
+            Ty::Prim(kavach_checker::Prim::Places(d, p)) => vec![7, i128::from(*d), i128::from(*p)],
             Ty::Prim(p) => {
                 let (lo, hi) = p.int_range().unwrap_or((0, 0));
                 let (bits, signed) = match p {
@@ -166,7 +169,7 @@ impl<'a> Lowerer<'a> {
     /// with `fields`, in a record's or union's fields too.
     pub(crate) fn holds_whole(&self, t: &Ty, fields: bool, seen: &mut HashSet<DefId>) -> bool {
         match t {
-            Ty::Prim(p) => p.is_narrow(),
+            Ty::Prim(p) => p.is_narrow() || matches!(p, kavach_checker::Prim::Places(..)),
             Ty::Param(d) => self.wholes.contains_key(d),
             Ty::List(x) | Ty::Set(x) | Ty::Optional(x) => self.holds_whole(x, fields, seen),
             Ty::Map(k, v) | Ty::Result(k, v) => {

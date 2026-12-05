@@ -63,6 +63,10 @@ impl Checker<'_> {
                         self.int_type(&name, &nums, t.span)
                     }
                     DefKind::Builtin if d.name == "UInt" => self.bare_uint(t.span),
+                    // `Decimal<digits: 10, places: 2>` (spec 2.1).
+                    DefKind::Builtin if d.name == "Decimal" && !nums.is_empty() => {
+                        self.decimal_type(&nums, t.span)
+                    }
                     DefKind::Builtin if !nums.is_empty() => {
                         let name = d.name.clone();
                         // `List<max: 2>`: the item types are inferred.

@@ -33,6 +33,11 @@ pub enum Prim {
     /// `Int<range: lo..=hi>` (spec 2.1): a whole number always in the
     /// range. `Int<range: 1..10>` is `Int<range: 1..=9>`.
     Ranged(i64, i64),
+    /// `Decimal<digits: d, places: p>` (spec 2.1): a `Decimal` of at most
+    /// `d` digits, `p` of them after the point; its values are held as a
+    /// `Decimal`'s, and each result is rounded and checked
+    /// (`decimal_places.rs`).
+    Places(u16, u16),
 }
 
 const PRIMS: &[(&str, Prim)] = &[
@@ -61,7 +66,7 @@ impl Prim {
 
     pub fn name(self) -> &'static str {
         match self {
-            Prim::Bits(..) | Prim::Ranged(..) => crate::int_numbers::name(self),
+            Prim::Bits(..) | Prim::Ranged(..) | Prim::Places(..) => crate::int_numbers::name(self),
             _ => PRIMS
                 .iter()
                 .find(|(_, p)| *p == self)
@@ -114,11 +119,13 @@ impl Prim {
     }
 
     pub fn is_numeric(self) -> bool {
-        self.is_int()
-            || matches!(
-                self,
-                Prim::Float | Prim::Float32 | Prim::Decimal | Prim::BigInt
-            )
+        self.is_int() || self.is_decimal() || matches!(self, Prim::Float | Prim::Float32 | Prim::BigInt)
+    }
+
+    /// `Decimal`, or a `Decimal<digits: d, places: p>`: values held as a
+    /// `Decimal`'s.
+    pub fn is_decimal(self) -> bool {
+        matches!(self, Prim::Decimal | Prim::Places(..))
     }
 }
 

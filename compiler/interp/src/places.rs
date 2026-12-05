@@ -203,7 +203,11 @@ impl<'a> Interp<'a> {
                 }
                 Value::List(xs)
             }
-            (current, v) => self.arith(bin, current, v, span)?,
+            // `x += y` in a `Decimal<digits: …, places: …>` (spec 2.1).
+            (current, v) => match self.places_of(&current, target.span) {
+                Some(p) => self.places_arith(bin, current, v, p, span)?,
+                None => self.arith(bin, current, v, span)?,
+            },
         };
         self.store(&place, v, span)
     }

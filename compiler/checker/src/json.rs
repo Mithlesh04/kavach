@@ -134,7 +134,9 @@ impl Checker<'_> {
     fn json_form(&self, t: &Ty) -> String {
         match self.inf.resolve(t) {
             Ty::Prim(p) if p.is_int() || p == Prim::BigInt => "whole".to_string(),
-            Ty::Prim(Prim::Float | Prim::Float32 | Prim::Decimal) => "fraction".to_string(),
+            Ty::Prim(Prim::Float | Prim::Float32 | Prim::Decimal | Prim::Places(..)) => {
+                "fraction".to_string()
+            }
             Ty::List(x) | Ty::Set(x) => format!("[{}]", self.json_form(&x)),
             Ty::Optional(x) => format!("{}?", self.json_form(&x)),
             Ty::Map(_, v) => format!("{{{}}}", self.json_form(&v)),

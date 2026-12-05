@@ -130,7 +130,7 @@ impl Lowerer<'_> {
     pub(crate) fn kir_type(&mut self, ty: &Ty, span: Span) -> Lowered<Type> {
         Ok(match ty {
             Ty::Prim(Prim::String) => self.str_type(),
-            Ty::Prim(Prim::Decimal) => self.decimal_type(),
+            Ty::Prim(Prim::Decimal | Prim::Places(..)) => self.decimal_type(),
             Ty::Prim(Prim::BigInt) => self.shapes.intern(Shape::BigInt),
             // A `bits` type wider than 64: a `BigInt` (`lower_whole.rs`).
             Ty::Prim(p) if p.is_wide() => self.shapes.intern(Shape::BigInt),

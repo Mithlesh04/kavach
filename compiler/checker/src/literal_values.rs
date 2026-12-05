@@ -36,7 +36,7 @@ impl Checker<'_> {
     /// the types already being looked at, so a recursive type ends.
     fn not_constant(&self, ty: &Ty, seen: &mut Vec<DefId>) -> Option<Ty> {
         match ty {
-            Ty::Prim(Prim::Decimal | Prim::BigInt | Prim::Bytes) => Some(ty.clone()),
+            Ty::Prim(Prim::Decimal | Prim::Places(..) | Prim::BigInt | Prim::Bytes) => Some(ty.clone()),
             Ty::Prim(Prim::Bits(bits, _)) if *bits > 64 => Some(ty.clone()),
             Ty::Prim(_) => None,
             Ty::List(item) => self.not_constant(item, seen),

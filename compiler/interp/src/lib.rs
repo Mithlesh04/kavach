@@ -21,6 +21,7 @@ mod cli;
 mod collect;
 mod contracts;
 mod conversions;
+mod decimal_places;
 mod destructure;
 mod distinct;
 mod drops;

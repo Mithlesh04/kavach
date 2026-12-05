@@ -73,6 +73,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_lambda/called.rs` | Lambdas and functions called, not inlined: a named function, and a lambda with a `return` of its own (spec 3.3) |
 | `src/lower_generic.rs` | Generic functions: type arguments and instances |
 | `src/lower_whole.rs` | Whole numbers with their own limits (`Int<bits: 24>`, `Int<range: 1..=65535>`, spec 2.1): operators, conversions and methods that check the limits; a type wider than 64 bits as `BigInt`s the runtime works on |
+| `src/lower_places.rs` | `Decimal<digits: 10, places: 2>` (spec 2.1): each operator's result and each conversion rounded to the places and checked against the digits |
 | `src/lower_whole_generic.rs` | A generic function given such a number: a copy of its own, whose operators on `T` check `T`'s limits |
 | `src/lower_sizes.rs` | Numbers in types (spec 2.9): limits from a type, `try List<Int, max: 2>(xs)`, `Ring<T, max: n>(…)`, number parameters |
 | `src/lower_numbers.rs` | Methods of numbers: `abs`, `min`, `max`, `clamp`, `div_floor`, `mod` (spec 14.2) |
@@ -88,7 +89,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_members.rs` | Inline unions (spec 2.6): a union shape with a variant per member, values made members, narrowed names read out, and `x is T` (2.15) |
 | `src/lower_loaded.rs` | Libraries loaded while running (spec 10.7): `open`'s body, which loads the library and finds each function, and each C function's, a call through the address it keeps; a call the program writes is made there, its arguments given as to a linked C function (callbacks, UTF-16 text) |
 | `src/lower_json.rs` | `Json` literals, `j["key"]`, and `std.json` calls (spec 2.12) |
-| `src/lower_json_wholes.rs` | `json.decode` into a type holding whole numbers with their own limits: the plan of where they are, passed to the decoder |
+| `src/lower_json_wholes.rs` | `json.decode` into a type holding whole numbers with their own limits, or a `Decimal<digits: d, places: p>`: the plan of where they are, passed to the decoder |
 | `src/lower_json_checks.rs` | Invariants of decoded values (spec 2.12, 7.3, decision 0086): each record type's check registered before a `json.decode` |
 | `src/lower_json_texts.rs` | `json.decode_texts<T>` and `json.encode_texts` (spec 2.12) |
 | `src/lower_log.rs` | Logging (spec 14.12): each event's lowest level worked out when compiling, the `[log]` settings handed over at the start of `main`, OpenTelemetry export |

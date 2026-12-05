@@ -11,7 +11,7 @@ use crate::ty::{Prim, Ty};
 use kavach_ast::{Code, Span};
 
 fn number(t: &Ty) -> bool {
-    matches!(t, Ty::Prim(p) if p.is_int() || matches!(p, Prim::Float | Prim::Float32 | Prim::Decimal | Prim::BigInt))
+    matches!(t, Ty::Prim(p) if p.is_int() || p.is_decimal() || matches!(p, Prim::Float | Prim::Float32 | Prim::BigInt))
 }
 
 /// Values with an order (spec 1.8), for `<`, `sort`, `min`, `max` and

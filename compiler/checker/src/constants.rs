@@ -165,6 +165,10 @@ impl Checker<'_> {
             // one of those.
             Some(Ty::Prim(p)) if matches!(e.kind, ExprKind::BigInt(_)) => {
                 self.literals.push((e.span.start, Ty::Prim(p)));
+                // A `Decimal<digits: …, places: …>` checks it (2.1).
+                if let ExprKind::BigInt(digits) = &e.kind {
+                    self.float_texts.push((e.span, digits.clone()));
+                }
                 return Some(Ty::Prim(p));
             }
             Some(Ty::Prim(_)) => return None,

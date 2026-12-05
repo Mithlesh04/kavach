@@ -87,6 +87,8 @@ impl Checker<'_> {
         let floating = *self.inf.numbers.get(&param)?;
         Some(match self.inf.resolve(t) {
             Ty::Prim(p) if floating => matches!(p, Prim::Float | Prim::Float32),
+            // Not built yet for a generic function (spec 2.1).
+            Ty::Prim(Prim::Places(..)) => false,
             Ty::Prim(p) => p.is_numeric(),
             Ty::Param(_) => self.number_param(t, floating),
             Ty::Var(_) | Ty::Error | Ty::Never => return None,
@@ -97,6 +99,9 @@ impl Checker<'_> {
     /// The message for `t`, which doesn't meet `param`'s number bound.
     pub(crate) fn not_a_number(&self, param: DefId, t: &Ty) -> String {
         let (name, shown) = (&self.res.defs[param].name, self.show(t));
+        if let Ty::Prim(Prim::Places(..)) = self.inf.resolve(t) {
+            return format!("a generic function given a `{shown}` is not built yet: convert it with `Decimal(x)` (spec 2.1)");
+        }
         match self.inf.numbers.get(&param) {
             Some(true) => format!(
                 "`{name}` must be `Float` or `Float32` (`{name}: Floating`), and this is `{shown}` (spec 2.9)"
@@ -219,12 +224,17 @@ impl Checker<'_> {
 
 impl Checker<'_> {
     /// A float literal that became a `Float32` must fit one (2.1): a
-    /// `1e300` there would be `inf`.
+    /// `1e300` there would be `inf`. A literal that became a
+    /// `Decimal<digits: …, places: …>` must fit it as written.
     pub(crate) fn check_float32_literals(&mut self) {
         let float32 = Ty::Prim(Prim::Float32);
         for (span, text) in std::mem::take(&mut self.float_texts) {
             let ty = self.literals.iter().find(|(s, _)| *s == span.start);
             let Some((_, ty)) = ty else { continue };
+            if let Ty::Prim(Prim::Places(d, p)) = self.inf.resolve(ty) {
+                self.check_places_literal(span, &text, d, p);
+                continue;
+            }
             let wide: f64 = text.replace('_', "").parse().unwrap_or(0.0);
             if self.inf.resolve(ty) == float32 && wide.is_finite() && (wide as f32).is_infinite() {
                 self.error(

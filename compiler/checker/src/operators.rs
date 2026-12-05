@@ -42,7 +42,7 @@ impl Checker<'_> {
 
     /// `a ** b` works on whole numbers and floats, not on `Decimal`.
     pub(crate) fn check_power(&mut self, e: &Expr, t: &Ty) -> bool {
-        if self.inf.resolve(t) != Ty::Prim(Prim::Decimal) {
+        if !matches!(self.inf.resolve(t), Ty::Prim(p) if p.is_decimal()) {
             return true;
         }
         self.error(

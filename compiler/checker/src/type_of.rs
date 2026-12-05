@@ -98,6 +98,7 @@ impl Checker<'_> {
     fn kind_of(&self, ty: &Ty) -> &'static str {
         match ty {
             Ty::Prim(Prim::Bits(..) | Prim::Ranged(..)) => "Int",
+            Ty::Prim(Prim::Places(..)) => "Decimal",
             Ty::Prim(p) => p.name(),
             Ty::List(_) => "List",
             Ty::Map(..) => "Dict",

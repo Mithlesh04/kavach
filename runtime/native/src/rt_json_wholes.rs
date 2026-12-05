@@ -14,8 +14,10 @@
 //! `0` any; `1 lo hi bits signed` a whole number (`bits` 0 for a range);
 //! `2 x` a list's, set's or optional's item; `3 k v` a dict's key and
 //! value; `4 n x…` a tuple's items; `5 n x…` a record's fields, in the
-//! order of its shape; `6 n` then, for each of `n` variants, `m x…`.
+//! order of its shape; `6 n` then, for each of `n` variants, `m x…`;
+//! `7 d p` a `Decimal<digits: d, places: p>`.
 
+use kavach_runtime_core::AnyDecimal;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -33,6 +35,8 @@ enum Node {
     Parts(Vec<usize>),
     /// Each variant's fields.
     Variants(Vec<Vec<usize>>),
+    /// A `Decimal<digits: d, places: p>`.
+    Places(u32, u32),
 }
 
 thread_local! {
@@ -78,6 +82,7 @@ fn parse(words: &[i64]) -> Option<Vec<Node>> {
                 }
                 Node::Variants(variants)
             }
+            7 => Node::Places(u32::try_from(next()?).ok()?, u32::try_from(next()?).ok()?),
             _ => return None,
         });
     }
@@ -167,6 +172,56 @@ pub(crate) fn inside(n: usize, value: i64) -> Option<bool> {
     .flatten()
 }
 
+/// Node `n`'s digits and places when it is a `Decimal<digits: d,
+/// places: p>`.
+pub(crate) fn places(n: usize) -> Option<(u32, u32)> {
+    with_node(n, |node| match *node {
+        Node::Places(d, p) => Some((d, p)),
+        _ => None,
+    })
+    .flatten()
+}
+
+/// Decimal `d` as node `n` holds it, with no rounding (spec 2.12): `None`
+/// when it doesn't fit; `d` itself when the node has no places.
+pub(crate) fn held(n: usize, d: AnyDecimal) -> Option<AnyDecimal> {
+    match places(n) {
+        Some((digits, places)) => d.holds(digits, places),
+        None => Some(d),
+    }
+}
+
+/// Number `text` (from JSON, maybe as text) as node `n`'s
+/// `Decimal<digits: d, places: p>` of type `ty`: `None` when it is no
+/// number, or doesn't fit with no rounding.
+pub(crate) fn decimal_at(n: usize, text: &str, ty: kavach_kir::Type) -> Option<u64> {
+    if !kavach_runtime_core::json::is_number(text) || !kavach_runtime_core::json::exponent_fits(text) {
+        return None;
+    }
+    let d = held(n, AnyDecimal::parse(text)?)?;
+    Some(crate::rt_big_decimal::new_decimal(d, crate::rt::type_code(ty)) as u64)
+}
+
+/// JSON value `t` as node `n`'s `Decimal<digits: d, places: p>`, or the
+/// problem at `path`; `None` when the node is no such type.
+pub(crate) fn decimal_tree(
+    t: &kavach_runtime_core::json::Tree,
+    ty: kavach_kir::Type,
+    path: &str,
+    n: usize,
+) -> Option<Result<u64, crate::rt_json_decode::Failed>> {
+    use kavach_runtime_core::json::{Tree, expected};
+    let (digits, places) = places(n)?;
+    let text = match t {
+        Tree::Int(v) => v.to_string(),
+        Tree::Float(f) => kavach_runtime_core::format_float(*f),
+        Tree::Number(s) | Tree::Text(s) => s.clone(),
+        _ => return Some(Err((path.to_string(), expected::NUMBER.to_string()))),
+    };
+    let want = format!("a number that fits `Decimal<digits: {digits}, places: {places}>`");
+    Some(decimal_at(n, &text, ty).ok_or_else(|| (path.to_string(), want)))
+}
+
 /// The name of node `n`'s whole number, when it has its own limits.
 pub(crate) fn name(n: usize) -> Option<String> {
     with_node(n, |node| match *node {
@@ -180,6 +235,7 @@ pub(crate) fn name(n: usize) -> Option<String> {
             (b, true) => format!("Int<bits: {b}>"),
             (b, false) => format!("UInt<bits: {b}>"),
         }),
+        Node::Places(d, p) => Some(format!("Decimal<digits: {d}, places: {p}>")),
         _ => None,
     })
     .flatten()

@@ -51,6 +51,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/size_checks.rs` | What is checked about numbers in types: literals that don't fit, values given for other numbers, indexes past a `len`, changing a fixed-length list |
 | `src/size_calls.rs` | `try List<Int, max: 2>(xs)` and the other conversions, `Ring<T, max: n>(…)`, and the numbers code generation needs (`Settled`) |
 | `src/int_numbers.rs` | Whole numbers with numbers in their types (spec 2.1, 2.9, decision 0137): `Int<bits: 24>`, `UInt<bits: 12>`, `Int<range: 1..=65535>` |
+| `src/decimal_places.rs` | `Decimal<digits: 10, places: 2>` (spec 2.1, decision 0137): the type, the conversion `Decimal<…>(x)`, and literals that must fit it as written |
 | `src/constants.rs` | Whole-number constants worked out exactly (spec 2.1, decision 0041): one that doesn't fit `Int` is a `BigInt` when no type is written |
 | `src/where_bounds.rs` | `where T: Floating` on a method (spec 2.9): a bound the method adds to its type's parameter |
 | `src/drops.rs` | `Drop` (spec 6.1): which types implement it, which values hold one, and that making one needs what its `drop` uses |

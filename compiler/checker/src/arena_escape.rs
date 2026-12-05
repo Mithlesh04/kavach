@@ -116,7 +116,7 @@ impl Checker<'_> {
         let recorded = (self.expr_types.iter().rev()).find(|(sp, _)| *sp == e.span);
         match recorded.map(|(_, t)| self.inf.resolve(t)) {
             Some(Ty::Prim(p)) => {
-                p.is_numeric() && p != Prim::Decimal && p != Prim::BigInt
+                p.is_numeric() && !p.is_decimal() && p != Prim::BigInt
                     || matches!(p, Prim::Bool | Prim::Char)
             }
             Some(Ty::Unit | Ty::Never | Ty::Error) => true,

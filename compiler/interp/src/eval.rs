@@ -81,7 +81,7 @@ impl<'a> Interp<'a> {
     fn eval_other(&mut self, e: &'a Expr) -> Eval<'a> {
         match &e.kind {
             ExprKind::BigInt(digits) => Ok(match self.literal_type(e.span) {
-                Prim::Decimal => match kavach_runtime_core::AnyDecimal::parse(digits) {
+                Prim::Decimal | Prim::Places(..) => match kavach_runtime_core::AnyDecimal::parse(digits) {
                     Some(d) => crate::bigint::decimal_value(d),
                     None => Value::Decimal(Decimal::from_int(0)),
                 },
@@ -95,11 +95,11 @@ impl<'a> Interp<'a> {
                 Prim::Float => Value::Float(*n as f64),
                 Prim::BigInt => Value::BigInt(Rc::new((*n).into())),
                 p if p.is_wide() => Value::Wide(Rc::new((*n).into()), p),
-                Prim::Decimal => Value::Decimal(Decimal::from_int(*n as i128)),
+                Prim::Decimal | Prim::Places(..) => Value::Decimal(Decimal::from_int(*n as i128)),
                 p => Value::Int(*n as i128, p),
             }),
             ExprKind::Float(text) => Ok(match self.literal_type(e.span) {
-                Prim::Decimal => {
+                Prim::Decimal | Prim::Places(..) => {
                     let d = kavach_runtime_core::AnyDecimal::parse(text);
                     crate::bigint::decimal_value(
                         d.unwrap_or(kavach_runtime_core::AnyDecimal::Small(Decimal::from_int(0))),

@@ -124,7 +124,7 @@ pub(crate) fn holds(v: &Value<'_>, ty: &Ty) -> bool {
         (Value::Int(_, p) | Value::Wide(_, p), Ty::Prim(q)) => p == q,
         (Value::Float(_), Ty::Prim(p)) => *p == Prim::Float,
         (Value::Float32(_), Ty::Prim(p)) => *p == Prim::Float32,
-        (Value::Decimal(_) | Value::BigDecimal(_), Ty::Prim(p)) => *p == Prim::Decimal,
+        (Value::Decimal(_) | Value::BigDecimal(_), Ty::Prim(p)) => p.is_decimal(),
         (Value::BigInt(_), Ty::Prim(p)) => *p == Prim::BigInt,
         (Value::Bool(_), Ty::Prim(p)) => *p == Prim::Bool,
         (Value::Char(_), Ty::Prim(p)) => *p == Prim::Char,

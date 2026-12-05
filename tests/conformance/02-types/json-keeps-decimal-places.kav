@@ -1,0 +1,44 @@
+// Rule: A `Decimal<digits: d, places: p>` is written to JSON as its number, and read back only when it fits with no rounding, wherever it is in the type.
+// Spec: 2.1, 2.12
+// expect output: {"price":19.99,"tips":[0.5,1.25]}
+// expect output: Bill(price: 19.99, tips: [0.5, 1.25])
+// expect output: price: a number that fits `Decimal<digits: 10, places: 2>`
+// expect output: tips[1]: a number that fits `Decimal<digits: 10, places: 2>`
+// expect output: [1.5]
+
+use std.json
+
+type Bill {
+    price: Decimal<digits: 10, places: 2>
+    tips: [Decimal<digits: 10, places: 2>]
+}
+
+fn explain(e: JsonError) {
+    match e {
+        JsonError.Invalid(problems) => {
+            for p in problems {
+                print(`{p.path}: {p.expected}`)
+            }
+        }
+        _ => print("other"),
+    }
+}
+
+fn main() {
+    const bill = Bill(price: 19.99, tips: [0.5, 1.25])
+    const text = json.stringify(bill)
+    print(text)
+    match json.decode<Bill>(text) {
+        ok(b) => print(b),
+        err(e) => explain(e),
+    }
+    match json.decode<Bill>(`\{"price": 1.234, "tips": []}`) {
+        ok(_) => print("ok"),
+        err(e) => explain(e),
+    }
+    match json.decode<Bill>(`\{"price": 1, "tips": [1, 123456789]}`) {
+        ok(_) => print("ok"),
+        err(e) => explain(e),
+    }
+    print(json.decode<[Decimal<digits: 4, places: 1>]>("[1.50]") catch _ => [])
+}
