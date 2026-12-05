@@ -28,6 +28,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 | 2.20 Frozen values | [20-frozen-values.md](20-frozen-values.md) |
 | 2.21 Distinct types | [21-distinct-types.md](21-distinct-types.md) |
 | 2.22 Streams | [22-streams.md](22-streams.md) |
+| 2.23 Unknown | [23-unknown.md](23-unknown.md) |
 
 ## Open questions
 
