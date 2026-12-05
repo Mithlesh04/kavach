@@ -181,3 +181,85 @@ fn a_single_file_given_to_lib_offers_its_functions() {
         "{header}"
     );
 }
+
+/// A library that calls itself back through C, as a C callback would:
+/// `outer` opens its own file (`extern c library`, spec 10.7) and, every
+/// 50 calls deep, calls the exported `inner` through it.
+const BACK: &str = "extern c library Me {
+    fn back_inner(n: Int) -> Int
+}
+
+pub(out) fn inner(n: Int) -> Int {
+    n + 1
+}
+
+fn deep(me: Me, n: Int) -> Int uses Console {
+    if n % 50 == 0 {
+        print(`back in {unsafe { me.back_inner(n) }}`)
+    }
+    deep(me, n + 1) + 1
+}
+
+pub(out) fn outer(path: String) -> Int ! LibraryError uses Console {
+    const me = unsafe { try Me.open(path) }
+    deep(me, 0)
+}
+";
+
+const BACK_CALLER: &str = "import ctypes, sys
+lib = ctypes.CDLL(sys.argv[1])
+lib.back_outer.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_int64)]
+lib.back_outer.restype = ctypes.c_int32
+print('failed', lib.back_outer(sys.argv[1].encode('utf-8'), None), flush=True)
+";
+
+/// Each call back in gets its own stack below where it began, and gives
+/// the outer call its own limit back as it leaves (spec 10.10, 3.8): the
+/// outer call's endless recursion is a panic, not a crash past the
+/// thread's stack, however often it called back in on the way down.
+#[test]
+fn a_call_back_in_gives_the_outer_call_its_stack_limit_back() {
+    let dir = std::env::temp_dir().join(format!("kavach-lib-back-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    let toml = "[package]\nname = \"back\"\nunsafe = true\n";
+    std::fs::write(dir.join("kavach.toml"), toml).unwrap();
+    std::fs::write(dir.join("src/lib.kav"), BACK).unwrap();
+    std::fs::write(dir.join("call.py"), BACK_CALLER).unwrap();
+    let file = if cfg!(windows) {
+        "back.dll"
+    } else {
+        "libback.so"
+    };
+    let python = if cfg!(windows) { "python" } else { "python3" };
+    let mut runs = Vec::new();
+    for backend in ["llvm", "cranelift"] {
+        let built = Command::new(env!("CARGO_BIN_EXE_kavach"))
+            .env("KAVACH_BACKEND", backend)
+            .args(["build", "--lib"])
+            .current_dir(&dir)
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&built.stderr);
+        assert!(built.status.success(), "{backend}: {said}");
+        let ran = Command::new(python)
+            .arg("-I")
+            .arg(dir.join("call.py"))
+            .arg(dir.join(".kavach/lib").join(file))
+            .output()
+            .expect("Python, to call the library");
+        runs.push((backend, ran));
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+    for (backend, ran) in runs {
+        let out = String::from_utf8_lossy(&ran.stdout).replace("\r\n", "\n");
+        let said = String::from_utf8_lossy(&ran.stderr);
+        let back = out.lines().filter(|l| l.starts_with("back in ")).count();
+        assert!(back >= 2, "{backend}: {out}{said}");
+        assert!(
+            said.contains("panic: stack overflow: calls are nested too deeply"),
+            "{backend}: {out}{said}"
+        );
+        assert_eq!(ran.status.code(), Some(101), "{backend}: {out}{said}");
+    }
+}
