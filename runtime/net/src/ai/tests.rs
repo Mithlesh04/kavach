@@ -167,6 +167,8 @@ const OK: &str =
 // header only reaches it.
 const BUSY: &str = "HTTP/1.1 429 Too Many Requests\r\nretry-after: 60\r\ncontent-length: 0\r\n\r\n";
 const BROKE: &str = "HTTP/1.1 402 Payment Required\r\ncontent-length: 0\r\n\r\n";
+// The fake reads it as `TooLong` where a test adds `(422, "TooLong")`.
+const TOO_LONG: &str = "HTTP/1.1 422 Too Long\r\ncontent-length: 0\r\n\r\n";
 
 #[test]
 fn the_key_goes_where_the_provider_says_and_the_answer_is_read() {
@@ -213,6 +215,16 @@ fn a_quota_used_up_is_never_sent_again() {
     let asked = ask_fake(&mut f, 4);
     assert_eq!(server.join().unwrap().len(), 1);
     assert_eq!(asked.result, Err(Failure::QuotaUsedUp("no".into())));
+}
+
+#[test]
+fn a_prompt_past_the_context_window_is_never_sent_again() {
+    let (url, server) = fake_server(vec![TOO_LONG]);
+    let mut f = fake(&url);
+    f.kinds.push((422, "TooLong"));
+    let asked = ask_fake(&mut f, 4);
+    assert_eq!(server.join().unwrap().len(), 1);
+    assert_eq!(asked.result, Err(Failure::TooLong("no".into())));
 }
 
 #[test]

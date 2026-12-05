@@ -66,6 +66,15 @@ fn each_kind_of_trouble_is_its_own_error() {
             1,
             "failed: BadRequest(message: \"bad\")\n",
         ),
+        (
+            error(
+                "400 Bad Request",
+                "invalid_request_error",
+                "prompt is too long: 215000 tokens > 200000 maximum",
+            ),
+            1,
+            "failed: TooLong(message: \"prompt is too long: 215000 tokens > 200000 maximum\")\n",
+        ),
         (answer("", "refusal"), 1, "failed: Refused(reason: none)\n"),
         (
             answer(r#"{"o"#, "max_tokens"),

@@ -22,6 +22,7 @@ pub type AiError = NoKey(variable: String) |
     BadKey(message: String) |
     NotFound(model: String) |
     BadRequest(message: String) |
+    TooLong(message: String) |
     Refused(reason: String?) |
     CutOff(max_tokens: Int) |
     TimedOut(after: Duration) |
@@ -180,7 +181,7 @@ pub type Reply = Answer(text: String, usage: Usage) |
 
 /// What went wrong, as the provider means it, not as its status says.
 pub type Trouble = RateLimited | QuotaUsedUp | Overloaded | BadKey |
-    NotFound | BadRequest | TimedOut | Other(status: Int)
+    NotFound | BadRequest | TooLong | TimedOut | Other(status: Int)
 
 /// Tokens as the provider counts them; none: it didn't say.
 pub type Usage {

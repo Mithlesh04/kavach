@@ -68,7 +68,7 @@ pub type Anthropic: Provider {
         }
         const error = doc.get("error")
         const message = error.get("message").text() ?? reply.body[:200]
-        const kind = anthropic_trouble(reply.status, error.get("type").text() ?? "")
+        const kind = anthropic_trouble(reply.status, error.get("type").text() ?? "", message)
         Reply.Problem(kind: kind, message: message, wait: retry_after(reply.headers))
     }
 
@@ -142,13 +142,19 @@ fn anthropic_prices() -> {String: Price} {
     }
 }
 
-/// What an error status, and the error's type, mean (spec 8.4).
-fn anthropic_trouble(status: Int, kind: String) -> Trouble
-    example anthropic_trouble(529, "overloaded_error") == Trouble.Overloaded
-    example anthropic_trouble(400, "billing_error") == Trouble.QuotaUsedUp
+/// What an error status, and the error's type and message, mean (spec
+/// 8.4). Anthropic says a prompt is past the context window only in the
+/// message of a 400.
+fn anthropic_trouble(status: Int, kind: String, message: String) -> Trouble
+    example anthropic_trouble(529, "overloaded_error", "") == Trouble.Overloaded
+    example anthropic_trouble(400, "billing_error", "") == Trouble.QuotaUsedUp
+    example anthropic_trouble(400, "invalid_request_error", "prompt is too long: 215000 tokens > 200000 maximum") == Trouble.TooLong
 {
     if status == 402 or kind == "billing_error" {
         return Trouble.QuotaUsedUp
+    }
+    if status == 400 and (message.contains("prompt is too long") or message.contains("context limit")) {
+        return Trouble.TooLong
     }
     if status == 429 {
         Trouble.RateLimited

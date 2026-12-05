@@ -62,7 +62,7 @@ fn careful() -> Model {
 
 - Without a `model`, `ask` uses Anthropic's smallest current model, `claude-haiku-5-5`, with answers of at most 4,096 tokens, reasoning included. An answer cut off at the limit fails with `CutOff`, without asking again.
 - A call the provider turns away as rate limited or overloaded, one the network drops, or one that takes longer than its `timeout`, is sent again after a wait that doubles each time (1, 2, 4 and 8 seconds, then 8 again), `retries` times (4 unless the `Model` says), as the providers' own libraries do; only after that does `ask` fail, with `RateLimited`, `Overloaded`, `Network` or `TimedOut`. Each wait is a random time between half and all of that, so calls turned away together don't all come back together. When the provider says how long to wait (Anthropic's `retry-after` header), the wait is at least that long, but never longer than the `Model`'s `timeout`.
-- What is sent again depends on the kind of trouble, which the provider reads from its answer, not on the status alone: `QuotaUsedUp`, `BadKey`, `NotFound`, `BadRequest`, `Refused` and `CutOff` are never sent again, as waiting can't change them.
+- What is sent again depends on the kind of trouble, which the provider reads from its answer, not on the status alone: `QuotaUsedUp`, `BadKey`, `NotFound`, `BadRequest`, `TooLong`, `Refused` and `CutOff` are never sent again, as waiting can't change them.
 - Many `ask`s at once (tasks, 9.1) can meet a provider's limit on calls at the same time. The `ask`s that go to one provider with one key share a gate: after a call is turned away as rate limited, no more calls are sent at once than the others under way then, which the provider took, and each call that succeeds lets a little more through, up to 256 at once. An `ask` waiting at the gate is not a retry. So 300 `ask`s started together all get their answer, as fast as the provider allows. Each provider and key has a gate of its own, so one provider's limit never slows the calls to another, nor to the same provider with another key.
 - The key comes from the environment variable a `Model`'s `api_key_env` names, or else the provider's own (`ANTHROPIC_API_KEY` for Anthropic), looked up as the program sees variables: `--env`, the shell's environment, `[env.vars]` and the project's `.env` file (10.13). So a key kept in `.env`, out of the code and the repository, is found. A provider that needs no key, such as a server on the same machine, reads no variable.
 - The variable `KAVACH_AI_URL` sends every call whose `Model` has no `api_url` to another address instead, such as a test server or a company proxy. The call keeps the path the provider wrote (`/v1/messages`), after `KAVACH_AI_URL`'s own path, and goes to `KAVACH_AI_URL`'s scheme, host and port.
@@ -76,6 +76,7 @@ type AiError = NoKey(variable: String)                 // the key's variable is 
     | BadKey(message: String)                         // the key is wrong, ran out, or may not do this
     | NotFound(model: String)                         // no such model here
     | BadRequest(message: String)                     // a setting or a schema the provider refused
+    | TooLong(message: String)                        // the prompt is past the model's context window
     | Refused(reason: String?)                        // the model or a filter refused to answer
     | CutOff(max_tokens: Int)                         // the answer stopped at `max_tokens`
     | TimedOut(after: Duration)                       // no answer within `timeout`, after the retries
@@ -96,10 +97,13 @@ type AiError = NoKey(variable: String)                 // the key's variable is 
   | status 402, or an error of type `billing_error` | `QuotaUsedUp` | no |
   | status 401 or 403 | `BadKey` | no |
   | status 404 | `NotFound` | no |
-  | status 400 or 413 | `BadRequest` | no |
+  | status 400 whose message says `prompt is too long` or `context limit` | `TooLong` | no |
+  | any other 400, or 413 | `BadRequest` | no |
   | `stop_reason: "refusal"` | `Refused` (with no reason: Anthropic gives none) | no |
   | `stop_reason: "max_tokens"` | `CutOff` | no |
   | any other status | `Failed` | no |
+
+  `TooLong` is a prompt, with the room asked for the answer, past what the model can read at once. The providers say it with a 400 and their own words, which a provider reads as `TooLong`: OpenAI's (and Azure's) `code: "context_length_exceeded"`, Gemini's `INVALID_ARGUMENT` whose message says `input token count` and `exceeds the maximum`, and Bedrock's `ValidationException` whose message says `too long`. None gives the model's limit as a field, only in its message, so `TooLong` has the message alone. A program that wants to know before sending counts the prompt (*Counting tokens before sending*, below).
 
 ```kavach
 const decision = ask<RefundDecision>(prompt) catch e => match e {
@@ -164,7 +168,7 @@ pub type Reply = Answer(text: String, usage: Usage)
 
 /// What went wrong, as the provider means it, not as its status says.
 pub type Trouble = RateLimited | QuotaUsedUp | Overloaded | BadKey
-    | NotFound | BadRequest | TimedOut | Other(status: Int)
+    | NotFound | BadRequest | TooLong | TimedOut | Other(status: Int)
 
 /// Tokens as the provider counts them; none: it didn't say.
 pub type Usage {
@@ -282,7 +286,7 @@ agent Reviewer {
 ```
 
 - **How it is written.** A list literal, `[…]`, where a model goes. Each item is a model written as above: a `Model(…)` with plain values, a `const` set to one, or a call of a function with no parameters that gives one. A model may be in the list more than once. An empty list is a compile error, `a list of models needs at least one model`. Each model's provider `check`s it (*Providers*, above).
-- **When it moves on:** after `RateLimited`, `QuotaUsedUp`, `Overloaded`, `BadKey`, `NotFound`, `TimedOut` or `Network`. Never after `Refused`, so a fallback can't be used to get round a safety filter, nor after `Denied`, which is a limit: these fail the call as they do with one model. `BadRequest`, `CutOff`, `InvalidOutput`, `NoKey` and `Failed` don't move on either: they come from the request or the program's setup, which the next model shares (for a maintainer's review).
+- **When it moves on:** after `RateLimited`, `QuotaUsedUp`, `Overloaded`, `BadKey`, `NotFound`, `TooLong`, `TimedOut` or `Network`: after `TooLong` because the next model may read more at once (for a maintainer's review). Never after `Refused`, so a fallback can't be used to get round a safety filter, nor after `Denied`, which is a limit: these fail the call as they do with one model. `BadRequest`, `CutOff`, `InvalidOutput`, `NoKey` and `Failed` don't move on either: they come from the request or the program's setup, which the next model shares (for a maintainer's review).
 
 ```kavach
 const v = ask<Verdict>(text, model: [careful(), backup()]) catch e => match e {
@@ -291,7 +295,7 @@ const v = ask<Verdict>(text, model: [careful(), backup()]) catch e => match e {
 }
 ```
 
-- **At once.** A model that is busy (`RateLimited`, `Overloaded`, `TimedOut`, `Network`) hands the call to the next model at once, so a second key never waits while it is free. The waits above start only when every model left is busy: the call waits until the first of their waits is over, then tries the models in turn again, each one whose wait is over. Each model waits and is sent again as its own `Model` says (`retries`, `timeout`, its provider's hint). A model is left out for the rest of the call once its `retries` are used up, or after `QuotaUsedUp`, `BadKey` or `NotFound`, which waiting can't fix.
+- **At once.** A model that is busy (`RateLimited`, `Overloaded`, `TimedOut`, `Network`) hands the call to the next model at once, so a second key never waits while it is free. The waits above start only when every model left is busy: the call waits until the first of their waits is over, then tries the models in turn again, each one whose wait is over. Each model waits and is sent again as its own `Model` says (`retries`, `timeout`, its provider's hint). A model is left out for the rest of the call once its `retries` are used up, or after `QuotaUsedUp`, `BadKey`, `NotFound` or `TooLong`, which waiting can't fix.
 - **When every model fails,** the call fails with the error of its last try, which is the last model's when the models are tried once each (for a maintainer's review: decision 0140 says "the last model's").
 - An answer that isn't a valid `T` is asked for again (above) from the start of the list: the first model left whose wait is over (for a maintainer's review).
 - **Limits and gates.** However many models it tries, the call is one `ask`: `count` in `limit Ai` (8.3) counts it once, and `tokens` counts the tokens of every try. `UnderWay.Largest` counts it with the largest `max_tokens` in the list (for a maintainer's review). Each try passes the gate of its own provider and key (above), so a model that is busy never slows the next one.

@@ -95,6 +95,17 @@ fn a_refusal_never_moves_on() {
 }
 
 #[test]
+fn a_prompt_too_long_moves_on_as_the_next_model_may_read_more() {
+    let (url, server) = fake_server(vec![TOO_LONG, OK]);
+    let mut f = fake_with(&url);
+    f.kinds.push((422, "TooLong"));
+    let asked = ask_list(&mut f, 2, 4);
+    assert_eq!(models_asked(&server.join().unwrap()), ["0", "1"]);
+    assert!(asked.result.is_ok());
+    assert_eq!(asked.moved, [(0, Failure::TooLong("no".into()))]);
+}
+
+#[test]
 fn a_bad_request_doesnt_move_on() {
     let (url, server) = fake_server(vec![BAD_REQUEST]);
     let mut f = fake_with(&url);

@@ -28,6 +28,8 @@ pub enum Failure {
     BadKey(String),
     NotFound(String),
     BadRequest(String),
+    /// The prompt is past the model's context window.
+    TooLong(String),
     Refused(Option<String>),
     CutOff(i64),
     /// After this many milliseconds.
@@ -58,6 +60,7 @@ impl Failure {
             Failure::BadKey(m) => ("BadKey", vec![("message", text(m))]),
             Failure::NotFound(m) => ("NotFound", vec![("model", text(m))]),
             Failure::BadRequest(m) => ("BadRequest", vec![("message", text(m))]),
+            Failure::TooLong(m) => ("TooLong", vec![("message", text(m))]),
             Failure::Refused(r) => {
                 let reason = r.as_deref().map_or(Tree::Null, text);
                 ("Refused", vec![("reason", reason)])
@@ -235,6 +238,7 @@ pub(crate) enum Kind {
     BadKey,
     NotFound,
     BadRequest,
+    TooLong,
     TimedOut,
     Network,
     Other(i64),
@@ -269,6 +273,7 @@ impl Reply {
                     Some(("BadKey", _)) => Kind::BadKey,
                     Some(("NotFound", _)) => Kind::NotFound,
                     Some(("BadRequest", _)) => Kind::BadRequest,
+                    Some(("TooLong", _)) => Kind::TooLong,
                     Some(("TimedOut", _)) => Kind::TimedOut,
                     Some(("Other", o)) => Kind::Other(int_of(field(o, "status")).unwrap_or(0)),
                     _ => return Err(unreadable("reply")),
@@ -312,7 +317,8 @@ impl Reply {
 
     /// Whether the call goes on to the next model after this reply,
     /// when `model` is a list: never after a refusal, so a fallback
-    /// can't get round a safety filter (spec 8.4, *Fallbacks*).
+    /// can't get round a safety filter, but after a prompt too long, as
+    /// the next model may read more (spec 8.4, *Fallbacks*).
     pub(crate) fn moves_on(&self) -> bool {
         matches!(
             self,
@@ -322,6 +328,7 @@ impl Reply {
                     | Kind::Overloaded
                     | Kind::BadKey
                     | Kind::NotFound
+                    | Kind::TooLong
                     | Kind::TimedOut
                     | Kind::Network,
                 ..
@@ -344,6 +351,7 @@ impl Reply {
                     Kind::BadKey => Failure::BadKey(m),
                     Kind::NotFound => Failure::NotFound(req.model.clone()),
                     Kind::BadRequest => Failure::BadRequest(m),
+                    Kind::TooLong => Failure::TooLong(m),
                     Kind::TimedOut => Failure::TimedOut(req.timeout.as_millis() as u64),
                     Kind::Network => Failure::Network(m),
                     Kind::Other(status) => Failure::Failed(*status, m),

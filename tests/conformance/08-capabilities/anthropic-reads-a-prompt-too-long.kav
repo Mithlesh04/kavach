@@ -1,0 +1,22 @@
+// Rule: `Anthropic()` reads a 400 whose message says the prompt is past the model's context window as `TooLong`, and any other 400 as `BadRequest`.
+// Spec: 8.4
+// expect output: TooLong
+// expect output: TooLong
+// expect output: BadRequest
+
+fn read(message: String) -> Reply {
+    const call = AskCall(model: Model(name: "claude-haiku-5-5"), prompt: "?", schema: Json.Null, strict: false)
+    const body = `\{"type":"error","error":\{"type":"invalid_request_error","message":"{message}"}}`
+    Anthropic().read(call, HttpReply(status: 400, headers: {:}, body: body))
+}
+
+fn main() {
+    for message in ["prompt is too long: 215000 tokens > 200000 maximum",
+        "input length and max_tokens exceed context limit: 188240 + 21333 > 200000",
+        "temperature: must be at most 1"] {
+        match read(message) {
+            Reply.Problem(kind: k, message: _, wait: _) => print(k),
+            other => print(other),
+        }
+    }
+}
