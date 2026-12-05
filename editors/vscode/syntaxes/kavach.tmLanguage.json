@@ -363,6 +363,16 @@
           "match": "\\bprovide\\b(?=\\s+[A-Za-z_]\\w*\\s*=(?!=))"
         },
         {
+          "comment": "`distinct` is a keyword only after `type Name =`, before the type it holds: `type NetId = distinct Int` (spec 2.21); elsewhere it is an ordinary name",
+          "name": "keyword.other.kavach",
+          "match": "(?<==\\s)\\bdistinct\\b(?=\\s+[A-Z])"
+        },
+        {
+          "comment": "`union` is a keyword only before a type's name and `{`, inside an `extern` block: C's union (spec 10.7); elsewhere it is an ordinary name",
+          "name": "storage.type.kavach",
+          "match": "\\bunion\\b(?=\\s+[A-Z]\\w*\\s*\\{)"
+        },
+        {
           "comment": "`on cores` and `on threads` before a loop say where its rounds run (spec 4.9), and `on gpu(n)` before a value which GPU (spec 15.6); `on` and the place are keywords only there, with a scope of their own so they are coloured apart from other keywords",
           "match": "\\b(on)\\s+(cores|threads|gpu)\\b(?=\\s*(?:\\(|for\\b))",
           "captures": {

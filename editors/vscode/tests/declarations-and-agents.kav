@@ -14,6 +14,22 @@ type Method = Get = "GET" | Post = "POST"
 //                          ^^^^ entity.name.type.kavach
 //                                 ^^^^^^ string.quoted.double.kavach
 
+type RequestId = distinct String
+// <---- storage.type.kavach
+//   ^^^^^^^^^ entity.name.type.kavach
+//               ^^^^^^^^ keyword.other.kavach
+//                        ^^^^^^ support.type.primitive.kavach
+
+const unique = distinct.len()
+//             ^^^^^^^^ - keyword.other.kavach
+
+extern c "c" {
+    union Number {
+//  ^^^^^ storage.type.kavach
+        whole: Int
+    }
+}
+
 agent RefundBot {
 // <----- storage.type.kavach
 //    ^^^^^^^^^ entity.name.type.kavach
