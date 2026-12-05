@@ -43,3 +43,7 @@ What wasn't decided was chosen as the cheapest that fits (spec 2.20 lists the op
 - **Run-time freezing, as JavaScript.** A change would be found only when it runs, and every change would pay for a check. Kavach checks it while compiling.
 - **Read-only types per collection** (`FrozenList`, `FrozenDict`). Each would need its own methods, and types a library didn't design would have none.
 - **Only `pub(read)`.** It covers a library's own records, not the lists and dicts it hands out.
+
+## Note, 2026-12-06
+
+A maintainer settled this record's open points (spec [2.20](../spec/02-types/20-frozen-values.md)): a part read out of a value frozen all the way down is frozen too; a frozen value prints as its plain value; a plain `T` given where `Frozen<T>` is expected goes in as a copy (a sealed `Frozen<T, K>` still needs `.freeze(key:)`); and a wrong key is no longer a panic: `unfreeze(key:)` on a sealed value has the type `T ! Error`, so a program handles it with `try`, `catch` or `match`.
