@@ -72,7 +72,12 @@ impl<'a> Lowerer<'a> {
                 ty: Type::Bool,
                 line,
             };
-            rt(RtOp::BytesOfNumber, vec![n, little, int(8, line)], bytes, line)
+            rt(
+                RtOp::BytesOfNumber,
+                vec![n, little, int(8, line)],
+                bytes,
+                line,
+            )
         };
         let key = match self.shapes.shape(key.ty) {
             Some(Shape::Str) => rt(RtOp::StrBytes, vec![key], bytes, line),

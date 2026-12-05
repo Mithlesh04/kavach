@@ -90,7 +90,9 @@ impl Checker<'_> {
         let mut file = file.clone();
         let hooks = self.find_hooks(&mut file);
         self.check_keys(&file, &hooks);
-        let keyed = (self.hook_keys.iter()).map(|(_, _, c)| (c.start, c.end)).collect();
+        let keyed = (self.hook_keys.iter())
+            .map(|(_, _, c)| (c.start, c.end))
+            .collect();
         let found = (file.items.iter())
             .filter_map(|i| match &i.kind {
                 ItemKind::Fn(f) if !f.is_hook => Some(f.name.span.start),
