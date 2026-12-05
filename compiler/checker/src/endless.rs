@@ -3,9 +3,11 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! A range that never ends, `a..infinity` (spec 1.8): counted only by a
-//! `for` on one core (4.4), so no endless list is ever built.
+//! `for` on one core (4.4), or cut by a slice with an end, so no endless
+//! list is ever built.
 
 use crate::checker::Checker;
+use crate::slicing::written_negative;
 use crate::ty::{Prim, Ty};
 use kavach_ast::{BinaryOp, Code, Expr, ExprKind, Span};
 
@@ -45,5 +47,37 @@ impl Checker<'_> {
             );
         }
         Ty::Range(Box::new(INT))
+    }
+
+    /// `(a..infinity)[k:n:step]` (spec 1.8): the list of its numbers at
+    /// positions `k` up to `n`, counted from the start. `None` when
+    /// `base[index]` is not such a slice.
+    pub(crate) fn endless_slice(&mut self, base: &Expr, index: &Expr) -> Option<Ty> {
+        let at = head(base)?;
+        let ExprKind::Part { start, end, step } = &index.kind else {
+            return None;
+        };
+        self.endless_head = Some(at);
+        self.value(base, None);
+        self.part_types(index);
+        if end.is_none() {
+            self.error(
+                index.span,
+                Code::WrongPlace,
+                "a slice of a range that never ends needs an end, as in `(1..infinity)[:n]`, since without one it would be an endless list (spec 1.8)",
+            );
+        }
+        let ends = [start, end].into_iter().flatten().filter(|x| {
+            matches!(x.kind, ExprKind::FromEnd(_)) || written_negative(x).is_some()
+        });
+        let steps = step.iter().filter(|s| written_negative(s).is_some());
+        for x in ends.chain(steps) {
+            self.error(
+                x.span,
+                Code::WrongPlace,
+                "a range that never ends has no end to count from: a slice of it counts from its start, with a step of 1 or more (spec 1.8)",
+            );
+        }
+        Some(Ty::List(Box::new(INT)))
     }
 }

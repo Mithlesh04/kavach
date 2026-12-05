@@ -127,7 +127,7 @@ for i in 0..100 {
 }
 ```
 
-**A range that never ends.** A range always has an end: `0..` is a compile error that says to write `0..infinity`. `a..infinity` counts on from `a`, with no end. It is a range of `Int`s, and only a `for` counts it (4.4). Any other use would build an endless list, so it is a compile error: give the range an end (`0..n`), or number a list's items with `enumerate()` (2.2). `a..=infinity` is a compile error too, as it has no last number to include.
+**A range that never ends.** A range always has an end: `0..` is a compile error that says to write `0..infinity`. `a..infinity` counts on from `a`, with no end. It is a range of `Int`s, and only a `for` counts it (4.4). A slice with an end cuts it: `(a..infinity)[k:n]` is the list of its numbers at positions `k` up to, not including, `n`, as if it were the list `[a, a + 1, …]`, and no endless list is made. The slice follows 2.19, counted from the start: a slice without an end, `#k`, a written negative number and a negative step are compile errors, as there is no end to count from, and a step worked out below 1 panics. Any other use would build an endless list, so it is a compile error: give the range an end (`0..n`), or number a list's items with `enumerate()` (2.2). `a..=infinity` is a compile error too, as it has no last number to include.
 
 ```kavach
 for i in 0..infinity {              // counts until the loop is left (4.4)
@@ -135,5 +135,8 @@ for i in 0..infinity {              // counts until the loop is left (4.4)
 }
 for i in 0.. { print(i) }           // error: a range needs an end: write `0..infinity` for one that never ends
 const squares = (0..infinity).map(i => i * i)   // error: a range that never ends is counted only by a `for`
+print((1..infinity)[:5])            // [1, 2, 3, 4, 5]
+print((10..infinity)[2:8:3])        // [12, 15]
+const rest = (1..infinity)[3:]      // error: a slice of a range that never ends needs an end
 for i in 1..=infinity { }           // error: `..=infinity` has no last number to include
 ```

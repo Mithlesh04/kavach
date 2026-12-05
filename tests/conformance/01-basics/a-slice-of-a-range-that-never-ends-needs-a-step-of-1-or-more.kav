@@ -1,0 +1,11 @@
+// Rule: the step of a slice of a range that never ends, worked out while the program runs, panics when it is below 1.
+// Spec: 1.8
+// expect panic: the step of a slice of a range that never ends must be 1 or more
+
+fn every(step: Int) -> [Int] {
+    (1..infinity)[:5:step]
+}
+
+fn main() {
+    print(every(-1))
+}

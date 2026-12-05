@@ -103,6 +103,12 @@ impl<'a> Lowerer<'a> {
         ty: Type,
         line: u32,
     ) -> Lowered<ir::Expr> {
+        // `(a..infinity)[k:n]` (spec 1.8).
+        if let ExprKind::Binary(ast::BinaryOp::Range, lo, hi) = &base.kind
+            && matches!(hi.kind, ExprKind::Infinity)
+        {
+            return self.endless_slice(lo, index, ty, line);
+        }
         let b = self.expr(base)?;
         // A view's slice is a view of the same string (spec 2.18).
         let view = matches!(

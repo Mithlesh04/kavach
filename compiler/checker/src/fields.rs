@@ -156,6 +156,10 @@ impl Checker<'_> {
     }
 
     pub(crate) fn index(&mut self, base: &Expr, index: &Expr) -> Ty {
+        // `(1..infinity)[:n]` (spec 1.8).
+        if let Some(ty) = self.endless_slice(base, index) {
+            return ty;
+        }
         let t = self.value(base, None);
         // `x[#k]`, `x[a:b:step]`, `x[i, j]` (spec 2.19).
         if let Some(ty) = self.sliced(base, &t, index) {

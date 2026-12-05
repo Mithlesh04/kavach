@@ -1,0 +1,10 @@
+// Rule: a slice of a range that never ends counts from its start: `#k`, a written negative number and a negative step are compile errors, as there is no end to count from.
+// Spec: 1.8
+// expect compile error
+
+fn main() {
+    const last = (1..infinity)[:#2]       // error: a range that never ends has no end to count from
+    const back = (1..infinity)[9:0:-1]    // error: a range that never ends has no end to count from
+    const before = (1..infinity)[-2:3]    // error: a range that never ends has no end to count from
+    print(last, back, before)
+}

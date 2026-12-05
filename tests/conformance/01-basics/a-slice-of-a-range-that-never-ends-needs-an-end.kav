@@ -1,0 +1,8 @@
+// Rule: a slice of a range that never ends needs an end: `(a..infinity)[k:]` would be an endless list, so it is a compile error.
+// Spec: 1.8
+// expect compile error
+
+fn main() {
+    const rest = (1..infinity)[3:]    // error: a slice of a range that never ends needs an end
+    print(rest)
+}

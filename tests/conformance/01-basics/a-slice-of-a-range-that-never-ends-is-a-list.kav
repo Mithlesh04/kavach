@@ -1,0 +1,14 @@
+// Rule: a slice with an end cuts a range that never ends: `(a..infinity)[k:n:step]` is the list of its numbers at positions `k` up to `n`, as if it were the list `[a, a + 1, …]`.
+// Spec: 1.8
+// expect output: [1, 2, 3, 4, 5]
+// expect output: [12, 15]
+// expect output: [0, 1]
+// expect output: []
+
+fn main() {
+    print((1..infinity)[:5])
+    print((10..infinity)[2:8:3])
+    const back = -3
+    print((0..infinity)[back:2])
+    print((0..infinity)[4:2])
+}

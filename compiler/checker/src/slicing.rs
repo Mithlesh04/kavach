@@ -25,7 +25,7 @@ pub(crate) fn positional(t: &Ty) -> Option<(Ty, Ty)> {
 }
 
 /// The written number of `-k`, a negative number literal.
-fn written_negative(e: &Expr) -> Option<String> {
+pub(crate) fn written_negative(e: &Expr) -> Option<String> {
     match &e.kind {
         ExprKind::Unary(UnaryOp::Neg, x) => match &x.kind {
             ExprKind::Int(n) => Some(n.to_string()),

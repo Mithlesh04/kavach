@@ -107,7 +107,7 @@ A stream kept and read in a later statement, or given to a function, has no such
 
 ## Ranges that never end
 
-A range that never ends (`a..infinity`, 1.8) is not a stream for now. Given where a `Stream<Int>` is expected, it is a compile error, as every use of it but a `for` is (1.8).
+A range that never ends (`a..infinity`, 1.8) is not a stream for now. Given where a `Stream<Int>` is expected, it is a compile error, as every use of it but a `for` and a slice with an end is (1.8).
 
 ## Open questions
 

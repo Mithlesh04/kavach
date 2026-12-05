@@ -41,6 +41,30 @@ pub(crate) fn set_slice<'a>(
     Ok(())
 }
 
+/// `(a..infinity)[k:n:step]` (spec 1.8): the numbers at positions `k`
+/// up to `n`, counted from the start, as if the range were the list
+/// `[a, a + 1, …]`. The checker made sure `n` is written and nothing
+/// counts from the end.
+fn endless_slice<'a>(a: i128, part: &Part) -> Result<Value<'a>, String> {
+    let step = part.step.unwrap_or(1);
+    if step < 1 {
+        return Err("the step of a slice of a range that never ends must be 1 or more".to_string());
+    }
+    let end = part.end.unwrap_or(0);
+    let mut at = part.start.unwrap_or(0).max(0);
+    let mut items = Vec::new();
+    while at < end {
+        let n = a + i128::from(at);
+        if n > i128::from(i64::MAX) {
+            return Err(format!("integer overflow: {a} + {at} doesn't fit in Int"));
+        }
+        items.push(Value::Int(n, Prim::Int));
+        // `end - at` is positive here, so it never overflows.
+        at = if end - at <= step { end } else { at + step };
+    }
+    Ok(Value::List(Rc::new(items.into())))
+}
+
 impl<'a> Interp<'a> {
     /// `base[index]` for a plain index: an item, a value or a character.
     pub(crate) fn index(&self, base: Value<'a>, index: Value<'a>, span: Span) -> Eval<'a> {
@@ -93,6 +117,8 @@ impl<'a> Interp<'a> {
             }
             Value::Str(s) => slices::text(s, &part).map(|t| Value::Str(Rc::new(t))),
             Value::Bytes(bytes) => slices::pick(bytes, &part).map(|v| Value::Bytes(v.into())),
+            // `(a..infinity)[k:n]` (spec 1.8).
+            &Value::Range(a, crate::ops::ENDLESS, _) => endless_slice(a, &part),
             _ => return Err(self.panic("this can't be sliced", span)),
         };
         cut.map_err(|m| self.panic(m, span))

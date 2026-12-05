@@ -5,8 +5,9 @@
 //! A range as the list of its numbers (spec 2.2): `(0..n).map(f)` reads
 //! the list `[0, 1, …, n - 1]`, which a loop builds. The checker types a
 //! range a list method is called on as that list. And `for i in
-//! 0..infinity` (spec 4.4), which counts until the loop is left. A
-//! range in a type wider than 64 bits counts with `BigInt`s (spec 2.1).
+//! 0..infinity` (spec 4.4), which counts until the loop is left, and
+//! `(a..infinity)[k:n]` (spec 1.8), a slice of it. A range in a type
+//! wider than 64 bits counts with `BigInt`s (spec 2.1).
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
@@ -287,5 +288,81 @@ impl<'a> Lowerer<'a> {
             body: round,
         });
         Ok(())
+    }
+
+    /// `(lo..infinity)[k:n:step]` (spec 1.8): a loop that pushes the
+    /// numbers at positions `k` up to `n`, counted from the start. The
+    /// checker made sure `n` is written and nothing counts from the end.
+    pub(crate) fn endless_slice(
+        &mut self,
+        lo: &'a ast::Expr,
+        index: &'a ast::Expr,
+        ty: Type,
+        line: u32,
+    ) -> Lowered<ir::Expr> {
+        let ast::ExprKind::Part { start, end, step } = &index.kind else {
+            return Err(self.unsupported("this slice", index.span));
+        };
+        let (a, at) = (self.new_local(Type::I64), self.new_local(Type::I64));
+        let (last, by) = (self.new_local(Type::I64), self.new_local(Type::I64));
+        let acc = self.new_local(ty);
+        let mut stmts = Vec::new();
+        let parts = [
+            (a, Some(lo), 0),
+            (at, start.as_deref(), 0),
+            (last, end.as_deref(), 0),
+            (by, step.as_deref(), 1),
+        ];
+        for (local, x, missing) in parts {
+            let value = match x {
+                Some(x) => self.expr(x)?,
+                None => self.at(K::Int(missing), Type::I64, line),
+            };
+            stmts.push(Stmt::Let(local, self.coerce(value, Type::I64)?));
+        }
+        let get = |me: &Self, l| me.local_expr(l, line);
+        let bin = |me: &Self, op, l: ir::Expr, r: ir::Expr, t| {
+            me.at(K::Binary(op, Box::new(l), Box::new(r)), t, line)
+        };
+        let int = |me: &Self, n| me.at(K::Int(n), Type::I64, line);
+        if step.is_some() {
+            stmts.push(Stmt::Check {
+                cond: bin(self, ir::BinOp::Ge, get(self, by), int(self, 1), Type::Bool),
+                message: "the step of a slice of a range that never ends must be 1 or more".into(),
+                line,
+            });
+        }
+        // A start below 0 is before the first number (spec 2.19).
+        if start.is_some() {
+            let below = bin(self, ir::BinOp::Lt, get(self, at), int(self, 0), Type::Bool);
+            let clamp = K::If(Box::new(below), self.assign(at, int(self, 0)), Block::default());
+            stmts.push(Stmt::Expr(self.at(clamp, Type::Unit, line)));
+        }
+        stmts.push(Stmt::Let(acc, self.at(K::List(Vec::new()), ty, line)));
+        let number = bin(self, ir::BinOp::Add, get(self, a), get(self, at), Type::I64);
+        let mut round = self.push_to(acc, number);
+        // `last - at` is positive in the loop, so it never overflows, and
+        // the next position never passes `last`.
+        let left = bin(self, ir::BinOp::Sub, get(self, last), get(self, at), Type::I64);
+        let near = bin(self, ir::BinOp::Le, left, get(self, by), Type::Bool);
+        let next = bin(self, ir::BinOp::Add, get(self, at), get(self, by), Type::I64);
+        let move_on = K::If(
+            Box::new(near),
+            self.assign(at, get(self, last)),
+            self.assign(at, next),
+        );
+        round.stmts.push(Stmt::Expr(self.at(move_on, Type::Unit, line)));
+        stmts.push(Stmt::While {
+            cond: bin(self, ir::BinOp::Lt, get(self, at), get(self, last), Type::Bool),
+            body: round,
+        });
+        Ok(self.at(
+            K::Block(Block {
+                stmts,
+                value: Some(Box::new(self.local_expr(acc, line))),
+            }),
+            ty,
+            line,
+        ))
     }
 }
