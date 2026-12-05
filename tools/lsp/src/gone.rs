@@ -14,13 +14,7 @@ use kavach_driver::Compiled;
 
 /// The fix for `message` at byte `at` of the file `text`, which starts at
 /// byte `base` of the source, if it is about something gone.
-pub(crate) fn fix(
-    c: &Compiled,
-    base: usize,
-    text: &str,
-    message: &str,
-    at: usize,
-) -> Option<Edit> {
+pub(crate) fn fix(c: &Compiled, base: usize, text: &str, message: &str, at: usize) -> Option<Edit> {
     let edit = |title: String, from: usize, to: usize, new: String| {
         Some(Edit {
             title,
@@ -35,7 +29,8 @@ pub(crate) fn fix(
         return slice(c, base, text, message, at);
     }
     // `"""…"""` and `sql"""…"""` (1.7, decision 0143).
-    if message.starts_with("Kavach has no `") && message.contains("\"\"\"`: write the text in backticks")
+    if message.starts_with("Kavach has no `")
+        && message.contains("\"\"\"`: write the text in backticks")
     {
         return backticks(text, at);
     }
@@ -59,11 +54,21 @@ pub(crate) fn fix(
         let new = rest.split("` is now `term.").nth(1)?.split('`').next()?;
         let call = call_named(c, base, at, old)?;
         let from = (call.name.span.start as usize).checked_sub(base)?;
-        return edit(format!("Write `term.{new}`"), from, from + old.len(), new.into());
+        return edit(
+            format!("Write `term.{new}`"),
+            from,
+            from + old.len(),
+            new.into(),
+        );
     }
     // `math.mean(xs)` is `xs.mean(x => x)` (14.2, decision 0135).
     if let Some(method) = message.split("is gone: write the list method `").nth(1) {
-        let name = message.strip_prefix('`')?.split('`').next()?.rsplit('.').next()?;
+        let name = message
+            .strip_prefix('`')?
+            .split('`')
+            .next()?
+            .rsplit('.')
+            .next()?;
         let method = method.split('`').next()?.split_once('.')?.1;
         let call = call_named(c, base, at, name)?;
         let [arg] = call.args.as_slice() else {
@@ -84,7 +89,9 @@ pub(crate) fn fix(
 /// `xs.slice(1, 3)` becomes `xs[1:3]`: from the `.` before the method's
 /// name to the call's end, so the receiver stays as it is written.
 fn slice(c: &Compiled, base: usize, text: &str, message: &str, at: usize) -> Option<Edit> {
-    let name = text[at..].split(|ch: char| !ch.is_alphanumeric() && ch != '_').next()?;
+    let name = text[at..]
+        .split(|ch: char| !ch.is_alphanumeric() && ch != '_')
+        .next()?;
     let call = call_named(c, base, at, name)?;
     if call.optional || call.args.iter().any(|a| a.name.is_some()) {
         return None;
@@ -98,7 +105,11 @@ fn slice(c: &Compiled, base: usize, text: &str, message: &str, at: usize) -> Opt
         _ => return None,
     };
     // Text's `view(a, b)` is a slice of its view (2.19).
-    let view = if message.contains(".view()[") { ".view()" } else { "" };
+    let view = if message.contains(".view()[") {
+        ".view()"
+    } else {
+        ""
+    };
     let dot = text[..at].trim_end().strip_suffix('.')?.len();
     // A `.` on a line of its own joins the receiver's line: a `[` that
     // starts a line would start a list.
@@ -197,7 +208,11 @@ mod tests {
     /// `src` after the fix for its first error that contains `about`.
     fn fixed(src: &str, about: &str) -> String {
         let c = kavach_driver::compile(src, "gone.kav", Default::default());
-        let start = c.files.iter().find(|f| f.path == "gone.kav").map_or(0, |f| f.start);
+        let start = c
+            .files
+            .iter()
+            .find(|f| f.path == "gone.kav")
+            .map_or(0, |f| f.start);
         let m = (c.messages.iter())
             .find(|m| m.severity == Severity::Error && m.text.contains(about))
             .unwrap_or_else(|| panic!("no error about `{about}` in {src}"));
@@ -212,14 +227,46 @@ mod tests {
     #[test]
     fn gone_forms_are_rewritten() {
         let cases = [
-            ("const xs = [1, 2, 3]\n    print(xs.slice(1, 3))", "is gone", "print(xs[1:3])"),
-            ("const xs = [1, 2, 3]\n    print(xs.slice(1, xs.len() - 1))", "is gone", "print(xs[1:xs.len() - 1])"),
-            ("const xs = [1, 2, 3]\n    print(xs.take(2))", "is gone", "print(xs[:2])"),
-            ("const xs = [1, 2, 3]\n    print(xs.skip(1))", "is gone", "print(xs[1:])"),
-            ("const xs = [1, 2, 3]\n    print(xs.reverse())", "is gone", "print(xs[::-1])"),
-            ("const xs = [1, 2, 3]\n    print(xs\n        .take(2))", "is gone", "print(xs[:2])"),
-            ("const s = \"hello\"\n    print(s.slice(1, 3))", "is gone", "print(s[1:3])"),
-            ("const s = \"hello\"\n    print(s.view(1, 3))", "is gone", "print(s.view()[1:3])"),
+            (
+                "const xs = [1, 2, 3]\n    print(xs.slice(1, 3))",
+                "is gone",
+                "print(xs[1:3])",
+            ),
+            (
+                "const xs = [1, 2, 3]\n    print(xs.slice(1, xs.len() - 1))",
+                "is gone",
+                "print(xs[1:xs.len() - 1])",
+            ),
+            (
+                "const xs = [1, 2, 3]\n    print(xs.take(2))",
+                "is gone",
+                "print(xs[:2])",
+            ),
+            (
+                "const xs = [1, 2, 3]\n    print(xs.skip(1))",
+                "is gone",
+                "print(xs[1:])",
+            ),
+            (
+                "const xs = [1, 2, 3]\n    print(xs.reverse())",
+                "is gone",
+                "print(xs[::-1])",
+            ),
+            (
+                "const xs = [1, 2, 3]\n    print(xs\n        .take(2))",
+                "is gone",
+                "print(xs[:2])",
+            ),
+            (
+                "const s = \"hello\"\n    print(s.slice(1, 3))",
+                "is gone",
+                "print(s[1:3])",
+            ),
+            (
+                "const s = \"hello\"\n    print(s.view(1, 3))",
+                "is gone",
+                "print(s.view()[1:3])",
+            ),
             ("print(Int.parse(\"12\"))", "is gone", "print(Int(\"12\"))"),
             ("var n = 1\n    print(n)", "`var`", "let n = 1"),
         ];
@@ -234,9 +281,24 @@ mod tests {
     #[test]
     fn gone_module_functions_are_rewritten() {
         let cases = [
-            ("math", "print(math.mean([1.0, 2.0]))", "is gone", "print([1.0, 2.0].mean(x => x))"),
-            ("collections", "print(collections.unique([1, 1]))", "is gone", "print([1, 1].unique())"),
-            ("term", "print(term.ask(\"name?\"))", "is now", "print(term.prompt(\"name?\"))"),
+            (
+                "math",
+                "print(math.mean([1.0, 2.0]))",
+                "is gone",
+                "print([1.0, 2.0].mean(x => x))",
+            ),
+            (
+                "collections",
+                "print(collections.unique([1, 1]))",
+                "is gone",
+                "print([1, 1].unique())",
+            ),
+            (
+                "term",
+                "print(term.ask(\"name?\"))",
+                "is now",
+                "print(term.prompt(\"name?\"))",
+            ),
         ];
         for (module, body, about, want) in cases {
             let src = format!("use std.{module}\n\nfn main() {{\n    {body}\n}}\n");
@@ -253,8 +315,14 @@ mod tests {
                 "const body = \"\"\"\n        {\"path\": \"C:\\temp\", \"q\": `x`}\n        \"\"\"",
                 "const body = `\n        \\{\"path\": \"C:\\\\temp\", \"q\": \\`x\\`}\n        `",
             ),
-            ("const one = r\"\"\"say \"hi\" now\"\"\"", "const one = `say \"hi\" now`"),
-            ("const q = sql\"\"\"select {id}\"\"\"", "const q = sql`select \\{id}`"),
+            (
+                "const one = r\"\"\"say \"hi\" now\"\"\"",
+                "const one = `say \"hi\" now`",
+            ),
+            (
+                "const q = sql\"\"\"select {id}\"\"\"",
+                "const q = sql`select \\{id}`",
+            ),
         ];
         for (line, want) in cases {
             let src = format!("fn main() {{\n    {line}\n}}\n");
@@ -264,8 +332,16 @@ mod tests {
         // Text that starts on the quotes' line and goes on is left.
         let src = "fn main() {\n    const s = \"\"\"one\n    two\"\"\"\n    print(s)\n}\n";
         let c = kavach_driver::compile(src, "gone.kav", Default::default());
-        let start = c.files.iter().find(|f| f.path == "gone.kav").map_or(0, |f| f.start);
-        let m = c.messages.iter().find(|m| m.text.contains("\"\"\"")).unwrap();
+        let start = c
+            .files
+            .iter()
+            .find(|f| f.path == "gone.kav")
+            .map_or(0, |f| f.start);
+        let m = c
+            .messages
+            .iter()
+            .find(|m| m.text.contains("\"\"\""))
+            .unwrap();
         let at = (m.span.start - start) as usize;
         assert!(crate::fixes::fix(&c, "gone.kav", src, &m.text, at).is_none());
     }

@@ -56,26 +56,42 @@ fn main() {
 }
 "#;
 
-const STATS: &str = "fn main() {\n    const xs = [3, 1, 2]\n    print(xs.skip(1))\n    print(xs.reverse())\n}\n";
+const STATS: &str =
+    "fn main() {\n    const xs = [3, 1, 2]\n    print(xs.skip(1))\n    print(xs.reverse())\n}\n";
 
 #[test]
 fn a_workspace_is_fixed_in_one_command() {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("kavach-fix-workspace-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
-    write(&dir.join("kavach.toml"), "[workspace]\nmembers = [\"packages/*\"]\n");
+    write(
+        &dir.join("kavach.toml"),
+        "[workspace]\nmembers = [\"packages/*\"]\n",
+    );
     for (name, src) in [("orders", ORDERS), ("stats", STATS)] {
         let member = dir.join("packages").join(name);
-        write(&member.join("kavach.toml"), &format!("[package]\nname = \"{name}\"\n"));
+        write(
+            &member.join("kavach.toml"),
+            &format!("[package]\nname = \"{name}\"\n"),
+        );
         write(&member.join("src/main.kav"), src);
     }
 
     let out = kavach(&dir, &["fix"]);
     let said = text(&out);
     assert!(out.status.success(), "{said}");
-    assert!(said.contains("packages/orders/src/main.kav: Write the text in backticks"), "{said}");
-    assert!(said.contains("packages/orders/src/main.kav: 2 fixes"), "{said}");
-    assert!(said.contains("packages/stats/src/main.kav: 2 fixes"), "{said}");
+    assert!(
+        said.contains("packages/orders/src/main.kav: Write the text in backticks"),
+        "{said}"
+    );
+    assert!(
+        said.contains("packages/orders/src/main.kav: 2 fixes"),
+        "{said}"
+    );
+    assert!(
+        said.contains("packages/stats/src/main.kav: 2 fixes"),
+        "{said}"
+    );
 
     let orders = fs::read_to_string(dir.join("packages/orders/src/main.kav")).unwrap();
     let want = ORDERS
@@ -95,7 +111,12 @@ fn a_workspace_is_fixed_in_one_command() {
     assert!(out.status.success(), "{}", text(&out));
     let out = kavach(&dir.join("packages/orders"), &["run"]);
     let printed = String::from_utf8_lossy(&out.stdout);
-    assert_eq!(printed, "[2, 3]\nselect id\nfrom orders\n", "{}", text(&out));
+    assert_eq!(
+        printed,
+        "[2, 3]\nselect id\nfrom orders\n",
+        "{}",
+        text(&out)
+    );
     let out = kavach(&dir, &["fix"]);
     assert!(text(&out).contains("nothing to fix"), "{}", text(&out));
     let _ = fs::remove_dir_all(&dir);
