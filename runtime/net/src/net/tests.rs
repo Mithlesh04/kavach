@@ -110,8 +110,16 @@ fn the_system_store_needs_a_certificate() {
     for (certs, errors, said) in [
         (vec![], vec![], none),
         (junk(), vec![], none),
-        (vec![], vec!["opening directory: denied".to_string()], denied),
-        (junk(), vec!["opening directory: denied".to_string()], denied),
+        (
+            vec![],
+            vec!["opening directory: denied".to_string()],
+            denied,
+        ),
+        (
+            junk(),
+            vec!["opening directory: denied".to_string()],
+            denied,
+        ),
     ] {
         match super::tls::system_store(certs, &errors) {
             Err(super::NetFail::Failed(why)) => assert_eq!(why, said),

@@ -385,7 +385,13 @@ fn system_roots_trust_what_the_store_holds() {
     std::fs::create_dir_all(&dir).unwrap();
     certificates(&dir);
     let other = ["req", "-x509", "-days", "1", "-subj", "/CN=Another CA"];
-    let ec = ["-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes"];
+    let ec = [
+        "-newkey",
+        "ec",
+        "-pkeyopt",
+        "ec_paramgen_curve:P-256",
+        "-nodes",
+    ];
     let files = ["-keyout", "other.key", "-out", "other.pem"];
     openssl(&dir, &[&other[..], &ec[..], &files[..]].concat());
     let file = dir.join("system_roots.kav");
