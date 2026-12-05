@@ -1,0 +1,72 @@
+// Rule: over HTTP/2, `http.serve` holds each client to its `ServeLimits` as over HTTP/1.1: headers past `max_header_bytes` get 431, a body larger than `max_body_bytes` gets 413 (by its `content-length` before the body comes, or as it comes), a request that comes too slowly gets 408, each without running the handler; and past `max_in_flight` a request gets 503 with `retry-after`.
+// Spec: 14.11
+// expect output: long headers: 431
+// expect output: said too large: 413
+// expect output: too large: 413
+// expect output: too slow: 408
+// expect output: fits: 200 got 5 bytes
+// expect output: busy: 503, retry-after 7
+
+use std.http
+use std.http.h2
+use std.net
+
+fn sizes(r: Request) -> Response {
+    http.text(200, `got {r.body.len()} bytes`)
+}
+
+/// The headers of `POST /`, with `extra` after them.
+fn post(extra: [Header]) -> [Header] {
+    [
+        Header(name: ":method", value: "POST"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/"),
+    ] + extra
+}
+
+/// What the server answers `POST /` with `extra` headers and `body`.
+fn ask(address: String, extra: [Header], body: Bytes) -> H2Message ! H2Error uses Net {
+    const conn = net.connect(address) catch e => fail H2Error.Network(error: e)
+    const reply = h2.request(conn, post(extra), body) catch e => {
+        conn.close()
+        fail e
+    }
+    conn.close()
+    reply
+}
+
+/// The status of the answer to a request whose body never comes.
+fn never_ends(address: String) -> String ! H2Error uses Net {
+    const conn = net.connect(address) catch e => fail H2Error.Network(error: e)
+    let link = try h2.begin(conn, post([]))
+    while true {
+        const got = try h2.pull(link)
+        if got.ended {
+            conn.close()
+            return got.trailers.get(":status") ?? "-"
+        }
+        link = got.link
+    }
+    "-"
+}
+
+fn main() ! Error {
+    const limits = ServeLimits(max_header_bytes: 200, max_body_bytes: 10, header_timeout: 300.ms)
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, sizes, limits: limits)
+    const at = listener.address()
+    const long = try ask(at, [Header(name: "x-long", value: "a".repeat(300))], Bytes([]))
+    print(`long headers: {long.headers.get(":status") ?? "-"}`)
+    const said = try ask(at, [Header(name: "content-length", value: "50")], "hello".bytes())
+    print(`said too large: {said.headers.get(":status") ?? "-"}`)
+    const large = try ask(at, [], "x".repeat(50).bytes())
+    print(`too large: {large.headers.get(":status") ?? "-"}`)
+    print(`too slow: {try never_ends(at)}`)
+    const fits = try ask(at, [], "hello".bytes())
+    print(`fits: {fits.headers.get(":status") ?? "-"} {fits.body.text() ?? "?"}`)
+    const full = try net.listen("127.0.0.1:0")
+    const _busy = spawn http.serve(full, sizes, limits: ServeLimits(max_in_flight: 0, retry_after: 7))
+    const busy = try ask(full.address(), [], Bytes([]))
+    print(`busy: {busy.headers.get(":status") ?? "-"}, retry-after {busy.headers.get("retry-after") ?? "none"}`)
+}

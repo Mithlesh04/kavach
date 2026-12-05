@@ -1,0 +1,48 @@
+// Rule: over HTTP/2, `http.serve` tells each client it may have 100 streams open at once (`SETTINGS_MAX_CONCURRENT_STREAMS`); a client that opens more is cut off, its connection closed.
+// Spec: 14.11
+// expect output: 100 streams open: still served
+// expect output: 101 streams open: cut off
+
+use std.http
+use std.http.h2.wire
+use std.net
+
+/// Opens `count` streams at once on one connection, each a request whose
+/// body never comes, and says whether the server still serves the
+/// connection half a second later.
+fn open_streams(address: String, count: Int) -> String ! H2Error uses Net {
+    const conn = net.connect(address) catch e => fail H2Error.Network(error: e)
+    try wire.client_hello(conn)
+    let link = wire.start(conn, Bytes([]))
+    const headers = [
+        Header(name: ":method", value: "POST"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/"),
+    ]
+    for i in 0..count {
+        link = try wire.block(link, 1 + 2 * i, headers, false)
+    }
+    while true {
+        const got = conn.read().timeout(500.ms) catch e => match e {
+            NetError.TimedOut(_) => {
+                conn.close()
+                return "still served"
+            }
+            _ => break,
+        }
+        if got == none {
+            break
+        }
+    }
+    conn.close()
+    "cut off"
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, r => http.text(200, "hi"))
+    const at = listener.address()
+    print(`100 streams open: {try open_streams(at, 100)}`)
+    print(`101 streams open: {try open_streams(at, 101)}`)
+}

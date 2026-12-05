@@ -48,11 +48,12 @@ pub type Link {
     pub leaving: Bool
     /// Streams `watch` has reported open and not yet ended.
     pub announced: {Int: Bool}
-    /// The most bytes of headers a stream may take (-1 for no limit), and
+    /// The most bytes of headers a stream may take (-1 for no limit),
     /// whether one took more: its header block or the headers in it
-    /// (`header_frame`).
+    /// (`header_frame`), and which stream it was.
     pub most_head: Int = -1
     pub past_head: Bool = false
+    pub past_on: Int = 0
 }
 
 /// One frame (RFC 9113 4.1).
@@ -301,6 +302,7 @@ pub fn header_frame(link: Link, f: Frame) -> Link ! H2Error uses Net {
     p.block = p.block + payload
     if l.most_head >= 0 and p.block.len() > l.most_head {
         l.past_head = true
+        l.past_on = f.stream
         return l
     }
     if f.kind == 1 and f.flags & 1 != 0 {
@@ -328,6 +330,7 @@ pub fn header_frame(link: Link, f: Frame) -> Link ! H2Error uses Net {
             p.head_bytes += h.name.len() + h.value.len() + 4
             if l.most_head >= 0 and p.head_bytes > l.most_head {
                 l.past_head = true
+                l.past_on = f.stream
                 return l
             }
             p.headers[h.name] = if let old = p.headers.get(h.name) { `{old}, {h.value}` } else { h.value }

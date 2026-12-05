@@ -1,0 +1,38 @@
+// Rule: over HTTP/2, `http.serve` closes a connection on which no request has come or been answered for `idle_timeout`.
+// Spec: 14.11
+// expect output: answer: 200
+// expect output: closed while idle: true
+
+use std.http
+use std.http.h2
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, r => http.text(200, "hi"), limits: ServeLimits(idle_timeout: 200.ms))
+    const conn = try net.connect(listener.address())
+    const reply = try h2.request(conn, [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/"),
+    ], Bytes([]))
+    print(`answer: {reply.headers.get(":status") ?? "-"}`)
+    let closed = false
+    while true {
+        // Far longer than `idle_timeout`, and shorter than the default 5 s.
+        const piece = conn.read().timeout(3.seconds) catch e => match e {
+            NetError.TimedOut(_) => break,
+            _ => {
+                closed = true
+                break
+            }
+        }
+        if piece == none {
+            closed = true
+            break
+        }
+    }
+    conn.close()
+    print(`closed while idle: {closed}`)
+}

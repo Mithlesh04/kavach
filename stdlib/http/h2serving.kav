@@ -6,7 +6,8 @@
 // in a task of its own, up to `wire.most_streams()` at once on one
 // connection, and each response is sent when it is ready, so one slow
 // handler doesn't hold up the others. The connection's own task reads;
-// the streams' tasks take turns to send.
+// the streams' tasks take turns to send. Every client is held to the
+// server's `ServeLimits`, as an HTTP/1.1 client is.
 
 use std.net
 use std.http
@@ -14,7 +15,9 @@ use std.http.h2
 use std.http.h2.wire
 use std.http.h2.wire.{Credit}
 use std.http.message
+use std.http.server
 use std.log
+use std.time
 
 /// What the streams' tasks share: the turn to send, with how much was
 /// sent, and what the reading task last saw the client allow, with the
@@ -35,10 +38,22 @@ type Sending {
     sent_on: {Int: Int}
 }
 
+/// What waiting for the client's next frame found: the link with a whole
+/// frame to read, a request on `stream` that came too slowly, or the end
+/// of the connection.
+type Waited = Framed(link: Link) | Slow(stream: Int) | Ended
+
 /// Serves the HTTP/2 connection `conn`, which began with `data`, until
-/// the client is done and every stream is answered.
-pub fn serve(conn: Connection, data: Bytes, handler: fn(Request) -> Response, follow: Bool = true) ! H2Error uses Net {
+/// the client is done and every stream is answered. The client is held to
+/// `limits` (spec 14.11): a request past one is answered with its status
+/// (431, 413 or 408) and the connection closed, the handler never seeing
+/// it; a client with more streams open than it was told is cut off; one
+/// with nothing open for `idle_timeout` is closed; and past
+/// `max_in_flight` requests, counted with the server's others in
+/// `in_flight`, a request gets 503.
+pub fn serve(conn: Connection, data: Bytes, handler: fn(Request) -> Response, limits: ServeLimits, in_flight: Shared<Int>) ! H2Error uses Net {
     let link = try h2.accept(conn, data)
+    link.most_head = limits.max_header_bytes
     const (send_back, send_turn) = Channel<Sending>(capacity: 1)
     send_back.put(Sending(conn: conn, sent: 0, sent_on: {:}))
     const (signal_credit, credit_signal) = Channel<Bool>(capacity: 1)
@@ -55,18 +70,60 @@ pub fn serve(conn: Connection, data: Bytes, handler: fn(Request) -> Response, fo
     for _ in 0..most {
         slot_back.put(true)
     }
-    while true {
+    const answering = Shared(0)
+    // When each request still coming began, and one past a limit, if any.
+    let began: {Int: Int} = {:}
+    let refused = 0
+    let status = 0
+    while refused == 0 {
         for m in link.done {
+            if too_large(m.headers, m.body.len(), limits) {
+                refused = m.stream
+                status = 413
+                break
+            }
             const _ = slots.take()
-            spawn answer(out, conn, m, handler, slot_back, follow)
+            answering.update(n => n + 1)
+            spawn answer(out, conn, m, handler, slot_back, answering, limits, in_flight)
         }
         link.done = []
-        if link.leaving and link.partial.is_empty() {
+        if link.past_head {
+            refused = link.past_on
+            status = 431
+        }
+        if refused != 0 or link.partial.len() > most {
             break
+        }
+        const now = time.monotonic_ms()
+        let still: {Int: Int} = {:}
+        for (stream, p) in link.partial {
+            still[stream] = began.get(stream) ?? now
+            if too_large(p.headers, p.body.len(), limits) {
+                refused = stream
+                status = 413
+            }
+        }
+        began = still
+        if refused != 0 or (link.leaving and link.partial.is_empty()) {
+            break
+        }
+        match wait_frame(link, began, answering, limits) {
+            Waited.Framed(l) => {
+                link = l
+            }
+            Waited.Slow(stream) => {
+                refused = stream
+                status = 408
+                break
+            }
+            Waited.Ended => break,
         }
         link = try wire.step(link) ?? break
         const _ = out.credit.update(_ => wire.credit_of(link))
         const _ = out.signal_credit.try_put(true)
+    }
+    if refused != 0 {
+        refuse(out, conn, refused, status)
     }
     // The streams still being answered finish first.
     for _ in 0..most {
@@ -74,12 +131,80 @@ pub fn serve(conn: Connection, data: Bytes, handler: fn(Request) -> Response, fo
     }
 }
 
+/// Answers the request on `stream`, which broke a limit, with `status`;
+/// then reads what the client still sends, so closing the connection
+/// doesn't throw the answer away.
+fn refuse(out: Out, conn: Connection, stream: Int, status: Int) uses Net {
+    respond(out, stream, http.text(status, message.reason(status)), false) catch _ => {}
+    let dropped = 0
+    while dropped < 65_536 {
+        const got = conn.read().timeout(50.ms) catch _ => break
+        dropped += (got ?? break).len()
+    }
+}
+
+/// Whether a request with `headers` and `body` bytes so far is larger than
+/// `max_body_bytes`, by its body or its `content-length`.
+fn too_large(headers: {String: String}, body: Int, limits: ServeLimits) -> Bool {
+    const given = Int(headers.get("content-length") ?? "0") catch _ => 0
+    body > limits.max_body_bytes or given > limits.max_body_bytes
+}
+
+/// Reads until `link`'s buffer holds a whole frame. Each request still
+/// coming must come within `header_timeout`, and the time `min_body_rate`
+/// gives its body, from its first frame (`began`); with none coming and
+/// none being answered, the client may wait `idle_timeout`.
+fn wait_frame(link: Link, began: {Int: Int}, answering: Shared<Int>, limits: ServeLimits) -> Waited uses Net {
+    let l = link
+    let quiet = time.monotonic_ms()
+    while not framed(l.buffer) {
+        const now = time.monotonic_ms()
+        let left = 200
+        if began.is_empty() {
+            if answering.get() > 0 {
+                quiet = now
+            }
+            const idle = limits.idle_timeout.ms - (now - quiet)
+            if idle <= 0 {
+                return Waited.Ended
+            }
+            left = left.min(idle)
+        }
+        for (stream, start) in began {
+            const body = if let p = l.partial.get(stream) { p.body.len() } else { 0 }
+            const due = start + limits.header_timeout.ms + body * 1_000 / limits.min_body_rate.max(1) - now
+            if due <= 0 {
+                return Waited.Slow(stream: stream)
+            }
+            left = left.min(due)
+        }
+        const piece = l.conn.read().timeout(left.ms) catch e => match e {
+            NetError.TimedOut(_) => continue,
+            _ => return Waited.Ended,
+        }
+        l.buffer = l.buffer + (piece ?? return Waited.Ended)
+    }
+    Waited.Framed(link: l)
+}
+
+/// Whether `data` starts with a whole frame, or one longer than a frame
+/// may be, which `wire.step` refuses without reading it.
+fn framed(data: Bytes) -> Bool {
+    if data.len() < 9 {
+        return false
+    }
+    const n = Int(data[0]) << 16 | Int(data[1]) << 8 | Int(data[2])
+    n > 16_384 or data.len() >= 9 + n
+}
+
 /// Answers stream `m` with `handler` (500 when it panics; 400, without
-/// the handler, when its headers are malformed), then gives the stream's
-/// slot back. A connection that broke ends the reading task too.
-fn answer(out: Out, conn: Connection, m: H2Message, handler: fn(Request) -> Response, slot_back: Sender<Bool>, follow: Bool) uses Net {
+/// the handler, when its headers are malformed; 503 past
+/// `max_in_flight`), then gives the stream's slot back. A connection that
+/// broke ends the reading task too.
+fn answer(out: Out, conn: Connection, m: H2Message, handler: fn(Request) -> Response, slot_back: Sender<Bool>, answering: Shared<Int>, limits: ServeLimits, in_flight: Shared<Int>) uses Net {
     if message.malformed(m.headers) {
         respond(out, m.stream, http.text(400, message.reason(400)), false) catch _ => {}
+        answering.update(n => n - 1)
         slot_back.put(true)
         return
     }
@@ -91,19 +216,25 @@ fn answer(out: Out, conn: Connection, m: H2Message, handler: fn(Request) -> Resp
         peer: conn.peer(),
         client_cert: conn.client_cert(),
     )
-    // A trace of its own when the server doesn't follow its clients'
-    // (`ServeLimits.follow_trace`, spec 14.11).
-    const parent = if follow { request.header("traceparent") ?? "" } else { "" }
-    let response = log.span(request.method, from: parent) {
-        const work = spawn handler(request)
-        work.wait() catch _ => http.text(500, "the handler failed")
+    in_flight.update(n => n + 1)
+    let response = server.busy(limits)
+    if in_flight.get() <= limits.max_in_flight {
+        // A trace of its own when the server doesn't follow its clients'
+        // (`ServeLimits.follow_trace`, spec 14.11).
+        const parent = if limits.follow_trace { request.header("traceparent") ?? "" } else { "" }
+        response = log.span(request.method, from: parent) {
+            const work = spawn handler(request)
+            work.wait() catch _ => http.text(500, "the handler failed")
+        }
     }
+    in_flight.update(n => n - 1)
     response = message.checked(response)
     // Not offered over HTTP/2 yet (spec 14.11).
     if response.take_over != none {
         response = http.text(501, "WebSockets and events need HTTP/1.1")
     }
     respond(out, m.stream, response, request.method == "HEAD") catch _ => {}
+    answering.update(n => n - 1)
     slot_back.put(true)
 }
 

@@ -1,0 +1,46 @@
+// Rule: an HTTP/2 answer from a real server is held to the client's limits, as `http.request` holds it to `FetchLimits` when the server speaks HTTP/2: a body past `max_body_bytes`, or headers past `max_header_bytes`, stops it, naming the field.
+// Spec: 14.11
+// expect output: fits: 200, 500 bytes
+// expect output: body: past max_body_bytes
+// expect output: headers: past max_header_bytes
+
+use std.http
+use std.http.h2
+use std.net
+
+/// 500 bytes at `/big`; a header of 2,000 bytes at `/long`.
+fn answers(r: Request) -> Response {
+    if r.path == "/long" {
+        return Response(status: 200, headers: [Header(name: "x-long", value: "a".repeat(2_000))], body: Bytes([]))
+    }
+    http.text(200, "x".repeat(500))
+}
+
+/// `GET path` held to `most_head` bytes of headers and `most_body` of body.
+fn fetch(address: String, path: String, most_head: Int, most_body: Int) -> String ! H2Error uses Net {
+    const conn = net.connect(address) catch e => fail H2Error.Network(error: e)
+    const headers = [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: path),
+    ]
+    const got = h2.request_within(conn, headers, Bytes([]), most_head, most_body) catch e => {
+        conn.close()
+        fail e
+    }
+    conn.close()
+    match got {
+        Within.Answer(m) => `{m.headers.get(":status") ?? "-"}, {m.body.len()} bytes`,
+        Within.Past(field) => `past {field}`,
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, answers)
+    const at = listener.address()
+    print(`fits: {try fetch(at, "/big", 65_536, 1_000)}`)
+    print(`body: {try fetch(at, "/big", 65_536, 100)}`)
+    print(`headers: {try fetch(at, "/long", 1_000, 1_000)}`)
+}

@@ -101,7 +101,7 @@ fn answer(conn: Connection, handler: fn(Request) -> Response, limits: ServeLimit
         }
         match read_request(conn, data, limits, load.stop) {
             Got.Preface(all) if first => {
-                serving.serve(conn, all, handler, follow: limits.follow_trace) catch e => {}
+                serving.serve(conn, all, handler, limits, load.in_flight) catch e => {}
                 return finish(conn, load)
             }
             Got.Ready(m, used, all) => {
