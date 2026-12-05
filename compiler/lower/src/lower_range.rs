@@ -10,6 +10,7 @@
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
+use kavach_kir::RtOp;
 use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
@@ -52,10 +53,14 @@ impl<'a> Lowerer<'a> {
         let (acc, var) = (self.new_local(ty), self.new_local(item));
         let empty = self.at(K::List(Vec::new()), ty, line);
         let round = self.push_to(acc, self.local_expr(var, line));
-        let mut stmts = vec![Stmt::Let(acc, empty)];
+        let mut stmts = Vec::new();
         if item.is_ref() {
+            stmts.push(Stmt::Let(acc, empty));
             stmts.extend(self.wide_count(var, start, end, inclusive, round, line));
         } else {
+            let (start, end) = self.held_ends(start, end, &mut stmts);
+            stmts.extend(self.too_big_check(&start, &end, inclusive, item, line));
+            stmts.push(Stmt::Let(acc, empty));
             stmts.push(Stmt::ForRange {
                 var,
                 start,
@@ -72,6 +77,105 @@ impl<'a> Lowerer<'a> {
             ty,
             line,
         ))
+    }
+
+    /// The ends of a range, read more than once: as they are when both
+    /// are constants or locals, otherwise each set once into a local.
+    fn held_ends(
+        &mut self,
+        start: ir::Expr,
+        end: ir::Expr,
+        stmts: &mut Vec<Stmt>,
+    ) -> (ir::Expr, ir::Expr) {
+        let simple = |e: &ir::Expr| matches!(e.kind, K::Int(_) | K::Local(_));
+        if simple(&start) && simple(&end) {
+            return (start, end);
+        }
+        let mut hold = |me: &mut Self, e: ir::Expr| {
+            let (ty, line) = (e.ty, e.line);
+            let l = me.new_local(ty);
+            stmts.push(Stmt::Let(l, e));
+            me.local_expr(l, line)
+        };
+        (hold(self, start), hold(self, end))
+    }
+
+    /// The panic, as in the interpreter, when the list `start..end` (`..=`
+    /// when `inclusive`) would take more than the 1 GB Kavach makes in one
+    /// go (spec 5.6): `out of memory: a list of the N numbers of a range`.
+    /// Nothing when its numbers are too narrow to count that far, or its
+    /// constant ends fit. The count is a `UInt64` taken with a wrapping
+    /// subtract, so even `Int.MIN..Int.MAX` is counted right.
+    fn too_big_check(
+        &mut self,
+        start: &ir::Expr,
+        end: &ir::Expr,
+        inclusive: bool,
+        item: Type,
+        line: u32,
+    ) -> Vec<Stmt> {
+        if !matches!(item, Type::I32 | Type::U32 | Type::I64 | Type::U64) {
+            return Vec::new();
+        }
+        let most = (kavach_runtime_core::MAX_REPEAT / (item.bits() / 8) as usize) as i128;
+        if let (K::Int(a), K::Int(b)) = (&start.kind, &end.kind)
+            && b - a + i128::from(inclusive) <= most
+        {
+            return Vec::new();
+        }
+        let at = |me: &Self, kind, ty| me.at(kind, ty, line);
+        let as_int =
+            |me: &Self, e: &ir::Expr| at(me, K::Convert(Box::new(e.clone()), false), Type::I64);
+        let gap = K::Rt(RtOp::WrappingSub, vec![as_int(self, end), as_int(self, start)]);
+        let gap = at(self, K::Convert(Box::new(at(self, gap, Type::I64)), false), Type::U64);
+        let held = self.new_local(Type::U64);
+        let get = |me: &Self| me.local_expr(held, line);
+        let (order, limit) = match inclusive {
+            true => (ir::BinOp::Ge, most),
+            false => (ir::BinOp::Gt, most + 1),
+        };
+        let ordered = K::Binary(order, Box::new(end.clone()), Box::new(start.clone()));
+        let big = K::Binary(
+            ir::BinOp::Ge,
+            Box::new(get(self)),
+            Box::new(at(self, K::Int(limit), Type::U64)),
+        );
+        let too_big = K::And(
+            Box::new(at(self, ordered, Type::Bool)),
+            Box::new(at(self, big, Type::Bool)),
+        );
+        // `..=` holds one number more; the widest one holds 2^64 of
+        // them, shown as the largest `UInt64`, as the interpreter does.
+        let count = match inclusive {
+            false => get(self),
+            true => {
+                let largest = at(self, K::Int(u64::MAX.into()), Type::U64);
+                let last = K::Binary(ir::BinOp::Eq, Box::new(get(self)), Box::new(largest));
+                let one = at(self, K::Int(1), Type::U64);
+                let more = K::Binary(ir::BinOp::Add, Box::new(get(self)), Box::new(one));
+                let more = at(self, more, Type::U64);
+                let kind = K::If(
+                    Box::new(at(self, last, Type::Bool)),
+                    crate::lower_expr::wrap(get(self), true),
+                    crate::lower_expr::wrap(more, true),
+                );
+                at(self, kind, Type::U64)
+            }
+        };
+        let text = self.str_type();
+        let words = |w: &str| at(self, K::Str(w.into()), text);
+        let message = K::Format(vec![
+            words("out of memory: a list of the "),
+            count,
+            words(" numbers of a range"),
+        ]);
+        let panic = K::Rt(RtOp::PanicText, vec![at(self, message, text)]);
+        let check = K::If(
+            Box::new(at(self, too_big, Type::Bool)),
+            crate::lower_expr::wrap(at(self, panic, Type::Unit), false),
+            Block::default(),
+        );
+        vec![Stmt::Let(held, gap), Stmt::Expr(at(self, check, Type::Unit))]
     }
 
     /// `for var in start..end` (`..=` when `inclusive`) in a type wider

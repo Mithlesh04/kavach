@@ -1,0 +1,10 @@
+// Rule: A range made into a list of more numbers than 1 GB holds is a panic, `out of memory: a list of the N numbers of a range`, not a crash.
+// Spec: 5.6
+// expect output: before
+// expect panic: out of memory: a list of the 9223372036854775807 numbers of a range
+
+fn main() {
+    print("before")
+    const n = 9223372036854775807
+    print((0..n).to_list().len())
+}
