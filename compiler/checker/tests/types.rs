@@ -247,7 +247,7 @@ fn match_must_cover_every_case() {
         ),
         (
             "fn f(n: Int) -> Int {\n  match n {\n    0 => 1\n  }\n}",
-            &["2: this `match` does not cover `every other value (add `_ => …`)`"],
+            &["2: this `match` does not cover every other value: add `_ => …`"],
         ),
         (
             "fn f(x: Int?) -> Int {\n  match x {\n    none => 0\n  }\n}",
@@ -265,7 +265,7 @@ fn match_must_cover_every_case() {
         (
             // A record pattern covers its type unless a field inside is tested.
             "type P {\n  x: Int\n  y: Int\n}\nfn f(p: P) -> Int {\n  match p {\n    P(x: 0, y) => y\n  }\n}",
-            &["6: this `match` does not cover `every other value (add `_ => …`)`"],
+            &["6: this `match` does not cover every other value: add `_ => …`"],
         ),
         (
             // Record patterns of names take any value of their fields.

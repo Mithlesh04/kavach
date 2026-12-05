@@ -13,6 +13,9 @@ use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
 
+/// What a `match` misses when no list of cases can name it.
+const OTHER: &str = "every other value";
+
 impl Checker<'_> {
     /// A `match` must cover every possible case (spec 4.3).
     pub(crate) fn check_coverage(&mut self, arms: &[MatchArm], ty: &Ty, span: Span) {
@@ -50,7 +53,7 @@ impl Checker<'_> {
                     .collect(),
                 // Every value of a record fits its pattern's shape.
                 Some(Shape::Record(fs)) if self.fields_covered(pats, def, fs, 0) => Vec::new(),
-                _ => vec!["every other value (add `_ => …`)".to_string()],
+                _ => vec![OTHER.to_string()],
             }
         };
         let missing: Vec<String> = match self.inf.resolve(ty) {
@@ -97,18 +100,24 @@ impl Checker<'_> {
                 .map(|m| self.show(m))
                 .collect(),
             Ty::Error | Ty::Var(_) => Vec::new(),
-            _ => vec!["every other value (add `_ => …`)".to_string()],
+            _ => vec![OTHER.to_string()],
         };
         if !missing.is_empty() {
-            let list = missing
-                .iter()
-                .map(|m| format!("`{m}`"))
+            let list = (missing.iter())
+                .map(|m| match m.as_str() {
+                    OTHER => m.clone(),
+                    _ => format!("`{m}`"),
+                })
                 .collect::<Vec<_>>()
                 .join(", ");
+            let add = match missing.iter().any(|m| m == OTHER) {
+                true => ": add `_ => …`",
+                false => "",
+            };
             self.error(
                 span,
                 Code::NotCovered,
-                format!("this `match` does not cover {list}"),
+                format!("this `match` does not cover {list}{add}"),
             );
         }
     }
