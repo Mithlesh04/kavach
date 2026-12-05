@@ -96,7 +96,7 @@ impl Sending {
         // A model with its own address keeps it, except under `kavach
         // test`, so a test can send it to a fake server (spec 8.4).
         let url = match get("KAVACH_AI_URL") {
-            Some(to) if req.api_url.is_none() || req.testing => moved(&call.url, &to),
+            Some(to) if req.api_url.is_none() || req.under_test => moved(&call.url, &to),
             _ => call.url,
         };
         Ok(Sending {

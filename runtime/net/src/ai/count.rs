@@ -86,7 +86,7 @@ pub fn count<S: Side>(
     prompt: &str,
 ) -> Result<Result<Counted, Failure>, S::Stop> {
     let req = Request {
-        testing: side.testing(),
+        under_test: side.under_test(),
         ..Request::new(model)
     };
     let out = translate(side, input("count_request", prompt))?;

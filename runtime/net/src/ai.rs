@@ -45,7 +45,7 @@ pub struct Request {
     /// Where the calls go; `None`: the provider's own, or `KAVACH_AI_URL`.
     pub api_url: Option<String>,
     /// Under `kavach test`: `KAVACH_AI_URL` moves an `api_url` too.
-    pub testing: bool,
+    pub under_test: bool,
     /// The variable holding the key; `None`: the provider's own.
     pub api_key_env: Option<String>,
     /// The provider's type, for its gate.
@@ -74,7 +74,7 @@ impl Request {
                 .and_then(|n| usize::try_from(n).ok())
                 .unwrap_or(4),
             api_url: text("api_url"),
-            testing: false,
+            under_test: false,
             api_key_env: text("api_key_env"),
             provider: text("provider").unwrap_or_else(|| "Anthropic".into()),
             price: wire::field(settings, "price").and_then(Price::read),
@@ -106,7 +106,7 @@ pub trait Side {
     /// `answer` as a `T`, when it fits.
     fn fits(&mut self, answer: &Tree) -> Option<Self::Value>;
     /// Whether the program runs under `kavach test` (spec 8.4).
-    fn testing(&self) -> bool {
+    fn under_test(&self) -> bool {
         false
     }
 }
@@ -223,7 +223,7 @@ fn ask_once<S: Side>(
 ) -> Result<Asked<S::Value>, S::Stop> {
     let reqs: Vec<Request> = (models.iter())
         .map(|m| Request {
-            testing: side.testing(),
+            under_test: side.under_test(),
             ..Request::new(m)
         })
         .collect();

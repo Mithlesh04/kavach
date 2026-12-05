@@ -357,7 +357,7 @@ impl<'a> ai::Side for Asking<'_, 'a> {
         self.i.decode(answer, &self.t, "").ok()
     }
 
-    fn testing(&self) -> bool {
+    fn under_test(&self) -> bool {
         self.i.no_changes
     }
 }

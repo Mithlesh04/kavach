@@ -345,10 +345,12 @@ const OWN_ADDRESS: &str = r#"type Yes {
     ok: Bool
 }
 
-const OWN = Model(name: "claude-haiku-5-5", retries: 0, api_url: "NOWHERE")
+fn own() -> Model {
+    Model(name: "claude-haiku-5-5", retries: 0, api_url: "NOWHERE")
+}
 
 fn main() {
-    const y = ask<Yes>("Fine?", model: OWN) catch e => {
+    const y = ask<Yes>("Fine?", model: own()) catch e => {
         print(`failed: {e}`)
         return
     }
@@ -356,7 +358,7 @@ fn main() {
 }
 
 test "the model goes to the fake server" uses Ai {
-    assert (try ask<Yes>("Fine?", model: OWN)).ok
+    assert (try ask<Yes>("Fine?", model: own())).ok
 }
 "#;
 
@@ -370,7 +372,10 @@ fn kavach_ai_url_moves_a_model_with_its_own_address_only_under_kavach_test() {
     for native in MODES {
         let (url, server) = fake_server(Vec::new());
         let (out, _) = run_with(&program, &url, &key, native);
-        assert!(out.starts_with("failed: Network("), "native: {native}: {out}");
+        assert!(
+            out.starts_with("failed: Network("),
+            "native: {native}: {out}"
+        );
         assert!(server.join().unwrap().is_empty(), "native: {native}");
     }
     let (url, server) = fake_server(vec![answer(r#"{"ok":true}"#, "end_turn")]);
