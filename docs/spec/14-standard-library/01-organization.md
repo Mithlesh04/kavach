@@ -15,7 +15,7 @@
 - A function in a module that touches the outside world needs that capability (8.1). `fs.read_text` needs `Fs`, so a function calling it needs `uses Fs` (or infers it).
 - Functions that can fail return errors as values (chapter 5). `std.fs` errors are an `FsError` union that code can `match` on (14.3); the other modules' errors print as a clear message (`invalid pattern …`).
 - Most of `std` is written in Kavach, in `stdlib/` (it ships with the compiler). The parts that need the operating system (files, clocks, the terminal) or exact low-level work (regex engines) are provided by the runtime. A program can't tell the difference.
-- That Kavach code is built on functions the runtime provides, which work by a number or give raw text: those whose names end in `_id` (`process.start_id`, `window.open_id`, `log.metric_id`), and `log.trace_id_text` and `log.traceparent_text`. They are for the standard library only. A program calls the functions built on them, and a call to one anywhere else is a compile error (`WrongPlace`):
+- That Kavach code is built on functions the runtime provides, which work by a number or give raw text: the ones the built-in catalog marks `std` ([decision 0168](../../decisions/0168-one-built-in-catalog.md)), such as those whose names end in `_id` (`process.start_id`, `window.open_id`, `log.metric_id`), `log.trace_id_text`, `log.traceparent_text`, `fs.stat` and `cli.stop_hold`. They are for the standard library only, and `m.members()` (14.32) and completion leave them out. A program calls the functions built on them, and a call to one anywhere else is a compile error (`WrongPlace`):
 
   ```kavach
   use std.log
