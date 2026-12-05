@@ -65,11 +65,12 @@ pub(crate) fn signature(b: &Builtin) -> String {
 }
 
 /// The functions of standard library module `module` (`fs`, or
-/// `std.fs`), as completion items.
+/// `std.fs`), as completion items; not the hooks only the standard
+/// library may call (`fs.stat`).
 pub(crate) fn functions(module: &str) -> Vec<Value> {
     let module = module.trim_start_matches("std.");
     (BUILTINS.iter())
-        .filter(|b| b.recv == module)
+        .filter(|b| b.recv == module && !b.std_only)
         .map(|b| {
             let mut i = crate::complete::item(b.name, 3);
             i["detail"] = signature(b).into();
@@ -211,5 +212,10 @@ mod tests {
             .filter_map(|i| i["label"].as_str())
             .collect();
         assert!(labels.contains(&"read_text"), "{labels:?}");
+        // Not the hooks only the standard library may call.
+        assert!(
+            !labels.contains(&"stat") && !labels.contains(&"writer_open_id"),
+            "{labels:?}"
+        );
     }
 }

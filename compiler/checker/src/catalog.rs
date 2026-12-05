@@ -75,10 +75,11 @@ impl Checker<'_> {
     /// The functions of standard library module `module` (`math`) in the
     /// catalog, for `m.members()` (spec 14.32): each one's name, its
     /// parameters' names and types, and its result. A type the call
-    /// settles is its letter, as the catalog writes it (`F`).
+    /// settles is its letter, as the catalog writes it (`F`). The hooks
+    /// only the standard library may call (`fs.stat`) aren't listed.
     pub(crate) fn catalog_functions(&self, module: &str) -> Vec<(&'static str, Signature)> {
         (catalog::BUILTINS.iter())
-            .filter(|b| b.recv == module)
+            .filter(|b| b.recv == module && !b.std_only)
             .map(|b| {
                 let fresh: Vec<Ty> = (0..b.fresh.len())
                     .map(|i| Ty::Builtin(&b.fresh[i..=i], Vec::new()))

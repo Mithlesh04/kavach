@@ -1,0 +1,18 @@
+// Rule: `m.members()` of a standard library module leaves out the functions only the standard library may call, such as `fs.stat` and `cli.stop_hold`, and lists the functions built on them.
+// Spec: 14.32
+// expect output: true
+// expect output: false
+// expect output: true
+// expect output: false
+
+use std.cli
+use std.fs
+
+fn main() {
+    const files = fs.members().map(m => m.name)
+    print(files.contains("info"))
+    print(files.contains("stat") or files.contains("writer_open_id") or files.contains("watch_open_id"))
+    const command_line = cli.members().map(m => m.name)
+    print(command_line.contains("on_stop"))
+    print(command_line.contains("stop_hold"))
+}

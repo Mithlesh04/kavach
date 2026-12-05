@@ -79,6 +79,7 @@ pub type Type: Display {
 - A generic type's members show its parameters' names: `Box<T>`'s `get` gives `T`. For a collection, `T` is the item type, and `K`, `V` a dict's key and value.
 - Members that aren't `pub` are listed only inside their own package (10.1), where they can be used.
 - A module's members are those it declares `pub` (10.1). A standard library module also has the functions the compiler provides, from the built-in catalog ([decision 0168](../../decisions/0168-one-built-in-catalog.md)), with origin `BuiltIn`: `math.members()` lists `gcd`, written in Kavach, and `sin(x: F) -> F`. A capital letter there is a type the call settles, as the catalog writes it: `F` is `Float` or `Float32`, `N` any number type (`math.abs(x: N) -> N`), and `T` any type (`json.of(value: T) -> Json`). A result of nothing, even one that can fail, is `Nothing`.
+- The functions only the standard library may call (14.1), which its Kavach code is built on, aren't members: `fs.members()` lists `info` but not `stat`, and `cli.members()` lists `on_stop` but not `stop_hold`.
 
 ## Open questions
 

@@ -97,8 +97,11 @@ IoReadHidden,
 /// `cli.stop_hold(grace_ms)`, `cli.stop_asked()` and `cli.stop_done(id)`
 /// in `std/cli.kav` (decision 0088): holds on the program's stop.
 CliStopHold,
+    std cli.stop_hold(grace_ms: Int) -> Int
 CliStopAsked,
+    std cli.stop_asked() -> Bool
 CliStopDone,
+    std cli.stop_done(id: Int)
 /// `time.zone_offset(name, ms)` (spec 14.4): seconds ahead of UTC, or
 /// `none` for an unknown zone (`runtime/native/src/rt_zone.rs`).
 ZoneOffset,
@@ -119,6 +122,7 @@ EnvGet,
 /// permissions, renaming, copying and removing a folder with its
 /// contents (spec 14.3); all can fail (`runtime/native/src/rt_file_info.rs`).
 FileInfoStat,
+    std fs.stat(path: String) -> [Int] ! FsError
 FileInfoSetReadOnly,
     fs.set_read_only(path: String, read_only: Bool) -> nothing ! FsError
 FileInfoSetPermissions,
@@ -219,17 +223,25 @@ ScopeRename,
 /// `Bytes` `b` (can fail), finish with sync flag `b` (can fail), and let
 /// it go.
 FsWriterOpen,
+    std fs.writer_open_id(path: String) -> Int ! FsError
 FsWriterWrite,
+    std fs.writer_write_id(id: Int, data: Bytes) -> nothing ! FsError
 FsWriterFinish,
+    std fs.writer_finish_id(id: Int, sync: Bool) -> Int ! FsError
 FsWriterClose,
+    std fs.writer_close_id(id: Int)
 /// `fs.watch` (spec 14.3, decision 0116), by the watcher's number: start
 /// watching path `a` (owned; can fail), the next change (waits) and the
 /// changes so far, each as its kind's digit, a space and the path, and
 /// close (`runtime/native/src/rt_watch.rs`).
 FsWatchOpen,
+    std fs.watch_open_id(path: String) -> Int ! FsError
 FsWatchNext,
+    std fs.watch_next_id(id: Int) -> String
 FsWatchPoll,
+    std fs.watch_poll_id(id: Int) -> [String]
 FsWatchClose,
+    std fs.watch_close_id(id: Int)
 /// `std.image` (spec 14.29, decision 0117): decode a file's bytes `a`
 /// (owned; can fail) and keep the picture, its size, its pixels as
 /// `Bytes` (letting it go), and a PNG file of `b` × `c`… (`a` wide, `b`
@@ -380,9 +392,13 @@ ScopeProvided,
 /// path `a` (owned; can fail), read `c` bytes from `b` (can fail), the
 /// file's size (can fail), and let it go.
 FsReaderOpen,
+    std fs.reader_open_id(path: String) -> Int ! FsError
 FsReaderRead,
+    std fs.reader_read_id(id: Int, at: Int, n: Int) -> Bytes ! FsError
 FsReaderSize,
+    std fs.reader_size_id(id: Int) -> Int ! FsError
 FsReaderClose,
+    std fs.reader_close_id(id: Int)
 /// `fs.copy_all(from, to)` (spec 14.3): a folder with everything in it,
 /// or a file; can fail (`runtime/native/src/rt_file_info.rs`).
 FileInfoCopyAll,

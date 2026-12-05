@@ -8,7 +8,6 @@
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{Expr, ItemKind, Span, TypeExpr};
-use kavach_checker::Prim;
 
 /// The error a failed file operation gives: a clear message.
 /// Writes `text` to `path` through a temporary file that is then renamed,
@@ -289,23 +288,6 @@ impl<'a> Interp<'a> {
             ("math", "ceil") => Value::Float(float(0).ceil()),
             ("math", "round") => Value::Float(float(0).round()),
             ("cli", "parse") => return self.cli_parse(generics, span),
-            ("cli", "stop_hold") => {
-                let ms = match args.first() {
-                    Some(Value::Int(n, _)) => *n as i64,
-                    _ => 0,
-                };
-                Value::Int(
-                    i128::from(kavach_runtime_core::stop_holds::hold(ms)),
-                    Prim::Int,
-                )
-            }
-            ("cli", "stop_asked") => Value::Bool(kavach_runtime_core::stop_holds::asked()),
-            ("cli", "stop_done") => {
-                if let Some(Value::Int(n, _)) = args.first() {
-                    kavach_runtime_core::stop_holds::done(*n as i64);
-                }
-                Value::Unit
-            }
             _ => return Err(self.panic(format!("std.{module} has no function `{name}`"), span)),
         })
     }

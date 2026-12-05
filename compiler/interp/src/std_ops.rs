@@ -4,13 +4,15 @@
 
 //! Standard library functions the catalog gives an op (decision 0168),
 //! carried out by op as native code carries them out: files, the
-//! console, the command line and regular expressions (spec 14.3–14.8).
+//! console, the command line, holds on the program's stop and regular
+//! expressions (spec 14.3–14.8).
 //! `std_lib.rs` checks a file's folder and fakes first.
 
 use crate::interp::Interp;
 use crate::std_lib::write_atomically;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::Span;
+use kavach_checker::Prim;
 use kavach_kir::RtOp;
 use kavach_runtime_core::regex::Pattern;
 use std::io::IsTerminal;
@@ -149,6 +151,22 @@ impl<'a> Interp<'a> {
                     _ => 0,
                 };
                 return Err(Flow::Exit(code));
+            }
+            // Holds on the program's stop, for `cli.on_stop` (decision 0088).
+            RtOp::CliStopHold => {
+                let ms = match args.first() {
+                    Some(Value::Int(n, _)) => *n as i64,
+                    _ => 0,
+                };
+                let id = kavach_runtime_core::stop_holds::hold(ms);
+                Value::Int(i128::from(id), Prim::Int)
+            }
+            RtOp::CliStopAsked => Value::Bool(kavach_runtime_core::stop_holds::asked()),
+            RtOp::CliStopDone => {
+                if let Some(Value::Int(n, _)) = args.first() {
+                    kavach_runtime_core::stop_holds::done(*n as i64);
+                }
+                Value::Unit
             }
             RtOp::RegexNew | RtOp::RegexAdvanced => {
                 let pattern = Pattern::new(&text(0), op == RtOp::RegexAdvanced)

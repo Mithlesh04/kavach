@@ -119,9 +119,25 @@ impl Checker<'_> {
         let p = |n: &str, t: &Ty| (n.to_string(), t.clone(), false);
         let with_default = |n: &str, t: &Ty| (n.to_string(), t.clone(), true);
         let json = self.builtin_ty("Json");
-        // File operations fail with `FsError`, from `std.fs` (14.3).
-        let fs_error = self.builtin_ty("FsError");
-        let fs_fails = |t: Ty| Ty::Result(Box::new(t), Box::new(fs_error.clone()));
+        // A file's details as numbers, for `fs.info` in `std/fs.kav`, and
+        // holds on the program's stop, for `cli.on_stop` in `std/cli.kav`
+        // (decision 0088): in the catalog, for the standard library only.
+        let file = &self.res.modules[self.res.module_at(span.start)].name;
+        let wrong = match (module.as_str(), name) {
+            _ if file.starts_with("std.") => None,
+            ("fs", "stat") => Some((
+                Code::WrongPlace,
+                "`fs.stat` is for `std.fs`: use `fs.info(path)` (spec 14.3)",
+            )),
+            ("cli", "stop_hold" | "stop_asked" | "stop_done") => Some((
+                Code::Check,
+                "this is for the standard library: use `cli.on_stop(grace)` (spec 14.6)",
+            )),
+            _ => None,
+        };
+        if let Some((code, message)) = wrong {
+            self.error(span, code, message);
+        }
         let catalog = self.catalog_function(&module, name);
         let (params, ret) = match (module.as_str(), name) {
             // In the catalog (decision 0168).
@@ -206,21 +222,6 @@ impl Checker<'_> {
                 }
                 (params, fails)
             }
-            // A file's details as numbers, for `fs.info` in `std/fs.kav`.
-            ("fs", "stat") => {
-                let module = &self.res.modules[self.res.module_at(span.start)].name;
-                if !module.starts_with("std.") {
-                    self.error(
-                        span,
-                        Code::WrongPlace,
-                        "`fs.stat` is for `std.fs`: use `fs.info(path)` (spec 14.3)",
-                    );
-                }
-                (
-                    vec![p("path", &string)],
-                    fs_fails(Ty::List(Box::new(int.clone()))),
-                )
-            }
             // Serial ports (spec 14.18), behind `Serial`, by the port's number.
             ("devices", _) => self.devices_signature(name)?,
             // std.crypto's hashes (spec 14.19): no capability.
@@ -247,31 +248,7 @@ impl Checker<'_> {
             ("matrix", _) => self.matrix_signature(name, generics, span)?,
             ("gpu", _) => self.draw_signature(name)?,
             ("log", _) => self.log_signature(name)?,
-            ("fs", n)
-                if n.starts_with("writer_")
-                    || n.starts_with("watch_")
-                    || n.starts_with("reader_") =>
-            {
-                self.writer_signature(name)?
-            }
             ("clipboard", _) => self.clipboard_signature(name)?,
-            // Holds on the program's stop, for `cli.on_stop` in
-            // `std/cli.kav` (decision 0088).
-            ("cli", "stop_hold" | "stop_asked" | "stop_done") => {
-                let module = &self.res.modules[self.res.module_at(span.start)].name;
-                if !module.starts_with("std.") {
-                    self.error(
-                        span,
-                        Code::Check,
-                        "this is for the standard library: use `cli.on_stop(grace)` (spec 14.6)",
-                    );
-                }
-                match name {
-                    "stop_hold" => (vec![p("grace_ms", &int)], int.clone()),
-                    "stop_asked" => (vec![], Ty::Prim(Prim::Bool)),
-                    _ => (vec![p("id", &int)], Ty::Unit),
-                }
-            }
             ("cli", "parse") => return Some(self.cli_parse(generics, args, span)),
             ("json", "schema") => {
                 let Some(t) = generics.first().map(|g| self.lower(g, None)) else {

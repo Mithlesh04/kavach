@@ -54,6 +54,10 @@ pub struct Builtin {
     /// Whether it changes its receiver in place (`inout` before its line),
     /// so the receiver must be a variable (spec 2.2).
     pub changes: bool,
+    /// Whether only the standard library's Kavach code may call it (`std`
+    /// before its line): a hook its functions are built on, so neither
+    /// `m.members()` nor completion lists it.
+    pub std_only: bool,
 }
 
 include!(concat!(env!("OUT_DIR"), "/catalog.rs"));
@@ -146,5 +150,48 @@ mod tests {
             wait.ret,
             Tpl::Fails(Tpl::Arg(0), Tpl::Named("Error", []))
         ));
+    }
+
+    /// The hooks `std.fs` and `std.cli` are built on (spec 14.3, 14.6) are
+    /// the catalog's, each with its op, and marked for the standard library
+    /// only (`std`); the functions a program calls are not.
+    #[test]
+    fn the_standard_library_hooks_are_marked() {
+        let hooks = [
+            ("fs", "stat", RtOp::FileInfoStat),
+            ("fs", "writer_open_id", RtOp::FsWriterOpen),
+            ("fs", "writer_write_id", RtOp::FsWriterWrite),
+            ("fs", "writer_finish_id", RtOp::FsWriterFinish),
+            ("fs", "writer_close_id", RtOp::FsWriterClose),
+            ("fs", "watch_open_id", RtOp::FsWatchOpen),
+            ("fs", "watch_next_id", RtOp::FsWatchNext),
+            ("fs", "watch_poll_id", RtOp::FsWatchPoll),
+            ("fs", "watch_close_id", RtOp::FsWatchClose),
+            ("fs", "reader_open_id", RtOp::FsReaderOpen),
+            ("fs", "reader_read_id", RtOp::FsReaderRead),
+            ("fs", "reader_size_id", RtOp::FsReaderSize),
+            ("fs", "reader_close_id", RtOp::FsReaderClose),
+            ("cli", "stop_hold", RtOp::CliStopHold),
+            ("cli", "stop_asked", RtOp::CliStopAsked),
+            ("cli", "stop_done", RtOp::CliStopDone),
+        ];
+        for (module, name, o) in hooks {
+            let b = builtin(module, name).expect("in the catalog");
+            assert_eq!((b.op, b.std_only), (Some(o), true), "{module}.{name}");
+        }
+        for (module, name) in [("fs", "read_text"), ("fs", "copy"), ("cli", "args")] {
+            assert!(!builtin(module, name).expect("in the catalog").std_only);
+        }
+        // Only a module's functions are marked, never a method.
+        let marked = BUILTINS.iter().filter(|b| b.std_only);
+        assert!(
+            marked
+                .clone()
+                .all(|b| b.recv.starts_with(char::is_lowercase))
+        );
+        assert_eq!(
+            marked.filter(|b| ["fs", "cli"].contains(&b.recv)).count(),
+            hooks.len()
+        );
     }
 }
