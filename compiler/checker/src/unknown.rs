@@ -13,9 +13,7 @@ use crate::checker::{Checker, Shape};
 use crate::infer::VarKind;
 use crate::inline_unions::TypeTest;
 use crate::ty::{Prim, Ty, UNKNOWN};
-use kavach_ast::{
-    BinaryOp, Code, Expr, ExprKind, Pattern, PatternKind, Span, TypeExpr, TypeKind,
-};
+use kavach_ast::{BinaryOp, Code, Expr, ExprKind, Pattern, PatternKind, Span, TypeExpr, TypeKind};
 use kavach_resolver::DefKind;
 
 impl Checker<'_> {
@@ -46,7 +44,14 @@ impl Checker<'_> {
             return false;
         };
         if let Some(why) = self.unknown_refusal(&ty) {
-            self.error(Span { start: at.0, end: at.1 }, Code::TypeMismatch, why);
+            self.error(
+                Span {
+                    start: at.0,
+                    end: at.1,
+                },
+                Code::TypeMismatch,
+                why,
+            );
             return true;
         }
         let tag = self.tag_for(ty);
@@ -196,7 +201,10 @@ impl Checker<'_> {
             return Ty::Error;
         };
         let bound = self.inf.resolve_keep(lowered);
-        self.unions.facts.tests.insert((p.span.start, p.span.end), test);
+        self.unions
+            .facts
+            .tests
+            .insert((p.span.start, p.span.end), test);
         self.unions.patterns.insert(p.span.start, bound.clone());
         bound
     }
@@ -229,7 +237,9 @@ impl Checker<'_> {
             _ => "x".to_string(),
         };
         let then = then.replace('$', &name);
-        format!("\nhelp: check its type first, with `is` or `match`: `if {name} is {guess} {{ {then} }}`")
+        format!(
+            "\nhelp: check its type first, with `is` or `match`: `if {name} is {guess} {{ {then} }}`"
+        )
     }
 
     /// `u + 1` or `u < 1` on an `Unknown`: a compile error that says to
@@ -247,7 +257,13 @@ impl Checker<'_> {
         self.value(r, None);
         let o = op.as_str();
         let help = self.unknown_help(lt, l, "Int", &format!("$ {o} …"));
-        self.error(l.span, Code::TypeMismatch, format!("`{o}` can't be used on an `Unknown`: its type is checked first (spec 2.23){help}"));
+        self.error(
+            l.span,
+            Code::TypeMismatch,
+            format!(
+                "`{o}` can't be used on an `Unknown`: its type is checked first (spec 2.23){help}"
+            ),
+        );
         true
     }
 

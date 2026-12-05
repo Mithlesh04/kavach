@@ -52,7 +52,7 @@ impl Lowerer<'_> {
 
     /// `e`, the value of expression `at`, put into an `Unknown` when the
     /// checker said so (spec 2.23): the member of the type it went in with.
-    pub(crate) fn into_unknown(&mut self, e: ir::Expr, at: Span) -> Lowered<ir::Expr> {
+    pub(crate) fn put_in_unknown(&mut self, e: ir::Expr, at: Span) -> Lowered<ir::Expr> {
         let Some(&tag) = self.c.unions.unknown_wraps.get(&(at.start, at.end)) else {
             return Ok(e);
         };

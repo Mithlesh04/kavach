@@ -2,6 +2,8 @@
 // Spec: 2.23, 2.12
 // expect compile error
 
+use std.json
+
 fn main() ! Error {
     const text = "{}"
     const back = try json.decode<{String: Unknown}>(text)   // error: help: JSON whose shape isn't known is read as `Json`

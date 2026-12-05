@@ -272,11 +272,7 @@ pub(crate) fn builtin_name(name: &str) -> &'static str {
         "Gpu",
         "Unknown",
     ];
-    NAMES
-        .iter()
-        .copied()
-        .find(|n| *n == name)
-        .unwrap_or("?")
+    NAMES.iter().copied().find(|n| *n == name).unwrap_or("?")
 }
 
 /// `Unknown` (spec 2.23): one value of any type, checked with `is` or

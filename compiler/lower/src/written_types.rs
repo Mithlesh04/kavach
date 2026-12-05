@@ -114,6 +114,8 @@ impl Lowerer<'_> {
                             _ => return Err(self.unsupported("this frozen type", span)),
                         }
                     }
+                    // Any value, with its type (spec 2.23).
+                    Some(DefKind::Builtin) if first.name == "Unknown" => self.unknown_type(span)?,
                     Some(DefKind::Builtin) if first.name == "Bytes" => {
                         self.shapes.intern(Shape::Bytes)
                     }

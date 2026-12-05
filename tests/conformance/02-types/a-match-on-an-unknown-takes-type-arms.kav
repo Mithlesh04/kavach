@@ -11,7 +11,7 @@ fn report(item: Unknown) {
     match item {
         n: Int if n > 0 => print(n + 1),
         v: String | Char => print(`text {v}`),
-        xs: [Int] => print(xs.sum()),
+        xs: [Int] => print(xs.sum(n => n)),
         _ => print(`other: {item}`),
     }
 }

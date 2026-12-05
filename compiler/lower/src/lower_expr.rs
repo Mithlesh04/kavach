@@ -28,7 +28,7 @@ impl<'a> Lowerer<'a> {
         let ty = self.ty_of(e)?;
         let value = self.expr_as(e, ty)?;
         // Put into an `Unknown` here (spec 2.23).
-        self.into_unknown(value, e.span)
+        self.put_in_unknown(value, e.span)
     }
 
     /// Lowers `e`, whose type is `ty`. (A dot lambda and its body share a

@@ -455,7 +455,9 @@ impl Checker<'_> {
                 self.error(
                     iter.span,
                     Code::TypeMismatch,
-                    format!("can't loop over `{shown}`: `for` needs a list, set, dict or range{help}"),
+                    format!(
+                        "can't loop over `{shown}`: `for` needs a list, set, dict or range{help}"
+                    ),
                 );
                 Ty::Error
             }

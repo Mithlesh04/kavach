@@ -89,7 +89,7 @@ print(u.len())                   // compile error
 ```kavach
 fn total(x: Unknown) -> Int {
     if x is Int { return x }
-    if x is [Int] { return x.sum() }
+    if x is [Int] { return x.sum(n => n) }
     if x is String | Bool { return 0 }      // `x` is a `String | Bool` here
     -1
 }
@@ -115,7 +115,7 @@ fn total(x: Unknown) -> Int {
 match item {                                 // item: Unknown
     n: Int if n > 0 => print(n + 1),
     v: String | Char => print(`text {v}`),
-    xs: [Int] => print(xs.sum()),
+    xs: [Int] => print(xs.sum(n => n)),
     _ => print(`other: {item}`),
 }
 ```

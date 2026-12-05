@@ -7,7 +7,7 @@
 
 fn total(x: Unknown) -> Int {
     if x is Int { return x }
-    if x is [Int] { return x.sum() }
+    if x is [Int] { return x.sum(n => n) }
     if x is String | Bool { return 0 }
     -1
 }
