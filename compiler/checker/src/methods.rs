@@ -38,6 +38,7 @@ impl Checker<'_> {
         if let Some(t) = self.provided_read(e, base, name, args) {
             return t;
         }
+        self.check_from_bytes(name, generics, e.span);
         if let Some(t) = self.static_call(base, name, generics, args, e.span) {
             return t;
         }

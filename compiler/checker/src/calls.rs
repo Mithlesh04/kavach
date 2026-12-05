@@ -37,6 +37,7 @@ impl Checker<'_> {
                                 false => args,
                             };
                             let args = self.hook_key(def, args, e.span);
+                            self.check_from_bytes(id, generics, e.span);
                             if let Some(sig) = self.fns.get(&def).cloned() {
                                 return self.apply(
                                     &sig,

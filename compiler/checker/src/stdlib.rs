@@ -107,9 +107,6 @@ impl Checker<'_> {
         {
             return Some(t);
         }
-        if module == "tensor" && name == "from_bytes" {
-            self.check_from_bytes(generics, span);
-        }
         if self.needs_a_block(&module, name, span) {
             return Some(Ty::Error);
         }
