@@ -154,10 +154,10 @@ impl<'a> Interp<'a> {
             #[cfg(feature = "system")]
             "gpu" => return self.gpu_call(name, &args, span),
             "log" => return self.log_call(name, &args),
-            "fs" if name.starts_with("writer_") => return self.writer_call(name, &args),
+            "fs" if name.starts_with("writer_") => return self.writer_call(name, &args, span),
             #[cfg(feature = "system")]
             "fs" if name.starts_with("watch_") => return self.watch_call(name, &args),
-            "fs" if name.starts_with("reader_") => return self.reader_call(name, &args),
+            "fs" if name.starts_with("reader_") => return self.reader_call(name, &args, span),
             "text" if name.starts_with("nf") => return Ok(self.normal_form(name, &text(0))),
             "math"
                 if matches!(name, "abs" | "min" | "max" | "clamp" | "fma")
@@ -235,7 +235,7 @@ impl<'a> Interp<'a> {
             return self.recorded_fs(name, &path, &args, span);
         }
         if module == "fs" && crate::std_fs::DETAILS.contains(&name) {
-            return self.fs_details_call(name, &args);
+            return self.fs_details_call(name, &args, span);
         }
         // In the catalog (decision 0168): by op, as native code. `std.math`'s
         // functions of floats are worked out below, by the names

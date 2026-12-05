@@ -401,7 +401,14 @@ fn main() {
 // took 2
 ```
 
-Most of `std.fs`'s calls on a whole file or a folder are waits too: `read_text`, `read_bytes`, `write_text`, `write_bytes`, `write_durable`, `append_text`, `exists`, `list`, `remove` and `create_dir` (14.3). The call runs on a small pool of threads the runtime keeps, and its task waits for it while other tasks take their turns, so a slow disk, a network drive or a pipe holds up only the task that uses it (a maintainer chose a pool of threads over io_uring and IOCP, 2026-12-06). The tasks that are ready when the call starts take their turns first, however quick the call, so the order doesn't hang on the disk's speed:
+Most of `std.fs`'s calls are waits too (14.3):
+
+- the calls on a whole file or a folder: `read_text`, `read_bytes`, `write_text`, `write_bytes`, `write_durable`, `append_text`, `exists`, `list`, `remove` and `create_dir`;
+- the calls on a file's details, moves and links: `info`, `set_read_only`, `set_permissions`, `set_owner`, `rename`, `copy`, `copy_all`, `remove_all` and `symlink`;
+- a file read at any offset: `fs.open`, and its reader's `read_at` and `size` (`read_at` with `from_end: true` waits twice: for the size, then for the read);
+- a writer's `fs.create_writer` and `finish`.
+
+The call runs on a small pool of threads the runtime keeps, and its task waits for it while other tasks take their turns, so a slow disk, a network drive or a pipe holds up only the task that uses it (a maintainer chose a pool of threads over io_uring and IOCP, 2026-12-06). The tasks that are ready when the call starts take their turns first, however quick the call, so the order doesn't hang on the disk's speed:
 
 ```kavach
 use std.fs
@@ -423,7 +430,7 @@ What it costs:
 - A task that computes for long without waiting holds up a task whose file call is done, as it holds up one whose sleep is over.
 - A cancel or a time limit (9.6) doesn't end the wait: the call finishes, and the cancel counts at the task's next wait.
 - Inside `Shared.update`, where a task never waits (6.2), the call runs at once and keeps the turn.
-- The other file calls still keep the turn while they work: streamed reads (`fs.lines`, `fs.chunks`), `fs.open`'s reads, `fs.map`, writers, and the calls on a file's details, such as `fs.info` and `fs.copy`.
+- The other file calls still keep the turn while they work: streamed reads (`fs.lines`, `fs.chunks`), where a trip to another thread for each line would cost more than the read; a writer's `write` and `write_text`, which gather the data in memory and write it 64 KB at a time; `fs.map`, whose pages load from the disk only when they are read, which no pool can wait for; `fs.watch` and its watcher; console input (`io.read_line`, 14.6); and the interpreter's recorded and replayed reads (10.18).
 
 ## 9.8 How tasks run
 

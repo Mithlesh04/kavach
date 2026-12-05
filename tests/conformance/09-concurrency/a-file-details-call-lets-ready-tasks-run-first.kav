@@ -1,0 +1,14 @@
+// Rule: a call of `std.fs` on a file's details is a wait: the tasks ready when it starts take their turns before the task that made it goes on.
+// Spec: 9.7, 14.3
+// expect output: the other task runs
+// expect output: true
+
+use std.fs
+
+fn main() ! Error {
+    const _other = spawn {
+        print("the other task runs")
+    }
+    const info = try fs.info(".")
+    print(info.kind == FileKind.Folder)
+}

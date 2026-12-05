@@ -16,11 +16,14 @@ use kavach_runtime_core::writers;
 
 // `a` is the path (owned) for `FsWriterOpen`, else the writer's number;
 // `b` the `Bytes` (owned) to write, or `finish`'s sync flag.
-// Files read at any offset come here too (`rt_readers.rs`).
-crate::rt_data::entry!(kv_rt_writers, |op, a, b, c, code, _line| {
+// Files read at any offset come here too (`rt_readers.rs`). Opening and
+// `finish` run on the runtime's pool while other tasks take their turns;
+// a write, gathered in memory, keeps the turn (spec 9.7).
+crate::rt_data::entry!(kv_rt_writers, |op, a, b, c, code, line| {
+    use crate::rt_waits::off_worker as off;
     match op {
         RtOp::FsReaderOpen | RtOp::FsReaderRead | RtOp::FsReaderSize | RtOp::FsReaderClose => {
-            crate::rt_readers::reader_op(op, a, b, c, code)
+            crate::rt_readers::reader_op(op, a, b, c, code, line)
         }
         RtOp::FsWriterOpen => {
             let path = str_of(a);
@@ -28,7 +31,9 @@ crate::rt_data::entry!(kv_rt_writers, |op, a, b, c, code, _line| {
             if !crate::rt_scopes::allowed(&path) {
                 return crate::rt_files::denied(&path);
             }
-            writers::open(&path).unwrap_or_else(|e| crate::rt_std::fail("open", &path, e))
+            let p = path.clone();
+            off(line, move || writers::open(&p))
+                .unwrap_or_else(|e| crate::rt_std::fail("open", &path, e))
         }
         RtOp::FsWriterWrite => {
             let wrote = with_bytes(b, |data| writers::write(a, data));
@@ -38,7 +43,7 @@ crate::rt_data::entry!(kv_rt_writers, |op, a, b, c, code, _line| {
                 Err(e) => crate::rt_std::fail("write", &writers::path(a), e),
             }
         }
-        RtOp::FsWriterFinish => match writers::finish(a, b != 0) {
+        RtOp::FsWriterFinish => match off(line, move || writers::finish(a, b != 0)) {
             Ok(n) => n,
             Err(e) => crate::rt_std::fail("finish", &writers::path(a), e),
         },

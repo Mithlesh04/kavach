@@ -10,6 +10,7 @@
 
 use crate::interp::Interp;
 use crate::value::{Eval, Value};
+use kavach_ast::Span;
 use kavach_checker::Prim;
 use kavach_runtime_core::files::readers;
 use std::cell::RefCell;
@@ -23,8 +24,9 @@ thread_local! {
 
 impl<'a> Interp<'a> {
     /// `fs.reader_open_id`, `reader_read_id`, `reader_size_id` and
-    /// `reader_close_id`.
-    pub(crate) fn reader_call(&mut self, name: &str, args: &[Value<'a>]) -> Eval<'a> {
+    /// `reader_close_id`. Opening, a read and the size run on the
+    /// runtime's pool while other tasks take their turns (spec 9.7).
+    pub(crate) fn reader_call(&mut self, name: &str, args: &[Value<'a>], span: Span) -> Eval<'a> {
         let int = |i: usize| match args.get(i) {
             Some(Value::Int(n, _)) => *n as i64,
             _ => 0,
@@ -44,16 +46,20 @@ impl<'a> Interp<'a> {
                     return Err(self.fs_error(&path, e));
                 }
                 crate::reads::noted(&path, false);
-                let n = readers::open(&path).map_err(|e| self.fs_error(&path, e))?;
+                let p = path.clone();
+                let opened = self.off_worker(span, move || readers::open(&p))?;
+                let n = opened.map_err(|e| self.fs_error(&path, e))?;
                 Value::Int(i128::from(n), Prim::Int)
             }
             "reader_read_id" => {
-                let data = readers::read(id, int(1), int(2))
-                    .map_err(|e| self.fs_error(&readers::path(id), e))?;
+                let (at, n) = (int(1), int(2));
+                let read = self.off_worker(span, move || readers::read(id, at, n))?;
+                let data = read.map_err(|e| self.fs_error(&readers::path(id), e))?;
                 Value::Bytes(data.into())
             }
             "reader_size_id" => {
-                let n = readers::size(id).map_err(|e| self.fs_error(&readers::path(id), e))?;
+                let size = self.off_worker(span, move || readers::size(id))?;
+                let n = size.map_err(|e| self.fs_error(&readers::path(id), e))?;
                 Value::Int(i128::from(n), Prim::Int)
             }
             _ => {

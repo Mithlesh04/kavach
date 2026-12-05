@@ -11,6 +11,7 @@
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
+use kavach_ast::Span;
 use kavach_checker::Prim;
 use kavach_runtime_core::writers;
 use std::cell::RefCell;
@@ -27,8 +28,10 @@ thread_local! {
 
 impl<'a> Interp<'a> {
     /// `fs.writer_open_id`, `writer_write_id`, `writer_finish_id` and
-    /// `writer_close_id`.
-    pub(crate) fn writer_call(&mut self, name: &str, args: &[Value<'a>]) -> Eval<'a> {
+    /// `writer_close_id`. Opening and `finish` run on the runtime's pool
+    /// while other tasks take their turns; a write, gathered in memory,
+    /// keeps the turn (spec 9.7).
+    pub(crate) fn writer_call(&mut self, name: &str, args: &[Value<'a>], span: Span) -> Eval<'a> {
         let id = match args.first() {
             Some(Value::Int(n, _)) => *n as i64,
             _ => 0,
@@ -47,7 +50,9 @@ impl<'a> Interp<'a> {
                     return Err(self.fs_error(&path, e));
                 }
                 crate::reads::noted(&path, true);
-                let n = writers::open(&path).map_err(|e| self.fs_error(&path, e))?;
+                let p = path.clone();
+                let opened = self.off_worker(span, move || writers::open(&p))?;
+                let n = opened.map_err(|e| self.fs_error(&path, e))?;
                 Value::Int(i128::from(n), Prim::Int)
             }
             "writer_write_id" => {
@@ -60,8 +65,8 @@ impl<'a> Interp<'a> {
             }
             "writer_finish_id" => {
                 let sync = matches!(args.get(1), Some(Value::Bool(true)));
-                let n =
-                    writers::finish(id, sync).map_err(|e| self.fs_error(&writers::path(id), e))?;
+                let done = self.off_worker(span, move || writers::finish(id, sync))?;
+                let n = done.map_err(|e| self.fs_error(&writers::path(id), e))?;
                 Value::Int(i128::from(n), Prim::Int)
             }
             _ => {

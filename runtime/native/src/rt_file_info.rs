@@ -16,7 +16,7 @@ use kavach_runtime_core::file_info;
 // `a` is the path (owned); `b` the second path (owned) of `rename`,
 // `copy` and `copy_all`, the read-only flag, the permission bits, or the
 // owner's id, with `c` the group's.
-crate::rt_data::entry!(kv_rt_file_info, |op, a, b, c, code, _line| {
+crate::rt_data::entry!(kv_rt_file_info, |op, a, b, c, code, line| {
     crate::rt_tasks::turn();
     let path = str_of(a);
     release(a);
@@ -38,22 +38,27 @@ crate::rt_data::entry!(kv_rt_file_info, |op, a, b, c, code, _line| {
     if two_paths && !crate::rt_scopes::allowed(&to) {
         return crate::rt_files::denied(&to);
     }
-    let done = match op {
-        RtOp::FileInfoStat => {
-            return match file_info::stat(&path) {
-                Ok(n) => alloc_slots(type_of(code), 0, n.iter().map(|v| *v as u64).collect()),
-                Err(e) => crate::rt_std::fail("read", &path, e),
-            };
-        }
-        RtOp::FileInfoSetReadOnly => file_info::set_read_only(&path, b != 0),
-        RtOp::FileInfoSetPermissions => file_info::set_permissions(&path, b),
-        RtOp::FileInfoRename => file_info::rename(&path, &to),
-        RtOp::FileInfoCopy => file_info::copy(&path, &to),
-        RtOp::FileInfoSymlink => file_info::symlink(&path, &to),
-        RtOp::FileInfoCopyAll => kavach_runtime_core::copy_all::copy_all(&path, &to),
-        RtOp::FileInfoChown => file_info::set_owner(&path, b, c),
-        _ => file_info::remove_all(&path),
-    };
+    // The call runs on the runtime's pool while other tasks take their
+    // turns (spec 9.7).
+    use crate::rt_waits::off_worker as off;
+    if op == RtOp::FileInfoStat {
+        let p = path.clone();
+        return match off(line, move || file_info::stat(&p)) {
+            Ok(n) => alloc_slots(type_of(code), 0, n.iter().map(|v| *v as u64).collect()),
+            Err(e) => crate::rt_std::fail("read", &path, e),
+        };
+    }
+    let p = path.clone();
+    let done = off(line, move || match op {
+        RtOp::FileInfoSetReadOnly => file_info::set_read_only(&p, b != 0),
+        RtOp::FileInfoSetPermissions => file_info::set_permissions(&p, b),
+        RtOp::FileInfoRename => file_info::rename(&p, &to),
+        RtOp::FileInfoCopy => file_info::copy(&p, &to),
+        RtOp::FileInfoSymlink => file_info::symlink(&p, &to),
+        RtOp::FileInfoCopyAll => kavach_runtime_core::copy_all::copy_all(&p, &to),
+        RtOp::FileInfoChown => file_info::set_owner(&p, b, c),
+        _ => file_info::remove_all(&p),
+    });
     match done {
         Ok(()) => 0,
         Err(e) => crate::rt_std::fail("change", &path, e),
