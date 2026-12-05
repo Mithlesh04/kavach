@@ -5,7 +5,8 @@
 //! Certificates made for a test with `openssl` (a certificate authority,
 //! and a server and a client certificate it signed), and runs of a
 //! program with them, for the TLS and HTTP tests (`tls.rs`,
-//! `http_client.rs`, `http3_limits.rs`). No private key is kept in the repository.
+//! `http_client.rs`, `http3_limits.rs`). No private key is kept in the
+//! repository.
 
 #![allow(dead_code)]
 
