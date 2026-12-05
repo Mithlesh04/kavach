@@ -67,7 +67,7 @@ type OrderPlaced: LogEvent {
 log.info(OrderPlaced(order_id: 7, amount: 499, card: c))
 ```
 
-- Levels, sampling and per-module filters are set in `kavach.toml`, not in code.
+- Levels and per-module filters are set in `kavach.toml`, not in code; sampling is done in code, with `log.sample<E>(every: n)` (spec 14.12).
 - Sinks: the console, files with rotation, and **remote pipelines**: OpenTelemetry (OTLP) for existing tools, and Kavach Link for other Kavach services. A slow sink never blocks the program; events are batched in memory and dropped with a counter if a limit is reached.
 - The agent audit log (spec 8.6) is a log stream with stronger guarantees.
 
