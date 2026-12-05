@@ -10,6 +10,8 @@
 //! (decision 0075): a task that failed and whose error no `.wait()` read
 //! prints it, with where it was spawned, when it is freed, or when the
 //! program ends, since objects still held then aren't freed one by one.
+//! On a stop, it prints the text the error had when its task failed,
+//! kept then (spec 9.1).
 //! An event run again after a restart was spawned by no line of the
 //! program: its error says which event it is (spec 8.6).
 
@@ -25,17 +27,32 @@ pub(crate) fn note_failed(task: i64) {
     static AT_EXIT: std::sync::Once = std::sync::Once::new();
     AT_EXIT.call_once(|| crate::rt_end::at_exit(unread_at_exit));
     if let Data::Task(t) = &*crate::heap::data(task).borrow() {
+        keep_text(t);
         let mut failed = FAILED.lock().unwrap_or_else(|e| e.into_inner());
         failed.retain(|w| w.strong_count() > 0);
         failed.push(std::sync::Arc::downgrade(t));
     }
 }
 
+/// Keeps the text of task `t`'s error, in its plain form, on the task's
+/// own thread as it fails. A stop's hooks show this text: they can't read
+/// the error itself, which another thread letting go of the task's last
+/// copy (`free_task`) may free meanwhile, and they run no `Display`
+/// closure, as the program's code may need what the stop let go of.
+fn keep_text(t: &TaskObj) {
+    if let Some((_, error)) = t.result.get()
+        && error != 0
+    {
+        let text = crate::rt_display::without_own_forms(|| crate::display::show_error(error));
+        let _ = t.text.set(text);
+    }
+}
+
 /// The program ends: the objects still held aren't freed one by one, so
 /// the errors nobody read are printed here. Unless `main` returned, other
 /// threads may still run the program's code, and this may be a stop
-/// signal's thread: the errors show in their plain form, with no
-/// `Display` closure run.
+/// signal's thread: the errors show as the text kept when their tasks
+/// failed (`keep_text`).
 fn unread_at_exit() {
     let failed = std::mem::take(&mut *FAILED.lock().unwrap_or_else(|e| e.into_inner()));
     show_ended(&failed, crate::rt_tasks::sched());
@@ -49,17 +66,16 @@ fn unread_at_exit() {
 /// (the `TaskObj` argument in `send.rs`). After `main` returned, every
 /// task has ended; on a stop, one still ending shows nothing.
 fn show_ended(failed: &[std::sync::Weak<TaskObj>], s: &Scheduler) {
-    let show = || {
-        for t in failed.iter().filter_map(std::sync::Weak::upgrade) {
-            if s.is_done(t.id) {
-                unread(&t);
-            }
+    let main_returned = crate::rt_end::after_main();
+    for t in failed.iter().filter_map(std::sync::Weak::upgrade) {
+        if !s.is_done(t.id) {
+            continue;
         }
-    };
-    if crate::rt_end::after_main() {
-        show();
-    } else {
-        crate::rt_display::without_own_forms(show);
+        if main_returned {
+            unread(&t);
+        } else if let Some(text) = kept(&t) {
+            say(&t, text);
+        }
     }
 }
 
@@ -71,14 +87,27 @@ pub(crate) fn unread(t: &TaskObj) {
     };
     let was_read = t.read.swap(true, Ordering::Relaxed);
     if error != 0 && !was_read && !t.quiet.get() {
-        let shown = crate::display::show_error(error);
-        if let Some(event) = &*t.event.borrow() {
-            eprintln!("error in an event run again after a restart: {event}: {shown}");
-            return;
-        }
-        let (path, line) = crate::rt::location(t.line);
-        eprintln!("error in a task nobody waited for: {shown} (spawned at {path}:{line})");
+        say(t, &crate::display::show_error(error));
     }
+}
+
+/// The text kept for task `t`'s error (`keep_text`), if it failed and
+/// nobody read it, once.
+fn kept(t: &TaskObj) -> Option<&str> {
+    let text = t.text.get()?;
+    let was_read = t.read.swap(true, Ordering::Relaxed);
+    (!was_read && !t.quiet.get()).then_some(text.as_str())
+}
+
+/// Prints `shown`, task `t`'s error that nobody read, with where it was
+/// spawned or which event it runs again.
+fn say(t: &TaskObj, shown: &str) {
+    if let Some(event) = &*t.event.borrow() {
+        eprintln!("error in an event run again after a restart: {event}: {shown}");
+        return;
+    }
+    let (path, line) = crate::rt::location(t.line);
+    eprintln!("error in a task nobody waited for: {shown} (spawned at {path}:{line})");
 }
 
 /// What `.wait()` gives once task object `task` (borrowed), of value type
@@ -238,6 +267,20 @@ mod tests {
     use std::cell::{Cell, RefCell};
     use std::sync::atomic::AtomicBool;
 
+    /// A task of scheduler task `id` that failed with `error`.
+    fn failed(id: kavach_runtime_core::tasks::TaskId, error: i64) -> std::sync::Arc<TaskObj> {
+        std::sync::Arc::new(TaskObj {
+            id,
+            result: Cell::new(Some((0, error))),
+            read: AtomicBool::new(false),
+            quiet: Cell::new(false),
+            line: 0,
+            event: RefCell::new(None),
+            text: std::sync::OnceLock::new(),
+            handles: std::sync::atomic::AtomicUsize::new(1),
+        })
+    }
+
     /// The end's hooks show a failed task's error only once the task has
     /// ended: before that, its thread may still replace the error (a
     /// cancel or a panic after it failed) while a stop's hooks read it.
@@ -248,21 +291,30 @@ mod tests {
         let id = s.add();
         let text = crate::heap::first_of(&kavach_kir::Shape::Str);
         let error = crate::shapes::new_text("boom", text);
-        let t = std::sync::Arc::new(TaskObj {
-            id,
-            result: Cell::new(Some((0, error))),
-            read: AtomicBool::new(false),
-            quiet: Cell::new(false),
-            line: 0,
-            event: RefCell::new(None),
-            handles: std::sync::atomic::AtomicUsize::new(1),
-        });
-        let failed = [std::sync::Arc::downgrade(&t)];
-        show_ended(&failed, &s);
+        let t = failed(id, error);
+        keep_text(&t);
+        let tasks = [std::sync::Arc::downgrade(&t)];
+        show_ended(&tasks, &s);
         assert!(!t.read.load(Ordering::SeqCst), "read before it ended");
         s.end(id);
-        show_ended(&failed, &s);
+        show_ended(&tasks, &s);
         assert!(t.read.load(Ordering::SeqCst), "not shown once it ended");
         crate::heap::release(error);
+    }
+
+    /// A stop's hooks show the text the error had when its task failed,
+    /// without the error: another thread letting go of the task's last
+    /// copy may free it while they run.
+    #[test]
+    fn a_stop_shows_the_text_kept_when_the_task_failed() {
+        crate::send::tests::set_shapes();
+        let text = crate::heap::first_of(&kavach_kir::Shape::Str);
+        let error = crate::shapes::new_text("boom", text);
+        let t = failed(Scheduler::new().add(), error);
+        keep_text(&t);
+        t.result.set(None);
+        crate::heap::release(error);
+        assert_eq!(kept(&t), Some("boom"));
+        assert_eq!(kept(&t), None, "shown twice");
     }
 }

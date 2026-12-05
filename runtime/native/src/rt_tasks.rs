@@ -52,6 +52,10 @@ pub struct TaskObj {
     pub(crate) line: i32,
     /// The event it runs again after a restart: `event #17 of request`.
     pub(crate) event: std::cell::RefCell<Option<String>>,
+    /// Its error's text in plain form, kept on its thread when it failed:
+    /// a stop's hooks show it without the error, which another thread may
+    /// free meanwhile (`rt_task_errors::show_ended`).
+    pub(crate) text: OnceLock<String>,
     /// How many of the program's objects share this cell: one, and one
     /// more for each copy sent to another thread. The runtime's own
     /// (tagged [`RUNTIME`]) aren't counted. When the last goes, the value
@@ -283,6 +287,7 @@ fn spawn(closure: i64, kind: i64, code: i64, line: i32) -> i64 {
             quiet: Cell::new(false),
             line,
             event: std::cell::RefCell::new(None),
+            text: OnceLock::new(),
             handles: std::sync::atomic::AtomicUsize::new(1),
         });
         let task = alloc(ty, Data::Task(Arc::clone(&cell)));

@@ -54,8 +54,8 @@ thread_local! {
 }
 
 /// Runs `f` with values shown in their plain form, as if no type
-/// implemented `Display`: for a thread that may not run the program's
-/// code, a stop signal's (`rt_task_errors::unread_at_exit`).
+/// implemented `Display`: for text a stop may show, when the program's
+/// code may not run (`rt_task_errors::keep_text`).
 pub(crate) fn without_own_forms<R>(f: impl FnOnce() -> R) -> R {
     let was = PLAIN.replace(true);
     let r = f();

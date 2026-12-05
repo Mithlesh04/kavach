@@ -1,0 +1,23 @@
+// Rule: When the program ends early, by `cli.exit`, the error of a task that failed and that no `.wait()` read is still printed, with the text it failed with.
+// Spec: 9.1
+// expect output: main ends early
+// expect stderr: error in a task nobody waited for: disk full (spawned at an-unread-error-is-printed-when-the-program-ends-early.kav:19)
+// expect exit: 3
+
+use std.cli
+
+fn risky(started: Sender<Bool>) -> Int ! Error {
+    // Says it ran, then fails: it keeps its turn until it ends (9.7).
+    started.put(true)
+    fail Error("disk full")
+}
+
+fn main() uses Console {
+    const (started, ran) = Channel<Bool>(capacity: 1)
+    // Taking from `ran` waits until the task has run and failed, so its
+    // error is there when `cli.exit` ends the program.
+    const _late = spawn risky(started)
+    const _ = ran.take()
+    print("main ends early")
+    cli.exit(3)
+}

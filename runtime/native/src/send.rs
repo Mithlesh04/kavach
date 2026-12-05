@@ -50,6 +50,8 @@ pub use update::shared_lock;
 //   the value when copies of the task may be elsewhere
 //   (`rt_task_errors::taken`).
 // - `read` is atomic: waiters on several cores may set it at once.
+// - `text` is a `OnceLock`, set once by the task's thread as it fails:
+//   the end's hooks read it, never the error `free_task` may free.
 // - `free_task` runs where the last copy goes, after `turn()`, when the
 //   task's thread has let go of its own copy, before `end`.
 // - `let_go` takes the value out where the program's last copy goes,
