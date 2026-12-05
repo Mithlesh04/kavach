@@ -381,8 +381,7 @@ impl<'a> Interp<'a> {
         // A range is the list of its numbers to methods added to lists.
         let receiver = match receiver {
             Value::Range(a, b, k) if self.ext_methods.contains_key("List") => {
-                let items: Vec<Value<'a>> = (a..b).map(|n| Value::Int(n, k)).collect();
-                Value::List(Rc::new(items.into()))
+                self.range_list(a, b, k, span)?
             }
             r => r,
         };

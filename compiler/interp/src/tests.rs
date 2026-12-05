@@ -316,3 +316,21 @@ fn on_threads_rounds_reading_their_list_get_it() {
     let output = super::run(&compiled);
     assert_eq!(output.stdout, "[2, 4, 6]\n");
 }
+
+/// A range made into a list too big to make in one go is a panic with a
+/// message, not a crash of the interpreter (spec 5.6).
+#[test]
+fn a_huge_range_list_is_a_panic() {
+    let src =
+        "fn main() {\n    const n = 9223372036854775807\n    print((0..n).to_list().len())\n}\n";
+    let compiled = kavach_driver::compile(src, "huge.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    let out = super::run(&compiled);
+    assert_eq!(out.exit_code, 101, "{}", out.stderr);
+    assert!(
+        out.stderr
+            .contains("panic: out of memory: a list of the 9223372036854775807 numbers of a range"),
+        "{}",
+        out.stderr
+    );
+}

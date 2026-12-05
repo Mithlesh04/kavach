@@ -151,6 +151,20 @@ impl<'a> Interp<'a> {
         }
     }
 
+    /// The numbers of range `a..b` as a list. More than Kavach makes in
+    /// one go is a panic, not a crash of the interpreter (spec 5.6).
+    pub(crate) fn range_list(&self, a: i128, b: i128, k: Prim, span: Span) -> Eval<'a> {
+        let n = usize::try_from((b - a).max(0)).unwrap_or(usize::MAX);
+        let mut items: Vec<Value<'a>> = Vec::new();
+        let bytes = n.saturating_mul(std::mem::size_of::<Value>());
+        if bytes > kavach_runtime_core::MAX_REPEAT || items.try_reserve_exact(n).is_err() {
+            let message = format!("out of memory: a list of the {n} numbers of a range");
+            return Err(self.panic(message, span));
+        }
+        items.extend((a..b).map(|n| Value::Int(n, k)));
+        Ok(Value::List(Rc::new(items.into())))
+    }
+
     pub(crate) fn builtin_method(
         &mut self,
         recv: Value<'a>,
@@ -161,11 +175,11 @@ impl<'a> Interp<'a> {
         // A range is the list of its numbers to the list methods (spec 2.2).
         let recv = match recv {
             Value::Range(a, b, k) => {
-                let items: Vec<Value<'a>> = (a..b).map(|n| Value::Int(n, k)).collect();
+                let items = self.range_list(a, b, k, span)?;
                 if name == "to_list" {
-                    return Ok(Value::List(Rc::new(items.into())));
+                    return Ok(items);
                 }
-                Value::List(Rc::new(items.into()))
+                items
             }
             r => r,
         };
