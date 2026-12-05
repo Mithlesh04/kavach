@@ -44,6 +44,8 @@ Each phase ends with a clear **exit test**. We move on only when it passes. No d
 - Language server + VS Code extension
 - AI tooling ([spec 13](../spec/13-ai-tooling.md)): `kavach context`, MCP server, `llms.txt`, errors with fixes, the index
 - Browser playground on the docs site (https://kavachlang.com/)
+- Concurrency complete: tasks, channels, `Shared<T>` (moved from Phase 3, a maintainer, 2026-12-06)
+- GPU compute (`gpu fn`, typed pipelines); `no_heap` embedded profile (moved from Phase 3, a maintainer, 2026-12-06)
 
 **Exit test:** a developer who has never seen Kavach builds a guarded agent in under 30 minutes. We run one agent of our own in production.
 
@@ -52,9 +54,7 @@ Each phase ends with a clear **exit test**. We move on only when it passes. No d
 - LLVM backend for optimized release builds
 - Python and JavaScript interop
 - Package manager and registry
-- Concurrency complete: tasks, channels, `Shared<T>`
 - Kavach Link: typed, encrypted service-to-service protocol over QUIC; `std.process`
-- GPU compute (`gpu fn`, typed pipelines); `no_heap` embedded profile
 - Large codebases: workspaces, `--changed` builds and tests, `[architecture]` rules, `kavach api check`, `deprecated … fix`
 - Test report with weak spots, `kavach test --suggest`, `kavach audit --panics`
 - `kavach edit` and `rename`; the token benchmark published (spec 13.10)
