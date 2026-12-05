@@ -1,0 +1,16 @@
+// Rule: `try` passes a `MemoryError` on to the caller, as any other error.
+// Spec: 5.10
+// expect output: passed on
+// expect output: 3
+
+fn numbers(n: Int) -> [Int] ! MemoryError {
+    try (0..n).to_list()
+}
+
+fn main() {
+    const none_made = numbers(134217729) catch _ => {
+        print("passed on")
+        []
+    }
+    print(numbers(3).len() + none_made.len())
+}

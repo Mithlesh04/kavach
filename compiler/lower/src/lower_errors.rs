@@ -57,7 +57,9 @@ impl<'a> Lowerer<'a> {
             &mut self.checked_ctor,
             ctor.then_some((e.span.start, e.span.end)),
         );
+        let outer_call = self.failing_call.replace((e.span.start, e.span.end));
         let lowered = self.expr(e);
+        self.failing_call = outer_call;
         self.checked_ctor = outer_ctor;
         let lowered = lowered?;
         // A built-in loop given a function that can fail: its own error.
@@ -372,5 +374,43 @@ impl<'a> Lowerer<'a> {
             _ => {}
         }
         Ok(b)
+    }
+}
+
+impl<'a> Lowerer<'a> {
+    /// A call whose only error, `MemoryError`, is left unhandled: when it
+    /// fails, a panic with the error's message (spec 5.10).
+    pub(crate) fn memory_panic(&mut self, call: &'a ast::Expr) -> Lowered<ir::Expr> {
+        let line = self.line(call.span);
+        let o = self.outcome(call)?;
+        let text_ty = self.str_type();
+        let message = ir::Expr {
+            kind: K::Format(vec![self.local_expr(o.error, line)]),
+            ty: text_ty,
+            line,
+        };
+        let panic = ir::Expr {
+            kind: K::Rt(kavach_kir::RtOp::PanicText, vec![message]),
+            ty: Type::Unit,
+            line,
+        };
+        let check = ir::Expr {
+            kind: K::If(
+                Box::new(self.failed(o.error, line)),
+                wrap(panic, false),
+                Block::default(),
+            ),
+            ty: Type::Unit,
+            line,
+        };
+        let value = self.value_of(&o, line);
+        Ok(ir::Expr {
+            kind: K::Block(Block {
+                stmts: vec![o.stmt, Stmt::Expr(check)],
+                value,
+            }),
+            ty: o.ok,
+            line,
+        })
     }
 }

@@ -1,0 +1,11 @@
+// Rule: A call that can fail with an error other than `MemoryError` must still be handled.
+// Spec: 5.10
+// expect compile error
+
+fn numbers(n: Int) -> [Int] ! Error {
+    try (0..n).to_list()
+}
+
+fn main() {
+    print(numbers(3).len())    // error: can fail
+}

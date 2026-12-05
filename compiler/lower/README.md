@@ -49,7 +49,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_display.rs` | `Display` (spec 1.11): each type's `display` registered with the runtime at the program's start |
 | `src/lower_drops.rs` | Registers each `Drop` type's `drop` at the program's start (spec 6.1) |
 | `src/lower_match.rs` | `match` and patterns, including `ok`/`err` |
-| `src/lower_errors.rs` | Calls that can fail, `try`, `catch`, `fail`, `context` |
+| `src/lower_errors.rs` | Calls that can fail, `try`, `catch`, `fail`, `context`, and an unhandled `MemoryError` as a panic (spec 5.10) |
 | `src/lower_lambda.rs` | Inlined lambdas, list methods that take them, `Shared.update` |
 | `src/lower_lambda/list_loops.rs` | A list's methods that take a lambda, as one loop over the list |
 | `src/lower_lambda/bodies.rs` | `flat_map`'s inner loop, and a lambda's body of statements |
@@ -60,6 +60,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_pipeline_maker.rs` | `lower_with_pipelines`: one function, kept, that makes every pipeline the checker found, so `kavach test` writes the shaders of one made in a `test` block or a method (spec 11.5) |
 | `src/lower_gpu_choice.rs` | Choosing a GPU (spec 15.6): `xs.map(f, on: device)` inside a `GpuPlace` scope, a `gpu(n) fn`'s `// gpu n` kernel line, and `GpuStart` at the program's start |
 | `src/lower_range.rs` | A range a list method reads, built as the list of its numbers (spec 2.2) |
+| `src/lower_range_size.rs` | A range's list past 1 GB: a panic (spec 5.6), or the `MemoryError` of a `to_list()` whose error is read (spec 5.10) |
 | `src/lower_range_value.rs` | A range held in a value (spec 2.2): the hidden record `<range>`, made, and read as the list of its numbers by a `for` and the list methods |
 | `src/lower_slices.rs` | Indexing and slicing (spec 2.19): `x[#k]`, `x[a:b:step]` and setting a slice, worked out by the runtime |
 | `src/lower_chain.rs` | Chained comparisons, `a < b <= c` (spec 1.8, decision 0040): each operand once, left to right, stopping at the first pair that fails |

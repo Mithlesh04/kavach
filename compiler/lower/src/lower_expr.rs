@@ -25,6 +25,10 @@ impl<'a> Lowerer<'a> {
     }
 
     pub(crate) fn expr(&mut self, e: &'a ast::Expr) -> Lowered<ir::Expr> {
+        let key = (e.span.start, e.span.end);
+        if self.c.unhandled_memory.contains(&key) && self.failing_call != Some(key) {
+            return self.memory_panic(e);
+        }
         let ty = self.ty_of(e)?;
         let value = self.expr_as(e, ty)?;
         // Put into an `Unknown` here (spec 2.23).

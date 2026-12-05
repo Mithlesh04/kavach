@@ -47,6 +47,19 @@ impl<'a> Interp<'a> {
         if name == "random_ints" {
             return self.random_ints(&args, span);
         }
+        // `std.tensor`'s memory, asked for at once (spec 5.10).
+        if name == "room_for" {
+            let n = match args.first() {
+                Some((_, Value::Int(n, _))) => usize::try_from(*n).unwrap_or(0),
+                _ => 0,
+            };
+            let mut items: Vec<Value<'a>> = Vec::new();
+            if items.try_reserve_exact(n).is_err() {
+                let why = kavach_runtime_core::no_room(n);
+                return Err(Flow::Fail(Value::BuiltinError(why.into())));
+            }
+            return Ok(Value::List(Rc::new(items.into())));
+        }
         if name == "test_random" {
             let span_of = match args.first() {
                 Some((_, Value::Int(n, _))) => (*n).max(0),
@@ -156,6 +169,24 @@ impl<'a> Interp<'a> {
     /// 1 GB counts each number at its own size, as native code does, not
     /// at the interpreter's larger `Value`.
     pub(crate) fn range_list(&self, a: i128, b: i128, k: Prim, span: Span) -> Eval<'a> {
+        self.range_items(a, b, k).map_err(|n| {
+            let message = format!("out of memory: a list of the {n} numbers of a range");
+            self.panic(message, span)
+        })
+    }
+
+    /// `(a..b).to_list()`: past 1 GB, a `MemoryError` whose message names
+    /// the chain that needs no list (spec 5.10).
+    fn range_to_list(&self, a: i128, b: i128, k: Prim) -> Eval<'a> {
+        self.range_items(a, b, k).map_err(|n| {
+            let why = format!("out of memory: a list of the {n}{}", kavach_runtime_core::RANGE_LIST_HELP);
+            Flow::Fail(Value::BuiltinError(why.into()))
+        })
+    }
+
+    /// The numbers of `a..b` as a list, or their count when they are
+    /// more than Kavach makes in one go.
+    fn range_items(&self, a: i128, b: i128, k: Prim) -> Result<Value<'a>, usize> {
         let n = usize::try_from((b - a).max(0)).unwrap_or(usize::MAX);
         let mut items: Vec<Value<'a>> = Vec::new();
         let size = match k {
@@ -166,8 +197,7 @@ impl<'a> Interp<'a> {
         };
         let bytes = n.saturating_mul(size);
         if bytes > kavach_runtime_core::MAX_REPEAT || items.try_reserve_exact(n).is_err() {
-            let message = format!("out of memory: a list of the {n} numbers of a range");
-            return Err(self.panic(message, span));
+            return Err(n);
         }
         items.extend((a..b).map(|n| Value::Int(n, k)));
         Ok(Value::List(Rc::new(items.into())))
@@ -182,13 +212,8 @@ impl<'a> Interp<'a> {
     ) -> Eval<'a> {
         // A range is the list of its numbers to the list methods (spec 2.2).
         let recv = match recv {
-            Value::Range(a, b, k) => {
-                let items = self.range_list(a, b, k, span)?;
-                if name == "to_list" {
-                    return Ok(items);
-                }
-                items
-            }
+            Value::Range(a, b, k) if name == "to_list" => return self.range_to_list(a, b, k),
+            Value::Range(a, b, k) => self.range_list(a, b, k, span)?,
             r => r,
         };
         // A present optional is the value itself (spec 2.7), so these come

@@ -50,6 +50,7 @@ impl Lowerer<'_> {
                                 | "ParseError"
                                 | "InvariantError"
                                 | "SizeError"
+                                | "MemoryError"
                                 | "CliError"
                                 | "RegexError"
                                 | "LibraryError"

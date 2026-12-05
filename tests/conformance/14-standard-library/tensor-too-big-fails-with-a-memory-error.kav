@@ -1,0 +1,14 @@
+// Rule: A tensor whose numbers' memory can't be had fails with a `MemoryError`, so the program can make a smaller one.
+// Spec: 14.33, 5.10
+// expect output: out of memory: no room for 4611686018427387904 items
+// expect output: [2, 3]
+
+use std.tensor
+
+fn main() {
+    const t = tensor.zeros<Float>([1 << 62]) catch e => {
+        print(e)
+        tensor.zeros<Float>([2, 3])
+    }
+    print(t.shape)
+}

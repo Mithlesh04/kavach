@@ -1,0 +1,13 @@
+// Rule: The `MemoryError` of a range's `to_list()` past 1 GB names the chain that reads the range with no list.
+// Spec: 5.10
+// expect output: out of memory: a list of the 9223372036854775807 numbers of a range: a chain reads them one at a time, as (a..b).map(f).sum() does, with no list
+// expect output: 0
+
+fn main() {
+    const n = 9223372036854775807
+    const xs = (0..n).to_list() catch e => {
+        print(e)
+        []
+    }
+    print(xs.len())
+}

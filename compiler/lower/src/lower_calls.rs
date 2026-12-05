@@ -103,7 +103,7 @@ impl<'a> Lowerer<'a> {
                         .range_lists
                         .contains(&(base.span.start, base.span.end))) =>
             {
-                self.expr(base)
+                self.range_to_list(base, e)
             }
             ExprKind::Field {
                 base,
@@ -235,6 +235,14 @@ impl<'a> Lowerer<'a> {
                 ty,
                 line,
             });
+        }
+        // `std.tensor`'s memory, asked for at once (spec 5.10).
+        if name == "room_for" {
+            let n = match args.first() {
+                Some(a) => self.expr(&a.value)?,
+                None => self.at(K::Int(0), Type::I64, line),
+            };
+            return Ok(self.at(K::Rt(RtOp::ListRoom, vec![n]), ty, line));
         }
         if name == "random_ints" {
             let args = args

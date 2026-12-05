@@ -262,29 +262,32 @@ pub type Spectrum<T> {
     invariant re.shape == im.shape
 }
 
-/// A tensor of `shape`, every number `value`.
-pub fn full<T>(shape: [Int], value: T) -> Tensor<T>
+/// A tensor of `shape`, every number `value`. The memory for all its
+/// numbers is asked for at once: a `MemoryError` when it can't be had
+/// (spec 5.10).
+pub fn full<T>(shape: [Int], value: T) -> Tensor<T> ! MemoryError
     require shapes.count(shape) != none
 {
-    let items: [T] = []
-    for _ in 0..shapes.sized(shape) {
+    const n = shapes.sized(shape)
+    let items: [T] = try room_for(n)
+    for _ in 0..n {
         items.push(value)
     }
     Tensor(shape: shape, items: items)
 }
 
 /// A tensor of `shape`, every number 0.
-pub fn zeros<T: Number>(shape: [Int]) -> Tensor<T>
+pub fn zeros<T: Number>(shape: [Int]) -> Tensor<T> ! MemoryError
     require shapes.count(shape) != none
 {
-    full(shape, T(0))
+    try full(shape, T(0))
 }
 
 /// A tensor of `shape`, every number 1.
-pub fn ones<T: Number>(shape: [Int]) -> Tensor<T>
+pub fn ones<T: Number>(shape: [Int]) -> Tensor<T> ! MemoryError
     require shapes.count(shape) != none
 {
-    full(shape, T(1))
+    try full(shape, T(1))
 }
 
 /// A tensor of one dimension holding `items`.
@@ -318,10 +321,10 @@ pub fn of_rows<T>(rows: [[T]]) -> Tensor<T>
 }
 
 /// `n` × `n`, 1 on the diagonal and 0 elsewhere.
-pub fn eye<T: Number>(n: Int) -> Tensor<T>
+pub fn eye<T: Number>(n: Int) -> Tensor<T> ! MemoryError
     require shapes.count([n, n]) != none
 {
-    let t = zeros<T>([n, n])
+    let t = try zeros<T>([n, n])
     for i in 0..n {
         t.items[i * n + i] = T(1)
     }
@@ -347,14 +350,14 @@ pub fn arange<T: Number>(start: T, end: T, step: T = T(1)) -> Tensor<T>
 }
 
 /// `count` numbers from `start` to `end`, both included, evenly spaced.
-pub fn linspace<T: Floating>(start: T, end: T, count: Int) -> Tensor<T>
+pub fn linspace<T: Floating>(start: T, end: T, count: Int) -> Tensor<T> ! MemoryError
     require count >= 0
 {
     if count == 1 {
         return of([start])
     }
     const step = (end - start) / T(count - 1)
-    let items: [T] = []
+    let items: [T] = try room_for(count)
     for i in 0..count {
         items.push(if i == count - 1 { end } else { start + T(i) * step })
     }
@@ -362,11 +365,12 @@ pub fn linspace<T: Floating>(start: T, end: T, count: Int) -> Tensor<T>
 }
 
 /// Each number from 0 up to, not including, 1, as `random.float()`.
-pub fn random<T: Floating>(shape: [Int]) -> Tensor<T> uses Random
+pub fn random<T: Floating>(shape: [Int]) -> Tensor<T> ! MemoryError uses Random
     require shapes.count(shape) != none
 {
-    let items: [T] = []
-    for _ in 0..shapes.sized(shape) {
+    const n = shapes.sized(shape)
+    let items: [T] = try room_for(n)
+    for _ in 0..n {
         let x = T(draw.float())
         while x >= T(1) {
             x = T(draw.float())
@@ -378,11 +382,11 @@ pub fn random<T: Floating>(shape: [Int]) -> Tensor<T> uses Random
 
 /// Numbers from the normal distribution with this mean and standard
 /// deviation, by the Box–Muller method.
-pub fn normal<T: Floating>(shape: [Int], mean: T = 0.0, std: T = 1.0) -> Tensor<T> uses Random
+pub fn normal<T: Floating>(shape: [Int], mean: T = 0.0, std: T = 1.0) -> Tensor<T> ! MemoryError uses Random
     require shapes.count(shape) != none
 {
     const n = shapes.sized(shape)
-    let items: [T] = []
+    let items: [T] = try room_for(n)
     while items.len() < n {
         const u = 1.0 - draw.float()
         const v = draw.float()

@@ -146,7 +146,7 @@ A **panic** is a bug, not an expected failure. It stops the current task. Panics
 - integer division or remainder by zero
 - `.unwrap()` on `none`
 - running out of stack (very deep recursion, 3.8)
-- asking for more memory than Kavach allows in one go, such as `"ab".repeat(n)` asking for more than 1 GB of text, a range made into a list of more numbers than 1 GB holds, each counted at its own size (8 bytes for a 64-bit number, 4 for a 32-bit one, so at most 134,217,728 `Int`s; a number wider than 64 bits at its width rounded up to whole 8-byte words, 16 bytes for 128 bits and 32 for 256), as `(0..9223372036854775807).to_list()` (`out of memory: a list of the N numbers of a range`), or a list grown past its limit (2.2)
+- asking for more memory than Kavach allows in one go, such as `"ab".repeat(n)` asking for more than 1 GB of text, a range made into a list of more numbers than 1 GB holds, each counted at its own size (8 bytes for a 64-bit number, 4 for a 32-bit one, so at most 134,217,728 `Int`s; a number wider than 64 bits at its width rounded up to whole 8-byte words, 16 bytes for 128 bits and 32 for 256), as `(0..9223372036854775807).to_list()` (`out of memory: a list of the N numbers of a range`), or a list grown past its limit (2.2). A range's `to_list()`, and the other calls that ask for one large block, fail with a `MemoryError` instead when the program handles it (5.10)
 - an explicit `panic("message")`
 
 **When the machine itself runs out of memory**, which Kavach can't see coming, the whole program ends: native code exits with code 101 and `panic: out of memory (asked for N bytes)`, or the system ends it first (on Linux, code 137). The interpreter, a tool for development, may end without that message. A server that must survive this caps what one request may ask for, as `ServeLimits` does (14.11).
@@ -284,8 +284,44 @@ panic: NaN watch: 0.0 / 0.0 gives NaN
 - **Turning it on:** `watch_nan = true` under `[run]` in `kavach.toml` (10.11), or `--watch-nan` for one run or build: `kavach run --watch-nan train.kav`. It works the same in the interpreter, `kavach run --native` and `kavach build`, which names it in the program's build line (10.5). `kavach test` doesn't watch: a test may make `NaN` on purpose, to check what a function does with it.
 - **Its cost:** off, as it is by default, nothing: the checks are compiled only into a program that asks for them. On, each watched operation goes through the runtime and is checked, so a loop of float arithmetic runs about seven times slower; it is for finding a bug, not for production.
 
+## 5.10 Running out of memory
+
+A program that asks for one large block of memory, sized by a number it worked out, may not get it. A trainer then wants to try a smaller batch, and a server to turn one request away, not to stop. So **the calls that ask for one large block** can fail with a `MemoryError`, a built-in error type that holds its message, as `SizeError` does (2.9). The small allocations every program makes (an item pushed, a text joined, a record made) are never errors ([decision 0183](../decisions/0183-a-typed-error-for-big-allocations.md)).
+
+```kavach
+use std.tensor
+
+fn batch(rows: Int) -> Tensor<Float32> {
+    tensor.zeros<Float32>([rows, 4096]) catch _ => batch(rows / 2)   // too big: half as many rows
+}
+```
+
+| Call | Fails with a `MemoryError` when |
+|---|---|
+| `r.to_list()` of a range (2.2) | its list would take more than the 1 GB Kavach makes in one go (5.6) |
+| `tensor.full`, `zeros`, `ones`, `eye`, `linspace`, `random`, `normal` (14.33) | the system won't give the memory for its numbers, or their size in bytes doesn't fit an `Int` |
+
+**Not handled, it is a panic.** *For a maintainer's review.* A call whose only error is `MemoryError` may be written without `try`, `catch` or `match`. When it fails there, the program panics with the error's message, as it did before `MemoryError` existed (5.6). So a script that makes a tensor writes nothing new, and only code that can do something better handles it. This is the one error that may go unhandled: a call that can fail with any other error, alone or with `MemoryError`, still needs `try`, `catch` or `match` (5.2).
+
+```kavach
+fn main() {
+    const x = tensor.zeros<Float>([1 << 62])   // panic: out of memory: no room for 4611686018427387904 items
+}
+```
+
+- `try` passes it on as any error: a function that writes `try tensor.zeros(…)` says `! MemoryError` (or an error type that holds it, or `Error`). A program's own function may say `! MemoryError` too, and its callers then choose in the same way.
+- Its message starts with `out of memory:`, as the panic's did, so a generated test that meets it unhandled counts the case as too big for one go (11.2).
+- **Where a streamed form exists, the message names it.** A list that is read only once doesn't need to be built: a range read by a chain needs no more memory than one item (6.1), and a source read as a `Stream<T>` neither (2.22). So a range's `to_list()` says so: `out of memory: a list of the N numbers of a range: a chain reads them one at a time, as (a..b).map(f).sum() does, with no list`.
+- **The system decides what it can give.** Windows refuses a block past what its memory and page file can hold. Linux refuses one larger than its memory and swap together, but may give one it can't back and end the program later, when the block is filled (code 137, 5.6). A program that must not be ended that way compares the size it needs with `system.memory().available` first (14.25).
+- **GPU memory never fails a call.** A list or tensor that doesn't fit in a GPU's memory moves others out of it, or runs on the next device or the CPU (15.6, 15.7). Only main memory can be short.
+- **How much a run took.** `process.peak_bytes()` gives the most memory the program has held so far, for a run's record (14.23).
+- *Not built yet:* a range of numbers wider than 64 bits still panics past 1 GB under `try`, as its list is made where the range is.
+
 ## Open questions
 
+- **An unhandled `MemoryError` as a panic** (5.10, for a maintainer's review). The other ways are in [decision 0183](../decisions/0183-a-typed-error-for-big-allocations.md): every such call needs `try` or `catch`, or a second name for each call (`tensor.try_zeros`) that fails while the plain one panics.
+- **More calls that fail with `MemoryError`** (5.10): `"ab".repeat(n)` past 1 GB, `tensor.arange` (which counts its numbers as it makes them), `Bytes` of a size, reading a whole file (`fs.read`, naming `fs.lines`) and parsing a whole JSON text (`json.parse`, naming `json.items`), once streams are built (2.22).
+- **Each task's peak memory** (5.10), for run records of work spread over tasks. `process.peak_bytes()` counts the whole program. A task's own count needs the runtime to charge each allocation to the task running, which costs every allocation a little, so it would be compiled in only when a program reads it (decision 0024). Open: what a task's memory is when one task makes a value and another frees it (charged to the maker until it is freed, wherever that is, is the simplest), and whether it is `t.peak_bytes()` on a `Task` or a block that measures what runs inside it.
 - Where a panic in the standard library points (5.6): at the program's innermost call into the library that is running, as Rust's `#[track_caller]` points at the caller, with the library's line under it (a maintainer chose this, 2026-11-29). Still open: a package's (10.12) panics still point inside the package, and a library function called through a function value points inside the library in native code. Native code pays for it only on calls of library functions that can panic: two quick calls into the runtime each.
 - The NaN watch (5.9, chosen 2026-11-23, for a maintainer's review): a setting read when the program is compiled, so it costs nothing when off, rather than a check while it runs or the processor's floating-point traps (fast when on, but each system reports them its own way). It watches the program's own code and stops at the first `NaN`, even one that came from outside; not yet the methods of lists (`sum`, `mean`) or the GPU.
 

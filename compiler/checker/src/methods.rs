@@ -77,8 +77,10 @@ impl Checker<'_> {
                 ) {
                     self.range_lists.insert((base.span.start, base.span.end));
                 }
+                // Past 1 GB it fails with a `MemoryError` (spec 5.10).
                 if name.name == "to_list" && args.is_empty() {
-                    return list;
+                    let error = Ty::Builtin("MemoryError", Vec::new());
+                    return Ty::Result(Box::new(list), Box::new(error));
                 }
                 list
             }

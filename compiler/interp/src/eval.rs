@@ -36,6 +36,7 @@ impl<'a> Interp<'a> {
             ExprKind::Compare(first, links) => self.chain(first, links, e.span),
             ExprKind::Call { callee, args, .. } => match self.call(e, callee, args) {
                 Ok(made) => self.limited(e.span, made),
+                Err(Flow::Fail(err)) => self.unhandled(err, e.span),
                 stopped => stopped,
             },
             ExprKind::If {
@@ -413,5 +414,17 @@ impl<'a> Interp<'a> {
                 .ok_or_else(|| self.panic(format!("no field `{name}`"), span)),
             _ => Err(self.panic(format!("no field `{name}` on {}", v.display()), span)),
         }
+    }
+
+    /// A call that failed with `err`: passed on, unless the call's only
+    /// error is a `MemoryError` left unhandled, which is then a panic
+    /// with its message (spec 5.10). A `try` in its arguments that
+    /// failed (`leaving`) leaves the function instead.
+    #[inline(never)]
+    fn unhandled(&self, err: Value<'a>, span: Span) -> Eval<'a> {
+        if !self.leaving && self.c.unhandled_memory.contains(&(span.start, span.end)) {
+            return Err(self.panic(err.display(), span));
+        }
+        Err(Flow::Fail(err))
     }
 }

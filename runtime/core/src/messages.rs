@@ -3,8 +3,9 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! The texts of panics and warnings both engines show alike: full and
-//! limited collections (spec 2.2, 2.9), indexes past the end, and
-//! `Shared` values a cycle kept alive (spec 6.2).
+//! limited collections (spec 2.2, 2.9), indexes past the end,
+//! `Shared` values a cycle kept alive (spec 6.2), and memory a program
+//! can't have (spec 5.10).
 
 /// The line for `n` `Shared` values made at `place` (`main.kav:9`) that
 /// a cycle kept alive to the end of the program (spec 6.2).
@@ -75,3 +76,14 @@ pub fn bytes_write_panic(at: i128, size: usize, n: usize) -> String {
     };
     format!("a write of {size} bytes at {at} is out of range: {there}")
 }
+
+/// The `MemoryError` of `room_for(n)`, the memory of a tensor's numbers
+/// asked for at once, when the system won't give it (spec 5.10).
+pub fn no_room(n: usize) -> String {
+    format!("out of memory: no room for {n} items")
+}
+
+/// What a range's `to_list()` past 1 GB says after its count (spec
+/// 5.10): the streamed form, a chain, which needs no list.
+pub const RANGE_LIST_HELP: &str =
+    " numbers of a range: a chain reads them one at a time, as (a..b).map(f).sum() does, with no list";

@@ -50,6 +50,21 @@ pub fn capacity_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
     }
 }
 
+/// `room_for(n)` (spec 5.10): an empty list of type `code` with room for
+/// `n` items made at once, or 0 with a `MemoryError` set when the system
+/// won't give it, or their size in bytes doesn't fit.
+pub fn room(n: i64, code: i64) -> i64 {
+    let n = n.max(0) as usize;
+    let list = crate::heap::alloc_slots(type_of(code), 0, Vec::new());
+    if crate::lists::try_room(list, n) {
+        return list;
+    }
+    release(list);
+    let text = crate::heap::new_str(kavach_runtime_core::no_room(n), crate::heap::first_of(&Shape::Str));
+    crate::rt_errors::set_error(text);
+    0
+}
+
 /// `List`, `Map` or `Set`, for messages.
 fn kind(op: RtOp) -> &'static str {
     match op {

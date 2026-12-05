@@ -1,0 +1,13 @@
+// Rule: A range's `to_list()` past 1 GB fails with a `MemoryError` that `catch` handles, instead of panicking.
+// Spec: 5.10
+// expect output: too big
+// expect output: 0
+
+fn main() {
+    const n = 134217729
+    const xs = (0..n).to_list() catch _ => {
+        print("too big")
+        []
+    }
+    print(xs.len())
+}

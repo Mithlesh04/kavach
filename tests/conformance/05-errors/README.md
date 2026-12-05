@@ -54,3 +54,8 @@ Conformance tests for spec chapter [5. Errors](../../../docs/spec/05-errors.md).
 | 5.9, 14.5 | [watch-nan-sees-round-to-places/](watch-nan-sees-round-to-places/src/main.kav) | With `[run] watch_nan = true`, a `math.round(x, places)` that gives `NaN` panics, naming the call and its places. | panic |
 | 5.9 | [nan-goes-on-without-the-watch.kav](nan-goes-on-without-the-watch.kav) | Without the NaN watch, a float operation with no answer gives `NaN` and the program goes on. | runs |
 | 5.6, 9.1 | [a-task-contains-a-panic.kav](a-task-contains-a-panic.kav) | A panic in a spawned task stops only that task: `.wait()` gives it as an `Error`, so the rest goes on. | runs |
+| 5.10 | [a-range-list-past-1-gb-can-be-caught.kav](a-range-list-past-1-gb-can-be-caught.kav) | A range's `to_list()` past 1 GB fails with a `MemoryError` that `catch` handles, instead of panicking. | runs |
+| 5.10 | [a-memory-error-names-the-chain-that-needs-no-list.kav](a-memory-error-names-the-chain-that-needs-no-list.kav) | The `MemoryError` of a range's `to_list()` past 1 GB names the chain that reads the range with no list. | runs |
+| 5.10 | [try-passes-a-memory-error-on.kav](try-passes-a-memory-error-on.kav) | `try` passes a `MemoryError` on to the caller, as any other error. | runs |
+| 5.10 | [an-unhandled-memory-error-is-a-panic.kav](an-unhandled-memory-error-is-a-panic.kav) | A call whose only error is `MemoryError` may be left unhandled; when it fails there, the program panics with the error's message. | panic |
+| 5.10 | [only-a-memory-error-may-go-unhandled.kav](only-a-memory-error-may-go-unhandled.kav) | A call that can fail with an error other than `MemoryError` must still be handled. | compile error |

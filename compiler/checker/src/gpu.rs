@@ -45,6 +45,33 @@ pub(crate) fn whole32(t: &Ty) -> bool {
     matches!(t, Ty::Prim(Prim::Int32 | Prim::UInt32))
 }
 
+/// The list methods that may run on the GPU (spec 15.2), by span: those
+/// whose items, captures and fields all fit a `gpu fn`.
+pub(crate) fn chosen_maps(
+    c: &Checker<'_>,
+    expr_types: &HashMap<(u32, u32), Ty>,
+) -> HashSet<(u32, u32)> {
+    c.gpu_candidates
+        .iter()
+        .filter(|(span, item, captures, fields, kind)| {
+            let item = c.defaulted(item);
+            let fits = match kind {
+                GpuCall::Map => gpu_item(c, &item),
+                GpuCall::Sum => gpu_item(c, &item) && expr_types.get(span).is_some_and(whole32),
+                GpuCall::MinMax => whole32(&item),
+                GpuCall::Filter => gpu_type(&item),
+            };
+            fits && captures.iter().all(|d| {
+                let t = c.locals.get(d).map(|t| c.defaulted(t));
+                t.is_some_and(|t| gpu_type(&t))
+            }) && fields
+                .iter()
+                .all(|f| expr_types.get(f).is_some_and(gpu_type))
+        })
+        .map(|(span, ..)| *span)
+        .collect()
+}
+
 /// Whether a `map` on the GPU can take items of type `t` (spec 15.2): one
 /// of the four types, or a tuple or record of at most 8 of them, which a
 /// list keeps flat.

@@ -89,7 +89,7 @@ Copying everything would be slow, so the compiler avoids it:
    // ys is still [4, 6]
    ```
 
-   Only values nobody can name are skipped. A named value is a list: `const sq = xs.map(f)` can be passed, stored or indexed, and a chain that ends in a step (`xs.map(f)`) gives its list, built once. `to_list()` asks for a list, so it builds one. A list too big for one go panics (1 GB, 5.6), but a list that is never built can't be too big, so a chain over a range of any size needs no more memory than one item:
+   Only values nobody can name are skipped. A named value is a list: `const sq = xs.map(f)` can be passed, stored or indexed, and a chain that ends in a step (`xs.map(f)`) gives its list, built once. `to_list()` asks for a list, so it builds one. A list too big for one go panics (1 GB, 5.6), or fails with a `MemoryError` where the program handles it (5.10), but a list that is never built can't be too big, so a chain over a range of any size needs no more memory than one item:
 
    ```kavach
    const total = (1..10_000_000_000).map(i => i % 7).sum(x => x)   // one loop, no list

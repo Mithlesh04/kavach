@@ -235,6 +235,29 @@ impl Checker<'_> {
                 }
                 Ty::List(Box::new(int))
             }
+            // `std.tensor`'s memory, asked for at once (spec 5.10): an
+            // empty list with room for `n` items, or a `MemoryError`.
+            "room_for" => {
+                let module = &self.res.modules[self.res.module_at(span.start)].name;
+                if !module.starts_with("std.") {
+                    self.error(
+                        span,
+                        Code::WrongPlace, "`room_for` is for `std.tensor`: make a tensor with `tensor.zeros(shape)` and the others (spec 14.33)",
+                    );
+                }
+                match args {
+                    [n] => {
+                        self.check_expect(&n.value, &Ty::Prim(Prim::Int));
+                    }
+                    _ => self.error(span, Code::Arguments, "`room_for` takes how many items"),
+                }
+                let item = match expected.map(|t| self.inf.resolve(t)) {
+                    Some(Ty::List(item)) => *item,
+                    _ => self.inf.fresh(crate::infer::VarKind::Any),
+                };
+                let error = Ty::Builtin("MemoryError", Vec::new());
+                Ty::Result(Box::new(Ty::List(Box::new(item))), Box::new(error))
+            }
             // `Bytes([104, 105])`: bytes from a list of `UInt8` (spec 2.13).
             "Bytes" => {
                 one(self, Some(Ty::List(Box::new(Ty::Prim(Prim::UInt8)))));

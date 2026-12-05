@@ -1,0 +1,7 @@
+// Rule: `room_for`, how `std.tensor` asks for the memory of a tensor's numbers at once, can't be called by a program.
+// Spec: 5.10, 14.33
+// expect compile error
+
+fn main() {
+    const xs: [Int] = room_for(3) catch []    // error: `room_for` is for `std.tensor`
+}

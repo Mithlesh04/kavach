@@ -246,6 +246,10 @@ BytesWrite,
 /// 10.7): Windows converts it; elsewhere it is UTF-8, as `PtrReadText`
 /// reads it (`none` for a null pointer).
 PtrReadTextAnsi,
+/// `room_for(n)` (spec 5.10): an empty list of the result's type with
+/// room for `a` items made at once, or a `MemoryError` when the system
+/// won't give it (`runtime/native/src/capacity.rs`).
+ListRoom,
 // Lowered without an op of their own: `b.is_empty()` is `b.len() == 0`;
 // a set's walks are loops (`compiler/lower/src/lower_set_loops.rs`), and
 // so are a list's (`lower_lambda.rs`); `pop`, `enumerate` and

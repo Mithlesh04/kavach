@@ -1,0 +1,11 @@
+// Rule: A tensor too big for memory, made without `try` or `catch`, is a panic naming how many numbers it asked room for.
+// Spec: 14.33, 5.10
+// expect output: before
+// expect panic: out of memory: no room for 4611686018427387904 items
+
+use std.tensor
+
+fn main() {
+    print("before")
+    print(tensor.ones<Float>([1 << 62]).len())
+}

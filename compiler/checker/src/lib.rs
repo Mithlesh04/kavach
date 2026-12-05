@@ -296,6 +296,9 @@ pub struct Checked {
     /// is read as the list of its numbers, by span (spec 2.2): its type
     /// there is that list's.
     pub range_lists: HashSet<(u32, u32)>,
+    /// Calls whose only error is `MemoryError`, left unhandled: a failure
+    /// there is a panic with its message (spec 5.10).
+    pub unhandled_memory: HashSet<(u32, u32)>,
     /// Inline unions and type checks, for running code (spec 2.6, 2.15).
     pub unions: UnionFacts,
     /// The number of each place a hook is called, by span (spec 3.11).
@@ -387,28 +390,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
         })
         .map(|(span, v)| (*span, v.to_f64()))
         .collect();
-    let gpu_maps = checker
-        .gpu_candidates
-        .iter()
-        .filter(|(span, item, captures, fields, kind)| {
-            let item = checker.defaulted(item);
-            let fits = match kind {
-                gpu::GpuCall::Map => gpu::gpu_item(&checker, &item),
-                gpu::GpuCall::Sum => {
-                    gpu::gpu_item(&checker, &item) && expr_types.get(span).is_some_and(gpu::whole32)
-                }
-                gpu::GpuCall::MinMax => gpu::whole32(&item),
-                gpu::GpuCall::Filter => gpu::gpu_type(&item),
-            };
-            fits && captures.iter().all(|d| {
-                let t = checker.locals.get(d).map(|t| checker.defaulted(t));
-                t.is_some_and(|t| gpu::gpu_type(&t))
-            }) && fields
-                .iter()
-                .all(|f| expr_types.get(f).is_some_and(gpu::gpu_type))
-        })
-        .map(|(span, ..)| *span)
-        .collect();
+    let gpu_maps = gpu::chosen_maps(&checker, &expr_types);
     let mut field_types = HashMap::new();
     for (def, info) in &checker.types {
         let mut add = |owner: DefId, fields: &[checker::FieldInfo]| {
@@ -489,6 +471,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
         frozen_calls: std::mem::take(&mut checker.frozen.calls),
         frozen_reads: std::mem::take(&mut checker.frozen.reads),
         range_lists: std::mem::take(&mut checker.range_lists),
+        unhandled_memory: std::mem::take(&mut checker.unhandled_memory),
         unions: std::mem::take(&mut checker.unions.facts),
         hook_sites,
         provided: std::mem::take(&mut checker.provided),

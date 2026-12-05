@@ -18,6 +18,12 @@ impl Checker<'_> {
     pub(crate) fn value(&mut self, e: &Expr, expected: Option<&Ty>) -> Ty {
         match self.infer(e, expected) {
             Ty::Result(ok, _) if self.in_example => *ok,
+            // The one error a call may leave unhandled: a failure there
+            // is a panic with its message (spec 5.10).
+            Ty::Result(ok, err) if matches!(*err, Ty::Builtin("MemoryError", _)) => {
+                self.unhandled_memory.insert((e.span.start, e.span.end));
+                *ok
+            }
             Ty::Result(ok, _) => {
                 let what = self.describe(e);
                 // `xs.filter(x => valid(x))`: a lambda fails only through

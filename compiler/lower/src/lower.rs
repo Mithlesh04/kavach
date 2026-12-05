@@ -55,6 +55,12 @@ pub(crate) struct Lowerer<'a> {
     /// The record made under `try` or `catch` now, by its call's span: its
     /// invariants set an error instead of panicking (spec 7.3).
     pub(crate) checked_ctor: Option<(u32, u32)>,
+    /// The call `outcome` is lowering now, by span: its error is read
+    /// there, so an unhandled `MemoryError` isn't a panic (spec 5.10).
+    pub(crate) failing_call: Option<(u32, u32)>,
+    /// The error a range's list past 1 GB sets instead of panicking,
+    /// while a failing `to_list()` is lowered (spec 5.10).
+    pub(crate) range_error: Option<Local>,
     pub(crate) shapes: Shapes,
     /// Locals of the function being lowered.
     pub(crate) locals: Vec<Type>,
@@ -221,6 +227,8 @@ fn lower_all(
         adapters: HashMap::new(),
         pending_error: None,
         checked_ctor: None,
+        failing_call: None,
+        range_error: None,
         generic_fns: HashMap::new(),
         c_variables: HashMap::new(),
         c_entries: HashMap::new(),

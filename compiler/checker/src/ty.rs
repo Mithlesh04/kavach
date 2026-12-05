@@ -224,6 +224,7 @@ pub(crate) fn builtin_name(name: &str) -> &'static str {
         "ParseError",
         "InvariantError",
         "SizeError",
+        "MemoryError",
         "CliError",
         "LibraryError",
         "Regex",

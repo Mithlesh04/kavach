@@ -79,7 +79,7 @@ shortest(try fs.lines("names.txt"))             // error: a `Stream<String>` is 
 shortest(try fs.lines("names.txt").to_list())   // the whole file, in memory
 ```
 
-`to_list()` asks for a list, so it builds one, whatever the source. `(1..10_000_000_000).to_list()` is a list of ten billion `Int`s: it panics, as asking for more than 1 GB in one go does (5.6).
+`to_list()` asks for a list, so it builds one, whatever the source. `(1..10_000_000_000).to_list()` is a list of ten billion `Int`s: it panics, as asking for more than 1 GB in one go does (5.6), or, where the program handles it, fails with a `MemoryError` whose message names the chain that reads the range with no list (5.10).
 
 ## Read once
 

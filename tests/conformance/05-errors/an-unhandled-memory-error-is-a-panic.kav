@@ -1,0 +1,13 @@
+// Rule: A call whose only error is `MemoryError` may be left unhandled; when it fails there, the program panics with the error's message.
+// Spec: 5.10
+// expect output: before
+// expect panic: out of memory: a list of the 134217729 numbers of a range: a chain reads them
+
+fn numbers(n: Int) -> [Int] ! MemoryError {
+    try (0..n).to_list()
+}
+
+fn main() {
+    print("before")
+    print(numbers(134217729).len())
+}

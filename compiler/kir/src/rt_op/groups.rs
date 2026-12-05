@@ -134,6 +134,7 @@ impl RtOp {
                 | RtOp::NetAcceptStream
                 | RtOp::ProcessRun
                 | RtOp::AgentRun
+                | RtOp::ListRoom
         )
     }
 

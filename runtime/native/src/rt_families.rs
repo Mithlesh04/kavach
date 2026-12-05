@@ -47,6 +47,7 @@ crate::rt_data::entry!(kv_rt_lists, |op, a, b, c, code, line| {
         RtOp::ListCapacity | RtOp::ListIsFull | RtOp::ListNoLimit | RtOp::RingCapacity => {
             crate::capacity::capacity_op(op, a, b, code, line)
         }
+        RtOp::ListRoom => crate::capacity::room(a, code),
         RtOp::ListPush => crate::capacity::push(a, b, line),
         RtOp::ListTruncate => {
             let q = unique(a);
