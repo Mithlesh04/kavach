@@ -212,6 +212,11 @@ export const exampleDoc: LessonDoc = {
         the tests. Examples are left out of the program you ship. A method&apos;s examples are run too.
       </P>
       <P>
+        A function whose example fails counts as failed in the summary, even when its generated cases pass, and the
+        run fails. Here the example says <C>3</C>, but half of 4 is 2:
+      </P>
+      <Ex name="testing/example-fails.test" />
+      <P>
         An example sees the clock the generated tests do: 2026-01-01 00:00 UTC, and frozen. So an example that reads
         the clock gives the same result on any day:
       </P>

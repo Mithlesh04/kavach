@@ -1,0 +1,11 @@
+fn count(xs: Frozen<[Int]>) -> Int {
+    xs.len()
+}
+
+fn main() {
+    let xs = [1, 2]
+    const f: Frozen<[Int]> = xs         // a frozen copy of xs
+    xs.push(3)
+    print(f)                            // as it was copied
+    print(count(xs))                    // a copy goes to the parameter too
+}

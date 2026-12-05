@@ -1,0 +1,5 @@
+✗ half: example half(4) == 3
+0 passed, 1 failed
+seed 7
+✗ half: an example failed
+1 function   0 ✓   1 ✗   0 weakly tested

@@ -77,8 +77,8 @@ export const guideCDoc: LessonDoc = {
       <Note>
         Generated cases are still made only for <C>percent</C>: generated values live in the interpreter, so{" "}
         <C>kavach test</C> says it doesn&apos;t generate cases for <C>erf</C> or <C>below</C>, with the reason. Their
-        examples check them instead. Native code has no fakes yet, so a test that reaches C and uses a capability
-        other than <C>Console</C> is listed as not run, with the reason, rather than failing. See{" "}
+        examples check them instead. Native code has only the <C>Env</C> fake so far, so a test that reaches C and uses
+        any other capability but <C>Console</C> is listed as not run, with the reason, rather than failing. See{" "}
         <Link href="/docs/errors/testing/tests-that-reach-c/">Tests that reach C</Link>.
       </Note>
       <SrcRef file="docs/spec/11-testing.md" line={54} label="spec 11.2 · tests that reach C run in native code" />

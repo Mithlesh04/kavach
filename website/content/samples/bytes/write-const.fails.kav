@@ -1,0 +1,5 @@
+fn main() {
+    const data = Bytes.of<UInt32>(0)
+    data.write<UInt32>(0, 7)
+    print(data)
+}

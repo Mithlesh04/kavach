@@ -1,0 +1,6 @@
+fn main() {
+    print((1..infinity)[:5])             // the first 5 numbers
+    print((10..infinity)[2:8:3])         // positions 2 and 5: 12 and 15
+    const pages = (1..infinity)[20:30]   // page numbers 21 to 30, with no list of them all
+    print(pages.len())
+}

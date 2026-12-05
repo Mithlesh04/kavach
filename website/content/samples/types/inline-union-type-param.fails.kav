@@ -1,0 +1,7 @@
+fn first<T>(x: T | Int) -> Int {
+    0
+}
+
+fn main() {
+    print(first("a"))
+}

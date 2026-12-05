@@ -36,6 +36,26 @@ export const timePatternsDoc: LessonDoc = {
         date that doesn&apos;t exist:
       </P>
       <Ex name="time/patterns-read" />
+      <H2>Offsets from UTC</H2>
+      <P>
+        <C>Z</C> and <C>ZZ</C> write a moment&apos;s offset from UTC, <C>+05:30</C> and <C>+0530</C>.{" "}
+        <C>z.format(ms, pattern)</C> writes the moment as the clocks in the zone <C>z</C> show it, with the
+        zone&apos;s offset at that moment, and <C>time.parse_moment(text, pattern)</C> reads it back, offset and all,
+        in one step. Here a mail date (RFC 2822), written in two zones:
+      </P>
+      <Ex name="time/patterns-offset" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><strong className="text-ink">Only a moment has an offset.</strong> A <C>DateTime</C> has no zone, so <C>Z</C> in its <C>format</C> is a mistake. A pattern with no offset is read back with <C>z.moment</C>, as only the zone says which moment the clocks showed.</li>
+        <li>An offset of zero is written <C>+00:00</C> or <C>+0000</C>, never <C>Z</C>, so one pattern always writes text of one shape. <C>-0000</C>, which RFC 2822 writes when the zone is unknown, is read as zero.</li>
+        <li>Seconds are written only when the offset has them, as old local times do: <C>+05:21:10</C>.</li>
+        <li><C>parse_moment</C>&apos;s pattern needs the date, the hour, the minutes and an offset. Without a pattern it reads ISO 8601, which must have an offset or <C>Z</C>.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/time/format.kav" line={97} symbol="pub fn parse_moment" />
+        <SrcRef file="stdlib/time/time.kav" line={256} symbol="pub fn format(self, ms: Int, pattern: String)" label="z.format" />
+        <SrcRef file={`${TESTS}/time-patterns-write-and-read-offsets.kav`} label="offsets, tested" />
+        <SrcRef file={`${TESTS}/time-patterns-offsets-are-only-for-moments.kav`} label="only moments, tested" />
+      </div>
       <H2>Mistakes it keeps out</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><strong className="text-ink">Names are always English.</strong> The text never depends on the machine&apos;s language or region, so every machine writes the same text and reads it back.</li>

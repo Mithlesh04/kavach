@@ -1,0 +1,4 @@
+not a bool: 1
+bool true
+number or bool: 3
+text A

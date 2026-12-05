@@ -66,7 +66,7 @@ import { gpuSumsDoc } from "./gpu-streams";
 import { gpuChooseDoc } from "./speed-gpu-choose";
 import { gpuDrawDoc } from "./speed-gpu-draw";
 import {
-  capabilitiesDoc, declareCapDoc, defaultCapsDoc, fsNarrowDoc, implementCapDoc, ownCapsDoc, pureDoc, refusedCapDoc, usesDoc,
+  capabilitiesDoc, declareCapDoc, defaultCapsDoc, fsNarrowDoc, implementCapDoc, netNarrowDoc, ownCapsDoc, pureDoc, refusedCapDoc, usesDoc,
 } from "./agents-capabilities";
 import {
   agentsDoc, canDoc, checksOrderDoc, declareAgentDoc, limitDoc, onDoc, runningDoc,
@@ -409,6 +409,7 @@ export const lessons: Record<string, LessonDoc> = {
   "agents/capabilities/default-capabilities": defaultCapsDoc,
   "agents/capabilities/pure-functions": pureDoc,
   "agents/capabilities/narrower-file-access": fsNarrowDoc,
+  "agents/capabilities/narrower-network-access": netNarrowDoc,
   "agents/your-own-capabilities": ownCapsDoc,
   "agents/your-own-capabilities/declaring-a-capability": declareCapDoc,
   "agents/your-own-capabilities/implementing-one": implementCapDoc,

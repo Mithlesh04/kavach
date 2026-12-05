@@ -1,0 +1,24 @@
+use std.clipboard
+use std.image
+
+/// Copies a red strip `width` pixels wide, and gives back the width the clipboard then holds.
+fn copy_strip(width: Int) -> Int ! ClipboardError uses Clipboard
+    require width >= 1 and width <= 16
+    ensure result == width
+{
+    let pixels: [UInt8] = []
+    for _ in 0..width {
+        pixels.push(255)
+        pixels.push(0)
+        pixels.push(0)
+        pixels.push(255)
+    }
+    try clipboard.write_image(image.new(width, 1, pixels))
+    if let back = try clipboard.read_image() {
+        return back.width
+    }
+    0
+}
+
+fn main() {
+}

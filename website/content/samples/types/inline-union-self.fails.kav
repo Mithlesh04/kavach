@@ -1,0 +1,6 @@
+type Tree = Int | [Tree]
+
+fn main() {
+    const t: Tree = 1
+    print(t)
+}

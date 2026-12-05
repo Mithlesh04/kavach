@@ -42,15 +42,19 @@ export const frozenDoc: LessonDoc = {
       <Ex name="frozen/change.fails" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Refused the same way: <C>+=</C> and the other <C>op=</C>, and passing the value, or a part of it, to an <C>inout</C> parameter.</li>
-        <li>A part read out, such as <C>order.lines</C>, is a plain copy of the part.</li>
+        <li>A part read out, such as <C>order.lines</C>, is a copy of the part, and frozen too: see <a href="#parts-stay-frozen">Parts stay frozen</a>.</li>
+        <li>A frozen value prints, turns into text and encodes to JSON as its <C>T</C>, with nothing to say it is frozen: <C>limits</C> above prints as a plain dict.</li>
       </ul>
       <P>
         A <C>let</C> holding a frozen value may be given another frozen value of its type: the variable is still a
         variable. <C>with</C> makes a new value, and it isn&apos;t frozen:
       </P>
       <Ex name="frozen/let-again" />
-      <P>A plain value doesn&apos;t go where a <C>Frozen&lt;T&gt;</C> is written, so the code shows where a value becomes frozen:</P>
-      <Ex name="frozen/plain.fails" />
+      <P>
+        A plain value goes where a <C>Frozen&lt;T&gt;</C> is written, as a copy: in a variable, or given to a
+        parameter. Changing the plain value later doesn&apos;t change the frozen one:
+      </P>
+      <Ex name="frozen/plain" />
       <P>Freezing a frozen value, and unfreezing a plain one, are compile errors too:</P>
       <Ex name="frozen/twice.fails" />
       <div className="flex flex-wrap gap-2.5">
@@ -59,6 +63,8 @@ export const frozenDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/a-frozen-let-may-hold-another-frozen-value.kav`} label="a let, tested" />
         <SrcRef file={`${TESTS}/with-on-a-frozen-record-gives-a-plain-value.kav`} label="with, tested" />
         <SrcRef file={`${TESTS}/unfreeze-gives-a-copy-that-can-change.kav`} label="unfreeze, tested" />
+        <SrcRef file={`${TESTS}/a-frozen-value-prints-as-its-value.kav`} label="printing, tested" />
+        <SrcRef file={`${TESTS}/a-plain-value-goes-into-a-frozen-one-as-a-copy.kav`} label="a plain value, tested" />
       </div>
       <H2>Nested values</H2>
       <P><C>freeze()</C> freezes the whole value, every list, dict and record inside it:</P>
@@ -74,9 +80,27 @@ export const frozenDoc: LessonDoc = {
         <li>A <C>Frozen&lt;T&gt;</C> written in a signature is frozen all the way down; one frozen only at its top level fits there too.</li>
         <li><C>unfreeze()</C> gives a copy that can change all the way down.</li>
       </ul>
+      <H2>Parts stay frozen</H2>
+      <P>
+        A part read out of a value frozen all the way down is frozen too: a field, an item, a slice, a{" "}
+        <C>for</C> loop&apos;s item, and a name a pattern takes it apart into. So changing it is a compile error:
+      </P>
+      <Ex name="frozen/parts.fails" />
+      <P>
+        A part that can&apos;t change in place anyway, such as a number, text or a <C>Bool</C>, keeps its plain type.
+        For a part that can change, <C>unfreeze()</C> gives a copy of just that part:
+      </P>
+      <Ex name="frozen/parts" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A part of a sealed value is frozen without the key, so <C>unfreeze()</C> opens it.</li>
+        <li>The parts of a value frozen with <C>nested: false</C> are plain, as they may change.</li>
+        <li>Methods such as <C>xs.first()</C>, <C>xs.get(i)</C> and <C>m.values()</C> still give plain copies. Whether they should give frozen parts, as <C>xs[0]</C> does, is an open question in the spec.</li>
+      </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`${TESTS}/freeze-is-deep-by-default.kav`} label="deep, tested" />
         <SrcRef file={`${TESTS}/nested-false-freezes-only-the-top-level.kav`} label="nested: false, tested" />
+        <SrcRef file={`${TESTS}/parts-of-a-frozen-value-stay-frozen.kav`} label="parts stay frozen, tested" />
+        <SrcRef file={`${TESTS}/parts-of-a-frozen-value-read-as-their-type.kav`} label="plain parts, tested" />
       </div>
       <H2>Passing a frozen value</H2>
       <P>
@@ -149,9 +173,16 @@ export const frozenKeyDoc: LessonDoc = {
       <Ex name="frozen/no-key.fails" />
       <P>
         <strong>While running, by its value.</strong> A key of the right type that isn&apos;t equal (<C>==</C>) to
-        the one the value was sealed with is a panic:
+        the one the value was sealed with is an <Link href="/docs/errors/kinds-of-errors/">error</Link> the program handles. So{" "}
+        <C>unfreeze(key: …)</C> can fail with an <C>Error</C>, and is written with <C>try</C>, <C>catch</C> or{" "}
+        <C>match</C>, as <C>promote</C> above does:
       </P>
-      <Ex name="frozen/wrong-key.panics" />
+      <Ex name="frozen/wrong-key" />
+      <P>
+        Only <C>.freeze(key: k)</C> makes a sealed value, as only it gives the value its key. So a plain value
+        doesn&apos;t go where a sealed <C>Frozen&lt;T, K&gt;</C> is written:
+      </P>
+      <Ex name="frozen/plain-sealed.fails" />
       <H2>Matching a sealed value</H2>
       <P>
         A <C>match</C> reads a sealed value&apos;s parts in its arms, or names the whole value in every arm, which
@@ -162,7 +193,9 @@ export const frozenKeyDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/a-key-seals-a-frozen-value.kav`} label="a key, tested" />
         <SrcRef file={`${TESTS}/a-private-key-seals-for-other-modules/src/main.kav`} label="other modules, tested" />
         <SrcRef file={`${TESTS}/a-sealed-value-needs-its-key.kav`} label="needs its key, tested" />
-        <SrcRef file={`${TESTS}/a-wrong-key-panics.kav`} label="a wrong key, tested" />
+        <SrcRef file={`${TESTS}/a-wrong-key-is-an-error.kav`} label="a wrong key, tested" />
+        <SrcRef file="compiler/checker/src/frozen.rs" line={29} symbol="WRONG_KEY" label="the wrong key's error" />
+        <SrcRef file={`${TESTS}/a-plain-value-is-not-a-sealed-one.kav`} label="only freeze(key:) seals, tested" />
         <SrcRef file={`${TESTS}/a-match-reads-a-frozen-union.kav`} label="match, tested" />
         <SrcRef file={SPEC} label="spec 2.20 · sealed with a key" />
         <SrcRef file="docs/decisions/0169-sealed-values-as-a-record.md" label="decision 0169 · the key never shows" />

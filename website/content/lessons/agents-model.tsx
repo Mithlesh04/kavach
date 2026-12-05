@@ -52,7 +52,7 @@ const fieldMeans: Record<string, React.ReactNode> = {
 // When a list of models moves on (spec 8.4, Fallbacks).
 const moves: [string, string][] = [
   ["RateLimited Overloaded TimedOut Network", "Busy: moves on to the next model at once"],
-  ["QuotaUsedUp BadKey NotFound", "Moves on, and leaves this model out for the rest of the call"],
+  ["QuotaUsedUp BadKey NotFound TooLong", "Moves on, and leaves this model out for the rest of the call: after TooLong, the next model may read more at once"],
   ["Refused", "Fails: a fallback can't be used to get round a safety filter"],
   ["Denied", "Fails: it is a limit the program set, not trouble with the model"],
   ["BadRequest CutOff InvalidOutput NoKey Failed", "Fails: the request or the program's setup is at fault, and the next model shares it"],

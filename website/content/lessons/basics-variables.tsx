@@ -239,6 +239,17 @@ export const tupleAssignDoc: LessonDoc = {
       <H2>Set in order</H2>
       <P>Each place is worked out when it is set, as in Python. So here <C>i</C> is set first, and <C>xs[i]</C> is then <C>xs[1]</C>:</P>
       <Ex name="variables/tuple-assign-order" />
+      <H2>Items of your own type</H2>
+      <P>
+        An item of a type that implements <C>IndexSet</C> (<Link href="/docs/types/operators-for-your-types/">operators
+        for your types</Link>) is a place too. When its turn comes, <C>row[0]</C> is set as{" "}
+        <C>row = row.index_set(0, v)</C> is, so <C>row</C> must be a <C>let</C>:
+      </P>
+      <Ex name="variables/tuple-assign-own-type" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/01-basics/14-tuple-assignment.md" label="spec 1.14 · own types" />
+        <SrcRef file="tests/conformance/01-basics/tuple-assignment-sets-own-type-items.kav" label="own types, tested" />
+      </div>
       <H2>Mistakes it catches</H2>
       <P>Python writes it without parentheses. In Kavach that is an error that shows the form with them:</P>
       <Ex name="variables/tuple-assign-python.fails" />
@@ -247,8 +258,7 @@ export const tupleAssignDoc: LessonDoc = {
       <P>Only <C>=</C> sets several places. <C>+=</C> and the others work on one place at a time:</P>
       <Ex name="variables/tuple-assign-op.fails" />
       <Note>
-        An item of a program&apos;s own type, such as <C>grid[k]</C> through <C>IndexSet</C>, can&apos;t be a place yet:
-        set it on its own line. <C>_</C> can&apos;t be a place either, so <C>(a, _) = pair()</C> is refused today.
+        <C>_</C> can&apos;t be a place, so <C>(a, _) = pair()</C> is refused today.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/01-basics/14-tuple-assignment.md" label="spec 1.14 · tuple assignment" />

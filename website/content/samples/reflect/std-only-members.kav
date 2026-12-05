@@ -1,0 +1,11 @@
+use std.cli
+use std.fs
+
+fn main() {
+    const files = fs.members().map(m => m.name)
+    print(files.contains("info"))
+    print(files.contains("stat"))
+    const command_line = cli.members().map(m => m.name)
+    print(command_line.contains("on_stop"))
+    print(command_line.contains("stop_hold"))
+}

@@ -1,0 +1,9 @@
+use std.net
+
+fn fetch(host: String) ! NetError uses Net(host: host) {
+    const conn = try net.connect(`{host}:443`)
+    conn.close()
+}
+
+fn main() {
+}

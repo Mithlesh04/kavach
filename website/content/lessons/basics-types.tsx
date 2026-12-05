@@ -287,6 +287,36 @@ export const decimalDoc: LessonDoc = {
         it is kept in a fast 128-bit form, and beyond that it keeps every digit, with no change to your code. A
         division that never ends keeps 18 digits after the point.
       </P>
+      <H2>Fixed places</H2>
+      <P>
+        <C>Decimal&lt;digits: 10, places: 2&gt;</C> holds at most 10 digits, 2 of them after the point, as SQL&apos;s{" "}
+        <C>NUMERIC(10, 2)</C>: from −99,999,999.99 to 99,999,999.99. Arithmetic gives the same type, and a result
+        with more places is rounded to 2, a half away from zero:
+      </P>
+      <Ex name="datatypes/decimal-places" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>digits</C> is from 1 to 65,535 and <C>places</C> from 0 to <C>digits</C>, each a literal or a constant.</li>
+        <li>A value keeps the places it has, so <C>1.5</C> prints <C>1.5</C>, not <C>1.50</C>. In JSON it is the number it is.</li>
+        <li>It is a type of its own: a plain <C>Decimal</C> and a <C>Decimal</C> with other numbers don&apos;t mix with it. <C>Decimal(price)</C> converts back.</li>
+      </ul>
+      <P>A literal with more places or digits than the type has is a compile error: it is never rounded without a word.</P>
+      <Ex name="datatypes/decimal-places-literal.fails" />
+      <P>A result with more digits before the point than the type has room for panics, as overflow does:</P>
+      <Ex name="datatypes/decimal-places-overflow.panics" />
+      <P>
+        <C>Decimal&lt;digits: 10, places: 2&gt;(x)</C> converts any number, rounding the same way, and panics when{" "}
+        <C>x</C> doesn&apos;t fit. Under <C>try</C> or <C>catch</C> it fails with a <C>SizeError</C> instead. Text is
+        read as a <C>Decimal</C> first: <C>Decimal&lt;digits: 10, places: 2&gt;(try Decimal(text))</C>. Not built
+        yet: one given to a generic function, its methods such as <C>round</C>, and a list&apos;s <C>sum</C>; convert
+        with <C>Decimal(x)</C> first.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/02-types/decimal-places-round-each-result.kav" label="rounding, tested" />
+        <SrcRef file="tests/conformance/02-types/a-literal-that-does-not-fit-decimal-places-is-an-error.kav" label="literals, tested" />
+        <SrcRef file="tests/conformance/02-types/decimal-places-panic-past-their-digits.kav" label="overflow, tested" />
+        <SrcRef file="tests/conformance/02-types/try-into-decimal-places-fails-with-a-size-error.kav" label="SizeError, tested" />
+        <SrcRef file="compiler/checker/src/decimal_places.rs" label="the checker's rules" />
+      </div>
       <H2>Reading one from text</H2>
       <P>
         <C>Decimal(text)</C> reads a number from text, which can fail. Text from outside may be hostile, so the

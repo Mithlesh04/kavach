@@ -100,7 +100,7 @@ export const windowsInTestsDoc: LessonDoc = {
         <li>They come after the events the window&apos;s own changes give, such as the <C>Resized</C> after <C>set_size</C>.</li>
         <li>Keys, the mouse and other input come only after <C>listen_input()</C>, as on a real window. One the script reaches before that is lost.</li>
         <li>After the last event, <C>events()</C> gives <C>[]</C>.</li>
-        <li><C>with Window = fake</C> with no events gives a window that gets none of its own. Only <C>Window</C>&apos;s fake takes arguments.</li>
+        <li><C>with Window = fake</C> with no events gives a window that gets none of its own. Only <C>Window</C>&apos;s and <C>System</C>&apos;s fakes take arguments: <C>System</C>&apos;s gives <Link href="/docs/standard-library/the-machine/#changes-while-it-runs">system events</Link>.</li>
       </ul>
       <Note>
         A <C>test</C> block given <C>Window</C> or <C>Input</C> with <C>uses</C> alone reaches the real ones, as{" "}
@@ -128,12 +128,19 @@ export const windowsInTestsDoc: LessonDoc = {
       <Ex name="testing/sub-canvas.test" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A machine with no GPU has no canvas: <C>gpu.canvas</C> fails, and <C>catch _ =&gt; return</C> <Link href="/docs/errors/testing/test-blocks/#ending-a-test-early">ends the test</Link>, passed.</li>
-        <li><C>kavach test</C> writes the shaders of the pipelines the program&apos;s functions make, as <C>kavach run</C> does.</li>
         <li><C>paint</C> is <C>not generated</C>: a <C>Frame</C> holds something open. The next section says why.</li>
       </ul>
+      <P>
+        <C>kavach test</C> writes the shaders of every pipeline the program makes, as <C>kavach run</C> does: in a
+        function, a method or a <C>test</C> block alike. So a test can make its own pipeline:
+      </P>
+      <Ex name="testing/sub-pipeline.test" />
       <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/11-testing.md" line={202} label="spec 11.5 · drawing" />
         <SrcRef file="compiler/interp/src/std_gpu.rs" line={119} symbol="faking" label="fake screens" />
+        <SrcRef file="compiler/lower/src/lower_pipeline_maker.rs" line={21} symbol="fn pipeline_maker" label="every pipeline's shaders" />
         <SrcRef file={`${TESTS}/a-test-draws-into-a-canvas.kav`} label="canvas, tested" />
+        <SrcRef file={`${TESTS}/a-test-block-may-make-a-pipeline.kav`} label="a pipeline in a test, tested" />
       </div>
       <H2>Values that hold something open</H2>
       <P>
@@ -151,15 +158,6 @@ export const windowsInTestsDoc: LessonDoc = {
         <SrcRef file={SPEC} label="spec 11.2 · every function is tested" />
         <SrcRef file="compiler/interp/src/testing/values.rs" line={311} symbol="holds something open" />
       </div>
-    </>
-  ),
-  deeper: (
-    <>
-      <P>Not yet:</P>
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>Getters for a window&apos;s title and pointer shape, to check what a program set.</li>
-        <li>Shaders for a pipeline made only in a <C>test</C> block or a method. Make it in a function the test calls.</li>
-      </ul>
     </>
   ),
 };

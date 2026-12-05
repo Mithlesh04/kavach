@@ -112,6 +112,21 @@ export const secretParamsDoc: LessonDoc = {
         <li>A field that isn&apos;t <C>secret</C> can&apos;t take one, when the record is made or later.</li>
         <li>A lambda given to a method of a secret may use its secrets: in <C>{"cards.map(c => c.upper())"}</C> the result is secret anyway. A dot lambda is a lambda too: in <C>cards.map(.upper())</C> the value it takes is a secret.</li>
       </ul>
+      <H2>A copy made with with</H2>
+      <P>
+        A copy made with <Link href="/docs/types/records/updating-with-with/"><C>with</C></Link> follows the rule of the record made with
+        its type&apos;s name. <C>{"s with { key: key }"}</C> puts the secret in the <C>secret</C> field <C>key</C>, and
+        the copy isn&apos;t secret, as <C>Server(cert: c, key: key)</C> isn&apos;t. So it can be returned and printed:
+      </P>
+      <Ex name="agents/secret-with" />
+      <P>A field that isn&apos;t <C>secret</C> can&apos;t take one this way either:</P>
+      <Ex name="agents/secret-with-plain.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/08-capabilities-and-agents/07-secrets.md" line={29} label="spec 8.7 · parts" />
+        <SrcRef file="compiler/checker/src/secrets.rs" line={57} symbol="fn check_with_secret" label="where with is checked" />
+        <SrcRef file="tests/conformance/08-capabilities/with-puts-a-secret-in-a-secret-field.kav" label="secret field, tested" />
+        <SrcRef file="tests/conformance/08-capabilities/with-puts-no-secret-in-a-plain-field.kav" label="plain field, tested" />
+      </div>
       <P>
         Only what is computed counts. The condition of an <C>if</C>, or the value a <C>match</C> looks at,
         doesn&apos;t make the result secret, and <C>reveal</C> makes a value public where you choose:

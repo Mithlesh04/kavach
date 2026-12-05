@@ -230,7 +230,7 @@ export const ownOperatorsDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/decisions/0134-slicing-and-indexing.md" label="decision 0134" />
         <SrcRef file="stdlib/collections/collections.kav" line={78} symbol="type Part" />
-        <SrcRef file="compiler/checker/src/user_index.rs" line={147} symbol="fn own_index" />
+        <SrcRef file="compiler/checker/src/user_index.rs" line={197} symbol="fn own_index" />
         <SrcRef file={`${TESTS}/own-types-index-set-and-slice.kav`} label="index, set and slice, tested" />
         <SrcRef file={`${TESTS}/own-types-take-a-tuple-key.kav`} label="a tuple key, tested" />
         <SrcRef file={`${TESTS}/part-bounds-are-plain-numbers.kav`} label="bounds, tested" />

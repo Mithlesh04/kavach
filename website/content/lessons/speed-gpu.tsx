@@ -63,7 +63,7 @@ export const gpuDoc: LessonDoc = {
         <SrcRef file="runtime/native/src/rt_gpu.rs" line={204} symbol="with_kernel_bytes" />
         <SrcRef file="compiler/passes/src/gpu_stay.rs" line={77} symbol="set_by_gpu" />
         <SrcRef file="runtime/gpu/src/late.rs" line={61} symbol="finish" />
-        <SrcRef file="runtime/native/src/rt_gpu/kept.rs" line={19} symbol="KEEP" />
+        <SrcRef file="runtime/native/src/rt_gpu/kept.rs" line={31} symbol="struct Resident" label="lists kept on the GPU" />
         <SrcRef file="docs/decisions/0061-gpu-maps-dont-wait.md" label="decision 0061 · GPU maps don't wait" />
       </div>
       <H2>What runs where today</H2>
@@ -102,9 +102,10 @@ export const gpuDoc: LessonDoc = {
         as the program starts, so that time hides behind the program&apos;s first work.
       </P>
       <P>
-        Lists a <C>map</C> read or made stay in GPU memory for a while, so mapping one again copies nothing over. You
-        never see it: changing such a list copies it first, as changing any list held twice does. That is why the second
-        <C>map</C> below is so much faster than the first.
+        A list a <C>map</C> read or made stays in GPU memory while the program holds it, so mapping it again copies
+        nothing over. You never see it. Setting some of its items, <C>xs[i] = v</C> or <C>xs[a:b] = ys</C>, sends only
+        those items, and the CPU gets the list back once, at its first read after a GPU call changed it. That is why
+        the second <C>map</C> below is so much faster than the first.
       </P>
       <RaceChart suite="gpu" id="first" />
       <RaceChart suite="gpu" id="second" />
@@ -176,7 +177,7 @@ export const gpuFnDoc: LessonDoc = {
       <P>
         Some of <C>std.math</C> is for the CPU only, as the GPU&apos;s shading language has no such function:{" "}
         <C>log</C>, <C>log10</C>, <C>log1p</C>, <C>expm1</C>, <C>erf</C>, <C>erfc</C>, <C>gamma</C>, <C>lgamma</C>,{" "}
-        <C>cbrt</C>, <C>hypot</C>, <C>remainder</C>, <C>copysign</C> and <C>round(x, places)</C>. A <C>gpu fn</C> that
+        <C>cbrt</C>, <C>hypot</C>, <C>remainder</C>, <C>copysign</C>, <C>round(x, places)</C> and <C>round(x, even: true)</C>. A <C>gpu fn</C> that
         calls one is refused, and the message names it. Here <C>math.log2(x)</C> does the job:
       </P>
       <Ex name="gpu/cpu-only-math.fails" />

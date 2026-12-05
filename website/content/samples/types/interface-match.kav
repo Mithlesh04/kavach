@@ -1,0 +1,31 @@
+interface Shape {
+    fn name(self) -> String
+}
+
+type Circle: Shape {
+    radius: Float
+    fn name(self) -> String { "circle" }
+}
+
+type Square: Shape {
+    side: Float
+    fn name(self) -> String { "square" }
+}
+
+type Dot: Shape {
+    fn name(self) -> String { "dot" }
+}
+
+fn area(s: Shape) -> Float {
+    match s {
+        c: Circle => 3.14 * c.radius * c.radius,
+        q: Square => q.side * q.side,
+        _ => 0.0,                       // any other type that implements Shape
+    }
+}
+
+fn main() {
+    print(area(Circle(radius: 2.0)))
+    print(area(Square(side: 3.0)))
+    print(area(Dot()))
+}

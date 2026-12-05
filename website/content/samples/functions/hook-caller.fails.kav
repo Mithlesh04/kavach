@@ -1,0 +1,13 @@
+hook fn use_label(name: String) -> String {
+    `{name}#{site_id()}`
+}
+
+fn header() -> String {                 // calls a hook, so it is one
+    use_label("title")
+}
+
+fn main() {
+    for n in 0..2 {
+        print(`{n}: {header()}`)
+    }
+}

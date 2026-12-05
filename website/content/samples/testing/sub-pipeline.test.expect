@@ -1,0 +1,9 @@
+✓ test "a pipeline made in the test draws"
+1 passed, 0 failed
+seed 7
+✓ place  200 cases
+✓ green  200 cases
+2 functions   2 ✓   0 ✗   2 weakly tested
+weakly tested (no contract or example; only checked for panics):
+  pipeline.kav:12   place
+  pipeline.kav:16   green

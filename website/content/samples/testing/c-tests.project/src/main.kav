@@ -18,6 +18,17 @@ test "the table is saved" uses Fs with Fs = fake {
     try fs.write_text("erf.txt", `{error_function(1.0)}`)
 }
 
+test "the shop's mode is read" uses Env with Env = fake {
+    assert error_function(0.0) == 0.0
+    const mode = reveal(env("SHOP_MODE") catch _ => "not set")
+    print(`SHOP_MODE: {mode}`)
+}
+
+test "the real mode" uses Env {
+    assert error_function(0.0) == 0.0
+    const _mode = env("SHOP_MODE") catch _ => ""
+}
+
 fn main() {
     print(error_function(0.5))
 }

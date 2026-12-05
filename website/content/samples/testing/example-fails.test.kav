@@ -1,0 +1,10 @@
+/// Half of `n`, rounded down.
+fn half(n: Int) -> Int
+    example half(4) == 3
+{
+    n / 2
+}
+
+fn main() {
+    print(half(9))
+}

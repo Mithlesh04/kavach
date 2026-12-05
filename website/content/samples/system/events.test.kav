@@ -1,0 +1,26 @@
+use std.system
+
+/// What a change on the machine asks of a backup program.
+fn reaction(e: SystemEvent) -> String
+    example reaction(SystemEvent.OnBattery) == "pause the backup"
+{
+    match e {
+        SystemEvent.VolumeMounted(path) => `back up to {path}`,
+        SystemEvent.OnBattery => "pause the backup",
+        SystemEvent.PluggedIn => "go on",
+        _ => "nothing to do",
+    }
+}
+
+test "a pen drive starts a backup" uses System with System = fake(events: [SystemEvent.VolumeMounted(path: "/media/pen"), SystemEvent.OnBattery]) {
+    const (send, events) = Channel<SystemEvent>(capacity: 4)
+    spawn system.events(send)
+    let said: [String] = []
+    for e in events {
+        said.push(reaction(e))
+    }
+    assert said == ["back up to /media/pen", "pause the backup"]
+}
+
+fn main() {
+}

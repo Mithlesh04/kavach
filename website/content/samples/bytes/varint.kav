@@ -1,0 +1,9 @@
+fn main() {
+    const data = Bytes([150, 1, 8])
+    const first = data.read_varint(0) ?? (value: 0, next: 0)
+    print(first.value)                  // 150, written in 2 bytes
+    print(first.next)                   // where the next one starts
+    print(data.read_varint(first.next))
+    print(data.read_varint(3))          // no bytes are left
+    print(Bytes([128]).read_varint(0))  // it goes on past the end
+}

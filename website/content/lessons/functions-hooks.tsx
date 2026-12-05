@@ -9,7 +9,8 @@ import { WhatIsTested } from "./tested-table";
 //
 // Spec 3.11: `hook fn` marks a function whose call sites the compiler
 // numbers; site_id() gives the running call's id; a call that may not run
-// exactly once each time its code runs is a compile error.
+// exactly once each time its code runs is a compile error; a function
+// that calls a hook is a hook too.
 
 const SPEC = "docs/spec/03-functions.md";
 const TESTS = "tests/conformance/03-functions";
@@ -24,10 +25,15 @@ export const hooksDoc: LessonDoc = {
     <>
       <P>
         <C>hook</C> goes before <C>fn</C>. Inside a hook, <C>site_id()</C> gives the id of the place it was called
-        from, an <C>Int</C>. Here <C>header</C> calls the hook in two places, so they get two ids, and they get the
-        same two ids each time <C>header</C> runs:
+        from, an <C>Int</C>. Here <C>header</C> calls the hook in two places, so they get two ids. <C>header</C>{" "}
+        calls a hook, so it is a hook too: each place <C>main</C> calls it gets an id, and the two calls inside get
+        new ids for each one:
       </P>
       <Ex name="functions/hook" />
+      <P>
+        <C>3000010</C> is <C>3 * 1_000_003 + 1</C>: the first call of <C>header</C> is the third place a hook is
+        called, and <C>use_label(&quot;title&quot;)</C> the first. How the ids are made is below.
+      </P>
       <ul className={list}>
         <li><C>hook</C> comes after <C>pub</C>: <C>pub hook fn use_state&lt;T&gt;(first: T) -&gt; Shared&lt;T&gt;</C>. It is a keyword only before <C>fn</C>.</li>
         <li>Only a top-level function can be a hook, and <C>main</C> can&apos;t be one, as nothing in the program calls it.</li>
@@ -51,6 +57,36 @@ export const hooksDoc: LessonDoc = {
         <li>Allowed: an <C>if</C>&apos;s condition, a <C>match</C>&apos;s value and a <C>for</C>&apos;s list, as each runs once.</li>
       </ul>
       <Ex name="functions/hook-in-condition" />
+      <H2>Calls that may be skipped</H2>
+      <P>
+        A call can be skipped without an <C>if</C> too. So these are refused as well: a call after an early{" "}
+        <C>return</C>, <C>try</C> or <C>fail</C> in the same function, as each can leave before it; one on the right of{" "}
+        <C>and</C>, <C>or</C> or <C>??</C>, which runs only sometimes; and one inside a <C>catch</C> handler, which
+        runs only when the call fails:
+      </P>
+      <Ex name="functions/hook-after-return.fails" />
+      <P>Call the hook before the <C>return</C>, keep its value in a <C>const</C>, and use that where you need it.</P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="compiler/checker/src/hooks.rs" line={51} symbol="const RETURNED" label="the three places" />
+        <SrcRef file={`${TESTS}/a-hook-cant-be-called-after-an-early-return.kav`} label="after return, tested" />
+        <SrcRef file={`${TESTS}/a-hook-cant-be-called-on-the-right-of-and-or.kav`} label="and, or, ??, tested" />
+        <SrcRef file={`${TESTS}/a-hook-cant-be-called-in-a-catch-handler.kav`} label="catch, tested" />
+      </div>
+      <H2>A function that calls a hook is a hook</H2>
+      <P>
+        It needs no <C>hook</C> mark: calling a hook makes it one. So its own callers follow the same rules, and it
+        can&apos;t be called in a loop either:
+      </P>
+      <Ex name="functions/hook-caller.fails" />
+      <ul className={list}>
+        <li>Each place such a function is called gets an id, as a marked hook does, so the hooks it calls get other ids at each place. That is why <C>header</C> above gives new ids on each call.</li>
+        <li><C>main</C> isn&apos;t a hook, as nothing calls it. A method that calls a hook isn&apos;t one either, so it may still be called in a loop.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="compiler/checker/src/hooks.rs" line={117} symbol="fn find_hooks" label="which functions are hooks" />
+        <SrcRef file={`${TESTS}/a-function-that-calls-a-hook-is-a-hook.kav`} label="a caller is a hook, tested" />
+        <SrcRef file={`${TESTS}/a-hooks-caller-gets-an-id-at-each-place.kav`} label="an id at each place, tested" />
+      </div>
       <H2>A hook isn&apos;t a function value</H2>
       <P>A value could be called in a loop, so a hook can&apos;t become one, as a function with <C>inout</C> parameters can&apos;t:</P>
       <Ex name="functions/hook-value.fails" />
@@ -65,12 +101,10 @@ export const hooksDoc: LessonDoc = {
       </ul>
       <Ex name="functions/hook-in-hook" />
       <Note>
-        Not checked yet: a hook call that may be skipped without an <C>if</C> (after an early <C>return</C>, on the
-        right of <C>and</C>, <C>or</C> or <C>??</C>, or in a <C>catch</C> handler); and a function that isn&apos;t a hook,
-        calls one, and is itself called in a loop, which gives the hook the same id each round. An added hook call
-        changes the ids of the calls after it, so state kept by id doesn&apos;t reliably survive{" "}
-        <Link href="/docs/tools/the-kavach-command/watch-and-hot/">--hot</Link>. Hook methods and keyed hooks are
-        not part of this version.
+        Not checked yet: a hook call in the arguments of a <C>?.</C> call, which is skipped when the value is{" "}
+        <C>none</C>. An added hook call changes the ids of the calls after it, so state kept by id doesn&apos;t
+        reliably survive <Link href="/docs/tools/the-kavach-command/watch-and-hot/">--hot</Link>. Hook methods and
+        keyed hooks, for a hook called once per item, are not part of this version.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} line={304} label="spec 3.11 · hooks" />

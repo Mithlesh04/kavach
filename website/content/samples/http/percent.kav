@@ -1,0 +1,13 @@
+use std.http
+
+fn main() ! HttpError {
+    const word = "tea & café"
+    const q = http.percent_encode(word)
+    print(q)
+    print(`https://shop.example/search?q={q}`)
+    print(try http.percent_decode(q))
+    match http.percent_decode("100%") {
+        ok(t) => print(t),
+        err(e) => print(e),
+    }
+}

@@ -1,0 +1,15 @@
+hook fn use_label(name: String) -> String {
+    `{name}#{site_id()}`
+}
+
+fn render(name: String) -> String {
+    const title = use_label("title")    // fine: before any `return`
+    if name == "" {
+        return title
+    }
+    use_label(name)                     // may be skipped by the `return` above
+}
+
+fn main() {
+    print(render("shoes"))
+}

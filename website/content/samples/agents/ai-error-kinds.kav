@@ -4,6 +4,7 @@ fn advice(e: AiError) -> String {
         AiError.Overloaded(_) => "wait and try later",
         AiError.QuotaUsedUp(_) => "pay the bill",
         AiError.BadKey(_) => "check the key",
+        AiError.TooLong(_) => "send less text, or a model that reads more",
         AiError.Refused(reason: r) => `refused: {r ?? "no reason given"}`,
         AiError.CutOff(max_tokens: n) => `cut off at {n} tokens`,
         AiError.TimedOut(after: d) => `no answer after {d.ms} ms`,
@@ -16,6 +17,7 @@ fn main() {
     print(advice(AiError.RateLimited(message: "slow down")))
     print(advice(AiError.QuotaUsedUp(message: "no credit left")))
     print(advice(AiError.BadKey(message: "invalid x-api-key")))
+    print(advice(AiError.TooLong(message: "prompt is too long: 210000 tokens > 200000 maximum")))
     print(advice(AiError.Refused(reason: none)))
     print(advice(AiError.CutOff(max_tokens: 300)))
     print(advice(AiError.TimedOut(after: 30.seconds)))

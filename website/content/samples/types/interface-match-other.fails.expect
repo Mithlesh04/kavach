@@ -1,0 +1,1 @@
+error: `Point` doesn't implement `Shape`, so this arm never matches (spec 2.15)

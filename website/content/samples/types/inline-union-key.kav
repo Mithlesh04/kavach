@@ -1,0 +1,9 @@
+fn main() {
+    const ids: {String | Int: String} = {"a": "first", 2: "second"}
+    const k: String | Int = 2
+    print(ids[k] ?? "-")
+
+    const one: Int | Float = 1
+    const also_one: Int | Float = 1.0
+    print(Set.of(one, also_one, one).len())    // 1 and 1.0 are two keys
+}

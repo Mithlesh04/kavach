@@ -1,0 +1,8 @@
+use std.fs
+
+fn load(dir: String) -> String ! FsError uses Fs.read(dir) {
+    try fs.read_text(`{dir}/report.txt`)
+}
+
+fn main() {
+}

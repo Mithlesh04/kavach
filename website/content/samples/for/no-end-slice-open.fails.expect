@@ -1,0 +1,1 @@
+error: a slice of a range that never ends needs an end, as in `(1..infinity)[:n]`, since without one it would be an endless list (spec 1.8)

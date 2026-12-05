@@ -160,7 +160,7 @@ export const mathFunctionsDoc: LessonDoc = {
 };
 
 export const roundingDoc: LessonDoc = {
-  lead: "floor rounds down, ceil up, round to the nearest with halves away from zero, trunc toward zero, and round(x, places) to a number of digits.",
+  lead: "floor rounds down, ceil up, round to the nearest with halves away from zero, trunc toward zero, and round(x, places) to a number of digits. With even: true, a half goes to the even neighbour.",
   simple: <>Rounding turns a number with a fraction into a simpler one, like a shop rounding a price to the nearest rupee. You choose the direction: always down, always up, or to the nearest.</>,
   minutes: 3,
   body: (
@@ -176,6 +176,7 @@ export const roundingDoc: LessonDoc = {
           ["round(x)", "Round", "The nearest whole number; a half goes away from zero", "math.round(-2.5)"],
           ["trunc(x)", "Cut off", "x with its digits after the point dropped, toward zero", "math.trunc(-2.7)"],
           ["round(x, places)", "Round to places", "places digits after the point", "math.round(3.14159, 2)"],
+          ["round(x, even: true)", "Round halves to even", "The nearest whole number; a half goes to the even one", "math.round(-2.5, even: true)"],
           ["Int(x)", "To an Int", "A whole Int, the fraction cut off", "Int(-2.7)"],
         ]}
       />
@@ -193,13 +194,31 @@ export const roundingDoc: LessonDoc = {
         <li><C>2.675</C> is held as a little less, so it rounds to <C>2.67</C>.</li>
         <li>A <Link href="/docs/basics/data-types/decimal/">Decimal</Link> holds the amount as written, so <C>price.round(2)</C> is <C>2.68</C>. Use one for money.</li>
         <li><C>places</C> below 0 panics, as for a <C>Decimal</C>.</li>
-        <li>It is for the CPU only: a <C>gpu fn</C> can call <C>math.round(x)</C>, but not with <C>places</C>.</li>
+        <li>It is for the CPU only: a <C>gpu fn</C> can call <C>math.round(x)</C>, but not with <C>places</C> or <C>even:</C> (below).</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/14-standard-library/math-round-to-places.kav" label="tested" />
         <SrcRef file="tests/conformance/14-standard-library/math-round-to-negative-places-panics.kav" label="negative places, tested" />
         <SrcRef file="tests/conformance/14-standard-library/math-trunc-sign-and-copysign.kav" label="trunc, tested" />
         <SrcRef file="runtime/core/src/math/places.rs" line={16} symbol="round_to" label="places.rs" />
+      </div>
+      <H2>Halves to the even neighbour</H2>
+      <P>
+        <C>math.round(x, even: true)</C> rounds a half to the even neighbour instead, the bankers&apos; rule, as{" "}
+        <C>d.round_even(places)</C> rounds a <C>Decimal</C>. Over many numbers, halves then go up as often as down, so
+        a total doesn&apos;t drift. It takes <C>places</C> too:
+      </P>
+      <Ex name="math/round-even" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>even: false</C>, the default, rounds a half away from zero.</li>
+        <li>It too rounds the exact value the float holds, so only a half the float holds exactly is a tie: <C>0.125</C> is one, <C>2.675</C> isn&apos;t.</li>
+        <li>It is for the CPU only: a <C>gpu fn</C> that calls it is a compile error, as the GPU&apos;s language has no such function.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/05-math.md" line={11} label="spec 14.5 · round(x, even: true)" />
+        <SrcRef file="compiler/kir/src/rt_op/ops/text.ops" line={49} symbol="math.round" />
+        <SrcRef file="tests/conformance/14-standard-library/math-round-half-to-even.kav" label="tested" />
+        <SrcRef file="tests/conformance/15-gpu/gpu-fn-has-no-round-half-to-even.kav" label="not in a gpu fn, tested" />
       </div>
     </>
   ),

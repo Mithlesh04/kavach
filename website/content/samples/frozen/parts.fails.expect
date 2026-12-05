@@ -1,0 +1,1 @@
+error: `lines` is frozen, so it can't be changed with `push`: call `lines.unfreeze()` for a copy that can change (spec 2.20)

@@ -1,0 +1,5 @@
+fn main() {
+    let message = Bytes.of<UInt32>(0) + "hello".bytes()
+    message.write<UInt16>(8, 1)         // 2 bytes from 8: there are only 9
+    print(message)
+}

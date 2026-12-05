@@ -1,0 +1,11 @@
+fn main() {
+    unsafe {
+        const words: Ptr<UInt32> = alloc(2)
+        words[1] = 258
+        print((words + 1).read(0))          // + 1 counts one whole UInt32
+        print(words.offset(4).read(0))      // offset(4) counts 4 bytes: the same place
+        const bytes = words.cast<UInt8>()   // the same 8 bytes, one at a time
+        print(bytes[4])                     // 2: the low byte of 258
+        free(words)
+    }
+}

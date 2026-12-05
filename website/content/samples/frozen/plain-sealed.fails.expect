@@ -1,0 +1,1 @@
+error: expected `Frozen<[Int], Key>`, found `[Int]`: only `.freeze(key: …)` makes a sealed value (spec 2.20)

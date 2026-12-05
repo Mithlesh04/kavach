@@ -1,0 +1,9 @@
+use std.math
+
+fn main() {
+    print(math.round(2.5))                    // a half goes away from zero
+    print(math.round(2.5, even: true))        // a half goes to the even neighbour
+    print(math.round(3.5, even: true))
+    print(math.round(-2.5, even: true))
+    print(math.round(0.125, 2, even: true))   // to 2 places
+}

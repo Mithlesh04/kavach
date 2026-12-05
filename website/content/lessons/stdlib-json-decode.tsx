@@ -21,6 +21,13 @@ export const jsonDecodingDoc: LessonDoc = {
       <Ex name="json/decode-fields" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A missing field takes its default (<C>city</C>) or <C>none</C> if it is optional (<C>nickname</C>).</li>
+        <li>
+          A field set to <C>null</C> is not missing: only an optional field takes it, as <C>none</C>. In any other
+          field it is a problem, even one with a default. Only{" "}
+          <Link href="/docs/agents/ask/typed-answers/"><C>ask&lt;T&gt;</C></Link> reads <C>null</C> as missing, as
+          models write it for the fields they leave out.{" "}
+          <SrcRef file="tests/conformance/02-types/json-decode-refuses-null-in-a-field-with-a-default.kav" label="tested" />
+        </li>
         <li>A field your type doesn&apos;t have is refused too, so a misspelled or smuggled field is caught. See below for reading a service that may add fields.</li>
         <li>Decoding is strict about values: an integer field takes only a number written without a fraction or exponent that fits its type.</li>
         <li>A <C>BigInt</C> field takes a whole number of any size, a <C>Decimal</C> field any number exactly, and a <C>Float</C> field any number, as the nearest <C>Float</C>.</li>
@@ -53,6 +60,24 @@ export const jsonDecodingDoc: LessonDoc = {
         <li>An empty text is <C>none</C> for an optional field. A float takes <C>NaN</C>, <C>inf</C> and <C>-inf</C>, and a <C>Float32</C> keeps its own digits.</li>
         <li><C>std.table</C> reads and writes every CSV row this way.</li>
       </ul>
+      <H2>Fields read from Json values</H2>
+      <P>
+        A database row gives each column as a value, not as text. <C>json.decode_fields&lt;T&gt;(names, values)</C>{" "}
+        makes a record from them, with no object to build first: field <C>names[i]</C> is read from{" "}
+        <C>values[i]</C>, as <C>json.decode_value&lt;T&gt;</C> reads an object with those fields:
+      </P>
+      <Ex name="json/decode-from-values" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Defaults, problems, invariants and <C>unknown:</C> work as in <C>decode_value</C>: <C>note</C> takes its default here.</li>
+        <li>A name given twice is a problem at that name, and nothing more is read, as a key given twice in JSON text is an error.</li>
+        <li><C>names</C> and <C>values</C> must be lists of the same length. Two lengths are a bug in the program, so they panic.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/json/json.kav" line={211} symbol="fn decode_fields" label="json.decode_fields, in std.json" />
+        <SrcRef file="tests/conformance/02-types/json-decode-fields-reads-each-value-as-decode-value-does.kav" label="tested" />
+        <SrcRef file="tests/conformance/02-types/json-decode-fields-refuses-a-name-given-twice.kav" label="a name twice, tested" />
+        <SrcRef file="tests/conformance/02-types/json-decode-fields-of-lists-of-different-lengths-panics.kav" label="two lengths, tested" />
+      </div>
       <H2>Invariants are checked too</H2>
       <P>
         A decoded value is checked against its type&apos;s <C>invariant</C>s, as any value is when it is made. Text

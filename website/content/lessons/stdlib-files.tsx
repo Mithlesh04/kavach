@@ -244,12 +244,33 @@ export const foldersDoc: LessonDoc = {
         <SrcRef file="tests/conformance/14-standard-library/fs-info-and-permissions.kav" label="tested" />
         <SrcRef file="tests/conformance/08-capabilities/rename-and-copy-stay-inside-the-folder.kav" label="both paths inside the folder, tested" />
       </div>
+      <H2>Copying a whole folder</H2>
+      <P>
+        <C>fs.copy_all(from, to)</C> copies a folder with its files and folders, and theirs. Here <C>backup/site</C>{" "}
+        already holds a file, and keeps it:
+      </P>
+      <Ex name="files/copy-all" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>to</C> and the folders missing under it are made. A file already at a path the copy writes is replaced; everything else in <C>to</C> is kept, so the two folders are merged.</li>
+        <li>Each file keeps its permissions, as with <C>fs.copy</C>. Of a file, <C>copy_all</C> copies just that file.</li>
+        <li>A link is copied as a link that points where the first one points, never followed. Windows makes one only as <C>fs.symlink</C> does, so elsewhere the copy fails with <C>Denied</C>.</li>
+        <li>A <C>to</C> inside <C>from</C> fails before anything is copied, as the last line shows: that copy would never end.</li>
+        <li>A copy that fails partway, as on a full disk, leaves what it copied so far. It needs <C>Fs.write</C>, and under <C>{'uses Fs("folder")'}</C> both paths must be inside the folder.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/03-fs.md" line={239} label="spec 14.3 · copying a folder" />
+        <SrcRef file="compiler/kir/src/rt_op/ops/system.ops" line={409} symbol="fs.copy_all" />
+        <SrcRef file="runtime/core/src/copy_all.rs" line={18} symbol="pub fn copy_all" />
+        <SrcRef file="tests/conformance/14-standard-library/fs-copy-all-merges-a-folder-into-its-target.kav" label="merged, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/fs-copy-all-copies-links-as-links.kav" label="links, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/fs-copy-all-refuses-a-copy-into-itself.kav" label="into itself, tested" />
+      </div>
     </>
   ),
 };
 
 export const fileInfoDoc: LessonDoc = {
-  lead: "fs.info gives a file's kind, size, time of change and permissions; fs.set_read_only and fs.set_permissions change them.",
+  lead: "fs.info gives a file's kind, size, time of change, permissions and owner; fs.set_read_only, fs.set_permissions and fs.set_owner change them.",
   simple: <>Every file has a label: is it a file or a folder, how big it is, when it last changed, and who may change it. <C>fs.info</C> reads the label, and two functions change who may write the file.</>,
   minutes: 3,
   before: ["standard-library/files"],
@@ -266,6 +287,27 @@ export const fileInfoDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/03-fs.md" label="spec 14.3 · file details and permissions" />
         <SrcRef file="tests/conformance/14-standard-library/fs-info-and-permissions.kav" label="tested" />
+      </div>
+      <H2>Owner and group</H2>
+      <P>
+        <C>owner</C> and <C>group</C> are Unix&apos;s ids for who owns the file, as <C>ls -n</C> shows them.{" "}
+        <C>fs.set_owner(path, owner:, group:)</C> changes them; one left out is kept. It changes who owns a real file,
+        so this is the spec&apos;s code, shown and not run:
+      </P>
+      <SpecCode file="14-standard-library/03-fs.md" number="14.3" text={"fs.set_owner("} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The system decides who may: only an administrator (<C>root</C>) gives a file to another user, and an owner may give their file to a group they are in. A refusal is <C>Denied</C>.</li>
+        <li>An id below 0 or above 4294967295 fails with <C>Failed</C>. Like <C>set_permissions</C>, it changes what a link points to, and it needs <C>Fs.write</C>.</li>
+        <li><strong className="text-ink">On Windows,</strong> owners aren&apos;t Unix ids, so <C>owner</C> and <C>group</C> are <C>none</C>. <C>set_owner</C> with neither id does nothing; with one, it fails with <C>Failed</C>.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/03-fs.md" line={78} label="spec 14.3 · owners and groups" />
+        <SrcRef file="stdlib/fs/fs.kav" line={30} symbol="pub owner" />
+        <SrcRef file="stdlib/fs/fs.kav" line={54} symbol="pub fn set_owner" />
+        <SrcRef file="runtime/core/src/file_info.rs" line={119} symbol="pub fn set_owner" label="the system call" />
+        <SrcRef file="tests/conformance/14-standard-library/fs-set-owner-keeps-what-is-left-out.kav" label="left out, kept, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/fs-set-owner-refuses-ids-below-zero.kav" label="ids below 0, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/fs-set-owner-needs-fs-write.kav" label="Fs.write, tested" />
       </div>
     </>
   ),

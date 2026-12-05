@@ -64,6 +64,18 @@ export const recordDoc: LessonDoc = {
         <li>The journal is written as the program runs, so a run that panics or is stopped still leaves what it asked until then.</li>
         <li>It is the journal of <Link href="/docs/agents/durable-agents/">durable agents</Link> made general: there, one handler&apos;s calls; here, every answer of a whole run.</li>
       </ul>
+      <H2>Secrets stay out</H2>
+      <P>
+        A journal holds the values the program read, except <Link href="/docs/agents/secrets/">secrets</Link>. An
+        environment variable&apos;s value is a secret, so it is never written. Its line says only that the answer was
+        a secret, so the order of the answers stays:
+      </P>
+      <SpecCode file={FILE} number="10.18" text={'"secret":true'} name="run.journal" lang="text" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>That a variable is not set is written, <C>null</C>, as that is not the secret.</li>
+        <li>A replay that reaches a secret stops at the line that asked, as a replay that differs does. Run the program without <C>--replay</C> instead.</li>
+        <li>A file&apos;s contents are not a secret: the journal holds every file the program read, whole. Keep a journal as carefully as those files.</li>
+      </ul>
       <H2>A replay that differs stops</H2>
       <P>
         Each question takes the journal&apos;s next answer, and the journal is never guessed at. A program that asks
@@ -85,11 +97,12 @@ export const recordDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 10.18 · recording and replaying" />
         <SrcRef file="docs/decisions/0173-record-and-replay.md" label="decision 0173" />
-        <SrcRef file="runtime/core/src/journal/run.rs" line={127} symbol="pub fn answer" label="each answer, recorded or replayed" />
+        <SrcRef file="runtime/core/src/journal/run.rs" line={130} symbol="pub fn answer" label="each answer, recorded or replayed" />
         <SrcRef file="compiler/interp/src/recorded.rs" line={166} symbol="fn recorded_fs" label="file reads" />
         <SrcRef file="tools/cli/tests/record_replay.rs" line={53} symbol="a_replay_prints_what_the_recorded_run_printed" label="replay, tested" />
-        <SrcRef file="tools/cli/tests/record_replay.rs" line={85} symbol="a_replay_stops_where_the_program_asks_something_else" label="a replay that differs, tested" />
-        <SrcRef file="tools/cli/tests/record_replay.rs" line={122} symbol="record_and_replay_are_for_one_interpreted_run" label="one interpreted run, tested" />
+        <SrcRef file="tools/cli/tests/record_replay.rs" line={87} symbol="a_secret_stays_out_of_the_journal" label="secrets stay out, tested" />
+        <SrcRef file="tools/cli/tests/record_replay.rs" line={111} symbol="a_replay_stops_where_the_program_asks_something_else" label="a replay that differs, tested" />
+        <SrcRef file="tools/cli/tests/record_replay.rs" line={148} symbol="record_and_replay_are_for_one_interpreted_run" label="one interpreted run, tested" />
       </div>
     </>
   ),

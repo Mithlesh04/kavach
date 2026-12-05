@@ -1,0 +1,14 @@
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    const order = Order(id: 7, lines: ["tea"]).freeze()
+    const id: Int = order.id            // an Int can't change in place
+    print(id + 1)
+    let mine = order.lines.unfreeze()   // a plain [String]
+    mine.push("cake")
+    print(mine)
+    print(order.lines)
+}

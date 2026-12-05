@@ -1,0 +1,16 @@
+use std.time
+
+fn main() ! Error {
+    const mail = "ddd, D MMM YYYY HH:mm:ss ZZ"
+    const sent = 1_793_783_130_000
+    const india = try time.zone("Asia/Kolkata")
+    const berlin = try time.zone("Europe/Berlin")
+    print(india.format(sent, mail))
+    print(berlin.format(sent, mail))
+    print(try time.parse_moment("Wed, 4 Nov 2026 14:35:30 +0530", mail) == sent)
+    const wrong = time.parse_moment("Wed, 4 Nov 2026 14:35:30 IST", mail) catch e => {
+        print(e)
+        0
+    }
+    print(wrong)
+}

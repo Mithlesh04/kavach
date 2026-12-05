@@ -1,0 +1,4 @@
+tea%20%26%20caf%C3%A9
+https://shop.example/search?q=tea%20%26%20caf%C3%A9
+tea & café
+BadUrl(url: "100%")

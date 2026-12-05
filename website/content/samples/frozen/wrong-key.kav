@@ -1,0 +1,13 @@
+type Key {
+    n: Int
+}
+
+fn main() ! Error {
+    const s = [1, 2].freeze(key: Key(n: 1))
+    print(try s.unfreeze(key: Key(n: 1)))
+    const opened = s.unfreeze(key: Key(n: 2)) catch e => {
+        print(e)
+        []
+    }
+    print(opened)
+}

@@ -99,6 +99,7 @@ export const aliases: Record<string, string> = {
   "errors/contracts": "precondition postcondition assert invariant require ensure design by contract validation",
   "agents/capabilities":
     "permissions sandbox security effects side effects io filesystem network isolation least privilege supply chain",
+  "agents/capabilities/narrower-network-access": "allowlist egress firewall host port network policy exfiltration ssrf",
   "types/records": "struct class object union enum variant pattern matching match switch case tagged immutable update copy",
   "concurrency/tasks": "thread async await spawn join future promise goroutine background parallel",
   "concurrency/timeouts-and-cancellation": "cancel abort kill stop thread interrupt cancellation token abortcontroller context cancel deadline time limit stuck task infinite loop hang watchdog",

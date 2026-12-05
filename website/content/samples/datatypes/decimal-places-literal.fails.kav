@@ -1,0 +1,4 @@
+fn main() {
+    const fee: Decimal<digits: 10, places: 2> = 1.234
+    print(fee)
+}

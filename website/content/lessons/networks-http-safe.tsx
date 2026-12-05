@@ -35,6 +35,26 @@ export const httpSafeDoc: LessonDoc = {
       </ul>
       <P>The path and its <C>?query</C> are sent as written, with a space and characters past ASCII percent-encoded. The <C>#fragment</C> is not sent:</P>
       <Ex name="http/path-encoded" />
+      <H2>Putting text into a URL</H2>
+      <P>
+        Text put into a URL, such as a search word or a name with a <C>/</C> or a <C>&amp;</C>, is encoded first with{" "}
+        <C>http.percent_encode(text)</C>. Every byte of its UTF-8 but the unreserved characters (ASCII letters,
+        digits, <C>-</C>, <C>.</C>, <C>_</C>, <C>~</C>) becomes <C>%XX</C>, in capitals, so <C>&amp;</C>,{" "}
+        <C>=</C>, <C>/</C>, <C>?</C>, <C>+</C>, <C>%</C> and a space can&apos;t change what the URL means.{" "}
+        <C>http.percent_decode(text)</C> turns each <C>%XX</C> back:
+      </P>
+      <Ex name="http/percent" />
+      <ul className={list}>
+        <li>Decoding takes <C>%xx</C> in capitals or not. A <C>+</C> stays a <C>+</C>: a form&apos;s <C>+</C> for a space is the form&apos;s own rule.</li>
+        <li>A <C>%</C> without two hexadecimal digits after it, or bytes that aren&apos;t UTF-8, fail with <C>BadUrl</C>.</li>
+        <li>Both are written in Kavach, in <C>std.http</C>.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/http/http.kav" line={272} symbol="pub fn percent_encode" />
+        <SrcRef file="stdlib/http/http.kav" line={294} symbol="pub fn percent_decode" />
+        <SrcRef file={`${TESTS}/http-percent-encode-keeps-only-unreserved-characters.kav`} label="encode, tested" />
+        <SrcRef file={`${TESTS}/http-percent-decode-refuses-a-bad-escape.kav`} label="a bad escape, tested" />
+      </div>
       <H2>What a request may hold</H2>
       <P>
         A method must be an HTTP token: one or more ASCII letters, digits and{" "}

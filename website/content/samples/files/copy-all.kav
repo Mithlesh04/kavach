@@ -1,0 +1,17 @@
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    try fs.create_dir("site/css")
+    try fs.write_text("site/index.html", "<h1>Hi</h1>")
+    try fs.write_text("site/css/main.css", "h1 { color: navy }")
+    try fs.create_dir("backup/site")
+    try fs.write_text("backup/site/notes.txt", "kept")
+
+    try fs.copy_all("site", "backup/site")
+    print(try fs.list("backup/site"))         // merged: notes.txt is kept
+    print(try fs.read_text("backup/site/css/main.css"))
+
+    fs.copy_all("site", "site/old") catch e => print(`{e}`)
+    try fs.remove_all("site")
+    try fs.remove_all("backup")
+}

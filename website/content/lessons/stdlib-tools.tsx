@@ -43,6 +43,23 @@ export const colorsDoc: LessonDoc = {
       <Ex name="term/colors" />
       <ModuleTable file="13-term.md" number="14.13" first="Function" heading="" />
       <P>In <C>term.red(&quot;a&quot; + term.green(&quot;b&quot;) + &quot;c&quot;)</C>, <C>c</C> is red again: each function resets only its own style.</P>
+      <H2>Any color, and backgrounds</H2>
+      <P>
+        <C>term.style(s, fg:, bg:)</C> takes a <C>Color</C> for the text, the background, or both: <C>Black</C>,{" "}
+        <C>Red</C>, <C>Green</C>, <C>Yellow</C>, <C>Blue</C>, <C>Magenta</C>, <C>Cyan</C>, <C>White</C> or <C>Gray</C>.
+        Background colors come only from <C>style</C>. Through a pipe, as here, it too gives the text unchanged:
+      </P>
+      <Ex name="term/style" />
+      <P>
+        Old Windows consoles show colors too: <C>kavach</C> and every program it builds turn on the console&apos;s
+        virtual terminal mode when they start. Where the console can&apos;t (its legacy mode), colors are off.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/term/term.kav" line={99} symbol="pub type Color" />
+        <SrcRef file="stdlib/term/term.kav" line={138} symbol="pub fn style" />
+        <SrcRef file="runtime/native/src/rt_console.rs" line={34} symbol="fn turn_on" label="virtual terminal mode" />
+        <SrcRef file="tests/conformance/14-standard-library/term-style-is-plain-when-not-a-terminal.kav" label="tested" />
+      </div>
     </>
   ),
 };
@@ -328,9 +345,26 @@ export const clipboardDoc: LessonDoc = {
       <ModuleTable file="17-clipboard.md" number="14.17" first="Function" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>ClipboardError</C> is <C>Empty</C>, or <C>Unavailable(reason)</C> on a machine with no clipboard: a server, a container, a terminal with no desktop.</li>
-        <li>On Linux with X11, text a program writes stays on the clipboard only while the program runs; a clipboard manager, which most desktops have, keeps it after.</li>
-        <li>Text only, for now: images and other kinds of content are an open question.</li>
+        <li>On Linux with X11, text or a picture a program writes stays on the clipboard only while the program runs; a clipboard manager, which most desktops have, keeps it after.</li>
+        <li>Text and pictures, for now: other kinds of content, such as HTML or files, are an open question.</li>
       </ul>
+      <H2>Pictures</H2>
+      <P>
+        <C>clipboard.read_image()</C> gives the clipboard&apos;s picture as a{" "}
+        <Link href="/docs/standard-library/images/">std.image</Link> <C>Image</C>, or <C>none</C> when it holds no
+        picture, and <C>clipboard.write_image(img)</C> puts one there. The clipboard holds one thing at a time:
+        writing a picture replaces the text, and writing text replaces the picture.
+      </P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A picture&apos;s pixels are four <C>UInt8</C>s each, red, green, blue and opacity, row by row from the top, as everywhere in <C>std.image</C>.</li>
+        <li>The system&apos;s own format, PNG, BMP or TIFF, is converted on the way in and out.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/decisions/0176-clipboard-images.md" label="decision 0176" />
+        <SrcRef file="stdlib/clipboard/clipboard.kav" line={17} symbol="pub fn read_image" />
+        <SrcRef file="stdlib/clipboard/clipboard.kav" line={27} symbol="pub fn write_image" />
+        <SrcRef file="runtime/core/src/clipboard.rs" line={72} symbol="pub fn read_image" label="the system clipboard" />
+      </div>
       <H2>It needs Clipboard</H2>
       <P>A function that reads or writes the clipboard says so in its <C>uses</C>, or it doesn&apos;t compile:</P>
       <Ex name="clipboard/needs.fails" />
@@ -340,6 +374,8 @@ export const clipboardDoc: LessonDoc = {
         changes the real one:
       </P>
       <Ex name="clipboard/copy.test" />
+      <P>The fake holds a picture as the real one does:</P>
+      <Ex name="clipboard/picture.test" />
     </>
   ),
 };

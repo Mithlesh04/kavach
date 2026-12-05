@@ -1,0 +1,12 @@
+use std.log
+
+type Retrying: LogEvent {
+    attempt: Int
+}
+
+fn main() {
+    const retries = log.sample<Retrying>(every: 3)
+    for attempt in 1..=7 {
+        retries.warn(Retrying(attempt: attempt))
+    }
+}

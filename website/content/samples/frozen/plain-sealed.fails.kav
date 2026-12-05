@@ -1,0 +1,8 @@
+type Key {
+    n: Int
+}
+
+fn main() {
+    const s: Frozen<[Int], Key> = [3, 4]
+    print(s)
+}

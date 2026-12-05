@@ -115,6 +115,24 @@ export const typedAnswersDoc: LessonDoc = {
         The model can&apos;t answer with a fourth team, because that answer wouldn&apos;t be a <C>Triage</C>.
       </P>
       <Note>The answers in a dry run are made up from the type, not real judgements: that is why this one sends a billing question to the help desk.</Note>
+      <H2>A field the answer leaves out</H2>
+      <P>
+        A field with a default, or an optional one, may be left out of the answer. A field set to <C>null</C> counts
+        as left out too: it takes its default, or <C>none</C>. In structured-output mode some providers write{" "}
+        <C>null</C> for every field the model leaves out, so this keeps such an answer valid:
+      </P>
+      <Ex name="agents/ask-null.shown" />
+      <P>
+        Only <C>ask</C> reads <C>null</C> this way. <Link href="/docs/standard-library/json/decoding-into-a-type/"><C>json.decode</C></Link>{" "}
+        still refuses <C>null</C> in a field that isn&apos;t optional, even one with a default. This sample is only
+        checked, not run, as it would call a real model.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" line={19} label="spec 8.4 · null in an answer" />
+        <SrcRef file="runtime/net/src/ai.rs" line={306} symbol="fn without_nulls" label="where null is taken out" />
+        <SrcRef file="runtime/net/src/ai/tests.rs" line={203} symbol="a_field_set_to_null_in_an_answer_is_missing" label="null is missing, tested" />
+        <SrcRef file="tests/conformance/02-types/json-decode-refuses-null-in-a-field-with-a-default.kav" label="json.decode refuses it, tested" />
+      </div>
     </>
   ),
 };
@@ -165,6 +183,12 @@ export const aiFailsDoc: LessonDoc = {
         out&quot; is <C>QuotaUsedUp</C>, not <C>RateLimited</C>. How a provider reads them:{" "}
         <Link href="/docs/agents/ask/providers/">Providers</Link>.
       </P>
+      <P>
+        <C>TooLong</C> is a prompt, with the room asked for the answer, past what the model can read at once. Every
+        provider says it with a 400 and words of its own, which its provider reads as <C>TooLong</C>. None gives the
+        model&apos;s limit as a field, so <C>TooLong</C> holds the message alone. To know before sending, count the
+        prompt with <Link href="/docs/agents/ask/counting-tokens/">ai.count</Link>.
+      </P>
       <H2>Sent again, by kind</H2>
       <P>
         A call turned away as rate limited or overloaded, one the network drops, or one that takes longer than its{" "}
@@ -176,7 +200,7 @@ export const aiFailsDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Each wait is a random time between half and all of that, so calls turned away together don&apos;t all come back together.</li>
         <li>When the provider says how long to wait (Anthropic&apos;s <C>retry-after</C> header), the wait is at least that long, but never longer than the <C>Model</C>&apos;s <C>timeout</C>.</li>
-        <li>What is sent again depends on the kind, not on the status alone. <C>QuotaUsedUp</C>, <C>BadKey</C>, <C>NotFound</C>, <C>BadRequest</C>, <C>Refused</C> and <C>CutOff</C> are never sent again: waiting can&apos;t change them.</li>
+        <li>What is sent again depends on the kind, not on the status alone. <C>QuotaUsedUp</C>, <C>BadKey</C>, <C>NotFound</C>, <C>BadRequest</C>, <C>TooLong</C>, <C>Refused</C> and <C>CutOff</C> are never sent again: waiting can&apos;t change them.</li>
         <li>
           A reply is read to at most 32 MB, so a broken or hostile endpoint can&apos;t fill the memory. A larger one
           fails with <C>Failed(status: 0, …)</C>, whose message names the limit, and is not sent again. A Google token
@@ -200,10 +224,10 @@ export const aiFailsDoc: LessonDoc = {
         <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" label="spec 8.4 · ask<T>" />
         <SrcRef file="docs/decisions/0140-ai-providers.md" label="decision 0140" />
         <SrcRef file="tests/conformance/08-capabilities/ai-errors-tell-troubles-apart.kav" label="test: errors told apart" />
-        <SrcRef file="runtime/net/src/ai/tests.rs" line={176} symbol="a_rate_limited_call_waits_as_the_provider_asks_then_goes_again" label="test: retry-after is honoured" />
-        <SrcRef file="runtime/net/src/ai/tests.rs" line={186} symbol="a_quota_used_up_is_never_sent_again" label="test: a used-up quota isn't sent again" />
+        <SrcRef file="runtime/net/src/ai/tests.rs" line={218} symbol="a_rate_limited_call_waits_as_the_provider_asks_then_goes_again" label="test: retry-after is honoured" />
+        <SrcRef file="runtime/net/src/ai/tests.rs" line={228} symbol="a_quota_used_up_is_never_sent_again" label="test: a used-up quota isn't sent again" />
         <SrcRef file="runtime/net/src/ai/gate.rs" label="the gate" />
-        <SrcRef file="runtime/net/src/ai/tests.rs" line={300} symbol="each_provider_and_key_has_its_own_gate" label="test: a gate for each provider and key" />
+        <SrcRef file="runtime/net/src/ai/tests.rs" line={352} symbol="each_provider_and_key_has_its_own_gate" label="test: a gate for each provider and key" />
         <SrcRef file="tools/cli/tests/ai_crowd.rs" line={107} symbol="forty_asks_at_once_all_get_through_a_provider_that_takes_four" label="test: 40 asks, a provider that takes 4" />
       </div>
     </>
@@ -327,6 +351,13 @@ export const modelDoc: LessonDoc = {
           <C>KAVACH_AI_URL</C>&apos;s own path: with <C>KAVACH_AI_URL=http://127.0.0.1:5/proxy</C>, Anthropic&apos;s{" "}
           <C>https://api.anthropic.com/v1/messages</C> goes to <C>http://127.0.0.1:5/proxy/v1/messages</C>.
         </li>
+        <li>
+          Under <Link href="/docs/errors/testing/"><C>kavach test</C></Link>, <C>KAVACH_AI_URL</C> moves the calls of a{" "}
+          <C>Model</C> with an <C>api_url</C> too, so a test can send them to a fake server on a port picked when it
+          runs. <C>kavach run</C> keeps them at their <C>api_url</C>: a proxy set for the whole program doesn&apos;t
+          move a model the code sent somewhere on purpose.{" "}
+          <SrcRef file="tools/cli/tests/ai_providers.rs" line={366} symbol="kavach_ai_url_moves_a_model_with_its_own_address_only_under_kavach_test" label="tested" />
+        </li>
         <li>An answer cut off at <C>max_tokens</C> fails with <C>CutOff</C>, without asking again.</li>
       </ul>
       <H2>In the audit log</H2>
@@ -340,8 +371,8 @@ export const modelDoc: LessonDoc = {
         <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" label="spec 8.4 · ask<T>" />
         <SrcRef file="docs/decisions/0056-the-model-is-chosen-in-code.md" label="decision 0056" />
         <SrcRef file="runtime/net/src/ai.rs" line={157} label="where the key is read" />
-        <SrcRef file="runtime/net/src/ai/tests.rs" line={148} symbol="the_key_goes_where_the_provider_says_and_the_answer_is_read" label="a key in .env, tested" />
-        <SrcRef file="runtime/net/src/ai/tests.rs" line={265} symbol="kavach_ai_url_keeps_the_providers_path" label="KAVACH_AI_URL keeps the path, tested" />
+        <SrcRef file="runtime/net/src/ai/tests.rs" line={175} symbol="the_key_goes_where_the_provider_says_and_the_answer_is_read" label="a key in .env, tested" />
+        <SrcRef file="runtime/net/src/ai/tests.rs" line={317} symbol="kavach_ai_url_keeps_the_providers_path" label="KAVACH_AI_URL keeps the path, tested" />
       </div>
     </>
   ),

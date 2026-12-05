@@ -1,0 +1,19 @@
+use std.json
+
+type Row {
+    id: Int
+    name: String
+    note: String = "-"
+}
+
+fn main() ! JsonError {
+    // A database row: each column's name, and its value as Json.
+    const names = ["id", "name"]
+    const values = [json.of(7), json.of("pen")]
+    print(try json.decode_fields<Row>(names, values))
+    const bad = json.decode_fields<Row>(["id", "id"], [json.of(1), json.of(2)]) catch e => {
+        print(e)
+        return
+    }
+    print(bad)
+}

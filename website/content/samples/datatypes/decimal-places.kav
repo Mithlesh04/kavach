@@ -1,0 +1,13 @@
+fn main() {
+    const price: Decimal<digits: 10, places: 2> = 19.99
+    const tax = price * 0.18          // 3.5982, rounded to 2 places
+    print(tax)
+    print(price + tax)
+    let total: Decimal<digits: 10, places: 2> = 0
+    for _ in 0..3 {
+        total += price
+    }
+    print(total)
+    const small: Decimal<digits: 10, places: 2> = 1.5
+    print(small)                      // keeps the places it has
+}

@@ -1,0 +1,3 @@
+["css", "index.html", "notes.txt"]
+h1 { color: navy }
+Failed(path: "site", reason: "the copy would be inside the folder it copies")

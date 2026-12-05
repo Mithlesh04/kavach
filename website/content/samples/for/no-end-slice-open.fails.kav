@@ -1,0 +1,4 @@
+fn main() {
+    const rest = (1..infinity)[3:]
+    print(rest)
+}

@@ -1,0 +1,16 @@
+use std.net
+
+fn open(address: String) -> String ! NetError uses Net {
+    const conn = try net.connect(address)
+    conn.close()
+    "connected"
+}
+
+fn reach(address: String) -> String uses Net(host: "api.shop.example", port: 443) {
+    open(address) catch e => `refused: {e}`
+}
+
+fn main() {
+    print(reach("files.shop.example:443"))   // another host
+    print(reach("api.shop.example:80"))      // another port
+}

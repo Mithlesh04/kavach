@@ -1,0 +1,31 @@
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn green(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (0.0, 1.0, 0.0, 1.0)
+}
+
+test "a pipeline made in the test draws" uses Window {
+    const canvas = gpu.canvas(1, 1) catch _ => return   // no GPU: nothing to check
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    const corners = [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+    frame.draw(gpu.pipeline(place, green), corners)
+    frame.show()
+    assert canvas.pixels() == [0, 255, 0, 255]
+}
+
+fn main() {
+}

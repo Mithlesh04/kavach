@@ -138,6 +138,23 @@ export const forRangeDoc: LessonDoc = {
         same numbers.
       </P>
       <SrcRef file="tests/conformance/02-types/ranges-have-list-methods.kav" label="range methods, tested" />
+      <H2>A range is a value</H2>
+      <P>
+        A variable, a list or a lambda&apos;s parameter can hold a range. A <C>for</C> and the methods read it as they
+        read <C>a..b</C> written in place:
+      </P>
+      <Ex name="for/range-value" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A range prints its start and its end left out, so <C>1..=3</C> prints <C>1..4</C>.</li>
+        <li>Two ranges are equal when their starts are equal and their ends, counted as left out, are equal: <C>0..=1 == 0..2</C> is <C>true</C>.</li>
+        <li>Its type has no name to write yet, so a function&apos;s parameter or a record&apos;s field can&apos;t be a range.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/02-types/02-collections.md" label="spec 2.2 · a range is a value" />
+        <SrcRef file="tests/conformance/02-types/a-range-in-a-variable-reads-as-its-numbers.kav" label="held in a value, tested" />
+        <SrcRef file="tests/conformance/02-types/a-range-prints-its-end-left-out.kav" label="printing, tested" />
+        <SrcRef file="tests/conformance/02-types/ranges-are-equal-by-start-and-end-left-out.kav" label="equality, tested" />
+      </div>
       <H2>Counting with no end</H2>
       <P>
         <C>1..infinity</C> counts 1, 2, 3, … until something leaves the loop: <C>break</C>, <C>return</C> or{" "}
@@ -156,9 +173,21 @@ export const forRangeDoc: LessonDoc = {
         never ends:
       </P>
       <Ex name="for/no-end-only-for.fails" />
+      <P>
+        A slice with an end is the one other use: <C>(a..infinity)[k:n]</C> is the list of the numbers at positions{" "}
+        <C>k</C> up to <C>n</C>, as if the range were the list <C>[a, a + 1, …]</C>, and no endless list is made:
+      </P>
+      <Ex name="for/no-end-slice" />
+      <P>
+        The slice counts from the start, as there is no end to count from. So a slice without an end, <C>#k</C>, a
+        written negative number and a negative step are compile errors:
+      </P>
+      <Ex name="for/no-end-slice-open.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/04-control-flow.md" label="spec 4.4 · counting with no end" />
         <SrcRef file="tests/conformance/01-basics/a-range-that-never-ends-is-not-a-list.kav" label="only a for, tested" />
+        <SrcRef file="tests/conformance/01-basics/a-slice-of-a-range-that-never-ends-is-a-list.kav" label="a slice, tested" />
+        <SrcRef file="tests/conformance/01-basics/a-slice-of-a-range-that-never-ends-needs-an-end.kav" label="needs an end, tested" />
         <SrcRef file="tests/conformance/04-control-flow/an-endless-for-runs-on-one-core.kav" label="one core, tested" />
         <SrcRef file="tests/conformance/04-control-flow/counting-past-the-largest-int-panics.kav" label="past the largest Int, tested" />
       </div>

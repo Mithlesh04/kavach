@@ -1,0 +1,2 @@
+Row(id: 7, name: "pen", note: "-")
+Invalid(problems: [JsonProblem(path: "id", expected: "one value for this field")])

@@ -263,6 +263,22 @@ export const interfaceValuesDoc: LessonDoc = {
       </P>
       <Ex name="types/is-interface" />
       <SrcRef file="tests/conformance/02-types/is-checks-an-interface-value.kav" label="is, tested" />
+      <H2>Which type it holds: match</H2>
+      <P>
+        A <C>match</C> asks the same in each arm: <C>c: Circle =&gt;</C> takes a value that holds a <C>Circle</C>,
+        with <C>c</C> the <C>Circle</C>. Any type may implement the interface, so a <C>_ =&gt;</C> arm takes the rest:
+      </P>
+      <Ex name="types/interface-match" />
+      <P>Without the <C>_ =&gt;</C> arm, the <C>match</C> doesn&apos;t cover every value:</P>
+      <Ex name="types/interface-match-wildcard.fails" />
+      <P>An arm for a type that doesn&apos;t implement the interface could never match, so it is refused:</P>
+      <Ex name="types/interface-match-other.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/02-types/15-interface-values.md" label="spec 2.15 · in a match" />
+        <SrcRef file="tests/conformance/02-types/a-match-checks-the-type-an-interface-value-holds.kav" label="match, tested" />
+        <SrcRef file="tests/conformance/02-types/a-match-on-an-interface-value-needs-a-wildcard.kav" label="needs _, tested" />
+        <SrcRef file="tests/conformance/02-types/an-arm-with-a-type-that-doesnt-implement-the-interface.kav" label="other types, tested" />
+      </div>
       <H2>is on a generic type</H2>
       <P>
         For a <Link href="/docs/types/generics/">generic</Link> type, <C>is</C> checks the type arguments too: a{" "}

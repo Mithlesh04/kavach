@@ -61,8 +61,8 @@ function groups(): { title: string; entries: Entry[] }[] {
   };
   const basics = specTables("02-types/01-built-in-types.md", "2.1")[0].rows.map(([cell, meaning]) => {
     const names = [...cell.matchAll(/`(\w+)`/g)].map((m) => m[1]);
-    // Decimal<digits, places> is not built yet, and the row names it in passing (spec 2.1).
-    const says = meaning.replace(/; `Decimal<digits: 10, places: 2>` fixes the places \(below; \*not built yet\*\)/, "");
+    // The Decimal row points "below" in the spec, which this page doesn't have (spec 2.1).
+    const says = meaning.replace(" (below)", "");
     // Json is written in Kavach, in std.json, which every program gets.
     return { names, says, number: "2.1", file: "02-types/01-built-in-types.md", defined: names[0] === "Json" ? fromStd("Json") : undefined };
   });
@@ -122,7 +122,7 @@ function groups(): { title: string; entries: Entry[] }[] {
     {
       title: "Files, text and networks",
       entries: [
-        { names: ["Lines", "Chunks"], says: said("14-standard-library/03-fs.md", /(`fs\.lines` gives a reader of type `Lines` and `fs\.chunks` one of type `Chunks`)/), number: "14.3", file: "14-standard-library/03-fs.md" },
+        { names: ["Lines", "Chunks"], says: `\`fs.lines\` and \`fs.chunks\` give ${said("14-standard-library/03-fs.md", /today they are (the types `Lines` and `Chunks`, which only a `for` reads)/)}`, number: "14.3", file: "14-standard-library/03-fs.md" },
         { names: ["Regex", "RegexError"], says: givenBy("14-standard-library/08-regex.md", "regex.new(pattern) -> Regex ! RegexError"), number: "14.8", file: "14-standard-library/08-regex.md" },
         { names: ["CliError"], says: givenBy("14-standard-library/06-io-and-cli.md", "cli.parse<T>() -> T ! CliError"), number: "14.6", file: "14-standard-library/06-io-and-cli.md" },
         { names: ["Listener"], says: givenBy(NET, "net.listen(address, reuse_port: Bool = false) -> Listener ! NetError"), number: "14.10", file: NET },

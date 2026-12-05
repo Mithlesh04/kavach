@@ -152,8 +152,12 @@ export const taskFailsDoc: LessonDoc = {
         <li>
           When the program ends early instead, by a stop (Ctrl+C), a panic or <C>cli.exit</C>, native code prints
           these errors in their plain form, without the <Link href="/docs/basics/output/how-values-print/#your-own-form">Display</Link>{" "}
-          the error&apos;s type gives: that code may need state the stop has already let go of.{" "}
-          <SrcRef file="runtime/native/src/rt_task_errors.rs" line={36} symbol="unread_at_exit" />
+          the error&apos;s type gives: that code may need state the stop has already let go of. Each shows the text it
+          had when its task failed, kept from that moment, as another thread may be letting go of the task as the
+          program ends.{" "}
+          <SrcRef file="runtime/native/src/rt_task_errors.rs" line={42} symbol="fn keep_text" />{" "}
+          <SrcRef file="runtime/native/src/rt_task_errors.rs" line={56} symbol="unread_at_exit" />{" "}
+          <SrcRef file="tests/conformance/09-concurrency/an-unread-error-is-printed-when-the-program-ends-early.kav" label="tested" />
         </li>
         <li>
           An agent&apos;s event that runs again after a restart says so instead, with the event&apos;s number:{" "}

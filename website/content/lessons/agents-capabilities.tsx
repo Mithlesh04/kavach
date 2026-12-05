@@ -4,7 +4,7 @@ import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
 import { specTables } from "@/lib/spec-tables";
 import { Ex, Files, H2, Note, P, Syntax } from "./parts";
-import { Cell } from "./spec-table";
+import { Cell, ModuleTable } from "./spec-table";
 
 const SPEC = "08-capabilities-and-agents/01-capabilities.md";
 
@@ -237,6 +237,66 @@ export const fsNarrowDoc: LessonDoc = {
         The folder also covers everything the function calls, and the tasks it starts. A symbolic link that points
         outside the folder is refused too.
       </Note>
+      <P>What each one allows, as spec 8.1 lists it:</P>
+      <ModuleTable file={SPEC} number="8.1" first="Written" heading="Narrower file access" />
+      <H2>The folder is written in the code</H2>
+      <P>
+        The folder is plain text in the <C>uses</C> clause, never a value, so reading the signature tells what the
+        function may touch. A folder from a parameter is refused:
+      </P>
+      <Ex name="agents/cap-folder-value.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/08-capabilities-and-agents/01-capabilities.md" line={82} label="spec 8.1 · narrower file access" />
+        <SrcRef file="compiler/parser/src/fns.rs" line={224} symbol="fn uses_clause" label="where the folder is read" />
+        <SrcRef file="tests/conformance/08-capabilities/file-folders-are-written-in-the-code.kav" label="written in the code, tested" />
+      </div>
+    </>
+  ),
+};
+
+export const netNarrowDoc: LessonDoc = {
+  lead: "Net can be kept to one host, one port, or both: uses Net(host: \"api.stripe.com\", port: 443). Any other address fails with Denied before anything is sent.",
+  simple: <>Like a phone that can call only one number. A function that should only talk to your payment provider can&apos;t send your data anywhere else, even if a library it calls tries.</>,
+  minutes: 3,
+  before: ["agents/capabilities/narrower-file-access"],
+  body: (
+    <>
+      <ModuleTable file={SPEC} number="8.1" first="Written" heading="Narrower network access" />
+      <P>
+        The address is checked while the program runs, as a folder is. Every address the function connects to,
+        listens at, binds or sends to, in it and in everything it calls, must have that host and port, or the call
+        fails with <C>NetError.Denied(address)</C> before anything is sent:
+      </P>
+      <Ex name="agents/cap-net" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>open</C> says <C>uses Net</C>, but it runs inside <C>reach</C>, so it is kept to <C>reach</C>&apos;s address.</li>
+        <li>HTTP and the other protocols built on <C>std.net</C> connect through it, so they are kept to the address too.</li>
+        <li>Reading and writing a connection already open, and accepting on a listener, name no address and aren&apos;t checked.</li>
+        <li>The host is compared as text, ignoring case: names aren&apos;t looked up, so <C>Net(host: &quot;localhost&quot;)</C> doesn&apos;t allow <C>127.0.0.1</C>.</li>
+        <li>Two of them nest: inside both, an address must match both. A task keeps them from the function that spawned it.</li>
+      </ul>
+      <H2>Written in the code</H2>
+      <P>
+        The host is text and the port a whole number from 1 to 65535, written in the <C>uses</C> clause, never taken
+        from a value. <C>host:</C> and <C>port:</C> are the only arguments, and at least one is given. Anything else
+        is a compile error:
+      </P>
+      <Ex name="agents/cap-net-host.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/08-capabilities-and-agents/01-capabilities.md" line={113} label="spec 8.1 · narrower network access" />
+        <SrcRef file="stdlib/net/net.kav" line={13} symbol="pub type NetError" label="std.net: NetError.Denied" />
+        <SrcRef file="compiler/parser/src/fns.rs" line={304} symbol="fn net_scope" label="where host and port are read" />
+        <SrcRef file="runtime/core/src/fs_scope.rs" line={232} symbol="pub fn may_reach" label="the check" />
+        <SrcRef file="runtime/native/src/rt_scopes.rs" line={88} symbol="fn may_reach" label="in native code" />
+      </div>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/08-capabilities/network-access-keeps-to-its-host.kav" label="host, tested" />
+        <SrcRef file="tests/conformance/08-capabilities/network-access-keeps-to-its-port.kav" label="port, tested" />
+        <SrcRef file="tests/conformance/08-capabilities/network-hosts-are-written-in-the-code.kav" label="host from a value, tested" />
+        <SrcRef file="tests/conformance/08-capabilities/network-ports-go-from-1-to-65535.kav" label="port range, tested" />
+        <SrcRef file="tests/conformance/08-capabilities/network-narrowing-takes-host-and-port.kav" label="only host and port, tested" />
+        <SrcRef file="tests/conformance/08-capabilities/network-narrowing-needs-host-or-port.kav" label="at least one, tested" />
+      </div>
     </>
   ),
 };

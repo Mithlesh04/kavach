@@ -1,0 +1,1 @@
+error: `write` changes `data`, but it is a `const`: declare it with `let`

@@ -50,7 +50,7 @@ export const whoDoc: LessonDoc = {
       </div>
       <H2>Later, and not yet</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><strong className="text-ink">Later:</strong> user interfaces, GPU graphics and microcontrollers come after the core platform.</li>
+        <li><strong className="text-ink">Later:</strong> a native UI toolkit, and kernels and bare-metal code, come in Phase 4 of the roadmap.</li>
         <li><strong className="text-ink">Through Python:</strong> data-science notebooks; Kavach calls Python libraries instead of replacing them.</li>
         <li>
           <strong className="text-ink">Not a no-code tool:</strong> people who don&apos;t program will talk to AI in their own
@@ -58,7 +58,7 @@ export const whoDoc: LessonDoc = {
         </li>
       </ul>
       <Note>
-        Kavach is young: the core language (Phase 1) is done, agents (Phase 2) are under way, and there is no public release yet. It is ready to learn, try and build
+        Kavach is young: the core language (Phase 1) is done, Phase 2 (agents, concurrency and GPU compute) is under way, and there is no public release yet. It is ready to learn, try and build
         tools with; wait for a stable release before betting a production system on it.
       </Note>
       <div className="flex flex-wrap gap-2.5">

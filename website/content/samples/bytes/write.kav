@@ -1,0 +1,10 @@
+fn main() {
+    // A message: its length in 4 bytes, then the text.
+    let message = Bytes.of<UInt32>(0) + "hello".bytes()
+    message.write<UInt32>(0, UInt32(message.len() - 4), big_endian: true)
+    print(message)
+    const kept = message
+    message.write<UInt8>(4, 72)         // one byte: an H
+    print(message.text(4, 9) ?? "?")
+    print(kept.text(4, 9) ?? "?")       // kept didn't change
+}

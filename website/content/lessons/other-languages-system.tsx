@@ -161,7 +161,7 @@ export const cPointerCallsDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0154-c-for-system-apis.md" line={38} label="decision 0154" />
         <SrcRef file="compiler/checker/src/builtin_methods.rs" line={152} symbol="call" />
         <SrcRef file="compiler/lower/src/lower_c.rs" line={159} symbol="c_call_through" />
-        <SrcRef file="tools/cli/tests/c_system.rs" line={166} symbol="c_functions_are_called_through_their_addresses" label="tested" />
+        <SrcRef file="tools/cli/tests/c_system.rs" line={210} symbol="c_functions_are_called_through_their_addresses" label="tested" />
         <SrcRef file="tests/conformance/10-modules/c-pointer-calls-need-unsafe/src/main.kav" label="inside unsafe, tested" />
         <SrcRef file="tests/conformance/10-modules/c-function-pointers-take-c-types/src/main.kav" label="C types only, tested" />
       </div>
@@ -206,7 +206,7 @@ export const cStateDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0154-c-for-system-apis.md" line={59} label="decision 0154" />
         <SrcRef file="compiler/lower/src/lower_c.rs" line={201} symbol="c_shared" />
         <SrcRef file="compiler/lower/src/lower_c_entry.rs" line={27} symbol="c_entry" />
-        <SrcRef file="tools/cli/tests/c_system.rs" line={263} symbol="callbacks_get_their_state_back" label="tested" />
+        <SrcRef file="tools/cli/tests/c_system.rs" line={307} symbol="callbacks_get_their_state_back" label="tested" />
         <SrcRef file="tests/conformance/10-modules/c-functions-give-back-state-as-optional/src/main.kav" label="Shared<T>? back, tested" />
       </div>
     </>
@@ -244,7 +244,7 @@ export const cVariablesDoc: LessonDoc = {
         <SrcRef file="compiler/checker/src/c_functions.rs" line={45} symbol="check_c_variable" />
         <SrcRef file="compiler/lower/src/lower_c.rs" line={127} symbol="c_variable" />
         <SrcRef file="compiler/backend/cranelift/src/c_calls.rs" line={139} symbol="c_variable" />
-        <SrcRef file="tools/cli/tests/c_system.rs" line={174} symbol="c_variables_are_read_through_their_addresses" label="tested" />
+        <SrcRef file="tools/cli/tests/c_system.rs" line={218} symbol="c_variables_are_read_through_their_addresses" label="tested" />
         <SrcRef file="tests/conformance/10-modules/c-variables-are-pointers/src/main.kav" label="a Ptr, tested" />
         <SrcRef file="tests/conformance/10-modules/c-variables-are-not-called/src/main.kav" label="not called, tested" />
         <SrcRef file="tests/conformance/10-modules/c-variables-need-unsafe/src/main.kav" label="inside unsafe, tested" />
@@ -283,7 +283,7 @@ export const cUnionsDoc: LessonDoc = {
         <SrcRef file="compiler/checker/src/c_functions.rs" line={311} symbol="c_union_field" />
         <SrcRef file="compiler/checker/src/c_functions.rs" line={347} symbol="c_union_read" />
         <SrcRef file="compiler/lower/src/lower_c_layout.rs" line={88} symbol="c_union_value" />
-        <SrcRef file="tools/cli/tests/c_system.rs" line={324} symbol="c_unions_share_their_bytes" label="tested" />
+        <SrcRef file="tools/cli/tests/c_system.rs" line={368} symbol="c_unions_share_their_bytes" label="tested" />
         <SrcRef file="tests/conformance/10-modules/c-unions-are-made-from-one-field/src/main.kav" label="one field, tested" />
         <SrcRef file="tests/conformance/10-modules/c-union-fields-are-read-inside-unsafe/src/main.kav" label="read inside unsafe, tested" />
         <SrcRef file="tests/conformance/10-modules/c-unions-are-not-changed-in-place/src/main.kav" label="not changed, tested" />
@@ -316,7 +316,7 @@ export const cRecordsBackDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0154-c-for-system-apis.md" line={117} label="decision 0154" />
         <SrcRef file="compiler/lower/src/lower_c_entry.rs" line={27} symbol="c_entry" />
         <SrcRef file="compiler/kir/src/c_abi.rs" line={123} symbol="passed" />
-        <SrcRef file="tools/cli/tests/c_system.rs" line={361} symbol="callbacks_take_records_by_value" label="tested" />
+        <SrcRef file="tools/cli/tests/c_system.rs" line={405} symbol="callbacks_take_records_by_value" label="tested" />
         <SrcRef file="tests/conformance/10-modules/c-callbacks-give-back-plain-values/src/main.kav" label="plain values back, tested" />
       </div>
     </>

@@ -1,0 +1,6 @@
+use std.term
+
+fn main() {
+    print(term.style(" WARN ", fg: Color.Black, bg: Color.Yellow) + " disk almost full")
+    print(term.style("saved", fg: Color.Green))
+}

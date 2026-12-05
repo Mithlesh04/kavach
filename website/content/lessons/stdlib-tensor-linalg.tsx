@@ -119,7 +119,7 @@ export const tensorFftDoc: LessonDoc = {
       <P>Without <C>axis:</C>, each transform runs along the last axis: each row of a matrix. <C>axis: 0</C> runs down each column:</P>
       <Ex name="tensor/fft-rows" />
       <H2>What is refused</H2>
-      <P>A <C>Spectrum</C> made by hand must have <C>re</C> and <C>im</C> of one shape. <C>fft</C>, <C>ifft</C> or <C>abs</C> of two shapes is a panic naming both:</P>
+      <P>A <C>Spectrum</C> made by hand must have <C>re</C> and <C>im</C> of one shape: that is its <Link href="/docs/errors/contracts/invariant/">invariant</Link>, so one of two shapes stops the program where it is made:</P>
       <Ex name="tensor/spectrum.panics" />
       <H2>Every call</H2>
       {tensorTable("The FFT")}

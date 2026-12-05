@@ -1,0 +1,1 @@
+error: a type parameter can't be a member of an inline union: a member must be known while compiling (spec 2.6)

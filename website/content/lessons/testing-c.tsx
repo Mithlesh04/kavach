@@ -24,8 +24,8 @@ export const testsReachingCDoc: LessonDoc = {
   body: (
     <>
       <P>
-        <C>error_function</C> calls <C>erf</C> from C&apos;s math library. Its <C>example</C> and the test{" "}
-        <C>&quot;erf is odd&quot;</C> reach C:
+        <C>error_function</C> calls <C>erf</C> from C&apos;s math library. Its <C>example</C> and each test
+        reach C:
       </P>
       <Files name="testing/c-tests" first={["src/main.kav"]} terminal={false} />
       <Terminal session={cTests.output ?? ""} />
@@ -35,11 +35,19 @@ export const testsReachingCDoc: LessonDoc = {
         <li>Their results join the report in their places, with the same lines and the same counts.</li>
         <li>A native test that runs past sixty times <C>time_budget</C> is stopped, and fails.</li>
       </ul>
+      <H2>The Env fake</H2>
+      <P>
+        Native code has one of the <Link href="/docs/errors/testing/fakes/">fakes</Link> so far: <C>Env</C>, for a{" "}
+        <C>test</C> block given <C>with Env = fake</C>. It gives the same values as the interpreter&apos;s fake, and
+        never reads a real variable, so <C>&quot;the shop&apos;s mode is read&quot;</C> runs. A test that would read
+        the real <C>Env</C>, like <C>&quot;the real mode&quot;</C>, isn&apos;t run, and its reason says to give it{" "}
+        <C>with Env = fake</C>.
+      </P>
       <H2>What native tests can&apos;t do yet</H2>
       <P>
-        Native code has none of the <Link href="/docs/errors/testing/fakes/">fakes</Link> yet. Its output is captured,
-        but nothing else real may be reached. So a test that reaches C and uses any capability but <C>Console</C> is not
-        run, like <C>&quot;the table is saved&quot;</C> above. The clock and random numbers count too, and so does a
+        Native code has no other fakes yet. Its output is captured, but nothing else real may be reached. So a test
+        that reaches C and uses any other capability but <C>Console</C> is not run, like{" "}
+        <C>&quot;the table is saved&quot;</C> above. The clock and random numbers count too, and so does any other
         capability given with <C>with</C>.
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -49,11 +57,14 @@ export const testsReachingCDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 11.2 · tests that reach C" />
+        <SrcRef file={SPEC} line={99} label="spec 11.2 · the Env fake" />
         <SrcRef file="compiler/interp/src/run.rs" line={226} symbol="reached_native" label="set aside for native code" />
-        <SrcRef file="tools/cli/src/native_tests.rs" line={28} symbol="fn run" label="the native runner" />
-        <SrcRef file="tools/cli/src/native_tests.rs" line={167} symbol="fn no_fake" />
-        <SrcRef file="tools/cli/tests/c_tests.rs" line={93} symbol="tests_that_reach_c_run_in_native_code" label="tested" />
-        <SrcRef file="tools/cli/tests/c_tests.rs" line={155} symbol="without_a_linker_tests_that_reach_c_are_not_run" label="no linker, tested" />
+        <SrcRef file="tools/cli/src/native_tests.rs" line={32} symbol="fn run" label="the native runner" />
+        <SrcRef file="tools/cli/src/native_tests.rs" line={19} symbol="NATIVE_FAKES" label="the fakes native code has" />
+        <SrcRef file="tools/cli/src/native_tests.rs" line={187} symbol="fn no_fake" />
+        <SrcRef file="tools/cli/tests/c_tests.rs" line={94} symbol="tests_that_reach_c_run_in_native_code" label="tested" />
+        <SrcRef file="tools/cli/tests/c_tests.rs" line={156} symbol="without_a_linker_tests_that_reach_c_are_not_run" label="no linker, tested" />
+        <SrcRef file="tools/cli/tests/c_tests.rs" line={199} symbol="native_tests_get_the_env_fake" label="the Env fake, tested" />
       </div>
     </>
   ),

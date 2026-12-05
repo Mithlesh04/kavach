@@ -1,0 +1,13 @@
+type Reply {
+    text: String
+    tone: String = "plain"     // "tone": null in the answer gives "plain"
+    follow_up: String?         // "follow_up": null gives none
+}
+
+fn main() {
+    const reply = ask<Reply>("Answer the customer: where is my order?") catch e => {
+        print(`failed: {e}`)
+        return
+    }
+    print(reply.tone)
+}

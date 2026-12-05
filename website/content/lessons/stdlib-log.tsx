@@ -115,6 +115,30 @@ export const loggingDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0107-traces-and-metrics.md" label="decision 0107" />
         <SrcRef file="tools/cli/tests/frames.rs" symbol="a_frame_is_timed_and_written_as_a_chrome_trace" label="Chrome trace, tested" />
       </div>
+      <H2>Sampling</H2>
+      <P>
+        An event that happens very often can be sampled: only one in <C>n</C> is written.{" "}
+        <C>log.sample&lt;E&gt;(every: n)</C> gives a <C>LogSampler&lt;E&gt;</C>, with <C>debug</C>, <C>info</C>,{" "}
+        <C>warn</C> and <C>error</C> as <C>log</C> has, for events of type <C>E</C> only. The code chooses which events,
+        not a setting:
+      </P>
+      <Ex name="logging/sample" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The sampler counts its calls, at every level together, and writes the first, then each <C>n</C>th after it. There is no chance in it: the same calls write the same events.</li>
+        <li><C>n</C> is 1 or more, a <C>require</C>. With <C>every: 1</C> every event is written.</li>
+        <li>It takes only events of its type: <C>retries.warn(Started())</C> is a compile error.</li>
+        <li>Copies of a sampler share its count, as a <C>Shared</C> value&apos;s copies do, so the functions and tasks it is given to count together. So it can&apos;t be a module constant: make it in a function and pass it on.</li>
+        <li>A sampled event is then written as any event is: below the lowest level, it is left out.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/14-standard-library/${LOG}`} line={139} label="spec 14.12 · sampling" />
+        <SrcRef file="stdlib/log/log.kav" line={131} symbol="pub fn sample" />
+        <SrcRef file="stdlib/log/log.kav" line={139} symbol="pub type LogSampler" />
+        <SrcRef file="tests/conformance/14-standard-library/log-sample-writes-one-in-every.kav" label="one in every n, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/log-sample-copies-share-the-count.kav" label="copies share the count, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/log-sample-takes-only-its-event-type.kav" label="its type only, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/log-sample-every-must-be-positive.kav" label="n of 1 or more, tested" />
+      </div>
       <H2>Limits and sizes</H2>
       <Limits id="logging" />
     </>

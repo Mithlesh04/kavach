@@ -1,0 +1,13 @@
+use std.net
+
+fn main() ! NetError uses Net {
+    const port = try net.free_port()    // a port nobody listens on
+    const conn = net.connect(`127.0.0.1:{port}`) catch e => match e {
+        NetError.Refused(_) => {
+            print("refused: nobody listens on that port")
+            return
+        }
+        _ => fail e,
+    }
+    conn.close()
+}

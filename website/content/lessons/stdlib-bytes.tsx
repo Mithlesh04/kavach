@@ -95,6 +95,43 @@ export const bytesDoc: LessonDoc = {
         <SrcRef file="tests/conformance/02-types/bytes-read-as-numbers.kav" label="reading numbers, tested" />
         <SrcRef file="tests/conformance/02-types/as-list-needs-a-fixed-size-number.kav" label="only fixed-size numbers, tested" />
       </div>
+      <H2>Writing a number in place</H2>
+      <P>
+        Some numbers are known only once the rest is built: a length written before its body, a checksum in a
+        header. <C>b.write&lt;T&gt;(at, n)</C> writes the bytes of <C>n</C> over <C>b</C>&apos;s, from <C>at</C> on:
+      </P>
+      <Ex name="bytes/write" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Only <C>b</C> changes, as <C>xs.push(x)</C> changes only <C>xs</C>: <C>kept</C> still holds the bytes as they were. Nothing is copied when nothing else holds them.</li>
+        <li>The bytes are little-endian unless <C>big_endian: true</C>. A single byte is <C>b.write&lt;UInt8&gt;(i, x)</C>; <C>b[i] = x</C> stays an error.</li>
+        <li>A write never makes <C>b</C> longer. One that doesn&apos;t fit panics, as <C>b[i]</C> past the end does:</li>
+      </ul>
+      <Ex name="bytes/write-out-of-range.panics" />
+      <P>It changes <C>b</C>, so <C>b</C> must be a <C>let</C>:</P>
+      <Ex name="bytes/write-const.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="compiler/checker/src/more_methods.rs" line={57} symbol="fn bytes_write" label="b.write, the check" />
+        <SrcRef file="tests/conformance/02-types/bytes-write-numbers-in-place.kav" label="write, tested" />
+        <SrcRef file="tests/conformance/02-types/bytes-write-out-of-range-panics.kav" label="out of range, tested" />
+        <SrcRef file="tests/conformance/02-types/bytes-write-needs-a-let.kav" label="needs a let, tested" />
+      </div>
+      <H2>Varints</H2>
+      <P>
+        Protocol Buffers, DWARF and WebAssembly write many numbers in a form of their own length, unsigned LEB128:
+        seven bits in each byte, the lowest first, and the top bit set in every byte but the last.{" "}
+        <C>b.read_varint(at)</C> reads one. It gives the number, <C>value</C>, and where the bytes after it start,{" "}
+        <C>next</C>, so reading goes on from there:
+      </P>
+      <Ex name="bytes/varint" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>It gives <C>none</C> when the bytes end before the number does, when <C>at</C> is outside them, and when the number doesn&apos;t fit 64 bits.</li>
+        <li>A number written with more bytes than it needs reads the same.</li>
+        <li>It is written in Kavach, in <C>std.bytes</C>, and needs no <C>use</C>.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/bytes/bytes.kav" line={14} symbol="fn read_varint" label="read_varint, in std.bytes" />
+        <SrcRef file="tests/conformance/02-types/bytes-read-varints.kav" label="varints, tested" />
+      </div>
       <H2>Text from part of the bytes</H2>
       <P>
         A line read from a file or a network often holds words at known places. <C>b.text(start, end)</C> gives the

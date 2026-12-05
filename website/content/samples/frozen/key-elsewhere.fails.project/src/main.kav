@@ -1,7 +1,7 @@
 use session
 
-fn main() {
+fn main() ! Error {
     const s = session.open("asha")
-    const opened = s.unfreeze(key: session.leaked())
+    const opened = try s.unfreeze(key: session.leaked())
     print(opened.user)
 }

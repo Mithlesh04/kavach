@@ -1,0 +1,1 @@
+error: this `match` does not cover `every other value (add `_ => …`)`

@@ -26,7 +26,16 @@ export const socketsDoc: LessonDoc = {
       </ul>
       <H2>Every function</H2>
       <ModuleTable file="10-net.md" number="14.10" first="Function or method" />
-      <P>A failed operation gives a <C>NetError</C>: <C>Refused(address)</C>, <C>TimedOut(address)</C> or <C>Failed(address, reason)</C>.</P>
+      <P>
+        A failed operation gives a <C>NetError</C>: <C>Refused(address)</C>, <C>TimedOut(address)</C>,{" "}
+        <C>Failed(address, reason)</C> or <C>Denied(address)</C>. <C>Denied</C> is an address that a{" "}
+        <C>uses Net(host:, port:)</C> around the call doesn&apos;t allow, so nothing was sent: see{" "}
+        <Link href="/docs/agents/capabilities/narrower-network-access/">Narrower network access</Link>.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/net/net.kav" line={13} symbol="pub type NetError" />
+        <SrcRef file="tests/conformance/08-capabilities/network-access-keeps-to-its-host.kav" label="Denied, tested" />
+      </div>
       <H2>Limits and sizes</H2>
       <Limits id="network" />
     </>
@@ -142,6 +151,23 @@ export const timeoutsDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="runtime/net/src/net/connect.rs" line={76} symbol="connect_any" />
         <SrcRef file="runtime/net/src/net/connect.rs" line={165} symbol="connecting_tries_the_next_address_when_one_fails" label="tested" />
+      </div>
+      <H2>A port nobody listens on</H2>
+      <P>
+        Connecting to a port nobody listens on fails with <C>Refused</C>, and so does an HTTP or gRPC call that
+        connects there. <C>net.free_port()</C> gives such a port:
+      </P>
+      <Ex name="net/refused" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>On Linux and macOS the answer comes at once.</li>
+        <li>On Windows it takes about 2 seconds: when the other side refuses, Windows tries twice more before it gives up, and Kavach waits for its answer. <C>localhost</C>, which is two addresses there, takes about 4.</li>
+        <li>With a <C>.timeout(d)</C> shorter than that, the call fails with <C>TimedOut</C> instead of <C>Refused</C>.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/10-net.md" line={84} label="spec 14.10 · a port nobody listens on" />
+        <SrcRef file="tests/conformance/14-standard-library/net-a-port-nobody-listens-on-is-refused.kav" label="tested" />
+        <SrcRef file="tests/conformance/14-standard-library/http-a-refused-connection-is-a-network-error.kav" label="HTTP, tested" />
+        <SrcRef file="stdlib/net/net.kav" line={36} symbol="pub fn free_port" />
       </div>
     </>
   ),

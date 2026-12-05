@@ -61,6 +61,23 @@ export const inlineUnionsDoc: LessonDoc = {
         <Link href="/docs/types/optionals/">Optionals</Link>):
       </P>
       <Ex name="types/is-optional.fails" />
+      <H2>Several members at once</H2>
+      <P>
+        A <C>match</C> arm or an <C>is</C> may take more than one member, joined by <C>|</C>. The name is then the
+        smaller union, and the <C>else</C> has the members left:
+      </P>
+      <Ex name="types/inline-union-several" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`${TESTS}/an-arm-takes-several-members.kav`} label="an arm, tested" />
+        <SrcRef file={`${TESTS}/is-takes-several-members.kav`} label="is, tested" />
+      </div>
+      <H2>As a key</H2>
+      <P>
+        An inline union may be a dict&apos;s key or a set&apos;s item, as any value may. Keys compare as{" "}
+        <C>==</C> does, so the same number as two members is two keys:
+      </P>
+      <Ex name="types/inline-union-key" />
+      <SrcRef file={`${TESTS}/an-inline-union-can-be-a-key.kav`} label="keys, tested" />
       <H2>JSON</H2>
       <P>
         JSON writes the value as it is, <C>none</C> as <C>null</C>. <C>json.decode</C> reads each value as the
@@ -94,6 +111,17 @@ export const inlineUnionsDoc: LessonDoc = {
         union where the value goes, as <C>const shown: String | Int = if …</C>:
       </P>
       <Files name="types/inline-union-branches" first={["src/main.kav"]} />
+      <P>
+        A type parameter can&apos;t be a member, as each value&apos;s member must be known when compiling. Nor can a
+        union hold itself through its own name. Each error&apos;s help line says to declare a union with variants
+        instead, such as <C>type Tree = Leaf(value: Int) | Node(items: [Tree])</C>:
+      </P>
+      <Ex name="types/inline-union-type-param.fails" />
+      <Ex name="types/inline-union-self.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`${TESTS}/a-type-parameter-cant-be-a-member.kav`} label="type parameter, tested" />
+        <SrcRef file={`${TESTS}/an-inline-union-cant-hold-itself.kav`} label="holds itself, tested" />
+      </div>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/02-types/06-unions.md" label="spec 2.6 · inline unions" />
         <SrcRef file="docs/spec/02-types/15-interface-values.md" label="spec 2.15 · is" />

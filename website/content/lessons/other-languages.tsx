@@ -13,6 +13,7 @@ const text = loadProject("interop/text.native", ["src/main.kav"]);
 const callback = loadProject("interop/callback.native", ["src/main.kav"]);
 const records = loadProject("interop/records.native", ["src/main.kav"]);
 const byValue = loadProject("interop/by-value.native", ["src/main.kav"]);
+const offset = loadProject("interop/offset.native", ["src/main.kav"]);
 const money = loadProject("interop/sprintf.native", ["src/main.kav"]);
 const loadedUnsafe = loadProject("interop/loaded-unsafe.fails", ["src/main.kav"]);
 const mathlib = loadSample("interop/mathlib.lib");
@@ -112,6 +113,26 @@ export const cTextDoc: LessonDoc = {
         <li><C>.text()</C> gives <C>none</C> for a null pointer, as <C>getenv</C> returns for a variable that isn&apos;t set.</li>
         <li>If the library says its text must be freed, freeing it is up to your program.</li>
       </ul>
+      <H2>Text in Windows&apos; code page</H2>
+      <P>
+        Windows&apos; C library (<C>getenv</C>, <C>strerror</C>) and its older <C>A</C> functions give text in the
+        system&apos;s ANSI code page, such as Windows-1252, not UTF-8. There <C>é</C> is one byte, and{" "}
+        <C>.text()</C> panics on it. <C>.text_ansi()</C> converts it as Windows does. This is the spec&apos;s code; it
+        reads a real user&apos;s folder, so it isn&apos;t run here:
+      </P>
+      <SpecCode file="10-modules-and-packages/07-interop.md" number="10.7" text="text_ansi" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A byte the code page has no character for becomes a stand-in character, never a panic. A null pointer gives <C>none</C>.</li>
+        <li>On Linux, macOS and other systems, whose C text is UTF-8, it is the same as <C>.text()</C>.</li>
+        <li>Like every pointer method, it is used inside <C>unsafe</C>.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/10-modules-and-packages/07-interop.md" line={133} label="spec 10.7 · ANSI text" />
+        <SrcRef file="compiler/checker/src/builtin_methods.rs" line={170} symbol="text_ansi" />
+        <SrcRef file="runtime/native/src/rt_ptr.rs" line={38} symbol="PtrReadTextAnsi" />
+        <SrcRef file="tools/cli/tests/c_system.rs" line={160} symbol="ansi_text_is_read_through_the_code_page" label="Windows' code page, tested" />
+        <SrcRef file="tests/conformance/06-memory/pointer-ansi-text-needs-unsafe.kav" label="needs unsafe, tested" />
+      </div>
     </>
   ),
 };
@@ -160,6 +181,26 @@ export const cRecordsDoc: LessonDoc = {
         <li>This works on x86-64 (Windows, Linux, macOS on Intel) and on Arm64 (Linux, Windows, macOS on Apple silicon), by Arm&apos;s rules. A record of 2 to 4 <C>Float32</C>s alone is a compile error on Arm64 for now, and so is any record by value elsewhere.</li>
       </ul>
       <SrcRef file="tools/cli/tests/c_libraries.rs" line={191} symbol="records_go_to_a_c_library_by_value" label="by value, tested" />
+      <H2>Counting in bytes</H2>
+      <P>
+        <C>p + n</C> counts whole values. Some C memory is laid out in bytes instead, such as records of different
+        sizes one after another. Two methods work on the address itself, inside <C>unsafe</C>:
+      </P>
+      <Native run={offset} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>p.offset(n)</C> is the address <C>n</C> bytes further on, back for a negative <C>n</C>, as the same <C>Ptr&lt;T&gt;</C>.</li>
+        <li><C>p.cast&lt;U&gt;()</C> is the same address as a <C>Ptr&lt;U&gt;</C>, as C&apos;s <C>(U*)p</C>: the memory read as another type. <C>U</C> must be a type a <C>Ptr</C> may point at.</li>
+        <li><C>bytes[4]</C> is <C>2</C> on a little-endian machine, which x86-64 and Arm64 are: the low byte comes first.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/06-memory.md" line={365} label="spec 6.4 · offset and cast" />
+        <SrcRef file="compiler/checker/src/builtin_methods.rs" line={164} symbol="offset" />
+        <SrcRef file="compiler/lower/src/lower_ptr.rs" line={91} symbol="cast" />
+        <SrcRef file="tools/cli/tests/c_system.rs" line={152} symbol="pointers_move_by_bytes_and_change_type" label="tested" />
+        <SrcRef file="tests/conformance/06-memory/pointer-offset-needs-unsafe.kav" label="offset needs unsafe, tested" />
+        <SrcRef file="tests/conformance/06-memory/pointer-cast-needs-unsafe.kav" label="cast needs unsafe, tested" />
+        <SrcRef file="tests/conformance/06-memory/pointer-cast-points-only-at-c-types/src/main.kav" label="cast to C types only, tested" />
+      </div>
     </>
   ),
 };

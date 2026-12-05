@@ -128,6 +128,33 @@ export const systemDoc: LessonDoc = {
         fails with <C>Failed</C>.
       </P>
       <SrcRef file="tests/conformance/14-standard-library/system-a-new-user-name-is-plain.kav" label="names, tested" />
+      <H2>Changes while it runs</H2>
+      <P>
+        <C>system.events(send)</C> puts each change on the machine into <C>send</C>, the sending end of a{" "}
+        <Link href="/docs/concurrency/channels/">channel</Link>, as it happens: a device plugged in or taken out, a
+        volume mounted or unmounted, the power source or the battery&apos;s level changing. It runs until its task is
+        cancelled, so a program spawns it and reads the other end:
+      </P>
+      <SpecCode file={FILE} number="14.25" text={"fn watch()"} />
+      <ModuleTable file="25-system.md" number="14.25" first={"`SystemEvent`"} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Only changes are events. How the machine is when listening starts is not one: read <C>system.volumes()</C> and <C>system.battery()</C> first.</li>
+        <li>One thing plugged in can be several events: a pen drive is a USB device, then a disk, then a volume.</li>
+        <li>No event is lost: while <C>send</C> is full, the changes wait in order.</li>
+        <li>Listening changes nothing on the machine. It works on Windows and Linux; on macOS it fails with <C>Failed</C> for now, and closes <C>send</C>, so a loop over the channel ends.</li>
+      </ul>
+      <P>
+        A <C>test</C> block chooses the events with <C>with System = fake(events: [...])</C>: they come in order,
+        then <C>send</C> is closed. In a generated test nothing changes. So a program&apos;s answer to a pen drive can
+        be tested with no pen drive:
+      </P>
+      <Ex name="system/events.test" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/system/system.kav" line={324} symbol="pub fn events" />
+        <SrcRef file={`${TESTS}/system-events-come-in-the-order-scripted.kav`} label="scripted events, tested" />
+        <SrcRef file={`${TESTS}/system-events-stop-when-cancelled.kav`} label="cancelled, tested" />
+        <SrcRef file={`${TESTS}/system-events-need-system.kav`} label="System, tested" />
+      </div>
       <H2>A report&apos;s header</H2>
       <P>
         From the spec: the line a bug report or a benchmark starts with. It prints this machine&apos;s details, so it
@@ -140,7 +167,7 @@ export const systemDoc: LessonDoc = {
         <li>No read fails: what a system doesn&apos;t say comes back as <C>&quot;&quot;</C> or 0.</li>
         <li>The time your own program has spent on the processor is <C>process.cpu_ms()</C>, on <C>std.process</C>.</li>
       </ul>
-      <Note>Not yet: each GPU&apos;s memory, and what changes while the program runs, such as the processor&apos;s current speed.</Note>
+      <Note>Not yet: each GPU&apos;s memory, and other readings that change while the program runs, such as the processor&apos;s current speed.</Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.25 · std.system" />
         <SrcRef file={`${TESTS}/system-says-what-machine-it-is.kav`} label="tested" />

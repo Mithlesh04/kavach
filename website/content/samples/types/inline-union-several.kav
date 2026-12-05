@@ -1,0 +1,21 @@
+fn show(x: Int | String | Bool) {
+    match x {
+        v: Int | String => print(`not a bool: {v}`),   // v is an Int | String
+        b: Bool => print(`bool {b}`),
+    }
+}
+
+fn kind(x: Int | String | Bool) -> String {
+    if x is Int | Bool {
+        `number or bool: {x}`
+    } else {
+        `text {x.upper()}`              // only a String is left
+    }
+}
+
+fn main() {
+    show(1)
+    show(true)
+    print(kind(3))
+    print(kind("a"))
+}

@@ -346,6 +346,13 @@ const pointerOps = () => {
   return t;
 };
 
+// The second table of spec 6.4: methods on the address itself, in bytes.
+const addressOps = () => {
+  const t = specTables("06-memory.md", "6.4").find((x) => x.rows.some((r) => r[0].includes("p.offset")));
+  if (!t) throw new Error("spec 6.4: no table with p.offset");
+  return t;
+};
+
 export const unsafeDoc: LessonDoc = {
   lead: "unsafe { … } turns off the safety checks for a block, to work with raw memory and C. A package must allow it.",
   simple: <>Like taking the safety guard off a power tool: you can do special jobs, such as working directly with C, but nothing stops a slip. A package must say it allows this, and every risky place can be listed.</>,
@@ -368,6 +375,8 @@ export const unsafeDoc: LessonDoc = {
       </ul>
       <H2>Every operation</H2>
       <Table header={pointerOps().header} rows={pointerOps().rows} />
+      <P>Two methods work on the address itself, for memory laid out in bytes:</P>
+      <Table header={addressOps().header} rows={addressOps().rows} />
       <Note>
         Nothing is checked inside <C>unsafe</C>: an index past the end or a pointer used after <C>free</C> is as
         dangerous as in C. Keep it in one small function with a safe signature. Pointers run in native code.

@@ -34,6 +34,12 @@ export const gpuChooseDoc: LessonDoc = {
         </li>
         <li><strong>New work goes to the least busy device</strong>; on a tie, the best ranked. A list already in one GPU&apos;s memory is worked on there.</li>
         <li><strong>A device that fails is skipped</strong> from then on: one that can&apos;t be opened, is lost, or runs out of memory. Its work goes to the next device, and to the CPU after the last.</li>
+        <li>
+          <strong>Listing the devices takes at most 10 seconds.</strong> A GPU driver that doesn&apos;t answer by then
+          leaves the program with no GPU: its GPU work runs on the CPU, and a device it names is missing (below).{" "}
+          <SrcRef file="runtime/gpu/src/listing.rs" line={173} symbol="LIST_LIMIT" />{" "}
+          <SrcRef file="runtime/gpu/src/listing.rs" line={257} symbol="a_listing_that_never_ends_is_given_up_at_its_limit" label="tested" />
+        </li>
       </ul>
       <P>The results are the same on any device, so only the time shows where a <C>map</C> ran.</P>
       <H2>Choosing in the code</H2>
@@ -110,7 +116,10 @@ export const gpuChooseDoc: LessonDoc = {
         </li>
         <li><C>[run] gpu</C> in <C>kavach.toml</C> takes the same for a project (<C>gpu = &quot;low-power&quot;</C>), or <C>&quot;auto&quot;</C>, the default. <C>KAVACH_GPU</C> at launch wins. See <Link href="/docs/speed/gpu/cpu-or-gpu/">CPU or GPU</Link>.</li>
         <li>Drawing uses the program&apos;s GPU: the one these name, or else the best one.</li>
-        <li><C>KAVACH_PAR_LOG=1</C> notes each device when it opens, and each device skipped, with why.</li>
+        <li>
+          <C>KAVACH_PAR_LOG=1</C> notes each device when it opens, each device skipped, with why, and a listing given
+          up at its limit: <C>kavach: listing the GPUs took over 10 s: going on with none</C>.
+        </li>
       </ul>
       <Note>
         To test code that chooses, <C>KAVACH_FAKE_GPUS</C> replaces the machine&apos;s list with one of its own. Work

@@ -13,8 +13,8 @@ pub fn open(user: String) -> Frozen<Session, SessionKey> {
     Session(user: user, roles: ["reader"]).freeze(key: key)
 }
 
-pub fn promote(s: Frozen<Session, SessionKey>) -> Frozen<Session, SessionKey> {
-    let changed = s.unfreeze(key: key)
+pub fn promote(s: Frozen<Session, SessionKey>) -> Frozen<Session, SessionKey> ! Error {
+    let changed = try s.unfreeze(key: key)
     changed.roles.push("admin")
     changed.freeze(key: key)
 }

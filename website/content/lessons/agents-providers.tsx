@@ -5,6 +5,7 @@ import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
 import { specBlockWith } from "@/lib/spec-tables";
 import { Ex, H2, Note, P } from "./parts";
+import { ModuleTable } from "./spec-table";
 
 // ---------- ask<T> › Providers ----------
 
@@ -103,33 +104,57 @@ export const providersDoc: LessonDoc = {
       <H2>Google access tokens</H2>
       <P>
         A provider for a Google Cloud service, such as Vertex AI, gives <C>Auth.GoogleToken(scope:)</C>. The runtime
-        gets an access token from a service account&apos;s key, as Google&apos;s own libraries do, and sends it as{" "}
-        <C>authorization: Bearer …</C>. Provider code never holds the key or the token:
+        gets an access token from the credentials Google&apos;s own libraries would find (&quot;Application Default
+        Credentials&quot;), and sends it as <C>authorization: Bearer …</C>. Provider code never holds the credentials
+        or the token:
       </P>
       <CodeBlock code={specBlockWith(SPEC_84, "8.4", "type Vertex: Provider")} file="std.ai, as spec 8.4 gives it" />
+      <P>The credentials are looked for in this order, for each call:</P>
+      <ol className="m-0 flex list-decimal flex-col gap-1.5 pl-5">
+        <li>The file the variable <C>GOOGLE_APPLICATION_CREDENTIALS</C> names. When the <C>Model</C> has an <C>api_key_env</C>, the file that variable names instead, and nothing else is looked at, so two accounts can be used at once.</li>
+        <li><C>gcloud</C>&apos;s default file, which <C>gcloud auth application-default login</C> writes.</li>
+        <li>The metadata server of a Google machine (Compute Engine, GKE, Cloud Run). Whether it is there is asked once a run, and it must answer within 2 seconds.</li>
+      </ol>
+      <P>A file can be one of four kinds, told apart by its <C>&quot;type&quot;</C>:</P>
+      <ModuleTable file={SPEC_84} number="8.4" first={'`"type"`'} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>The key file is the JSON key Google gives a service account. Its path is in <C>GOOGLE_APPLICATION_CREDENTIALS</C>, or in the variable the <C>Model</C>&apos;s <C>api_key_env</C> names, so two accounts can be used at once.</li>
-        <li>Without the variable, the call fails with <C>NoKey</C>. A file that isn&apos;t there, or isn&apos;t a service account&apos;s key, fails it with <C>BadKey</C>, saying which. Nothing is sent.</li>
-        <li>A token is kept for the run, and fetched again 5 minutes before it ends. Calls that need one at the same time wait for one fetch.</li>
-        <li>A failed fetch fails the try as the provider&apos;s trouble would: a bad key is <C>BadKey</C>, a busy server <C>RateLimited</C> or <C>Overloaded</C>, and so on. The key and the token never appear in an error, the journal or the audit log.</li>
+        <li>With none of them, the call fails with <C>NoKey</C>. A file that isn&apos;t there, can&apos;t be read or can&apos;t be used fails it with <C>BadKey</C>, saying which, without its path. Nothing is sent.</li>
+        <li>A user&apos;s token has the scopes the user agreed to at login, not <C>scope</C>.</li>
+        <li>A token is kept for the run, and fetched again 5 minutes before it ends. Calls that need one at the same time wait for one fetch. A token the provider refuses with a 401 is no longer kept, so the next try or call fetches a new one.</li>
+        <li>A failed fetch fails the try as the provider&apos;s trouble would: a bad key is <C>BadKey</C>, a busy server <C>RateLimited</C> or <C>Overloaded</C>, and so on. The keys, secrets and tokens never appear in an error, the journal or the audit log.</li>
       </ul>
       <P>An empty scope fails the call before any variable or file is read:</P>
       <Ex name="agents/google-scope" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" line={242} label="spec 8.4 · Google access tokens" />
+        <SrcRef file="runtime/net/src/ai/google_creds.rs" line={95} symbol="pub(crate) fn find" label="where the credentials are found" />
+        <SrcRef file="runtime/net/src/ai/google.rs" line={112} symbol="pub(crate) fn forget" label="a refused token dropped" />
+        <SrcRef file="runtime/net/src/ai/tests/google_sources.rs" line={77} symbol="credentials_are_found_in_googles_order" label="the order, tested" />
+        <SrcRef file="runtime/net/src/ai/tests/google_sources.rs" line={184} symbol="the_kinds_of_file_are_read_and_bad_ones_say_why" label="the kinds of file, tested" />
+        <SrcRef file="runtime/net/src/ai/tests/google_sources.rs" line={259} symbol="a_users_refresh_token_is_posted_and_a_forgotten_token_fetched_again" label="a refused token, tested" />
+      </div>
       <H2>Trust the providers you use</H2>
       <Note>
         The key goes to the address in the provider&apos;s request. So a package&apos;s provider decides where your key is
         sent, as a package&apos;s code does with any secret it is given. Use providers from packages you trust.
       </Note>
+      <H2>The other providers</H2>
+      <P>
+        Only <C>Anthropic()</C> ships with Kavach. The other providers are packages, each in a repository of its
+        own: OpenAI-shaped Chat Completions (OpenAI, Azure, Ollama, llama.cpp, vLLM), OpenAI&apos;s Responses API,
+        Gemini, Bedrock, and Vertex for Google&apos;s own models. They are kept locally for now, not yet published.
+        Until they are, a service that speaks Anthropic&apos;s API is reached through <C>api_url</C>.
+      </P>
       <H2>Not built yet</H2>
       <P>Decision 0140 sets how each of these will work, but none works today:</P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>Other providers. They will come in a package of their own repository: first OpenAI-shaped Chat Completions (OpenAI, Azure, Ollama, llama.cpp, vLLM), then Gemini, Bedrock, Vertex and OpenAI&apos;s Responses API. Today only <C>Anthropic()</C> ships; a service that speaks Anthropic&apos;s API is reached through <C>api_url</C>.</li>
-        <li>For <C>Auth.GoogleToken</C>, Google&apos;s other kinds of credentials (a user&apos;s from <C>gcloud auth application-default login</C>, workload identity, the metadata server, impersonation) and the default file <C>gcloud</C> writes: only a service account&apos;s key file, named by a variable, is read.</li>
+        <li>For Vertex, <C>responseFormat</C> and Claude on Vertex.</li>
+        <li>For <C>Auth.GoogleToken</C>, workload identity federation from AWS and from a program, a workforce pool&apos;s project, and domain-wide delegation.</li>
         <li>For <C>Auth.AwsSignature</C>, credentials from AWS&apos;s files (<C>~/.aws/credentials</C>, <C>~/.aws/config</C>) and profiles, and from roles: only the variables above are read.</li>
-        <li>A counting call for each of those providers that has one.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" label="spec 8.4 · Providers" />
+        <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" line={469} label="spec 8.4 · the other providers" />
         <SrcRef file="docs/decisions/0140-ai-providers.md" label="decision 0140" />
         <SrcRef file="stdlib/ai/ai.kav" line={115} symbol="pub interface Provider" label="std.ai: Provider, as declared" />
         <SrcRef file="stdlib/ai/anthropic.kav" line={13} symbol="pub type Anthropic" label="std.ai: Anthropic" />

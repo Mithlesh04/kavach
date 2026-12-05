@@ -1,0 +1,1 @@
+error: `log.metric_id` is for the standard library only: call the `std.log` functions built on it (spec 14.1)
