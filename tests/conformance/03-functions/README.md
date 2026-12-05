@@ -152,6 +152,14 @@ Conformance tests for spec chapter [3. Functions](../../../docs/spec/03-function
 | 3.11 | [a-hook-cant-be-called-in-a-catch-handler.kav](a-hook-cant-be-called-in-a-catch-handler.kav) | A hook can't be called inside a `catch` handler. | compile error |
 | 3.11 | [a-function-that-calls-a-hook-is-a-hook.kav](a-function-that-calls-a-hook-is-a-hook.kav) | A function that calls a hook is a hook too, without the `hook` mark, so its own calls follow the rules of hooks. | compile error |
 | 3.11 | [a-hooks-caller-gets-an-id-at-each-place.kav](a-hooks-caller-gets-an-id-at-each-place.kav) | A function that calls a hook gets an id at each place it is called, so the hook it calls gets a different id for each. | runs |
+| 3.11 | [a-hook-with-a-key-may-be-called-in-a-loop.kav](a-hook-with-a-key-may-be-called-in-a-loop.kav) | A hook's call with a key may be inside a loop or an `if` branch, as each key gets its own id at its place. | runs |
+| 3.11 | [two-hook-calls-with-one-key-share-an-id.kav](two-hook-calls-with-one-key-share-an-id.kav) | Two calls at one place with the same key have the same id; different keys have different ids. | runs |
+| 3.11 | [a-keys-id-is-the-xxhash-of-the-id-and-the-key.kav](a-keys-id-is-the-xxhash-of-the-id-and-the-key.kav) | A call with a key has the id with the same 64 bits as `(Bytes.of<Int>(id) + k).xxhash64()`, `k` being the key's bytes. | runs |
+| 3.11 | [a-hooks-key-is-worked-out-last.kav](a-hooks-key-is-worked-out-last.kav) | A hook's key is worked out last, after the call's other arguments. | runs |
+| 3.11 | [a-hooks-key-is-an-int-or-a-string.kav](a-hooks-key-is-an-int-or-a-string.kav) | A hook's key is an `Int` or a `String`. | compile error |
+| 3.11 | [a-key-is-only-for-a-hooks-call.kav](a-key-is-only-for-a-hooks-call.kav) | `key:` is only for a hook's call. | compile error |
+| 3.11 | [a-hook-cant-have-a-parameter-named-key.kav](a-hook-cant-have-a-parameter-named-key.kav) | A hook can't have a parameter named `key`. | compile error |
+| 3.11 | [a-hook-with-a-key-cant-be-called-in-a-lambda.kav](a-hook-with-a-key-cant-be-called-in-a-lambda.kav) | A lambda can't call a hook, even with a key. | compile error |
 | 3.12 | [provide-gives-a-value-to-the-calls-in-its-block.kav](provide-gives-a-value-to-the-calls-in-its-block.kav) | `provide T = value { … }` gives the value to every function its block calls, however deep, which reads it with `T.current()`; the expression's value is the block's. | runs |
 | 3.12 | [current-gives-none-when-nothing-provides.kav](current-gives-none-when-nothing-provides.kav) | `T.current()` gives a `T?`, `none` when nothing around the call provides a `T`. | runs |
 | 3.12 | [an-inner-provide-hides-the-outer-one.kav](an-inner-provide-hides-the-outer-one.kav) | An inner `provide` of the same type hides the outer one until it ends; other types are not affected. | runs |

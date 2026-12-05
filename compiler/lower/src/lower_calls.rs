@@ -55,8 +55,10 @@ impl<'a> Lowerer<'a> {
                         if self.decl_of(fid).c_library.is_some() {
                             return self.c_call(fid, args, ty, line);
                         }
-                        let mut values = self.arguments(self.decl_of(fid), args, e.span)?;
-                        values.extend(self.site_arg(self.decl_of(fid), e.span, line));
+                        let f = self.decl_of(fid);
+                        let (args, key) = crate::lower_hooks::split_key(f, args);
+                        let mut values = self.arguments(f, args, e.span)?;
+                        values.extend(self.site_arg(f, e.span, key, line)?);
                         let call = ir::Expr {
                             kind: K::Call(fid, values),
                             ty,

@@ -321,7 +321,7 @@ fn render(big: Bool) -> [String] {
 ```
 
 - `hook` goes before `fn`, after `pub`: `pub hook fn use_state<T>(first: T) -> Shared<T>`. It is a keyword only there (1.6). Only a top-level function can be a hook, and `main` can't be one, as nothing in the program calls it.
-- **Where a hook is called.** Any function, test or top-level code may call a hook in its own straight-line code. A call inside an `if` or `if let` branch, a `match` arm, a `for` or `while` loop (a `while`'s condition too), a lambda or a `spawn` is a compile error, with a help line that says where to call it instead. An `if`'s condition, a `match`'s value and a `for`'s list run once each, so a hook may be called there. A contract, an `example` and a parameter's default can't call a hook either: call it in the body.
+- **Where a hook is called.** Any function, test or top-level code may call a hook in its own straight-line code. A call with a key may be in more places (below). A call inside an `if` or `if let` branch, a `match` arm, a `for` or `while` loop (a `while`'s condition too), a lambda or a `spawn` is a compile error, with a help line that says where to call it instead. An `if`'s condition, a `match`'s value and a `for`'s list run once each, so a hook may be called there. A contract, an `example` and a parameter's default can't call a hook either: call it in the body.
 - **Calls that run only sometimes, without `if`.** Three more places are compile errors, as a call there may be skipped: after an early `return`, `try` or `fail` in the same function (each can leave the function before the call), on the right of `and`, `or` or `??`, and inside a `catch` handler.
 
 ```kavach
@@ -361,6 +361,18 @@ hook fn use_pair() -> (String, String) {
 fn main() {
     const (first, second) = use_pair()
     print(first == second)                 // false
+}
+```
+
+- **Keys.** A hook called once per item takes a key, written as its call's last argument: `use_label(item, key: item.id)`. The key is an `Int` or a `String`; any other type is a compile error. Each key gets its own id at its place, so a call with a key may also be inside a loop, an `if` or `if let` branch or a `match` arm, after an early `return`, `try` or `fail`, on the right of `and`, `or` or `??`, and in a `catch` handler: a call that is skipped or runs again can't take another key's id. A lambda, a `spawn`, a contract, an `example` and a parameter's default still can't call a hook, with a key or without.
+- **`key:` is only for a hook's call.** On a call of any other function it is a compile error, so a hook can't have a parameter named `key`. The key is worked out last, after the call's other arguments, as it is written last.
+- **A key's id.** A call with a key has the id with the same 64 bits as `(Bytes.of<Int>(id) + k).xxhash64()` (XXH64 with seed 0, 2.13), where `id` is the id the call would have without a key and `k` is the key's bytes: `Bytes.of<Int>(key)`, 8 bytes little-endian, for an `Int`, and `key.bytes()`, its UTF-8, for a `String`. So two calls at one place with the same key have the same id and share what is kept for it, and different keys have different ids, unless their hashes happen to be equal, which is rare. A hook called from a hook with a key combines its number with that id, as above.
+
+```kavach
+fn main() {
+    for name in ["a", "b", "a"] {
+        print(use_label(name, key: name))  // the first and last lines show the same id
+    }
 }
 ```
 
@@ -426,7 +438,7 @@ fn main() {
 
 - **For a maintainer's review: the order of 3.10.** Left to right as written was chosen under the standing rule to take the recommended option, as Java, C#, JavaScript and Go do. In particular, `place = value` works out the place's keys before the value, while a tuple assignment (1.14) keeps its right side first, as Python does for both.
 - **Hook ids after an edit (3.11).** Ids follow the order of the calls, so an added call changes the ids of the calls after it, and state kept by id doesn't reliably survive `--hot` (10.5).
-- **Hooks left out (3.11):** methods that are hooks (a method that calls a hook isn't one, so it may still be called in a loop); a hook call in the arguments of a `?.` call, which is skipped when the value is `none`; and a key for a hook called once per item, as Compose has. A maintainer chose its form, `use_label(name, key: k)` (2026-12-06); what a key may be and how it joins the id are not yet written.
+- **Hooks left out (3.11):** methods that are hooks (a method that calls a hook isn't one, so it may still be called in a loop); a hook call in the arguments of a `?.` call, which is skipped when the value is `none`.
 - **Provided values left out (3.12):** a type with type parameters (`provide Slot<Int> = …`); a type named through its module (`provide ui.Theme`, `ui.Theme.current()`), which needs `use ui.{Theme}` first; a clause that makes a missing value a compile error, which every function between the block and the read would have to carry.
 - **Agents and provided values (3.12).** Whether the handlers of an agent started inside a `provide` block (8.3) see its values is not decided.
 

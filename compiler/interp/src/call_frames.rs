@@ -21,13 +21,14 @@ impl<'a> Interp<'a> {
         &mut self,
         f: &'a FnDecl,
         self_value: Option<Value<'a>>,
-        args: Vec<(Option<&str>, Value<'a>)>,
+        mut args: Vec<(Option<&str>, Value<'a>)>,
         span: Span,
     ) -> Eval<'a> {
         if let Some(stop) = self.cannot_call(f, span) {
             return Err(stop);
         }
-        let scopes = self.enter_call(f, self_value, span);
+        let site = self.hook_site(f, span, &mut args);
+        let scopes = self.enter_call(f, self_value, site);
         let result = self.call_in_frame(f, args, span);
         self.leave_call(f, result, scopes, span)
     }
@@ -69,7 +70,12 @@ impl<'a> Interp<'a> {
 
     /// Starts `f`'s frame; gives how many file scopes there were before.
     #[inline(never)]
-    fn enter_call(&mut self, f: &'a FnDecl, self_value: Option<Value<'a>>, span: Span) -> usize {
+    fn enter_call(
+        &mut self,
+        f: &'a FnDecl,
+        self_value: Option<Value<'a>>,
+        site: Option<i64>,
+    ) -> usize {
         let generics = self.next_generics.take().unwrap_or_default();
         self.frames.push(Frame {
             vars: HashMap::new(),
@@ -77,7 +83,7 @@ impl<'a> Interp<'a> {
             its: Vec::new(),
             spawned: Vec::new(),
             generics,
-            site: self.hook_site(f, span),
+            site,
         });
         use kavach_runtime_core::fs_scope::{Scope, resolve};
         let before = self.fs_scopes.len();

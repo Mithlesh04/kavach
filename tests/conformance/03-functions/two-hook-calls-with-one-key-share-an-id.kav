@@ -1,0 +1,17 @@
+// Rule: Two calls at one place with the same key have the same id; different keys have different ids.
+// Spec: 3.11
+// expect output: true
+// expect output: false
+
+hook fn use_id() -> Int {
+    site_id()
+}
+
+fn main() {
+    let ids: [Int] = []
+    for name in ["a", "b", "a"] {
+        ids.push(use_id(key: name))
+    }
+    print(ids[0] == ids[2])
+    print(ids[0] == ids[1])
+}

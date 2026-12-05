@@ -63,6 +63,7 @@ mod gpu_fit;
 mod gpu_walk;
 mod grouped_sums;
 mod growing_calls;
+mod hook_keys;
 mod hooks;
 mod iface_bounds;
 mod infer;

@@ -1,0 +1,19 @@
+// Rule: A hook's key is worked out last, after the call's other arguments, as it is written last.
+// Spec: 3.11
+// expect output: 1
+// expect output: 2
+// expect output: 3
+// expect output: 3
+
+fn say(n: Int) -> Int {
+    print(n)
+    n
+}
+
+hook fn use_sum(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn main() {
+    print(use_sum(say(1), b: say(2), key: say(3)))
+}

@@ -1,0 +1,11 @@
+// Rule: `key:` is only for a hook's call: on a call of any other function it is a compile error.
+// Spec: 3.11
+// expect compile error
+
+fn label(name: String) -> String {
+    name
+}
+
+fn main() {
+    print(label("a", key: 1))    // error: `label` isn't a hook, so its call takes no key
+}

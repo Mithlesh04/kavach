@@ -1,0 +1,11 @@
+// Rule: A hook can't have a parameter named `key`, as `key:` gives a hook's call its key.
+// Spec: 3.11
+// expect compile error
+
+hook fn use_id(key: Int) -> Int {    // error: `use_id` is a hook, so it can't have a parameter named `key`
+    site_id() + key
+}
+
+fn main() {
+    print(use_id(1))
+}

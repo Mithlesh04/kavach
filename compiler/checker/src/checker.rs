@@ -78,6 +78,9 @@ pub(crate) struct Checker<'a> {
     pub(crate) reflect_bools: HashMap<(u32, u32), bool>,
     /// Provided values' keys, by span of `provide` and `T.current()` (3.12).
     pub(crate) provided: HashMap<(u32, u32), i64>,
+    /// Each hook key (`key: k`, spec 3.11): the function called, the
+    /// key's name and the call (`hook_keys.rs`).
+    pub(crate) hook_keys: Vec<(DefId, Span, Span)>,
     /// Each `embed`, `embed_text` and `embed_dir` call (spec 10.16).
     pub(crate) embeds: Vec<crate::embeds::EmbedUse>,
     pub(crate) extended_methods: HashSet<DefId>,
@@ -317,6 +320,7 @@ impl<'a> Checker<'a> {
             reflect_texts: HashMap::new(),
             reflect_bools: HashMap::new(),
             provided: HashMap::new(),
+            hook_keys: Vec::new(),
             embeds: Vec::new(),
             extended_methods: HashSet::new(),
             implements: HashMap::new(),

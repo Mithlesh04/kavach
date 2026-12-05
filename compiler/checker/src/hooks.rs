@@ -7,7 +7,8 @@
 //! hook's own body. A top-level function that calls a hook is one too,
 //! and [`mark`] marks it so. Each place a hook is called gets a number,
 //! 1, 2, 3 and on, in the order written, which the interpreter and KIR
-//! give the hook as its id.
+//! give the hook as its id. A call with a key (`hook_keys.rs`) may also
+//! be in a loop or a branch, as each key has its own id.
 
 use crate::checker::Checker;
 use kavach_ast::Code;
@@ -34,7 +35,7 @@ const MATCH: Under = Some((
 ));
 const LOOP: Under = Some((
     "inside a loop",
-    "call it once, before the loop: each place keeps one id, so a hook can't run once per round",
+    "call it once, before the loop, or give each round's call its own key, as in `use_row(item, key: item.id)`",
 ));
 const LAMBDA: Under = Some((
     "inside a lambda",
@@ -83,10 +84,13 @@ impl Checker<'_> {
         let site_id =
             (self.res.defs.iter()).position(|d| d.kind == DefKind::Builtin && d.name == "site_id");
         if !marked && !site_id.is_some_and(|s| self.res.uses.values().any(|d| *d == s)) {
+            self.check_keys::<()>(file, &HashMap::new());
             return Default::default();
         }
         let mut file = file.clone();
         let hooks = self.find_hooks(&mut file);
+        self.check_keys(&file, &hooks);
+        let keyed = (self.hook_keys.iter()).map(|(_, _, c)| (c.start, c.end)).collect();
         let found = (file.items.iter())
             .filter_map(|i| match &i.kind {
                 ItemKind::Fn(f) if !f.is_hook => Some(f.name.span.start),
@@ -98,6 +102,8 @@ impl Checker<'_> {
             c: self,
             hooks,
             under: None,
+            fixed: None,
+            keyed,
             in_hook: false,
             returned: false,
             sites: Vec::new(),
@@ -177,6 +183,11 @@ struct Walk<'c, 'r> {
     /// Each hook, with the hook it calls when it isn't marked.
     hooks: HashMap<DefId, Option<String>>,
     under: Under,
+    /// Inside a lambda, a `spawn` or a function's signature, where even a
+    /// call with a key can't be.
+    fixed: Under,
+    /// The calls with a key, by span.
+    keyed: HashSet<(u32, u32)>,
     /// In a hook's own body, not inside a lambda or `spawn` in it.
     in_hook: bool,
     /// Past a `return`, `try` or `fail` of the function being walked.
@@ -234,11 +245,14 @@ impl Walk<'_, '_> {
     }
 
     fn within(&mut self, under: Under, in_hook: bool, walk: impl FnOnce(&mut Self)) {
-        let outer = (self.under, self.in_hook);
+        let outer = (self.under, self.in_hook, self.fixed);
         self.under = under.or(self.under);
+        if [LAMBDA, SPAWN, OUTSIDE].contains(&under) {
+            self.fixed = self.fixed.or(under);
+        }
         self.in_hook = in_hook;
         walk(self);
-        (self.under, self.in_hook) = outer;
+        (self.under, self.in_hook, self.fixed) = outer;
     }
 
     fn is_hook(&self, id: &Ident) -> bool {
@@ -274,7 +288,10 @@ impl VisitMut for Walk<'_, '_> {
             ExprKind::Call { callee, args, .. } => match &callee.kind {
                 ExprKind::Name(id) if self.is_hook(id) => {
                     args.iter_mut().for_each(|a| self.expr(&mut a.value));
-                    let under = self.under.or(if self.returned { RETURNED } else { None });
+                    let under = match self.keyed.contains(&(span.start, span.end)) {
+                        true => self.fixed,
+                        false => self.under.or(if self.returned { RETURNED } else { None }),
+                    };
                     match under {
                         Some((place, help)) => {
                             let why = (self.reason(id)).map(|h| format!("`{}` calls the hook `{h}`, so it is one too; ", id.name));

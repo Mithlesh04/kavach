@@ -36,6 +36,7 @@ impl Checker<'_> {
                                 true => self.c_arguments(def, args),
                                 false => args,
                             };
+                            let args = self.hook_key(def, args, e.span);
                             if let Some(sig) = self.fns.get(&def).cloned() {
                                 return self.apply(
                                     &sig,

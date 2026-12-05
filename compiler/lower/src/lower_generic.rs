@@ -25,6 +25,7 @@ impl<'a> Lowerer<'a> {
     ) -> Lowered<ir::Expr> {
         let span = e.span;
         let f = self.generic_fns[&def];
+        let (args, key) = crate::lower_hooks::split_key(f, args);
         let wholes = self.call_wholes(f, args, e, None);
         // The type arguments written at the call (`read<Point>(…)`), then
         // the ones the argument and result types show.
@@ -91,7 +92,7 @@ impl<'a> Lowerer<'a> {
             .zip(wants?)
             .map(|(v, want)| self.coerce(v, want))
             .collect::<Lowered<Vec<_>>>()?;
-        values.extend(self.site_arg(f, span, line));
+        values.extend(self.site_arg(f, span, key, line)?);
         let params: Vec<DefId> = (f.generics.iter())
             .filter_map(|g| self.decl.get(&g.name.span.start).copied())
             .collect();
