@@ -385,6 +385,17 @@ Google access tokens (choice 5, `Auth.GoogleToken`) were built on 2026-11-23: th
 51. **The token server's errors:** 400, 401 and 403 are `BadKey` (400 `invalid_scope` is `BadRequest`), 429 `RateLimited`, 500, 502 and 503 `Overloaded`, 504 `TimedOut`, anything else `Failed`; only its `error` and `error_description` are in the message.
 52. **One fetch at a time** for the whole program, before the call's gate, so `ask`s started together share one token. The JWT's `iat` is the machine's clock, with no correction for skew.
 
+The rest of Google's credentials and dropping a refused token were built on 2026-12-06 (spec 8.4, *Google access tokens*), and a maintainer accepted these points the same day:
+
+53. **Credentials are found as Application Default Credentials are:** the variable's file, then `gcloud`'s default file (`CLOUDSDK_CONFIG`, `%APPDATA%\gcloud`, `$HOME/.config/gcloud`), then the metadata server (`GCE_METADATA_HOST`, else `169.254.169.254`). A `Model` with an `api_key_env` looks only at the file that variable names, with no fallback.
+54. **The metadata server is looked for once a run,** with a `GET /` that must answer within 2 seconds with `metadata-flavor: Google`. So a machine with no credentials waits up to 2 seconds once before `NoKey`.
+55. **A user's token (`authorized_user`)** has the scopes of its login, not `scope`: the refresh grant takes none.
+56. **Workload identity federation** reads only `file` and `url` subject tokens. AWS (`environment_id`) and `executable` sources fail with `BadKey`. No `client_id`, `client_secret` or `workforce_pool_user_project` is sent to STS.
+57. **Impersonation** gets the first token for `cloud-platform`, asks for `lifetime: 3600s`, and keeps the token for that hour without reading `expireTime`. Its errors give only `error.message`.
+58. **A token is kept** by a hash of the credentials file's whole text (or the metadata server's host) and the scope, no longer by account, key and token server.
+59. **A token the provider refuses (401) is dropped,** so the next try or call fetches a new one. The refused try is not sent again by itself. (This replaces the 401 sentence of point 50.)
+60. **A subject token's `url` may be `http://`** (Azure's metadata service is). Token servers and the impersonation address must still be `https://`, or `http://` on this machine only.
+
 ## Consequences
 
 - Programs can use any provider with an HTTP API, and a package can add one without a Kavach release.
