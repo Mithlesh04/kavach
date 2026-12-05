@@ -58,7 +58,9 @@ impl Checker<'_> {
             self.error(
                 span,
                 Code::Arguments,
-                format!("`Decimal` with numbers takes both `digits` and `places`: {WRITTEN} (spec 2.1)"),
+                format!(
+                    "`Decimal` with numbers takes both `digits` and `places`: {WRITTEN} (spec 2.1)"
+                ),
             );
             return fallback;
         };
@@ -124,7 +126,11 @@ impl Checker<'_> {
             t => matches!(t, Ty::Prim(Prim::Places(..))),
         });
         if let Some(f) = places {
-            let message = format!("field `{}` is a `{}`, and reading one from text is not built yet: make it a `Decimal` (spec 2.1)", f.name, self.show(&f.ty));
+            let message = format!(
+                "field `{}` is a `{}`, and reading one from text is not built yet: make it a `Decimal` (spec 2.1)",
+                f.name,
+                self.show(&f.ty)
+            );
             self.error(span, Code::Check, message);
         }
     }

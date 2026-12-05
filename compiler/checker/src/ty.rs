@@ -119,7 +119,9 @@ impl Prim {
     }
 
     pub fn is_numeric(self) -> bool {
-        self.is_int() || self.is_decimal() || matches!(self, Prim::Float | Prim::Float32 | Prim::BigInt)
+        self.is_int()
+            || self.is_decimal()
+            || matches!(self, Prim::Float | Prim::Float32 | Prim::BigInt)
     }
 
     /// `Decimal`, or a `Decimal<digits: d, places: p>`: values held as a

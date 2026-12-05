@@ -195,7 +195,9 @@ pub(crate) fn held(n: usize, d: AnyDecimal) -> Option<AnyDecimal> {
 /// `Decimal<digits: d, places: p>` of type `ty`: `None` when it is no
 /// number, or doesn't fit with no rounding.
 pub(crate) fn decimal_at(n: usize, text: &str, ty: kavach_kir::Type) -> Option<u64> {
-    if !kavach_runtime_core::json::is_number(text) || !kavach_runtime_core::json::exponent_fits(text) {
+    if !kavach_runtime_core::json::is_number(text)
+        || !kavach_runtime_core::json::exponent_fits(text)
+    {
         return None;
     }
     let d = held(n, AnyDecimal::parse(text)?)?;

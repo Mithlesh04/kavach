@@ -323,7 +323,8 @@ impl<'a> Lowerer<'a> {
     ) -> Lowered<Type> {
         let last = path.segments.last().unwrap_or(&path.segments[0]);
         // `Int<bits: 24>`, `Int<range: 1..=9>`: kept in an `Int` (2.1),
-        // and `Int<bits: 8>` is `Int8`.
+        // and `Int<bits: 8>` is `Int8`. `Decimal<digits: …, places: …>`
+        // is a `Decimal` (`lower_places.rs`).
         if matches!(last.name.as_str(), "Int" | "UInt") {
             return Ok(self.written_int(&last.name, args));
         }
@@ -333,7 +334,7 @@ impl<'a> Lowerer<'a> {
             def.filter(|d| self.c.resolution.defs[*d].kind == kavach_resolver::DefKind::Type)
         else {
             let types: Vec<ast::TypeExpr> = args.iter().filter(|a| !is_num(a)).cloned().collect();
-            if types.is_empty() && !matches!(last.name.as_str(), "Bytes") {
+            if types.is_empty() && !matches!(last.name.as_str(), "Bytes" | "Decimal") {
                 return Err(self.unsupported("a type whose item types are left out", t.span));
             }
             let plain = ast::TypeExpr {

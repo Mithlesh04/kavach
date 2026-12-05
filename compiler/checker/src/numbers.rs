@@ -100,7 +100,9 @@ impl Checker<'_> {
     pub(crate) fn not_a_number(&self, param: DefId, t: &Ty) -> String {
         let (name, shown) = (&self.res.defs[param].name, self.show(t));
         if let Ty::Prim(Prim::Places(..)) = self.inf.resolve(t) {
-            return format!("a generic function given a `{shown}` is not built yet: convert it with `Decimal(x)` (spec 2.1)");
+            return format!(
+                "a generic function given a `{shown}` is not built yet: convert it with `Decimal(x)` (spec 2.1)"
+            );
         }
         match self.inf.numbers.get(&param) {
             Some(true) => format!(

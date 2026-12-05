@@ -83,7 +83,7 @@ impl Checker<'_> {
             (Ty::Prim(Prim::String) | Ty::Builtin("StrView", _), Prim::Places(..)) => {
                 self.error(
                     span,
-                    Code::Check,
+                    Code::TypeMismatch,
                     format!("text is not read straight into a `{name}`: read it as a `Decimal`, then convert, as `{name}(try Decimal(text))` (spec 2.1)"),
                 );
                 return Ty::Prim(p);

@@ -145,7 +145,10 @@ impl Checker<'_> {
                 Ty::Prim(Prim::String) => true,
                 t => {
                     number(t)
-                        && !matches!(t, Ty::Prim(Prim::Decimal | Prim::Places(..) | Prim::BigInt | Prim::Bool))
+                        && !matches!(
+                            t,
+                            Ty::Prim(Prim::Decimal | Prim::Places(..) | Prim::BigInt | Prim::Bool)
+                        )
                 }
             };
             if !fits && t != Ty::Error {

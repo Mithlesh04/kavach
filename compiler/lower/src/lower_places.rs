@@ -52,9 +52,9 @@ impl<'a> Lowerer<'a> {
         );
         let symbol = op.symbol();
         let why = vec![
-            self.text("decimal overflow: ", line),
+            self.text_expr("decimal overflow: ", line),
             self.local_expr(x, line),
-            self.text(&format!(" {symbol} "), line),
+            self.text_expr(&format!(" {symbol} "), line),
             self.local_expr(y, line),
         ];
         let stmts = vec![Stmt::Let(x, l), Stmt::Let(y, r)];
@@ -117,12 +117,20 @@ impl<'a> Lowerer<'a> {
         let past = |me: &Self, op: BinOp, bound: String| {
             let bound = me.at(K::Decimal(bound), ty, line);
             let held = me.local_expr(t, line);
-            me.at(K::Binary(op, Box::new(held), Box::new(bound)), ir::Type::Bool, line)
+            me.at(
+                K::Binary(op, Box::new(held), Box::new(bound)),
+                ir::Type::Bool,
+                line,
+            )
         };
         let above = past(self, BinOp::Ge, limit.clone());
         let below = past(self, BinOp::Le, format!("-{limit}"));
-        let bad = self.at(K::Or(Box::new(above), Box::new(below)), ir::Type::Bool, line);
-        why.push(self.text(&format!(" doesn't fit in {}", p.name()), line));
+        let bad = self.at(
+            K::Or(Box::new(above), Box::new(below)),
+            ir::Type::Bool,
+            line,
+        );
+        why.push(self.text_expr(&format!(" doesn't fit in {}", p.name()), line));
         let text_ty = self.str_type();
         let why = self.at(K::Format(why), text_ty, line);
         let on_bad = if checked {
@@ -155,9 +163,8 @@ impl<'a> Lowerer<'a> {
     }
 
     /// Text `s` as an expression.
-    fn text(&mut self, s: &str, line: u32) -> ir::Expr {
+    fn text_expr(&mut self, s: &str, line: u32) -> ir::Expr {
         let ty = self.str_type();
         self.at(K::Str(s.to_string()), ty, line)
     }
 }
-

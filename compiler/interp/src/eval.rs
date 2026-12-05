@@ -81,10 +81,12 @@ impl<'a> Interp<'a> {
     fn eval_other(&mut self, e: &'a Expr) -> Eval<'a> {
         match &e.kind {
             ExprKind::BigInt(digits) => Ok(match self.literal_type(e.span) {
-                Prim::Decimal | Prim::Places(..) => match kavach_runtime_core::AnyDecimal::parse(digits) {
-                    Some(d) => crate::bigint::decimal_value(d),
-                    None => Value::Decimal(Decimal::from_int(0)),
-                },
+                Prim::Decimal | Prim::Places(..) => {
+                    match kavach_runtime_core::AnyDecimal::parse(digits) {
+                        Some(d) => crate::bigint::decimal_value(d),
+                        None => Value::Decimal(Decimal::from_int(0)),
+                    }
+                }
                 Prim::Float32 => Value::Float32(digits.parse().unwrap_or(0.0)),
                 Prim::Float => Value::Float(digits.parse().unwrap_or(0.0)),
                 p if p.is_wide() => Value::Wide(Rc::new(digits.parse().unwrap_or_default()), p),
