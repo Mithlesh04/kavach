@@ -436,7 +436,15 @@ impl Checker<'_> {
                     && !matches!(self.inf.resolve(got), Ty::Error)
                 {
                     let (g, w) = (self.show(got), self.show(want));
-                    self.error(span, Code::TypeMismatch, format!("this part of the value is {}, but its place takes {} (spec 1.14)", crate::op_impls::a_shown(&g), crate::op_impls::a_shown(&w)));
+                    self.error(
+                        span,
+                        Code::TypeMismatch,
+                        format!(
+                            "this part of the value is {}, but its place takes {} (spec 1.14)",
+                            crate::op_impls::a_shown(&g),
+                            crate::op_impls::a_shown(&w)
+                        ),
+                    );
                 }
             }
         }
