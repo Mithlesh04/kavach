@@ -362,7 +362,7 @@ Two methods work on the address itself, for memory laid out in bytes, such as C'
 
 | Method | Gives |
 |---|---|
-| `p.offset(n)` | The address `n` bytes further on (back for a negative `n`), as the same `Ptr<T>`; `p + n` counts whole values of `T` instead |
+| `p.offset(n)` | The address `n` bytes further on (back for a negative `n`), as the same `Ptr<T>`; `p + n` counts whole values of `T` instead (a maintainer, 2026-12-06) |
 | `p.cast<U>()` | The same address as a `Ptr<U>`, as C's `(U*)p`: the memory read as another type. `U` is a type a `Ptr` may point at |
 
 ```kavach
@@ -436,6 +436,5 @@ fn main() {
 
 - Mapping a device's registers into a program on Linux, through UIO or VFIO (`devices.map_registers(path, offset, size)`, behind a device capability, as serial ports are, 14.18), waits for a device to test it on.
 - Clusters and enumerated values in `kavach svd`.
-- `p.offset(n)` counts bytes (6.4, chosen 2026-12-06, for a maintainer's review), since `p + n` already counts values of `T`; the other choice was values, as Rust's `offset` counts them.
 
 Decisions are recorded in [0013](../decisions/0013-core-language-decisions.md).
