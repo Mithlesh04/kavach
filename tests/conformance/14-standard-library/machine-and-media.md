@@ -271,4 +271,4 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.33 | [tensor-svd-gives-the-matrix-back.kav](tensor-svd-gives-the-matrix-back.kav) | `a.svd()` gives the reduced `u`, `s` (largest first) and `vt`, with `u @ diag(s) @ vt` the matrix up to rounding. | runs |
 | 14.33 | [tensor-fft-of-a-known-signal.kav](tensor-fft-of-a-known-signal.kav) | `t.fft()` gives the discrete Fourier transform as a `Spectrum`, not scaled, for any length. | runs |
 | 14.33 | [tensor-ifft-gives-the-signal-back.kav](tensor-ifft-gives-the-signal-back.kav) | `s.ifft()` divides by the length, so `t.fft().ifft()` gives `t` back; both work along an axis. | runs |
-| 14.33 | [tensor-spectrum-of-two-shapes-panics.kav](tensor-spectrum-of-two-shapes-panics.kav) | A `Spectrum`'s `re` and `im` have one shape: `fft`, `ifft` or `abs` of two shapes is a panic naming both. | panic |
+| 14.33 | [tensor-spectrum-of-two-shapes-panics.kav](tensor-spectrum-of-two-shapes-panics.kav) | A `Spectrum`'s `re` and `im` have one shape: making one of two shapes fails its invariant. | panic |

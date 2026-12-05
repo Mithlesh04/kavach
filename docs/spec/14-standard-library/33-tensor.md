@@ -305,7 +305,7 @@ print(tensor.of([3.0, 4.0]).norm())   // 5.0
 |---|---|
 | `t.fft(axis: Int? = none) -> Spectrum<T>` | The discrete Fourier transform of a real tensor along the axis, the last one for `none` |
 | `s.fft(axis: Int? = none)`, `s.ifft(axis: Int? = none) -> Spectrum<T>` | The transform, or its inverse, of complex numbers |
-| `tensor.Spectrum(re: Tensor<T>, im: Tensor<T>)` | Complex numbers as two tensors of one shape: the real parts and the imaginary parts; `fft`, `ifft` or `abs` of two shapes is a panic naming both |
+| `tensor.Spectrum(re: Tensor<T>, im: Tensor<T>)` | Complex numbers as two tensors of one shape: the real parts and the imaginary parts, with `invariant re.shape == im.shape` (7.3) |
 | `s.abs() -> Tensor<T>` | Each number's size, `sqrt(re² + im²)` |
 
 ```kavach

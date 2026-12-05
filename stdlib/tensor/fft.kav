@@ -38,7 +38,6 @@ extend<T> Spectrum<T> {
 
     /// Each number's size, `sqrt(re² + im²)`.
     pub fn abs(self) -> Tensor<T> where T: Floating {
-        same_shape(self, "abs")
         let out: [T] = []
         for i in 0..self.re.items.len() {
             const (x, y) = (self.re.items[i], self.im.items[i])
@@ -48,18 +47,9 @@ extend<T> Spectrum<T> {
     }
 }
 
-/// A panic naming both shapes when `s`'s parts have two.
-fn same_shape<T>(s: Spectrum<T>, what: String) {
-    if s.re.shape != s.im.shape {
-        panic(`\`{what}\` needs a spectrum's \`re\` and \`im\` of one shape, and has {s.re.shape} and {s.im.shape}`)
-    }
-}
-
 /// The transform, or its inverse, of each lane along `axis`.
 fn along<T: Floating>(s: Spectrum<T>, axis: Int?, inverse: Bool) -> Spectrum<T> {
-    const what = if inverse { "ifft" } else { "fft" }
-    same_shape(s, what)
-    const a = shapes.axis_in(s.re, axis, what)
+    const a = shapes.axis_in(s.re, axis, if inverse { "ifft" } else { "fft" })
     const res = shapes.lanes(s.re.shape, s.re.items, a)
     const ims = shapes.lanes(s.im.shape, s.im.items, a)
     let out_re: [[T]] = []

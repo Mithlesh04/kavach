@@ -254,11 +254,11 @@ pub type Svd<T> {
 }
 
 /// Complex numbers as two tensors of one shape: the real parts and the
-/// imaginary parts. What the FFT gives and takes; its methods check that
-/// the two have one shape.
+/// imaginary parts. What the FFT gives and takes.
 pub type Spectrum<T> {
     pub re: Tensor<T>
     pub im: Tensor<T>
+    invariant re.shape == im.shape
 }
 
 /// A tensor of `shape`, every number `value`.
