@@ -3,11 +3,14 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 // std.tensor.order (spec 14.33, decision 0136): sorting along an axis,
-// percentiles, and joining and splitting tensors. Sorts are stable, with
-// `NaN` after every number, as a list's are (14.2).
+// percentiles, joining and splitting tensors, and sampling from logits
+// in their order, largest first. Sorts are stable, with `NaN` after
+// every number, as a list's are (14.2).
 
 use std.collections.{Part}
 use std.math
+use std.random
+use std.tensor.exact
 use std.tensor.shapes
 
 extend<T> Tensor<T> {
@@ -98,6 +101,50 @@ extend<T> Tensor<T> {
         }
         parts
     }
+
+    /// An index of these logits, drawn by `key` as likely as its number
+    /// of `softmax(logits / temperature)`, from the `top_k` largest, then
+    /// from the fewest most likely whose probabilities reach `top_p`. A
+    /// `temperature` of 0 gives the first largest. A logit of `-inf` is
+    /// never drawn.
+    pub fn sample(self, key: random.Key, temperature: Float = 1.0, top_k: Int? = none, top_p: Float = 1.0) -> Int where T: Floating
+        require self.shape.len() == 1
+        require self.items.all(x => not Float(x).is_nan() and Float(x) < math.inf) and self.items.any(x => Float(x) > -math.inf)
+        require temperature >= 0.0 and (top_k ?? 1) >= 1 and top_p > 0.0 and top_p <= 1.0
+        ensure result >= 0 and result < self.items.len()
+    {
+        drawn(self.items.map(x => Float(x)), key, temperature, top_k, top_p)
+    }
+}
+
+/// `sample`'s work, on the logits as `Float`s: largest first, equal
+/// logits by index, the first `top_k` kept and weighed by
+/// `exp((x - m) / temperature)`, then the fewest whose running sum of
+/// probabilities, exact, reaches `top_p`, drawn by `key.categorical`.
+fn drawn(xs: [Float], key: random.Key, temperature: Float, top_k: Int?, top_p: Float) -> Int
+    require not xs.is_empty() and temperature >= 0.0 and top_p > 0.0 and top_p <= 1.0
+    example drawn([1.0, 3.0, 3.0], random.key(0), 0.0, none, 1.0) == 1
+    example drawn([2.0, 1.0, 0.0, -5.0], random.key(0), 1.0, none, 0.6) == 0
+    example drawn([0.0, -math.inf], random.key(3), 1.0, none, 1.0) == 0
+{
+    const ranked = (0..xs.len()).to_list().sort_by(i => -xs[i])
+    if temperature == 0.0 {
+        return ranked[0]
+    }
+    const kept = ranked[:(top_k ?? xs.len())]
+    const m = xs[kept[0]]
+    const weights = kept.map(i => math.exp((xs[i] - m) / temperature))
+    const whole = exact.sum(weights, 1)
+    const p = weights.map(w => w / whole)
+    let n = kept.len()
+    if top_p < 1.0 {
+        const runs = exact.running(p)
+        n = 1
+        while n < kept.len() and runs[n - 1] < top_p {
+            n += 1
+        }
+    }
+    kept[key.categorical(p[:n])]
 }
 
 /// The `q`th percentile of `xs`, some numbers: NumPy's linear method.

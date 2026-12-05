@@ -1,0 +1,17 @@
+// Rule: `softmax` works along the last axis unless `axis:` is given, each lane alone, the shape kept.
+// Spec: 14.33
+// expect output: [[0.5, 0.5], [0.5, 0.5]]
+// expect output: [2, 2]
+// expect output: close
+
+use std.tensor
+
+fn main() {
+    const m = tensor.of_rows([[0.0, 0.0], [1.0, 1.0]])
+    print(m.softmax().to_rows())
+    const down = m.softmax(axis: 0)
+    print(down.shape)
+    const (lo, hi) = (0.2689414213699951, 0.7310585786300049)
+    tensor.assert_close(down, tensor.of_rows([[lo, lo], [hi, hi]])) catch e => print(e.why)
+    print("close")
+}

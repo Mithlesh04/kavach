@@ -1,0 +1,18 @@
+// Rule: Infinities give PyTorch's results: `logsumexp` of no numbers or only `-inf` is `-inf`, of an `inf` is `inf`; `softmax` of only `-inf` is `NaN`, and beside an `inf` 0.
+// Spec: 14.33
+// expect output: -inf
+// expect output: -inf
+// expect output: inf
+// expect output: true
+// expect output: 0.0
+
+use std.math
+use std.tensor
+
+fn main() {
+    print(tensor.zeros<Float>([0]).logsumexp())
+    print(tensor.of([-math.inf, -math.inf]).logsumexp())
+    print(tensor.of([math.inf, 1.0]).logsumexp())
+    print(tensor.of([-math.inf, -math.inf]).softmax().items.all(p => p.is_nan()))
+    print(tensor.of([math.inf, 1.0]).softmax().items[1])
+}

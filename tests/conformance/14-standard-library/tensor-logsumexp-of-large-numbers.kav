@@ -1,0 +1,16 @@
+// Rule: `logsumexp` is `m + ln(s)`, with no `exp` overflowing: of every number a `T`, and with `axis:` a tensor with that axis taken out.
+// Spec: 14.33
+// expect output: 1000.6931471805599
+// expect output: [2]
+// expect output: close
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([1000.0, 1000.0]).logsumexp())
+    const m = tensor.of_rows([[1000.0, 1000.0, 999.0], [0.0, 0.0, 0.0]])
+    const r = m.logsumexp(axis: 1)
+    print(r.shape)
+    tensor.assert_close(r, tensor.of([1000.8619948040582, 1.0986122886681098])) catch e => print(e.why)
+    print("close")
+}

@@ -1,0 +1,13 @@
+// Rule: `sample` with a `temperature` of 0 gives the first largest logit, whatever the key.
+// Spec: 14.33
+// expect output: true
+// expect output: 1
+
+use std.random
+use std.tensor
+
+fn main() {
+    const logits = tensor.of([1.0, 3.0, 3.0, -2.0])
+    print((0..20).to_list().all(i => logits.sample(random.key(i), temperature: 0.0) == 1))
+    print(tensor.of([Float32(0.5), Float32(2.0)]).sample(random.key(0), temperature: 0.0))
+}

@@ -1,0 +1,18 @@
+// Rule: `log_softmax` gives `(x - m) - ln(s)`, finite where the `ln` of `softmax` is `-inf`, along an axis as `softmax` works.
+// Spec: 14.33
+// expect output: [0.0, -1000.0]
+// expect output: [0.0, -inf]
+// expect output: close
+
+use std.math
+use std.tensor
+
+fn main() {
+    const x = tensor.of([1000.0, 0.0])
+    print(x.log_softmax().items)
+    print(x.softmax().map(p => math.ln(p)).items)
+    const y = tensor.of_rows([[2.0, 1.0, 0.0, -5.0]]).transpose()
+    const want = tensor.of_rows([[-0.40821240175441736, -1.4082124017544173, -2.4082124017544175, -7.408212401754417]]).transpose()
+    tensor.assert_close(y.log_softmax(axis: 0), want) catch e => print(e.why)
+    print("close")
+}

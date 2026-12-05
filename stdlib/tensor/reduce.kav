@@ -6,7 +6,8 @@
 // every number, or along one axis, `norm` among them. Each method is
 // written twice: without `axis:` it gives one number, and with it a
 // tensor with that dimension taken out, each number worked out by the
-// same function from one lane.
+// same function from one lane. `cumsum`, `softmax` and `log_softmax`
+// keep the shape, each lane worked out alone.
 // A float sum is exact, rounded once (`exact.kav`).
 
 use std.math
@@ -140,10 +141,94 @@ extend<T> Tensor<T> {
     pub fn cumsum(self, axis: Int? = none) -> Tensor<T> where T: Number
         require shapes.has_axis(self.shape.len(), axis)
     {
-        const a = shapes.axis_in(self, axis, "cumsum")
-        const runs = shapes.lanes(self.shape, self.items, a).map(xs => running(xs))
-        Tensor(shape: self.shape, items: shapes.from_lanes(self.shape, runs, a))
+        along(self, axis, "cumsum", xs => running(xs))
     }
+
+    /// The softmax along `axis`, the last when it isn't given: each
+    /// number's `exp` over the sum of its lane's, worked out after the
+    /// lane's largest is taken from each, so no `exp` overflows.
+    pub fn softmax(self, axis: Int? = none) -> Tensor<T> where T: Floating
+        require shapes.has_axis(self.shape.len(), axis)
+    {
+        along(self, axis, "softmax", xs => softmax_of(xs))
+    }
+
+    /// The `ln` of the softmax along `axis`, the last when it isn't given,
+    /// without taking the `ln` of a number that rounded to 0.
+    pub fn log_softmax(self, axis: Int? = none) -> Tensor<T> where T: Floating
+        require shapes.has_axis(self.shape.len(), axis)
+    {
+        along(self, axis, "log_softmax", xs => log_softmax_of(xs))
+    }
+
+    /// The `ln` of the sum of every number's `exp`, with no `exp`
+    /// overflowing; `-inf` for no numbers.
+    pub fn logsumexp(self) -> T where T: Floating {
+        logsumexp_of(self.items)
+    }
+
+    pub fn logsumexp(self, axis: Int) -> Tensor<T> where T: Floating
+        require shapes.has_axis(self.shape.len(), axis)
+    {
+        lanes_to(self, axis, "logsumexp", false, xs => logsumexp_of(xs))
+    }
+}
+
+/// What the softmax takes from each number before its `exp`: the
+/// largest, so no `exp` is of a number above 0, or 0 when the largest is
+/// an infinity or there are no numbers, as PyTorch's. A `NaN` is the
+/// largest when there is one, so every result is `NaN`.
+fn shift(xs: [Float]) -> Float
+    example shift([1.0, 3.0, 2.0]) == 3.0
+    example shift([-math.inf, 1.0]) == 1.0
+    example shift([math.inf, 1.0]) == 0.0
+    example shift([]) == 0.0
+{
+    const m = xs[largest(xs) ?? return 0.0]
+    if m.is_infinite() { 0.0 } else { m }
+}
+
+/// The exact sum of each `exp(x - m)`, `m` the shift of `xs`, and `m`.
+fn exp_sum(xs: [Float]) -> (Float, Float)
+    example exp_sum([1000.0, 1000.0]) == (2.0, 1000.0)
+{
+    const m = shift(xs)
+    (exact.sum(xs.map(x => math.exp(x - m)), 1), m)
+}
+
+/// The softmax of `xs`: each `exp(x - m)`, `m` their shift, over their
+/// exact sum, as `Float`s, then rounded once to `T`. A naive softmax of
+/// 1000.0 is `inf / inf`, `NaN`.
+fn softmax_of<T: Floating>(xs: [T]) -> [T]
+    example softmax_of([1000.0, 1000.0]) == [0.5, 0.5]
+    example softmax_of([0.0, -1000.0]) == [1.0, 0.0]
+    example softmax_of([Float32(100.0), Float32(100.0)]) == [Float32(0.5), Float32(0.5)]
+{
+    const fs = xs.map(x => Float(x))
+    const m = shift(fs)
+    const es = fs.map(x => math.exp(x - m))
+    const s = exact.sum(es, 1)
+    es.map(e => T(e / s))
+}
+
+/// The log-softmax of `xs`: `(x - m) - ln(s)`, `s` the sum `exp_sum`
+/// gives, as `Float`s, then rounded once to `T`.
+fn log_softmax_of<T: Floating>(xs: [T]) -> [T]
+    example log_softmax_of([1000.0, 0.0]) == [0.0, -1000.0]
+{
+    const fs = xs.map(x => Float(x))
+    const (s, m) = exp_sum(fs)
+    const ln_s = math.ln(s)
+    fs.map(x => T(x - m - ln_s))
+}
+
+/// `m + ln(s)`, `s` the sum `exp_sum` gives, rounded once to `T`.
+fn logsumexp_of<T: Floating>(xs: [T]) -> T
+    example logsumexp_of([1000.0, 1000.0]) == 1000.6931471805599
+    example logsumexp_of<Float>([]) == -math.inf
+{
+    const (s, m) = exp_sum(xs.map(x => Float(x)))
+    T(m + math.ln(s))
 }
 
 /// The sum of `xs`: exact, rounded once, for floats; in order for other
@@ -253,6 +338,13 @@ fn lanes_to<T, U>(t: Tensor<T>, axis: Int, what: String, needs_some: Bool, f: fn
     }
     const out = shapes.lanes(t.shape, t.items, a).map(f)
     Tensor(shape: shapes.without(t.shape, a), items: out)
+}
+
+/// `f` of each lane along `axis`, the last for `none`, the shape kept.
+fn along<T>(t: Tensor<T>, axis: Int?, what: String, f: fn([T]) -> [T]) -> Tensor<T> {
+    const a = shapes.axis_in(t, axis, what)
+    const out = shapes.lanes(t.shape, t.items, a).map(f)
+    Tensor(shape: t.shape, items: shapes.from_lanes(t.shape, out, a))
 }
 
 /// `var` or `std` along `axis`: each lane needs more numbers than

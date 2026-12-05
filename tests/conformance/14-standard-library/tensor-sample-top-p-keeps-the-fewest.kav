@@ -1,0 +1,20 @@
+// Rule: `sample` with `top_p: p` draws only from the fewest most likely indexes whose probabilities reach `p`.
+// Spec: 14.33
+// expect output: [true, true, false, false]
+// expect output: [true, false, false, false]
+
+use std.random
+use std.tensor
+
+fn main() {
+    // Probabilities about 0.665, 0.245, 0.090 and 0.0006.
+    const logits = tensor.of([2.0, 1.0, 0.0, -5.0])
+    const k = random.key(4)
+    for p in [0.9, 0.6] {
+        let seen = [false, false, false, false]
+        for i in 0..300 {
+            seen[logits.sample(k.fold(i), top_p: p)] = true
+        }
+        print(seen)
+    }
+}

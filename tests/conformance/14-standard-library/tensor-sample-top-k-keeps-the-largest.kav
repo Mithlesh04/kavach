@@ -1,0 +1,16 @@
+// Rule: `sample` with `top_k: k` draws only from the `k` largest logits.
+// Spec: 14.33
+// expect output: [true, false, true, false]
+
+use std.random
+use std.tensor
+
+fn main() {
+    const logits = tensor.of([3.0, 1.0, 2.0, 0.5])
+    const k = random.key(9)
+    let seen = [false, false, false, false]
+    for i in 0..200 {
+        seen[logits.sample(k.fold(i), top_k: 2)] = true
+    }
+    print(seen)
+}

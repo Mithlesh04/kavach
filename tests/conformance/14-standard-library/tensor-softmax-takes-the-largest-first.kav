@@ -1,0 +1,16 @@
+// Rule: `softmax` takes each lane's largest number from every number before its `exp`, so large numbers give the right probabilities, not `NaN`.
+// Spec: 14.33
+// expect output: [0.5, 0.5]
+// expect output: close
+
+use std.tensor
+
+fn main() {
+    // exp(1000.0) is inf for a Float, and exp(100.0) for a Float32.
+    print(tensor.of([1000.0, 1000.0]).softmax().items)
+    const x = tensor.of([1000.0, 1000.0, 999.0])
+    tensor.assert_close(x.softmax(), tensor.of([0.4223187982515182, 0.4223187982515182, 0.15536240349696362])) catch e => print(e.why)
+    const f = tensor.of([Float32(100.0), Float32(99.0)])
+    tensor.assert_close(f.softmax(), tensor.of([Float32(0.7310586), Float32(0.26894143)])) catch e => print(e.why)
+    print("close")
+}

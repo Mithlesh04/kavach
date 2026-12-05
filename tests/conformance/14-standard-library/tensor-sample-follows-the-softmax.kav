@@ -1,0 +1,19 @@
+// Rule: `t.sample(key)` draws an index as likely as its number of `softmax(t)`, decided by the key alone, so a key gives the same index every time.
+// Spec: 14.33, 14.15
+// expect output: true
+// expect output: [246, 754]
+
+use std.math
+use std.random
+use std.tensor
+
+fn main() {
+    const logits = tensor.of([0.0, math.ln(3.0)])
+    const k = random.key(1)
+    print(logits.sample(k) == logits.sample(k))
+    let counts = [0, 0]
+    for i in 0..1000 {
+        counts[logits.sample(k.fold(i))] += 1
+    }
+    print(counts)
+}
