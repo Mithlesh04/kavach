@@ -407,7 +407,7 @@ FileInfoCopyAll,
 /// `b` and group id `c`, -1 keeping it; can fail
 /// (`runtime/native/src/rt_file_info.rs`).
 FileInfoChown,
-    fs.chown_ids(path: String, owner: Int, group: Int) -> nothing ! FsError
+    std fs.chown_ids(path: String, owner: Int, group: Int) -> nothing ! FsError
 // Lowered without an op of their own (`compiler/lower/src/lower_std.rs`).
 _,
     time.freeze(ms: Int)
