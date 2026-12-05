@@ -122,7 +122,7 @@ fn port_of(n: Int) -> Int<range: 1..=65535> {
 - The bit operators `& | ^ << >> ~` work on bits, not on values in a range: they are compile errors on a range. `Int(p) & 1` converts first.
 - Two ranges are two types, and a range is not a `bits` type: `Int<range: 0..=255>` is not `UInt8`. `Int(port)` always converts back. `Int<range: 1..=65535>(n)` converts, and panics when `n` is out of the range; under `try` or `catch` it fails with a `SizeError`, as above.
 
-**Fixed places: `Decimal<digits: 10, places: 2>`.** At most 10 digits in all, 2 of them after the point, as SQL's `NUMERIC(10, 2)`: from −99,999,999.99 to 99,999,999.99. `digits` is from 1 to 65,535 and `places` from 0 to `digits`, each a literal or a constant known while compiling. A plain `Decimal` keeps any number of digits, as above.
+**Fixed places: `Decimal<digits: 10, places: 2>`.** At most 10 digits in all, 2 of them after the point, as SQL's `NUMERIC(10, 2)`: from −99,999,999.99 to 99,999,999.99. `digits` is from 1 to 65,535 and `places` from 0 to `digits`, each a literal or a constant known while compiling; `digits` has the same bounds as a `bits` width (a maintainer, 2026-12-06). A plain `Decimal` keeps any number of digits, as above.
 
 ```kavach
 const price: Decimal<digits: 10, places: 2> = 19.99
@@ -130,11 +130,11 @@ const tax = price * 0.18                                // 3.5982, rounded to 2 
 const bad: Decimal<digits: 10, places: 2> = 1.234       // compile error: 3 places, the type has 2
 ```
 
-- A literal with more places or digits than the type has is a compile error: it is never rounded without a word. Its places are counted as written, so `1.230` has 3.
-- Arithmetic gives the same type. A result with more places is rounded to `places`, a half away from zero, as `d.round(places)` does (14.2). A result with more digits before the point than `digits - places` panics, as overflow does (5.6): `decimal overflow: 99999999.99 + 1 doesn't fit in Decimal<digits: 10, places: 2>`. `**` is a compile error, as on any `Decimal`.
-- `Decimal<digits: 10, places: 2>(x)` converts any number, rounding the same way, and panics when `x` doesn't fit: `123456789 doesn't fit in Decimal<digits: 10, places: 2>`. Under `try` or `catch` it fails with a `SizeError` instead, with the same text, as a conversion into a whole-number type does. Text is read as a `Decimal` first: `Decimal<digits: 10, places: 2>(try Decimal(text))`. `Decimal(price)` converts back.
-- A plain `Decimal`, and a `Decimal` with other numbers, are other types: there are no implicit conversions between them.
-- It prints as a `Decimal` does, keeping its scale (1.11): `19.99`, `3.60`, and `1.5` for a value given as `1.5`. It is written to JSON as the number it is. Read from JSON, a number that doesn't fit with no rounding is an error (2.12), wherever it is in the type: ``a number that fits `Decimal<digits: 10, places: 2>` ``; `1.50` fits 1 place, as `1.5`.
+- A literal with more places or digits than the type has is a compile error: it is never rounded without a word. Its places are counted as written, so `1.230` has 3. A literal beside an operator takes the type too, so `price * 0.185` is a compile error (3 places), where a range takes any `Int` there (`p + 1`) (a maintainer, 2026-12-06).
+- Arithmetic gives the same type. A result with more places is rounded to `places`, a half away from zero, as `d.round(places)` does (14.2). A result with more digits before the point than `digits - places` panics, as overflow does (5.6): `decimal overflow: 99999999.99 + 1 doesn't fit in Decimal<digits: 10, places: 2>`, naming both sides, as for whole numbers. `**` is a compile error, as on any `Decimal`.
+- `Decimal<digits: 10, places: 2>(x)` converts any number, rounding the same way, and panics when `x` doesn't fit: `123456789 doesn't fit in Decimal<digits: 10, places: 2>`. Under `try` or `catch` it fails with a `SizeError` instead, with the same text, as a conversion into a whole-number type does (a maintainer, 2026-12-06). Text is read as a `Decimal` first: `Decimal<digits: 10, places: 2>(try Decimal(text))`. `Decimal(price)` converts back.
+- A plain `Decimal`, and a `Decimal` with other numbers, are other types: there are no implicit conversions between them. So one is not given where a plain `Decimal` is expected, though 2.9 lets a type with numbers go where the type without them is; write `Decimal(price)` (a maintainer, 2026-12-06).
+- It prints as a `Decimal` does, keeping its scale (1.11): `19.99`, `3.60`, and `1.5` for a value given as `1.5`: a value keeps the places it has, and is not padded to `places` as SQL shows a `NUMERIC(10, 2)` (a maintainer, 2026-12-06). It is written to JSON as the number it is. Read from JSON, a number that doesn't fit with no rounding is an error (2.12), wherever it is in the type: ``a number that fits `Decimal<digits: 10, places: 2>` ``; `1.50` fits 1 place, as `1.5`.
 - *Not built yet:* a generic function given one (`T: Number`, 2.9); its methods (`round`, `abs` and the others); a list's `sum` and the other methods that add; reading one from text (`json.decode_texts`, `cli.parse`). Convert with `Decimal(x)` first.
 
 ```kavach
