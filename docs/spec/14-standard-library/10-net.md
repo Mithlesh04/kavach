@@ -81,6 +81,13 @@ A failed network operation returns a `NetError`, from `std.net`:
 pub type NetError = Refused(address: String) | TimedOut(address: String) | Failed(address: String, reason: String)
 ```
 
+**A port nobody listens on.** `net.connect` or `net.connect_tls` to such a port fails with `Refused(address)`, and so does an HTTP or gRPC call that connects there. On Linux and macOS the answer comes at once. On Windows it takes about 2 seconds: when the other side refuses, Windows tries twice more before it gives up, and Kavach waits for the system's answer. A name with several addresses is tried one address at a time, so `localhost`, which is `::1` and `127.0.0.1` on Windows, takes about 4 seconds. With `.timeout(d)` shorter than that, the call fails with `TimedOut` instead of `Refused`.
+
+```kavach
+// Windows: about 2 s, then Refused. With 500 ms: TimedOut after 500 ms.
+const conn = try net.connect("127.0.0.1:9000").timeout(500.ms)
+```
+
 ## Socket options
 
 Three settings tune a socket ([decision 0167](../../decisions/0167-socket-options.md)). For everything else, the system's defaults hold.
