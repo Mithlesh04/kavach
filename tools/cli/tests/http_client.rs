@@ -54,7 +54,7 @@ fn main() ! Error {
     const _b = spawn http.serve(b_listener, from_b, cert: cert, key: key, http3: true)
     const c_listener = try net.listen("127.0.0.1:0")
     const c = c_listener.address().split(":")[1]
-    const _c = spawn http.serve(c_listener, r => http.text(200, "C"), cert: wrong, key: wrong_key, http3: true)
+    const _c = spawn http.serve(c_listener, r => http.text(200, `C {r.path}`), cert: wrong, key: wrong_key, http3: true)
     const a_listener = try net.listen_tls("127.0.0.1:0", cert, key, protocols: ["h2", "http/1.1"])
     const a = a_listener.address()
     const _a = spawn http.serve(a_listener, r => from_a(r, b, c))

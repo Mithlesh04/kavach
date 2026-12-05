@@ -118,7 +118,8 @@ pub type Client {
 /// A client that has learned nothing yet, each response held to
 /// `limits` and each server's certificate checked with `roots`.
 pub fn new_client(limits: FetchLimits = FetchLimits(), roots: String = "") -> Client {
-    Client(limits: limits, roots: roots, alternatives: Shared({:}))
+    const known: {String: String} = {:}
+    Client(limits: limits, roots: roots, alternatives: Shared(known))
 }
 
 /// The port of the first `h3` alternative on host `name` among the
