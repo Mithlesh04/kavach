@@ -11,7 +11,7 @@
 //! is changed. Each `unsafe` call has its `SAFETY:` comment.
 #![allow(unsafe_code)]
 
-use super::{Change, Power, tell, uevent, volume_changes, volume_paths};
+use super::{Power, tell, uevent, volume_changes, volume_paths};
 use std::os::fd::AsRawFd;
 
 /// How long to wait before reading the battery again, in milliseconds.
