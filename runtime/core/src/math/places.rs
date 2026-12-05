@@ -39,7 +39,11 @@ pub fn round_to(x: f64, places: i64, narrow: bool, even: bool) -> Result<f64, St
     let rest = &scaled - (&whole << k);
     let half = BigInt::from(1u32) << (k - 1);
     let tie_to_even = even && rest == half && !whole.bit(0);
-    let n = if rest >= half && !tie_to_even { whole + 1u32 } else { whole };
+    let n = if rest >= half && !tie_to_even {
+        whole + 1u32
+    } else {
+        whole
+    };
     let sign = if x.is_sign_negative() { "-" } else { "" };
     let text = format!("{sign}{n}e-{p}");
     Ok(if narrow {
@@ -73,7 +77,11 @@ mod tests {
             let got = round_to(x, places, false, false).unwrap();
             assert_eq!(got.to_bits(), want.to_bits(), "{x} to {places}");
         }
-        assert!(round_to(-0.001, 2, false, false).unwrap().is_sign_negative());
+        assert!(
+            round_to(-0.001, 2, false, false)
+                .unwrap()
+                .is_sign_negative()
+        );
         assert!(round_to(f64::NAN, 2, false, false).unwrap().is_nan());
         assert!(round_to(1.0, -1, false, false).is_err());
     }

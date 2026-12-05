@@ -71,7 +71,10 @@ impl Lowerer<'_> {
         let wide = at(K::Convert(Box::new(x), false), Type::F64);
         let flag = |n: i128| ir::Block {
             stmts: Vec::new(),
-            value: Some(Box::new(at(K::Int(i128::from(ty == Type::F32) + n), Type::I64))),
+            value: Some(Box::new(at(
+                K::Int(i128::from(ty == Type::F32) + n),
+                Type::I64,
+            ))),
         };
         let narrow = match even {
             Some(even) => at(K::If(Box::new(even), flag(2), flag(0)), Type::I64),

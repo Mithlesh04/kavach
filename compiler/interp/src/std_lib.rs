@@ -60,7 +60,10 @@ impl<'a> Interp<'a> {
             // `math.round(x, places, even: …)`: the same, past `x`.
             ("math", "round") if values.len() > 1 => {
                 let placed = crate::json::arrange(values, &["x", "places", "even"]);
-                placed.into_iter().map(|v| v.unwrap_or(Value::Unit)).collect()
+                placed
+                    .into_iter()
+                    .map(|v| v.unwrap_or(Value::Unit))
+                    .collect()
             }
             _ => values.into_iter().map(|(_, v)| v).collect(),
         };
