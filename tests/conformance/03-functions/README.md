@@ -160,6 +160,7 @@ Conformance tests for spec chapter [3. Functions](../../../docs/spec/03-function
 | 3.11 | [a-key-is-only-for-a-hooks-call.kav](a-key-is-only-for-a-hooks-call.kav) | `key:` is only for a hook's call. | compile error |
 | 3.11 | [a-hook-cant-have-a-parameter-named-key.kav](a-hook-cant-have-a-parameter-named-key.kav) | A hook can't have a parameter named `key`. | compile error |
 | 3.11 | [a-hook-with-a-key-cant-be-called-in-a-lambda.kav](a-hook-with-a-key-cant-be-called-in-a-lambda.kav) | A lambda can't call a hook, even with a key. | compile error |
+| 3.11 | [a-hook-called-through-its-module-gets-its-id/](a-hook-called-through-its-module-gets-its-id/src/main.kav) | A hook called through its module, as `other.use_id()`, gets an id at each place, keys included, as a plain call does. | runs |
 | 3.12 | [provide-gives-a-value-to-the-calls-in-its-block.kav](provide-gives-a-value-to-the-calls-in-its-block.kav) | `provide T = value { … }` gives the value to every function its block calls, however deep, which reads it with `T.current()`; the expression's value is the block's. | runs |
 | 3.12 | [current-gives-none-when-nothing-provides.kav](current-gives-none-when-nothing-provides.kav) | `T.current()` gives a `T?`, `none` when nothing around the call provides a `T`. | runs |
 | 3.12 | [an-inner-provide-hides-the-outer-one.kav](an-inner-provide-hides-the-outer-one.kav) | An inner `provide` of the same type hides the outer one until it ends; other types are not affected. | runs |

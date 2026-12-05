@@ -351,7 +351,7 @@ fn main() {
 
 - **A hook isn't a function value.** `const f = use_label` is a compile error, as for a function with `inout` parameters (3.9), since a value could be called in a loop.
 - **`site_id()`** gives the id of the call running the hook, an `Int`. It is a prelude function (10.2) that only a hook's own body may call, not a lambda or `spawn` inside it. To use the id in a lambda, keep it in a `const` first.
-- **The ids.** The compiler numbers the places where hooks are called, 1, 2, 3 and on, in the order they are written in the program. A hook called from code that isn't a hook has its call's number as its id. A hook called from another hook, whose id is `outer`, has `outer * 1_000_003 + n`, where `n` is its call's number, wrapping as `wrapping_mul` and `wrapping_add` do (5.6). So a hook inside a hook has a different id for each place the outer hook is called from. The same program gives the same ids on every run, in the interpreter and in native code.
+- **The ids.** The compiler numbers the places where hooks are called, 1, 2, 3 and on, in the order they are written in the program. A hook called from code that isn't a hook has its call's number as its id. A hook called from another hook, whose id is `outer`, has `outer * 1_000_003 + n`, where `n` is its call's number, wrapping as `wrapping_mul` and `wrapping_add` do (5.6). So a hook inside a hook has a different id for each place the outer hook is called from. A call through the hook's module, `ui.use_label("a")`, is a place like a plain call (10.2). The same program gives the same ids on every run, in the interpreter and in native code.
 
 ```kavach
 hook fn use_pair() -> (String, String) {

@@ -1,0 +1,14 @@
+// Rule: A hook called through its module, as `other.use_id()`, gets an id at each place, keys included, as a plain call does.
+// Spec: 3.11
+// expect output: 1 2
+// expect output: true
+
+use other
+
+fn main() {
+    const first = other.use_id()               // place 1
+    const second = other.use_id()              // place 2
+    const keyed = other.use_id(key: "row")     // place 3, with a key
+    print(`{first} {second}`)
+    print(Bytes.of<Int>(keyed) == Bytes.of<UInt64>((Bytes.of<Int>(3) + "row".bytes()).xxhash64()))
+}

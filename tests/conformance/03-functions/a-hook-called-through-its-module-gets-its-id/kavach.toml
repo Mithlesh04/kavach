@@ -1,0 +1,4 @@
+[package]
+name = "a-hook-called-through-its-module-gets-its-id"
+version = "0.1.0"
+edition = "2026"
