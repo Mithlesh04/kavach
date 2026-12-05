@@ -177,7 +177,11 @@ fn a_crossed_wait_in_json_of_panics_at_its_line() {
         // Task 500 holds `theirs` and waits for `mine`.
         theirs.owner.store(500 + 1, Ordering::Release);
         theirs.depth.set(1);
-        let noted = || super::crossed::WAITING.lock().unwrap_or_else(|e| e.into_inner());
+        let noted = || {
+            super::crossed::WAITING
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+        };
         noted().push((500 + 1, Arc::clone(&mine)));
         let tuple = alloc_fixed(SHARED_IN_TUPLE, 0, 1);
         slots_mut(tuple)[0] = shared as u64;
@@ -189,8 +193,10 @@ fn a_crossed_wait_in_json_of_panics_at_its_line() {
         theirs.owner.store(0, Ordering::Release);
         let_go_after_panic();
         crate::heap::release(tuple);
-        let panic = ended.err().expect("json.of panics");
-        panic.downcast_ref::<crate::rt::TaskPanic>().map(|p| p.0.clone())
+        let panic = ended.expect_err("json.of panics");
+        panic
+            .downcast_ref::<crate::rt::TaskPanic>()
+            .map(|p| p.0.clone())
     })
     .join()
     .unwrap()
