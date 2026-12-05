@@ -7,7 +7,8 @@
 // Logging needs no capability: where events go is set by the program's
 // owner, in `kavach.toml`, not by the code that writes them. Spans
 // (`log.span(name) { … }`, spec 4.8) and metrics go to the collector of
-// `[log.otlp]` too (decision 0107).
+// `[log.otlp]` too (decision 0107). `log.sample<E>(every: n)` writes one
+// event in `n` of a type.
 
 use std.log
 
@@ -124,3 +125,53 @@ fn some_text(text: String) -> String?
     text
 }
 
+/// Writes one in `every` events of type `E`: the first, then each
+/// `every`th call after it, counted at every level together. Copies share
+/// the count, which is a `Shared`, so a sampler is made in a function.
+pub fn sample<E: LogEvent>(every: Int) -> LogSampler<E>
+    require every >= 1
+{
+    LogSampler<E>(every: every, seen: Shared(0))
+}
+
+/// What `log.sample<E>(every: n)` gives: `log`'s four levels, for events
+/// of type `E`, writing one call in `every`.
+pub type LogSampler<E: LogEvent> {
+    every: Int
+    seen: Shared<Int>
+
+    pub fn debug(self, event: E) {
+        self.write_some(0, event)
+    }
+
+    pub fn info(self, event: E) {
+        self.write_some(1, event)
+    }
+
+    pub fn warn(self, event: E) {
+        self.write_some(2, event)
+    }
+
+    pub fn error(self, event: E) {
+        self.write_some(3, event)
+    }
+
+    /// Counts the call, and writes `event` when it is one to keep.
+    fn write_some(self, level: Int, event: E) {
+        const every = self.every
+        if self.seen.update_with(k => sample_step(k, every)) {
+            write(level, event)
+        }
+    }
+}
+
+/// The count after one more call, and whether that call is written: the
+/// first of each `every`. The count goes back to 0, so it never overflows.
+fn sample_step(seen: Int, every: Int) -> (Int, Bool)
+    example sample_step(0, 3) == (1, true)
+    example sample_step(1, 3) == (2, false)
+    example sample_step(2, 3) == (0, false)
+    example sample_step(0, 1) == (0, true)
+{
+    ((seen + 1) % every, seen == 0)
+}

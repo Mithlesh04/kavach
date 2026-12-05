@@ -76,7 +76,7 @@ endpoint = "http://localhost:4318"   # OTLP over HTTP, with JSON
 service = "shop"                     # its service.name (default: the package's name)
 ```
 
-Each event written also goes there as a log record: its level as the severity, its printed form as the body, and its type's name as the attribute `event.name`. A thread of its own sends them in batches, at least once a second, so a slow collector never slows the program. When more than 10,000 events wait, new ones are dropped, and a record `LogEventsDropped(count: …)` says how many. When the program ends, the events still waiting are sent, for at most 2 seconds. Sampling comes later ([platform plan](../../vision/platform.md#logging-and-remote-pipelines)).
+Each event written also goes there as a log record: its level as the severity, its printed form as the body, and its type's name as the attribute `event.name`. A thread of its own sends them in batches, at least once a second, so a slow collector never slows the program. When more than 10,000 events wait, new ones are dropped, and a record `LogEventsDropped(count: …)` says how many. When the program ends, the events still waiting are sent, for at most 2 seconds. To write only some of a frequent event, sample it in code (below).
 
 ## No capability
 
@@ -136,3 +136,28 @@ log.histogram("checkout_ms", Float(elapsed))
 - Without `[log.otlp]`, metrics are kept nowhere and cost almost nothing.
 - Like events, spans and metrics need no capability.
 
+## Sampling
+
+An event that happens very often can be sampled: only one in `n` of them is written. The code chooses which events, with `log.sample<E>(every: n)`, not a setting. It gives a `LogSampler<E>`, which has `debug`, `info`, `warn` and `error` as `log` has, for events of type `E` only:
+
+```kavach
+type Retrying: LogEvent {
+    attempt: Int
+}
+
+fn main() {
+    const retries = log.sample<Retrying>(every: 3)
+    for attempt in 1..=7 {
+        retries.warn(Retrying(attempt: attempt))
+    }
+    // WARN Retrying(attempt: 1)
+    // WARN Retrying(attempt: 4)
+    // WARN Retrying(attempt: 7)
+}
+```
+
+- The sampler counts its calls, at every level together, and writes the first, then each `n`th after it. There is no chance in it: the same calls write the same events.
+- `n` is 1 or more (a `require`). With `every: 1` every event is written.
+- A sampler takes only events of its type: `retries.warn(Started())` is a compile error.
+- Copies of a sampler share its count, as a `Shared` value's copies do (6.2), so the functions and tasks it is given to count together. Like a `Shared`, it can't be a module constant (1.13): make it in a function and pass it on.
+- A sampled event is then written as any event is: below its lowest level, it is left out (above).

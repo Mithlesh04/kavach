@@ -1,0 +1,16 @@
+// Rule: A sampler takes only events of the type it was made for.
+// Spec: 14.12
+// expect compile error
+
+use std.log
+
+type Retrying: LogEvent {
+    attempt: Int
+}
+
+type Started: LogEvent {}
+
+fn main() {
+    const retries = log.sample<Retrying>(every: 2)
+    retries.warn(Started())         // error: expected `Retrying`
+}

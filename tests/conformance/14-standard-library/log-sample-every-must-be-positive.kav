@@ -1,0 +1,17 @@
+// Rule: `log.sample`'s `every` is 1 or more (a `require`).
+// Spec: 14.12
+// expect output: made
+// expect panic
+
+use std.log
+
+type Retrying: LogEvent {
+    attempt: Int
+}
+
+fn main() {
+    const _ = log.sample<Retrying>(every: 1)
+    print("made")
+    const _ = log.sample<Retrying>(every: 0)
+    print("not reached")
+}

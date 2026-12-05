@@ -4,4 +4,4 @@
 
 | File | Contents |
 |---|---|
-| `log.kav` | The `LogEvent` interface, `log.debug`, `log.info`, `log.warn`, `log.error`, and the console sink |
+| `log.kav` | The `LogEvent` interface, `log.debug`, `log.info`, `log.warn`, `log.error`, the console sink, and `log.sample` with its `LogSampler`, which writes one event in `n` of a type |

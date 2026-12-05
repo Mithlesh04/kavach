@@ -20,6 +20,10 @@ Conformance tests for std.log (14.12), std.term (14.13), std.random (14.15), std
 | 14.12 | [log-name-span-outside-a-span-does-nothing.kav](log-name-span-outside-a-span-does-nothing.kav) | Outside a span, `log.name_span(name)` does nothing, and `log.trace_id()` and `log.traceparent()` stay `none`. | runs |
 | 14.12, 8.7 | [log-secrets-cant-go-into-plain-event-fields.kav](log-secrets-cant-go-into-plain-event-fields.kav) | A secret can't go into a log: putting one in an event field that isn't `secret` is a compile error. | compile error |
 | 14.12 | [log-traceparent-names-the-trace-and-span.kav](log-traceparent-names-the-trace-and-span.kav) | `log.traceparent()` is a W3C `traceparent` header for the current span: `00-`, the trace id `log.trace_id()` gives (32 hexadecimal digits), `-`, the span's id, `-`, flags. | runs |
+| 14.12 | [log-sample-writes-one-in-every.kav](log-sample-writes-one-in-every.kav) | `log.sample<E>(every: n)` writes the first event, then each `n`th call after it, counting every level together. | runs |
+| 14.12 | [log-sample-every-must-be-positive.kav](log-sample-every-must-be-positive.kav) | `log.sample`'s `every` is 1 or more (a `require`). | panic |
+| 14.12 | [log-sample-takes-only-its-event-type.kav](log-sample-takes-only-its-event-type.kav) | A sampler takes only events of the type it was made for. | compile error |
+| 14.12, 6.2 | [log-sample-copies-share-the-count.kav](log-sample-copies-share-the-count.kav) | Copies of a sampler share its count, so the functions it is given to count together. | runs |
 | 14.12 | [log-level-is-set-in-kavach-toml/](log-level-is-set-in-kavach-toml/src/main.kav) | `level` in `[log]` sets the lowest level written. | runs |
 | 14.12 | [log-levels-by-module-and-event-type/](log-levels-by-module-and-event-type/src/main.kav) | `[log.levels]` sets levels by module and event type; the type wins over the module, which wins over `level`. | runs |
 | 14.12 | [log-console-false-writes-nothing/](log-console-false-writes-nothing/src/main.kav) | With `console = false`, events are not written to standard output. | runs |

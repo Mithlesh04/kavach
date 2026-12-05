@@ -1,0 +1,22 @@
+// Rule: `log.sample<E>(every: n)` writes the first event, then each `n`th call after it, counting every level together.
+// Spec: 14.12
+// expect output: WARN Retrying(attempt: 1)
+// expect output: ERROR Retrying(attempt: 4)
+// expect output: WARN Retrying(attempt: 7)
+
+use std.log
+
+type Retrying: LogEvent {
+    attempt: Int
+}
+
+fn main() {
+    const retries = log.sample<Retrying>(every: 3)
+    for attempt in 1..=7 {
+        if attempt == 4 {
+            retries.error(Retrying(attempt: attempt))
+        } else {
+            retries.warn(Retrying(attempt: attempt))
+        }
+    }
+}

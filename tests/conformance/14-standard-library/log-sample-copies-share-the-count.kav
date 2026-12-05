@@ -1,0 +1,22 @@
+// Rule: Copies of a sampler share its count, so the functions it is given to count together.
+// Spec: 14.12, 6.2
+// expect output: INFO Hit(n: 1)
+// expect output: INFO Hit(n: 3)
+// expect output: INFO Hit(n: 5)
+
+use std.log
+
+type Hit: LogEvent {
+    n: Int
+}
+
+fn hit(hits: LogSampler<Hit>, n: Int) {
+    hits.info(Hit(n: n))
+}
+
+fn main() {
+    const hits = log.sample<Hit>(every: 2)
+    for n in 1..=5 {
+        hit(hits, n)
+    }
+}
