@@ -367,7 +367,10 @@ test \"dice\" {{
             String::from_utf8_lossy(&out.stdout),
             String::from_utf8_lossy(&out.stderr)
         );
-        let dice = out.lines().find(|l| l.starts_with("dice ")).map(String::from);
+        let dice = out
+            .lines()
+            .find(|l| l.starts_with("dice "))
+            .map(String::from);
         (dice, out)
     };
     let (native, out) = seeded("randomnative", "    assert magnitude(-1) == 1\n");

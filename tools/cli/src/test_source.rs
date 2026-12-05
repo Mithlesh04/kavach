@@ -10,6 +10,7 @@
 //! wrapper that prints how it ended. A new `main` runs the test its
 //! argument names.
 
+use crate::native_tests::{ALWAYS, fakes};
 use kavach_ast::{ItemKind, Span};
 use kavach_driver::{Compiled, Source};
 use kavach_interp::{NativeKind, NativeTest};
@@ -131,15 +132,10 @@ pub(crate) fn body(c: &Compiled, i: usize, t: &NativeTest) -> String {
 }
 
 /// The `pub` wrapper of test `i`, which prints how it ended. It uses
-/// what the test's `with` gives, as a faked `Env`.
+/// what every native test has and the fakes it is given, as `Env`.
 pub(crate) fn wrapper(i: usize, t: &NativeTest) -> String {
     let error = format!("print(`{MARK}error {{e}}`)");
-    let mut uses = String::from("Console");
-    if let NativeKind::Block { with, .. } = &t.kind {
-        for cap in with {
-            uses.push_str(&format!(", {cap}"));
-        }
-    }
+    let uses = [&ALWAYS[..], &fakes(t)].concat().join(", ");
     let (call, end) = match t.kind {
         NativeKind::Example { .. } => (
             format!("const ok = kavach_native_body_{i}()"),

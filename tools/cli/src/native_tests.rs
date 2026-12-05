@@ -22,7 +22,7 @@ const NATIVE_FAKES: [&str; 2] = ["Env", "Clock"];
 
 /// What every native test may use: its output is captured, and its
 /// random numbers come from its seed, given in `KAVACH_TEST_SEED`.
-const ALWAYS: [&str; 2] = ["Console", "Random"];
+pub(crate) const ALWAYS: [&str; 2] = ["Console", "Random"];
 
 /// Why a test that reaches C isn't run when native code can't be built.
 const NOT_BUILT: &str = "reaches C or raw memory, and native code can't be built here";
@@ -85,8 +85,8 @@ fn run(c: &Compiled, tests: &[NativeTest], limit: Duration) -> Vec<NativeOutcome
             .find(|u| !ALWAYS.contains(u) && !given.contains(u));
         // Reading the clock needs no capability, but a native test may
         // read only the fake one (11.5).
-        let clock = def.is_some_and(|d| checked.reads_clock.contains(&d))
-            && !given.contains(&"Clock");
+        let clock =
+            def.is_some_and(|d| checked.reads_clock.contains(&d)) && !given.contains(&"Clock");
         if let Some(cap) = cap.or(clock.then_some("Clock")) {
             let why = if NATIVE_FAKES.contains(&cap) {
                 let ask = format!("give it `with {cap} = fake`");
@@ -185,7 +185,7 @@ fn fns_named(c: &Compiled, prefix: &str) -> Vec<(usize, kavach_ast::Span)> {
 /// The fakes test `t` is given: a `test` block's with `with`, as `with
 /// Env = fake`; an example's clock is the fake one, as the interpreter's
 /// frozen clock (7.6).
-fn fakes(t: &NativeTest) -> Vec<&str> {
+pub(crate) fn fakes(t: &NativeTest) -> Vec<&str> {
     match &t.kind {
         NativeKind::Block { with, .. } => with.iter().map(String::as_str).collect(),
         NativeKind::Example { .. } => vec!["Clock"],
