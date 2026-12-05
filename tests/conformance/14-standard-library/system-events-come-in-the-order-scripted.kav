@@ -4,7 +4,7 @@
 
 use std.system
 
-const SCRIPT: [SystemEvent] = [
+const script: [SystemEvent] = [
     SystemEvent.DeviceAdded(id: "USB\VID_0781&PID_5567\1"),
     SystemEvent.VolumeMounted(path: "E:\\"),
     SystemEvent.OnBattery,
@@ -26,8 +26,8 @@ fn heard() -> [SystemEvent] ! Error uses System {
     out
 }
 
-test "scripted events arrive in order, then the channel closes" uses System with System = fake(events: SCRIPT) {
-    assert (try heard()) == SCRIPT
+test "scripted events arrive in order, then the channel closes" uses System with System = fake(events: script) {
+    assert (try heard()) == script
 }
 
 test "a fake with no script hears nothing" uses System with System = fake {
