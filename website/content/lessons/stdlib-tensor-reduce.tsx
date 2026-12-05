@@ -49,7 +49,7 @@ export const tensorReduceDoc: LessonDoc = {
       <Ex name="tensor/mean-int.fails" />
       <P>Axes count from 0, so a written negative one is a compile error, as <C>xs[-1]</C> is:</P>
       <Ex name="tensor/negative-axis.fails" />
-      <P>Along an axis of size 0, <C>sum</C> gives 0 and <C>prod</C> 1; <C>min</C>, <C>max</C>, <C>argmin</C>, <C>argmax</C> and <C>mean</C> are a panic naming the shape:</P>
+      <P>Along an axis of size 0, <C>sum</C> gives 0 and <C>prod</C> 1; <C>min</C>, <C>max</C>, <C>argmin</C>, <C>argmax</C> and <C>mean</C> require an axis of size 1 or more:</P>
       <Ex name="tensor/empty-axis.panics" />
       <H2>Every reduction</H2>
       {tensorTable("Reductions by axis")}
@@ -90,7 +90,7 @@ export const tensorSortDoc: LessonDoc = {
         <li><C>stack</C> puts parts of one shape along a new axis.</li>
         <li><C>split(count)</C> cuts equal parts, and <C>split_at(points)</C> cuts before each point.</li>
       </ul>
-      <P>A size that the count doesn&apos;t divide is a panic naming both:</P>
+      <P><C>split</C> requires a count that divides the axis&apos;s size:</P>
       <Ex name="tensor/split.panics" />
       <H2>Every call</H2>
       {tensorTable("Sorting, joining and splitting")}

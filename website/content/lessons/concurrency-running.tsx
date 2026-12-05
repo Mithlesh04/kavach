@@ -56,6 +56,14 @@ export const turnsDoc: LessonDoc = {
         tests, where a turn can be made to start late:
       </P>
       <SrcRef file="runtime/core/src/tasks/tests.rs" line={270} symbol="a_late_turn_does_not_reorder_sleepers" label="a late turn, tested" />
+      <P>
+        The same holds for a sleep that is already over when its task first runs. The task became ready when the sleep
+        ended, so it runs before tasks that became ready later, even ones spawned before it. Tasks that became ready at
+        the same moment run in the order they were made ready. Here <C>main</C> keeps its turn for 400 ms, so both
+        sleeps are over before either task starts, and the shorter one still comes first:
+      </P>
+      <Ex name="tasks/sleep-already-over" />
+      <SrcRef file="tests/conformance/09-concurrency/a-sleep-over-before-its-first-turn-keeps-time-order.kav" label="time order, tested" />
       <Note>
         Why it matters: a bug in a program with threads often shows up once in a hundred runs. With fixed turns, the
         same program does the same thing every time, so a bug that happens once happens every time, and can be found.

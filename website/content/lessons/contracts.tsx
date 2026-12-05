@@ -291,7 +291,7 @@ export const testingDoc: LessonDoc = {
         <SrcRef file="docs/spec/11-testing.md" label="spec 11.4 · found cases" />
         <SrcRef file="tools/cli/tests/keep.rs" label="--keep, tested" />
         <SrcRef file="tools/cli/tests/keep.rs" line={67} symbol="a_lone_files_found_cases_are_shown_not_saved" label="a lone file saves nothing, tested" />
-        <SrcRef file="compiler/interp/src/testing/mod.rs" line={284} symbol="not saved (no kavach.toml)" label="where the case is printed" />
+        <SrcRef file="compiler/interp/src/testing/mod.rs" line={331} symbol="not saved (no kavach.toml)" label="where the case is printed" />
       </div>
       <H2>A case that can&apos;t happen any more</H2>
       <P>

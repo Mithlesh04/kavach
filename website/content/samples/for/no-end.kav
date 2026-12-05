@@ -1,0 +1,8 @@
+fn main() {
+    for attempt in 1..infinity {
+        if attempt * attempt > 50 {
+            print(`stopped at {attempt}`)
+            break
+        }
+    }
+}

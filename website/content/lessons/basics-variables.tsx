@@ -193,6 +193,26 @@ export const destructuringDoc: LessonDoc = {
         To set variables that already exist from a tuple, use{" "}
         <Link href="/docs/basics/variables/tuple-assignment/">tuple assignment</Link>: <C>(low, high) = (high, low)</C>.
       </P>
+      <H2>By the type&apos;s name</H2>
+      <P>
+        A record can also be taken apart with its type&apos;s name, as a{" "}
+        <Link href="/docs/basics/match/patterns/">match</Link> arm does: <C>const Point(x, y) = p</C>. Fields go by
+        place or by name. It works in <C>const</C>, <C>let</C> and a <C>for</C> loop&apos;s name, and inside a tuple:
+      </P>
+      <Ex name="variables/record-pattern" />
+      <H2>Only a pattern that always fits</H2>
+      <P>
+        A pattern in <C>const</C>, <C>let</C> or <C>for</C> must fit every value it may get. One that may not, such as
+        one variant of a union, a literal, a range, <C>none</C>, <C>ok(…)</C> or <C>err(…)</C>, is a compile error.
+        Use <C>match</C>, which says what happens when the value doesn&apos;t fit:
+      </P>
+      <Ex name="variables/pattern-may-not-match.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/01-basics/12-destructuring.md" label="spec 1.12 · destructuring" />
+        <SrcRef file="tests/conformance/01-basics/destructuring-by-a-record-pattern.kav" label="record patterns, tested" />
+        <SrcRef file="tests/conformance/01-basics/destructuring-refuses-a-pattern-that-may-not-match.kav" label="refused patterns, tested" />
+        <SrcRef file="tests/conformance/04-control-flow/for-takes-items-apart-by-a-record-pattern.kav" label="in a for, tested" />
+      </div>
     </>
   ),
 };

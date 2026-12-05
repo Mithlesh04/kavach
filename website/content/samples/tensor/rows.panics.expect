@@ -1,1 +1,1 @@
-panic: every row needs 2 numbers, and one has 1
+panic: contract failed: require rows.all(r => r.len() == rows[0].len())

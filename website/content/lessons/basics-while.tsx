@@ -77,6 +77,10 @@ export const whileEndlessDoc: LessonDoc = {
         Write <C>while true</C> when the place to stop is in the middle of the block, not at its start. The{" "}
         <C>break</C> leaves the loop; the next page shows it in detail.
       </P>
+      <P>
+        To count the turns as well, write <C>for i in 0..infinity</C>: it counts 0, 1, 2, … with no end, and needs no
+        counter of its own (<Link href="/docs/basics/for-loop/over-a-range/#counting-with-no-end">counting with no end</Link>).
+      </P>
     </>
   ),
 };

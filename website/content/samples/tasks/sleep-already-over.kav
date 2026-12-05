@@ -1,0 +1,25 @@
+use std.time
+
+fn report(name: String, ms: Int) {
+    time.sleep_ms(ms)
+    print(`{name} done`)
+}
+
+// Keeps the turn for `ms` without waiting: no other task runs meanwhile.
+fn keep_busy(ms: Int) -> Bool {
+    const start = time.monotonic_ms()
+    let spins = 0
+    while time.monotonic_ms() - start < ms {
+        spins += 1
+    }
+    spins > 0
+}
+
+fn main() ! Error {
+    const slow = spawn report("slow", 300)
+    const fast = spawn report("fast", 100)
+    // Both sleeps are over before either task gets its first turn.
+    print(`busy: {keep_busy(400)}`)
+    try slow.wait()
+    try fast.wait()
+}

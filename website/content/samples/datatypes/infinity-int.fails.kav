@@ -1,0 +1,4 @@
+fn main() {
+    let limit: Int = infinity
+    print(limit)
+}

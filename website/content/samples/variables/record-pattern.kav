@@ -1,0 +1,15 @@
+type Point {
+    x: Int
+    y: Int
+}
+
+fn main() {
+    const p = Point(x: 3, y: 4)
+    const Point(x, y) = p
+    print(x + y)
+
+    const points = [Point(x: 1, y: 2), Point(x: 5, y: 6)]
+    for (i, Point(x: a, y: b)) in points.enumerate() {
+        print(`{i}: {a * b}`)
+    }
+}

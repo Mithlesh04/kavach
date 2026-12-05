@@ -1,1 +1,1 @@
-panic: `det` needs a square matrix, and has shape [2, 3]
+panic: contract failed: require self.shape.len() == 2 and self.shape[0] == self.shape[1]

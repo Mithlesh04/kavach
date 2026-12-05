@@ -1,0 +1,4 @@
+fn main() {
+    const squares = (0..infinity).map(i => i * i)
+    print(squares)
+}

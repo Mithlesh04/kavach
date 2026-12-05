@@ -59,6 +59,20 @@ export const tensorDoc: LessonDoc = {
       </ul>
       <P>A tensor of anything else is a compile error:</P>
       <Ex name="tensor/numbers-only.fails" />
+      <H2>What a tensor promises</H2>
+      <P>
+        A tensor always holds as many numbers as its shape counts. That is its{" "}
+        <Link href="/docs/errors/contracts/invariant/">invariant</Link>, so a tensor that breaks it stops the program
+        where it is made:
+      </P>
+      <Ex name="tensor/invariant.panics" />
+      <P>
+        What a method needs of its input, such as an axis the tensor has or a square matrix, is its{" "}
+        <Link href="/docs/errors/contracts/require/">require</Link>. Breaking one is a contract failure that names the
+        condition, and the tests <C>kavach test</C> makes try only inputs that meet it. Two tensors whose shapes
+        don&apos;t fit each other are a panic that names both shapes.
+      </P>
+      <SrcRef file="stdlib/tensor/tensor.kav" line={29} symbol="invariant shapes.count(shape) == items.len()" label="the invariant" />
       <H2>The pages on tensors</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         {PAGES.map(([slug, title, what]) => (

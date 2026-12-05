@@ -138,6 +138,28 @@ export const forRangeDoc: LessonDoc = {
         same numbers.
       </P>
       <SrcRef file="tests/conformance/02-types/ranges-have-list-methods.kav" label="range methods, tested" />
+      <H2>Counting with no end</H2>
+      <P>
+        <C>1..infinity</C> counts 1, 2, 3, … until something leaves the loop: <C>break</C>, <C>return</C> or{" "}
+        <C>fail</C>. Use it when you don&apos;t know how many turns you need, such as retrying until something works:
+      </P>
+      <Ex name="for/no-end" />
+      <P>
+        <C>infinity</C> is a <C>Float</C>, the same value as <C>math.inf</C>. Writing it says an endless loop is meant,
+        so it gets no warning. The count is an <C>Int</C>, and it runs on one core.
+      </P>
+      <P>A range always has an end, so leaving it off is a compile error that says what to write:</P>
+      <Ex name="for/no-end-needs-infinity.fails" />
+      <P>
+        Only a <C>for</C> counts a range that never ends. Anything else, such as <C>map</C>, would make a list that
+        never ends:
+      </P>
+      <Ex name="for/no-end-only-for.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/04-control-flow.md" label="spec 4.4 · counting with no end" />
+        <SrcRef file="tests/conformance/01-basics/a-range-that-never-ends-is-not-a-list.kav" label="only a for, tested" />
+        <SrcRef file="tests/conformance/04-control-flow/an-endless-for-runs-on-one-core.kav" label="one core, tested" />
+      </div>
     </>
   ),
 };

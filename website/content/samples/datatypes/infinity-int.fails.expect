@@ -1,0 +1,1 @@
+error: `infinity` is a `Float`, and whole numbers have no infinity: for no limit, use an optional and `none` (spec 1.7)

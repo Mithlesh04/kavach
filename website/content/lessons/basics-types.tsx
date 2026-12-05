@@ -212,6 +212,23 @@ export const floatDoc: LessonDoc = {
         <li><C>NaN</C> is the one value <C>==</C> never holds for, itself included, so <C>x == NaN</C> can&apos;t find one: ask <C>x.is_nan()</C>.</li>
         <li>To leave <C>NaN</C> out of a list, filter it: <C>xs.filter(x =&gt; not x.is_nan())</C>, as in <Link href="/docs/collections/grouping-and-statistics/">statistics</Link>.</li>
       </ul>
+      <P>
+        Write infinity as <C>infinity</C>, and minus infinity as <C>-infinity</C>. It is a <C>Float</C>, the same value
+        as <C>math.inf</C>, with no <C>use</C> needed. It prints as <C>inf</C>, and comparing with it gets no rounding
+        warning, as an infinity is exact:
+      </P>
+      <Ex name="datatypes/infinity" />
+      <P>
+        Whole numbers have no infinity. For &quot;no limit&quot; on an <C>Int</C>, use an{" "}
+        <Link href="/docs/types/optionals/">optional</Link> that is <C>none</C>:
+      </P>
+      <Ex name="datatypes/infinity-int.fails" />
+      <P>
+        As a range&apos;s end, <C>0..infinity</C> counts with no end in a <C>for</C>:{" "}
+        <Link href="/docs/basics/for-loop/over-a-range/#counting-with-no-end">counting with no end</Link>.
+      </P>
+      <SrcRef file="tests/conformance/01-basics/infinity-is-a-float.kav" label="infinity, tested" />
+      <SrcRef file="tests/conformance/01-basics/a-whole-number-has-no-infinity.kav" label="no whole-number infinity, tested" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/02-built-in-methods.md" label="spec 14.2 · is_nan, is_finite, is_infinite" />
         <SrcRef file="tests/conformance/14-standard-library/float-is-nan-finite-and-infinite.kav" label="tested" />

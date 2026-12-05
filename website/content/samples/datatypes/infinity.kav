@@ -1,0 +1,12 @@
+fn main() {
+    // Start above every distance, so the first one is always nearer.
+    let nearest = infinity
+    for d in [7.5, 3.25, 9.0] {
+        if d < nearest {
+            nearest = d
+        }
+    }
+    print(nearest)
+    print(infinity > 1e308)
+    print(-infinity)
+}

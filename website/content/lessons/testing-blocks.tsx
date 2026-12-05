@@ -96,7 +96,7 @@ export const testBlocksDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/11-testing.md" label="spec 11.8 · test blocks" />
-        <SrcRef file="compiler/interp/src/run.rs" line={177} symbol="Flow::Return" label="return passes" />
+        <SrcRef file="compiler/interp/src/run.rs" line={233} symbol="Flow::Return" label="return passes" />
         <SrcRef file="tests/conformance/11-testing/a-test-that-returns-has-passed.kav" label="tested" />
       </div>
       <H2>Where test blocks go</H2>

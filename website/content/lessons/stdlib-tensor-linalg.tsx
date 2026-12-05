@@ -43,7 +43,8 @@ export const tensorLinalgDoc: LessonDoc = {
       </ul>
       <P>
         <C>eig</C> checks that <C>a[i, j] == a[j, i]</C> for every pair, exactly. A matrix that isn&apos;t symmetric
-        can have complex eigenvalues, which <C>eig</C> doesn&apos;t give yet, so it is a panic naming the first pair that differs:
+        can have complex eigenvalues, which <C>eig</C> doesn&apos;t give yet, so <C>eig</C> requires a symmetric one.
+        Breaking that <C>require</C> is a contract failure that names the condition:
       </P>
       <Ex name="tensor/eig-symmetric.panics" />
       <H2>The singular value decomposition</H2>
@@ -59,7 +60,7 @@ export const tensorLinalgDoc: LessonDoc = {
         <li>Each column of <C>u</C> is turned so that its number of largest size is positive, and the row of <C>vt</C> that goes with it is turned with it.</li>
       </ul>
       <H2>What is refused</H2>
-      <P>A matrix that isn&apos;t square, where one is needed, is a panic naming its shape:</P>
+      <P><C>inv</C>, <C>det</C> and <C>solve</C> require a square matrix, and <C>svd</C> a matrix. Another shape breaks the <C>require</C>:</P>
       <Ex name="tensor/square.panics" />
       <P>Linear algebra needs <C>T: Floating</C>. A tensor of whole numbers is a compile error; convert it first, with <C>Tensor&lt;Float&gt;(t)</C>:</P>
       <Ex name="tensor/linalg-int.fails" />

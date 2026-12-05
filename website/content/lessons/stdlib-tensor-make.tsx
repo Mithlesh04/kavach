@@ -21,7 +21,7 @@ export const tensorMakeDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>zeros</C>, <C>ones</C> and <C>eye</C> name the number type, as nothing else says it; <C>full</C>, <C>of</C> and <C>of_rows</C> take it from their numbers.</li>
         <li>A shape&apos;s sizes are 0 or more. <C>[]</C> is a shape too: one number and no dimensions.</li>
-        <li><C>of_rows</C> needs every row as long; rows of different lengths are a panic naming both lengths.</li>
+        <li><C>of_rows</C> requires every row as long; rows of different lengths break that <C>require</C>.</li>
       </ul>
       <Ex name="tensor/rows.panics" />
       <H2>Counting</H2>
@@ -45,7 +45,7 @@ export const tensorMakeDoc: LessonDoc = {
       <Ex name="tensor/random-int" />
       <P>
         One call draws at most 16,777,216 (2<sup>24</sup>) numbers, a 4,096 × 4,096 matrix. Asking for more breaks
-        the function&apos;s <Link href="/docs/contracts/">contract</Link>:
+        the function&apos;s <Link href="/docs/errors/contracts/require/">contract</Link>:
       </P>
       <Ex name="tensor/random-int-bound.panics" />
       <P>The bound lets the tests <C>kavach test</C> makes from that contract end in time: they skip shapes it rules out.</P>
@@ -91,14 +91,14 @@ export const tensorIndexDoc: LessonDoc = {
         <li><C>get(at)</C> gives <C>none</C> where <C>t[…]</C> would panic, as a list&apos;s <C>get</C> does.</li>
         <li><C>item()</C> gives the one number of a tensor that holds exactly one, of any shape.</li>
       </ul>
-      <P>An index out of range is a panic naming it and the shape:</P>
+      <P><C>t[…]</C> requires each index in range. Breaking it is a contract failure that names the condition:</P>
       <Ex name="tensor/out-of-range.panics" />
       <P>
-        A key of numbers only needs one for each dimension. NumPy gives row 1 for <C>t[1]</C> of a matrix; here it
-        is a panic that says to write the row as a slice:
+        It also requires one number for each dimension. NumPy gives row 1 for <C>t[1]</C> of a matrix; here it breaks
+        the same <C>require</C>, so write the row as a slice, <C>t[1, :]</C>:
       </P>
       <Ex name="tensor/one-number.panics" />
-      <P><C>item()</C> of a tensor of more than one number is a panic too:</P>
+      <P><C>item()</C> requires a tensor of one number:</P>
       <Ex name="tensor/item.panics" />
       <H2>Slices</H2>
       <P>

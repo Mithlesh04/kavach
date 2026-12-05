@@ -49,7 +49,7 @@ export const testsReachingCDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 11.2 · tests that reach C" />
-        <SrcRef file="compiler/interp/src/run.rs" line={170} symbol="reached_native" label="set aside for native code" />
+        <SrcRef file="compiler/interp/src/run.rs" line={226} symbol="reached_native" label="set aside for native code" />
         <SrcRef file="tools/cli/src/native_tests.rs" line={28} symbol="fn run" label="the native runner" />
         <SrcRef file="tools/cli/src/native_tests.rs" line={167} symbol="fn no_fake" />
         <SrcRef file="tools/cli/tests/c_tests.rs" line={93} symbol="tests_that_reach_c_run_in_native_code" label="tested" />
