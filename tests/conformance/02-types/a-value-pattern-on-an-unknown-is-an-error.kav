@@ -1,0 +1,11 @@
+// Rule: A pattern other than a type arm, such as `42`, is a compile error on an `Unknown`: take the type first.
+// Spec: 2.23
+// expect compile error
+
+fn main() {
+    const u: Unknown = 42
+    match u {
+        42 => print("the answer"),          // error: an `Unknown` is matched by its type
+        _ => print("other"),
+    }
+}

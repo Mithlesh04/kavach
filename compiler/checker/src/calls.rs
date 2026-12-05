@@ -135,10 +135,11 @@ impl Checker<'_> {
                         ExprKind::Name(id) => format!("`{}` is {a} `{shown}`", id.name),
                         _ => format!("this is {a} `{shown}`"),
                     };
+                    let help = self.unknown_help(&other, callee, "fn() -> Int", "$()");
                     self.error(
                         callee.span,
                         Code::TypeMismatch,
-                        format!("{what}, not a function, so it can't be called (spec 3.4)"),
+                        format!("{what}, not a function, so it can't be called (spec 3.4){help}"),
                     );
                 }
                 Ty::Error

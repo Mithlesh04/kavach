@@ -13,6 +13,9 @@ use kavach_resolver::DefId;
 
 const STRING: Ty = Ty::Prim(Prim::String);
 
+/// Why a type that holds an `Unknown` is never read from JSON (2.23).
+const UNKNOWN_JSON: &str = "an `Unknown` can't be read from JSON, as reading has no type to read it with (spec 2.23)\nhelp: JSON whose shape isn't known is read as `Json`: write `Json` where `Unknown` is, as `json.decode<{String: Json}>(text)`";
+
 /// Whether `e` is written as a literal that can become a `Json`.
 pub fn json_literal_kind(e: &Expr) -> bool {
     match &e.kind {
@@ -84,6 +87,8 @@ impl Checker<'_> {
         let t = self.inf.resolve(t);
         match &t {
             Ty::Prim(_) | Ty::Param(_) | Ty::Error | Ty::Var(_) => None,
+            // Reading has no type to read an `Unknown` with (spec 2.23).
+            t if t.is_unknown() => Some(UNKNOWN_JSON.to_string()),
             Ty::List(x) | Ty::Set(x) | Ty::Optional(x) => self.decodable_in(x, seen),
             Ty::Tuple(ts) => ts.iter().find_map(|t| self.decodable_in(t, seen)),
             // An inline union whose members' JSON looks alike (spec 2.6).
@@ -154,6 +159,7 @@ impl Checker<'_> {
         let t = self.inf.resolve(t);
         match &t {
             Ty::Prim(_) | Ty::Param(_) | Ty::Error | Ty::Var(_) => None,
+            t if t.is_unknown() => Some(UNKNOWN_JSON.to_string()),
             Ty::List(x) | Ty::Optional(x) => self.schema_in(x, seen),
             Ty::Map(k, v) if self.inf.resolve(k) == STRING => self.schema_in(v, seen),
             Ty::Anon(fs) => fs.iter().find_map(|(_, x)| self.schema_in(x, seen)),

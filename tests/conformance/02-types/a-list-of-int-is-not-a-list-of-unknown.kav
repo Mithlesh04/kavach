@@ -1,0 +1,10 @@
+// Rule: An `[Int]` fits `Unknown` as one value, but isn't an `[Unknown]`.
+// Spec: 2.23
+// expect compile error
+
+fn main() {
+    const xs = [1, 2]
+    const one: Unknown = xs
+    const many: [Unknown] = xs              // error: expected `[Unknown]`, found `[Int]`
+    print(one, many)
+}

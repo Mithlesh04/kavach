@@ -109,10 +109,12 @@ impl Checker<'_> {
         };
         if !ok {
             let shown = self.show(&t);
+            let then = format!("{name}($)");
+            let help = self.unknown_help(&from, &arg.value, "Float", &then);
             self.error(
                 span,
                 Code::Check,
-                format!("can't convert `{shown}` to `{name}`"),
+                format!("can't convert `{shown}` to `{name}`{help}"),
             );
         }
         Ty::Prim(p)

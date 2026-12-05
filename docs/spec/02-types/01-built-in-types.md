@@ -13,7 +13,7 @@
 | `String` | Immutable UTF-8 text |
 | `Bytes` | Immutable raw bytes: a `let` changes in place only through `b.write` (2.13) |
 | `Json` | A JSON value whose shape is known only when the program runs (2.12) |
-| `Unknown` | One value of any type, used only after `is` or `match` checks its type (2.23). *Not built yet* |
+| `Unknown` | One value of any type, used only after `is` or `match` checks its type (2.23) |
 
 There are **no implicit conversions** between number types. Every conversion has one form, the type's name called with the value: `T(value)`.
 

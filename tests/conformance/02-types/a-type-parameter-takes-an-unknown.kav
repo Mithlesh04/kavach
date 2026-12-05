@@ -1,0 +1,14 @@
+// Rule: A type parameter without a bound takes `Unknown`: a `Box<Unknown>` holds any value.
+// Spec: 2.23
+// expect output: 3
+// expect output: true
+
+type Box<T> {
+    value: T
+}
+
+fn main() {
+    const b: Box<Unknown> = Box(value: 3)
+    print(b.value)
+    print(b.value is Int)
+}

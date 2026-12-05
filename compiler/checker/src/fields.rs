@@ -149,6 +149,8 @@ impl Checker<'_> {
                     ),
                     None => format!("`{shown}` has no field `{}`", name.name),
                 };
+                let then = format!("$.{}", name.name);
+                let message = message + &self.unknown_help(&inner, base, "T", &then);
                 self.error(name.span, Code::NoField, message);
                 Ty::Error
             }
@@ -205,10 +207,11 @@ impl Checker<'_> {
             Ty::Error | Ty::Var(_) => Ty::Error,
             other => {
                 let shown = self.show(&other);
+                let help = self.unknown_help(&other, base, "[Int]", "$[…]");
                 self.error(
                     base.span,
                     Code::TypeMismatch,
-                    format!("`{shown}` can't be indexed with `[…]`"),
+                    format!("`{shown}` can't be indexed with `[…]`{help}"),
                 );
                 Ty::Error
             }

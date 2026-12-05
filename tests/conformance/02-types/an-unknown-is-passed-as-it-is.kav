@@ -1,0 +1,17 @@
+// Rule: An `Unknown` given where one is expected is passed as it is, never an `Unknown` inside an `Unknown`.
+// Spec: 2.23
+// expect output: Int
+// expect output: true
+
+use std.reflect
+
+fn keep(x: Unknown) -> Unknown {
+    x
+}
+
+fn main() {
+    const u: Unknown = 5
+    const v: Unknown = keep(u)
+    print(reflect.type_of(v))
+    print(v == 5)
+}

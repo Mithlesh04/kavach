@@ -451,10 +451,11 @@ impl Checker<'_> {
             Ty::Error | Ty::Var(_) => Ty::Error,
             other => {
                 let shown = self.show(&other);
+                let help = self.unknown_help(&other, iter, "[Int]", "for n in $ { … }");
                 self.error(
                     iter.span,
                     Code::TypeMismatch,
-                    format!("can't loop over `{shown}`: `for` needs a list, set, dict or range"),
+                    format!("can't loop over `{shown}`: `for` needs a list, set, dict or range{help}"),
                 );
                 Ty::Error
             }

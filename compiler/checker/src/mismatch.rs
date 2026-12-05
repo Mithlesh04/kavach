@@ -69,6 +69,8 @@ impl Checker<'_> {
                 format!("expected `{want}`, found `{got}`"),
             ),
         };
+        // An `Unknown` fits nowhere else until its type is checked (2.23).
+        let message = message + &self.unknown_help(&ga, e, &want, "…");
         self.error(e.span, code, message);
     }
 

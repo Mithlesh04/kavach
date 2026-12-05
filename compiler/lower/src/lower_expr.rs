@@ -26,7 +26,9 @@ impl<'a> Lowerer<'a> {
 
     pub(crate) fn expr(&mut self, e: &'a ast::Expr) -> Lowered<ir::Expr> {
         let ty = self.ty_of(e)?;
-        self.expr_as(e, ty)
+        let value = self.expr_as(e, ty)?;
+        // Put into an `Unknown` here (spec 2.23).
+        self.into_unknown(value, e.span)
     }
 
     /// Lowers `e`, whose type is `ty`. (A dot lambda and its body share a

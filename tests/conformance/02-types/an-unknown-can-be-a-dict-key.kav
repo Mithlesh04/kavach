@@ -1,0 +1,14 @@
+// Rule: An `Unknown` may be a dict's key; keys are equal as `==` says, so `1` and `1.0` are two keys.
+// Spec: 2.23
+// expect output: 3
+// expect output: a Float
+// expect output: -
+
+fn main() {
+    const names: {Unknown: String} = {1: "an Int", "1": "a String", 1.0: "a Float"}
+    print(names.len())
+    const k: Unknown = 1.0
+    print(names[k] ?? "-")
+    const m: Unknown = 2
+    print(names[m] ?? "-")
+}

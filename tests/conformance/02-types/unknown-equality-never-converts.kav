@@ -1,0 +1,11 @@
+// Rule: Equality of `Unknown`s never converts: one holding `1` is not equal to one holding `1.0`.
+// Spec: 2.23
+// expect output: false
+// expect output: true
+
+fn main() {
+    const one: Unknown = 1
+    const one_float: Unknown = 1.0
+    print(one == one_float)
+    print(one == 1)
+}

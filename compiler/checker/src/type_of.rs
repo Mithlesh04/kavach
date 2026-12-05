@@ -31,6 +31,9 @@ pub enum TypeOf {
     /// The type of what the value holds, one of these: an inline union's
     /// members, or the types that implement an interface.
     Held(Vec<TypeName>),
+    /// The type of what an `Unknown` holds (spec 2.23): any type with a
+    /// tag in `UnionFacts::unknown`.
+    Unknown,
 }
 
 impl Checker<'_> {
@@ -57,6 +60,7 @@ impl Checker<'_> {
         };
         let answer = match &ty {
             Ty::Union(members) => TypeOf::Held(members.iter().map(|m| self.type_name(m)).collect()),
+            t if t.is_unknown() => TypeOf::Unknown,
             Ty::Adt(d, _) if self.res.defs[*d].kind == DefKind::Interface => {
                 let held = self.implementers(*d);
                 TypeOf::Held(held.iter().map(|t| self.type_name(t)).collect())
@@ -95,7 +99,7 @@ impl Checker<'_> {
 
     /// The `reflect.Kind` variant of `ty`: a wider whole number is an
     /// `Int`, and a range number its base type.
-    fn kind_of(&self, ty: &Ty) -> &'static str {
+    pub(crate) fn kind_of(&self, ty: &Ty) -> &'static str {
         match ty {
             Ty::Prim(Prim::Bits(..) | Prim::Ranged(..)) => "Int",
             Ty::Prim(Prim::Places(..)) => "Decimal",

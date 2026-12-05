@@ -1,0 +1,10 @@
+// Rule: A list literal written where `[Unknown]` is expected fits item by item, each item keeping its type.
+// Spec: 2.23
+// expect output: [1, "two", [3.0]]
+// expect output: 3
+
+fn main() {
+    const items: [Unknown] = [1, "two", [3.0]]
+    print(items)
+    print(items.len())
+}

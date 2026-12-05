@@ -56,18 +56,41 @@ pub struct UnionFacts {
     /// Each type name compared with a `Type`, by its span: the `Type` it
     /// stands for.
     pub type_names: HashMap<(u32, u32), crate::type_of::TypeName>,
+    /// Each member type's `reflect.Kind` name, by its tag (spec 14.32).
+    pub kinds: Vec<String>,
+    /// The values put into an `Unknown` where they fit (spec 2.23): the
+    /// tag of the whole type each went in with, by the span of the
+    /// expression that gives the value. A value that may be `none`
+    /// (an `Int?`) is made a member too.
+    pub unknown_wraps: HashMap<(u32, u32), u32>,
+    /// The tags of the types an `Unknown` may hold or is checked for, in
+    /// the order first seen: native code's union for `Unknown`.
+    pub unknown: Vec<u32>,
 }
 
 impl UnionFacts {
     /// Whether some value is made a member, or read out of one, or a
     /// type's name stands for its `Type` (spec 14.32).
     pub fn has_wraps(&self) -> bool {
-        !self.wraps.is_empty() || !self.unwraps.is_empty() || !self.type_names.is_empty()
+        !self.wraps.is_empty()
+            || !self.unwraps.is_empty()
+            || !self.type_names.is_empty()
+            || !self.unknown_wraps.is_empty()
     }
 
     /// The tag of member type `ty`, if any value has it.
     pub fn tag_of(&self, ty: &Ty) -> Option<u32> {
         self.members.iter().position(|m| m == ty).map(|i| i as u32)
+    }
+
+    /// What `reflect.type_of` gives for a member with `tag` (spec 14.32).
+    pub fn type_name(&self, tag: u32) -> crate::type_of::TypeName {
+        let i = tag as usize;
+        crate::type_of::TypeName {
+            ty: self.members[i].clone(),
+            kind: self.kinds[i].clone(),
+            name: self.names[i].clone(),
+        }
     }
 }
 
@@ -117,6 +140,7 @@ impl Checker<'_> {
             }
             self.add_member(ty, &mut members, &mut none, m.span);
         }
+        self.unknown_member(&mut members, t.span);
         let ty = match members.len() {
             0 if none => {
                 self.error(
@@ -182,14 +206,7 @@ impl Checker<'_> {
     /// The tag of member type `ty`.
     pub(crate) fn member_tag(&mut self, ty: &Ty) -> u32 {
         let ty = self.inf.resolve(ty);
-        if let Some(i) = self.unions.facts.tag_of(&ty) {
-            return i;
-        }
-        let name = self.show(&ty);
-        let facts = &mut self.unions.facts;
-        facts.members.push(ty);
-        facts.names.push(name);
-        (facts.members.len() - 1) as u32
+        self.tag_for(ty)
     }
 
     /// Whether a value of type `a` fits where inline union `members` is
@@ -284,6 +301,11 @@ impl Checker<'_> {
         method: &str,
         args: usize,
     ) -> Option<String> {
+        let given = if args == 0 { "" } else { "…" };
+        if self.inf.shallow(recv).is_unknown() {
+            let then = format!("$.{method}({given})");
+            return Some(self.unknown_help(recv, base, "String", &then));
+        }
         let Ty::Union(members) = self.inf.shallow(recv) else {
             return None;
         };
@@ -291,7 +313,6 @@ impl Checker<'_> {
             kavach_ast::ExprKind::Name(id) => id.name.clone(),
             _ => "x".to_string(),
         };
-        let given = if args == 0 { "" } else { "…" };
         // `if x is String { x = 3 … x.upper() }`: checked, but not narrowed.
         let checked = match &base.kind {
             kavach_ast::ExprKind::Name(id) => (self.res.uses.get(&id.span.start))

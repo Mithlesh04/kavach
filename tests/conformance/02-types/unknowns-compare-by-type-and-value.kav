@@ -1,0 +1,15 @@
+// Rule: `==` on an `Unknown` is true when both hold the same type and equal values; the other side may be any value.
+// Spec: 2.23
+// expect output: true
+// expect output: false
+// expect output: true
+// expect output: true
+
+fn main() {
+    const u: Unknown = "kavach"
+    print(u == "kavach")
+    print(u == 7)
+    print(u != 7)
+    const v: Unknown = "kavach"
+    print(u == v)
+}

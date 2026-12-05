@@ -1,0 +1,15 @@
+// Rule: `reflect.type_of` of an `Unknown` gives the type of the value it holds.
+// Spec: 2.23, 14.32
+// expect output: String
+// expect output: true
+// expect output: [Float]
+
+use std.reflect
+
+fn main() {
+    const u: Unknown = "kavach"
+    print(reflect.type_of(u))
+    print(reflect.type_of(u) == String)
+    const v: Unknown = [2.5]
+    print(reflect.type_of(v).name)
+}

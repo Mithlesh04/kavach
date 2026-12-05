@@ -232,7 +232,7 @@ impl Lowerer<'_> {
     }
 
     /// The variant of inline union `ty` that holds the member with `tag`.
-    fn member_index(&self, ty: Type, tag: u32) -> Option<u32> {
+    pub(crate) fn member_index(&self, ty: Type, tag: u32) -> Option<u32> {
         let name = &self.c.unions.names[tag as usize];
         let variants = self.members_of(ty)?;
         variants

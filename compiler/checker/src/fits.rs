@@ -82,6 +82,11 @@ impl Checker<'_> {
     /// `fits`, for the value `fits` was asked about or a part of it: the
     /// rules of table 1, in order. The first that applies decides.
     pub(crate) fn fits_ty(&mut self, actual: &Ty, expected: &Ty) -> bool {
+        // Any value where an `Unknown` is expected, with its whole type
+        // (spec 2.23).
+        if self.inf.shallow_keep(expected).is_unknown() {
+            return self.fits_unknown(actual);
+        }
         // Numbers in types (spec 2.9).
         if let Some(fits) = self.coerce_sized(actual, expected) {
             return fits;

@@ -129,6 +129,7 @@ mod tuple_assign;
 mod ty;
 mod type_args;
 mod type_of;
+mod unknown;
 mod unwraps;
 mod user_index;
 mod user_ops;
@@ -156,7 +157,7 @@ pub use size_calls::Settled;
 use std::collections::{HashMap, HashSet};
 pub use stdlib::MODULES as STD_MODULES;
 pub use tagged_templates::{Hole, ParamConv};
-pub use ty::{Prim, SizeKind, Ty};
+pub use ty::{Prim, SizeKind, Ty, UNKNOWN};
 pub use type_of::{TypeName, TypeOf};
 
 /// The units a whole number can be followed by to make a `Duration`

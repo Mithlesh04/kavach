@@ -270,10 +270,22 @@ pub(crate) fn builtin_name(name: &str) -> &'static str {
         "Audio",
         "Microphone",
         "Gpu",
+        "Unknown",
     ];
     NAMES
         .iter()
         .copied()
         .find(|n| *n == name)
-        .unwrap_or("Unknown")
+        .unwrap_or("?")
+}
+
+/// `Unknown` (spec 2.23): one value of any type, checked with `is` or
+/// `match` before it is used (`unknown.rs`).
+pub const UNKNOWN: Ty = Ty::Builtin("Unknown", Vec::new());
+
+impl Ty {
+    /// Whether this is `Unknown` (spec 2.23).
+    pub fn is_unknown(&self) -> bool {
+        matches!(self, Ty::Builtin("Unknown", _))
+    }
 }

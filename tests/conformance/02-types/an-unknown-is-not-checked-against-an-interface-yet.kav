@@ -1,0 +1,18 @@
+// Rule: Checking an `Unknown` against an interface is a compile error for now.
+// Spec: 2.23
+// expect compile error
+
+interface Describe {
+    fn describe(self) -> String
+}
+
+type Circle: Describe {
+    radius: Float
+    fn describe(self) -> String { "circle" }
+}
+
+fn main() {
+    const u: Unknown = Circle(radius: 1.0)
+    print(u is Describe)                    // error: can't be checked against an interface yet
+    print(u is Circle)
+}

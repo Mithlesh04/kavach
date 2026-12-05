@@ -1,0 +1,15 @@
+// Rule: A function in an `Unknown` keeps its type, `uses` part included, so a check never widens what it may use.
+// Spec: 2.23, 3.4
+// expect output: true
+// expect output: false
+// expect output: 1
+
+fn main() {
+    const f: fn() -> Int = () => 1
+    const u: Unknown = f
+    print(u is fn() -> Int)
+    print(u is fn() -> Int uses ())
+    if u is fn() -> Int {
+        print(u())
+    }
+}

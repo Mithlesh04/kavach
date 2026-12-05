@@ -29,7 +29,9 @@ impl Checker<'_> {
             return;
         }
         for (a, w) in args.iter().zip(&wants) {
-            if self.has_limit(w) {
+            // An `Unknown` is never inferred, so it comes from here: a
+            // `Box<Unknown>` expected (spec 2.23).
+            if self.has_limit(w) || self.holds_unknown(w) {
                 self.inf.unify(a, w);
             }
         }

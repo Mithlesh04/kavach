@@ -1,0 +1,11 @@
+// Rule: `json.stringify` writes the value an `Unknown` holds, as it writes that value.
+// Spec: 2.23, 2.12
+// expect output: {"id":7,"tags":["a"]}
+// expect output: 2.5
+
+fn main() {
+    const row: {String: Unknown} = {"id": 7, "tags": ["a"]}
+    print(json.stringify(row))
+    const u: Unknown = 2.5
+    print(json.stringify(u))
+}

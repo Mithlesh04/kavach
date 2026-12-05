@@ -1,0 +1,12 @@
+// Rule: `else` doesn't narrow an `Unknown`: it is still an `Unknown` there.
+// Spec: 2.23
+// expect compile error
+
+fn main() {
+    const u: Unknown = 5
+    if u is Int {
+        print(u + 1)
+    } else {
+        print(u + 1)                        // error: `+` can't be used on an `Unknown`
+    }
+}

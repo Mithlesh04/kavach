@@ -1,0 +1,20 @@
+// Rule: Inside `if x is T`, an `Unknown` named `x` is a `T`; several types joined by `|` make it that inline union.
+// Spec: 2.23
+// expect output: 5
+// expect output: 6
+// expect output: 0
+// expect output: -1
+
+fn total(x: Unknown) -> Int {
+    if x is Int { return x }
+    if x is [Int] { return x.sum() }
+    if x is String | Bool { return 0 }
+    -1
+}
+
+fn main() {
+    print(total(5))
+    print(total([1, 2, 3]))
+    print(total(true))
+    print(total(2.5))
+}

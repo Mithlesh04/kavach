@@ -14,6 +14,9 @@ use kavach_resolver::{DefId, DefKind};
 impl Checker<'_> {
     /// Gives every name bound by `p` its type.
     pub(crate) fn bind(&mut self, p: &Pattern, ty: &Ty) {
+        if self.refuse_unknown_pattern(p, ty) {
+            return;
+        }
         match &p.kind {
             PatternKind::Wildcard => {}
             PatternKind::Binding(id) => {

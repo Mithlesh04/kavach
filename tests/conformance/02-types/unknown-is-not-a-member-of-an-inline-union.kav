@@ -1,0 +1,8 @@
+// Rule: `Unknown` is not a member of an inline union: it holds every type already.
+// Spec: 2.23
+// expect compile error
+
+fn main() {
+    const x: Int | Unknown = 1              // error: `Unknown` holds every type already
+    print(x)
+}

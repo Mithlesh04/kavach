@@ -1,0 +1,19 @@
+// Rule: An `Unknown` holds one value of any type, and a `match` on its type uses it.
+// Spec: 2.23
+// expect output: a number; the next is 42
+// expect output: text of 2 characters
+// expect output: something else: [true]
+
+fn describe(x: Unknown) -> String {
+    match x {
+        n: Int => `a number; the next is {n + 1}`,
+        s: String => `text of {s.len()} characters`,
+        _ => `something else: {x}`,
+    }
+}
+
+fn main() {
+    print(describe(41))
+    print(describe("hi"))
+    print(describe([true]))
+}

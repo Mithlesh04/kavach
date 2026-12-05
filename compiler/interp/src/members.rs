@@ -5,7 +5,7 @@
 //! Inline unions while running (spec 2.6): a value made a member where
 //! the checker said, with its member's tag (`Value::Member`); `s:
 //! String` in a `match`; and `x is T` (spec 2.15), whose narrowed uses
-//! read the member out.
+//! read the member out. An `Unknown` (spec 2.23) is held the same way.
 
 use crate::interp::Interp;
 use crate::json_decode::{problems_noted, take_back_problems};
@@ -25,12 +25,18 @@ impl<'a> Interp<'a> {
         if let Some(t) = self.c.unions.type_names.get(&at) {
             return self.type_value(&t.kind, &t.name, e.span);
         }
-        let v = self.eval_plain(e)?;
-        if self.c.unions.unwraps.contains(&at) {
-            return Ok(match v {
-                Value::Member(_, inner) => (*inner).clone(),
-                v => v,
-            });
+        let mut v = self.eval_plain(e)?;
+        if self.c.unions.unwraps.contains(&at)
+            && let Value::Member(_, inner) = &v
+        {
+            v = (**inner).clone();
+        }
+        // A value put into an `Unknown`, even `none` (spec 2.23); one
+        // that is a member already stays as it is.
+        if let Some(&tag) = self.c.unions.unknown_wraps.get(&at)
+            && !matches!(v, Value::Member(..))
+        {
+            return Ok(Value::Member(tag, Rc::new(v)));
         }
         match self.c.unions.wraps.get(&at) {
             // A present optional is its value, so `none` stays `none`.

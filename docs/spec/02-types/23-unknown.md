@@ -1,8 +1,6 @@
 # 2.23 Unknown
 
-*Not built yet* ([decision 0179](../../decisions/0179-the-unknown-type.md)).
-
-`Unknown` holds one value of any type. Any value goes in, but nothing can be done with it until `is` or `match` checks its type. It is TypeScript's `unknown`, not its `any`.
+`Unknown` holds one value of any type. Any value goes in, but nothing can be done with it until `is` or `match` checks its type. It is TypeScript's `unknown`, not its `any` ([decision 0179](../../decisions/0179-the-unknown-type.md)).
 
 ```kavach
 fn describe(x: Unknown) -> String {
@@ -41,6 +39,7 @@ const settings: {String: Unknown} = {"port": 8080, "name": "shop"}
   const v: Unknown = age         // an `Int?`, even while it holds a number
   ```
 
+- *Not built yet:* an interface value, a value whose type has a type parameter (inside a generic function), and an optional inline union (`(String | Int)?`) are compile errors today.
 - **A value with no type yet**, such as `[]` or `none` alone, is a compile error that asks for its type, as for inline unions (2.6). Give it one first: `const empty: [Int] = []`.
 - **Never inferred.** `Unknown` is used only where it is written. An `if` whose branches give different types is still a compile error, and `fn pair<T>(a: T, b: T)` called with `1` and `"a"` doesn't make `T` an `Unknown`.
 - **Collections.** A collection of another type is not a collection of `Unknown`: an `[Int]` doesn't fit `[Unknown]`, though a whole `[Int]` fits `Unknown` as one value. A list literal written where `[Unknown]` is expected fits, item by item, as for inline unions (2.6).

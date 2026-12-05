@@ -1,0 +1,9 @@
+// Rule: Decoding JSON into a type that holds an `Unknown` is a compile error whose help says to use `Json`.
+// Spec: 2.23, 2.12
+// expect compile error
+
+fn main() ! Error {
+    const text = "{}"
+    const back = try json.decode<{String: Unknown}>(text)   // error: help: JSON whose shape isn't known is read as `Json`
+    print(back)
+}

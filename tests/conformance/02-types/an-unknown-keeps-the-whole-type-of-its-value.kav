@@ -1,0 +1,18 @@
+// Rule: A value keeps its whole type in an `Unknown`: a list its item type, an `Int?` stays an `Int?`, even while it holds a number or `none`.
+// Spec: 2.23
+// expect output: [Int]
+// expect output: Int?
+// expect output: Int?
+
+use std.reflect
+
+fn main() {
+    const xs: Unknown = [1, 2]
+    print(reflect.type_of(xs))
+    const age: Int? = 30
+    const v: Unknown = age
+    print(reflect.type_of(v))
+    const missing: Int? = none
+    const w: Unknown = missing
+    print(reflect.type_of(w))
+}

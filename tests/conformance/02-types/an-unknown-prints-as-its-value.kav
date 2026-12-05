@@ -1,0 +1,12 @@
+// Rule: An `Unknown` prints as the value it holds: with `print`, in a template, and with `String(x)`.
+// Spec: 2.23
+// expect output: 3.5
+// expect output: got 3.5
+// expect output: 3
+
+fn main() {
+    const u: Unknown = 3.5
+    print(u)
+    print(`got {u}`)
+    print(String(u).len())
+}

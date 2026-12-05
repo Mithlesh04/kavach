@@ -1,0 +1,26 @@
+// Rule: A `match` on an `Unknown` takes type arms, with or without a guard, and a `_ =>` arm.
+// Spec: 2.23, 4.3
+// expect output: 42
+// expect output: other: -1
+// expect output: text hi
+// expect output: text c
+// expect output: 3
+// expect output: other: true
+
+fn report(item: Unknown) {
+    match item {
+        n: Int if n > 0 => print(n + 1),
+        v: String | Char => print(`text {v}`),
+        xs: [Int] => print(xs.sum()),
+        _ => print(`other: {item}`),
+    }
+}
+
+fn main() {
+    report(41)
+    report(-1)
+    report("hi")
+    report('c')
+    report([1, 2])
+    report(true)
+}

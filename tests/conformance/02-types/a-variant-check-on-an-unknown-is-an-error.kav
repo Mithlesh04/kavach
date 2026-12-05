@@ -1,0 +1,11 @@
+// Rule: `x is Shape.Circle` on an `Unknown` is a compile error: check `x is Shape` first.
+// Spec: 2.23
+// expect compile error
+
+type Shape = Circle(radius: Float) | Square(side: Float)
+
+fn main() {
+    const u: Unknown = Shape.Circle(radius: 1.0)
+    print(u is Shape.Circle)                // error: check `is Shape` first
+    print(u is Shape)
+}

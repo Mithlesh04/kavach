@@ -18,6 +18,8 @@ pub(crate) struct Shapes {
     interned: HashMap<Shape, TypeId>,
     /// Records and unions, by declaration and type arguments.
     pub(crate) adts: HashMap<(DefId, Vec<Type>), TypeId>,
+    /// `Unknown`'s union, once made (`lower_unknown.rs`).
+    pub(crate) unknown: Option<TypeId>,
 }
 
 impl Shapes {
@@ -265,6 +267,8 @@ impl Lowerer<'_> {
                 _,
             ) => self.error_type(),
             Ty::Builtin("Regex", _) => self.shapes.intern(Shape::Regex),
+            // Any value, with its type (spec 2.23).
+            Ty::Builtin("Unknown", _) => self.unknown_type(span)?,
             // Text in native code for now (`lower_views.rs`).
             Ty::Builtin("StrView" | "TextBuilder", _) => self.str_type(),
             Ty::Builtin("Sender" | "Receiver", args) if args.len() == 1 => {

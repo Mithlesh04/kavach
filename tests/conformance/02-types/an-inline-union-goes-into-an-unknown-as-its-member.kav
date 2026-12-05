@@ -1,0 +1,13 @@
+// Rule: An inline union's value goes into an `Unknown` as the member it holds.
+// Spec: 2.23
+// expect output: Int
+// expect output: true
+
+use std.reflect
+
+fn main() {
+    const s: String | Int = 5
+    const u: Unknown = s
+    print(reflect.type_of(u))
+    print(u is Int)
+}

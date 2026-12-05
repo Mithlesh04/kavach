@@ -349,10 +349,11 @@ impl Checker<'_> {
                 }
                 _ => "",
             };
+            let help = self.unknown_help(t, e, "Int", "…");
             self.error(
                 e.span,
                 Code::TypeMismatch,
-                format!("expected {what}, found `{shown}`{hint}"),
+                format!("expected {what}, found `{shown}`{hint}{help}"),
             );
         }
         ok
@@ -376,6 +377,9 @@ impl Checker<'_> {
             // A collection's number doesn't matter to an operator (2.9).
             Eq | NotEq | Lt | Le | Gt | Ge => {
                 let lt = self.plain_value(l);
+                if !matches!(op, Eq | NotEq) && self.refuse_unknown_operand(op, l, r, &lt) {
+                    return BOOL;
+                }
                 // `reflect.type_of(a) == Order` (spec 14.32).
                 if matches!(op, Eq | NotEq)
                     && let Some(t) = self.type_compare(&lt, r)
@@ -422,6 +426,9 @@ impl Checker<'_> {
             }
             _ => {
                 let lt = self.plain_value(l);
+                if self.refuse_unknown_operand(op, l, r, &lt) {
+                    return Ty::Error;
+                }
                 if let Some(t) = self.ptr_offset(op, &lt, r, l.span) {
                     return t;
                 }

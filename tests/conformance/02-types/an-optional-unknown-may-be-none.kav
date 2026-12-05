@@ -1,0 +1,13 @@
+// Rule: `Unknown?` is an optional `Unknown`: `none`, or an `Unknown`.
+// Spec: 2.23, 2.7
+// expect output: none
+// expect output: 3
+// expect output: true
+
+fn main() {
+    let u: Unknown? = none
+    print(u)
+    u = 3
+    print(u)
+    print(u is Int)
+}

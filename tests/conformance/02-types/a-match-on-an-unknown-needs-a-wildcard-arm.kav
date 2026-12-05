@@ -1,0 +1,11 @@
+// Rule: A `match` on an `Unknown` needs a `_ =>` arm, as any type may be inside.
+// Spec: 2.23
+// expect compile error
+
+fn main() {
+    const u: Unknown = 1
+    match u {                               // error: needs a `_ => …` arm
+        n: Int => print(n),
+        s: String => print(s),
+    }
+}

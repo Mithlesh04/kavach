@@ -30,10 +30,12 @@ impl Checker<'_> {
     /// (`v: Int | String`), named `s`; on an interface value, the type it
     /// holds (spec 2.6, 2.15).
     pub(crate) fn bind_typed(&mut self, p: &Pattern, name: &Ident, t: &TypeExpr, ty: &Ty) {
-        let want = self.lower(t, None);
-        let want = self.inf.resolve(&want);
+        let lowered = self.lower(t, None);
+        let want = self.inf.resolve(&lowered);
         let at = (p.span.start, p.span.end);
         let bound = match self.union_inside(ty) {
+            // The type an `Unknown` holds (spec 2.23).
+            _ if self.unknown_inside(ty) => self.bind_unknown(p, &lowered, t),
             Some(_) if matches!(want, Ty::Error) => Ty::Error,
             Some(members) => match self.members_test(&members, &want) {
                 Some(test) => {
@@ -137,12 +139,18 @@ impl Checker<'_> {
             self.unions.facts.tests.insert(at, TypeTest::Variant(name));
             return Ty::Prim(Prim::Bool);
         }
-        let want = self.lower(t, None);
-        let want = self.inf.resolve(&want);
+        let lowered = self.lower(t, None);
+        let want = self.inf.resolve(&lowered);
         let interface = matches!(&inner, Ty::Adt(d, _)
             if self.res.defs[*d].kind == DefKind::Interface);
         match &inner {
             Ty::Error | Ty::Var(_) => {}
+            // The type an `Unknown` holds (spec 2.23).
+            u if u.is_unknown() => {
+                if let Some(test) = self.unknown_test(&lowered, t) {
+                    self.unions.facts.tests.insert(at, test);
+                }
+            }
             _ if matches!(want, Ty::Error) => {}
             Ty::Union(members) => match self.members_test(members, &want) {
                 Some(test) => {

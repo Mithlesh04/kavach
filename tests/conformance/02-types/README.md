@@ -2,12 +2,13 @@
 
 Conformance tests for spec chapter [2. Types](../../../docs/spec/02-types/README.md). Format: [../README.md](../README.md).
 
-The tests are listed in three files, by section:
+The tests are listed in four files, by section:
 
 | Area | Sections | List |
 |---|---|---|
 | Built-in types: numbers, `Char`, `String`, conversions | 2.1 | [built-in-types.md](built-in-types.md) |
 | Operators, indexing and slicing for a program's own types | 2.16 | [operators.md](operators.md) |
+| `Unknown`: one value of any type | 2.23 | [unknown.md](unknown.md) |
 | The other types | 2.2 to 2.20 | Below |
 
 ## The other types

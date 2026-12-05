@@ -32,6 +32,14 @@ impl Checker<'_> {
             );
             return;
         }
+        if self.inf.shallow(ty).is_unknown() {
+            self.error(
+                span,
+                Code::NotCovered,
+                "a `match` on an `Unknown` needs a `_ => …` arm: it may hold any type (spec 2.23)",
+            );
+            return;
+        }
         let union_missing = |def: DefId, pats: &[&Pattern]| -> Vec<String> {
             match self.types.get(&def).map(|t| &t.shape) {
                 // Named as a case is written: with the union (decision 0070).

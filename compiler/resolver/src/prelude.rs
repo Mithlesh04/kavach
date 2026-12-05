@@ -76,6 +76,7 @@ pub const TYPES: &[&str] = &[
     "Slice",
     "Number",
     "Floating",
+    "Unknown",
 ];
 
 /// Parts of a built-in capability that the whole doesn't cover: each is

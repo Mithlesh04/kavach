@@ -1,0 +1,20 @@
+// Rule: A field, an index, an operator, a call, a `for` and a conversion on an `Unknown` are compile errors until its type is checked.
+// Spec: 2.23
+// expect compile error
+
+type Order {
+    id: Int
+}
+
+fn main() {
+    const u: Unknown = Order(id: 1)
+    print(u.id)                             // error: `Unknown` has no field `id`
+    print(u[0])                             // error: `Unknown` can't be indexed
+    print(u + 1)                            // error: `+` can't be used on an `Unknown`
+    print(u < 1)                            // error: `<` can't be used on an `Unknown`
+    u()                                     // error: not a function
+    for x in u {                            // error: can't loop over `Unknown`
+        print(x)
+    }
+    print(Int(u))                           // error: can't convert `Unknown` to `Int`
+}

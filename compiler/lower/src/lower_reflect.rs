@@ -60,6 +60,10 @@ impl<'a> Lowerer<'a> {
         let held = match answer {
             TypeOf::Known(t) => return self.type_value(t, ty, e.span),
             TypeOf::Held(held) => held.clone(),
+            // What an `Unknown` holds (spec 2.23): each type it may hold.
+            TypeOf::Unknown => (self.c.unions.unknown.iter())
+                .map(|tag| self.c.unions.type_name(*tag))
+                .collect(),
         };
         let ast::ExprKind::Call { args, .. } = &e.kind else {
             return Err(self.unsupported("this `type_of`", e.span));

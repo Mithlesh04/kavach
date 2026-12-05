@@ -1,0 +1,16 @@
+// Rule: `Unknown` implements no interface, so it doesn't meet a type parameter's bound.
+// Spec: 2.23
+// expect compile error
+
+interface Describe {
+    fn describe(self) -> String
+}
+
+fn tell<T: Describe>(x: T) -> String {
+    x.describe()
+}
+
+fn main() {
+    const u: Unknown = 1
+    print(tell(u))                          // error: `Unknown` does not implement `Describe`
+}

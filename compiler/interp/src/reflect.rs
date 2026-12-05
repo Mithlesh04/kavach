@@ -39,12 +39,21 @@ impl<'a> Interp<'a> {
     /// `reflect.type_of(x)` (spec 14.32): known while compiling, or the
     /// type of what `x` holds.
     fn type_of(&mut self, e: &'a Expr, answer: &'a TypeOf) -> Eval<'a> {
+        let ExprKind::Call { args, .. } = &e.kind else {
+            return Err(self.panic("`type_of` takes one value", e.span));
+        };
         let held = match answer {
             TypeOf::Known(t) => return self.type_value(&t.kind, &t.name, e.span),
             TypeOf::Held(held) => held,
-        };
-        let ExprKind::Call { args, .. } = &e.kind else {
-            return Err(self.panic("`type_of` takes one value", e.span));
+            // What an `Unknown` holds (spec 2.23), by its tag.
+            TypeOf::Unknown => {
+                let v = self.eval(&args[0].value)?;
+                let Value::Member(tag, _) = v else {
+                    return Err(self.panic("`type_of` found no type for this value", e.span));
+                };
+                let t = self.c.unions.type_name(tag);
+                return self.type_value(&t.kind, &t.name, e.span);
+            }
         };
         let v = self.eval(&args[0].value)?;
         let found = match &v {

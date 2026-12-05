@@ -1,0 +1,9 @@
+// Rule: An `Unknown` doesn't fit where another type is expected; the help line says to check its type first.
+// Spec: 2.23
+// expect compile error
+
+fn main() {
+    const a: Unknown = 2
+    const n: Int = a                        // error: help: check its type first, with `is` or `match`: `if a is Int { … }`
+    print(n)
+}
