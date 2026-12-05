@@ -368,7 +368,7 @@ impl<'a> Lowerer<'a> {
         // `for i in r`: a range held in a value, as its list (spec 2.2).
         if let Some(item) = self.range_item(list_value.ty) {
             let ty = self.list_type(item);
-            list_value = self.range_as_list(list_value, ty)?;
+            list_value = self.range_as_list(list_value, ty, self.wide_bytes(list_expr))?;
         }
         if let Some(Shape::Set(item)) = self.shapes.shape(list_value.ty).cloned() {
             // `for x in set`: over its values, in order.

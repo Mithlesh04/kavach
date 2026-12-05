@@ -11,6 +11,7 @@
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
+use kavach_checker::{Prim, Ty};
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 
@@ -32,17 +33,35 @@ impl<'a> Lowerer<'a> {
         };
         let (start, end) = (self.expr(lo)?, self.expr(hi)?);
         let (start, end) = (self.coerce(start, item)?, self.coerce(end, item)?);
-        self.range_list_of(start, end, inclusive, ty, line)
+        let wide = self.wide_bytes(lo).or_else(|| self.wide_bytes(hi));
+        self.range_list_of(start, end, inclusive, ty, wide, line)
+    }
+
+    /// The bytes one number of `e` takes when it is wider than 64 bits:
+    /// its width rounded up to whole 8-byte words (spec 5.6), 16 for 128
+    /// bits. `e` is a number, a range or a list of them.
+    pub(crate) fn wide_bytes(&self, e: &ast::Expr) -> Option<usize> {
+        let t = self.c.expr_types.get(&(e.span.start, e.span.end))?;
+        let t = match t {
+            Ty::Range(item) | Ty::List(item) => item,
+            t => t,
+        };
+        match self.narrow(t)? {
+            Prim::Bits(n, _) if n > 64 => Some(usize::from(n).div_ceil(64) * 8),
+            _ => None,
+        }
     }
 
     /// The list `start..end` (`..=` when `inclusive`) of type `ty`, from
-    /// its ends lowered already.
+    /// its ends lowered already. `wide` is what `wide_bytes` gives for
+    /// numbers wider than 64 bits: 16 when it isn't known.
     pub(crate) fn range_list_of(
         &mut self,
         start: ir::Expr,
         end: ir::Expr,
         inclusive: bool,
         ty: Type,
+        wide: Option<usize>,
         line: u32,
     ) -> Lowered<ir::Expr> {
         let Some(Shape::List(item)) = self.shapes.shape(ty).cloned() else {
@@ -56,6 +75,9 @@ impl<'a> Lowerer<'a> {
         let round = self.push_to(acc, self.local_expr(var, line));
         let mut stmts = Vec::new();
         if item.is_ref() {
+            let (start, end) = self.held_ends(start, end, &mut stmts);
+            let bytes = wide.unwrap_or(16);
+            stmts.extend(self.wide_too_big_check(&start, &end, inclusive, bytes, line));
             stmts.push(Stmt::Let(acc, empty));
             stmts.extend(self.wide_count(var, start, end, inclusive, round, line));
         } else {
@@ -185,6 +207,54 @@ impl<'a> Lowerer<'a> {
         );
         vec![
             Stmt::Let(held, gap),
+            Stmt::Expr(at(self, check, Type::Unit)),
+        ]
+    }
+
+    /// `too_big_check` for a range of numbers wider than 64 bits, each
+    /// counted at `bytes` (spec 5.6). Their count is a `BigInt`, worked
+    /// out with plain `BigInt` arithmetic, so it never overflows; a range
+    /// that ends before it starts counts below 0 and passes.
+    fn wide_too_big_check(
+        &mut self,
+        start: &ir::Expr,
+        end: &ir::Expr,
+        inclusive: bool,
+        bytes: usize,
+        line: u32,
+    ) -> Vec<Stmt> {
+        let t = start.ty;
+        let at = |me: &Self, kind, ty| me.at(kind, ty, line);
+        let big = |me: &Self, n: usize| at(me, K::Decimal(n.to_string()), t);
+        let gap = K::Binary(
+            ir::BinOp::Sub,
+            Box::new(end.clone()),
+            Box::new(start.clone()),
+        );
+        let mut count = at(self, gap, t);
+        if inclusive {
+            let more = K::Binary(ir::BinOp::Add, Box::new(count), Box::new(big(self, 1)));
+            count = at(self, more, t);
+        }
+        let held = self.new_local(t);
+        let get = |me: &Self| me.local_expr(held, line);
+        let most = big(self, kavach_runtime_core::MAX_REPEAT / bytes);
+        let too_big = K::Binary(ir::BinOp::Gt, Box::new(get(self)), Box::new(most));
+        let text = self.str_type();
+        let words = |w: &str| at(self, K::Str(w.into()), text);
+        let message = K::Format(vec![
+            words("out of memory: a list of the "),
+            get(self),
+            words(" numbers of a range"),
+        ]);
+        let panic = K::Rt(RtOp::PanicText, vec![at(self, message, text)]);
+        let check = K::If(
+            Box::new(at(self, too_big, Type::Bool)),
+            crate::lower_expr::wrap(at(self, panic, Type::Unit), false),
+            Block::default(),
+        );
+        vec![
+            Stmt::Let(held, count),
             Stmt::Expr(at(self, check, Type::Unit)),
         ]
     }

@@ -146,7 +146,7 @@ A **panic** is a bug, not an expected failure. It stops the current task. Panics
 - integer division or remainder by zero
 - `.unwrap()` on `none`
 - running out of stack (very deep recursion, 3.8)
-- asking for more memory than Kavach allows in one go, such as `"ab".repeat(n)` asking for more than 1 GB of text, a range made into a list of more numbers than 1 GB holds, each counted at its own size (8 bytes for a 64-bit number, 4 for a 32-bit one, so at most 134,217,728 `Int`s), as `(0..9223372036854775807).to_list()` (`out of memory: a list of the N numbers of a range`), or a list grown past its limit (2.2)
+- asking for more memory than Kavach allows in one go, such as `"ab".repeat(n)` asking for more than 1 GB of text, a range made into a list of more numbers than 1 GB holds, each counted at its own size (8 bytes for a 64-bit number, 4 for a 32-bit one, so at most 134,217,728 `Int`s; a number wider than 64 bits at its width rounded up to whole 8-byte words, 16 bytes for 128 bits and 32 for 256), as `(0..9223372036854775807).to_list()` (`out of memory: a list of the N numbers of a range`), or a list grown past its limit (2.2)
 - an explicit `panic("message")`
 
 **When the machine itself runs out of memory**, which Kavach can't see coming, the whole program ends: native code exits with code 101 and `panic: out of memory (asked for N bytes)`, or the system ends it first (on Linux, code 137). The interpreter, a tool for development, may end without that message. A server that must survive this caps what one request may ask for, as `ServeLimits` does (14.11).

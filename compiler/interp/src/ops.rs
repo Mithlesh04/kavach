@@ -157,6 +157,20 @@ impl<'a> Interp<'a> {
             // native code makes it; a `for` counts them one at a time.
             (Value::Wide(x, p), Value::Wide(y, _)) => {
                 let inclusive = op == BinaryOp::RangeInclusive;
+                // Past 1 GB, each number at its width in whole 8-byte
+                // words, is a panic before the list is made (spec 5.6).
+                let bytes = match p {
+                    Prim::Bits(n, _) => usize::from(n).div_ceil(64) * 8,
+                    _ => 16,
+                };
+                let count = &*y - &*x + u8::from(inclusive);
+                let most =
+                    kavach_runtime_core::BigInt::from(kavach_runtime_core::MAX_REPEAT / bytes);
+                if count > most {
+                    let message =
+                        format!("out of memory: a list of the {count} numbers of a range");
+                    return Err(self.panic(message, span));
+                }
                 let items: Vec<Value<'a>> = crate::wide::counted(&x, &y, inclusive, p).collect();
                 Ok(Value::List(std::rc::Rc::new(items.into())))
             }

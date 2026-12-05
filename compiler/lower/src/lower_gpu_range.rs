@@ -73,7 +73,7 @@ impl<'a> Lowerer<'a> {
             me.at(get, item, line)
         };
         let (start, end) = (end_of(self, 0), end_of(self, 1));
-        let cpu = self.range_list_of(start, end, inclusive, list_ty, line)?;
+        let cpu = self.range_list_of(start, end, inclusive, list_ty, None, line)?;
         Ok(Source {
             hold: Stmt::Let(held, tuple),
             gpu: self.local_expr(held, line),

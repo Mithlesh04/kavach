@@ -83,14 +83,20 @@ impl<'a> Lowerer<'a> {
         let range_ty = self.range_type(item);
         Some(
             self.expr_as(e, range_ty)
-                .and_then(|range| self.range_as_list(range, ty)),
+                .and_then(|range| self.range_as_list(range, ty, self.wide_bytes(e))),
         )
     }
 
     /// The list of the numbers of `range`, a range value, of list type
     /// `list`: `{ let r = range; if r.inclusive { r.start..=r.end } else
     /// { r.start..r.end } }`, each built as `lower_range.rs` builds one.
-    pub(crate) fn range_as_list(&mut self, range: ir::Expr, list: Type) -> Lowered<ir::Expr> {
+    /// `wide` is what `wide_bytes` gives for the range.
+    pub(crate) fn range_as_list(
+        &mut self,
+        range: ir::Expr,
+        list: Type,
+        wide: Option<usize>,
+    ) -> Lowered<ir::Expr> {
         let line = range.line;
         let Some(item) = self.range_item(range.ty) else {
             return Err(crate::Unsupported {
@@ -108,7 +114,7 @@ impl<'a> Lowerer<'a> {
         };
         let built = |me: &mut Self, inclusive: bool| -> Lowered<Block> {
             let (start, end) = (part(me, 0, item), part(me, 1, item));
-            let value = me.range_list_of(start, end, inclusive, list, line)?;
+            let value = me.range_list_of(start, end, inclusive, list, wide, line)?;
             Ok(Block {
                 stmts: Vec::new(),
                 value: Some(Box::new(value)),

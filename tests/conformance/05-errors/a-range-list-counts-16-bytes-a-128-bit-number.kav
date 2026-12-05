@@ -1,0 +1,11 @@
+// Rule: The 1 GB a range's list may take counts a number wider than 64 bits at its width in whole 8-byte words, so one `Int<bits: 128>` past 67,108,864 is a panic in both engines.
+// Spec: 5.6
+// expect output: before
+// expect panic: out of memory: a list of the 67108865 numbers of a range
+
+fn main() {
+    print("before")
+    const a: Int<bits: 128> = 0
+    const b: Int<bits: 128> = 67108864
+    print((a..=b).to_list().len())
+}
