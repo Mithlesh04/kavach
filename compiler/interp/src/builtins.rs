@@ -152,11 +152,19 @@ impl<'a> Interp<'a> {
     }
 
     /// The numbers of range `a..b` as a list. More than Kavach makes in
-    /// one go is a panic, not a crash of the interpreter (spec 5.6).
+    /// one go is a panic, not a crash of the interpreter (spec 5.6). The
+    /// 1 GB counts each number at its own size, as native code does, not
+    /// at the interpreter's larger `Value`.
     pub(crate) fn range_list(&self, a: i128, b: i128, k: Prim, span: Span) -> Eval<'a> {
         let n = usize::try_from((b - a).max(0)).unwrap_or(usize::MAX);
         let mut items: Vec<Value<'a>> = Vec::new();
-        let bytes = n.saturating_mul(std::mem::size_of::<Value>());
+        let size = match k {
+            Prim::Int8 | Prim::UInt8 => 1,
+            Prim::Int16 | Prim::UInt16 => 2,
+            Prim::Int32 | Prim::UInt32 => 4,
+            _ => 8,
+        };
+        let bytes = n.saturating_mul(size);
         if bytes > kavach_runtime_core::MAX_REPEAT || items.try_reserve_exact(n).is_err() {
             let message = format!("out of memory: a list of the {n} numbers of a range");
             return Err(self.panic(message, span));

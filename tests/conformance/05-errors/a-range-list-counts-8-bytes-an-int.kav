@@ -1,0 +1,10 @@
+// Rule: The 1 GB a range's list may take counts each number at its own size, so one `Int` past 134,217,728 is a panic in both engines.
+// Spec: 5.6
+// expect output: before
+// expect panic: out of memory: a list of the 134217729 numbers of a range
+
+fn main() {
+    print("before")
+    const n = 134217729
+    print((0..n).to_list().len())
+}
