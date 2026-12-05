@@ -11,9 +11,10 @@ use crate::rt::{flush, type_of};
 use crate::rt_data::optional;
 use crate::rt_errors::set_error;
 use kavach_kir::{RtOp, Shape, Type};
+use kavach_runtime_core::fake_clock::Clock;
 use kavach_runtime_core::math;
 use std::io::IsTerminal;
-use std::sync::OnceLock;
+use std::sync::{Mutex, MutexGuard, OnceLock};
 use std::time::Instant;
 
 static ARGS: OnceLock<Vec<String>> = OnceLock::new();
@@ -32,6 +33,43 @@ fn faking(cap: &str) -> bool {
         names.split(',').map(str::to_string).collect()
     });
     fakes.iter().any(|c| c == cap)
+}
+
+/// The `Clock` fake (spec 11.5), when `kavach test` gives this native
+/// test one: the interpreter's clock, from `kavach_runtime_core`.
+fn fake_clock() -> Option<MutexGuard<'static, Clock>> {
+    static CLOCK: OnceLock<Option<Mutex<Clock>>> = OnceLock::new();
+    let clock = CLOCK.get_or_init(|| faking("Clock").then(Mutex::default));
+    Some(clock.as_ref()?.lock().unwrap_or_else(|e| e.into_inner()))
+}
+
+/// A clock op on the fake clock: sleeping moves it on at once.
+fn faked_time(op: RtOp, a: i64) -> Option<i64> {
+    let time = matches!(
+        op,
+        RtOp::TimeNowMs
+            | RtOp::TimeMonotonicMs
+            | RtOp::TimeMonotonicNs
+            | RtOp::TimeSleepNs
+            | RtOp::TimeSleepMs
+    );
+    if !time {
+        return None;
+    }
+    let mut clock = fake_clock()?;
+    Some(match op {
+        RtOp::TimeNowMs => clock.now_ms(),
+        RtOp::TimeMonotonicMs => clock.monotonic_ms(),
+        RtOp::TimeMonotonicNs => clock.monotonic_ns(),
+        RtOp::TimeSleepNs => {
+            clock.sleep_ns(a);
+            0
+        }
+        _ => {
+            clock.sleep_ms(a);
+            0
+        }
+    })
 }
 
 fn text(p: i64) -> String {
@@ -78,6 +116,11 @@ static START: OnceLock<Instant> = OnceLock::new();
 /// Waits until monotonic time `ms` (or not at all if it has passed), and
 /// returns the time then: a round of `time.every_ms` (spec 14.4).
 pub fn wait_until(ms: i64, line: i32) -> i64 {
+    if let Some(mut clock) = fake_clock() {
+        let left = ms.saturating_sub(clock.monotonic_ms());
+        clock.sleep_ms(left);
+        return clock.monotonic_ms();
+    }
     let start = *START.get_or_init(Instant::now);
     let at = start + std::time::Duration::from_millis(ms.max(0) as u64);
     // A `sleep` until then, so in a durable handler an `every` round
@@ -160,6 +203,9 @@ pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
             | RtOp::FsWriteBytes
             | RtOp::FsWriteDurable
     );
+    if let Some(v) = faked_time(op, a) {
+        return v;
+    }
     if file_op {
         let path = str_of(a);
         if !crate::rt_scopes::allowed(&path) {

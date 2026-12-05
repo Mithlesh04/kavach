@@ -255,3 +255,125 @@ test \"the real environment\" uses Env {
     assert_eq!(code, Some(0), "{out}");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A native test given `with Clock = fake`, and an example, read the fake
+/// clock: the times the interpreter gives, sleeping waits for nothing,
+/// and the real clock is never read; a test that would read it isn't run.
+#[test]
+fn native_tests_get_the_clock_fake() {
+    let story = "    print(`start {time.now_ms()}`)
+    time.sleep_ms(3_600_000)
+    print(`an hour on {time.now_ms()} {time.monotonic_ms()} {time.monotonic_ns()}`)
+    time.sleep_ns(1)
+    for tick in time.every_ms(250) {
+        if tick == 3 {
+            break
+        }
+    }
+    print(`rounds on {time.monotonic_ms()}`)
+}
+";
+    let program = format!(
+        "use std.time
+
+extern c \"c\" {{
+    fn llabs(n: Int) -> Int
+}}
+
+fn magnitude(n: Int) -> Int {{
+    unsafe {{ llabs(n) }}
+}}
+
+fn stamp() -> Int
+    example stamp() == 1767225600000
+{{
+    magnitude(time.now_ms())
+}}
+
+test \"native code fakes the clock\" with Clock = fake {{
+    assert magnitude(-1) == 1
+{story}
+test \"the interpreter fakes it the same\" with Clock = fake {{
+{story}
+test \"the real clock\" {{
+    assert magnitude(-1) == 1
+    print(`real {{time.now_ms()}}`)
+}}
+"
+    );
+    let dir = project("clockfake", &[("main.kav", &program)]);
+    // A real hour's sleep would be stopped at the limit, and fail.
+    let (out, code) = test(&dir, &[]);
+    let marks = ["start ", "an hour on ", "rounds on ", "real "];
+    let printed: Vec<&str> = (out.lines())
+        .filter(|l| marks.iter().any(|m| l.starts_with(m)))
+        .collect();
+    // Each line once in each engine, the same.
+    assert_eq!(printed.len(), 6, "{out}");
+    for line in &printed {
+        assert_eq!(printed.iter().filter(|l| *l == line).count(), 2, "{out}");
+    }
+    assert!(out.contains("start 1767225600000\n"), "{out}");
+    let hour = "an hour on 1767229200000 3600000 3600000000000\n";
+    assert!(out.contains(hour), "{out}");
+    // A nanosecond's sleep is a whole millisecond, then four rounds.
+    assert!(out.contains("rounds on 3601001\n"), "{out}");
+    for passed in [
+        "✓ stamp: example stamp() == 1767225600000",
+        "✓ test \"native code fakes the clock\"",
+    ] {
+        assert!(out.lines().any(|l| l == passed), "{out}");
+    }
+    let real = "  not run: test \"the real clock\": uses the real Clock, which a native test may not reach: give it `with Clock = fake`";
+    assert!(out.lines().any(|l| l == real), "{out}");
+    assert!(out.contains("3 passed, 0 failed, 1 not run"), "{out}");
+    assert_eq!(code, Some(0), "{out}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A native test draws its random numbers from its seed, as the
+/// interpreter does: the same test gives the same numbers in both
+/// engines, and never the system's.
+#[test]
+fn native_tests_get_the_random_fake() {
+    let program = |reach_c: &str| {
+        format!(
+            "use std.random
+
+extern c \"c\" {{
+    fn llabs(n: Int) -> Int
+}}
+
+fn magnitude(n: Int) -> Int {{
+    unsafe {{ llabs(n) }}
+}}
+
+test \"dice\" {{
+{reach_c}    print(`dice {{random.int(1, 7)}} {{random.int(-1_000_000, 1_000_000)}} {{random.float()}} {{random.bool()}}`)
+}}
+"
+        )
+    };
+    let seeded = |name: &str, reach_c: &str| {
+        let dir = project(name, &[("main.kav", &program(reach_c))]);
+        let file = dir.join("src/main.kav");
+        let out = kavach()
+            .args(["test", &file.to_string_lossy(), "--seed", "4211"])
+            .output()
+            .unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        let out = format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let dice = out.lines().find(|l| l.starts_with("dice ")).map(String::from);
+        (dice, out)
+    };
+    let (native, out) = seeded("randomnative", "    assert magnitude(-1) == 1\n");
+    assert!(native.is_some(), "{out}");
+    assert!(out.lines().any(|l| l == "✓ test \"dice\""), "{out}");
+    assert!(out.contains("1 passed, 0 failed\n"), "{out}");
+    let (interpreted, out) = seeded("randominterp", "");
+    assert_eq!(native, interpreted, "{out}");
+}

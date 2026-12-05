@@ -18,6 +18,9 @@ pub struct NativeTest {
     /// As the report names it: `f: example f(1) == 2` or `test "name"`.
     pub label: String,
     pub kind: NativeKind,
+    /// The seed of its random numbers (spec 11.5), made from the run's
+    /// seed and its label: native code draws the same numbers from it.
+    pub seed: u64,
 }
 
 #[derive(Clone, Debug, PartialEq)]

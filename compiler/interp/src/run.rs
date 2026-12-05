@@ -226,8 +226,7 @@ impl<'a> Interp<'a> {
                 // An example sees the clock a generated case does, frozen
                 // at its start, so it gives the same result on any day
                 // (spec 7.6); a test block chooses its own (`time.freeze`).
-                self.frozen = (!label.starts_with("test "))
-                    .then(|| std::rc::Rc::new(std::cell::Cell::new((crate::fakes::START_MS, 0))));
+                self.frozen = (!label.starts_with("test ")).then(std::rc::Rc::default);
                 let id = running(label.clone());
                 self.reached_c = false;
                 let printed = self.out.len();
@@ -237,7 +236,8 @@ impl<'a> Interp<'a> {
                 // from its start: what it printed here is dropped (11.2).
                 if self.reached_native(&outcome) {
                     self.out.truncate(printed);
-                    native.push((printed, NativeTest { label, kind }));
+                    let seed = salt;
+                    native.push((printed, NativeTest { label, kind, seed }));
                     continue;
                 }
                 match outcome {

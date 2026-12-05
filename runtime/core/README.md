@@ -14,7 +14,7 @@ Code that both the interpreter and native code use, so the two give exactly the 
 | `src/wide.rs` | `bits` types wider than 64 bits (`Int<bits: 128>`, spec 2.1): their limits, and each operation checked against them, for the interpreter and native code |
 | `src/file_info.rs` | A file's details, permissions and owner, renaming, copying a file and removing a folder with its contents (spec 14.3), for the interpreter and native code |
 | `src/copy_all.rs` | Copying a folder with everything in it (`fs.copy_all`, spec 14.3): links copied as links, a copy into itself refused |
-| `src/env_file.rs` | Environment variables and `.env` files (spec 10.13, decision 0084): reading a file, and which value wins (`--env`, the real environment, then the file) |
+| `src/env_file.rs` | Environment variables and `.env` files (spec 10.13, decision 0084): reading a file, and which value wins (`--env`, the real environment, then the file); the `Env` fake of `kavach test` (spec 11.5) |
 | `src/json.rs` | JSON text (spec 2.12): a strict parser with limits and line/column errors, and the words decoding uses in its errors (its loop in `src/json/parse.rs`, the pieces of text in `src/json/read.rs`, writer in `src/json/write.rs`, tests in `src/json/tests.rs`); values are made by a `Build`er, a tree or a program's own values, or read piece by piece for decoding (`src/json/pull.rs`) |
 | `src/input.rs` | A line typed without being shown (`io.read_hidden`, spec 14.6, decision 0036) |
 | `src/fs_scope.rs` | What a narrowed `uses` allows while its function runs: folders file access is kept inside (`uses Fs("./data")`, spec 8.1), resolving a path's `..` and links, and the programs that may run (`uses Process("git")`, 14.23); and the spans and seeds of blocks given to a call (4.8): the current span, what a spawned task keeps, ending spans; native code's provided values (3.12) in `src/fs_scope/provided.rs` |
@@ -34,6 +34,7 @@ Code that both the interpreter and native code use, so the two give exactly the 
 | `src/agents.rs` | The bookkeeping of agents' guards (spec 8.3, 8.5, 8.6): limit totals over rolling windows, asking a person; the audit log in `src/agents/audit.rs`, the state file in `src/agents/state.rs` (tests in `src/agents/tests.rs`) |
 | `src/app.rs` | `std.app`'s folders by each system's rule, and the crash report a panic writes (spec 14.30) |
 | `src/chrome_trace.rs` | Spans written as a Chrome trace when `KAVACH_TRACE` names a file (spec 14.12) |
+| `src/fake_clock.rs` | The `Clock` fake of `kavach test` (spec 11.5), for the interpreter and native code: it starts at 2026-01-01, and sleeping moves it on at once |
 | `src/fine_clock.rs` | A nanosecond clock that never jumps, and the spin at the end of a precise wait (spec 14.4) |
 | `src/journal.rs` | The journal of a durable agent (spec 8.5, decision 0025): events, call outcomes and ends as JSON lines, and the events a crash left unfinished; and the journal of a whole run in `src/journal/run.rs` (spec 10.18, decision 0173): each answer from outside written down under `kavach run --record`, given back in order under `--replay` |
 | `src/log.rs` | Where `std.log` writes (spec 14.12): the console, and a file set aside when it grows past a size (tests in the file); whether standard output shows colors (`io.colors()`, spec 14.6) |

@@ -9,14 +9,15 @@ use crate::interp::Interp;
 use crate::value::{Eval, Value};
 use kavach_ast::{Expr, Span};
 use kavach_checker::Prim;
+use kavach_runtime_core::fake_clock::Clock;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::OnceLock;
 use std::time::Instant;
 
 /// A test's frozen clock (spec 14.4): what `now_ms` and `monotonic_ms`
-/// give, moved on only by sleeping.
-pub(crate) type Frozen = Option<Rc<Cell<(i128, i128)>>>;
+/// give, moved on only by sleeping, as native code's fake clock.
+pub(crate) type Frozen = Option<Rc<Cell<Clock>>>;
 
 /// Milliseconds since 1970-01-01 UTC, by the wall clock.
 pub(crate) fn wall_ms() -> i128 {
@@ -235,24 +236,25 @@ impl<'a> Interp<'a> {
     /// 14.4). A second `freeze` moves only the wall clock, as a person
     /// changing the machine's clock would.
     fn frozen_call(&mut self, name: &str, args: &[Value<'a>]) -> Option<Value<'a>> {
+        let int = |v: &i128| (*v).clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64;
+        let value = |n: i64| Some(Value::Int(i128::from(n), Prim::Int));
         if let ("freeze", Some(Value::Int(ms, _))) = (name, args.first()) {
-            let mono = self.frozen.as_ref().map_or(0, |c| c.get().1);
-            match &self.frozen {
-                Some(c) => c.set((*ms, mono)),
-                None => self.frozen = Some(Rc::new(Cell::new((*ms, mono)))),
-            }
+            let clock = self.frozen.get_or_insert_with(Rc::default);
+            let mut c = clock.get();
+            c.freeze(int(ms));
+            clock.set(c);
             return Some(Value::Unit);
         }
         let clock = self.frozen.as_ref()?;
-        let (now, mono) = clock.get();
-        let slept = match (name, args.first()) {
-            ("sleep_ms", Some(Value::Int(ms, _))) => (*ms).max(0),
-            ("sleep", d) => duration_ms(d) as i128,
-            ("now_ms", _) => return Some(Value::Int(now, Prim::Int)),
-            ("monotonic_ms", _) => return Some(Value::Int(mono, Prim::Int)),
+        let mut c = clock.get();
+        match (name, args.first()) {
+            ("sleep_ms", Some(Value::Int(ms, _))) => c.sleep_ms(int(ms)),
+            ("sleep", d) => c.sleep_ms(duration_ms(d) as i64),
+            ("now_ms", _) => return value(c.now_ms()),
+            ("monotonic_ms", _) => return value(c.monotonic_ms()),
             _ => return None,
-        };
-        clock.set((now + slept, mono + slept));
+        }
+        clock.set(c);
         Some(Value::Unit)
     }
 }
@@ -269,10 +271,11 @@ impl<'a> Interp<'a> {
             });
         }
         let ns = match args.first() {
-            Some(Value::Int(ns, _)) => (*ns).max(0),
+            Some(Value::Int(ns, _)) => (*ns).clamp(0, i128::from(i64::MAX)) as i64,
             _ => 0,
         };
-        let ms = Value::Int((ns + 999_999) / 1_000_000, Prim::Int);
+        let ms = kavach_runtime_core::fake_clock::whole_ms(ns);
+        let ms = Value::Int(i128::from(ms), Prim::Int);
         self.time_call("sleep_ms", vec![ms], span)
     }
 }

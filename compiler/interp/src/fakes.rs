@@ -15,9 +15,6 @@ use kavach_checker::Prim;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-/// 2026-01-01 00:00 UTC, when every case starts.
-pub(crate) const START_MS: i128 = 1_767_225_600_000;
-
 /// What a file the case didn't write holds, when it is there.
 const CONTENTS: [&str; 5] = ["", "hello\nworld\n", "नमस्ते", "{\"a\": 1}", "1,2,3\n"];
 
@@ -41,7 +38,8 @@ pub(crate) enum Clip {
 pub(crate) struct World {
     seed: u64,
     paths: BTreeMap<String, Entry>,
-    now_ms: i128,
+    /// The case's clock, as native code's (`kavach_runtime_core::fake_clock`).
+    clock: kavach_runtime_core::fake_clock::Clock,
     /// The case's clipboard (spec 14.17): empty at the start.
     pub(crate) clipboard: Option<Clip>,
     /// The capabilities faked: all of them in a generated test, only
@@ -82,7 +80,7 @@ impl World {
         World {
             seed,
             paths: BTreeMap::new(),
-            now_ms: START_MS,
+            clock: Default::default(),
             clipboard: None,
             only: None,
             windows: crate::fake_window::Windows::generated(seed),
@@ -336,13 +334,13 @@ impl<'a> Interp<'a> {
     pub(crate) fn fake_clock(&mut self, ms: i128) -> Option<Value<'a>> {
         let world = self.fake.clone()?;
         let mut w = world.borrow_mut();
-        w.now_ms += ms.max(0);
-        Some(Value::Int(w.now_ms, Prim::Int))
+        w.clock.sleep_ms(ms.clamp(0, i128::from(i64::MAX)) as i64);
+        Some(Value::Int(i128::from(w.clock.now_ms()), Prim::Int))
     }
 
     /// The case's monotonic clock: milliseconds since the case began.
     pub(crate) fn fake_monotonic(&self) -> Option<Value<'a>> {
         let w = self.fake.as_ref()?.borrow();
-        Some(Value::Int(w.now_ms - START_MS, Prim::Int))
+        Some(Value::Int(i128::from(w.clock.monotonic_ms()), Prim::Int))
     }
 }
