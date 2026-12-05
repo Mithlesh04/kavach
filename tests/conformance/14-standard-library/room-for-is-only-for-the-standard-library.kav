@@ -4,4 +4,5 @@
 
 fn main() {
     const xs: [Int] = room_for(3) catch []    // error: `room_for` is for `std.tensor`
+    print(xs)
 }

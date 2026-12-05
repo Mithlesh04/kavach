@@ -85,5 +85,4 @@ pub fn no_room(n: usize) -> String {
 
 /// What a range's `to_list()` past 1 GB says after its count (spec
 /// 5.10): the streamed form, a chain, which needs no list.
-pub const RANGE_LIST_HELP: &str =
-    " numbers of a range: a chain reads them one at a time, as (a..b).map(f).sum() does, with no list";
+pub const RANGE_LIST_HELP: &str = " numbers of a range: a chain reads them one at a time, as (a..b).map(f).sum() does, with no list";

@@ -60,7 +60,10 @@ pub fn room(n: i64, code: i64) -> i64 {
         return list;
     }
     release(list);
-    let text = crate::heap::new_str(kavach_runtime_core::no_room(n), crate::heap::first_of(&Shape::Str));
+    let text = crate::heap::new_str(
+        kavach_runtime_core::no_room(n),
+        crate::heap::first_of(&Shape::Str),
+    );
     crate::rt_errors::set_error(text);
     0
 }

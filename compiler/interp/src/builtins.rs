@@ -179,7 +179,10 @@ impl<'a> Interp<'a> {
     /// the chain that needs no list (spec 5.10).
     fn range_to_list(&self, a: i128, b: i128, k: Prim) -> Eval<'a> {
         self.range_items(a, b, k).map_err(|n| {
-            let why = format!("out of memory: a list of the {n}{}", kavach_runtime_core::RANGE_LIST_HELP);
+            let why = format!(
+                "out of memory: a list of the {n}{}",
+                kavach_runtime_core::RANGE_LIST_HELP
+            );
             Flow::Fail(Value::BuiltinError(why.into()))
         })
     }

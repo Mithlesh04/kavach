@@ -128,13 +128,17 @@ pub fn try_room(p: i64, n: usize) -> bool {
             return false;
         };
         let want = bytes.div_ceil(8);
-        return with_packed(p, |_, w| w.try_reserve_exact(want.saturating_sub(w.len())).is_ok());
+        return with_packed(p, |_, w| {
+            w.try_reserve_exact(want.saturating_sub(w.len())).is_ok()
+        });
     }
     let width = crate::flat::width(obj(p).ty()).max(1);
     let Some(want) = n.checked_mul(width) else {
         return false;
     };
-    with_words(p, |w| w.try_reserve_exact(want.saturating_sub(w.len())).is_ok())
+    with_words(p, |w| {
+        w.try_reserve_exact(want.saturating_sub(w.len())).is_ok()
+    })
 }
 
 /// List `p` (held only by the caller) with room made for exactly its
