@@ -15,7 +15,6 @@ pub(crate) fn std_op(module: &str, name: &str) -> Option<RtOp> {
         return Some(op);
     }
     Some(match (module, name) {
-        ("ai", "spent_text") => RtOp::AiSpent,
         ("input", "start_id") => RtOp::InputStart,
         ("input", "pads_id") => RtOp::InputPads,
         ("input", "names_id") => RtOp::InputNames,
@@ -29,7 +28,7 @@ pub(crate) fn std_op(module: &str, name: &str) -> Option<RtOp> {
         ("process", "cpu_ms_id") => RtOp::RunCpu,
         ("system", "basic_text_id" | "text_id") => RtOp::MachineText,
         ("system", "basic_number_id" | "number_id") => RtOp::MachineNumber,
-        ("system", "gpus_id") | ("gpu", "devices_id") => RtOp::MachineGpus,
+        ("system", "gpus_id") => RtOp::MachineGpus,
         ("system", "rows_id") => RtOp::MachineRows,
         ("system", "critical_id") => RtOp::MachineCritical,
         ("system", "act_id") => RtOp::MachineAct,
@@ -37,21 +36,6 @@ pub(crate) fn std_op(module: &str, name: &str) -> Option<RtOp> {
         ("system", "events_next_id") => RtOp::MachineEventsNext,
         ("system", "events_close_id") => RtOp::MachineEventsClose,
         ("matrix", "product_id") => RtOp::MatrixProduct,
-
-        ("gpu", "screen_id") => RtOp::DrawScreen,
-        ("gpu", "frame_id") => RtOp::DrawFrame,
-        ("gpu", "clear_id") => RtOp::DrawClear,
-        ("gpu", "show_id") => RtOp::DrawShow,
-        ("gpu", "drop_frame_id") => RtOp::DrawDropFrame,
-        ("gpu", "close_id") => RtOp::DrawClose,
-        ("gpu", "texture_id") => RtOp::DrawTexture,
-        ("gpu", "compressed_id") => RtOp::DrawCompressed,
-        ("gpu", "drop_texture_id") => RtOp::DrawDropTexture,
-        ("gpu", "canvas_id") => RtOp::DrawCanvas,
-        ("gpu", "canvas_pixels_id") => RtOp::DrawCanvasPixels,
-        ("gpu", "canvas_texture_id") => RtOp::DrawCanvasTexture,
-        ("gpu", "state_id") => RtOp::DrawState,
-        ("gpu", "update_id") => RtOp::DrawUpdate,
         ("log", "metric_id") => RtOp::OtlpMetric,
         ("log", "trace_id_text") => RtOp::ScopeTraceId,
         ("log", "traceparent_text") => RtOp::ScopeTraceparent,

@@ -11,10 +11,9 @@ use crate::ty::{Prim, Ty};
 use kavach_ast::{Arg, Code, Span, TypeExpr};
 
 impl Checker<'_> {
-    /// `ai.name(…)`: `ai.ask_full<T>(prompt)`, `ai.count(prompt)`, or
-    /// `ai.spent_text(by)`,
-    /// what `std.ai`'s `ai.spent` reads (spec 8.4). Its other functions are
-    /// written in Kavach.
+    /// `ai.name(…)`: `ai.ask_full<T>(prompt)` or `ai.count(prompt)` (spec
+    /// 8.4). `ai.spent_text`, what `std.ai`'s `ai.spent` reads, is in the
+    /// built-in catalog; its other functions are written in Kavach.
     pub(crate) fn ai_call(
         &mut self,
         name: &str,
@@ -22,23 +21,9 @@ impl Checker<'_> {
         args: &[Arg],
         span: Span,
     ) -> Ty {
-        let string = Ty::Prim(Prim::String);
         match name {
             "ask_full" => self.ask_type(generics, args, span, true),
             "count" => self.count_type(args, span),
-            "spent_text" => {
-                let module = &self.res.modules[self.res.module_at(span.start)].name;
-                if !module.starts_with("std.") {
-                    self.error(
-                        span,
-                        Code::Check,
-                        "this is for the standard library: use `ai.spent()` (spec 8.4)",
-                    );
-                }
-                let params = [("by".to_string(), string.clone(), false)];
-                self.args(args, &params, span, "`ai.spent_text`", "argument");
-                string
-            }
             _ => {
                 self.error(
                     span,

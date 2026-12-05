@@ -144,7 +144,6 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/std_devices.rs` | The signatures of the clipboard's built-in functions (spec 14.17); serial ports' are in the built-in catalog |
 | `src/std_app.rs` | The signatures of `std.app`'s built-in functions: folders, crash reports and dialogs (spec 14.30); `FileWriter`'s, `FileReader`'s and `Watcher`'s are in the built-in catalog |
 | `src/std_log.rs` | The signatures of `std.log`'s built-in functions: metrics, the trace's id and `traceparent` (spec 14.12) |
-| `src/std_gpu.rs` | The signatures of `std.gpu`'s built-in functions, screens and frames by number (spec 14.24) |
 | `src/std_process.rs` | The signatures of `std.process`'s built-in functions, by the child's number (spec 14.23) |
 | `src/std_window.rs` | The signatures of `std.input`'s built-in functions (spec 14.26) and `std.font`'s (14.31); `std.window`'s, `std.audio`'s and `std.image`'s are in the built-in catalog |
 | `src/cli_parse.rs` | `cli.parse<T>()` (spec 14.6): a record of options, or a union of commands |

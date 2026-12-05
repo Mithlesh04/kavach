@@ -98,7 +98,8 @@ impl Checker<'_> {
         if module == "gpu" && name == "pipeline" {
             return Some(self.pipeline_call(args, span));
         }
-        if module == "ai" {
+        // `ai.spent_text` is the catalog's, a hook of `std.ai`.
+        if module == "ai" && name != "spent_text" {
             return Some(self.ai_call(name, generics, args, span));
         }
         if module == "math"
@@ -144,6 +145,11 @@ impl Checker<'_> {
                 Code::Check,
                 "this is for the standard library: use `http.websocket` (spec 14.11)",
             )),
+            // What `ai.spent` reads (spec 8.4).
+            ("ai", "spent_text") => Some((
+                Code::Check,
+                "this is for the standard library: use `ai.spent()` (spec 8.4)",
+            )),
             _ => None,
         };
         if let Some((code, message)) = wrong {
@@ -156,10 +162,12 @@ impl Checker<'_> {
             // std.crypto's hashes (spec 14.19): no capability.
             ("crypto", _) => self.crypto_signature(name)?,
             // The rest of std.base64, std.compress and std.devices, and
-            // the hooks of windows, sound and pictures (spec 14.22,
-            // 14.27, 14.29), are in the catalog; a name it doesn't have
-            // gets the message `crypto`'s does.
-            ("base64" | "compress" | "devices" | "window" | "audio" | "image", _) => return None,
+            // the hooks of windows, sound, pictures and drawing (spec
+            // 14.22, 14.27, 14.29, 14.24), are in the catalog; a name it
+            // doesn't have gets the message `crypto`'s does.
+            ("base64" | "compress" | "devices" | "window" | "audio" | "image" | "gpu", _) => {
+                return None;
+            }
             // Gamepads (spec 14.26), behind `Input`.
             ("input", _) => self.input_signature(name)?,
             // Fonts (spec 14.31): data, no capability.
@@ -171,7 +179,6 @@ impl Checker<'_> {
             ("system", _) => self.system_signature(name)?,
             // `std.tensor`'s product (spec 14.33), for the standard library.
             ("matrix", _) => self.matrix_signature(name, generics, span)?,
-            ("gpu", _) => self.draw_signature(name)?,
             ("log", _) => self.log_signature(name)?,
             ("clipboard", _) => self.clipboard_signature(name)?,
             ("cli", "parse") => return Some(self.cli_parse(generics, args, span)),

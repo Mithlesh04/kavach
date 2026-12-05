@@ -171,10 +171,11 @@ mod tests {
     }
 
     /// The hooks `std.fs`, `std.cli`, `std.net`, `std.devices`,
-    /// `std.window`, `std.audio` and `std.image` are built on (spec 14.3,
-    /// 14.6, 14.10, 14.18, 14.22, 14.27, 14.29) are the catalog's, each
-    /// with its op, and marked for the standard library only (`std`); the
-    /// functions a program calls are not.
+    /// `std.window`, `std.audio`, `std.image`, `std.gpu` and `std.ai` are
+    /// built on (spec 14.3, 14.6, 14.10, 14.18, 14.22, 14.27, 14.29,
+    /// 14.24, 8.4) are the catalog's, each with its op, and marked for the
+    /// standard library only (`std`); the functions a program calls are
+    /// not.
     #[test]
     fn the_standard_library_hooks_are_marked() {
         let hooks = [
@@ -243,11 +244,31 @@ mod tests {
             ("image", "size_id", RtOp::ImageSize),
             ("image", "pixels_id", RtOp::ImagePixels),
             ("image", "png_id", RtOp::ImagePng),
+            ("gpu", "screen_id", RtOp::DrawScreen),
+            ("gpu", "frame_id", RtOp::DrawFrame),
+            ("gpu", "clear_id", RtOp::DrawClear),
+            ("gpu", "show_id", RtOp::DrawShow),
+            ("gpu", "drop_frame_id", RtOp::DrawDropFrame),
+            ("gpu", "close_id", RtOp::DrawClose),
+            ("gpu", "texture_id", RtOp::DrawTexture),
+            ("gpu", "compressed_id", RtOp::DrawCompressed),
+            ("gpu", "drop_texture_id", RtOp::DrawDropTexture),
+            ("gpu", "canvas_id", RtOp::DrawCanvas),
+            ("gpu", "canvas_pixels_id", RtOp::DrawCanvasPixels),
+            ("gpu", "canvas_texture_id", RtOp::DrawCanvasTexture),
+            ("gpu", "state_id", RtOp::DrawState),
+            ("gpu", "update_id", RtOp::DrawUpdate),
+            ("gpu", "devices_id", RtOp::MachineGpus),
+            ("ai", "spent_text", RtOp::AiSpent),
         ];
         for (module, name, o) in hooks {
             let b = builtin(module, name).expect("in the catalog");
             assert_eq!((b.op, b.std_only), (Some(o), true), "{module}.{name}");
         }
+        // `gpu.draw_id` is lowered by hand: the call settles its
+        // pipeline's letters.
+        let draw = builtin("gpu", "draw_id").expect("in the catalog");
+        assert_eq!((draw.op, draw.std_only, draw.fresh), (None, true, "VIST"));
         let open = [
             ("fs", "read_text"),
             ("fs", "copy"),
@@ -266,10 +287,10 @@ mod tests {
                 .clone()
                 .all(|b| b.recv.starts_with(char::is_lowercase))
         );
-        let families = ["fs", "cli", "net", "devices", "window", "audio", "image"];
+        let families = ["fs", "cli", "net", "devices", "window", "audio", "image", "gpu", "ai"];
         assert_eq!(
             marked.filter(|b| families.contains(&b.recv)).count(),
-            hooks.len()
+            hooks.len() + 1
         );
     }
 

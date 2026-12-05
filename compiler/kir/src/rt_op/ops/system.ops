@@ -300,6 +300,7 @@ RunCores,
 MachineText,
 MachineNumber,
 MachineGpus,
+    std gpu.devices_id() -> [String]
 /// Every part of the machine (spec 14.25, decision 0112), as rows of
 /// text: of kind `a`, not a critical one; of critical kind `a`
 /// (`System.critical.read`); and action `a` with text `b` and number `c`
@@ -359,6 +360,7 @@ AudioStream,
 /// bytes `a` (owned): its number, width and height (can fail)
 /// (`runtime/native/src/rt_draw.rs`).
 DrawCompressed,
+    std gpu.compressed_id(file: Bytes) -> [Int] ! GpuError
 /// A voice the program fills (`audio.voice`, spec 14.27): start one with
 /// volume and pan `a` (owned; can fail), how many frames voice `a` takes
 /// now, and frames `b` (owned, left and right in turn) given to voice `a`

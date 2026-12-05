@@ -112,7 +112,6 @@ mod std_app;
 mod std_caps;
 mod std_crypto;
 mod std_devices;
-mod std_gpu;
 mod std_hooks;
 mod std_log;
 mod std_math;

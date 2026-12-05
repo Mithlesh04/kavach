@@ -62,20 +62,34 @@ GpuWarm,
 /// (`a` the screen, `b` its window; can fail), clearing frame `a` to the
 /// colors in list `b`, showing it, letting it go, and closing a screen.
 DrawScreen,
+    std gpu.screen_id(window: Int, options: Int) -> Int ! GpuError
 DrawFrame,
+    std gpu.frame_id(id: Int, window: Int) -> Int ! GpuError
 DrawClear,
+    std gpu.clear_id(id: Int, rgb: [Float])
 DrawShow,
+    std gpu.show_id(id: Int)
 DrawDropFrame,
+    std gpu.drop_frame_id(id: Int)
 DrawClose,
+    std gpu.close_id(id: Int)
 /// `gpu.pipeline(v, f)`: the vertex and fragment fns, and their WGSL.
 DrawPipeline,
 /// A frame's draw: the frame, the pipeline, and (vertices, instances,
 /// shared value, textures).
 DrawDraw,
+// `gpu.draw_id` is lowered by hand as `DrawDraw`, its vertices,
+// instances, shared value and textures given together
+// (`compiler/lower/src/lower_std.rs`); the call settles the pipeline's
+// letters.
+_,
+    std gpu.draw_id(id: Int, pipeline: Pipeline<V, I, S, T>, vertices: [V], instances: [I], shared: S?, textures: [Texture], indices: [UInt32]?)
 /// A texture (spec 15.3): `a` wide, `b` high, the pixels in list `c`
 /// (can fail); and letting texture `a` go.
 DrawTexture,
+    std gpu.texture_id(sizes: [Int], pixels: [UInt8]) -> Int ! GpuError
 DrawDropTexture,
+    std gpu.drop_texture_id(id: Int)
 /// `on gpu(n) x`, `gpu.on(d) { … }` and `xs.map(f, on: d)` (spec 15.6):
 /// puts a place on the task's scope stack with GPU work on device `a`,
 /// and gives its depth, as `ScopePlace`; a device the machine doesn't
@@ -91,7 +105,12 @@ GpuStart,
 /// which part, `c` the values, owned); and part of texture `a` changed
 /// (`b` the area, `c` the pixels, both owned).
 DrawCanvas,
+    std gpu.canvas_id(sizes: [Int]) -> Int ! GpuError
 DrawCanvasPixels,
+    std gpu.canvas_pixels_id(id: Int) -> Bytes
 DrawCanvasTexture,
+    std gpu.canvas_texture_id(id: Int, nearest: Bool) -> Int
 DrawState,
+    std gpu.state_id(id: Int, what: Int, values: [Int])
 DrawUpdate,
+    std gpu.update_id(id: Int, area: [Int], pixels: [UInt8])
