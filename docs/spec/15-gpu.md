@@ -313,6 +313,7 @@ A machine may have several GPUs, of any vendors: an NVIDIA or AMD card, the proc
 - **The devices are ranked once, at the first GPU work:** discrete GPUs, then integrated ones, then virtual and other ones, each kind in the order the system lists them. The CPU comes last. A software GPU (`GpuKind.Software`, which draws on the processor) runs work only when chosen, as the CPU runs Kavach's own code faster.
 - **New work goes to the least busy device:** the one with the least work in its queue, by Kavach's own count of the work it sent and hasn't finished; on a tie, the best ranked. A list already in one GPU's memory (15.2) is worked on there.
 - **A device that fails is skipped from then on:** one that can't be opened, is lost, or runs out of memory. Its work goes to the next device in the ranking, and to the CPU after the last. The results are the same on any device (15.2), so only the time shows it.
+- **Listing the devices takes at most 10 seconds.** A GPU driver that doesn't answer by then leaves the program with no GPU: its GPU work runs on the CPU, and a device it names is missing (below).
 
 **A developer can choose**, in four ways:
 
@@ -356,7 +357,7 @@ Where several choices cover one call, the nearest wins: the call's `on:`, then t
 - `KAVACH_GPU` at launch takes a vendor's name (`nvidia`, `amd`, `intel`, `apple`, `qualcomm`, `arm` or `microsoft`, in any case: the best device of that maker), a device's number (`KAVACH_GPU=1`), a kind, or `cpu`. The kinds are `software`, the first software GPU (14.24.3), and `low-power`, the best integrated GPU, which uses less power, or the system's choice on a machine with none. A name, number or kind takes the system's place; the code's own choices still win. `cpu` (or `off`) keeps every GPU `map` on the CPU, the code's choices too, as do `on` and `check` (15.2).
 - `[run] gpu` in `kavach.toml` takes the same: `gpu = "amd"`, `gpu = "1"`, `gpu = "low-power"`, `gpu = "cpu"`, or `"auto"`, the default, for the system's choice (10.11). `KAVACH_GPU` at launch wins.
 - Drawing (15.3, 14.24) uses the program's GPU: the device `KAVACH_GPU` or `[run] gpu` names, or else the best one. A list a `map` left on another device is copied over to be drawn. When no other device opens, drawing uses a software GPU (14.24.3); GPU `map`s go to the CPU, as before.
-- `KAVACH_PAR_LOG=1` notes each device when it opens, and each device skipped, with why.
+- `KAVACH_PAR_LOG=1` notes each device when it opens, each device skipped, with why, and a listing given up at its limit.
 
 **A big job splits across the GPUs** ([decision 0144](../decisions/0144-one-map-across-gpus.md)), as an `on cores` loop is cut across cores (4.9). A `map` (or `map`s chained into one, 15.2) is cut into parts, one for each device, when all of these hold:
 

@@ -7,6 +7,8 @@
 //! so they are tested on any machine; `KAVACH_FAKE_GPUS` replaces the
 //! real list, so `system.gpus()` is tested with every vendor's GPU too.
 
+use std::time::Duration;
+
 /// What kind of GPU an adapter is, best first: a sort by kind puts
 /// discrete GPUs before integrated ones, and software last.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -164,10 +166,43 @@ pub(crate) fn fake(text: &str) -> Vec<Listed> {
 /// A GPU the machine has, and how to open it.
 pub(crate) type Real = (Listed, wgpu::Instance, wgpu::Adapter);
 
+/// How long listing the GPUs may take (spec 15.6). It takes about 500 ms
+/// on a Windows laptop (`benchmarks/gpu`, "Starting the GPUs"); 10 s is
+/// twenty times that, room for a machine busy with other GPU programs,
+/// while a driver that hangs (once 17 minutes, 2026-12-06) costs 10 s.
+const LIST_LIMIT: Duration = Duration::from_secs(10);
+
 /// Every GPU through Vulkan, Metal, DirectX 12 and OpenGL, in that
-/// order. Nothing is opened. One after another they take about 500 ms on
-/// a Windows laptop (`benchmarks/gpu`, "Starting the GPUs").
+/// order. Nothing is opened. Past `LIST_LIMIT`, none.
 pub(crate) fn real() -> Vec<Real> {
+    within(LIST_LIMIT, every)
+}
+
+/// What `list` gives, worked out on a thread of its own, or nothing when
+/// it takes longer than `limit`: the program goes on with no GPU. A
+/// thread still in the driver is left behind; nothing waits for it.
+fn within<T: Send + 'static>(
+    limit: Duration,
+    list: impl FnOnce() -> Vec<T> + Send + 'static,
+) -> Vec<T> {
+    let (sent, got) = std::sync::mpsc::channel();
+    let started = std::thread::Builder::new()
+        .name("kavach-gpu-list".into())
+        .spawn(move || {
+            let _ = sent.send(list());
+        });
+    let listed = started.ok().and_then(|_| got.recv_timeout(limit).ok());
+    listed.unwrap_or_else(|| {
+        if std::env::var_os("KAVACH_PAR_LOG").is_some() {
+            let s = limit.as_secs_f64();
+            eprintln!("kavach: listing the GPUs took over {s} s: going on with none");
+        }
+        Vec::new()
+    })
+}
+
+/// Every GPU, one interface after another.
+fn every() -> Vec<Real> {
     let each = [
         wgpu::Backends::VULKAN,
         wgpu::Backends::METAL,
@@ -217,6 +252,20 @@ pub fn adapters() -> Vec<[String; 4]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_listing_that_never_ends_is_given_up_at_its_limit() {
+        let limit = Duration::from_millis(100);
+        let started = std::time::Instant::now();
+        let hung: Vec<u32> = within(limit, || loop {
+            std::thread::park();
+        });
+        let took = started.elapsed();
+        assert!(hung.is_empty(), "no GPU when the driver doesn't answer");
+        assert!(took >= limit, "waited its limit: {took:?}");
+        assert!(took < Duration::from_secs(5), "didn't hang: {took:?}");
+        assert_eq!(within(Duration::from_secs(10), || vec![1, 2]), vec![1, 2]);
+    }
 
     #[test]
     fn every_vendor_id_has_its_maker() {
