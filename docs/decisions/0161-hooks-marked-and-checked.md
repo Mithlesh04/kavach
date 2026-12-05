@@ -41,3 +41,7 @@ hook fn use_label(name: String) -> String {
 - **Only hooks may call hooks, with a `component` marker on the outermost.** Rejected: a second marker, and components could no longer be passed as values.
 - **One slot per call site with no order rule, as in Compose** (state allowed under `if`, keys for loops). Not chosen: a maintainer chose React's rules; the ids make it possible later.
 - **A random-looking hash of each place.** Rejected: numbers in written order are easier to read when debugging, and the same in both backends.
+
+## Note, 2026-12-06
+
+A maintainer settled two of this record's open points (spec [3.11](../spec/03-functions.md#311-hooks)): a function that calls a hook is a hook too, so it gets an id at each place it is called and its callers follow the hook rules (`main` and methods excepted); and a hook call is a compile error after an early `return`, `try` or `fail`, on the right of `and`, `or` or `??`, and inside a `catch`. Keys (`hook(key: k)`) are chosen but not built yet.
