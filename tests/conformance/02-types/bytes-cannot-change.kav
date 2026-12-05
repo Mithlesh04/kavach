@@ -1,10 +1,10 @@
-// Rule: `Bytes` are immutable: a byte can't be set, even in a `let`.
+// Rule: `Bytes` are immutable: a byte can't be set with `b[i] = x`, even in a `let`.
 // Spec: 2.1, 2.13
 // expect compile error
 
 fn main() {
     let data = "hi".bytes()
     data = "ho".bytes()            // fine: a new value
-    data[0] = 72                   // error: `Bytes` never change: make new bytes instead, such as with `slice` and `+`
+    data[0] = 72                   // error: a byte of `Bytes` can't be set
     print(data)
 }

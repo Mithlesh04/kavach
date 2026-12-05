@@ -142,8 +142,9 @@ fn code_words(text: &str, into: &mut HashSet<String>) {
     into.extend(used);
 }
 
-/// The list and dict methods of spec 14.2 written in Kavach, by module.
-const TABLE_METHODS: [(&str, &[&str]); 2] = [
+/// The list and dict methods of spec 14.2, and those of `Bytes` (2.13),
+/// written in Kavach, by module.
+const TABLE_METHODS: [(&str, &[&str]); 3] = [
     (
         "std.collections.grouping",
         &[
@@ -162,6 +163,7 @@ const TABLE_METHODS: [(&str, &[&str]); 2] = [
         "std.collections.stats",
         &["mean", "median", "var", "std", "describe"],
     ),
+    ("std.bytes", &["read_varint"]),
 ];
 
 /// The modules of the methods `text` calls: `.mean(` brings in

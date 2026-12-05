@@ -91,6 +91,9 @@ pub fn bytes_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         }
         return new_bytes(out, result);
     }
+    if matches!(op, RtOp::BytesWrite) {
+        return write_over(a, b, c, result, line);
+    }
     if matches!(op, RtOp::BytesOfList) {
         let out = numbers_as_bytes(a, b != 0, c.clamp(1, 8) as usize);
         release(a);
@@ -183,6 +186,34 @@ pub fn bytes_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     };
     release(a);
     out
+}
+
+/// `b.write<T>(at, n)` (spec 2.13): the bytes `piece` (owned) written
+/// over those of `p` (owned) from `at` on. In place when nothing else
+/// holds `p` and its bytes are its own; a changed copy otherwise (a mapped
+/// file is read-only). A panic when they don't all fit.
+fn write_over(p: i64, at: i64, piece: i64, result: Type, line: i32) -> i64 {
+    let part = with_bytes(piece, <[u8]>::to_vec);
+    release(piece);
+    let n = with_bytes(p, <[u8]>::len);
+    let fits = |a: &usize| a.checked_add(part.len()).is_some_and(|end| end <= n);
+    let Some(start) = usize::try_from(at).ok().filter(fits) else {
+        release(p);
+        let message = kavach_runtime_core::bytes_write_panic(i128::from(at), part.len(), n);
+        panic_with(&message, line)
+    };
+    let span = start..start + part.len();
+    if crate::heap::obj(p).rc == 1
+        && crate::heap::obj(p).ty() == result
+        && let Data::Bytes(x) = &mut *crate::heap::data(p).borrow_mut()
+    {
+        x[span].copy_from_slice(&part);
+        return p;
+    }
+    let mut out = with_bytes(p, <[u8]>::to_vec);
+    out[span].copy_from_slice(&part);
+    release(p);
+    new_bytes(out, result)
 }
 
 /// `b.as_list<T>()` when nothing else holds `b` and it keeps its bytes in

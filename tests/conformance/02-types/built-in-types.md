@@ -45,7 +45,7 @@ Conformance tests for spec section [2.1 Built-in types](../../../docs/spec/02-ty
 | 2.1 | [bigint-and-int-do-not-mix.kav](bigint-and-int-do-not-mix.kav) | A `BigInt` and an `Int` can't be added: the `Int` must be converted with `BigInt(n)`. | compile error |
 | 2.1 | [bigint-holds-huge-values.kav](bigint-holds-huge-values.kav) | A `BigInt` holds a whole number of any size, negative too, and keeps every digit through arithmetic and comparison. | runs |
 | 2.1 | [bigint-holds-very-large-values.kav](bigint-holds-very-large-values.kav) | `BigInt` never overflows: a product of the largest `Int`s, or `2 ** 200`, keeps every digit; `/` truncates and `%` keeps the left side's sign, as for `Int`. | runs |
-| 2.1, 2.13 | [bytes-cannot-change.kav](bytes-cannot-change.kav) | `Bytes` are immutable: a byte can't be set, even in a `let`. | compile error |
+| 2.1, 2.13 | [bytes-cannot-change.kav](bytes-cannot-change.kav) | `Bytes` are immutable: a byte can't be set with `b[i] = x`, even in a `let`. | compile error |
 | 2.1, 1.7, 1.8 | [chars-hold-any-unicode-character.kav](chars-hold-any-unicode-character.kav) | A `Char` holds any one Unicode character, written plainly or with `\u{…}`; it converts to and from its code point and orders by it. | runs |
 | 2.1 | [decimal-and-float-do-not-mix.kav](decimal-and-float-do-not-mix.kav) | A `Decimal` and a `Float` can't be added: there are no implicit number conversions. | compile error |
 | 2.1 | [decimal-arithmetic-is-exact-while-running.kav](decimal-arithmetic-is-exact-while-running.kav) | `Decimal` arithmetic is exact base 10 while the program runs too: 0.1 + 0.2 is 0.3, unlike `Float`. | runs |

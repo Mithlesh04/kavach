@@ -247,6 +247,9 @@ impl<'a> Lowerer<'a> {
         if name.name == "read" && matches!(self.shapes.shape(receiver.ty), Some(Shape::Bytes)) {
             return self.bytes_read(receiver, args, ty, line);
         }
+        if name.name == "write" && matches!(self.shapes.shape(receiver.ty), Some(Shape::Bytes)) {
+            return self.bytes_write(receiver, args, line);
+        }
         let is_list = matches!(self.shapes.shape(receiver.ty), Some(Shape::List(_)));
         // `map`, `filter`, `sum`, `min` and `max` on the GPU (spec 15.2).
         if is_list && self.c.gpu_maps.contains(&(span.start, span.end)) {

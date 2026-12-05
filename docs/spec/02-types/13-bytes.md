@@ -29,6 +29,8 @@ print(greeting.text() ?? "?")          // hi
 | `b.to_list()` | `[UInt8]` |
 | `b.as_list<T>()` | `[T]?`: the bytes read as numbers of type `T`, or `none` when their length isn't a whole number of them |
 | `b.read<T>(at, big_endian: false)` | `T?`: the number of type `T` whose bytes start at `at`, or `none` when they don't all fit |
+| `b.read_varint(at)` | `(value: UInt64, next: Int)?`: the unsigned LEB128 number (a varint) whose bytes start at `at`, and where the bytes after it start; `none` when it runs past the end or past 64 bits |
+| `b.write<T>(at, n, big_endian: false)` | Nothing: the bytes of the number `n` of type `T` written over `b`'s from `at` on, in place; `b` must be a `let`. Panics when they don't all fit |
 | `Bytes.of<T>(n, big_endian: false)` | `Bytes`: the bytes of the number `n` of type `T` |
 | `Bytes.of_list<T>(xs, big_endian: false)` | `Bytes`: the bytes of every number in the list `xs` of type `[T]`, in order, copied at once |
 | `a + b` | `a` followed by `b` |
@@ -63,6 +65,32 @@ const data = Bytes.of_list<Float32>([1.0, 2.0])
 print(data)                                          // Bytes(0000803f00000040)
 print(data.as_list<Float32>() ?? [])                 // [1.0, 2.0]
 print(Bytes.of_list<UInt16>([1, 2], big_endian: true)) // Bytes(00010002)
+```
+
+`b.write<T>(at, n)` puts a number's bytes where a format wants them once the rest is built: a length filled in after its body, a checksum in a header. `b` must be a `let`, and only `b` changes, as `xs.push(x)` changes only `xs` (2.2): another variable that holds the same bytes keeps them as they were. Nothing is copied when nothing else holds them. The bytes are little-endian unless `big_endian: true`. A write never makes `b` longer: one that doesn't fit panics, as `b[i]` out of range does (5.6). A single byte is written with `b.write<UInt8>(i, x)`; `b[i] = x` stays an error (2.1).
+
+```kavach
+let message = Bytes.of<UInt32>(0) + "hello".bytes()
+message.write<UInt32>(0, UInt32(message.len() - 4), big_endian: true)
+print(message)                       // Bytes(0000000568656c6c6f)
+const kept = message
+message.write<UInt8>(4, 72)
+print(message.text(4, 9) ?? "?")     // Hello
+print(kept.text(4, 9) ?? "?")        // hello: `kept` didn't change
+message.write<UInt16>(8, 1)          // panic: a write of 2 bytes at 8 is out of range: there are 9 bytes
+```
+
+`b.read_varint(at)` reads a number in unsigned LEB128, the form of variable length that Protocol Buffers (its "varints"), DWARF and WebAssembly use: seven bits in each byte, the lowest first, and the top bit set in every byte but the last. It gives the number, `value`, and where the bytes after it start, `next`, so reading goes on from there. It gives `none` when the bytes end before the number does, when `at` is outside them, and when the number doesn't fit 64 bits. A number written with more bytes than it needs reads the same.
+
+```kavach
+const data = Bytes([150, 1, 8, 255, 255, 255, 255, 255, 255, 255, 255, 255, 1])
+const first = data.read_varint(0) ?? (value: 0, next: 0)
+print(first.value)                    // 150
+print(first.next)                     // 2
+print(data.read_varint(first.next))   // (next: 3, value: 8)
+print(data.read_varint(3))            // (next: 13, value: 18446744073709551615)
+print(data.read_varint(13))           // none: no bytes are left
+print(Bytes([128]).read_varint(0))    // none: the number goes on past the end
 ```
 
 **A fixed length: `Bytes<len: n>`** ([decision 0137](../../decisions/0137-numbers-in-types.md), 2.9). `Bytes<len: 32>` is exactly 32 bytes: a hash, a key, a field of a file format. `crypto.sha256` gives one (14.19). An index written as a number is checked while compiling.

@@ -1,0 +1,25 @@
+// Rule: `b.read_varint(at)` reads the unsigned LEB128 number whose bytes start at `at` and gives it with where the bytes after it start, or `none` when it runs past the end, `at` is outside the bytes, or it doesn't fit 64 bits.
+// Spec: 2.13
+// expect output: 150
+// expect output: 2
+// expect output: (next: 3, value: 8)
+// expect output: (next: 13, value: 18446744073709551615)
+// expect output: (next: 2, value: 0)
+// expect output: none
+// expect output: none
+// expect output: none
+// expect output: none
+
+fn main() {
+    const data = Bytes([150, 1, 8, 255, 255, 255, 255, 255, 255, 255, 255, 255, 1])
+    const first = data.read_varint(0) ?? (value: 0, next: 0)
+    print(first.value)
+    print(first.next)
+    print(data.read_varint(first.next))
+    print(data.read_varint(3))
+    print(Bytes([128, 0]).read_varint(0))
+    print(data.read_varint(13))
+    print(Bytes([128]).read_varint(0))
+    print(data.read_varint(-1))
+    print(Bytes([255, 255, 255, 255, 255, 255, 255, 255, 255, 2]).read_varint(0))
+}

@@ -237,6 +237,11 @@ PtrReadText16,
 ConstHas,
 ConstGet,
 ConstKeep,
+/// `b.write<T>(at, n, big_endian)` (spec 2.13): the bytes `c` (owned),
+/// made by `BytesOfNumber`, written over those of `a` (owned) from `b`
+/// on, in place when nothing else holds `a`; a panic when they don't fit.
+BytesWrite,
+    inout Bytes.write(Int, T, big_endian: Bool = default)
 // Lowered without an op of their own: `b.is_empty()` is `b.len() == 0`;
 // a set's walks are loops (`compiler/lower/src/lower_set_loops.rs`), and
 // so are a list's (`lower_lambda.rs`); `pop`, `enumerate` and

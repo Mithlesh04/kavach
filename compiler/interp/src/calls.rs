@@ -371,7 +371,7 @@ impl<'a> Interp<'a> {
             first => first,
         };
         if let Receiver::Place(place) = first {
-            return self.change_in_place(base, name, args, place, span);
+            return self.change_in_place(base, (name, generics), args, place, span);
         }
         let receiver = match first {
             Receiver::Value(v) => v,

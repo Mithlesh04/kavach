@@ -216,6 +216,7 @@ pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line:
         | RtOp::BytesRead
         | RtOp::BytesOfNumber
         | RtOp::BytesOfList
+        | RtOp::BytesWrite
         | RtOp::BytesConcat => crate::rt_bytes::bytes_op(op, a, b, c, code, line),
         RtOp::FsLines | RtOp::FsChunks | RtOp::ReaderNext | RtOp::ReaderTryNext => {
             crate::rt_files::reader_op(op, a, b, code, line)

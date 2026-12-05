@@ -184,6 +184,11 @@ pub(crate) const BUILTIN: &[(&str, &str, &str)] = &[
         include_str!("../../../stdlib/collections/stats.kav"),
     ),
     (
+        "std/bytes.kav",
+        "std.bytes",
+        include_str!("../../../stdlib/bytes/bytes.kav"),
+    ),
+    (
         "std/table/csv.kav",
         "std.table.csv",
         include_str!("../../../stdlib/table/csv.kav"),

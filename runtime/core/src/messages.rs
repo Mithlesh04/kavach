@@ -65,3 +65,13 @@ pub fn bytes_index_panic(i: i128, n: usize) -> String {
     }
     format!("index {i} is out of range: there are {n} bytes")
 }
+
+/// The panic of a write of `size` bytes at `at` that doesn't fit in `n`
+/// bytes (`b.write<T>`, spec 2.13).
+pub fn bytes_write_panic(at: i128, size: usize, n: usize) -> String {
+    let there = match n {
+        1 => "there is 1 byte".to_string(),
+        n => format!("there are {n} bytes"),
+    };
+    format!("a write of {size} bytes at {at} is out of range: {there}")
+}

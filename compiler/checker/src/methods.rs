@@ -101,6 +101,9 @@ impl Checker<'_> {
         if matches!(recv, Ty::Prim(Prim::Bytes)) && name.name == "read" {
             return self.bytes_read(generics, args, name.span);
         }
+        if matches!(recv, Ty::Prim(Prim::Bytes)) && name.name == "write" {
+            return self.bytes_write(base, generics, args, name.span);
+        }
         // `xs.map(f, on: device)`: the device, then the `map` (spec 15.6).
         let args = match (&recv, name.name.as_str()) {
             (Ty::List(_), "map") => self.map_device(args),

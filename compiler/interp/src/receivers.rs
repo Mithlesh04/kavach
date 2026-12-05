@@ -89,16 +89,24 @@ impl<'a> Interp<'a> {
 
     /// `xs.push(x)`, `rows[i].push(x)`, `xs.pop()`: the place lets go of
     /// its value while it changes, so it changes in place, not in a copy
-    /// (Sakshi's S6), and gets the changed value back.
+    /// (Sakshi's S6), and gets the changed value back. `generics` are the
+    /// call's type arguments: `b.write<UInt32>(at, n)` (spec 2.13).
     pub(crate) fn change_in_place(
         &mut self,
         base: &'a Expr,
-        name: &'a Ident,
+        (name, generics): (&'a Ident, &'a [kavach_ast::TypeExpr]),
         args: Args<'a>,
         place: Place<'a>,
         span: Span,
     ) -> Eval<'a> {
         let receiver = self.take_place(&place, base, span)?;
+        if let ("write", [item]) = (name.name.as_str(), generics)
+            && let Value::Bytes(b) = receiver
+        {
+            let changed = self.bytes_write(b, item, &args, span)?;
+            self.store(&place, changed, span)?;
+            return Ok(Value::Unit);
+        }
         // `xs.pop()` (spec 14.2): the last item, and the list without it.
         if name.name == "pop" {
             let Value::List(mut items) = receiver else {

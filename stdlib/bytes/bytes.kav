@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.bytes (spec 2.13): the methods of `Bytes` written in Kavach. The
+// compiler adds this module to a program that calls one of them, as it
+// adds `std.collections.stats`.
+
+extend Bytes {
+    /// The unsigned LEB128 number (a varint, as Protocol Buffers, DWARF
+    /// and WebAssembly write one) whose bytes start at `at`, and where the
+    /// bytes after it start; `none` when the bytes end before it does,
+    /// `at` is outside them, or it doesn't fit 64 bits.
+    pub fn read_varint(self, at: Int) -> (value: UInt64, next: Int)?
+        example (Bytes([150, 1]).read_varint(0)?.value ?? 0) == 150
+        example (Bytes([7, 150, 1]).read_varint(1)?.next ?? 0) == 3
+        example Bytes([128]).read_varint(0) == none
+        example Bytes([1]).read_varint(-1) == none
+    {
+        if at < 0 {
+            return none
+        }
+        let value: UInt64 = 0
+        let shift = 0
+        let i = at
+        while i < self.len() {
+            const b = self[i]
+            i += 1
+            const part = UInt64(b & 127)
+            // Past 64 bits: the tenth byte holds only the top bit.
+            if shift == 63 and part > 1 or shift > 63 {
+                return none
+            }
+            value = value | part << UInt64(shift)
+            shift += 7
+            if b & 128 == 0 {
+                return (value: value, next: i)
+            }
+        }
+        none
+    }
+}

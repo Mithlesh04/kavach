@@ -306,7 +306,8 @@ impl Checker<'_> {
         }
     }
 
-    /// `data[0] = 72`: `Bytes` never change, even in a `let` (spec 2.1).
+    /// `data[0] = 72`: a byte of `Bytes` can't be set, even in a `let`;
+    /// `data.write<UInt8>(0, 72)` writes one (spec 2.1, 2.13).
     pub(crate) fn check_bytes_unchanged(&mut self, target: &Expr) {
         let ExprKind::Index { base, .. } = &target.kind else {
             return;
@@ -317,7 +318,7 @@ impl Checker<'_> {
         {
             self.error(
                 target.span,
-                Code::CannotChange, "`Bytes` never change: make new bytes instead, such as with `slice` and `+` (spec 2.1)",
+                Code::CannotChange, "a byte of `Bytes` can't be set: write it with `b.write<UInt8>(i, x)` on a `let`, or make new bytes with `slice` and `+` (spec 2.1, 2.13)",
             );
         }
     }

@@ -3,5 +3,5 @@
 // expect compile error
 
 fn main() {
-    print("hi".bytes().as_list<String>())     // error: `as_list` reads numbers of a fixed size
+    print("hi".bytes().as_list<String>())     // error: `as_list` takes numbers of a fixed size
 }

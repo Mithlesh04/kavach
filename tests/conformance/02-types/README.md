@@ -191,7 +191,11 @@ The tests are listed in three files, by section:
 | 2.13 | [bytes-read-numbers-at-a-place.kav](bytes-read-numbers-at-a-place.kav) | `b.read<T>(at, big_endian: false)` reads the number whose bytes start at `at`, in either order, or gives `none` when they don't all fit. | runs |
 | 2.13 | [bytes-of-gives-a-numbers-bytes.kav](bytes-of-gives-a-numbers-bytes.kav) | `Bytes.of<T>(n, big_endian: false)` gives a number's bytes, in either order. | runs |
 | 2.13 | [bytes-of-list-gives-a-lists-bytes.kav](bytes-of-list-gives-a-lists-bytes.kav) | `Bytes.of_list<T>(xs, big_endian: false)` gives the bytes of every number in a list, in order, each as `Bytes.of` gives it; `as_list` reads them back. | runs |
-| 2.13 | [read-needs-a-fixed-size-number.kav](read-needs-a-fixed-size-number.kav) | `b.read<T>(at)` and `Bytes.of<T>(n)` take only a number of fixed size. | compile error |
+| 2.13 | [read-needs-a-fixed-size-number.kav](read-needs-a-fixed-size-number.kav) | `b.read<T>(at)`, `b.write<T>(at, n)` and `Bytes.of<T>(n)` take only a number of fixed size. | compile error |
+| 2.13 | [bytes-write-numbers-in-place.kav](bytes-write-numbers-in-place.kav) | `b.write<T>(at, n, big_endian: false)` writes a number's bytes over a `let`'s from `at` on, in either order; another variable holding the same bytes keeps them. | runs |
+| 2.13 | [bytes-write-out-of-range-panics.kav](bytes-write-out-of-range-panics.kav) | `b.write<T>(at, n)` panics when the bytes don't all fit: a write never makes `b` longer. | panic |
+| 2.13 | [bytes-write-needs-a-let.kav](bytes-write-needs-a-let.kav) | `b.write<T>(at, n)` changes `b` in place, so `b` must be a `let`. | compile error |
+| 2.13 | [bytes-read-varints.kav](bytes-read-varints.kav) | `b.read_varint(at)` reads an unsigned LEB128 number and where the bytes after it start, or gives `none` past the end, outside the bytes or past 64 bits. | runs |
 | 2.12, 2.6 | [variants-named-like-jsons-are-written-with-their-type.kav](variants-named-like-jsons-are-written-with-their-type.kav) | A program's variant named like one of `Json`'s: each is written with its own union's name. | runs |
 | 2.14 | [anonymous-records-need-no-type.kav](anonymous-records-need-no-type.kav) | A record value or type is written inline with no declaration; matching is structural, and `type X = (…)` aliases the shape. | runs |
 | 2.14, 2.7 | [anonymous-record-fields-take-optionals.kav](anonymous-record-fields-take-optionals.kav) | Where an anonymous record of known fields is expected, a `T` fills a `T?` field. | runs |

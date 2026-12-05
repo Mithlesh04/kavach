@@ -51,8 +51,8 @@ pub use big_decimal::{AnyDecimal, BigDecimal};
 pub use decimal::Decimal;
 pub use gpu_setting::{file_gpu, gpu_mode, set_file_gpu, set_file_gpu_cpu};
 pub use messages::{
-    LEAK_HINT, MAX_CAPACITY, bytes_index_panic, capacity_panic, full_panic, leak_message,
-    list_index_panic, size_error,
+    LEAK_HINT, MAX_CAPACITY, bytes_index_panic, bytes_write_panic, capacity_panic, full_panic,
+    leak_message, list_index_panic, size_error,
 };
 /// Whole numbers of any size (spec 2.1, decision 0041).
 pub use num_bigint::BigInt;

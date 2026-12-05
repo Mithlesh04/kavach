@@ -1,0 +1,13 @@
+// Rule: `b.write<T>(at, n)` panics when the bytes of `n` don't all fit from `at` on: a write never makes `b` longer.
+// Spec: 2.13
+// expect output: Bytes(0000)
+// expect panic: a write of 2 bytes at 8 is out of range: there are 9 bytes
+
+fn main() {
+    let small = Bytes.of<UInt16>(0)
+    small.write<UInt16>(0, 0)
+    print(small)
+    let message = Bytes.of<UInt32>(0) + "hello".bytes()
+    message.write<UInt16>(8, 1)
+    print(message)
+}

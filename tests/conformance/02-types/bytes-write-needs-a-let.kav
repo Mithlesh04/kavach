@@ -1,0 +1,9 @@
+// Rule: `b.write<T>(at, n)` changes `b` in place, so `b` must be a `let`.
+// Spec: 2.13
+// expect compile error
+
+fn main() {
+    const data = Bytes.of<UInt32>(0)
+    data.write<UInt32>(0, 7)              // error: `write` changes `data`, but it is a `const`
+    print(data)
+}

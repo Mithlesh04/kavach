@@ -91,6 +91,41 @@ impl<'a> Interp<'a> {
         })
     }
 
+    /// `b.write<T>(at, n, big_endian: false)` (spec 2.13): `b` with `n`'s
+    /// bytes over its own from `at` on, changed in place when nothing else
+    /// holds it; a panic when they don't all fit.
+    pub(crate) fn bytes_write(
+        &mut self,
+        mut b: Rc<Vec<u8>>,
+        item: &kavach_ast::TypeExpr,
+        args: &crate::calls::Args<'a>,
+        span: Span,
+    ) -> Eval<'a> {
+        let prim = self.fixed_number(item, span)?;
+        let given = |name: &str, i: usize| {
+            let by_name = args.iter().find(|(n, _)| *n == Some(name));
+            by_name.or_else(|| args.get(i).filter(|(n, _)| n.is_none())).map(|(_, v)| v)
+        };
+        let at = match given("at", 0) {
+            Some(Value::Int(n, _)) => *n,
+            _ => 0,
+        };
+        let big = matches!(given("big_endian", 2), Some(Value::Bool(true)));
+        let mut piece = Vec::new();
+        if let Some(v) = given("n", 1) {
+            push_number(&mut piece, prim, v, big);
+        }
+        let end = usize::try_from(at).ok().and_then(|a| a.checked_add(piece.len()));
+        match end.filter(|e| *e <= b.len()) {
+            Some(end) => Rc::make_mut(&mut b)[end - piece.len()..end].copy_from_slice(&piece),
+            None => {
+                let message = kavach_runtime_core::bytes_write_panic(at, piece.len(), b.len());
+                return Err(self.panic(message, span));
+            }
+        }
+        Ok(Value::Bytes(b))
+    }
+
     /// `Bytes.of<T>(n, big_endian: false)` (spec 2.13): the bytes of `n`.
     pub(crate) fn bytes_of_number(
         &mut self,

@@ -8,8 +8,8 @@
 use super::RtOp;
 
 impl RtOp {
-    /// Ops that change their first operand, a list, map or set held in a
-    /// variable, and give back the changed value.
+    /// Ops that change their first operand, a list, map, set or `Bytes`
+    /// held in a variable, and give back the changed value.
     pub fn changes_receiver(self) -> bool {
         matches!(
             self,
@@ -20,6 +20,7 @@ impl RtOp {
                 | RtOp::ListSwap
                 | RtOp::MapInsert
                 | RtOp::MapRemove
+                | RtOp::BytesWrite
         )
     }
 

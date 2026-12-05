@@ -52,6 +52,27 @@ impl Checker<'_> {
         }
     }
 
+    /// `b.write<T>(at, n, big_endian: false)` (spec 2.13): nothing. It
+    /// changes `b` in place, so `b` must be a `let`.
+    pub(crate) fn bytes_write(
+        &mut self,
+        base: &kavach_ast::Expr,
+        generics: &[kavach_ast::TypeExpr],
+        args: &[kavach_ast::Arg],
+        span: kavach_ast::Span,
+    ) -> Ty {
+        let item = self.fixed_number(generics, span, "write", "b.write<UInt32>(at, n)");
+        self.require_var(base, "write");
+        self.check_captured_change(base);
+        let params = [
+            ("at".to_string(), Ty::Prim(Prim::Int), false),
+            ("n".to_string(), item, false),
+            ("big_endian".to_string(), Ty::Prim(Prim::Bool), true),
+        ];
+        self.args(args, &params, span, "`write`", "argument");
+        Ty::Unit
+    }
+
     /// `Bytes.of<T>(n, big_endian: false)` (spec 2.13): `Bytes`.
     pub(crate) fn bytes_of(
         &mut self,
@@ -85,7 +106,7 @@ impl Checker<'_> {
         Ty::Prim(Prim::Bytes)
     }
 
-    /// The one type argument of `as_list`, `read` or `of` (`name`): a
+    /// The one type argument of `as_list`, `read`, `write` or `of` (`name`): a
     /// number of fixed size, or `Ty::Error` after saying why. `how`
     /// shows a call.
     fn fixed_number(
@@ -111,7 +132,7 @@ impl Checker<'_> {
         if !fixed && !matches!(item, Ty::Error) {
             self.error(
                 span,
-                Code::TypeMismatch, format!("`{name}` reads numbers of a fixed size: `Int8`, `Int16`, `Int32`, `Int`, `UInt8`, `UInt16`, `UInt32`, `UInt64`, `Float32` or `Float`"),
+                Code::TypeMismatch, format!("`{name}` takes numbers of a fixed size: `Int8`, `Int16`, `Int32`, `Int`, `UInt8`, `UInt16`, `UInt32`, `UInt64`, `Float32` or `Float`"),
             );
             return Ty::Error;
         }

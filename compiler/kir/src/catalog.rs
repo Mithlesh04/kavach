@@ -92,6 +92,7 @@ mod tests {
             .collect();
         found.sort_unstable();
         let mut want = vec![
+            ("Bytes", "write"),
             ("List", "pop"),
             ("List", "push"),
             ("List", "swap"),

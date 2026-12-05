@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `b.read<T>(at, big_endian)`, `Bytes.of<T>(n, big_endian)` and
-//! `Bytes.of_list<T>(xs, big_endian)` (spec 2.13), each an op of the bytes
-//! entry (`runtime/native/src/rt_bytes.rs`). `read`'s result type names
-//! `T`; `of` and `of_list` pass the size of `T`.
+//! `b.read<T>(at, big_endian)`, `b.write<T>(at, n, big_endian)`,
+//! `Bytes.of<T>(n, big_endian)` and `Bytes.of_list<T>(xs, big_endian)`
+//! (spec 2.13), each an op of the bytes entry
+//! (`runtime/native/src/rt_bytes.rs`). `read`'s result type names `T`;
+//! `of` and `of_list` pass the size of `T`.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
@@ -23,6 +24,27 @@ impl<'a> Lowerer<'a> {
     ) -> Lowered<ir::Expr> {
         let [at, big] = self.number_args(args, "at", line)?;
         Ok(self.at(K::Rt(RtOp::BytesRead, vec![receiver, at, big]), ty, line))
+    }
+
+    /// `b.write<T>(at, n, big_endian: false)`: the bytes, `at`, and `n`'s
+    /// bytes as `Bytes.of` gives them. The changed bytes come back, and
+    /// the caller stores them in `b` (`lower_stmt.rs`).
+    pub(crate) fn bytes_write(
+        &mut self,
+        receiver: ir::Expr,
+        args: &'a [ast::Arg],
+        line: u32,
+    ) -> Lowered<ir::Expr> {
+        let [at, n, big] = self.given(args, ["at", "n", "big_endian"]);
+        let at = match at {
+            Some(e) => self.expr(e)?,
+            None => self.at(K::Int(0), Type::I64, line),
+        };
+        let [n, big] = self.number_values([n, big], line)?;
+        let ty = receiver.ty;
+        let size = self.at(K::Int(size_of(n.ty)), Type::I64, line);
+        let piece = self.at(K::Rt(RtOp::BytesOfNumber, vec![n, big, size]), ty, line);
+        Ok(self.at(K::Rt(RtOp::BytesWrite, vec![receiver, at, piece]), ty, line))
     }
 
     /// `Bytes.of<T>(n, big_endian: false)`: `n`, the flag and the size.
@@ -62,8 +84,17 @@ impl<'a> Lowerer<'a> {
         first: &str,
         line: u32,
     ) -> Lowered<[ir::Expr; 2]> {
-        let params = [first, "big_endian"];
-        let mut given: [Option<&'a ast::Expr>; 2] = [None, None];
+        let given = self.given(args, [first, "big_endian"]);
+        self.number_values(given, line)
+    }
+
+    /// The arguments for `params`, by name or in order.
+    fn given<const N: usize>(
+        &self,
+        args: &'a [ast::Arg],
+        params: [&str; N],
+    ) -> [Option<&'a ast::Expr>; N] {
+        let mut given: [Option<&'a ast::Expr>; N] = [None; N];
         for (i, a) in args.iter().enumerate() {
             let at = match &a.name {
                 Some(n) => params.iter().position(|p| *p == n.name),
@@ -73,6 +104,15 @@ impl<'a> Lowerer<'a> {
                 *slot = Some(&a.value);
             }
         }
+        given
+    }
+
+    /// A number (`0` when not given) and the `big_endian` flag (`false`).
+    fn number_values(
+        &mut self,
+        given: [Option<&'a ast::Expr>; 2],
+        line: u32,
+    ) -> Lowered<[ir::Expr; 2]> {
         let value = match given[0] {
             Some(e) => self.expr(e)?,
             None => self.at(K::Int(0), Type::I64, line),
