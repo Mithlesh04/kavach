@@ -159,15 +159,25 @@ FileInfoSymlink,
 /// the size, the scale, listening to input, the title, full screen,
 /// locking the pointer, and close (`runtime/native/src/rt_window.rs`).
 WindowOpen,
+    std window.open_id(title: String, settings: [Int]) -> Int ! WindowError
 WindowEvents,
+    std window.events_id(id: Int, wait: Bool) -> [Float]
 WindowTexts,
+    std window.texts_id(id: Int) -> [String]
 WindowSize,
+    std window.size_id(id: Int) -> [Int]
 WindowScale,
+    std window.scale_id(id: Int) -> Float
 WindowListen,
+    std window.listen_id(id: Int)
 WindowTitle,
+    std window.set_title_id(id: Int, title: String)
 WindowFullscreen,
+    std window.set_fullscreen_id(id: Int, on: Bool)
 WindowLockCursor,
+    std window.lock_cursor_id(id: Int, on: Bool)
 WindowClose,
+    std window.close_id(id: Int)
 /// `std.input` (spec 14.26, decision 0113): start watching gamepads, the
 /// pads now as numbers (eight a pad), their names, and rumble (pad `a`;
 /// `b` the list of the two motors' strengths, `c` the milliseconds)
@@ -183,13 +193,21 @@ InputRumble,
 /// stopping a voice, setting its volume or pan (`b` a list of one value,
 /// `c` 0 or 1), and whether it plays (`runtime/native/src/rt_audio.rs`).
 AudioSound,
+    std audio.sound_id(samples: [Float32], rate: Int, channels: Int) -> Int
 AudioDecode,
+    std audio.decode_id(bytes: Bytes) -> Int ! AudioError
 AudioInfo,
+    std audio.info_id(id: Int) -> [Int]
 AudioDropSound,
+    std audio.drop_sound_id(id: Int)
 AudioPlay,
+    std audio.play_id(id: Int, settings: [Float], looped: Bool) -> Int ! AudioError
 AudioStop,
+    std audio.stop_id(id: Int)
 AudioSet,
+    std audio.set_id(id: Int, value: [Float], which: Int)
 AudioPlaying,
+    std audio.playing_id(id: Int) -> Bool
 /// `uses Process("git")` (spec 14.23): while the function runs, only
 /// program `a` (owned) may be run; `FsScopeLeave` ends it, as it ends a
 /// folder.
@@ -256,9 +274,13 @@ FsWatchClose,
 /// `Bytes` (letting it go), and a PNG file of `b` × `c`… (`a` wide, `b`
 /// high, `c` the pixels, owned) (`runtime/native/src/rt_image.rs`).
 ImageDecode,
+    std image.decode_id(bytes: Bytes, most: Int) -> Int ! ImageError
 ImageSize,
+    std image.size_id(id: Int) -> [Int]
 ImagePixels,
+    std image.pixels_id(id: Int) -> Bytes
 ImagePng,
+    std image.png_id(width: Int, height: Int, pixels: Bytes) -> Bytes
 /// `std.app` (spec 14.30, decision 0118): a program's folder (`a` its
 /// kind, `b` its name, owned; can fail), crash reports into folder `a`
 /// (owned; can fail), and a dialog (`a` which, `b` its title and `c` its
@@ -297,10 +319,15 @@ MachineEventsClose,
 /// recording); and record `a` seconds (a `Float`'s bits; can fail)
 /// (`runtime/native/src/rt_audio.rs`).
 AudioListen,
+    std audio.listen_id() -> Int ! AudioError
 AudioTake,
+    std audio.take_id(id: Int) -> Int
 AudioStopListening,
+    std audio.stop_listening_id(id: Int)
 AudioDropRecording,
+    std audio.drop_recording_id(id: Int)
 AudioRecord,
+    std audio.record_id(seconds: Float) -> Int ! AudioError
 /// `std.font` (spec 14.31, decision 0121): a font's metrics from its
 /// file's bytes `a` (owned; can fail), `b` (text, owned) shaped at `c`
 /// pixels (a `Float`'s bits) from font `a`, an atlas of its glyphs kept
@@ -327,6 +354,7 @@ CallC,
 /// piece at a time, with `b` its volume and pan (owned) and `c` whether it
 /// loops; its voice's number (can fail) (`runtime/native/src/rt_audio.rs`).
 AudioStream,
+    std audio.stream_id(path: String, settings: [Float], looped: Bool) -> Int ! AudioError
 /// `gpu.compressed_texture` (spec 14.24): a texture of the KTX2 file's
 /// bytes `a` (owned): its number, width and height (can fail)
 /// (`runtime/native/src/rt_draw.rs`).
@@ -336,8 +364,11 @@ DrawCompressed,
 /// now, and frames `b` (owned, left and right in turn) given to voice `a`
 /// (`runtime/native/src/rt_audio.rs`).
 AudioVoice,
+    std audio.voice_id(settings: [Float]) -> Int ! AudioError
 AudioVoiceRoom,
+    std audio.voice_room_id(id: Int) -> Int
 AudioVoiceFeed,
+    std audio.voice_feed_id(id: Int, samples: [Float32])
 /// `on threads` rounds in all the program's loops (spec 4.9, `[run]
 /// threads`): whether as many run as allowed; and one more started (`a`
 /// 1) or waited for (`a` -1).
@@ -354,10 +385,13 @@ RandomInts,
 /// `win.wake()` (spec 14.22): window `a`'s waiting `events()` gives a
 /// `Woken` event, from any task (`runtime/native/src/rt_window.rs`).
 WindowWake,
+    std window.wake_id(id: Int)
 /// `win.set_text_input(on)` (`b` 1) and `win.set_caret` (`b` the list of
 /// `x`, `y`, width and height, owned) of window `a` (spec 14.22.2).
 WindowTextInput,
+    std window.text_input_id(id: Int, on: Bool)
 WindowCaret,
+    std window.caret_id(id: Int, area: [Float])
 /// `std.font` (spec 14.31): an atlas a program holds, kept to add glyphs
 /// to (`a` its pixels, `b` its layout, both owned; `c` its size's bits);
 /// the installed fonts' texts; a fallback for text `a` (owned), an index
@@ -372,11 +406,15 @@ FontFile,
 /// `a` says of `b`, as a list of whole numbers
 /// (`runtime/native/src/rt_window.rs`).
 WindowSet,
+    std window.set_id(id: Int, which: Int, values: [Int])
 WindowInfo,
+    std window.info_id(id: Int, which: Int) -> [Int]
 /// `window.monitors()` (spec 14.22.3): the screens as six numbers each,
 /// and the names of those last read (`runtime/native/src/rt_window.rs`).
 WindowMonitors,
+    std window.monitors_id() -> [Float]
 WindowMonitorNames,
+    std window.monitor_names_id() -> [String]
 /// A C variable's address (spec 10.7): `a` is the symbol's name and `b`
 /// its library, both text constants, which the backends read; the
 /// library is linked as a C function's is.
@@ -384,11 +422,13 @@ CVariable,
 /// `window.preferences()` (spec 14.22.4): the desktop's preferences as
 /// seven numbers (`runtime/native/src/rt_window.rs`).
 WindowPreferences,
+    std window.preferences_id() -> [Float]
 /// `win.present(pixels, width, height)` (spec 14.22.5): window `a`'s
 /// pixels shown with no GPU; `b` the list of `UInt8`s and `c` the list of
 /// width and height, both owned; fails with `WindowError`
 /// (`runtime/native/src/rt_window.rs`).
 WindowPresent,
+    std window.present_id(id: Int, pixels: [UInt8], size: [Int]) -> nothing ! WindowError
 /// `provide T = value { … }` (spec 3.12): value `b` (owned) of the type
 /// whose key is `a`, a counted reference when `c` is 1, on the task's
 /// scope stack; gives the depth `FsScopeLeave` goes back to

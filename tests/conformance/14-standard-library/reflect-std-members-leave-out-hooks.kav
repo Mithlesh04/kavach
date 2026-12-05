@@ -1,4 +1,4 @@
-// Rule: `m.members()` of a standard library module leaves out the functions only the standard library may call, such as `fs.stat`, `cli.stop_hold` and `net.send_file`, and lists the functions built on them.
+// Rule: `m.members()` of a standard library module leaves out the functions only the standard library may call, such as `fs.stat`, `cli.stop_hold`, `net.send_file` and `image.decode_id`, and lists the functions built on them.
 // Spec: 14.32
 // expect output: true
 // expect output: false
@@ -8,11 +8,20 @@
 // expect output: false
 // expect output: true
 // expect output: false
+// expect output: true
+// expect output: false
+// expect output: true
+// expect output: false
+// expect output: true
+// expect output: false
 
+use std.audio
 use std.cli
 use std.devices
 use std.fs
+use std.image
 use std.net
+use std.window
 
 fn main() {
     const files = fs.members().map(m => m.name)
@@ -27,4 +36,13 @@ fn main() {
     const ports = devices.members().map(m => m.name)
     print(ports.contains("serial_ports"))
     print(ports.contains("read_serial") or ports.contains("open_serial_id"))
+    const pictures = image.members().map(m => m.name)
+    print(pictures.contains("decode"))
+    print(pictures.contains("decode_id") or pictures.contains("png_id"))
+    const sounds = audio.members().map(m => m.name)
+    print(sounds.contains("play"))
+    print(sounds.contains("play_id") or sounds.contains("sound_id"))
+    const windows = window.members().map(m => m.name)
+    print(windows.contains("open"))
+    print(windows.contains("open_id") or windows.contains("present_id"))
 }

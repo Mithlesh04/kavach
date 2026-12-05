@@ -155,18 +155,13 @@ impl Checker<'_> {
             _ if catalog.is_some() => catalog.expect("just checked"),
             // std.crypto's hashes (spec 14.19): no capability.
             ("crypto", _) => self.crypto_signature(name)?,
-            // The rest of std.base64, std.compress and std.devices is in
-            // the catalog; a name it doesn't have gets the message
-            // `crypto`'s does.
-            ("base64" | "compress" | "devices", _) => return None,
-            // Windows (spec 14.22), behind `Window`, and `Input`.
-            ("window", _) => self.window_signature(name)?,
+            // The rest of std.base64, std.compress and std.devices, and
+            // the hooks of windows, sound and pictures (spec 14.22,
+            // 14.27, 14.29), are in the catalog; a name it doesn't have
+            // gets the message `crypto`'s does.
+            ("base64" | "compress" | "devices" | "window" | "audio" | "image", _) => return None,
             // Gamepads (spec 14.26), behind `Input`.
             ("input", _) => self.input_signature(name)?,
-            // Sound (spec 14.27), behind `Audio`.
-            ("audio", _) => self.audio_signature(name)?,
-            // Pictures (spec 14.29): data, no capability.
-            ("image", _) => self.image_signature(name)?,
             // Fonts (spec 14.31): data, no capability.
             ("font", _) => self.font_signature(name)?,
             // Folders, crash reports and dialogs (spec 14.30).

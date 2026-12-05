@@ -170,9 +170,11 @@ mod tests {
         ));
     }
 
-    /// The hooks `std.fs` and `std.cli` are built on (spec 14.3, 14.6) are
-    /// the catalog's, each with its op, and marked for the standard library
-    /// only (`std`); the functions a program calls are not.
+    /// The hooks `std.fs`, `std.cli`, `std.net`, `std.devices`,
+    /// `std.window`, `std.audio` and `std.image` are built on (spec 14.3,
+    /// 14.6, 14.10, 14.18, 14.22, 14.27, 14.29) are the catalog's, each
+    /// with its op, and marked for the standard library only (`std`); the
+    /// functions a program calls are not.
     #[test]
     fn the_standard_library_hooks_are_marked() {
         let hooks = [
@@ -201,6 +203,46 @@ mod tests {
             ("devices", "read_serial", RtOp::SerialRead),
             ("devices", "write_serial", RtOp::SerialWrite),
             ("devices", "close_serial", RtOp::SerialClose),
+            ("window", "open_id", RtOp::WindowOpen),
+            ("window", "events_id", RtOp::WindowEvents),
+            ("window", "texts_id", RtOp::WindowTexts),
+            ("window", "size_id", RtOp::WindowSize),
+            ("window", "scale_id", RtOp::WindowScale),
+            ("window", "listen_id", RtOp::WindowListen),
+            ("window", "set_title_id", RtOp::WindowTitle),
+            ("window", "set_fullscreen_id", RtOp::WindowFullscreen),
+            ("window", "lock_cursor_id", RtOp::WindowLockCursor),
+            ("window", "close_id", RtOp::WindowClose),
+            ("window", "wake_id", RtOp::WindowWake),
+            ("window", "text_input_id", RtOp::WindowTextInput),
+            ("window", "caret_id", RtOp::WindowCaret),
+            ("window", "set_id", RtOp::WindowSet),
+            ("window", "info_id", RtOp::WindowInfo),
+            ("window", "monitors_id", RtOp::WindowMonitors),
+            ("window", "monitor_names_id", RtOp::WindowMonitorNames),
+            ("window", "preferences_id", RtOp::WindowPreferences),
+            ("window", "present_id", RtOp::WindowPresent),
+            ("audio", "sound_id", RtOp::AudioSound),
+            ("audio", "decode_id", RtOp::AudioDecode),
+            ("audio", "info_id", RtOp::AudioInfo),
+            ("audio", "drop_sound_id", RtOp::AudioDropSound),
+            ("audio", "play_id", RtOp::AudioPlay),
+            ("audio", "stop_id", RtOp::AudioStop),
+            ("audio", "set_id", RtOp::AudioSet),
+            ("audio", "playing_id", RtOp::AudioPlaying),
+            ("audio", "listen_id", RtOp::AudioListen),
+            ("audio", "take_id", RtOp::AudioTake),
+            ("audio", "stop_listening_id", RtOp::AudioStopListening),
+            ("audio", "drop_recording_id", RtOp::AudioDropRecording),
+            ("audio", "record_id", RtOp::AudioRecord),
+            ("audio", "stream_id", RtOp::AudioStream),
+            ("audio", "voice_id", RtOp::AudioVoice),
+            ("audio", "voice_room_id", RtOp::AudioVoiceRoom),
+            ("audio", "voice_feed_id", RtOp::AudioVoiceFeed),
+            ("image", "decode_id", RtOp::ImageDecode),
+            ("image", "size_id", RtOp::ImageSize),
+            ("image", "pixels_id", RtOp::ImagePixels),
+            ("image", "png_id", RtOp::ImagePng),
         ];
         for (module, name, o) in hooks {
             let b = builtin(module, name).expect("in the catalog");
@@ -224,10 +266,9 @@ mod tests {
                 .clone()
                 .all(|b| b.recv.starts_with(char::is_lowercase))
         );
+        let families = ["fs", "cli", "net", "devices", "window", "audio", "image"];
         assert_eq!(
-            marked
-                .filter(|b| ["fs", "cli", "net", "devices"].contains(&b.recv))
-                .count(),
+            marked.filter(|b| families.contains(&b.recv)).count(),
             hooks.len()
         );
     }
