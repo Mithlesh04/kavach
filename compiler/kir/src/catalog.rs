@@ -287,7 +287,9 @@ mod tests {
                 .clone()
                 .all(|b| b.recv.starts_with(char::is_lowercase))
         );
-        let families = ["fs", "cli", "net", "devices", "window", "audio", "image", "gpu", "ai"];
+        let families = [
+            "fs", "cli", "net", "devices", "window", "audio", "image", "gpu", "ai",
+        ];
         assert_eq!(
             marked.filter(|b| families.contains(&b.recv)).count(),
             hooks.len() + 1
