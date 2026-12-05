@@ -23,6 +23,10 @@
 # Each row also shows Kavach's and C++'s peak memory in MB, from one more
 # run outside the timed ones, so a speedup that copies more shows (GNU
 # time's `%M`, where /usr/bin/time exists).
+# Every `map` with a `gpu fn` runs on the GPU from the first one
+# (KAVACH_GPU=on, unless KAVACH_GPU is already set), so neither the time
+# nor the printed digits depend on how many ran on the CPU while the GPU
+# opened (benchmarks/gpu/README.md, "Running it").
 # Usage: sh scripts/run-benchmarks.sh [path/to/kavach] [benchmarks/chains]
 set -e
 cd "$(dirname "$0")/.."
@@ -31,6 +35,7 @@ BENCH=${2:-benchmarks/loops}
 GO=${GO:-go}
 DOTNET=${DOTNET:-dotnet}
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+export KAVACH_GPU="${KAVACH_GPU:-on}"
 if [ ! -x "$KAVACH" ]; then
     cargo build --release -p kavach-cli
 fi
