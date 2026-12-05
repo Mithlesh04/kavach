@@ -18,7 +18,7 @@ type Point {
 fn area(s: Describe) -> Float {
     match s {
         c: Circle => 3.14 * c.radius * c.radius,
-        p: Point => 0.0,                    // error: `Point` doesn't implement `Describe`, so this arm never matches
+        _: Point => 0.0,                    // error: `Point` doesn't implement `Describe`, so this arm never matches
         _ => 0.0,
     }
 }

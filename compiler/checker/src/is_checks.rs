@@ -52,7 +52,10 @@ impl Checker<'_> {
                 _ if matches!(want, Ty::Error) => Ty::Error,
                 iface @ Ty::Adt(d, _) if self.res.defs[d].kind == DefKind::Interface => {
                     if self.implements_interface(&want, &iface) {
-                        self.unions.facts.tests.insert(at, TypeTest::Type(want.clone()));
+                        self.unions
+                            .facts
+                            .tests
+                            .insert(at, TypeTest::Type(want.clone()));
                         want
                     } else {
                         let message = format!(

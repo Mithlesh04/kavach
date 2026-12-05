@@ -235,7 +235,10 @@ impl Lowerer<'_> {
     fn member_index(&self, ty: Type, tag: u32) -> Option<u32> {
         let name = &self.c.unions.names[tag as usize];
         let variants = self.members_of(ty)?;
-        variants.iter().position(|v| v.name == *name).map(|i| i as u32)
+        variants
+            .iter()
+            .position(|v| v.name == *name)
+            .map(|i| i as u32)
     }
 
     /// Whether `value` passes type check `test`: an inline union's
@@ -249,7 +252,8 @@ impl Lowerer<'_> {
         at: Span,
     ) -> Lowered<ir::Expr> {
         let line = value.line;
-        let has = |value: ir::Expr, i: u32| expr(K::HasVariant(Box::new(value), i), Type::Bool, line);
+        let has =
+            |value: ir::Expr, i: u32| expr(K::HasVariant(Box::new(value), i), Type::Bool, line);
         Ok(match test {
             TypeTest::Member(tag) => {
                 let i = (self.member_index(value.ty, *tag))

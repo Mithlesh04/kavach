@@ -362,8 +362,13 @@ impl<'a> Lowerer<'a> {
             // `s: String`, `v: Int | String` (spec 2.6), `c: Circle` on an
             // interface value (2.15): the value named `s` once it passes.
             PatternKind::Typed(id, _) => {
-                let test = (self.c.unions.tests.get(&(p.span.start, p.span.end)).cloned())
-                    .ok_or_else(|| self.unsupported("this pattern", p.span))?;
+                let test = (self
+                    .c
+                    .unions
+                    .tests
+                    .get(&(p.span.start, p.span.end))
+                    .cloned())
+                .ok_or_else(|| self.unsupported("this pattern", p.span))?;
                 let cond = self.type_cond(self.part(tmp, path, line), &test, p.span)?;
                 conds.push(cond);
                 if id.name != "_" {

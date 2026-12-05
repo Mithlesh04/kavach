@@ -2,7 +2,7 @@
 // Spec: 2.6
 // expect compile error
 
-fn keep<T>(x: T, other: T | Int) -> T {     // error: help: declare a union with variants
+fn keep<T>(x: T, _other: T | Int) -> T {     // error: help: declare a union with variants
     x
 }
 
