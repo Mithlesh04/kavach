@@ -118,7 +118,9 @@ impl<'a> Interp<'a> {
             Value::Str(s) => slices::text(s, &part).map(|t| Value::Str(Rc::new(t))),
             Value::Bytes(bytes) => slices::pick(bytes, &part).map(|v| Value::Bytes(v.into())),
             // `(a..infinity)[k:n]` (spec 1.8).
-            &Value::Range(a, crate::ops::ENDLESS, _) => endless_slice(a, &part),
+            &Value::Range(a, crate::ops::ENDLESS, _) => {
+                return endless_slice(a, &part).map_err(|m| self.panic(m, span));
+            }
             _ => return Err(self.panic("this can't be sliced", span)),
         };
         cut.map_err(|m| self.panic(m, span))

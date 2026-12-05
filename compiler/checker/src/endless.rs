@@ -67,9 +67,10 @@ impl Checker<'_> {
                 "a slice of a range that never ends needs an end, as in `(1..infinity)[:n]`, since without one it would be an endless list (spec 1.8)",
             );
         }
-        let ends = [start, end].into_iter().flatten().filter(|x| {
-            matches!(x.kind, ExprKind::FromEnd(_)) || written_negative(x).is_some()
-        });
+        let ends = [start, end]
+            .into_iter()
+            .flatten()
+            .filter(|x| matches!(x.kind, ExprKind::FromEnd(_)) || written_negative(x).is_some());
         let steps = step.iter().filter(|s| written_negative(s).is_some());
         for x in ends.chain(steps) {
             self.error(

@@ -335,7 +335,11 @@ impl<'a> Lowerer<'a> {
         // A start below 0 is before the first number (spec 2.19).
         if start.is_some() {
             let below = bin(self, ir::BinOp::Lt, get(self, at), int(self, 0), Type::Bool);
-            let clamp = K::If(Box::new(below), self.assign(at, int(self, 0)), Block::default());
+            let clamp = K::If(
+                Box::new(below),
+                self.assign(at, int(self, 0)),
+                Block::default(),
+            );
             stmts.push(Stmt::Expr(self.at(clamp, Type::Unit, line)));
         }
         stmts.push(Stmt::Let(acc, self.at(K::List(Vec::new()), ty, line)));
@@ -343,17 +347,37 @@ impl<'a> Lowerer<'a> {
         let mut round = self.push_to(acc, number);
         // `last - at` is positive in the loop, so it never overflows, and
         // the next position never passes `last`.
-        let left = bin(self, ir::BinOp::Sub, get(self, last), get(self, at), Type::I64);
+        let left = bin(
+            self,
+            ir::BinOp::Sub,
+            get(self, last),
+            get(self, at),
+            Type::I64,
+        );
         let near = bin(self, ir::BinOp::Le, left, get(self, by), Type::Bool);
-        let next = bin(self, ir::BinOp::Add, get(self, at), get(self, by), Type::I64);
+        let next = bin(
+            self,
+            ir::BinOp::Add,
+            get(self, at),
+            get(self, by),
+            Type::I64,
+        );
         let move_on = K::If(
             Box::new(near),
             self.assign(at, get(self, last)),
             self.assign(at, next),
         );
-        round.stmts.push(Stmt::Expr(self.at(move_on, Type::Unit, line)));
+        round
+            .stmts
+            .push(Stmt::Expr(self.at(move_on, Type::Unit, line)));
         stmts.push(Stmt::While {
-            cond: bin(self, ir::BinOp::Lt, get(self, at), get(self, last), Type::Bool),
+            cond: bin(
+                self,
+                ir::BinOp::Lt,
+                get(self, at),
+                get(self, last),
+                Type::Bool,
+            ),
             body: round,
         });
         Ok(self.at(
