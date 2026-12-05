@@ -343,6 +343,10 @@ fn lanes_to<T, U>(t: Tensor<T>, axis: Int, what: String, needs_some: Bool, f: fn
 /// `f` of each lane along `axis`, the last for `none`, the shape kept.
 fn along<T>(t: Tensor<T>, axis: Int?, what: String, f: fn([T]) -> [T]) -> Tensor<T> {
     const a = shapes.axis_in(t, axis, what)
+    // No numbers: its sizes may be any, and their product needn't fit.
+    if t.items.is_empty() {
+        return t
+    }
     const out = shapes.lanes(t.shape, t.items, a).map(f)
     Tensor(shape: t.shape, items: shapes.from_lanes(t.shape, out, a))
 }
