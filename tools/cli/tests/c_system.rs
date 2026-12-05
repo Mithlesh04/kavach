@@ -3,10 +3,10 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! C's forms for system APIs (spec 10.7, decision 0154), through the C
-//! library's own functions: UTF-16 text, calls through a function's
-//! address, C variables, state for callbacks, C unions and records given
-//! to callbacks. Each program runs in memory and as executables built by
-//! LLVM and by Cranelift.
+//! library's own functions: UTF-16 and ANSI text, addresses moved and
+//! cast, calls through a function's address, C variables, state for
+//! callbacks, C unions and records given to callbacks. Each program runs
+//! in memory and as executables built by LLVM and by Cranelift.
 
 use std::process::Command;
 
@@ -125,6 +125,49 @@ fn main() {
 }
 ";
     native("wcslen", program, "6\n");
+}
+
+/// `p.offset(n)` moves by bytes and `p.cast<U>()` keeps the address
+/// (spec 6.4); `p.text_ansi()` reads ASCII as `p.text()` does, and a null
+/// pointer as `none` (10.7).
+const ADDRESSES: &str = "fn main() {
+    unsafe {
+        const words: Ptr<UInt32> = alloc(2)
+        words[1] = 258
+        print(words.offset(4).read(0))
+        print(words.offset(4).offset(-4).read(1))
+        const bytes = words.cast<UInt8>()
+        print(`{bytes[4]} {bytes.offset(5).read(0)}`)
+        bytes[0] = 72
+        bytes[1] = 105
+        print(bytes.text_ansi() ?? \"none\")
+        free(words)
+        const nothing: Ptr<UInt8> = Ptr.from_int(0)
+        print(nothing.text_ansi() ?? \"none\")
+    }
+}
+";
+
+#[test]
+fn pointers_move_by_bytes_and_change_type() {
+    native("addresses", ADDRESSES, "258\n258\n2 1\nHi\nnone\n");
+}
+
+/// On Windows, `p.text_ansi()` reads a byte that isn't UTF-8 through the
+/// ANSI code page, never panicking (spec 10.7); `p.text()` would.
+#[cfg(windows)]
+#[test]
+fn ansi_text_is_read_through_the_code_page() {
+    let program = "fn main() {
+    unsafe {
+        const p: Ptr<UInt8> = alloc(2)
+        p[0] = 233
+        print((p.text_ansi() ?? \"\").len())
+        free(p)
+    }
+}
+";
+    native("ansi", program, "1\n");
 }
 
 /// C functions called through their addresses, as COM's tables and
