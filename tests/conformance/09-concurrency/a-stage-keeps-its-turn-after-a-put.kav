@@ -1,0 +1,31 @@
+// Rule: a task computes ahead only before its first effect: a pipeline stage that `put`s a value keeps its turn, so what it computes and prints after the `put` comes before what the taker prints, until the stage waits.
+// Spec: 9.7, 9.4
+// expect output: making 1: 999999000000
+// expect output: put 1
+// expect output: making 2: 999999000000
+// expect output: took 1
+// expect output: put 2
+// expect output: took 2
+
+fn sum_to(n: Int) -> Int {
+    let total = 0
+    for i in 0..n {
+        total += i * 2
+    }
+    total
+}
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    const _stage = spawn thread {
+        for i in 1..=2 {
+            print(`making {i}: {sum_to(1_000_000)}`)
+            send.put(i)
+            print(`put {i}`)
+        }
+        send.close()
+    }
+    for n in receive {
+        print(`took {n}`)
+    }
+}
