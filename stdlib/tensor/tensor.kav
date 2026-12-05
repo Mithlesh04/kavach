@@ -294,6 +294,18 @@ pub fn of<T>(items: [T]) -> Tensor<T>
     Tensor(shape: [items.len()], items: items)
 }
 
+/// A tensor of `shape` holding the little-endian numbers in `b`, read as
+/// `b.as_list<T>()` reads them and copied once; `T` is a number of fixed
+/// size, which the checker sees to (spec 14.33).
+pub fn from_bytes<T: Number>(b: Bytes, shape: [Int]) -> Tensor<T>
+    require shapes.count(shape) != none
+    require b.len() % Bytes.of<T>(T(0)).len() == 0 and b.len() / Bytes.of<T>(T(0)).len() == shapes.sized(shape)
+    example from_bytes<Float32>(Bytes([0, 0, 128, 63, 0, 0, 0, 64]), [2]).items == [1.0, 2.0]
+    example from_bytes<Int16>(Bytes([1, 0, 255, 255]), [1, 2]).items == [1, -1]
+{
+    Tensor(shape: shape, items: b.as_list<T>() ?? [])
+}
+
 /// A tensor of two dimensions from its rows, each as long.
 pub fn of_rows<T>(rows: [[T]]) -> Tensor<T>
     require rows.all(r => r.len() == rows[0].len())

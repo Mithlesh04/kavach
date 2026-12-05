@@ -168,6 +168,13 @@ impl Checker<'_> {
         }
     }
 
+    /// `tensor.from_bytes<T>(b, shape)`: `T` written, a number of fixed
+    /// size, as for `b.as_list<T>()` (spec 14.33, 2.13).
+    pub(crate) fn check_from_bytes(&mut self, generics: &[TypeExpr], span: Span) {
+        let how = "tensor.from_bytes<Float32>(b, shape)";
+        self.fixed_number(generics, span, "tensor.from_bytes", how);
+    }
+
     /// `t.sum(axis: -1)`: a written negative axis is an error, as
     /// `xs[-1]` is (spec 14.33, 2.19).
     pub(crate) fn check_written_axis(&mut self, def: DefId, args: &[Arg]) {

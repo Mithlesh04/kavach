@@ -108,8 +108,9 @@ impl Checker<'_> {
 
     /// The one type argument of `as_list`, `read`, `write` or `of` (`name`): a
     /// number of fixed size, or `Ty::Error` after saying why. `how`
-    /// shows a call.
-    fn fixed_number(
+    /// shows a call. Inside the standard library it may be a type
+    /// parameter, whose calls see to the size (`tensor.from_bytes`).
+    pub(crate) fn fixed_number(
         &mut self,
         generics: &[kavach_ast::TypeExpr],
         span: kavach_ast::Span,
@@ -127,8 +128,10 @@ impl Checker<'_> {
                 return Ty::Error;
             }
         };
+        let in_std = || self.res.modules[self.res.module_at(span.start)].name.starts_with("std.");
         let fixed = matches!(&item, Ty::Prim(p) if p.is_int())
-            || matches!(item, Ty::Prim(Prim::Float | Prim::Float32));
+            || matches!(item, Ty::Prim(Prim::Float | Prim::Float32))
+            || (matches!(self.inf.resolve(&item), Ty::Param(_)) && in_std());
         if !fixed && !matches!(item, Ty::Error) {
             self.error(
                 span,

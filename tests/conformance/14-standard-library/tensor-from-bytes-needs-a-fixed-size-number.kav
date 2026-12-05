@@ -1,0 +1,12 @@
+// Rule: `tensor.from_bytes<T>` needs `T` written, and a number of fixed size, as `b.as_list<T>()` does.
+// Spec: 14.33, 2.13
+// expect compile error
+
+use std.tensor
+
+fn main() {
+    const b = Bytes([0, 0, 128, 63])
+    print(tensor.from_bytes<Decimal>(b, [1]).items)     // error: takes numbers of a fixed size
+    const t: Tensor<Float32> = tensor.from_bytes(b, [1])   // error: write the type of the numbers
+    print(t.items)
+}

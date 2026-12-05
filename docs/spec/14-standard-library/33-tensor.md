@@ -43,6 +43,7 @@ fn main() {
 | `tensor.random_int(shape: [Int], from: Int, until: Int) -> Tensor<Int> uses Random` | Each a whole number from `from` up to, not including, `until`, drawn as `random.int` draws it, so a seed gives the same numbers either way (14.15); at most 16,777,216 (2^24) numbers at a time (a `require`) |
 | `tensor.random_from<T: Floating>(key: random.Key, shape: [Int]) -> Tensor<T>` | *Not built yet.* Each number as `key.uniform<T>()` gives it (14.15), with no `uses Random` |
 | `tensor.normal_from<T: Floating>(key: random.Key, shape: [Int], mean: T = 0.0, std: T = 1.0) -> Tensor<T>` | *Not built yet.* Each number `mean + std * z`, `z` as `key.normal<T>()` gives it (14.15), with no `uses Random` |
+| `tensor.from_bytes<T: Number>(b: Bytes, shape: [Int]) -> Tensor<T>` | The numbers in `b`, little-endian, read as `b.as_list<T>()` reads them (2.13) and copied once (below) |
 
 ```kavach
 print(tensor.arange(0, 10, 3).items)          // [0, 3, 6, 9]
@@ -63,6 +64,19 @@ random.seeded(7) {
   ```kavach
   const w = tensor.normal_from<Float32>(random.key(0).fold(3), [256, 256], std: 0.02)   // layer 3's weights
   ```
+
+**From bytes.** `tensor.from_bytes<T>(b, shape)` makes a tensor from numbers stored in a file, such as a model's weights: a block read with `fs.map(path, at:, len:)` or `f.read_at` (14.3) becomes a tensor in one call.
+
+```kavach
+const b = Bytes.of_list<Float32>([1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+const t = tensor.from_bytes<Float32>(b, [2, 3])
+print(t[1, 0])                                      // 4.0
+const bias = tensor.from_bytes<Float32>(try fs.map("model.safetensors", at: start, len: 768 * 4), [768])
+```
+
+- `T` is written, and is a number of fixed size, as for `as_list` (2.13): `Int8`, `Int16`, `Int32`, `Int`, `UInt8`, `UInt16`, `UInt32`, `UInt64`, `Float32` or `Float`. Another type, a type parameter, or no `T` at all is a compile error.
+- It requires a shape whose sizes are 0 or more, with a count that fits an `Int`, and `b` holding exactly that many numbers: `b.len()` is the count times the size of one `T`. Bytes left over, or too few, break the contract.
+- The bytes are little-endian, so a file reads the same on every machine. They need no alignment: the numbers are copied once, into the tensor's `items`. A tensor that shares a mapped file's memory, with no copy, is an open question (below).
 
 ## Shape, items and indexing
 
@@ -404,3 +418,4 @@ fn embed<b: Int>(x: Tensor<Float32, shape: [b, 768]>) -> Tensor<Float32, shape: 
 - A `fast` form for sums and the other reductions, not only for `@` (decision 0125, D3).
 - `BFloat16` and `Float16` for storage (D2), and autodiff as a tape (D4).
 - Views that share numbers with the tensor they came from (slices, `transpose`), and the layout choice of to-do 14.
+- **`from_bytes` with no copy**, for models too big to copy. The tensor's list would hold the mapped `Bytes` and read its numbers in place, copying them before any change. Such a list would show another program's writes to the file, as the mapped `Bytes` does (14.3), which changes the rule that a list is a value (6.1), so it needs a decision record. The numbers would then need aligning to their size in the file.

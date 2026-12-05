@@ -1,0 +1,25 @@
+// Rule: `tensor.from_bytes` reads a block of a file mapped with `fs.map(path, at:, len:)`, as a safetensors reader does.
+// Spec: 14.33, 14.3
+// expect output: [2, 2]
+// expect output: [3.0, 4.0, 5.0, 6.0]
+
+use std.fs
+use std.tensor
+
+fn block(path: String) -> Tensor<Float32> ! FsError uses Fs.read {
+    // 8 bytes of header, then 2 numbers, then the block of 4 we want.
+    const part = try fs.map(path, at: 16, len: 16)
+    tensor.from_bytes<Float32>(part, [2, 2])
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "kavach-t-tensor-from-bytes"
+    try fs.create_dir(dir)
+    const path = `{dir}/weights.bin`
+    const header = Bytes.of<UInt64>(16)
+    try fs.write_bytes(path, header + Bytes.of_list<Float32>([1.0, 2.0, 3.0, 4.0, 5.0, 6.0]))
+    const t = try block(path)
+    print(t.shape)
+    print(t.items)
+    try fs.remove_all(dir)
+}
