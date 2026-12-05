@@ -247,7 +247,9 @@ pub type Key {
     /// number `at` on, kept when in an unbiased span as `random.int` keeps
     /// them; and the number after the last one taken.
     fn below(self, at: Int, span: Int) -> (Int, Int)
-        require span > 0 and at >= 0
+        require span > 0 and at >= 0 and at < 4_611_686_018_427_387_904
+        example key(9).below(0, 4) == (2, 1)
+        example key(9).below(1, 1000) == (911, 2)
     {
         const extra = (largest() % span + 1) % span
         const limit = largest() - extra
@@ -273,12 +275,16 @@ pub type Key {
     /// Words `2b` and `2b + 1` of this key's numbers.
     fn block(self, b: Int) -> (Int, Int)
         require b >= 0
+        example key(0).block(0) == (0x6b200159, 0x99ba4efe)
     {
         threefry(Int(self.high), Int(self.low), b >> 32, b & 0xffffffff)
     }
 
     /// The key Threefry gives for this key and the counter `(c0, c1)`.
-    fn made(self, c0: Int, c1: Int) -> Key {
+    fn made(self, c0: Int, c1: Int) -> Key
+        require c0 >= 0 and c0 <= 0xffffffff and c1 >= 0 and c1 <= 0xffffffff
+        example key(0).made(0, 0) == Key(high: 0x6b200159, low: 0x99ba4efe)
+    {
         const (h, l) = threefry(Int(self.high), Int(self.low), c0, c1)
         Key(high: UInt32(h), low: UInt32(l))
     }

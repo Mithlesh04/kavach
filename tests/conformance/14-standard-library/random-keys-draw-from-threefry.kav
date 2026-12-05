@@ -3,8 +3,8 @@
 // expect output: [Key(high: 107003909, low: 3364557040), Key(high: 2494418683, low: 513002203)]
 // expect output: Key(high: 2076733295, low: 1058203019)
 // expect output: Key(high: 1087176479, low: 1143549181)
-// expect output: true
-// expect output: true
+// expect output: 7020545
+// expect output: 3769126584792905
 // expect output: [5, 4, 6, 8, 3, 1, 2, 7]
 
 use std.random
@@ -14,7 +14,7 @@ fn main() {
     print(k.split(2))
     print(k.fold(1))
     print(random.key(42).split(3)[2])
-    print(k.uniform<Float32>() == Float32(7_020_545.0 / 16_777_216.0))
-    print(k.uniform<Float>() == 3_769_126_584_792_905.0 / 9_007_199_254_740_992.0)
+    print(Int(Float(k.uniform<Float32>()) * 16_777_216.0))      // the top 24 bits of 0x6b200159
+    print(Int(k.uniform<Float>() * 9_007_199_254_740_992.0))
     print(random.key(9).shuffle([1, 2, 3, 4, 5, 6, 7, 8]))
 }
