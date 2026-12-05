@@ -257,8 +257,10 @@ mod tests {
     fn a_listing_that_never_ends_is_given_up_at_its_limit() {
         let limit = Duration::from_millis(100);
         let started = std::time::Instant::now();
-        let hung: Vec<u32> = within(limit, || loop {
-            std::thread::park();
+        let hung: Vec<u32> = within(limit, || {
+            loop {
+                std::thread::park();
+            }
         });
         let took = started.elapsed();
         assert!(hung.is_empty(), "no GPU when the driver doesn't answer");
