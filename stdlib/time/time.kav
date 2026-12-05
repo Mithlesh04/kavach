@@ -251,6 +251,17 @@ pub type Zone {
         `{self.at(ms).iso()}{digits.offset_text(self.offset_seconds(ms))}`
     }
 
+    /// The text `pattern` makes of the moment `ms` as the clocks in the
+    /// zone show it, with the zone's offset then for `Z` and `ZZ`.
+    pub fn format(self, ms: Int, pattern: String) -> String
+        require ms >= -30_000_000_000_000_000 and ms <= 30_000_000_000_000_000
+        require format.fits(pattern, "moment", false)
+        example Zone(name: "+05:30").format(0, "D MMM YYYY HH:mm ZZ") == "1 Jan 1970 05:30 +0530"
+        example Zone(name: "UTC").format(0, "HH:mm Z") == "00:00 +00:00"
+    {
+        format.with_pattern(pattern, "moment", self.at(ms), self.offset_seconds(ms))
+    }
+
     /// Which moments the clocks in the zone show `dt`.
     pub fn resolve(self, dt: DateTime) -> Local
         require dt.date.year >= -100_000 and dt.date.year <= 100_000

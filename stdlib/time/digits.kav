@@ -89,3 +89,35 @@ pub fn offset_text(seconds: Int) -> String
     }
     `{base}:{padded(size % 60, 2)}`
 }
+
+/// The offset `text` writes as a pattern's `Z` does, `+05:30`, or as `ZZ`
+/// does when `compact`, `+0530`; either may have seconds (spec 14.4).
+pub fn pattern_offset(text: String, compact: Bool) -> Int?
+    example pattern_offset("+0530", true) == 19_800
+    example pattern_offset("-052110", true) == -19_270
+    example pattern_offset("-0000", true) == 0
+    example pattern_offset("+05:30", true) == none
+    example pattern_offset("+05:3", true) == none
+    example pattern_offset("+05:30", false) == 19_800
+{
+    if not compact {
+        return offset(text)
+    }
+    if text.len() != 5 and text.len() != 7 {
+        return none
+    }
+    const seconds = if text.len() == 7 { `:{text[5:]}` } else { "" }
+    offset(`{text[:3]}:{text[3:5]}{seconds}`)
+}
+
+/// An offset of `seconds` as a pattern's `Z` writes it, `+05:30`, or as
+/// `ZZ` does when `compact`, `+0530`: `+00:00` for none, never `Z`.
+pub fn pattern_offset_text(seconds: Int, compact: Bool) -> String
+    require seconds > -86_400 and seconds < 86_400
+    example pattern_offset_text(19_800, false) == "+05:30"
+    example pattern_offset_text(0, true) == "+0000"
+    example pattern_offset_text(-19_270, true) == "-052110"
+{
+    const text = if seconds == 0 { "+00:00" } else { offset_text(seconds) }
+    if compact { text.replace(":", "") } else { text }
+}

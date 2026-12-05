@@ -1,0 +1,42 @@
+// Rule: In a pattern, `Z` and `ZZ` are the offset from UTC of a moment `z.format` writes, `+05:30` and `+0530`, `+00:00` for zero and with seconds only when it has them; `parse_moment` with the pattern reads the moment back, the offset and all, `-0000` as zero, and fails with `Invalid(text)` for an offset written another way.
+// Spec: 14.4
+// expect output: Wed, 4 Nov 2026 14:35:30 +0530
+// expect output: Wed, 4 Nov 2026 10:05:30 +0100
+// expect output: 1970-01-01 00:00 +00:00
+// expect output: 1874-12-01 00:00 +05:21:10
+// expect output: 1793783130000
+// expect output: 1793783100000
+// expect output: true
+// expect output: Invalid(text: "Wed, 4 Nov 2026 14:35:30 +05:30")
+// expect output: Invalid(text: "Wed, 4 Nov 2026 14:35:30 IST")
+
+use std.time
+
+fn main() ! Error {
+    const mail = "ddd, D MMM YYYY HH:mm:ss ZZ"
+    const plain = "YYYY-MM-DD HH:mm Z"
+    const india = try time.zone("Asia/Kolkata")
+    const berlin = try time.zone("Europe/Berlin")
+    print(india.format(1_793_783_130_000, mail))
+    print(berlin.format(1_793_783_130_000, mail))
+    print((try time.zone("UTC")).format(0, plain))
+    const old = india.moment(time.DateTime(date: time.Date(year: 1874, month: 12, day: 1), time: time.Time(hour: 0, minute: 0, second: 0, ms: 0)))
+    print(india.format(old, plain))
+    print(try time.parse_moment("Wed, 4 Nov 2026 14:35:30 +0530", mail))
+    print(try time.parse_moment("4 Nov 2026 09:05 -0000", "D MMM YYYY HH:mm ZZ"))
+    let back = true
+    for z in [india, berlin] {
+        for ms in [0, old, 1_793_783_130_000] {
+            for p in [mail, plain] {
+                back = back and try time.parse_moment(z.format(ms, p), p) == ms
+            }
+        }
+    }
+    print(back)
+    for text in ["Wed, 4 Nov 2026 14:35:30 +05:30", "Wed, 4 Nov 2026 14:35:30 IST"] {
+        const _m = time.parse_moment(text, mail) catch e => {
+            print(`{e}`)
+            continue
+        }
+    }
+}

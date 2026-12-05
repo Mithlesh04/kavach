@@ -120,6 +120,7 @@ A **`Zone`** is a named time zone of the IANA database (`Asia/Kolkata`, `Europe/
 |---|---|
 | `time.zone(name)` | The `Zone` named `name`, or the fixed offset `+05:30`; fails with `UnknownZone(name)` for a name the database doesn't have and for an offset that can't be (`+24:00`, `+5:30`) |
 | `z.at(ms)` | The `DateTime` the clocks in `z` show at the moment `ms` |
+| `z.format(ms, pattern)` | The moment `ms` as the clocks in `z` show it, written as `pattern` says, the offset too (see "Patterns") |
 | `z.moment(dt)` | The moment the clocks in `z` show `dt`; a skipped or repeated time is resolved as below |
 | `z.resolve(dt)` | Which moments show `dt`: `Exact(ms)`, `Skipped(earlier, later)` or `Repeated(earlier, later)`, a `Local` |
 | `z.offset_seconds(ms)` | How far `z` is ahead of UTC at the moment `ms`, in seconds (negative west of Greenwich) |
@@ -205,7 +206,8 @@ A **pattern** writes a date or a time the way people or other systems want it: `
 | Method or function | Gives |
 |---|---|
 | `d.format(pattern)`, `t.format(pattern)`, `dt.format(pattern)` | The text `pattern` makes of it |
-| `time.parse_date(text, pattern)`, `time.parse_time(text, pattern)`, `time.parse_datetime(text, pattern)` | What `text`, written that way, says; fails with `Invalid(text)` for anything else. Without a pattern they read ISO 8601, as above |
+| `z.format(ms, pattern)` | The text `pattern` makes of the moment `ms` as the clocks in the zone `z` show it, with the zone's offset at that moment |
+| `time.parse_date(text, pattern)`, `time.parse_time(text, pattern)`, `time.parse_datetime(text, pattern)`, `time.parse_moment(text, pattern)` | What `text`, written that way, says; fails with `Invalid(text)` for anything else. Without a pattern they read ISO 8601, as above |
 
 | Field | Is | Example |
 |---|---|---|
@@ -220,6 +222,7 @@ A **pattern** writes a date or a time the way people or other systems want it: `
 | `mm` | The minutes | `05` |
 | `ss` | The seconds | `30` |
 | `SSS` | The milliseconds | `250` |
+| `Z`, `ZZ` | The offset from UTC, with a colon and without; seconds only when it has them | `+05:30`, `+0530` |
 
 ```kavach
 use std.time
@@ -232,9 +235,13 @@ print(at.format("ddd, DD MMM YYYY HH:mm:ss 'GMT'"))      // Wed, 04 Nov 2026 09:
 print(at.time.format("h:mm A"))                          // 9:05 AM
 const due = try time.parse_date("4 Nov 2026", "D MMM YYYY")
 print(due.iso())                                         // 2026-11-04
+const mail = "ddd, D MMM YYYY HH:mm:ss ZZ"
+const india = try time.zone("Asia/Kolkata")
+print(india.format(1_793_783_130_000, mail))             // Wed, 4 Nov 2026 14:35:30 +0530
+print(try time.parse_moment("Wed, 4 Nov 2026 14:35:30 +0530", mail))  // 1793783130000
 ```
 
-The third line there is an HTTP date (RFC 9110): a moment in UTC, through `time.utc`. A moment in another zone is written through it, `z.at(ms).format(pattern)`, and read back with `z.moment`.
+The third line there is an HTTP date (RFC 9110): a moment in UTC, through `time.utc`. The last two are a mail date (RFC 2822): a moment with its offset, written by `z.format` and read back, the offset and all, by `parse_moment` in one step. A pattern with no offset is read back as a moment with `z.moment`, since only the zone says which moment the clocks showed.
 
 The rules that keep the usual pattern mistakes out:
 
@@ -243,12 +250,14 @@ The rules that keep the usual pattern mistakes out:
 - **Minutes and months can't be swapped.** `mm` (minutes) needs an hour in the same pattern, and `M` or `MM` (the month) a day or a year: so `YYYY-mm-DD` and `HH:MM` are mistakes.
 - **A 12-hour clock says AM or PM.** `h` and `hh` need `A`, and `A` needs one of them.
 - **Each field appears once**, and a `Date` takes only the fields of a date, a `Time` only those of a time: `d.format("HH:mm")` is a mistake.
+- **Only a moment has an offset.** `Z` and `ZZ` are fields of `z.format` and `parse_moment` alone: a `DateTime` has no zone, so `dt.format("HH:mm Z")` is a mistake.
 - A pattern that breaks these rules is a mistake in the program, not in its data: it breaks the `require` of `format` or `parse_*` (7.4), a panic. `d.format("YYYY-mm-DD")` stops with `contract failed: require format.fits(pattern, "date", false)`, and generated tests (11.5) try only patterns that keep the rules.
 
 Reading takes only what `format` writes:
 
 - `YYYY` is exactly 4 digits, `SSS` 3, and `MM`, `DD`, `HH`, `hh`, `mm` and `ss` 2. `M`, `D`, `H` and `h` are 1 or 2 digits, 2 when 2 are there. Names are written as in the table: `Nov`, not `nov` or `NOV`.
-- `parse_date`'s pattern needs the year, the month and the day; `parse_time`'s the hour and the minutes; `parse_datetime`'s all five. Seconds and milliseconds a pattern leaves out are 0.
+- `parse_date`'s pattern needs the year, the month and the day; `parse_time`'s the hour and the minutes; `parse_datetime`'s all five; `parse_moment`'s all five and an offset. Seconds and milliseconds a pattern leaves out are 0.
+- An offset of zero is written `+00:00` or `+0000`, never `Z`, so the text of one pattern always has the same shape. `Z` reads `+05:30` and `ZZ` reads `+0530`, each with seconds when two more digits are there (`+05:21:10`, `+052110`), as `M` takes a second digit. `-0000`, which RFC 2822 writes when the writer's zone is unknown, is read as zero too: its time is UTC.
 - A weekday must be the date's: `Tue, 04 Nov 2026` fails, since that day is a Wednesday.
 - An impossible date or time fails, as in ISO 8601 text: `31 Feb 2026`, `25:00`.
 

@@ -222,6 +222,8 @@ The tests are listed in five files, by area:
 | 14.4 | [time-patterns-refuse-swapped-minutes-and-months.kav](time-patterns-refuse-swapped-minutes-and-months.kav) | A pattern with minutes (`mm`) but no hour breaks `format`'s `require`, a panic. | panic |
 | 14.4 | [time-patterns-have-only-their-fields.kav](time-patterns-have-only-their-fields.kav) | Only the letters of the pattern table are fields: `yyyy`, `dd` or `YY` breaks `format`'s `require`, a panic. | panic |
 | 14.4 | [time-patterns-twelve-hours-need-am-or-pm.kav](time-patterns-twelve-hours-need-am-or-pm.kav) | A 12-hour clock (`h`, `hh`) in a pattern needs `A`, AM or PM. | panic |
+| 14.4 | [time-patterns-write-and-read-offsets.kav](time-patterns-write-and-read-offsets.kav) | `Z` and `ZZ` write a moment's offset in `z.format` (`+05:30`, `+0530`), and `parse_moment` with the pattern reads the moment back in one step. | runs |
+| 14.4 | [time-patterns-offsets-are-only-for-moments.kav](time-patterns-offsets-are-only-for-moments.kav) | `Z` or `ZZ` in a `DateTime`'s pattern breaks `format`'s `require`, a panic: only a moment has an offset. | panic |
 | 14.4 | [dates-follow-the-gregorian-calendar.kav](dates-follow-the-gregorian-calendar.kav) | Dates follow the Gregorian calendar with months 1 to 12; adding a month keeps the day or gives the month's last; a moment becomes a `DateTime` in UTC. | runs |
 | 14.4, 8.1 | [reading-the-clock-needs-no-capability.kav](reading-the-clock-needs-no-capability.kav) | Reading the clock needs no capability, even in a `pub` function. | runs |
 | 14.4 | [contracts-cannot-read-the-clock.kav](contracts-cannot-read-the-clock.kav) | A contract may not read the clock. | compile error |
