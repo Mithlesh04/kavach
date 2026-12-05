@@ -1,0 +1,21 @@
+// Rule: `.timeout` on a call whose value has a `timeout` method of its own calls that method; it is no time limit.
+// Spec: 9.6
+// expect output: 5000
+
+type Request {
+    url: String
+    wait_ms: Int
+
+    fn timeout(self, d: Duration) -> Request {
+        Request(url: self.url, wait_ms: d.ms)
+    }
+}
+
+fn request(url: String) -> Request {
+    Request(url: url, wait_ms: 0)
+}
+
+fn main() {
+    const r = request("https://example.com").timeout(5.seconds)
+    print(r.wait_ms)
+}

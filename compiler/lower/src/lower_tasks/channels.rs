@@ -3,7 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! `for v in receive` (spec 9.4): a loop that takes from the channel
-//! until it is closed and empty.
+//! until it is closed and empty. And `x.timeout(d)` (spec 9.6): a wait
+//! with a time limit, or any other call run as a task with one.
 
 use super::{at, local};
 use crate::lower::{Lowered, Lowerer};
@@ -161,7 +162,8 @@ impl<'a> Lowerer<'a> {
 
     /// `x.timeout(d)` (spec 9.6), where `x` is `task.wait()`,
     /// `receive.take()` or `send.put(v)`: that wait, for at most `d`, as
-    /// the interpreter runs it (`d` first). `None` for any other `x`.
+    /// the interpreter runs it (`d` first). Any other call runs as a task
+    /// with a time limit (`timed_call`). `None` when `x` is no call.
     pub(crate) fn timeout(
         &mut self,
         x: &'a ast::Expr,
@@ -178,8 +180,11 @@ impl<'a> Lowerer<'a> {
             return Ok(None);
         };
         let ast::ExprKind::Field { base, name, .. } = &callee.kind else {
-            return Ok(None);
+            return self.timed_call(x, args, ty, line).map(Some);
         };
+        if !self.waits_with_limit(base, &name.name) {
+            return self.timed_call(x, args, ty, line).map(Some);
+        }
         let op = match name.name.as_str() {
             "wait" => RtOp::TaskWaitFor,
             "take" => RtOp::ChanTakeFor,
@@ -211,6 +216,42 @@ impl<'a> Lowerer<'a> {
         }
         operands.push(ms);
         Ok(Some(at(K::Rt(op, operands), ty, line)))
+    }
+
+    /// Whether `base.name(…)` is a wait `.timeout` limits itself (spec
+    /// 9.6), as the checker found.
+    fn waits_with_limit(&self, base: &ast::Expr, name: &str) -> bool {
+        let recv = self.c.expr_types.get(&(base.span.start, base.span.end));
+        kavach_checker::waits_with_limit(recv, name)
+    }
+
+    /// `x.timeout(d)` on any other call (spec 9.6): `x` runs as a task
+    /// that stops once `d` has passed, and this waits for it, as `(spawn
+    /// x within d).wait()`: `{ let t = ms; let w = TaskWithin(spawn x,
+    /// t); TaskWait(w) }`, `d` first, as the interpreter runs it.
+    fn timed_call(
+        &mut self,
+        x: &'a ast::Expr,
+        args: &'a [ast::Arg],
+        ty: Type,
+        line: u32,
+    ) -> Lowered<ir::Expr> {
+        let Some(d) = args.first() else {
+            return Err(self.unsupported("this `timeout`", x.span));
+        };
+        let d = self.expr(&d.value)?;
+        let ms = at(K::GetField(Box::new(d), 0), Type::I64, line);
+        let t = self.new_local(Type::I64);
+        let task_ty = self.shapes_intern(Shape::Task(ty));
+        let task = self.spawn(ast::SpawnKind::Coroutine, x, task_ty, line)?;
+        let within = K::Rt(RtOp::TaskWithin, vec![task, local(t, Type::I64, line)]);
+        let w = self.new_local(task_ty);
+        let wait = K::Rt(RtOp::TaskWait, vec![local(w, task_ty, line)]);
+        let block = Block {
+            stmts: vec![Stmt::Let(t, ms), Stmt::Let(w, at(within, task_ty, line))],
+            value: Some(Box::new(at(wait, ty, line))),
+        };
+        Ok(at(K::Block(block), ty, line))
     }
 
     /// `x.timeout(d)` for a network wait `x` (spec 14.10): `{ let t = ms;

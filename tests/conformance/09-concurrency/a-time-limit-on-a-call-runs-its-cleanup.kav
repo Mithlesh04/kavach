@@ -1,0 +1,34 @@
+// Rule: when a call's time limit passes, everything inside the call returns at once and its `Drop` cleanup runs, before `.timeout` fails.
+// Spec: 9.6
+// expect output: work cleaned up
+// expect output: timed out after 30 ms
+// expect output: 0
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`{self.name} cleaned up`)
+    }
+}
+
+fn spin() -> Int {
+    let n = 0
+    while true {
+        n = n % 1000 + 1
+    }
+    n
+}
+
+fn work() -> Int {
+    const _guard = Guard(name: "work")
+    spin()
+}
+
+fn main() {
+    const n = work().timeout(30.ms) catch e => {
+        print(e)
+        0
+    }
+    print(n)
+}

@@ -139,6 +139,7 @@ mod written;
 pub use agent_settings::{AgentSetup, AuditSetup};
 pub use ai_models::{AiModel, AiModels};
 pub use always_panics::widened;
+pub use builtin_methods::waits_with_limit;
 pub use catalog::changes_in_place;
 pub use embeds::{EmbedKind, EmbedUse};
 pub use frozen::{FrozenCall, WRONG_KEY};

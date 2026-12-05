@@ -1,0 +1,29 @@
+// Rule: `.timeout(d)` on any call runs it as a task with a time limit: a call that ends in time gives its value; one that doesn't stops at its next stop point, even in a loop that never calls or waits, and `.timeout` fails with `timed out after … ms`.
+// Spec: 9.6
+// expect output: 6
+// expect output: timed out after 50 ms
+// expect output: -1
+// expect output: main goes on
+
+fn total(a: Int, b: Int, c: Int) -> Int {
+    a + b + c
+}
+
+fn spin() -> Int {
+    let n = 0
+    while true {
+        n = n % 1000 + 1
+    }
+    n
+}
+
+fn main() {
+    const quick = total(1, 2, 3).timeout(5.seconds) catch _ => 0
+    print(quick)
+    const stuck = spin().timeout(50.ms) catch e => {
+        print(e)
+        -1
+    }
+    print(stuck)
+    print("main goes on")
+}

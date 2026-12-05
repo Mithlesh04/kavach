@@ -21,13 +21,15 @@ impl Checker<'_> {
 
     /// `x.timeout(d)` (spec 9.6), where `x` is `task.wait()`,
     /// `receive.take()` or `send.put(v)`: `x`'s value, or an error when
-    /// `d` passes first. `None` when `x` is none of those.
+    /// `d` passes first. Any other call runs as a task with a time limit
+    /// (`timed_call`). `None` when `x` is no call, or its value has a
+    /// `timeout` method of its own.
     pub(crate) fn timeout(&mut self, x: &Expr, args: &[Arg], span: Span) -> Option<Ty> {
         let ExprKind::Call { callee, .. } = &x.kind else {
             return None;
         };
         let ExprKind::Field { base, name, .. } = &callee.kind else {
-            return None;
+            return self.timed_call(x, None, args, span);
         };
         let net = matches!(
             name.name.as_str(),
@@ -46,7 +48,7 @@ impl Checker<'_> {
                 | "accept_tls"
         );
         if !net && !matches!(name.name.as_str(), "wait" | "take" | "put") {
-            return None;
+            return self.timed_call(x, None, args, span);
         }
         // `net.connect(address).timeout(d)` (spec 14.10).
         let from_net = matches!(&base.kind, ExprKind::Name(id)
@@ -67,32 +69,30 @@ impl Checker<'_> {
             .map(|(_, t)| t.clone())
             .unwrap_or(Ty::Error);
         let recv = self.inf.resolve(&recv);
-        let fits = matches!(
-            (&recv, name.name.as_str()),
-            (Ty::Builtin("Task", _), "wait")
-                | (Ty::Builtin("Receiver", _), "take")
-                | (Ty::Builtin("Sender", _), "put")
-                | (
-                    Ty::Builtin("Listener" | "Connection" | "UdpSocket", _),
-                    "accept"
-                        | "read"
-                        | "write"
-                        | "send"
-                        | "receive"
-                        | "read_stream"
-                        | "write_stream"
-                        | "accept_stream"
-                        | "start_tls"
-                        | "accept_tls"
-                )
-        ) || (from_net
-            && matches!(
-                name.name.as_str(),
-                "connect" | "connect_tls" | "connect_quic"
-            ));
+        let connect = matches!(
+            name.name.as_str(),
+            "connect" | "connect_tls" | "connect_quic"
+        );
+        // The module `net` is checked by name here: `connect` on any other
+        // value runs as a task.
+        let fits = if connect {
+            from_net
+        } else {
+            waits_with_limit(Some(&recv), &name.name)
+        };
         if !fits {
-            return None;
+            return self.timed_call(x, Some(inferred), args, span);
         }
+        self.timeout_arg(args, span);
+        // A network wait fails with its own `NetError.TimedOut`.
+        if net {
+            return Some(inferred);
+        }
+        Some(Ty::Result(Box::new(ok), Box::new(self.error_ty())))
+    }
+
+    /// Checks `.timeout`'s one argument, a `Duration`.
+    pub(crate) fn timeout_arg(&mut self, args: &[Arg], span: Span) {
         let duration = self.builtin_ty("Duration");
         match args {
             [a] if a.name.is_none() => {
@@ -104,11 +104,6 @@ impl Checker<'_> {
                 "`timeout` takes how long to wait: `.timeout(5.seconds)`",
             ),
         }
-        // A network wait fails with its own `NetError.TimedOut`.
-        if net {
-            return Some(inferred);
-        }
-        Some(Ty::Result(Box::new(ok), Box::new(self.error_ty())))
     }
 
     fn core_method(&mut self, recv: &Ty, name: &str) -> Option<MethodSig> {
@@ -249,5 +244,40 @@ impl Checker<'_> {
             }
             _ => None,
         }
+    }
+}
+
+/// Whether `recv.name()` is a wait `.timeout(d)` gives a time limit of
+/// its own (spec 9.6, 14.10): `task.wait()`, `receive.take()`,
+/// `send.put(v)`, the sockets' waits, and `net.connect(…)` and its kin
+/// (called on the module, which has no type). A `.timeout` on any other
+/// call runs it as a task with a time limit. `recv` is the type of the
+/// value before the dot, when it is known.
+pub fn waits_with_limit(recv: Option<&Ty>, name: &str) -> bool {
+    let connect = matches!(name, "connect" | "connect_tls" | "connect_quic");
+    let socket = matches!(
+        name,
+        "accept"
+            | "read"
+            | "write"
+            | "send"
+            | "receive"
+            | "read_stream"
+            | "write_stream"
+            | "accept_stream"
+            | "start_tls"
+            | "accept_tls"
+    );
+    match recv {
+        Some(Ty::Builtin("Task", _)) => name == "wait",
+        Some(Ty::Builtin("Receiver", _)) => name == "take",
+        Some(Ty::Builtin("Sender", _)) => name == "put",
+        Some(Ty::Builtin("Listener" | "Connection" | "UdpSocket", _)) => socket,
+        Some(Ty::Adt(..) | Ty::Param(_)) => false,
+        // No type known: by name alone.
+        None | Some(Ty::Var(_) | Ty::Error) => {
+            connect || socket || matches!(name, "wait" | "take" | "put")
+        }
+        Some(_) => connect,
     }
 }

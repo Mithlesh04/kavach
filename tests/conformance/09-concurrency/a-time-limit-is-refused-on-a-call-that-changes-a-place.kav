@@ -1,0 +1,15 @@
+// Rule: a call given a time limit runs as a task, which changes only its own copy: `.timeout` on a call with an `inout` argument, or on a changing method such as `push`, is a compile error.
+// Spec: 9.6
+// expect compile error
+
+fn bump(inout n: Int) {
+    n += 1
+}
+
+fn main() {
+    let count = 1
+    let items = [1]
+    bump(count).timeout(1.seconds) catch _ => {}            // error: runs as a task
+    items.push(2).timeout(1.seconds) catch _ => {}          // error: runs as a task
+    print(count, items)
+}

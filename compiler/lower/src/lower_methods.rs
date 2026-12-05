@@ -53,7 +53,9 @@ impl<'a> Lowerer<'a> {
         {
             return Ok(drawn);
         }
+        // A type's own `timeout` method, which the checker found, first.
         if name.name == "timeout"
+            && !self.c.method_calls.contains_key(&name.span.start)
             && let Some(timed) = self.timeout(base, args, ty, line)?
         {
             return Ok(timed);

@@ -46,6 +46,10 @@ Conformance tests for spec chapter [9. Concurrency](../../../docs/spec/09-concur
 | 9.6 | [cancelling-is-not-an-error.kav](cancelling-is-not-an-error.kav) | `catch` doesn't see cancelling, so a cancelled task stops even inside `catch`. | runs |
 | 9.6 | [waiting-for-a-cancelled-task-fails.kav](waiting-for-a-cancelled-task-fails.kav) | `.wait()` on a cancelled task fails with the error `the task was cancelled`. | runs |
 | 9.6 | [timeouts-end-a-wait.kav](timeouts-end-a-wait.kav) | `.timeout(d)` on `wait`, `take` and `put` waits at most `d`, then fails with an error. | runs |
+| 9.6 | [a-time-limit-on-any-call-stops-its-work.kav](a-time-limit-on-any-call-stops-its-work.kav) | `.timeout(d)` on any call runs it as a task with a time limit: in time it gives the call's value, else the call stops at its next stop point and `.timeout` fails with `timed out after … ms`. | runs |
+| 9.6 | [a-time-limit-on-a-call-runs-its-cleanup.kav](a-time-limit-on-a-call-runs-its-cleanup.kav) | When a call's time limit passes, its `Drop` cleanup runs before `.timeout` fails. | runs |
+| 9.6 | [a-time-limit-is-refused-on-a-call-that-changes-a-place.kav](a-time-limit-is-refused-on-a-call-that-changes-a-place.kav) | `.timeout` on a call with an `inout` argument, or on a changing method such as `push`, is a compile error: the task would change only its copy. | compile error |
+| 9.6 | [a-type-keeps-its-own-timeout-method.kav](a-type-keeps-its-own-timeout-method.kav) | `.timeout` on a call whose value has a `timeout` method of its own calls that method. | runs |
 | 9.1 | [errors-nobody-reads-are-printed.kav](errors-nobody-reads-are-printed.kav) | A task's error that no `.wait()` read is printed to standard error, with where the task was spawned, and the program goes on. | runs |
 | 9.1 | [errors-that-were-read-are-not-printed.kav](errors-that-were-read-are-not-printed.kav) | A task's error that `.wait()` read is not printed again. | runs |
 | 9.1 | [a-task-panic-is-printed-once.kav](a-task-panic-is-printed-once.kav) | A task's panic passed on by `main` is printed once; the last line says the panic above ended the program. | runs |

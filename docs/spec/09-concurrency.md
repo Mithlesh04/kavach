@@ -49,7 +49,7 @@ What is worked out at the spawn is part of the spawning code:
 Everything else runs in the task: the call itself (its default arguments and its body), and a spawned expression that is not a call, such as a block. To work an argument out inside the task, spawn a block: `spawn { total(xs[:1000]) }`. Three kinds of call or part are worked out in the task as well:
 
 - A call through `?.` (2.7), all of it: its arguments are worked out only when there is a value.
-- A wait with a time limit, `w.timeout(d)` (9.6), all of it: it is one wait.
+- A call with a time limit, `x.timeout(d)` (9.6), all of it: it is one wait.
 - An `inout` argument (3.9), and the list, dict or set a changing method such as `push` is called on (2.2): these are places, not values, and the task changes its own copy of them.
 
 A spawned block reads copies of the outside variables it uses, taken at the spawn (9.5). When it reads a record only through its fields, as `r.flag` or `r.at.line`, only those fields are copied: a block that reads one field of a record holding a million items doesn't copy the items. What the task sees is the same.
@@ -290,6 +290,37 @@ const page = try fetch.wait().timeout(5.seconds)
 const next = receive.take().timeout(200.ms) catch e => Taken.Closed
 ```
 
+**A time limit on any other call.** `.timeout(d)` works on any call, not only on the waits above: `download(url).timeout(5.seconds)`. The call then runs as a spawned task with a time limit, and the caller waits for it: `x.timeout(d)` is `(spawn x within d).wait()`. So everything a spawned call may and may not do (9.1, 9.5) holds for it, and so do the rules of `within`:
+
+- `d` is worked out first, then the call's arguments (9.1). Then the call runs, with `d` to finish.
+- If the call ends in time, `.timeout` gives what it gave: its value, or its error.
+- It is a wait, so the function given to `Shared.update` can't have one (6.2).
+- If `d` passes first, the call's work stops at its next stop point: a wait (it ends at the limit), the start of a function call, or the end of a loop's round. Everything inside the call returns at once, its `Drop` cleanup runs, and the tasks it spawned are cancelled. Then `.timeout` fails with `timed out after 5000 ms`. The caller goes on.
+- It gives `T ! Error`, as `.wait()` does: an error of the call comes out as an `Error` too, and so does a panic in it (5.6). The time limit's error is the one `.wait()` gives for a task that ran out of time, `timed out after 5000 ms`, as for the waits above.
+- The call works on copies of what it reads, as any task does (9.5). So a call that changes a place can't be given a time limit: one with an `inout` argument (3.9), or a changing method such as `push` called on a list, dict or set (2.2). The task would change only its own copy, so this is a compile error that says so. Give the value back instead: `const fixed = fix(xs).timeout(d)`.
+
+Code between two stop points runs on to the next one. Kavach puts a stop point at the end of each loop's round, so a loop that never calls or waits stops all the same. The one loop without them is a counted loop whose body runs straight through (no call and no inner loop): it ends anyway. Inside `Shared.update`, the work stops once the update's function returns (6.2). So a call may end a little after `d`, never before.
+
+```kavach
+fn spin() -> Int {
+    let n = 0
+    while true {            // a stop point at each round
+        n = n % 1000 + 1
+    }
+    n
+}
+
+fn main() {
+    const n = spin().timeout(50.ms) catch e => {
+        print(e)            // timed out after 50 ms
+        0
+    }
+    print(n)                // 0
+}
+```
+
+A type with a method of its own named `timeout` keeps it: `.timeout` on a call whose value has such a method calls that method.
+
 ## 9.7 Taking turns
 
 Tasks take turns in an order the language defines, so a program prints the same every time it runs, whether it is interpreted or built:
@@ -399,5 +430,4 @@ spawn cores render(frame)     // on any core of the machine
 
 - `select` over several channels: syntax and whether it is needed in v1.
 - `spawn process` of a generic function: refused for now, since the arguments and the result go between the processes as JSON. (`Bytes` go as base64 text, 2.12.)
-- A time limit on any call that waits inside (`download(url).timeout(5.seconds)`): cancel the call's work when the time passes, like a task's.
 - Closing a channel when its last `Sender` is gone, instead of with `close()`: when that happens differs between the interpreter and native code, which frees a variable after its last use.

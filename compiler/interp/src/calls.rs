@@ -307,7 +307,9 @@ impl<'a> Interp<'a> {
         first: Receiver<'a>,
     ) -> Eval<'a> {
         let span = call.span;
+        // A type's own `timeout` method, which the checker found, first.
         if name.name == "timeout"
+            && !self.c.method_calls.contains_key(&name.span.start)
             && let Some(r) = self.timeout(base, &args, span)
         {
             return r;

@@ -4,7 +4,8 @@
 
 //! `x.timeout(d)` (spec 9.6): a wait, or a network call, for at most `d`.
 //! In a durable handler the limit's end is journaled (decision 0062).
-//! And `spawn x within d`: a task that stops once `d` has passed.
+//! And `spawn x within d`: a task that stops once `d` has passed, which
+//! `.timeout` on any other call is too.
 
 use crate::interp::Interp;
 use crate::value::{Eval, Value};
@@ -13,8 +14,9 @@ use std::time::Instant;
 
 impl<'a> Interp<'a> {
     /// `x.timeout(d)` (spec 9.6), where `x` is `task.wait()`,
-    /// `receive.take()` or `send.put(v)`: that wait, for at most `d`.
-    /// `None` when `x` is none of them.
+    /// `receive.take()` or `send.put(v)`: that wait, for at most `d`. Any
+    /// other call runs as a task with a time limit. `None` when `x` is no
+    /// call.
     pub(crate) fn timeout(
         &mut self,
         x: &'a Expr,
@@ -29,31 +31,13 @@ impl<'a> Interp<'a> {
         else {
             return None;
         };
-        let kavach_ast::ExprKind::Field { base, name, .. } = &callee.kind else {
-            return None;
-        };
-        if !matches!(
-            name.name.as_str(),
-            "wait"
-                | "take"
-                | "put"
-                | "accept"
-                | "read"
-                | "write"
-                | "send"
-                | "receive"
-                | "read_stream"
-                | "write_stream"
-                | "accept_stream"
-                | "connect"
-                | "connect_tls"
-                | "connect_quic"
-                | "start_tls"
-                | "accept_tls"
-        ) {
-            return None;
-        }
         let ms = args.first().map_or(0, |(_, v)| ms_of(v));
+        let kavach_ast::ExprKind::Field { base, name, .. } = &callee.kind else {
+            return Some(self.timed_call(x, ms, span));
+        };
+        if !self.waits_with_limit(base, &name.name) {
+            return Some(self.timed_call(x, ms, span));
+        }
         let run = |me: &mut Self| -> Eval<'a> {
             let d = std::time::Duration::from_millis(ms as u64);
             if matches!(
@@ -105,6 +89,27 @@ impl<'a> Interp<'a> {
             }
         };
         Some(run(self))
+    }
+
+    /// Whether `base.name(…)` is a wait `.timeout` limits itself (spec
+    /// 9.6), as the checker found.
+    fn waits_with_limit(&self, base: &Expr, name: &str) -> bool {
+        let recv = self.c.expr_types.get(&(base.span.start, base.span.end));
+        kavach_checker::waits_with_limit(recv, name)
+    }
+
+    /// `x.timeout(d)` on any other call (spec 9.6): `x` runs as a task
+    /// that stops once `ms` milliseconds have passed, and this waits for
+    /// it, as `(spawn x within d).wait()`.
+    fn timed_call(&mut self, x: &'a Expr, ms: i64, span: Span) -> Eval<'a> {
+        let task = self.spawn(x)?;
+        let Value::Task(t) = &task else {
+            return Err(self.panic("`timeout` here", span));
+        };
+        if let Some(tasks) = &self.tasks {
+            tasks.sched.set_within(t.id, ms);
+        }
+        self.wait_task(t, None, span)
     }
 
     /// `spawn x within d` (spec 9.6): the task, which stops as if
