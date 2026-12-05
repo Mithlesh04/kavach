@@ -65,21 +65,11 @@ fn parent(path: &str) -> &str {
     path.rfind('/').map_or("", |i| &path[..i])
 }
 
-/// What a variable `env` reads in a case holds, when it is set.
-const ENV_VALUES: [&str; 5] = ["", "shop", "8080", "postgres://shop@db:5432/shop", "true"];
-
 impl World {
-    /// `env(name)` in a case (spec 11.5): not set, or one of
-    /// `ENV_VALUES`, decided from the case's seed and the name, so the
-    /// same case reads the same again.
+    /// `env(name)` in a case (spec 11.5): decided from the case's seed
+    /// and the name, as native code decides it.
     pub(crate) fn env(&self, name: &str) -> Option<&'static str> {
-        let h = name
-            .bytes()
-            .fold(self.seed ^ 0x9e37_79b9_7f4a_7c15, |h, b| {
-                (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
-            });
-        let pick = (h >> 33) % (ENV_VALUES.len() as u64 + 1);
-        ENV_VALUES.get(pick as usize).copied()
+        kavach_runtime_core::env_file::fake(self.seed, name)
     }
 
     /// What the case's world is decided from.

@@ -49,6 +49,20 @@ pub fn for_child() -> Vec<(String, String)> {
         .collect()
 }
 
+/// What a variable the `Env` fake gives holds, when it is set.
+const FAKE_VALUES: [&str; 5] = ["", "shop", "8080", "postgres://shop@db:5432/shop", "true"];
+
+/// `env(name)` under the `Env` fake (spec 11.5): not set, or one of
+/// `FAKE_VALUES`, decided from `seed` and the name, so the same case
+/// reads the same again, in the interpreter and in native code.
+pub fn fake(seed: u64, name: &str) -> Option<&'static str> {
+    let h = name.bytes().fold(seed ^ 0x9e37_79b9_7f4a_7c15, |h, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+    });
+    let pick = (h >> 33) % (FAKE_VALUES.len() as u64 + 1);
+    FAKE_VALUES.get(pick as usize).copied()
+}
+
 /// Whether `name` can be a variable's name: letters, digits and `_`, not
 /// starting with a digit.
 pub fn is_name(name: &str) -> bool {

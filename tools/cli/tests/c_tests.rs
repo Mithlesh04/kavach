@@ -191,3 +191,67 @@ test \"C agrees\" {
     assert_eq!(code, Some(0), "{out}");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A native test given `with Env = fake` reads the fake environment, the
+/// same values the interpreter gives, and never the real one; a test
+/// that would read the real one isn't run.
+#[test]
+fn native_tests_get_the_env_fake() {
+    let program = "extern c \"c\" {
+    fn llabs(n: Int) -> Int
+}
+
+fn magnitude(n: Int) -> Int {
+    unsafe { llabs(n) }
+}
+
+fn shown(name: String) -> String uses Env {
+    const value = reveal(env(name) catch _ => return `{name} is not set`)
+    `{name} = \"{value}\"`
+}
+
+test \"native code fakes the environment\" uses Env with Env = fake {
+    assert magnitude(-1) == 1
+    for name in [\"APP_NAME\", \"APP_MODE\", \"APP_ZONE\", \"KAVACH_FAKE_PROBE\"] {
+        print(shown(name))
+    }
+}
+
+test \"the interpreter fakes it the same\" uses Env with Env = fake {
+    for name in [\"APP_NAME\", \"APP_MODE\", \"APP_ZONE\", \"KAVACH_FAKE_PROBE\"] {
+        print(shown(name))
+    }
+}
+
+test \"the real environment\" uses Env {
+    assert magnitude(-1) == 1
+    print(shown(\"KAVACH_FAKE_PROBE\"))
+}
+";
+    let dir = project("envfake", &[("main.kav", program)]);
+    // A variable of our own, set for real: the fake must not read it.
+    let (out, code) = test(&dir, &[("KAVACH_FAKE_PROBE", "kavach-real-probe")]);
+    assert!(!out.contains("kavach-real-probe"), "{out}");
+    let names = ["APP_NAME", "APP_MODE", "APP_ZONE", "KAVACH_FAKE_PROBE"];
+    let printed: Vec<&str> = (out.lines())
+        .filter(|l| names.iter().any(|n| l.starts_with(&format!("{n} "))))
+        .collect();
+    // Each name once in each engine, with the same value.
+    assert_eq!(printed.len(), 8, "{out}");
+    for line in &printed {
+        assert_eq!(printed.iter().filter(|l| *l == line).count(), 2, "{out}");
+    }
+    // Seed 1 gives both kinds: a set name and one not set.
+    assert!(out.contains("APP_NAME = \"shop\""), "{out}");
+    assert!(out.contains("APP_ZONE is not set"), "{out}");
+    assert!(
+        out.lines()
+            .any(|l| l == "✓ test \"native code fakes the environment\""),
+        "{out}"
+    );
+    let real = "  not run: test \"the real environment\": uses the real Env, which a native test may not reach: give it `with Env = fake`";
+    assert!(out.lines().any(|l| l == real), "{out}");
+    assert!(out.contains("2 passed, 0 failed, 1 not run"), "{out}");
+    assert_eq!(code, Some(0), "{out}");
+    let _ = std::fs::remove_dir_all(&dir);
+}

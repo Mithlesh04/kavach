@@ -5,14 +5,18 @@
 //! `kavach test` for tests that reach C (spec 11.2): they are built as
 //! one native program, as `kavach build` builds, and each runs in a
 //! process of its own, so a panic or a crash inside C stops only that
-//! test. Native code has no capability fakes yet, so a test that uses a
-//! capability but `Console` isn't run.
+//! test. Native code has the `Env` fake only (`with Env = fake`), so a
+//! test that uses another capability but `Console` isn't run.
 
 use crate::test_source::{self, MARK};
 use kavach_driver::{Compiled, Severity, Source};
 use kavach_interp::{NativeKind, NativeOutcome, NativeRunner, NativeTest};
 use std::path::Path;
 use std::time::{Duration, Instant};
+
+/// The fakes of 11.5 native code has: a test given one with `with`
+/// gets it, named to its process in `KAVACH_TEST_FAKES`.
+const NATIVE_FAKES: [&str; 1] = ["Env"];
 
 /// Why a test that reaches C isn't run when native code can't be built.
 const NOT_BUILT: &str = "reaches C or raw memory, and native code can't be built here";
@@ -29,9 +33,7 @@ fn run(c: &Compiled, tests: &[NativeTest], limit: Duration) -> Vec<NativeOutcome
     let mut outcomes: Vec<Option<NativeOutcome>> = vec![None; tests.len()];
     // A test given a capability with `with` needs that fake.
     for (o, t) in outcomes.iter_mut().zip(tests) {
-        if let NativeKind::Block { with, .. } = &t.kind
-            && let Some(cap) = with.first()
-        {
+        if let Some(cap) = fakes(t).iter().find(|c| !NATIVE_FAKES.contains(&c.as_str())) {
             *o = Some(NativeOutcome::NotRun(no_fake(cap)));
         }
     }
@@ -67,15 +69,23 @@ fn run(c: &Compiled, tests: &[NativeTest], limit: Duration) -> Vec<NativeOutcome
             .and_then(|d| checked.uses.get(&d))
             .cloned()
             .unwrap_or_default();
+        // What `with` fakes is no real capability.
+        let given = fakes(&tests[i]);
         let cap = uses
             .iter()
             .map(|u| u.split('.').next().unwrap_or(u))
-            .find(|u| *u != "Console");
+            .find(|u| *u != "Console" && !given.iter().any(|g| g.as_str() == *u));
         // Reading the clock needs no capability, but a test's clock is
         // fake in the interpreter, and native code has no fake (11.5).
         let clock = def.is_some_and(|d| checked.reads_clock.contains(&d));
         if let Some(cap) = cap.or(clock.then_some("Clock")) {
-            outcomes[i] = Some(NativeOutcome::NotRun(no_fake(cap)));
+            let why = if NATIVE_FAKES.contains(&cap) {
+                let ask = format!("give it `with {cap} = fake`");
+                format!("uses the real {cap}, which a native test may not reach: {ask}")
+            } else {
+                no_fake(cap)
+            };
+            outcomes[i] = Some(NativeOutcome::NotRun(why));
         }
     }
     // Then the whole program: bodies, wrappers and `main`, without the
@@ -121,7 +131,7 @@ fn run(c: &Compiled, tests: &[NativeTest], limit: Duration) -> Vec<NativeOutcome
         return all_not_run(outcomes, &not_built(&e));
     }
     for i in todo {
-        outcomes[i] = Some(run_one(&exe, i, limit));
+        outcomes[i] = Some(run_one(&exe, i, &fakes(&tests[i]), limit));
     }
     let _ = std::fs::remove_dir_all(&folder);
     finish(outcomes)
@@ -163,6 +173,14 @@ fn fns_named(c: &Compiled, prefix: &str) -> Vec<(usize, kavach_ast::Span)> {
         .collect()
 }
 
+/// The capabilities test `t` is given with `with`, as `with Env = fake`.
+fn fakes(t: &NativeTest) -> &[String] {
+    match &t.kind {
+        NativeKind::Block { with, .. } => with,
+        NativeKind::Example { .. } => &[],
+    }
+}
+
 fn no_fake(cap: &str) -> String {
     format!("needs the {cap} fake, which native code doesn't have yet")
 }
@@ -188,12 +206,14 @@ fn finish(outcomes: Vec<Option<NativeOutcome>>) -> Vec<NativeOutcome> {
     all_not_run(outcomes, NOT_BUILT)
 }
 
-/// Runs test `i` of `exe` in a process of its own, stopped after `limit`.
-fn run_one(exe: &Path, i: usize, limit: Duration) -> NativeOutcome {
+/// Runs test `i` of `exe` in a process of its own, with `fakes`,
+/// stopped after `limit`.
+fn run_one(exe: &Path, i: usize, fakes: &[String], limit: Duration) -> NativeOutcome {
     use std::io::Read;
     use std::process::{Command, Stdio};
     let child = Command::new(exe)
         .arg(i.to_string())
+        .env("KAVACH_TEST_FAKES", fakes.join(","))
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

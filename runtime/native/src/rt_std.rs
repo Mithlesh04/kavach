@@ -23,6 +23,17 @@ pub fn set_args(args: Vec<String>) {
     let _ = ARGS.set(args);
 }
 
+/// Whether `kavach test` fakes capability `cap` for this native test
+/// (spec 11.2): it names them in `KAVACH_TEST_FAKES`, split by commas.
+fn faking(cap: &str) -> bool {
+    static FAKES: OnceLock<Vec<String>> = OnceLock::new();
+    let fakes = FAKES.get_or_init(|| {
+        let names = std::env::var("KAVACH_TEST_FAKES").unwrap_or_default();
+        names.split(',').map(str::to_string).collect()
+    });
+    fakes.iter().any(|c| c == cap)
+}
+
 fn text(p: i64) -> String {
     let s = str_of(p);
     release(p);
@@ -300,14 +311,22 @@ pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
             alloc_slots(type_of(code), 0, slots)
         }
         // `a` is the name (owned); the value is a secret (spec 10.13).
+        // Under `kavach test`'s `Env` fake, no real variable is read.
         RtOp::EnvGet => {
-            if let Err(e) = kavach_runtime_core::env_file::load_once() {
+            let fake = faking("Env");
+            if !fake && let Err(e) = kavach_runtime_core::env_file::load_once() {
                 flush();
                 eprintln!("error: {e}");
                 std::process::exit(2);
             }
             let name = text(a);
-            match kavach_runtime_core::env_file::get(&name) {
+            let value = if fake {
+                // The seed of a `test` block's fakes in the interpreter.
+                kavach_runtime_core::env_file::fake(1, &name).map(str::to_string)
+            } else {
+                kavach_runtime_core::env_file::get(&name)
+            };
+            match value {
                 Some(v) => new_str(v, type_of(code)),
                 None => {
                     let message = format!("environment variable `{name}` is not set");

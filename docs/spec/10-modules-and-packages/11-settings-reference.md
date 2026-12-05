@@ -77,6 +77,7 @@ For running programs:
 | `KAVACH_SERIAL` | any value | The same as `KAVACH_CORES=1` | 4.9 |
 | `KAVACH_ENV_FILE` | a file's path | The `.env` file a built program reads, instead of the one beside it | 10.13 |
 | `KAVACH_PROCESS_CALL` | a number | Set by `spawn process` for the program it starts: run only that call; not for setting by hand | 9.8 |
+| `KAVACH_TEST_FAKES` | capability names split by `,` | Set by `kavach test` for each native test it runs (11.2): the fakes of 11.5 that test is given, as `Env`; not for setting by hand | 11.2 |
 | `KAVACH_WATCH_READS` | a file's path | Set by `kavach run --watch` for the program it runs: where the program notes the files it reads, so a change to one runs it again; not for setting by hand | 10.5 |
 
 For work on the compiler (they print what a pass did, or turn one off):
