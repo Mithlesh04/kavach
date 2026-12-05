@@ -224,7 +224,8 @@ impl Walk<'_, '_> {
         let body = f.body.take();
         self.within(OUTSIDE, false, |w| walk_fn(w, f));
         if let Some(mut b) = body {
-            let is_hook = (self.c.decl.get(&f.name.span.start)).is_some_and(|d| self.hooks.contains_key(d));
+            let is_hook =
+                (self.c.decl.get(&f.name.span.start)).is_some_and(|d| self.hooks.contains_key(d));
             let outer = std::mem::take(&mut self.returned);
             self.within(None, is_hook, |w| walk_block(w, &mut b));
             self.returned = outer;
