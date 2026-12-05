@@ -1,0 +1,15 @@
+// Rule: `fs.set_owner` with an id below 0 fails with `Failed(path, …)`.
+// Spec: 14.3
+// Checks: misuse
+// expect output: Failed(path: "kavach-t-fs-owner-id.txt", reason: "owner and group ids are 0 to 4294967295")
+// expect output: Failed(path: "kavach-t-fs-owner-id.txt", reason: "owner and group ids are 0 to 4294967295")
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const path = "kavach-t-fs-owner-id.txt"
+    try fs.write_text(path, "mine")
+    fs.set_owner(path, owner: -5) catch e => print(`{e}`)
+    fs.set_owner(path, group: -1) catch e => print(`{e}`)
+    try fs.remove(path)
+}

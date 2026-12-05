@@ -1,0 +1,33 @@
+// Rule: `fs.copy_all` copies a link as a link that points where the first one points, never followed.
+// Spec: 14.3
+// expect output: true
+// expect output: true
+
+use std.fs
+
+/// Whether the link was made; `false` where links aren't allowed.
+fn link(dir: String) -> Bool uses Fs {
+    fs.symlink("a.txt", `{dir}/src/link.txt`) catch e => match e {
+        fs.Denied(_) => return false,
+        _ => panic(`unexpected: {e}`),
+    }
+    true
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "kavach-t-fs-copy-links"
+    try fs.create_dir(`{dir}/src`)
+    try fs.write_text(`{dir}/src/a.txt`, "through the link")
+    if link(dir) {
+        try fs.copy_all(`{dir}/src`, `{dir}/to`)
+        print((try fs.info(`{dir}/to/link.txt`)).kind == FileKind.Link)
+        // It points to the copy's own `a.txt`, as written.
+        try fs.write_text(`{dir}/to/a.txt`, "the copy")
+        print((try fs.read_text(`{dir}/to/link.txt`)) == "the copy")
+    } else {
+        // Windows without Developer Mode: no link to copy.
+        print(true)
+        print(true)
+    }
+    try fs.remove_all(dir)
+}

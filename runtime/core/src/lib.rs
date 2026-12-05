@@ -14,6 +14,7 @@ mod big_decimal;
 pub mod chrome_trace;
 pub mod clipboard;
 pub mod compress;
+pub mod copy_all;
 mod decimal;
 mod decimal_places;
 pub mod env_file;

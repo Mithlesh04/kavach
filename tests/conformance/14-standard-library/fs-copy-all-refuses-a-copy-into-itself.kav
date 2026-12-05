@@ -1,0 +1,15 @@
+// Rule: `fs.copy_all` of a folder into a folder inside it fails with `Failed(from, …)` before anything is copied.
+// Spec: 14.3
+// expect output: Failed(path: "kavach-t-fs-copy-self/src", reason: "the copy would be inside the folder it copies")
+// expect output: false
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "kavach-t-fs-copy-self"
+    try fs.create_dir(`{dir}/src/sub`)
+    try fs.write_text(`{dir}/src/a.txt`, "a")
+    fs.copy_all(`{dir}/src`, `{dir}/src/sub/inner`) catch e => print(`{e}`)
+    print(fs.exists(`{dir}/src/sub/inner`))
+    try fs.remove_all(dir)
+}

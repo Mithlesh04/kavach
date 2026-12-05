@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! A file's details and permissions in native code, renaming, copying
-//! and removing a folder with its contents (spec 14.3), through
-//! `kavach_runtime_core::file_info`, as the interpreter does. An entry of
+//! A file's details, permissions and owner in native code, renaming,
+//! copying a file or a folder and removing a folder with its contents
+//! (spec 14.3), through `kavach_runtime_core::file_info` and `copy_all`,
+//! as the interpreter does. An entry of
 //! its own, so only a program that uses them links them (decision 0024).
 
 use crate::heap::{alloc_slots, release, str_of};
@@ -12,15 +13,19 @@ use crate::rt::type_of;
 use kavach_kir::RtOp;
 use kavach_runtime_core::file_info;
 
-// `a` is the path (owned); `b` the second path (owned) of `rename` and
-// `copy`, the read-only flag, or the permission bits.
-crate::rt_data::entry!(kv_rt_file_info, |op, a, b, _c, code, _line| {
+// `a` is the path (owned); `b` the second path (owned) of `rename`,
+// `copy` and `copy_all`, the read-only flag, the permission bits, or the
+// owner's id, with `c` the group's.
+crate::rt_data::entry!(kv_rt_file_info, |op, a, b, c, code, _line| {
     crate::rt_tasks::turn();
     let path = str_of(a);
     release(a);
     let two_paths = matches!(
         op,
-        RtOp::FileInfoRename | RtOp::FileInfoCopy | RtOp::FileInfoSymlink
+        RtOp::FileInfoRename
+            | RtOp::FileInfoCopy
+            | RtOp::FileInfoCopyAll
+            | RtOp::FileInfoSymlink
     );
     let to = if two_paths {
         let to = str_of(b);
@@ -48,6 +53,8 @@ crate::rt_data::entry!(kv_rt_file_info, |op, a, b, _c, code, _line| {
         RtOp::FileInfoRename => file_info::rename(&path, &to),
         RtOp::FileInfoCopy => file_info::copy(&path, &to),
         RtOp::FileInfoSymlink => file_info::symlink(&path, &to),
+        RtOp::FileInfoCopyAll => kavach_runtime_core::copy_all::copy_all(&path, &to),
+        RtOp::FileInfoChown => file_info::set_owner(&path, b, c),
         _ => file_info::remove_all(&path),
     };
     match done {

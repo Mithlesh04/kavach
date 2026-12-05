@@ -26,20 +26,37 @@ pub type FileInfo {
     pub read_only: Bool
     /// The Unix permission bits, such as `0o644`.
     pub permissions: Int
+    /// The Unix id of its owner (`uid`); `none` on Windows.
+    pub owner: Int?
+    /// The Unix id of its group (`gid`); `none` on Windows.
+    pub group: Int?
 }
 
-/// What is at `path`: its kind, size, last change and permissions. A
-/// link is described itself, not what it points to.
+/// What is at `path`: its kind, size, last change, permissions, owner and
+/// group. A link is described itself, not what it points to.
 pub fn info(path: String) -> FileInfo ! FsError uses Fs.read {
     // The runtime gives kind (0 file, 1 folder, 2 link), size, the last
-    // change, read-only (0 or 1) and the permission bits.
+    // change, read-only (0 or 1), the permission bits, and the owner's and
+    // group's ids (-1 on Windows).
     const n = try fs.stat(path)
     const kind = match n[0] {
         1 => FileKind.Folder
         2 => FileKind.Link
         _ => FileKind.File
     }
-    FileInfo(kind: kind, size: n[1], modified_ms: n[2], read_only: n[3] == 1, permissions: n[4])
+    const owner: Int? = if n[5] < 0 { none } else { n[5] }
+    const group: Int? = if n[6] < 0 { none } else { n[6] }
+    FileInfo(kind: kind, size: n[1], modified_ms: n[2], read_only: n[3] == 1, permissions: n[4], owner: owner, group: group)
+}
+
+/// Gives `path` the owner and the group with these Unix ids; one left out
+/// is kept (spec 14.3).
+pub fn set_owner(path: String, owner: Int? = none, group: Int? = none) ! FsError uses Fs.write {
+    if (owner ?? 0) < 0 or (group ?? 0) < 0 {
+        fail FsError.Failed(path: path, reason: "owner and group ids are 0 to 4294967295")
+    }
+    // The runtime keeps what is -1.
+    try fs.chown_ids(path, owner ?? -1, group ?? -1)
 }
 
 /// A file being written piece by piece (`fs.create_writer`, spec 14.3).

@@ -93,7 +93,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/std_compress.rs` | `std.compress` (spec 14.21), from `runtime/core` |
 | `src/std_writers.rs` | `FileWriter` (spec 14.3), on real files or the fake file system of `kavach test` |
 | `src/std_readers.rs` | `FileReader` (spec 14.3), read at any offset, on real files or the fake file system of `kavach test` |
-| `src/std_fs.rs` | A file's details and permissions, renaming, and copying and removing a folder (spec 14.3), through `kavach_runtime_core::file_info` |
+| `src/std_fs.rs` | A file's details, permissions and owner, renaming, and copying and removing a folder (spec 14.3), through `kavach_runtime_core::file_info` and `copy_all` |
 | `src/std_log.rs` | `std.log` (spec 14.12): events, spans and seeds run as blocks given to a call (4.8), metrics, to the collector of `[log.otlp]` |
 | `src/std_gpu.rs` | `std.gpu`'s drawing (spec 14.24), from `runtime/gpu/src/draw.rs` |
 | `src/gpu_choice.rs` | Choosing a GPU (spec 15.6): the start's check of every GPU the code names, and `gpu.on`, `on:` and `on gpu(n)`, whose maps run on the CPU here |

@@ -1,0 +1,19 @@
+// Rule: `fs.set_owner` changes only the ids it is given: with none it does nothing, and the file's own owner and group can be given back to it.
+// Spec: 14.3
+// expect output: true
+// expect output: true
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const path = "kavach-t-fs-owner.txt"
+    try fs.write_text(path, "mine")
+    const before = try fs.info(path)
+    try fs.set_owner(path)
+    // On Windows both are `none`, so this gives nothing either.
+    try fs.set_owner(path, owner: before.owner, group: before.group)
+    const after = try fs.info(path)
+    print(after.owner == before.owner)
+    print(after.group == before.group)
+    try fs.remove(path)
+}

@@ -46,6 +46,8 @@ impl RtOp {
                 | RtOp::FileInfoSymlink
                 | RtOp::FileInfoCopy
                 | RtOp::FileInfoRemoveAll
+                | RtOp::FileInfoCopyAll
+                | RtOp::FileInfoChown
                 | RtOp::CryptoFails
                 | RtOp::Base64Decode
                 | RtOp::CompressDecode

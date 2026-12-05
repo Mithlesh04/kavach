@@ -383,6 +383,15 @@ FsReaderOpen,
 FsReaderRead,
 FsReaderSize,
 FsReaderClose,
+/// `fs.copy_all(from, to)` (spec 14.3): a folder with everything in it,
+/// or a file; can fail (`runtime/native/src/rt_file_info.rs`).
+FileInfoCopyAll,
+    fs.copy_all(from: String, to: String) -> nothing ! FsError
+/// `fs.set_owner` (spec 14.3, in `std/fs.kav`): path `a` given owner id
+/// `b` and group id `c`, -1 keeping it; can fail
+/// (`runtime/native/src/rt_file_info.rs`).
+FileInfoChown,
+    fs.chown_ids(path: String, owner: Int, group: Int) -> nothing ! FsError
 // Lowered without an op of their own (`compiler/lower/src/lower_std.rs`).
 _,
     time.freeze(ms: Int)

@@ -1,0 +1,12 @@
+// Rule: `fs.set_owner` changes files, so it needs `Fs.write`: a function with only `Fs.read` can't call it.
+// Spec: 14.3, 8.1
+// expect compile error
+
+use std.fs
+
+fn give(path: String) ! FsError uses Fs.read {
+    try fs.set_owner(path, owner: 1000)     // error: `give` uses Fs.write (through `set_owner`), but its `uses` clause doesn't list it
+}
+
+fn main() {
+}

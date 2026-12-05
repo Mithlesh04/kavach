@@ -1,0 +1,30 @@
+// Rule: `fs.copy_all` copies a folder with its files and folders, making what is missing at `to`, replacing files there and keeping the others; of a file, it copies the file.
+// Spec: 14.3
+// expect output: ["a.txt", "empty", "keep.txt", "sub"]
+// expect output: new
+// expect output: deep
+// expect output: kept
+// expect output: Folder
+// expect output: new
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "kavach-t-fs-copy-all"
+    try fs.create_dir(`{dir}/src/sub`)
+    try fs.create_dir(`{dir}/src/empty`)
+    try fs.write_text(`{dir}/src/a.txt`, "new")
+    try fs.write_text(`{dir}/src/sub/b.txt`, "deep")
+    try fs.create_dir(`{dir}/to`)
+    try fs.write_text(`{dir}/to/a.txt`, "old and longer")
+    try fs.write_text(`{dir}/to/keep.txt`, "kept")
+    try fs.copy_all(`{dir}/src`, `{dir}/to`)
+    print(try fs.list(`{dir}/to`))
+    print(try fs.read_text(`{dir}/to/a.txt`))
+    print(try fs.read_text(`{dir}/to/sub/b.txt`))
+    print(try fs.read_text(`{dir}/to/keep.txt`))
+    print((try fs.info(`{dir}/to/empty`)).kind)
+    try fs.copy_all(`{dir}/src/a.txt`, `{dir}/one.txt`)
+    print(try fs.read_text(`{dir}/one.txt`))
+    try fs.remove_all(dir)
+}

@@ -266,23 +266,24 @@ impl<'a> Interp<'a> {
                 Value::Unit
             }
             // A file's details (`fs.info`): the case's files have no
-            // permissions of their own, and never change by the clock.
+            // permissions or owners of their own, and never change by the
+            // clock.
             "stat" => {
                 let (kind, size, mode) = match w.entry(&path) {
                     Entry::File(d) => (0, d.len() as i128, 0o644),
                     Entry::Folder => (1, 0, 0o755),
                     Entry::Missing => return fail(self, not_found()),
                 };
-                let n = [kind, size, 0, 0, mode];
+                let n = [kind, size, 0, 0, mode, -1, -1];
                 Value::List(Rc::new(
                     n.iter().map(|v| Value::Int(*v, Prim::Int)).collect(),
                 ))
             }
-            "set_read_only" | "set_permissions" => match w.entry(&path) {
+            "set_read_only" | "set_permissions" | "chown_ids" => match w.entry(&path) {
                 Entry::Missing => return fail(self, not_found()),
                 _ => Value::Unit,
             },
-            "rename" | "copy" | "remove_all" => {
+            "rename" | "copy" | "copy_all" | "remove_all" => {
                 if let Entry::Missing = w.entry(&path) {
                     return fail(self, not_found());
                 }
@@ -298,8 +299,15 @@ impl<'a> Interp<'a> {
                         std::io::Error::other("a folder: copy its files one by one"),
                     );
                 }
+                let into_itself = to == path || to.starts_with(&format!("{path}/"));
+                if name == "copy_all" && into_itself && matches!(w.entry(&path), Entry::Folder) {
+                    return fail(
+                        self,
+                        std::io::Error::other("the copy would be inside the folder it copies"),
+                    );
+                }
                 for (k, e) in under {
-                    if name != "copy" {
+                    if name == "rename" || name == "remove_all" {
                         w.paths.insert(k.clone(), Entry::Missing);
                     }
                     if name != "remove_all" {

@@ -209,7 +209,9 @@ impl<'a> Interp<'a> {
         let inside = |p: &str| kavach_runtime_core::fs_scope::inside(&self.fs_scopes, p);
         let outside = match (inside(&path), name) {
             (false, _) => Some(path.clone()),
-            (true, "rename" | "copy" | "symlink") if !inside(&text(1)) => Some(text(1)),
+            (true, "rename" | "copy" | "copy_all" | "symlink") if !inside(&text(1)) => {
+                Some(text(1))
+            }
             _ => None,
         };
         if module == "fs"

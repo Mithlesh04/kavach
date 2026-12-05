@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! A file's details and permissions, renaming, copying and removing a
-//! folder with what is in it (spec 14.3), for the interpreter and native
-//! code alike. Errors are `io::Error`s; each caller turns them into an
+//! A file's details, permissions and owner, renaming, copying a file and
+//! removing a folder with what is in it (spec 14.3), for the interpreter
+//! and native code alike; copying a folder is `copy_all.rs`. Errors are `io::Error`s; each caller turns them into an
 //! `FsError`.
 
 use std::io;
@@ -12,9 +12,10 @@ use std::time::UNIX_EPOCH;
 
 /// What is at `path`, as numbers: its kind (0 file, 1 folder, 2 link),
 /// size in bytes (0 for a folder), last change in milliseconds since
-/// 1970, read-only (0 or 1), and permission bits. A link is described
+/// 1970, read-only (0 or 1), permission bits, and the ids of its owner
+/// and group (-1 on Windows, which has none). A link is described
 /// itself, not what it points to.
-pub fn stat(path: &str) -> io::Result<[i64; 5]> {
+pub fn stat(path: &str) -> io::Result<[i64; 7]> {
     let m = std::fs::symlink_metadata(path)?;
     let t = m.file_type();
     let kind = if t.is_symlink() {
@@ -29,13 +30,29 @@ pub fn stat(path: &str) -> io::Result<[i64; 5]> {
         .and_then(|at| at.duration_since(UNIX_EPOCH).ok())
         .map_or(0, |d| d.as_millis() as i64);
     let read_only = m.permissions().readonly();
+    let [owner, group] = owners(&m);
     Ok([
         kind,
         size,
         modified,
         i64::from(read_only),
         bits(&m, t.is_dir()),
+        owner,
+        group,
     ])
+}
+
+/// The ids of the owner and the group.
+#[cfg(unix)]
+fn owners(m: &std::fs::Metadata) -> [i64; 2] {
+    use std::os::unix::fs::MetadataExt;
+    [i64::from(m.uid()), i64::from(m.gid())]
+}
+
+/// Windows keeps owners as security IDs, not Unix ids.
+#[cfg(not(unix))]
+fn owners(_: &std::fs::Metadata) -> [i64; 2] {
+    [-1, -1]
 }
 
 /// The Unix permission bits.
@@ -96,6 +113,32 @@ pub fn set_permissions(path: &str, mode: i64) -> io::Result<()> {
     }
 }
 
+/// Gives `path` the owner and group with these ids; -1 keeps it. A link's
+/// target changes. Windows has no Unix owners: there only keeping both
+/// works.
+pub fn set_owner(path: &str, owner: i64, group: i64) -> io::Result<()> {
+    let id = |n: i64| match n {
+        -1 => Ok(None),
+        n => (u32::try_from(n).map(Some))
+            .map_err(|_| io::Error::other("owner and group ids are 0 to 4294967295")),
+    };
+    let (owner, group) = (id(owner)?, id(group)?);
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::chown(path, owner, group)
+    }
+    #[cfg(not(unix))]
+    {
+        std::fs::metadata(path)?;
+        if owner.is_some() || group.is_some() {
+            return Err(io::Error::other(
+                "owners and groups are Unix ids: Windows has none",
+            ));
+        }
+        Ok(())
+    }
+}
+
 /// Moves or renames `from` to `to`, replacing a file there.
 pub fn rename(from: &str, to: &str) -> io::Result<()> {
     std::fs::rename(from, to)
@@ -151,7 +194,7 @@ pub fn remove_all(path: &str) -> io::Result<()> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     #[test]
@@ -162,7 +205,7 @@ mod tests {
         let file = dir.join("a.txt").to_string_lossy().to_string();
         std::fs::write(&file, "hello").unwrap();
 
-        let [kind, size, modified, read_only, _] = stat(&file).unwrap();
+        let [kind, size, modified, read_only, ..] = stat(&file).unwrap();
         assert_eq!((kind, size, read_only), (0, 5, 0));
         assert!(modified > 1_700_000_000_000, "{modified}");
         let folder = stat(&dir.join("sub").to_string_lossy()).unwrap();
@@ -204,5 +247,39 @@ mod tests {
         }
         remove_all(&dir.to_string_lossy()).unwrap();
         assert!(!dir.exists());
+    }
+
+    /// A folder of its own beside the test's program, in the build folder.
+    pub(crate) fn scratch(name: &str) -> std::path::PathBuf {
+        let exe = std::env::current_exe().unwrap();
+        let dir = (exe.parent().unwrap()).join(format!("kavach-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn owners_are_unix_ids() {
+        let dir = scratch("owners");
+        let file = dir.join("a.txt").to_string_lossy().to_string();
+        std::fs::write(&file, "hello").unwrap();
+        let [.., owner, group] = stat(&file).unwrap();
+        // Giving a file to its own owner and group needs no rights.
+        set_owner(&file, -1, -1).unwrap();
+        if cfg!(unix) {
+            assert!(owner >= 0 && group >= 0, "{owner} {group}");
+            set_owner(&file, owner, group).unwrap();
+        } else {
+            assert_eq!((owner, group), (-1, -1));
+            let e = set_owner(&file, 0, -1).unwrap_err();
+            assert_eq!(e.to_string(), "owners and groups are Unix ids: Windows has none");
+        }
+        let e = set_owner(&file, -5, -1).unwrap_err();
+        assert_eq!(e.to_string(), "owner and group ids are 0 to 4294967295");
+        assert!(set_owner(&file, -1, 1 << 40).is_err());
+        let missing = dir.join("missing").to_string_lossy().to_string();
+        let e = set_owner(&missing, -1, -1).unwrap_err();
+        assert_eq!(e.kind(), io::ErrorKind::NotFound);
+        remove_all(&dir.to_string_lossy()).unwrap();
     }
 }

@@ -1,8 +1,9 @@
-// Rule: inside `uses Fs("folder")`, both paths of `fs.rename`, `fs.copy` and `fs.symlink` must be in the folder, or the call fails with `Denied` for the one outside.
+// Rule: inside `uses Fs("folder")`, both paths of `fs.rename`, `fs.copy`, `fs.copy_all` and `fs.symlink` must be in the folder, or the call fails with `Denied` for the one outside.
 // Spec: 8.1, 14.3
 // expect output: Denied(path: "kavach-scope-out.txt")
 // expect output: Denied(path: "kavach-scope-out.txt")
 // expect output: Denied(path: "kavach-scope-out.txt")
+// expect output: Denied(path: "kavach-scope-out")
 // expect output: true
 
 use std.fs
@@ -14,6 +15,11 @@ fn move_out() -> String uses Fs("./kavach-scope-move") {
 
 fn copy_out() -> String uses Fs("./kavach-scope-move") {
     fs.copy("kavach-scope-move/a.txt", "kavach-scope-out.txt") catch e => return `{e}`
+    "copied"
+}
+
+fn copy_all_out() -> String uses Fs("./kavach-scope-move") {
+    fs.copy_all("kavach-scope-move", "kavach-scope-out") catch e => return `{e}`
     "copied"
 }
 
@@ -29,6 +35,7 @@ fn main() ! FsError uses Fs, Console {
     print(move_out())
     print(copy_out())
     print(link_out())
+    print(copy_all_out())
     print(fs.exists("kavach-scope-move/a.txt"))
     try fs.remove_all("kavach-scope-move")
 }
