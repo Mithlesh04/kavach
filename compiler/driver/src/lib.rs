@@ -7,6 +7,7 @@
 //! language server all use this, so messages look the same everywhere.
 
 mod agent_config;
+pub mod c_sources;
 mod config;
 mod default_caps;
 pub mod deps;

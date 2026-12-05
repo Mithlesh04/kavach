@@ -70,6 +70,7 @@ fn every_key_of_the_code_is_in_the_list() {
         ("[ai]", ""),
         ("[log]", ""),
         ("[log.otlp]", "endpoint = \"x\"\n"),
+        ("[c]", ""),
     ] {
         let written = section.replace("<Name>", "Bot");
         let mut code_keys = known_keys(&written, before);
@@ -146,6 +147,8 @@ fn every_default_is_the_listed_one() {
         ("[log]", "console", c.log.console.to_string()),
         ("[log]", "max_bytes", c.log.max_bytes.to_string()),
         ("[log]", "keep", c.log.keep.to_string()),
+        ("[c]", "sources", format!("{:?}", c.c.sources)),
+        ("[c]", "defines", format!("{:?}", c.c.defines)),
     ];
     let rows = rows();
     for (section, key, value) in actual {

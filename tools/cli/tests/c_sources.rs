@@ -1,0 +1,174 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! C files a package carries (`[c]`, spec 10.7, decision 0182): a
+//! dependency's C file, compiled with its define, is linked by `kavach
+//! build` with each backend and by `kavach test`'s native program, its
+//! object kept for the next build; `kavach run --native` says it can't
+//! compile it yet. Without a C compiler the test says it was not run.
+
+use std::path::Path;
+use std::process::{Command, Output};
+
+const ADDER_TOML: &str = "[package]
+name = \"adder\"
+unsafe = true
+
+[c]
+sources = [\"c/adder.c\"]
+defines = [\"STEP=40\"]
+";
+
+const ADDER_H: &str = "int add_step(int a);\n";
+
+const ADDER_C: &str = "#include \"adder.h\"
+#ifndef STEP
+#error \"STEP is not defined\"
+#endif
+int add_step(int a) { return a + STEP; }
+";
+
+const ADDER_LIB: &str = "extern c \"adder\" {
+    fn add_step(a: Int32) -> Int32
+}
+
+pub fn answer(a: Int32) -> Int32 {
+    unsafe { add_step(a) }
+}
+";
+
+const APP_TOML: &str = "[package]
+name = \"app\"
+
+[dependencies]
+adder = { path = \"../adder\", unsafe = true }
+";
+
+const APP_MAIN: &str = "use adder
+
+fn answer_of(a: Int32) -> Int32
+    example answer_of(2) == 42
+{
+    adder.answer(a)
+}
+
+fn main() {
+    print(answer_of(2))
+}
+";
+
+fn kavach() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_kavach"))
+}
+
+fn write(path: &Path, text: &str) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, text).unwrap();
+}
+
+/// The objects kept in the app's `.kavach/tmp/c/`.
+fn kept(app: &Path) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(app.join(".kavach/tmp/c"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    names
+}
+
+fn said(out: &Output) -> String {
+    format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    )
+}
+
+#[test]
+fn a_packages_c_file_is_compiled_and_linked() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-csources-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    write(&dir.join("adder/kavach.toml"), ADDER_TOML);
+    write(&dir.join("adder/c/adder.h"), ADDER_H);
+    write(&dir.join("adder/c/adder.c"), ADDER_C);
+    write(&dir.join("adder/src/lib.kav"), ADDER_LIB);
+    let app = dir.join("app");
+    write(&app.join("kavach.toml"), APP_TOML);
+    write(&app.join("src/main.kav"), APP_MAIN);
+    let exe = app.join(format!("app{}", std::env::consts::EXE_SUFFIX));
+    let mut objects = Vec::new();
+    for backend in ["llvm", "cranelift"] {
+        let made = kavach()
+            .env("KAVACH_BACKEND", backend)
+            .args(["build", "src/main.kav", "-o"])
+            .arg(&exe)
+            .current_dir(&app)
+            .output()
+            .unwrap();
+        let text = said(&made);
+        if text.contains("can't find a C compiler") || text.contains("can't find the MSVC") {
+            println!("not run: no C compiler here: {text}");
+            let _ = std::fs::remove_dir_all(&dir);
+            return;
+        }
+        assert!(made.status.success(), "{backend}: {text}");
+        let ran = Command::new(&exe).output().unwrap();
+        assert_eq!(String::from_utf8_lossy(&ran.stdout), "42\n", "{backend}");
+        // One object, made by the first build and kept by the second.
+        objects.push(kept(&app));
+    }
+    assert_eq!(objects[0].len(), 1, "{objects:?}");
+    assert!(objects[0][0].starts_with("adder-adder-"), "{objects:?}");
+    assert_eq!(objects[0], objects[1]);
+    let tested = kavach()
+        .args(["test", "src/main.kav"])
+        .current_dir(&app)
+        .output()
+        .unwrap();
+    let text = said(&tested);
+    assert!(
+        text.lines()
+            .any(|l| l == "✓ answer_of: example answer_of(2) == 42"),
+        "{text}"
+    );
+    assert!(text.contains(" 0 failed"), "{text}");
+    let jit = kavach()
+        .args(["run", "--native", "src/main.kav"])
+        .current_dir(&app)
+        .output()
+        .unwrap();
+    let text = said(&jit);
+    assert!(!jit.status.success(), "{text}");
+    assert!(
+        text.contains("`add_step` is in a package's C files"),
+        "{text}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A package with C files must say `unsafe = true`.
+#[test]
+fn c_files_need_unsafe() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-csources-safe-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    write(
+        &dir.join("kavach.toml"),
+        &ADDER_TOML.replace("unsafe = true\n", ""),
+    );
+    write(&dir.join("c/adder.c"), ADDER_C);
+    write(&dir.join("src/main.kav"), "fn main() {\n    print(1)\n}\n");
+    let out = kavach()
+        .args(["check", "src/main.kav"])
+        .current_dir(&dir)
+        .output()
+        .unwrap();
+    let text = said(&out);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(out.status.code(), Some(2), "{text}");
+    assert!(text.contains("needs `unsafe = true`"), "{text}");
+}

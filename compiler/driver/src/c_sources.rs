@@ -1,0 +1,189 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! C files a package carries (spec 10.7, decision 0182): `[c]` in
+//! `kavach.toml`, read for a project and each of its dependencies, so the
+//! build can compile and link them.
+
+use serde::Deserialize;
+use std::path::{Path, PathBuf};
+
+/// `[c]` (spec 10.11).
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct CConfig {
+    /// `.c` files, relative to `kavach.toml`.
+    pub sources: Vec<String>,
+    /// `NAME` or `NAME=value`, for each of the package's C files.
+    pub defines: Vec<String>,
+}
+
+/// One package's C files, checked.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CPackage {
+    /// The package's `[package] name`: `extern c "<library>"` names them.
+    pub library: String,
+    pub sources: Vec<PathBuf>,
+    pub defines: Vec<String>,
+}
+
+/// The C files of the project at `top` and of its dependencies. A
+/// dependency that can't be found is left out here: compiling the
+/// program reports it (`deps::sources`).
+pub fn of_project(top: &Path) -> Result<Vec<CPackage>, String> {
+    let deps = crate::deps::resolve(top, false).unwrap_or_default();
+    let mut roots = vec![top.to_path_buf()];
+    roots.extend(deps.into_iter().map(|p| p.root));
+    let mut out = Vec::new();
+    for root in roots {
+        let file = root.join("kavach.toml");
+        let Ok(text) = std::fs::read_to_string(&file) else {
+            continue;
+        };
+        let table: toml::Table = text
+            .parse()
+            .map_err(|e| format!("{}: {e}", file.display()))?;
+        if let Some(package) = of_package(&root, &table)
+            .map_err(|why| format!("`[c]` in {}: {why} (spec 10.7)", file.display()))?
+        {
+            out.push(package);
+        }
+    }
+    Ok(out)
+}
+
+/// The package at `root`'s C files, from its `kavach.toml` read as
+/// `table`; `None` when it has none.
+fn of_package(root: &Path, table: &toml::Table) -> Result<Option<CPackage>, String> {
+    let Some(section) = table.get("c") else {
+        return Ok(None);
+    };
+    let c: CConfig = section.clone().try_into().map_err(|e| e.to_string())?;
+    if c.sources.is_empty() {
+        return Ok(None);
+    }
+    let package = table.get("package");
+    let field = |key: &str| package.and_then(|p| p.get(key));
+    if field("unsafe").and_then(|v| v.as_bool()) != Some(true) {
+        return Err(
+            "C code is unchecked, so a package with C files needs `unsafe = true` in `[package]`"
+                .into(),
+        );
+    }
+    let library = field("name").and_then(|v| v.as_str()).unwrap_or("");
+    if library.is_empty() {
+        return Err(
+            "the package needs a `name` in `[package]`: `extern c \"<name>\"` names its C files"
+                .into(),
+        );
+    }
+    let home = std::fs::canonicalize(root).map_err(|e| e.to_string())?;
+    let mut sources = Vec::new();
+    for s in &c.sources {
+        if !s.ends_with(".c") {
+            return Err(format!("`{s}` is no `.c` file"));
+        }
+        let path = std::fs::canonicalize(root.join(s)).map_err(|_| format!("no file `{s}`"))?;
+        if !path.starts_with(&home) {
+            return Err(format!("`{s}` is outside the package's folder"));
+        }
+        // Without Windows' `\\?\` prefix, which C compilers don't take.
+        sources.push(crate::lock_file::plain(&path));
+    }
+    for d in &c.defines {
+        let name = d.split_once('=').map_or(d.as_str(), |(n, _)| n);
+        if !is_c_name(name) {
+            return Err(format!(
+                "`{d}` is no define: write `NAME` or `NAME=value`, the name letters, digits and `_`, not starting with a digit"
+            ));
+        }
+    }
+    Ok(Some(CPackage {
+        library: library.to_string(),
+        sources,
+        defines: c.defines,
+    }))
+}
+
+/// Whether `name` is a C name: letters, digits and `_`, not starting
+/// with a digit.
+fn is_c_name(name: &str) -> bool {
+    let mut chars = name.chars();
+    chars
+        .next()
+        .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A package folder `pkg` with `adder.c` in `c/` and `kavach.toml`
+    /// holding `toml`, and `x.c` beside it, in the build folder: the
+    /// folder, to remove, and `[c]` read.
+    fn package(name: &str, toml: &str) -> (PathBuf, Result<Option<CPackage>, String>) {
+        let exe = std::env::current_exe().unwrap();
+        let base = (exe.parent().unwrap()).join(format!("kavach-c-{name}-{}", std::process::id()));
+        let root = base.join("pkg");
+        std::fs::create_dir_all(root.join("c")).unwrap();
+        std::fs::write(root.join("c/adder.c"), "int one(void) { return 1; }\n").unwrap();
+        std::fs::write(base.join("x.c"), "int two(void) { return 2; }\n").unwrap();
+        std::fs::write(root.join("kavach.toml"), toml).unwrap();
+        let table: toml::Table = toml.parse().unwrap();
+        let read = of_package(&root, &table);
+        (base, read)
+    }
+
+    #[test]
+    fn a_package_lists_its_c_files_and_defines() {
+        let (root, read) = package(
+            "ok",
+            "[package]\nname = \"adder\"\nunsafe = true\n[c]\nsources = [\"c/adder.c\"]\ndefines = [\"STEP=40\", \"FAST\"]\n",
+        );
+        let c = read.unwrap().unwrap();
+        assert_eq!(c.library, "adder");
+        assert!(c.sources[0].ends_with("adder.c"), "{:?}", c.sources);
+        assert_eq!(c.defines, ["STEP=40", "FAST"]);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    /// Each wrong `[c]` is refused, saying why.
+    #[test]
+    fn wrong_c_sections_are_refused() {
+        let head = "[package]\nname = \"adder\"\nunsafe = true\n[c]\n";
+        let cases = [
+            (
+                "[package]\nname = \"adder\"\n[c]\nsources = [\"c/adder.c\"]\n",
+                "unsafe = true",
+            ),
+            ("sources = [\"c/none.c\"]\n", "no file `c/none.c`"),
+            ("sources = [\"kavach.toml\"]\n", "no `.c` file"),
+            ("sources = [\"../x.c\"]\n", "outside the package's folder"),
+            (
+                "sources = [\"c/adder.c\"]\ndefines = [\"1X=2\"]\n",
+                "`1X=2` is no define",
+            ),
+            ("source = [\"c/adder.c\"]\n", "unknown field `source`"),
+        ];
+        for (i, (body, why)) in cases.iter().enumerate() {
+            let toml = if body.starts_with('[') {
+                body.to_string()
+            } else {
+                format!("{head}{body}")
+            };
+            let (root, read) = package(&format!("bad{i}"), &toml);
+            let message = read.expect_err(body);
+            assert!(message.contains(why), "{body}: {message}");
+            std::fs::remove_dir_all(root).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_package_without_c_files_has_none() {
+        let (root, read) = package("none", "[package]\nname = \"adder\"\n[c]\n");
+        assert_eq!(read.unwrap(), None);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+}

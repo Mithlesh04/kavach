@@ -8,6 +8,7 @@ Linking uses MSVC `link.exe` on Windows and `cc` on Linux and macOS. The run-tim
 |---|---|
 | `src/lib.rs` | The crate: its modules and what it exports |
 | `src/link.rs` | Finding the run-time library and the system linker; linking an executable or a shared library; the temporary folder of a build |
+| `src/c_files.rs` | A package's C files (spec 10.7, decision 0182): the system's C compiler found (MSVC `cl.exe`; else `CC`, `cc`, `clang`, `zig cc`), and each file compiled into `.kavach/tmp/c/`, kept for later builds under a hash of what makes it |
 | `src/resources.rs` | A Windows executable's resources, written as a `.res` file with no SDK: a manifest, and the icon `[build] icon` names (spec 10.5, decision 0120) |
 | `src/app_info.rs` | An app's settings from `kavach.toml` (spec 10.17): its name, version and icon, and the version information Windows shows |
 | `src/bundle.rs` | An app as each desktop system takes it (spec 10.17, decision 0156): `kavach build --bundle`'s folder; tests in `src/bundle_tests.rs` |

@@ -332,6 +332,7 @@ pub(crate) fn read_as(path: &str, library: bool) -> Result<Compiled, ExitCode> {
     // A build's files on the way go in the project (spec 10.3).
     if let Some(root) = &compiled.config.root {
         kavach_link::set_build_root(&root.join(".kavach").join("tmp"));
+        native::c_files(root)?;
     }
     Ok(compiled)
 }

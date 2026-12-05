@@ -30,6 +30,7 @@ It also reads `kavach.toml` (spec 10.4; every key in 10.11), found in the file's
 | `src/std_modules.rs` | Which standard library modules a program uses: those it names with `std.<name>`, by a public type or variant, or through a built-in such as `ask` (decision 0024) |
 | `src/std_table.rs` | The standard library modules written in Kavach: each one's path, module name and source |
 | `src/config.rs` | `kavach.toml`: finding and reading it |
+| `src/c_sources.rs` | `[c]` (spec 10.7, decision 0182): the C files and defines of a project and its dependencies, checked: `.c` files inside the package, `unsafe = true`, defines that are C names |
 | `src/default_caps.rs` | `[capabilities] default` (spec 8.1, decision 0148): what every function of a package may use without writing `uses` |
 | `src/run_config.rs` | `[run]`: the program's most cores and whether its GPU maps stay on the CPU (spec 4.9, 15.2), and the NaN watch (5.9) |
 | `src/limits.rs` | File and function length limits, with a suggested split (spec 12.1) |

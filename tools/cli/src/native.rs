@@ -42,6 +42,22 @@ help: run it with `kavach run {path}` (the interpreter) for now",
     ExitCode::from(3)
 }
 
+/// The C files of the project at `root` and its dependencies (spec
+/// 10.7), handed to the linker, which compiles them when it links.
+pub(crate) fn c_files(root: &std::path::Path) -> Result<(), ExitCode> {
+    let packages = kavach_driver::c_sources::of_project(root).map_err(|e| {
+        eprintln!("error: {e}");
+        ExitCode::from(2)
+    })?;
+    let files = packages.into_iter().map(|p| kavach_link::CFiles {
+        library: p.library,
+        sources: p.sources,
+        defines: p.defines,
+    });
+    kavach_link::set_c_files(files.collect());
+    Ok(())
+}
+
 /// Whether `kavach build --tracy` was asked for.
 static TRACY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
@@ -159,6 +175,17 @@ pub(crate) fn native(path: &str, args: &[&str]) -> ExitCode {
         Ok(p) => p,
         Err(code) => return code,
     };
+    // A package's C files are compiled only when linking (spec 10.7).
+    let bundled = kavach_link::bundled_libraries();
+    let in_c_files = (program.functions.iter())
+        .find(|f| f.external.as_ref().is_some_and(|l| bundled.contains(l)));
+    if let Some(f) = in_c_files {
+        eprintln!(
+            "error: the C function `{}` is in a package's C files (`[c]` in kavach.toml), which `kavach run --native` doesn't compile yet: build the program with `kavach build` (spec 10.7)",
+            f.name
+        );
+        return ExitCode::from(3);
+    }
     let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
     match kavach_pipeline::run(&program, &args) {
         Ok(code) => ExitCode::from(u8::try_from(code).unwrap_or(1)),

@@ -46,6 +46,8 @@ Every setting a program can have, in one place. A key or section that isn't list
 
 | `[dependencies]` | a dependency's name | `{ path = "…" }`, or `{ git = "…" }` with at most one of `tag`, `branch` and `rev`, and `dir = "…"` for a folder of the repository; either may add `can = ["Net", …]` (the capabilities it may use) and `unsafe = true` | none | 10.12 |
 | `[workspace]` | `members` | the folders of a workspace's packages, `*` matching any folder name: `["packages/*"]` | none | 10.14 |
+| `[c]` | `sources` | a list of `.c` files, relative to `kavach.toml` | `[]` | 10.7: C files compiled and linked into the program; needs `unsafe = true` |
+| `[c]` | `defines` | a list of `NAME` or `NAME=value` | `[]` | 10.7: C's `-D` for each of the package's C files |
 | `[env]` | `file`, `vars` | the `.env` file to read; single variables that override it | `.env`, none | 10.13 |
 
 Paths are relative to the folder `kavach.toml` is in. `[build.release]`, `[workspace]` and `[architecture]` are accepted and described where they are used (10.4), but not read yet.

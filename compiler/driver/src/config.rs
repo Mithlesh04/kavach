@@ -347,6 +347,8 @@ pub struct Config {
     /// not read yet.
     pub dependencies: Option<toml::Value>,
     pub build: BuildConfig,
+    /// A package's C files (spec 10.7), read by `c_sources::of_project`.
+    pub c: crate::c_sources::CConfig,
     pub env: EnvConfig,
     pub workspace: Option<toml::Value>,
     pub architecture: Option<toml::Value>,

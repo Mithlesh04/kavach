@@ -250,6 +250,38 @@ fn press(key: UInt16) {
 }
 ```
 
+### C files in a package
+
+A package can carry C source files, which the build compiles and links into the program ([decision 0182](../../decisions/0182-packages-carry-c-sources.md)). So a package can wrap a C library that systems don't have, such as SQLite on Windows, and choose its compile settings. `[c]` in `kavach.toml` lists them:
+
+```toml
+[package]
+name = "sqlite"
+unsafe = true
+
+[c]
+sources = ["c/sqlite3.c"]
+defines = ["SQLITE_ENABLE_COLUMN_METADATA", "SQLITE_THREADSAFE=1"]
+```
+
+```kavach
+extern c "sqlite" {
+    fn sqlite3_libversion_number() -> Int32
+}
+
+pub fn version() -> Int32 {
+    unsafe { sqlite3_libversion_number() }       // 3047000 for SQLite 3.47.0
+}
+```
+
+- **Files.** `sources` are `.c` files, relative to `kavach.toml` and inside the package's folder. A `#include "…"` finds a header beside the file, as C does.
+- **The library's name.** An `extern c` block named after the package, its `[package] name`, declares functions of its C files. They are linked into the program; no system library of that name is looked for.
+- **Unsafe.** C code is unchecked, so a package with `[c] sources` needs `unsafe = true`, and a package that uses it allows that in its dependency entry (10.12).
+- **Defines.** Each of `defines` is `NAME` or `NAME=value`, as C's `-D` takes it, for every C file of the package. `NAME` is a C name: letters, digits and `_`, not starting with a digit.
+- **The compiler.** On Windows, MSVC's `cl.exe`, from the Build Tools that linking needs anyway, with `/O2 /MT`. Elsewhere, `CC` when it is set, then `cc`, then `clang`, then `zig cc`: the first that runs, with `-O2 -fPIC`. With none, the build stops and says what to install.
+- **Compiled once.** The objects go in the project's `.kavach/tmp/c/` (10.3) and stay there. A later build compiles a file again only when it, a `.h` file in its folder, its defines or the compiler changed.
+- **Where it works.** `kavach build`, `kavach build --lib`, and the program `kavach test` builds for the tests that reach C (11.2). `kavach run --native` doesn't compile C files yet: a call into them stops it, saying to use `kavach build`. The interpreter stops at the first C call, as for any C function.
+
 ### Python and JavaScript (Phase 3)
 
 ```kavach

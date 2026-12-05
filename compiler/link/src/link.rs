@@ -60,9 +60,6 @@ fn runtime_lib() -> Result<PathBuf, String> {
     ))
 }
 
-/// Links `object` with the runtime library and the C libraries `libs`
-/// (spec 10.7): `"c"` and `"m"` are always there; another `"z"` is `-lz`,
-/// or `z.lib` on Windows.
 /// Where `build_folder` puts its folders, once `set_build_root` named it.
 static BUILD_ROOT: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
 
@@ -81,10 +78,24 @@ pub fn set_build_root(dir: &Path) {
 /// leaves its folder behind, so the folders with this prefix older than
 /// a day go first: their builds ended long ago.
 pub fn build_folder(prefix: &str) -> PathBuf {
-    let root = BUILD_ROOT.lock().ok().and_then(|r| r.clone());
-    let root = root.unwrap_or_else(std::env::temp_dir);
+    let root = build_root();
     remove_old(&root, prefix, std::time::Duration::from_secs(86_400));
     root.join(format!("{prefix}-{}", std::process::id()))
+}
+
+/// `set_build_root`'s folder, or the system's temporary folder.
+pub(crate) fn build_root() -> PathBuf {
+    let root = BUILD_ROOT.lock().ok().and_then(|r| r.clone());
+    root.unwrap_or_else(std::env::temp_dir)
+}
+
+/// The C libraries to link by name: not `"c"` and `"m"`, which are always
+/// there, nor a package's own C files (`c_files.rs`), which are objects.
+fn by_name(libs: &[String]) -> Vec<&String> {
+    let bundled = crate::c_files::bundled_libraries();
+    (libs.iter())
+        .filter(|l| *l != "c" && *l != "m" && !bundled.contains(l))
+        .collect()
 }
 
 /// Removes the folders `<prefix>-<pid>` in `dir` older than `age`.
@@ -114,14 +125,18 @@ pub struct Exe<'a> {
     pub app: Option<&'a crate::AppInfo>,
 }
 
-/// Links `object` with the runtime into the executable `out`. On
+/// Links `object` with the runtime, the C libraries `libs` and the
+/// packages' C files (spec 10.7) into the executable `out`: `"c"` and
+/// `"m"` are always there; another `"z"` is `-lz`, or `z.lib` on Windows.
+/// On
 /// Windows it also gets its resources: a manifest, and the app's icon
 /// and version information (spec 10.5, 10.17, `resources.rs`); with
 /// `console` false, it is a window program, which starts with no console
 /// window.
 pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), String> {
-    let libs: Vec<&String> = libs.iter().filter(|l| *l != "c" && *l != "m").collect();
+    let libs = by_name(libs);
     let lib = runtime_lib()?;
+    let c_objects = crate::c_files::objects()?;
     let mut cmd = linker()?;
     if cfg!(windows) {
         set_aside(out);
@@ -146,12 +161,13 @@ pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), 
             .arg("/MANIFEST:NO")
             .arg(format!("/OUT:{}", out.display()))
             .arg(object)
+            .args(&c_objects)
             .arg(&res)
             .arg(&lib)
             .args(WINDOWS_LIBS);
         cmd.args(libs.iter().map(|l| format!("{l}.lib")));
     } else {
-        cmd.arg(object).arg(&lib).arg("-o").arg(out);
+        cmd.arg(object).args(&c_objects).arg(&lib).arg("-o").arg(out);
         cmd.args(libs.iter().map(|l| format!("-l{l}")));
         if cfg!(target_os = "linux") {
             // Drops the runtime code the program never calls, and the
@@ -231,8 +247,9 @@ pub fn link_library(
     exports: &[&str],
     libs: &[String],
 ) -> Result<(), String> {
-    let libs: Vec<&String> = libs.iter().filter(|l| *l != "c" && *l != "m").collect();
+    let libs = by_name(libs);
     let lib = runtime_lib()?;
+    let c_objects = crate::c_files::objects()?;
     let mut cmd = linker()?;
     if cfg!(windows) {
         // A DLL exports only what `/EXPORT` names; next to it, the import
@@ -241,6 +258,7 @@ pub fn link_library(
             .arg("/DLL")
             .arg(format!("/OUT:{}", out.display()))
             .arg(object)
+            .args(&c_objects)
             .arg(&lib)
             .args(WINDOWS_LIBS);
         cmd.args(exports.iter().map(|e| format!("/EXPORT:{e}")));
@@ -251,7 +269,8 @@ pub fn link_library(
         } else {
             "-shared"
         };
-        cmd.arg(shared).arg(object).arg(&lib).arg("-o").arg(out);
+        cmd.arg(shared).arg(object).args(&c_objects);
+        cmd.arg(&lib).arg("-o").arg(out);
         cmd.args(libs.iter().map(|l| format!("-l{l}")));
         if cfg!(target_os = "linux") {
             // The runtime's symbols become local to the library.
