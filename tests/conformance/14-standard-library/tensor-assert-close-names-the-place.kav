@@ -1,7 +1,7 @@
 // Rule: `tensor.assert_close` fails unless the tensors have one shape and each number is close to the other's, naming the shapes, or the first number that isn't by its place.
 // Spec: 14.33, 14.7
 // expect output: the tensors are not close: shapes [2] and [1, 2]
-// expect output: 1 of 4 numbers are not close; the first at [1, 0], 3.0 and 3.5 are not close: they differ by 0.5, more than the 3.5e-9 allowed (rel: 1e-9, abs: 1e-12)
+// expect output: 1 of 4 numbers are not close; the first at [1, 0], 3.0 and 3.5 are not close: they differ by 0.5, more than the 3.5000000000000003e-9 allowed (rel: 1e-9, abs: 1e-12)
 
 use std.tensor
 
