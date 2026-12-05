@@ -272,3 +272,4 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.33 | [tensor-fft-of-a-known-signal.kav](tensor-fft-of-a-known-signal.kav) | `t.fft()` gives the discrete Fourier transform as a `Spectrum`, not scaled, for any length. | runs |
 | 14.33 | [tensor-ifft-gives-the-signal-back.kav](tensor-ifft-gives-the-signal-back.kav) | `s.ifft()` divides by the length, so `t.fft().ifft()` gives `t` back; both work along an axis. | runs |
 | 14.33 | [tensor-spectrum-of-two-shapes-panics.kav](tensor-spectrum-of-two-shapes-panics.kav) | A `Spectrum`'s `re` and `im` have one shape: making one of two shapes fails its invariant. | panic |
+| 14.33, 14.7 | [tensor-assert-close-names-the-place.kav](tensor-assert-close-names-the-place.kav) | `tensor.assert_close` fails unless the tensors have one shape and each number is close to the other's, naming the shapes, or the first number that isn't by its place. | runs |

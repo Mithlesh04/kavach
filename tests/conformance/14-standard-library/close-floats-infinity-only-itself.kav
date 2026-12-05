@@ -1,0 +1,10 @@
+// Rule: An infinity is close only to itself, whatever the tolerances: not to the largest float, one step away.
+// Spec: 14.7
+// expect output: true false false
+
+use std.test
+
+fn main() {
+    const inf = 1.0 / 0.0
+    print(`{test.is_close(inf, inf)} {test.is_close(inf, 1.7976931348623157e308, ulps: 10)} {test.is_close(inf, -inf, rel: 10.0)}`)
+}

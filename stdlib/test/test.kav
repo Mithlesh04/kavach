@@ -5,7 +5,8 @@
 // std.test (spec 14.7): `Sample`, for types that make their own values in
 // generated tests (spec 11.3), and `Gen`, the random choices they make
 // them from. `kavach test` seeds the choices, so a run can be repeated;
-// the numbers come from the runtime's `test_random`.
+// the numbers come from the runtime's `test_random`. Then the one rule of
+// close floats, and the assertions that use it.
 
 /// A type that makes its own values for generated tests: whenever
 /// `kavach test` needs a value of the type, it calls `sample`.
@@ -50,4 +51,153 @@ pub type Gen {
         }
         out
     }
+}
+
+// Close floats (spec 14.7): the one rule `near` (14.2), `assert_close`,
+// `assert_all_close` and `tensor.assert_close` share. Written once for
+// `T: Floating`, worked out in `T`, as `near` works out a `Float32`'s gap
+// in single precision.
+
+/// Why two floats, lists or tensors are not close: both values, their
+/// difference and what was allowed, as `assert_close` found them.
+pub type NotClose {
+    pub why: String
+}
+
+/// Whether `a` and `b` are close: `|a - b| <= max(abs, rel * max(|a|,
+/// |b|))`, or at most `ulps` steps apart. Without `rel` and `abs`, those
+/// of `near`: `1e-9` and `1e-12` for a `Float`, `1e-5` and `1e-6` for a
+/// `Float32`. `NaN` is close to nothing; an infinity only to itself.
+pub fn is_close<T: Floating>(a: T, b: T, rel: Float? = none, abs: Float? = none, ulps: Int = 0) -> Bool
+    require (rel ?? 0.0) >= 0.0 and (abs ?? 0.0) >= 0.0 and ulps >= 0
+    example is_close(1.0, 1.0 + 1e-12)
+    example not is_close(1.0, 1.001)
+    example is_close(1.0, 1.001, rel: 1e-2)
+    example not is_close(0.0, 1e-9, abs: 0.0)
+    example is_close(1.0, 1.0000000000000002, rel: 0.0, abs: 0.0, ulps: 1)
+{
+    why_not_close(a, b, rel, abs, ulps) == none
+}
+
+/// Fails unless `a` and `b` are close (`is_close`), naming both and
+/// their difference: `try test.assert_close(x, y)` in a test.
+pub fn assert_close<T: Floating>(a: T, b: T, rel: Float? = none, abs: Float? = none, ulps: Int = 0) ! NotClose
+    require (rel ?? 0.0) >= 0.0 and (abs ?? 0.0) >= 0.0 and ulps >= 0
+{
+    if let why = why_not_close(a, b, rel, abs, ulps) {
+        fail NotClose(why: why)
+    }
+}
+
+/// Fails unless `a` and `b` are as long and each item of `a` is close to
+/// `b`'s in the same place, naming the first that isn't and how many.
+pub fn assert_all_close<T: Floating>(a: [T], b: [T], rel: Float? = none, abs: Float? = none, ulps: Int = 0) ! NotClose
+    require (rel ?? 0.0) >= 0.0 and (abs ?? 0.0) >= 0.0 and ulps >= 0
+{
+    if a.len() != b.len() {
+        fail NotClose(why: `the lists are not close: {a.len()} items and {b.len()}`)
+    }
+    let first = ""
+    let count = 0
+    for i in 0..a.len() {
+        if let why = why_not_close(a[i], b[i], rel, abs, ulps) {
+            if count == 0 {
+                first = `at [{i}], {why}`
+            }
+            count += 1
+        }
+    }
+    if count > 0 {
+        fail NotClose(why: `{count} of {a.len()} items are not close; the first {first}`)
+    }
+}
+
+/// Why `a` and `b` aren't close, naming both and their difference, or
+/// `none` when they are.
+fn why_not_close<T: Floating>(a: T, b: T, rel: Float?, abs: Float?, ulps: Int) -> String?
+    require (rel ?? 0.0) >= 0.0 and (abs ?? 0.0) >= 0.0 and ulps >= 0
+    example why_not_close(2.0, 2.0, none, none, 0) == none
+    example why_not_close(1.0, 0.0 / 0.0, none, none, 0) == "1.0 and NaN are not close: NaN is close to nothing"
+{
+    const both = `{a} and {b} are not close`
+    if Float(a).is_nan() or Float(b).is_nan() {
+        return `{both}: NaN is close to nothing`
+    }
+    if a <= b and a >= b {
+        return none
+    }
+    if not Float(a).is_finite() or not Float(b).is_finite() {
+        return `{both}: an infinity is close only to itself`
+    }
+    const single = single_precision<T>()
+    const r = T(rel ?? if single { 1e-5 } else { 1e-9 })
+    const least = T(abs ?? if single { 1e-6 } else { 1e-12 })
+    const gap = size(a - b)
+    const allowed = bigger(least, r * bigger(size(a), size(b)))
+    if gap <= allowed or (ulps > 0 and within_steps(steps(a), steps(b), ulps)) {
+        return none
+    }
+    const by_steps = if ulps > 0 { `, nor within ulps: {ulps}` } else { "" }
+    `{both}: they differ by {gap}, more than the {allowed} allowed (rel: {r}, abs: {least}){by_steps}`
+}
+
+/// Whether `T` is `Float32`: it can't hold `2^24 + 1`.
+fn single_precision<T: Floating>() -> Bool
+    example single_precision<Float32>()
+    example not single_precision<Float>()
+{
+    Int(T(16_777_217)) != 16_777_217
+}
+
+/// `x`'s size, `|x|`.
+fn size<T: Floating>(x: T) -> T
+    example size(-2.5) == 2.5
+{
+    if x < T(0) { -x } else { x }
+}
+
+/// The larger of two sizes.
+fn bigger<T: Floating>(x: T, y: T) -> T
+    example bigger(1.0, 2.0) == 2.0
+{
+    if x < y { y } else { x }
+}
+
+/// Where finite `x` is among `T`'s floats, counted in steps from zero,
+/// negative below it; both zeros are step 0.
+fn steps<T: Floating>(x: T) -> Int
+    require Float(x).is_finite()
+    example steps(Float32(1.0)) == 0x3F80_0000
+    example steps(-Float32(1e-45)) == -1
+{
+    const f = Float(size(x))
+    const magnitude = f.bits() & UInt64(0x7FFF_FFFF_FFFF_FFFF)
+    let n = Int(magnitude)
+    if single_precision<T>() {
+        // A `Float32` held as a `Float`: a normal one has 29 more bits,
+        // all 0, and its exponent biased by 896 more; one below 2^-126 is
+        // a whole number of 2^-149s.
+        n = if f >= Float.from_bits(UInt64(897) << 52) {
+            Int(magnitude >> 29) - (896 << 23)
+        } else {
+            Int(f * Float.from_bits(UInt64(1172) << 52))
+        }
+    }
+    if x < T(0) { -n } else { n }
+}
+
+/// Whether steps `x` and `y` are at most `ulps` apart, with no overflow.
+/// Steps are never the smallest `Int`: a float has 63 bits besides its
+/// sign.
+fn within_steps(x: Int, y: Int, ulps: Int) -> Bool
+    require x > -9_223_372_036_854_775_807 - 1 and y > -9_223_372_036_854_775_807 - 1 and ulps >= 0
+    example within_steps(-1, 1, 2)
+    example not within_steps(-1, 1, 1)
+{
+    if (x >= 0) == (y >= 0) {
+        return (x - y).abs() <= ulps
+    }
+    // Of opposite signs: the steps from zero add up, and may not fit.
+    const (mx, my) = (x.abs(), y.abs())
+    mx <= ulps and my <= ulps - mx
 }

@@ -13,6 +13,7 @@
 
 use std.math
 use std.random as draw
+use std.test
 use std.tensor.shapes
 use std.tensor.ops
 use std.tensor.reduce
@@ -416,4 +417,30 @@ pub fn concatenate<T>(parts: [Tensor<T>], axis: Int = 0) -> Tensor<T> {
 /// The parts, all of one shape, along a new axis.
 pub fn stack<T>(parts: [Tensor<T>], axis: Int = 0) -> Tensor<T> {
     order.stack(parts, axis)
+}
+
+/// Fails unless `a` and `b` have one shape and each number of `a` is
+/// close to `b`'s in the same place (`test.is_close`, spec 14.7), naming
+/// the first that isn't, by its place, and how many aren't.
+pub fn assert_close<T: Floating>(a: Tensor<T>, b: Tensor<T>, rel: Float? = none, abs: Float? = none, ulps: Int = 0) ! NotClose
+    require (rel ?? 0.0) >= 0.0 and (abs ?? 0.0) >= 0.0 and ulps >= 0
+{
+    if a.shape != b.shape {
+        fail NotClose(why: `the tensors are not close: shapes {a.shape} and {b.shape}`)
+    }
+    const strides = shapes.strides(a.shape)
+    let first = ""
+    let count = 0
+    for i in 0..a.items.len() {
+        test.assert_close(a.items[i], b.items[i], rel: rel, abs: abs, ulps: ulps) catch e => {
+            if count == 0 {
+                const place = (0..a.shape.len()).map(d => i / strides[d] % a.shape[d])
+                first = `at {place}, {e.why}`
+            }
+            count += 1
+        }
+    }
+    if count > 0 {
+        fail NotClose(why: `{count} of {a.items.len()} numbers are not close; the first {first}`)
+    }
 }

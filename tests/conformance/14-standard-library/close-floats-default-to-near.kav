@@ -1,0 +1,13 @@
+// Rule: Without tolerances, `test.is_close` is `near`: one billionth of the larger or `1e-12` for a `Float`, one hundred-thousandth or `1e-6` for a `Float32`.
+// Spec: 14.7
+// expect output: true true false false
+// expect output: true true false false
+
+use std.test
+
+fn main() {
+    let a = 1000.0
+    const b: Float32 = 1.0
+    print(`{test.is_close(a, 1000.0000005)} {test.is_close(0.0, 1e-13)} {test.is_close(a, 1000.00001)} {test.is_close(0.0, 1e-11)}`)
+    print(`{test.is_close(b, Float32(1.000001))} {test.is_close(Float32(0.0), Float32(1e-7))} {test.is_close(b, Float32(1.0001))} {test.is_close(Float32(0.0), Float32(1e-5))}`)
+}

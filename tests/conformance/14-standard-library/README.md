@@ -315,6 +315,15 @@ The tests are listed in five files, by area:
 | 14.7 | [test-gen-pick-from-no-items-fails.kav](test-gen-pick-from-no-items-fails.kav) | `gen.pick(items)` needs at least one item; a `sample` that picks from an empty list fails the test run. | tests fail |
 | 14.7 | [test-gen-word-is-lowercase-letters.kav](test-gen-word-is-lowercase-letters.kav) | `gen.word()` gives a word of 1 to 8 lowercase letters; `gen.bool()` gives `true` or `false`; `gen.pick` gives one of its items. | tests pass |
 | 14.7, 2.8 | [test-sample-needs-its-sample-method.kav](test-sample-needs-its-sample-method.kav) | `Sample` is an interface with `fn sample(gen: Gen) -> Self`; a type that says it implements `Sample` must have that method. | compile error |
+| 14.7 | [close-floats-default-to-near.kav](close-floats-default-to-near.kav) | Without tolerances, `test.is_close` is `near`: one billionth of the larger or `1e-12` for a `Float`, one hundred-thousandth or `1e-6` for a `Float32`. | runs |
+| 14.7 | [close-floats-take-rel-and-abs.kav](close-floats-take-rel-and-abs.kav) | `a` and `b` are close when `\|a - b\| <= max(abs, rel * max(\|a\|, \|b\|))`; a tolerance not given keeps its default, and `abs: 0.0` checks by share alone. | runs |
+| 14.7 | [close-floats-count-steps.kav](close-floats-count-steps.kav) | With `ulps: n`, floats at most `n` steps apart are close, a step being one float of their type to the next; both zeros are one place. | runs |
+| 14.7 | [close-floats-nan-is-close-to-nothing.kav](close-floats-nan-is-close-to-nothing.kav) | `NaN` is close to nothing, not even to `NaN`, whatever the tolerances. | runs |
+| 14.7 | [close-floats-infinity-only-itself.kav](close-floats-infinity-only-itself.kav) | An infinity is close only to itself, whatever the tolerances: not to the largest float, one step away. | runs |
+| 14.7 | [close-floats-negative-tolerance-panics.kav](close-floats-negative-tolerance-panics.kav) | A `rel` or `abs` below 0, or a `ulps` below 0, breaks `test.is_close`'s contract: a panic. | panic |
+| 14.7 | [assert-close-names-both-values.kav](assert-close-names-both-values.kav) | `test.assert_close` fails with a `NotClose` that names both values, their difference and what was allowed. | runs |
+| 14.7 | [assert-all-close-names-the-first.kav](assert-all-close-names-the-first.kav) | `test.assert_all_close` fails unless the lists are as long and each item is close to the other's, naming the lengths, or how many items aren't close and the first. | runs |
+| 14.7, 11.8 | [assert-close-fails-a-test.kav](assert-close-fails-a-test.kav) | In a `test` block, `try test.assert_close(a, b)` fails the test when `a` and `b` are not close. | tests fail |
 | 14.8 | [regex-methods.kav](regex-methods.kav) | A Regex finds, captures, replaces and splits text. | runs |
 | 14.8 | [regex-is-linear-time.kav](regex-is-linear-time.kav) | regex.new matches in time that grows with the text only, whatever the pattern. | runs |
 | 14.8 | [lookaround-needs-advanced.kav](lookaround-needs-advanced.kav) | Lookaround and backreferences need regex.advanced. | runs |

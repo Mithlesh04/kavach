@@ -177,6 +177,7 @@ A comparison item by item gives a mask, a `Tensor<Bool>` of the broadcast shape.
 | `t[mask] = u` | Sets those numbers to `u`'s, in order; `u` is broadcast to one dimension of as many numbers as `mask` has `true`s |
 | `tensor.where(mask, a, b) -> Tensor<T>` | `a`'s number where `mask` is `true`, else `b`'s; all three broadcast to one shape; `a` and `b` are tensors or numbers |
 | `t.any(test)`, `t.all(test)`, `t.count(test)` | As for a list (14.2): whether any or every number passes `test`, or how many do |
+| `tensor.assert_close(a, b, rel:, abs:, ulps:) ! NotClose` | For `T: Floating`: fails unless `a` and `b` have one shape and each number of `a` is close to `b`'s in the same place, by the one rule of close floats (14.7). Its `NotClose` names the shapes, or how many numbers aren't close and the first by its place: `at [1, 2], 2.0 and 2.1 are not close: …` |
 
 ```kavach
 const t = tensor.of([3.0, -1.0, 4.0, -1.5])
@@ -194,6 +195,7 @@ u[u < 0.0] = 0.0                                  // u is [3.0, 0.0, 4.0, 0.0]
 - `a == b` and `a != b` compare whole tensors, as for every type (1.8): the same shape and the same numbers, giving one `Bool`. Equality item by item is the method `eq` (and `ne`), so the two never mix.
 - `Tensor<T>` has no order of its own (`Comparable`), so a list of tensors can't be sorted with `sort()`.
 - A `NaN` is equal to nothing and neither below nor above any number, as IEEE 754 says: `t.eq(t)` is `false` where `t` is `NaN`.
+- To compare computed tensors in a test, write `try tensor.assert_close(got, want)`, not `got == want`: rounding makes most computed numbers differ in their last bits (1.8).
 
 ## Reductions by axis
 

@@ -1,0 +1,13 @@
+// Rule: `a` and `b` are close when `|a - b| <= max(abs, rel * max(|a|, |b|))`; a tolerance not given keeps its default, and `abs: 0.0` checks by share alone.
+// Spec: 14.7
+// expect output: true false
+// expect output: true false
+// expect output: false
+
+use std.test
+
+fn main() {
+    print(`{test.is_close(100.0, 101.0, rel: 0.01)} {test.is_close(100.0, 101.5, rel: 0.01)}`)
+    print(`{test.is_close(0.0, 0.004, abs: 0.005)} {test.is_close(0.0, 0.006, abs: 0.005)}`)
+    print(test.is_close(0.0, 1e-13, abs: 0.0))
+}

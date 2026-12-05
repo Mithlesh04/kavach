@@ -1,0 +1,10 @@
+// Rule: `NaN` is close to nothing, not even to `NaN`, whatever the tolerances.
+// Spec: 14.7
+// expect output: false false false
+
+use std.test
+
+fn main() {
+    const nan = 0.0 / 0.0
+    print(`{test.is_close(nan, nan)} {test.is_close(nan, 1.0, abs: 1e300)} {test.is_close(Float32(nan), Float32(nan), ulps: 1000)}`)
+}

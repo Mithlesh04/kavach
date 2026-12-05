@@ -1,0 +1,9 @@
+// Rule: A `rel` or `abs` below 0, or a `ulps` below 0, breaks `test.is_close`'s contract: a panic.
+// Spec: 14.7
+// expect panic: contract failed
+
+use std.test
+
+fn main() {
+    print(test.is_close(1.0, 1.0, rel: -0.1))
+}

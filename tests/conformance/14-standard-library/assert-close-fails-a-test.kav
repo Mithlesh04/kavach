@@ -1,0 +1,10 @@
+// Rule: In a `test` block, `try test.assert_close(a, b)` fails the test when `a` and `b` are not close.
+// Spec: 14.7, 11.8
+// expect test fail
+
+use std.test
+
+test "a sum of tenths" {
+    try test.assert_close(0.1 + 0.2, 0.3)
+    try test.assert_close(0.1 + 0.2, 0.31)
+}
