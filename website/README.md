@@ -101,6 +101,8 @@ npm run check      # BEFORE finishing any change: types + lint + static build
   `lib/sample-kinds.mjs`.
 - Never type an `.expect`: run `node scripts/check-samples.mjs --write`, which
   writes the missing ones from real runs, then read them before committing.
+  Paths after the flags check only the samples under `content/samples/` that
+  start with them (`--write frozen/ bytes/write`), in a folder of their own.
 - A lesson (`LessonDoc`) is one scroll: body, "Try it yourself", the page's
   smart things (automatic), "Go deeper", a quiz. Show samples with `<Ex>`
   from `content/lessons/parts.tsx`.

@@ -10,6 +10,11 @@
 //
 // Without a kavach binary (e.g. on a plain web host) it warns and skips,
 // so the guard runs where the compiler lives: dev machines and CI.
+//
+// Words after the flags check only the samples whose path under
+// content/samples/ starts with one of them (`frozen/`, `bytes/write`), in
+// a folder of their own, so several such checks can run at once:
+//   node scripts/check-samples.mjs --write frozen/ bytes/write
 
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -19,7 +24,9 @@ import { inputOf, kindOf, shownName } from "../lib/sample-kinds.mjs";
 
 const root = process.cwd();
 const samplesDir = path.join(root, "content", "samples");
-const runsDir = path.join(root, "..", ".kavach", "sample-runs");
+const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const runsDir = path.join(root, "..", ".kavach", "sample-runs", only.length ? `only-${process.pid}` : "all");
+const chosen = (rel) => !only.length || only.some((o) => rel.startsWith(o));
 
 /** Sample files and project folders (a project's own files are not samples). */
 function* samples(dir) {
@@ -173,6 +180,7 @@ let failed = 0;
 let checked = 0;
 fs.rmSync(runsDir, { recursive: true, force: true });
 for (const sample of fs.existsSync(samplesDir) ? samples(samplesDir) : []) {
+  if (!chosen(path.relative(samplesDir, sample).split(path.sep).join("/"))) continue;
   checked++;
   const rel = path.relative(root, sample);
   const kind = kindOf(path.basename(sample));
@@ -230,7 +238,7 @@ fs.rmSync(runsDir, { recursive: true, force: true });
 // The mistakes benchmark's table is shown on the site as it is, so each
 // row's step and message must still be what `kavach check` gives first.
 const mistakes = path.join(root, "..", "benchmarks", "mistakes");
-const rows = fs
+const rows = only.length ? [] : fs
   .readFileSync(path.join(mistakes, "README.md"), "utf8")
   .split(/\r?\n/)
   .map((l) => l.match(/^\| \[.*\]\(cases\/([^)]+)\) \| ([^|]+) \| (.*) \|$/))
