@@ -167,7 +167,11 @@ pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), 
             .args(WINDOWS_LIBS);
         cmd.args(libs.iter().map(|l| format!("{l}.lib")));
     } else {
-        cmd.arg(object).args(&c_objects).arg(&lib).arg("-o").arg(out);
+        cmd.arg(object)
+            .args(&c_objects)
+            .arg(&lib)
+            .arg("-o")
+            .arg(out);
         cmd.args(libs.iter().map(|l| format!("-l{l}")));
         if cfg!(target_os = "linux") {
             // Drops the runtime code the program never calls, and the

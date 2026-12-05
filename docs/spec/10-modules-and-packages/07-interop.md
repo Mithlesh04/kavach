@@ -269,7 +269,7 @@ extern c "sqlite" {
     fn sqlite3_libversion_number() -> Int32
 }
 
-pub fn version() -> Int32 {
+pub(out) fn version() -> Int32 {
     unsafe { sqlite3_libversion_number() }       // 3047000 for SQLite 3.47.0
 }
 ```

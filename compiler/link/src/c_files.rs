@@ -114,7 +114,8 @@ impl Compiler {
         let partial = dir.join(format!("partial-{}-{name}", std::process::id()));
         let mut cmd = (self.run)();
         if self.msvc {
-            cmd.args(MSVC_FLAGS).arg(format!("/Fo{}", partial.display()));
+            cmd.args(MSVC_FLAGS)
+                .arg(format!("/Fo{}", partial.display()));
             cmd.args(defines.iter().map(|d| format!("/D{d}")));
         } else {
             cmd.args(CC_FLAGS).arg("-o").arg(&partial);
@@ -188,7 +189,11 @@ fn find() -> Result<Compiler, String> {
     let named = from_env.map(|c| c.split_whitespace().map(String::from).collect());
     let tries: Vec<Vec<String>> = named
         .into_iter()
-        .chain([vec!["cc".into()], vec!["clang".into()], vec!["zig".into(), "cc".into()]])
+        .chain([
+            vec!["cc".into()],
+            vec!["clang".into()],
+            vec!["zig".into(), "cc".into()],
+        ])
         .collect();
     let mut tried = Vec::new();
     for words in tries {
@@ -200,7 +205,10 @@ fn find() -> Result<Compiler, String> {
         let version = run().arg("--version").output();
         tried.push(format!("`{}`", run().get_program().to_string_lossy()));
         if let Some(v) = version.ok().filter(|v| v.status.success()) {
-            let first = String::from_utf8_lossy(&v.stdout).lines().next().map(String::from);
+            let first = String::from_utf8_lossy(&v.stdout)
+                .lines()
+                .next()
+                .map(String::from);
             let id = format!("{:?} {}", run(), first.unwrap_or_default());
             return Ok(Compiler {
                 run: Box::new(run),

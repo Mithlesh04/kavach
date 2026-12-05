@@ -33,7 +33,7 @@ const ADDER_LIB: &str = "extern c \"adder\" {
     fn add_step(a: Int32) -> Int32
 }
 
-pub fn answer(a: Int32) -> Int32 {
+pub(out) fn answer(a: Int32) -> Int32 {
     unsafe { add_step(a) }
 }
 ";
