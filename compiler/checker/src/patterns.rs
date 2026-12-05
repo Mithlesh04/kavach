@@ -18,7 +18,7 @@ impl Checker<'_> {
             PatternKind::Wildcard => {}
             PatternKind::Binding(id) => {
                 if let Some(&def) = self.decl.get(&id.span.start) {
-                    let ty = self.bound(ty.clone());
+                    let ty = self.frozen_bound(ty.clone());
                     self.locals.insert(def, ty);
                 }
             }

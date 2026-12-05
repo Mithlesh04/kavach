@@ -56,7 +56,7 @@ impl Checker<'_> {
         }
     }
 
-    /// Runs `bind` with the names it binds frozen as parts (`bound`) when
+    /// Runs `bind` with the names it binds frozen as parts (`frozen_bound`) when
     /// `deep`: a pattern taking apart a value frozen all the way down.
     pub(crate) fn with_frozen_parts(&mut self, deep: bool, bind: impl FnOnce(&mut Self)) {
         let outer = std::mem::replace(&mut self.frozen.parts, deep);
@@ -65,7 +65,7 @@ impl Checker<'_> {
     }
 
     /// The type a pattern's name gets for a part of type `t`.
-    pub(crate) fn bound(&self, t: Ty) -> Ty {
+    pub(crate) fn frozen_bound(&self, t: Ty) -> Ty {
         match self.frozen.parts {
             true => self.frozen_part(t),
             false => t,

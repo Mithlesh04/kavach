@@ -8,7 +8,7 @@ use std.json
 fn main() {
     const s = session.open("asha")
     const forged = json.decode<session.SessionKey>(`\{"n": 1}`) catch _ => return     // error: `n` is private
-    let opened = s.unfreeze(key: forged)
+    let opened = s.unfreeze(key: forged) catch _ => return
     opened.roles.push("admin")
     print(opened.roles)
 }
