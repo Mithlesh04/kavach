@@ -2,7 +2,7 @@
 // Spec: 14.32
 // expect output: Function abs(x: N) -> N BuiltIn
 // expect output: Function gcd(a: Int, b: Int) -> Int Declared
-// expect output: Function round(x: F, places: Int) -> F BuiltIn
+// expect output: Function round(x: F, places: Int, even: Bool) -> F BuiltIn
 // expect output: Function sin(x: F) -> F BuiltIn
 // expect output: Function remove(path: String) -> Nothing BuiltIn
 // expect output: Function decode(text: String, url: Bool) -> Bytes BuiltIn
