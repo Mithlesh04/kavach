@@ -1,0 +1,22 @@
+// Rule: A field set to `null` is not missing: `json.decode` refuses it in a field that isn't optional, even one with a default.
+// Spec: 2.12
+// Checks: misuse
+// expect output: problem at tone
+// expect output: plain
+
+use std.json
+
+type Reply {
+    tone: String = "plain"
+}
+
+fn main() {
+    match json.decode<Reply>(`\{"tone": null}`) {
+        ok(r) => print(`decoded {r.tone}`),
+        err(e) => match e {
+            JsonError.Invalid(problems) => print(`problem at {problems[0].path}`),
+            _ => print(`other: {e}`),
+        },
+    }
+    print((json.decode<Reply>(`\{}`) catch _ => Reply(tone: "?")).tone)
+}

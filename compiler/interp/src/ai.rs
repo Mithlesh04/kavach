@@ -356,6 +356,10 @@ impl<'a> ai::Side for Asking<'_, 'a> {
     fn fits(&mut self, answer: &Tree) -> Option<Value<'a>> {
         self.i.decode(answer, &self.t, "").ok()
     }
+
+    fn testing(&self) -> bool {
+        self.i.no_changes
+    }
 }
 
 mod count;

@@ -200,6 +200,21 @@ fn the_key_goes_where_the_provider_says_and_the_answer_is_read() {
 }
 
 #[test]
+fn a_field_set_to_null_in_an_answer_is_missing() {
+    let body = r#"{"approve":1,"note":null,"items":[{"why":null,"n":2},null]}"#;
+    let reply = format!(
+        "HTTP/1.1 200 OK\r\nconnection: close\r\ncontent-length: {}\r\n\r\n{body}",
+        body.len()
+    );
+    let (url, server) = fake_server(vec![reply.leak()]);
+    let asked = ask_fake(&mut fake(&url), 0);
+    server.join().unwrap();
+    // Fields only: a `null` item of a list stays.
+    let read = r#"{"approve":1,"items":[{"n":2},null]}"#;
+    assert_eq!(asked.result.map(|t| json::write(&t, 0)), Ok(read.into()));
+}
+
+#[test]
 fn a_rate_limited_call_waits_as_the_provider_asks_then_goes_again() {
     let (url, server) = fake_server(vec![BUSY, OK]);
     let mut f = fake(&url);

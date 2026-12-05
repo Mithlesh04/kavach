@@ -98,7 +98,13 @@ pub fn run(program: &str, url: &str, key_variable: &str, native: bool) -> String
 /// `run` with each of `keys` set; with the audit log `audit.log` beside
 /// the program, if it wrote one.
 pub fn run_with(program: &str, url: &str, keys: &[(&str, &str)], native: bool) -> (String, String) {
-    run_in(program, url, keys, &[], native)
+    run_in("run", program, url, keys, &[], native)
+}
+
+/// `kavach test` of `program`, with the fake server's address in
+/// `KAVACH_AI_URL` and each of `keys` set: its report.
+pub fn test_with(program: &str, url: &str, keys: &[(&str, &str)]) -> String {
+    run_in("test", program, url, keys, &[], false).0
 }
 
 /// `run_with` with each of `forced` given as `--env NAME=value`, which
@@ -109,10 +115,11 @@ pub fn run_forced(
     forced: &[(&str, &str)],
     native: bool,
 ) -> (String, String) {
-    run_in(program, url, &[], forced, native)
+    run_in("run", program, url, &[], forced, native)
 }
 
 fn run_in(
+    command: &str,
     program: &str,
     url: &str,
     keys: &[(&str, &str)],
@@ -128,7 +135,7 @@ fn run_in(
     let file = dir.join("ask.kav");
     std::fs::write(&file, program).unwrap();
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
-    cmd.arg("run");
+    cmd.arg(command);
     if native {
         cmd.arg("--native").env("KAVACH_CHECK_LEAKS", "1");
     }

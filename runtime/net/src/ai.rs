@@ -44,6 +44,8 @@ pub struct Request {
     pub retries: usize,
     /// Where the calls go; `None`: the provider's own, or `KAVACH_AI_URL`.
     pub api_url: Option<String>,
+    /// Under `kavach test`: `KAVACH_AI_URL` moves an `api_url` too.
+    pub testing: bool,
     /// The variable holding the key; `None`: the provider's own.
     pub api_key_env: Option<String>,
     /// The provider's type, for its gate.
@@ -72,6 +74,7 @@ impl Request {
                 .and_then(|n| usize::try_from(n).ok())
                 .unwrap_or(4),
             api_url: text("api_url"),
+            testing: false,
             api_key_env: text("api_key_env"),
             provider: text("provider").unwrap_or_else(|| "Anthropic".into()),
             price: wire::field(settings, "price").and_then(Price::read),
@@ -102,6 +105,10 @@ pub trait Side {
     fn wait_until(&mut self, until: Instant) -> Result<(), Self::Stop>;
     /// `answer` as a `T`, when it fits.
     fn fits(&mut self, answer: &Tree) -> Option<Self::Value>;
+    /// Whether the program runs under `kavach test` (spec 8.4).
+    fn testing(&self) -> bool {
+        false
+    }
 }
 
 /// What an `ask` gave: its value or error, the tokens every try took,
@@ -214,7 +221,12 @@ fn ask_once<S: Side>(
     schema: &Tree,
     wrapped: bool,
 ) -> Result<Asked<S::Value>, S::Stop> {
-    let reqs: Vec<Request> = models.iter().map(Request::new).collect();
+    let reqs: Vec<Request> = (models.iter())
+        .map(|m| Request {
+            testing: side.testing(),
+            ..Request::new(m)
+        })
+        .collect();
     let mut asked = Asked {
         result: Err(Failure::Failed(
             0,
@@ -274,15 +286,34 @@ fn ask_once<S: Side>(
             true => wire::field(&tree, "value").cloned().unwrap_or(Tree::Null),
             false => tree,
         };
-        if let Some(v) = side.fits(&tree) {
+        // A field set to `null` is missing, as models held to a schema
+        // write one left out (spec 8.4); not so in `json.decode`.
+        let read = without_nulls(&tree);
+        if let Some(v) = side.fits(&read) {
             asked.result = Ok(v);
-            asked.answer = tree;
+            asked.answer = read;
             return Ok(asked);
         }
         last = json::write(&tree, 0);
     }
     asked.result = Err(Failure::InvalidOutput(last));
     Ok(asked)
+}
+
+/// `t` without the fields set to `null`, in every object in it. An
+/// answer's objects are all records, as `ask` refuses maps (spec 8.4).
+#[cfg(feature = "sockets")]
+fn without_nulls(t: &Tree) -> Tree {
+    match t {
+        Tree::Object(fs) => Tree::Object(
+            (fs.iter())
+                .filter(|(_, v)| !matches!(v, Tree::Null))
+                .map(|(k, v)| (k.clone(), without_nulls(v)))
+                .collect(),
+        ),
+        Tree::Array(xs) => Tree::Array(xs.iter().map(without_nulls).collect()),
+        other => other.clone(),
+    }
 }
 
 /// Where each model of an `ask` stands, from one attempt to the next:

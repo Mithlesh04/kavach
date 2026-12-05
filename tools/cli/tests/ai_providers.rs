@@ -9,7 +9,7 @@
 
 mod ai_fake;
 
-use ai_fake::{MODES, answer, error, fake_server, run, run_with};
+use ai_fake::{MODES, answer, error, fake_server, run, run_with, test_with};
 use std::net::TcpListener;
 use std::time::{Duration, Instant};
 
@@ -337,4 +337,47 @@ fn a_limit_refuses_the_call_before_any_model() {
         );
         assert!(server.join().unwrap().is_empty(), "native: {native}");
     }
+}
+
+/// A model with its own address, `NOWHERE`: asked by `main` and by a
+/// `test` block.
+const OWN_ADDRESS: &str = r#"type Yes {
+    ok: Bool
+}
+
+const OWN = Model(name: "claude-haiku-5-5", retries: 0, api_url: "NOWHERE")
+
+fn main() {
+    const y = ask<Yes>("Fine?", model: OWN) catch e => {
+        print(`failed: {e}`)
+        return
+    }
+    print(y.ok)
+}
+
+test "the model goes to the fake server" uses Ai {
+    assert (try ask<Yes>("Fine?", model: OWN)).ok
+}
+"#;
+
+#[test]
+fn kavach_ai_url_moves_a_model_with_its_own_address_only_under_kavach_test() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let nowhere = format!("http://{}", listener.local_addr().unwrap());
+    drop(listener);
+    let program = OWN_ADDRESS.replace("NOWHERE", &nowhere);
+    let key = [("ANTHROPIC_API_KEY", "sk-fake")];
+    for native in MODES {
+        let (url, server) = fake_server(Vec::new());
+        let (out, _) = run_with(&program, &url, &key, native);
+        assert!(out.starts_with("failed: Network("), "native: {native}: {out}");
+        assert!(server.join().unwrap().is_empty(), "native: {native}");
+    }
+    let (url, server) = fake_server(vec![answer(r#"{"ok":true}"#, "end_turn")]);
+    let out = test_with(&program, &url, &key);
+    assert!(
+        out.contains("✓ test \"the model goes to the fake server\""),
+        "{out}"
+    );
+    assert_eq!(server.join().unwrap().len(), 1);
 }

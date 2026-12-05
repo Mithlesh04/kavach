@@ -35,6 +35,7 @@ The tests are listed in three files, by section:
 | 2.12 | [json-decode-fields-refuses-a-name-given-twice.kav](json-decode-fields-refuses-a-name-given-twice.kav) | A name given twice to `json.decode_fields` is a problem at that name, and nothing more is read. | runs |
 | 2.12 | [json-decode-fields-of-lists-of-different-lengths-panics.kav](json-decode-fields-of-lists-of-different-lengths-panics.kav) | `json.decode_fields` takes as many values as names: lists of different lengths are a panic. | panic |
 | 2.12 | [json-decode-fills-defaults-beside-a-float32.kav](json-decode-fills-defaults-beside-a-float32.kav) | Decoding fills in a record's defaults whatever its other fields' types, a `Float32` field among them. | runs |
+| 2.12 | [json-decode-refuses-null-in-a-field-with-a-default.kav](json-decode-refuses-null-in-a-field-with-a-default.kav) | A field set to `null` is not missing: `json.decode` refuses it in a field that isn't optional, even one with a default (only `ask` reads it as missing, 8.4). | runs |
 | 2.2 | [push-needs-a-var.kav](push-needs-a-var.kav) | Methods that change a collection (`push`, `remove`) need a `let`. | compile error |
 | 2.2 | [lists-hold-any-text.kav](lists-hold-any-text.kav) | A list of text gives back every item as it was put in, short or long, ASCII or not, and copies of the list are independent. | runs |
 | 2.2 | [capacity-holds-at-most-n.kav](capacity-holds-at-most-n.kav) | `List.capacity(n)`, `Map.capacity(n)` and `Set.capacity(n)` hold at most `n` entries; `is_full()`; first entries; below 0 counts as 0. | runs |

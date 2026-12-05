@@ -85,7 +85,10 @@ pub fn count<S: Side>(
     model: &Tree,
     prompt: &str,
 ) -> Result<Result<Counted, Failure>, S::Stop> {
-    let req = Request::new(model);
+    let req = Request {
+        testing: side.testing(),
+        ..Request::new(model)
+    };
     let out = translate(side, input("count_request", prompt))?;
     if matches!(parse(&out), Tree::Null) {
         return estimate(side, &req, prompt);
