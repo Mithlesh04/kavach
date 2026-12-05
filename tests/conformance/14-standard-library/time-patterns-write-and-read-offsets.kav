@@ -2,8 +2,8 @@
 // Spec: 14.4
 // expect output: Wed, 4 Nov 2026 14:35:30 +0530
 // expect output: Wed, 4 Nov 2026 10:05:30 +0100
-// expect output: 1970-01-01 00:00 +00:00
-// expect output: 1874-12-01 00:00 +05:21:10
+// expect output: 1970-01-01 00:00:00 +00:00
+// expect output: 1874-12-01 00:00:00 +05:21:10
 // expect output: 1793783130000
 // expect output: 1793783100000
 // expect output: true
@@ -14,7 +14,7 @@ use std.time
 
 fn main() ! Error {
     const mail = "ddd, D MMM YYYY HH:mm:ss ZZ"
-    const plain = "YYYY-MM-DD HH:mm Z"
+    const plain = "YYYY-MM-DD HH:mm:ss Z"
     const india = try time.zone("Asia/Kolkata")
     const berlin = try time.zone("Europe/Berlin")
     print(india.format(1_793_783_130_000, mail))

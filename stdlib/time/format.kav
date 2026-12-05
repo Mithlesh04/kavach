@@ -388,13 +388,8 @@ fn read(text: String, pattern: String, kind: String) -> DateTime?
             }
             at += 2
         } else if token == "Z" or token == "ZZ" {
-            // With seconds when two more digits are there, as `M` takes a
-            // second digit.
-            const compact = token == "ZZ"
-            const long = if compact { 7 } else { 9 }
-            const short = if compact { 5 } else { 6 }
-            const size = if digits.pattern_offset(rest[:long], compact) != none { long } else { short }
-            offset = digits.pattern_offset(rest[:size], compact) ?? return none
+            const size = offset_at(rest, token == "ZZ") ?? return none
+            offset = digits.pattern_offset(rest[:size], token == "ZZ") ?? return none
             at += size
         } else {
             const size = digits_at(rest, token) ?? return none
@@ -432,10 +427,24 @@ fn read(text: String, pattern: String, kind: String) -> DateTime?
         return none
     }
     const dt = DateTime(date: date, time: Time(hour: hour, minute: minute, second: second, ms: ms))
-    if kind == "moment" {
-        return time.utc(dt.utc_ms() - offset * 1_000)
+    if kind == "moment" { time.utc(dt.utc_ms() - offset * 1_000) } else { dt }
+}
+
+/// How many characters the offset at the start of `rest` takes, if one is
+/// there: as `Z` writes it, or as `ZZ` does when `compact`, with seconds
+/// when two more digits are there, as `M` takes a second digit.
+fn offset_at(rest: String, compact: Bool) -> Int?
+    example offset_at("+05:30 x", false) == 6
+    example offset_at("+05:21:10", false) == 9
+    example offset_at("+0530", true) == 5
+    example offset_at("+05:30", true) == none
+{
+    const long = if compact { 7 } else { 9 }
+    const short = if compact { 5 } else { 6 }
+    if digits.pattern_offset(rest[:long], compact) != none {
+        return rest[:long].len()
     }
-    dt
+    if digits.pattern_offset(rest[:short], compact) != none { short } else { none }
 }
 
 /// How many digits the number field `token` takes at the start of
