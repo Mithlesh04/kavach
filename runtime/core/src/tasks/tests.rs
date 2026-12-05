@@ -344,7 +344,9 @@ fn a_call_on_the_pool_lets_other_tasks_run() {
         send.send(7).unwrap();
     });
     let got = s
-        .off_worker(0, move || receive.recv_timeout(Duration::from_secs(10)).ok())
+        .off_worker(0, move || {
+            receive.recv_timeout(Duration::from_secs(10)).ok()
+        })
         .unwrap();
     note(&log, &format!("main got {got:?}"));
     s.wait_for(0, b).unwrap();
