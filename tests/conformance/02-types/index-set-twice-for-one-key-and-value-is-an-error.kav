@@ -5,8 +5,8 @@
 type Row: IndexSet<Int, Float>, IndexSet<Int, Float> {     // error: implements `IndexSet` twice
     cells: [Float]
 
-    fn index_set(self, key: Int, value: Float) -> Row { self }
-    fn index_set(self, key: Int, value: Float) -> Row { self }
+    fn index_set(self, _key: Int, _value: Float) -> Row { self }
+    fn index_set(self, _key: Int, _value: Float) -> Row { self }
 }
 
 fn main() {

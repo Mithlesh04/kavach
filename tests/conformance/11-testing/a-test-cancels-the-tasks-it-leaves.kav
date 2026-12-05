@@ -5,7 +5,7 @@
 use std.http
 use std.net
 
-fn hello(r: Request) -> Response {
+fn hello(_r: Request) -> Response {
     http.text(200, "hi")
 }
 

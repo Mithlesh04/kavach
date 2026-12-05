@@ -14,7 +14,7 @@ fn valid<T>(text: String) -> Bool {
     true
 }
 
-fn wrap<T>(f: fn(T) -> String) -> fn(String) -> Bool {
+fn wrap<T>(_f: fn(T) -> String) -> fn(String) -> Bool {
     text => valid<T>(text)
 }
 
