@@ -104,7 +104,9 @@ impl<'a> Interp<'a> {
         let prim = self.fixed_number(item, span)?;
         let given = |name: &str, i: usize| {
             let by_name = args.iter().find(|(n, _)| *n == Some(name));
-            by_name.or_else(|| args.get(i).filter(|(n, _)| n.is_none())).map(|(_, v)| v)
+            by_name
+                .or_else(|| args.get(i).filter(|(n, _)| n.is_none()))
+                .map(|(_, v)| v)
         };
         let at = match given("at", 0) {
             Some(Value::Int(n, _)) => *n,
@@ -115,7 +117,9 @@ impl<'a> Interp<'a> {
         if let Some(v) = given("n", 1) {
             push_number(&mut piece, prim, v, big);
         }
-        let end = usize::try_from(at).ok().and_then(|a| a.checked_add(piece.len()));
+        let end = usize::try_from(at)
+            .ok()
+            .and_then(|a| a.checked_add(piece.len()));
         match end.filter(|e| *e <= b.len()) {
             Some(end) => Rc::make_mut(&mut b)[end - piece.len()..end].copy_from_slice(&piece),
             None => {

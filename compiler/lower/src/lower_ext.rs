@@ -10,7 +10,7 @@ use crate::lower::{Lowered, Lowerer, Owner};
 use crate::types::prim_type;
 use kavach_ast::{self as ast, TypeKind};
 use kavach_checker::Ty;
-use kavach_kir::ir::{self, ExprKind as K, Type};
+use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
 use kavach_resolver::DefKind;
 use std::collections::HashMap;
 
@@ -40,6 +40,7 @@ impl<'a> Lowerer<'a> {
                 self.adt_instance(*def, args, span)
             }
             Owner::Builtin(name) if name == "String" => Ok(self.str_type()),
+            Owner::Builtin(name) if name == "Bytes" => Ok(self.shapes.intern(Shape::Bytes)),
             Owner::Builtin(name) => kavach_checker::Prim::from_name(name)
                 .and_then(prim_type)
                 .ok_or_else(|| self.unsupported(format!("methods on `{name}`"), span)),

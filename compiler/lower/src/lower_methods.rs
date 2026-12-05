@@ -147,6 +147,7 @@ impl<'a> Lowerer<'a> {
         ) {
             (Some(def), _, _) => Some(Owner::Adt(def)),
             (None, Some(Shape::Str), _) => Some(Owner::Builtin("String".into())),
+            (None, Some(Shape::Bytes), _) => Some(Owner::Builtin("Bytes".into())),
             (None, None, t) if t != Type::Unit => {
                 Some(Owner::Builtin(crate::lower_calls::scalar_name(t).into()))
             }

@@ -484,6 +484,7 @@ pub(crate) fn type_name(v: &Value<'_>) -> Option<&'static str> {
         Value::Decimal(_) => "Decimal",
         Value::Bool(_) => "Bool",
         Value::Char(_) => "Char",
+        Value::Bytes(_) => "Bytes",
         // Methods added with `extend<T> [T]` and the like (spec 2.5).
         Value::List(items) if items.ring => "Ring",
         Value::List(_) => "List",
