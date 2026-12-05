@@ -113,6 +113,13 @@ mod tests {
     }
 
     #[test]
+    fn a_missing_sound_file_is_bad_sound_before_the_missing_device() {
+        let src = "use std.audio\n\nfn main() uses Audio, Fs.read {\n    const v = audio.stream(\"no-such-music.ogg\") catch e => {\n        print(`{e}`.starts_with(\"BadSound\"))\n        return\n    }\n    v.stop()\n}\n";
+        let (out, err, code) = ran(src);
+        assert_eq!((out.as_str(), code), ("true\n", 0), "{err}");
+    }
+
+    #[test]
     fn ai_count_counts_nothing_as_a_dry_run_does() {
         let src = "use std.ai\n\nfn main() ! Error {\n    print(try ai.count(\"Refund?\"))\n}\n";
         // With sockets, only a dry run counts nothing.

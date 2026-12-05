@@ -79,7 +79,25 @@ impl<'a> Interp<'a> {
         args: &crate::calls::Args<'a>,
         span: Span,
     ) -> Option<crate::value::Eval<'a>> {
-        Some(match left_out(module, name, args)? {
+        let answer = left_out(module, name, args)?;
+        // A sound file that can't be read is `BadSound` before the
+        // missing device is `Unavailable`, as in `kavach run`.
+        if (module, name) == ("audio", "stream_id") {
+            let path = match args.first() {
+                Some((_, crate::value::Value::Str(s))) => s.to_string(),
+                _ => String::new(),
+            };
+            let why = self.sound_file_refused(&path).or_else(|| {
+                let e = std::fs::File::open(&path).err()?;
+                Some(format!("{path} can't be read: {e}"))
+            });
+            if let Some(why) = why {
+                let reason = ("reason", self.str_value(&why));
+                let bad = self.builtin_variant("AudioError", "BadSound", vec![reason]);
+                return Some(Err(Flow::Fail(bad)));
+            }
+        }
+        Some(match answer {
             Answer::Unavailable(error, thing) => {
                 let why =
                     format!("the playground has no {thing}: run this program with kavach run");
@@ -95,6 +113,18 @@ impl<'a> Interp<'a> {
             ))),
             Answer::Stop(what) => Err(self.panic(refusal(&format!("use {what}")), span)),
         })
+    }
+
+    /// Why `audio.stream` may not read the file at `path` (spec 14.27),
+    /// before it is opened: `None` when it may.
+    pub(crate) fn sound_file_refused(&self, path: &str) -> Option<String> {
+        if self.faking("Fs") {
+            Some("files are fake under `kavach test` (11.5)".to_string())
+        } else if !kavach_runtime_core::fs_scope::inside(&self.fs_scopes, path) {
+            Some(format!("{path} is outside the folders this code may read"))
+        } else {
+            None
+        }
     }
 
     /// A task, `spawn`, `parallel_map` or `on threads`, where there are

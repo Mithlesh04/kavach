@@ -111,14 +111,9 @@ impl<'a> Interp<'a> {
                 let s = floats(1);
                 let part = |k: usize| s.get(k).copied().unwrap_or(0.0);
                 let looped = matches!(args.get(2), Some(Value::Bool(true)));
-                let made = if self.faking("Fs") {
-                    Err(Ok("files are fake under `kavach test` (11.5)".to_string()))
-                } else if !kavach_runtime_core::fs_scope::inside(&self.fs_scopes, &path) {
-                    Err(Ok(format!(
-                        "{path} is outside the folders this code may read"
-                    )))
-                } else {
-                    audio::stream(&path, part(0), part(1), looped)
+                let made = match self.sound_file_refused(&path) {
+                    Some(why) => Err(Ok(why)),
+                    None => audio::stream(&path, part(0), part(1), looped),
                 };
                 return match made {
                     Ok(v) => number(Ok(v), self, "Unavailable"),
