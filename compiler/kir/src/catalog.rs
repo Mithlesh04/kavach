@@ -135,9 +135,15 @@ mod tests {
             assert_eq!(op(recv, name), Some(o), "{recv}.{name}");
         }
         let family = |r: &str| BUILTINS.iter().filter(|b| b.recv == r).count();
-        assert_eq!(family("Task") + family("Sender") + family("Receiver"), want.len());
+        assert_eq!(
+            family("Task") + family("Sender") + family("Receiver"),
+            want.len()
+        );
         // `wait` can fail with the task's error.
         let wait = builtin("Task", "wait").expect("in the catalog");
-        assert!(matches!(wait.ret, Tpl::Fails(Tpl::Arg(0), Tpl::Named("Error", []))));
+        assert!(matches!(
+            wait.ret,
+            Tpl::Fails(Tpl::Arg(0), Tpl::Named("Error", []))
+        ));
     }
 }
