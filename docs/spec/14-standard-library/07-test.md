@@ -43,7 +43,7 @@ And never otherwise:
 | Tolerance | Default for `Float` | Default for `Float32` | Means |
 |---|---|---|---|
 | `rel: Float?` | `1e-9` | `1e-5` | A share of the larger size: about 7 digits of `Float`'s 16 may differ, and 2 of `Float32`'s 7 |
-| `abs: Float?` | `1e-12` | `1e-6` | A gap allowed whatever the sizes, for results near 0: `math.sin(math.pi)` is `1.2e-16`, not 0, and no share of 0 allows it |
+| `abs: Float?` | `1e-12` | `1e-6` | A gap allowed whatever the sizes, for results near 0: `math.sin(math.pi)` is about `1.2e-16`, not 0, and no share of 0 allows it |
 | `ulps: Int` | `0` (off) | `0` (off) | Steps apart, for code that promises a bound in units in the last place (14.5) |
 
 - The defaults are `near`'s, so `x.near(y)` and `test.is_close(x, y)` always agree. Giving one tolerance leaves the others at their defaults; `abs: 0.0` checks by share alone.
@@ -61,14 +61,14 @@ And never otherwise:
 ```kavach
 use std.test
 
-test "a third, three times" {
+test "a tenth, three times" {
     try test.assert_close(Float32(0.1) * Float32(3.0), Float32(0.3))
     try test.assert_all_close([1.0, 2.0, 3.0], [1.0, 2.1, 3.0])
 }
 ```
 
 ```
-✗ test "a third, three times"
+✗ test "a tenth, three times"
     failed with error NotClose(why: "1 of 3 items are not close; the first at [1], 2.0 and 2.1 are not close: they differ by 0.10000000000000009, more than the 2.1e-9 allowed (rel: 1e-9, abs: 1e-12)")
 ```
 
