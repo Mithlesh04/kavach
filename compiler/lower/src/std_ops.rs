@@ -74,6 +74,9 @@ pub(crate) fn std_op(module: &str, name: &str) -> Option<RtOp> {
         ("system", "rows_id") => RtOp::MachineRows,
         ("system", "critical_id") => RtOp::MachineCritical,
         ("system", "act_id") => RtOp::MachineAct,
+        ("system", "events_open_id") => RtOp::MachineEventsOpen,
+        ("system", "events_next_id") => RtOp::MachineEventsNext,
+        ("system", "events_close_id") => RtOp::MachineEventsClose,
         ("matrix", "product_id") => RtOp::MatrixProduct,
 
         ("gpu", "screen_id") => RtOp::DrawScreen,

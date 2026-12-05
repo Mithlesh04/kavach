@@ -1,0 +1,20 @@
+// Rule: `system.events` runs until its task is cancelled: the function that spawned it returns, and listening stops, whether or not the machine told anything.
+// Spec: 14.25, 9.2
+// expect output: listened
+// expect output: stopped
+
+use std.system
+use std.time
+
+fn listen() uses System, Console {
+    const (send, events) = Channel<SystemEvent>(capacity: 64)
+    spawn system.events(send)
+    // An event the machine tells meanwhile, or none: either way, go on.
+    const _ = events.take().timeout(50.ms) catch _ => Taken.Closed
+    print("listened")
+}
+
+fn main() {
+    listen()
+    print("stopped")
+}

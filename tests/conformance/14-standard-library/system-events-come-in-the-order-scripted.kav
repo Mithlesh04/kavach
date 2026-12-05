@@ -1,0 +1,35 @@
+// Rule: `with System = fake(events: [...])` gives `system.events` those events, in order; then it closes the channel and returns.
+// Spec: 14.25, 11.8
+// expect test pass
+
+use std.system
+
+const SCRIPT: [SystemEvent] = [
+    SystemEvent.DeviceAdded(id: "USB\VID_0781&PID_5567\1"),
+    SystemEvent.VolumeMounted(path: "E:\\"),
+    SystemEvent.OnBattery,
+    SystemEvent.BatteryLevel(percent: 41),
+    SystemEvent.PluggedIn,
+    SystemEvent.VolumeUnmounted(path: "E:\\"),
+    SystemEvent.DeviceRemoved(id: "USB\VID_0781&PID_5567\1"),
+]
+
+/// Every event until the channel closes.
+fn heard() -> [SystemEvent] ! Error uses System {
+    const (send, events) = Channel<SystemEvent>(capacity: 2)
+    const listening = spawn system.events(send)
+    let out: [SystemEvent] = []
+    for e in events {
+        out.push(e)
+    }
+    try listening.wait()
+    out
+}
+
+test "scripted events arrive in order, then the channel closes" uses System with System = fake(events: SCRIPT) {
+    assert (try heard()) == SCRIPT
+}
+
+test "a fake with no script hears nothing" uses System with System = fake {
+    assert (try heard()).len() == 0
+}

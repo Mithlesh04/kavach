@@ -264,6 +264,13 @@ MachineGpus,
 MachineRows,
 MachineCritical,
 MachineAct,
+/// The machine's events (spec 14.25): start a listener (its number, 0
+/// where there are none), listener `a`'s next change as `[name, text]`,
+/// waiting for one while other tasks run (`[]` once it is closed or the
+/// task is cancelled), and let listener `a` go.
+MachineEventsOpen,
+MachineEventsNext,
+MachineEventsClose,
 /// The microphone (spec 14.27): start recording (can fail), what it heard
 /// since the last take as a sound, stop it, let it go (`a` the
 /// recording); and record `a` seconds (a `Float`'s bits; can fail)

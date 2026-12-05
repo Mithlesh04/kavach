@@ -4,21 +4,22 @@
 
 //! A `test` block's fakes (spec 11.8): the capabilities it fakes, and the
 //! events it gives a fake window, `fake(events: [...])`, as the runtime
-//! numbers them. Apart from `std_window.rs`, so a build without windows
+//! numbers them, or the machine's changes it gives `system.events`. Apart from `std_window.rs`, so a build without windows
 //! (the browser playground, decision 0170) still runs tests.
 
 use crate::interp::Interp;
 use crate::value::Value;
 
 /// The capabilities a `test` block fakes (spec 11.8), `with Fs = fake`
-/// or `with Window = fake(events: [...])`, and those events.
+/// or `with Window = fake(events: [...])`, and each one's events: a
+/// window's, or the machine's changes (`System`, 14.25).
 pub(crate) fn test_fakes(
     with: &[(kavach_ast::Ident, kavach_ast::Expr)],
-) -> (Vec<String>, Option<&kavach_ast::Expr>) {
+) -> (Vec<String>, Vec<(String, &kavach_ast::Expr)>) {
     use kavach_ast::ExprKind;
     let is_fake = |e: &kavach_ast::Expr| matches!(&e.kind, ExprKind::Name(n) if n.name == "fake");
     let mut fakes = Vec::new();
-    let mut events = None;
+    let mut events = Vec::new();
     for (capability, value) in with {
         match &value.kind {
             _ if is_fake(value) => fakes.push(capability.name.clone()),
@@ -26,7 +27,9 @@ pub(crate) fn test_fakes(
                 fakes.push(capability.name.clone());
                 let named =
                     |a: &&kavach_ast::Arg| a.name.as_ref().is_some_and(|n| n.name == "events");
-                events = events.or(args.iter().find(named).map(|a| &a.value));
+                if let Some(a) = args.iter().find(named) {
+                    events.push((capability.name.clone(), &a.value));
+                }
             }
             _ => {}
         }
@@ -42,6 +45,33 @@ impl<'a> Interp<'a> {
         };
         items.iter().filter_map(raw_event).collect()
     }
+
+    /// A list of `SystemEvent`s (spec 14.25), each its name and text, as
+    /// the runtime gives the machine's changes.
+    pub(crate) fn system_script_of(
+        &self,
+        events: &Value<'a>,
+    ) -> std::collections::VecDeque<[String; 2]> {
+        let Value::List(items) = events else {
+            return std::collections::VecDeque::new();
+        };
+        items.iter().filter_map(system_row).collect()
+    }
+}
+
+/// One `SystemEvent` as the runtime gives it: its name, then its one
+/// field as text (`""` for none); the inverse of `event_of` in
+/// `std.system`.
+fn system_row(e: &Value<'_>) -> Option<[String; 2]> {
+    let Value::Variant { name, fields, .. } = e else {
+        return None;
+    };
+    let text = match fields.first().map(|f| &f.value) {
+        Some(Value::Str(s)) => s.to_string(),
+        Some(Value::Int(n, _)) => n.to_string(),
+        _ => String::new(),
+    };
+    Some([name.to_string(), text])
 }
 
 /// One `Event` as the runtime numbers it: the inverse of `event_of` in

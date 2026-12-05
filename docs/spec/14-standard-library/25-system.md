@@ -114,10 +114,59 @@ fn free_8080() ! SystemError uses System.critical.read, System.critical.write, C
 - A port found free can be taken by another program before this one listens on it: a server that can should listen on port 0 and read the port it got (14.10).
 - Their tests change the machine, so they run only in a throwaway container: the tests in the repository check what is refused without the rights.
 
+## Events
+
+A program can hear what changes on the machine while it runs: a device plugged in or taken out, a volume mounted or unmounted, the power source or the battery's level changing ([decision 0112](../../decisions/0112-every-detail-of-the-machine.md), its stage 2). `system.events(send)` puts each change into `send`, the sending end of a channel (9.4), as it happens. It runs until its task is cancelled, so a program spawns it and takes the events from the other end:
+
+```kavach
+use std.system
+
+fn watch() uses System, Console {
+    const (send, events) = Channel<SystemEvent>(capacity: 16)
+    spawn system.events(send)
+    for e in events {
+        match e {
+            SystemEvent.VolumeMounted(path) => print(`{path} is ready`),
+            SystemEvent.OnBattery => print("on battery: saving the work"),
+            SystemEvent.BatteryLevel(percent) => print(`battery {percent}%`),
+            _ => {}
+        }
+    }
+}
+```
+
+| Function | Does | Needs |
+|---|---|---|
+| `system.events(send: Sender<SystemEvent>) ! SystemError` | Puts each change on the machine into `send`, in the order the system tells them, until its task is cancelled. Where this system's events aren't available, it closes `send` and fails with `Failed`, so a loop over the channel ends | `System` |
+
+| `SystemEvent` | Means |
+|---|---|
+| `DeviceAdded(id:)`, `DeviceRemoved(id:)` | A device was plugged in or taken out. `id` is the system's own name for it: the device instance on Windows (`USB\VID_0781&PID_5567\4C530001`), its path in `/sys` on Linux (`/devices/pci0000:00/0000:00:14.0/usb1/1-2`) |
+| `VolumeMounted(path:)`, `VolumeUnmounted(path:)` | A volume came or went, its `path` as `system.volumes()` gives it (`E:\`, `/media/asha/PEN`) |
+| `OnBattery`, `PluggedIn` | The machine now runs on its battery, or on mains power |
+| `BatteryLevel(percent:)` | The battery's charge changed: 0 to 100 |
+
+- Only changes are events. How the machine is when listening starts is not one: read it with `system.volumes()` and `system.battery()` first.
+- One thing plugged in can be several events: a pen drive is a USB device, then a disk, then a volume. The same event twice in a row is given once, as Windows tells each of a device's interfaces apart.
+- The devices told: on Windows every device that has an interface; on Linux USB devices and disks.
+- No event is lost: while `send` is full, `put` waits (9.4), and the changes wait in order.
+- Listening changes nothing on the machine. On Windows it opens a window that is never shown, as Windows tells device and power changes only to windows. On Linux it reads the kernel's device messages (netlink), the mounts (`/proc/self/mounts`), and the battery when a power supply changes, or every 30 seconds.
+- Windows and Linux; on macOS `system.events` fails with `Failed` for now.
+- In a generated test (11.5), and in a `test` block that says `with System = fake` (11.8), nothing changes: `system.events` closes `send` at once and returns. A `test` block chooses its events with `with System = fake(events: [...])`, a list of `SystemEvent`s: they come in order, then `send` is closed and `system.events` returns. The rest of `std.system` reads the real machine all the same.
+
+```kavach
+test "a pen drive is noticed" uses System with System = fake(events: [SystemEvent.VolumeMounted(path: "E:\\")]) {
+    const (send, events) = Channel<SystemEvent>(capacity: 4)
+    spawn system.events(send)
+    assert events.take() == Taken.Item(value: SystemEvent.VolumeMounted(path: "E:\\"))
+    assert events.take() == Taken.Closed
+}
+```
+
 ## Open questions
 
 - Running a program as another user (`process.start` with a user and password), and switching the logged-in user without locking first.
-- Stage 2 of decision 0112: events, a device added or removed, a volume mounted, the power changing, as a channel (9.4).
+- Events (see Events above): on macOS (IOKit and the disk arbitration framework); a device's name and kind in its event, beside its `id`; on Linux, the devices other than USB devices and disks.
 - Stage 3: controls, behind `System.critical.write`: volume and the default speaker, brightness, Wi-Fi and Bluetooth on or off, ejecting a drive, sleep and shutdown.
 - The Wi-Fi networks in range, and each USB port with what is plugged into it.
 - macOS through IOKit: disks, displays, devices and sensors.

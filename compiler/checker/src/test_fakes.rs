@@ -3,8 +3,9 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! A `test` block's built-in fakes (spec 11.8): `with Fs = fake`, and
-//! `with Window = fake(events: [...])`, whose events are checked as a
-//! list of `std.window`'s `Event`s.
+//! `with Window = fake(events: [...])` and `with System = fake(events:
+//! [...])`, whose events are checked as a list of `std.window`'s `Event`s
+//! and of `std.system`'s `SystemEvent`s.
 
 use crate::checker::Checker;
 use crate::ty::Ty;
@@ -20,15 +21,20 @@ impl Checker<'_> {
             if !matches!(&callee.kind, ExprKind::Name(n) if n.name == "fake") {
                 continue;
             }
-            if capability.name != "Window" {
-                let shown = &capability.name;
-                self.error(
-                    value.span,
-                    Code::Arguments, format!("only `Window`'s fake takes arguments: write `with {shown} = fake` (spec 11.8)"),
-                );
-                continue;
-            }
-            let event = self.res.builtin_type("std.window", "Event");
+            // Each fake that takes events, and the type of its events.
+            let (module, ty, shown) = match capability.name.as_str() {
+                "Window" => ("std.window", "Event", "std.window"),
+                "System" => ("std.system.parts", "SystemEvent", "std.system"),
+                other => {
+                    self.error(
+                        value.span,
+                        Code::Arguments,
+                        format!("only `Window`'s and `System`'s fakes take arguments: write `with {other} = fake` (spec 11.8)"),
+                    );
+                    continue;
+                }
+            };
+            let event = self.res.builtin_type(module, ty);
             for a in args {
                 match (&a.name, event) {
                     (Some(n), Some(def)) if n.name == "events" => {
@@ -38,7 +44,7 @@ impl Checker<'_> {
                     _ => self.error(
                         a.value.span,
                         Code::Arguments,
-                        "`fake` takes `events:`, a list of `std.window`'s `Event`s (spec 11.8)",
+                        format!("`fake` takes `events:`, a list of `{shown}`'s `{ty}`s (spec 11.8)"),
                     ),
                 }
             }

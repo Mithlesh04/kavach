@@ -46,6 +46,8 @@ impl Checker<'_> {
             || (module == "system" && name.starts_with("basic_"))
             // Letting a watcher go (spec 14.3).
             || (module == "fs" && matches!(name, "watch_close_id" | "reader_close_id"))
+            // Letting the machine's events go (spec 14.25).
+            || (module == "system" && name == "events_close_id")
             // Sounds are data; playing them needs `Audio` (spec 14.27).
             || (module == "audio"
                 && matches!(name, "sound_id" | "decode_id" | "info_id" | "drop_sound_id" | "drop_recording_id"));

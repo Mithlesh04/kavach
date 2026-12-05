@@ -3,8 +3,9 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 // std.system.parts (spec 14.25, decision 0112): the records of every
-// part of the machine, of the programs, ports and users, and the error
-// of a change refused. `system.kav`'s functions make them.
+// part of the machine, of the programs, ports and users, the error of
+// a change refused, and the machine's events. `system.kav`'s functions
+// make them.
 
 /// The motherboard.
 pub type Board {
@@ -164,3 +165,8 @@ pub type Account {
     pub full_name: String
     pub admin: Bool
 }
+
+/// A change on the machine (spec 14.25's Events): a device plugged in or
+/// taken out, a volume mounted or unmounted, the power source or the
+/// battery's level.
+pub type SystemEvent = DeviceAdded(id: String) | DeviceRemoved(id: String) | VolumeMounted(path: String) | VolumeUnmounted(path: String) | OnBattery | PluggedIn | BatteryLevel(percent: Int)

@@ -49,6 +49,10 @@ pub(crate) struct World {
     pub(crate) only: Option<Vec<String>>,
     /// The case's windows and gamepads (`fake_window.rs`).
     pub(crate) windows: crate::fake_window::Windows,
+    /// The machine's changes a `test` block scripted (spec 14.25, 11.8),
+    /// each its name and text, as `system.events` takes them.
+    #[cfg_attr(not(feature = "system"), allow(dead_code))]
+    pub(crate) system_events: std::collections::VecDeque<[String; 2]>,
 }
 
 /// `./a/b/` and `a/b` are the same path.
@@ -92,6 +96,7 @@ impl World {
             clipboard: None,
             only: None,
             windows: crate::fake_window::Windows::generated(seed),
+            system_events: std::collections::VecDeque::new(),
         }
     }
 

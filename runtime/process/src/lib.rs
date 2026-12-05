@@ -12,8 +12,9 @@
 //! tree is held, ended and measured is each system's own (`windows.rs`,
 //! `unix.rs`). What machine the program runs on is `machine.rs`, with
 //! each system's calls beside it (spec 14.25, decision 0110), and the
-//! desktop's preferences are `desktop.rs` (spec 14.22.4, decision 0155).
-//! Those are the only `unsafe` code here.
+//! desktop's preferences are `desktop.rs` (spec 14.22.4, decision 0155);
+//! what changes on the machine while the program runs is `events.rs`
+//! (spec 14.25's Events). Those are the only `unsafe` code here.
 
 use kavach_runtime_core::inbox::{Inbox, Waker};
 use std::collections::HashMap;
@@ -208,6 +209,7 @@ pub fn cpu_ms() -> i64 {
 
 pub mod acts;
 pub mod desktop;
+pub mod events;
 pub mod machine;
 pub mod parts;
 #[cfg(windows)]

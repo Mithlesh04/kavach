@@ -44,6 +44,6 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing.m
 | 11.5, 14.22.5 | [window-fake-pixels-and-a-screen-dont-mix.kav](window-fake-pixels-and-a-screen-dont-mix.kav) | A window is drawn either by a GPU screen or by `present`, never both: `present` on a fake window with a screen is a panic, so the test fails. | tests fail |
 | 11.8, 14.22 | [a-test-may-script-window-events.kav](a-test-may-script-window-events.kav) | `with Window = fake(events: [...])` gives the first window those events, one at each `events()`; then `[]`. | tests pass |
 | 11.8, 14.22 | [scripted-input-needs-listening.kav](scripted-input-needs-listening.kav) | A scripted input event before `listen_input()` is lost, as on a real window. | tests pass |
-| 11.8 | [only-window-fake-takes-arguments.kav](only-window-fake-takes-arguments.kav) | Only `Window`'s fake takes arguments, and only `events:`, a list of `Event`s. | compile error |
+| 11.8 | [only-window-and-system-fakes-take-arguments.kav](only-window-and-system-fakes-take-arguments.kav) | Only `Window`'s and `System`'s fakes take arguments, and only `events:`, a list of `Event`s or of `SystemEvent`s. | compile error |
 | 11.5, 14.24.1 | [a-test-draws-into-a-canvas.kav](a-test-draws-into-a-canvas.kav) | A test draws into a canvas with a pipeline and reads its pixels back; no window is needed. | tests pass |
 | 11.8 | [a-test-that-returns-has-passed.kav](a-test-that-returns-has-passed.kav) | `return` ends a test early, and the test has passed. | tests pass |

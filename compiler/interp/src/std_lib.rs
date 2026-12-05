@@ -148,7 +148,7 @@ impl<'a> Interp<'a> {
             #[cfg(feature = "system")]
             "process" => return self.process_call(name, &args, span),
             #[cfg(feature = "system")]
-            "system" => return self.system_call(name, &args),
+            "system" => return self.system_call(name, &args, span),
             "matrix" => return self.matrix_call(&args, span),
             #[cfg(feature = "system")]
             "gpu" => return self.gpu_call(name, &args, span),

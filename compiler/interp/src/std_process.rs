@@ -4,7 +4,8 @@
 
 //! `std.process` in the interpreter (spec 14.23), from
 //! `kavach_runtime_process`, as native code does: children by number.
-//! Waiting for a child lets other tasks take their turns (9.7).
+//! Waiting for a child lets other tasks take their turns (9.7), as
+//! waiting for a change on the machine does (`std.system`, 14.25).
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
@@ -96,12 +97,15 @@ impl<'a> Interp<'a> {
 
     /// `std.system`'s built-in functions (spec 14.25): a fact of the
     /// machine by its number, and the GPUs as four texts each.
-    pub(crate) fn system_call(&mut self, name: &str, args: &[Value<'a>]) -> Eval<'a> {
+    pub(crate) fn system_call(&mut self, name: &str, args: &[Value<'a>], span: Span) -> Eval<'a> {
         let which = match args.first() {
             Some(Value::Int(n, _)) => (*n).clamp(i64::MIN as i128, i64::MAX as i128) as i64,
             _ => -1,
         };
         let text = |s: String| Value::Str(Rc::new(s));
+        if name.starts_with("events_") {
+            return self.system_events(name, which, span);
+        }
         Ok(match name {
             "basic_text_id" | "text_id" => text(run::machine::text(which)),
             "basic_number_id" | "number_id" => {
@@ -137,6 +141,62 @@ impl<'a> Interp<'a> {
                 Value::List(Rc::new(gpus.map(text).collect()))
             }
         })
+    }
+
+    /// `system.events_open_id`, `events_next_id` and `events_close_id`
+    /// (spec 14.25): a listener of the machine's changes, by its number.
+    /// Under a fake `System` (11.5, 11.8) the machine changes nothing: the
+    /// changes are those the test scripted, then the end.
+    fn system_events(&mut self, name: &str, id: i64, span: Span) -> Eval<'a> {
+        let row = |me: &Self, row: Option<[String; 2]>| {
+            let texts = row.into_iter().flatten().map(|t| me.str_value(&t));
+            Value::List(Rc::new(texts.collect()))
+        };
+        let fake = self.faking("System");
+        Ok(match name {
+            "events_open_id" if fake => Value::Int(-1, Prim::Int),
+            "events_open_id" => Value::Int(i128::from(run::events::open()), Prim::Int),
+            "events_next_id" if fake || id < 0 => {
+                let next = (self.fake.as_ref()).and_then(|w| w.borrow_mut().system_events.pop_front());
+                row(self, next)
+            }
+            "events_next_id" => {
+                let next = self.next_change(id, span)?;
+                row(self, next.map(|c| c.row()))
+            }
+            _ => {
+                run::events::close(id);
+                Value::Unit
+            }
+        })
+    }
+
+    /// Listener `id`'s next change, waiting for one while other tasks run;
+    /// `None` once it is closed.
+    fn next_change(&mut self, id: i64, span: Span) -> Result<Option<run::events::Change>, Flow<'a>> {
+        loop {
+            let seen = run::events::count(id);
+            if let Some(c) = run::events::next(id) {
+                return Ok(Some(c));
+            }
+            if !run::events::is_open(id) {
+                return Ok(None);
+            }
+            let Some(sched) = self.tasks.as_ref().map(|t| Arc::clone(&t.sched)) else {
+                std::thread::sleep(std::time::Duration::from_millis(1));
+                continue;
+            };
+            self.flush();
+            let me = self.task;
+            let (wait, waker) = (sched.next_wait(me), Arc::clone(&sched));
+            let wake = Box::new(move || waker.wake_from_thread(me, wait));
+            if !run::events::on_event(id, seen, wake) {
+                continue;
+            }
+            if let Err(stop) = sched.wait_io(me, None) {
+                return Err(self.stopped(stop, span));
+            }
+        }
     }
 
     /// A `ProcessError` variant with one text field.

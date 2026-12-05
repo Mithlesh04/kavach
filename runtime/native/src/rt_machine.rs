@@ -5,15 +5,45 @@
 //! `std.system` in native code (spec 14.25, decision 0110): the machine's
 //! facts from `kavach_runtime_process::machine`, and its GPUs from
 //! `kavach_runtime_gpu`, as the interpreter gives them
-//! (`compiler/interp/src/std_system.rs`). An entry of its own, so only a
+//! (`compiler/interp/src/std_process.rs`), and the machine's changes
+//! from `kavach_runtime_process::events`. An entry of its own, so only a
 //! program that asks links it (decision 0024).
 
 use crate::heap::{alloc_slots, new_str, shape};
 use crate::rt::type_of;
 use kavach_kir::{RtOp, Shape, Type};
+use kavach_runtime_process::events::{self, Change};
 use kavach_runtime_process::machine;
 
-crate::rt_data::entry!(kv_rt_machine, |op, a, b, c, code, _line| {
+/// Listener `id`'s next change on the machine, waiting for one while
+/// other tasks run; `None` once it is closed, or the task is cancelled.
+fn next_change(id: i64, line: i32) -> Option<Change> {
+    loop {
+        let seen = events::count(id);
+        if let Some(c) = events::next(id) {
+            return Some(c);
+        }
+        if !events::is_open(id) || crate::rt_tasks::cancelling() {
+            return None;
+        }
+        let me = crate::rt_tasks::me();
+        let waited = crate::rt_tasks::wait_outside(None, line, |wake| {
+            events::on_event(
+                id,
+                seen,
+                Box::new(move || {
+                    wake();
+                    kavach_runtime_core::tasks::interrupt_queue_of(me);
+                }),
+            )
+        });
+        if !waited {
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+    }
+}
+
+crate::rt_data::entry!(kv_rt_machine, |op, a, b, c, code, line| {
     match op {
         RtOp::MachineText => new_str(machine::text(a), type_of(code)),
         RtOp::MachineNumber => machine::number(a),
@@ -24,6 +54,22 @@ crate::rt_data::entry!(kv_rt_machine, |op, a, b, c, code, _line| {
                 kavach_runtime_process::acts::act(a, &text, c),
                 type_of(code),
             )
+        }
+        RtOp::MachineEventsOpen => events::open(),
+        RtOp::MachineEventsNext => {
+            let item = match shape(type_of(code)) {
+                Shape::List(t) => *t,
+                _ => Type::I64,
+            };
+            let row = next_change(a, line).map(|c| c.row());
+            let slots = (row.into_iter().flatten())
+                .map(|s| new_str(s, item) as u64)
+                .collect();
+            alloc_slots(type_of(code), 0, slots)
+        }
+        RtOp::MachineEventsClose => {
+            events::close(a);
+            0
         }
         RtOp::MachineRows | RtOp::MachineCritical => {
             let item = match shape(type_of(code)) {

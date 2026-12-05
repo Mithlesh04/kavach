@@ -1,0 +1,14 @@
+// Rule: Listening to the machine's events needs `uses System`.
+// Spec: 14.25
+// expect compile error
+
+use std.system
+
+pub fn listen(send: Sender<SystemEvent>) {
+    system.events(send) catch _ => {}       // error: `listen` is `pub`, so it must say what it uses
+}
+
+fn main() {
+    const (send, _events) = Channel<SystemEvent>(capacity: 1)
+    listen(send)
+}

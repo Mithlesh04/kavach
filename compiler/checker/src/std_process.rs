@@ -61,6 +61,12 @@ impl Checker<'_> {
                 ],
                 string,
             ),
+            // The machine's events (14.25): a listener's number (0 where
+            // there are none), its next change as `[name, text]` (`[]` at
+            // the end), and letting it go.
+            "events_open_id" => (vec![], int),
+            "events_next_id" => (which, Ty::List(Box::new(string))),
+            "events_close_id" => (which, Ty::Unit),
             _ => return None,
         })
     }

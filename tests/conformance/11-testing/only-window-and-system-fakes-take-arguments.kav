@@ -1,0 +1,18 @@
+// Rule: Only `Window`'s and `System`'s fakes take arguments, and only `events:`, a list of `Event`s or of `SystemEvent`s.
+// Spec: 11.8
+// expect compile error
+
+use std.window
+use std.system
+
+test "files" uses Fs with Fs = fake(events: []) { // error: only `Window`'s and `System`'s fakes take arguments
+}
+
+test "sizes" uses Window with Window = fake(size: 3) { // error: `fake` takes `events:`
+}
+
+test "not events" uses Window with Window = fake(events: [1, 2]) { // error: Event
+}
+
+test "window events to the system" uses System with System = fake(events: [Event.Closed]) { // error: SystemEvent
+}

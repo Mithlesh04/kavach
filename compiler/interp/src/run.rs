@@ -177,22 +177,25 @@ impl<'a> Interp<'a> {
                 ItemKind::Test(t) => {
                     let label = format!("test {}", self.text(t.name.span));
                     // `with Fs = fake`: those capabilities faked (11.8),
-                    // and `fake(events: [...])`, a window's events.
+                    // and `fake(events: [...])`, a window's events or the
+                    // machine's changes (14.25).
                     let (fakes, events) = crate::fake_script::test_fakes(&t.with);
                     let run: TestCase<'a> = Box::new(move |i: &mut Self| {
                         if fakes.is_empty() {
                             return i.test_body(&t.body).map(|_| true);
                         }
-                        let script = match events {
-                            Some(e) => {
-                                let events = i.eval(e)?;
-                                i.script_of(&events)
-                            }
-                            None => Vec::new(),
-                        };
                         let mut world = crate::fakes::World::new(1);
                         world.only = Some(fakes.clone());
-                        world.windows = crate::fake_window::Windows::scripted(script);
+                        world.windows = crate::fake_window::Windows::scripted(Vec::new());
+                        for (capability, e) in &events {
+                            let events = i.eval(e)?;
+                            if capability == "System" {
+                                world.system_events = i.system_script_of(&events);
+                            } else {
+                                world.windows =
+                                    crate::fake_window::Windows::scripted(i.script_of(&events));
+                            }
+                        }
                         let world = std::rc::Rc::new(std::cell::RefCell::new(world));
                         let outer = i.fake.replace(world);
                         let ran = i.test_body(&t.body).map(|_| true);

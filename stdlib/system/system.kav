@@ -8,7 +8,7 @@
 // The basics are free; the rest needs `System`.
 
 use std.system
-use std.system.parts.{Board, Bios, MachineModel, MemoryModule, DiskKind, Disk, Volume, AdapterKind, Adapter, Screen, Battery, SensorKind, Sensor, Device, Driver, App, Ids, SystemError, RunningApp, PortUse, User, Account}
+use std.system.parts.{Board, Bios, MachineModel, MemoryModule, DiskKind, Disk, Volume, AdapterKind, Adapter, Screen, Battery, SensorKind, Sensor, Device, Driver, App, Ids, SystemError, RunningApp, PortUse, User, Account, SystemEvent}
 use std.time
 
 /// The operating system: `"windows"`, `"linux"`, `"macos"` or another
@@ -305,4 +305,54 @@ pub fn remove_user(name: String) ! SystemError uses System.critical.write {
 /// Locks the session, so another user can log in.
 pub fn lock() ! SystemError uses System.critical.write {
     try done(system.act_id(4, "", 0))
+}
+
+// Events (spec 14.25): the runtime hears the system on a thread of its
+// own and keeps each change for each listener, by the listener's number.
+
+/// A listener of the machine's events, let go when its task ends.
+type Listening: Drop {
+    id: Int
+
+    fn drop(self) {
+        system.events_close_id(self.id)
+    }
+}
+
+/// Puts each change on the machine into `send` as it happens, until the
+/// task is cancelled. Under a test's fake: its events, then `send` closes.
+pub fn events(send: Sender<SystemEvent>) ! SystemError uses System {
+    const id = system.events_open_id()
+    if id == 0 {
+        send.close()
+        fail SystemError.Failed(reason: `the machine's events aren't available on {os().name} yet`)
+    }
+    const _listening = Listening(id: id)
+    let row = system.events_next_id(id)
+    while row.len() == 2 {
+        send.put(event_of(row))
+        row = system.events_next_id(id)
+    }
+    send.close()
+}
+
+/// A change from the runtime's row: its name, then its text.
+fn event_of(row: [String]) -> SystemEvent
+    require row.len() == 2
+    example event_of(["DeviceAdded", "USB\VID_0781"]) == SystemEvent.DeviceAdded(id: "USB\VID_0781")
+    example event_of(["VolumeUnmounted", "E:\\"]) == SystemEvent.VolumeUnmounted(path: "E:\\")
+    example event_of(["BatteryLevel", "57"]) == SystemEvent.BatteryLevel(percent: 57)
+    example event_of(["OnBattery", ""]) == SystemEvent.OnBattery
+    example event_of(["PluggedIn", ""]) == SystemEvent.PluggedIn
+{
+    const text = row[1]
+    match row[0] {
+        "DeviceAdded" => SystemEvent.DeviceAdded(id: text),
+        "DeviceRemoved" => SystemEvent.DeviceRemoved(id: text),
+        "VolumeMounted" => SystemEvent.VolumeMounted(path: text),
+        "VolumeUnmounted" => SystemEvent.VolumeUnmounted(path: text),
+        "OnBattery" => SystemEvent.OnBattery,
+        "BatteryLevel" => SystemEvent.BatteryLevel(percent: number(text)),
+        _ => SystemEvent.PluggedIn,
+    }
 }
