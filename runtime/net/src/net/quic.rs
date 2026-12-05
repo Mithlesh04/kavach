@@ -15,7 +15,7 @@ mod listen;
 
 pub(super) use listen::{Listener, listen};
 
-use super::{DEADLINE, NetFail, Try, fail_of};
+use super::{ClientTls, DEADLINE, NetFail, Try, fail_of};
 use bytes::{Bytes, BytesMut};
 use quinn_proto::crypto::rustls::QuicClientConfig;
 use quinn_proto::{
@@ -224,9 +224,14 @@ pub(crate) struct Conn {
 }
 
 /// Connects to `address` (`host:port`), checking the certificate against
-/// `host` and the built-in roots and those in `roots` (PEM), and offering
-/// `protocols` (ALPN); waits for the handshake.
-pub(super) fn connect(address: &str, protocols: &[String], roots: &str) -> Result<Conn, NetFail> {
+/// `host` and the built-in roots and those `extra` adds, showing its
+/// certificate when it has one (mutual TLS), and offering `protocols`
+/// (ALPN); waits for the handshake.
+pub(super) fn connect(
+    address: &str,
+    protocols: &[String],
+    extra: &ClientTls,
+) -> Result<Conn, NetFail> {
     let remote: SocketAddr = address
         .to_socket_addrs()
         .map_err(fail_of)?
@@ -239,7 +244,7 @@ pub(super) fn connect(address: &str, protocols: &[String], roots: &str) -> Resul
     };
     let socket = UdpSocket::bind(local).map_err(fail_of)?;
     socket.set_nonblocking(true).map_err(fail_of)?;
-    let tls = super::tls::quic_config(protocols, roots)?;
+    let tls = super::tls::quic_config(protocols, extra)?;
     let crypto = QuicClientConfig::try_from(tls).map_err(|e| NetFail::Failed(e.to_string()))?;
     let config = ClientConfig::new(Arc::new(crypto));
     let mut endpoint = Endpoint::new(Arc::new(EndpointConfig::default()), None, true, None);
@@ -390,6 +395,22 @@ impl Conn {
                 },
             }
         })
+    }
+
+    /// The other side's certificate, as DER: the server's on a client,
+    /// the client's (mutual TLS) on a server; `client` asks only for a
+    /// client's, on a server's connection.
+    pub(super) fn peer_cert(&self, client: bool) -> Option<Vec<u8>> {
+        let p = lock(&self.place);
+        let l = p.links.get(&self.handle)?;
+        if client && !l.conn.side().is_server() {
+            return None;
+        }
+        let certs = l.conn.crypto_session().peer_identity()?;
+        let certs = certs
+            .downcast::<Vec<rustls::pki_types::CertificateDer<'static>>>()
+            .ok()?;
+        Some(certs.first()?.as_ref().to_vec())
     }
 
     /// The protocol the two sides agreed on (ALPN).

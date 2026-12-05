@@ -319,6 +319,7 @@ impl Shared {
     pub fn client_cert(&self) -> Option<cert::CertNames> {
         self.with(|s| match s {
             Socket::Tls(t) => tls::client_cert(t).and_then(|der| cert::names(&der)),
+            Socket::Quic(q) => q.peer_cert(true).and_then(|der| cert::names(&der)),
             _ => None,
         })
     }
@@ -328,6 +329,7 @@ impl Shared {
     pub fn peer_certificate(&self) -> Option<Vec<u8>> {
         self.with(|s| match s {
             Socket::Tls(t) => tls::peer_cert(t),
+            Socket::Quic(q) => q.peer_cert(false),
             _ => None,
         })
     }

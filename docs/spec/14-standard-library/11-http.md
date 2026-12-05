@@ -33,7 +33,7 @@ fn login(r: Request) -> Response {
 | `s.get(path)`, `s.post(path, body) -> Response ! HttpError` | A request on session `s`'s connection, waiting for its response |
 | `s.request(method, path, headers: [Header] = [], body: Bytes = Bytes([])) -> Response ! HttpError` | The same as `http.request`, on session `s`'s connection |
 | `s.close()` | Closes the session's connection |
-| `http.serve(listener, handler, limits: ServeLimits(), cert: String = "", key: String = "", http3: Bool = false) ! NetError` | Serves HTTP on `listener`: each connection in a task of its own, on any core (`spawn cores`, 9.8), its requests answered by `handler: fn(Request) -> Response`, each client held to `limits` (below). With `http3: true`, HTTP/3 too, on the same port number (below). It runs until the function that called it returns, which cancels it (9.2) |
+| `http.serve(listener, handler, limits: ServeLimits(), cert: String = "", key: String = "", http3: Bool = false, clients: String = "") ! NetError` | Serves HTTP on `listener`: each connection in a task of its own, on any core (`spawn cores`, 9.8), its requests answered by `handler: fn(Request) -> Response`, each client held to `limits` (below). With `http3: true`, HTTP/3 too, on the same port number (below). It runs until the function that called it returns, which cancels it (9.2) |
 | `http.text(status, body) -> Response` | A response with text |
 | `http.get_json<T>(url) -> T ! HttpError` | `GET url`, the response's JSON body decoded into a `T` (`json.decode<T>`, 2.12) |
 | `http.post_json<T>(url, body) -> T ! HttpError` | `POST url` with the `Json` value `body`, the response's JSON decoded into a `T` |
@@ -385,7 +385,15 @@ fn main() ! Error {
 
 Every answer sent over TCP then says where HTTP/3 is, with `alt-svc: h3=":8443"` (RFC 7838; the port is the listener's), so browsers and other clients move to HTTP/3 for the next requests. `http3: true` without `cert` and `key` fails at once, before anything is served: ``Failed(address:, reason: "HTTP/3 needs `cert:` and `key:`: QUIC always runs over TLS")``.
 
-Over HTTP/3 each request stream's `handler` runs in a task of its own, as over HTTP/2; a client may have 100 streams open at once on a connection, the limit QUIC tells it. The same `ServeLimits` hold, counted together with the TCP side's connections and requests in flight. A request's frames are counted as `http.get3` counts a response's, each by the length it declares: its headers past `max_header_bytes` get 431, its body past `max_body_bytes` 413. All of it must come within `header_timeout`, plus the time `min_body_rate` gives its body, or it gets 408; broken frames get 400. A body is read whole into `r.body` (`r.read_body()` gives `none`). Past `max_connections` a new connection is closed, and past `max_in_flight` a request gets 503 with `retry-after`. A connection with no request open for `idle_timeout` is closed. A handler that panics gets 500; a `HEAD` answer is its headers alone; a streamed response is sent as it is read. `r.peer` is the client's address, and `r.client_cert` is `none`. On a stop signal, new HTTP/3 connections are closed at once, and those open finish the requests under way, then close, within the same `drain_timeout`.
+Over HTTP/3 each request stream's `handler` runs in a task of its own, as over HTTP/2; a client may have 100 streams open at once on a connection, the limit QUIC tells it. The same `ServeLimits` hold, counted together with the TCP side's connections and requests in flight. A request's frames are counted as `http.get3` counts a response's, each by the length it declares: its headers past `max_header_bytes` get 431, its body past `max_body_bytes` 413. All of it must come within `header_timeout`, plus the time `min_body_rate` gives its body, or it gets 408; broken frames get 400. A body is read whole into `r.body` (`r.read_body()` gives `none`). Past `max_connections` a new connection is closed, and past `max_in_flight` a request gets 503 with `retry-after`. A connection with no request open for `idle_timeout` is closed. A handler that panics gets 500; a `HEAD` answer is its headers alone; a streamed response is sent as it is read. `r.peer` is the client's address, and `r.client_cert` the names on its certificate with mutual TLS (below), `none` otherwise. On a stop signal, new HTTP/3 connections are closed at once, and those open finish the requests under way, then close, within the same `drain_timeout`.
+
+**Mutual TLS over HTTP/3.** With `clients` (PEM certificates), every HTTP/3 client must present a certificate signed by one of them, as `net.listen_quic` asks it (14.10); a client without one fails its handshake and never reaches the handler. `clients` is for the QUIC side only: the TCP side asks for certificates when its listener does, so give `net.listen_tls` the same `clients`. A client proves who it is with `cert` and `key` on `net.connect_quic`.
+
+```kavach
+const ca = try fs.read_text("clients-ca.pem")
+const listener = try net.listen_tls("0.0.0.0:8443", cert, key, protocols: ["h2", "http/1.1"], clients: ca)
+try http.serve(listener, hello, cert: cert, key: key, http3: true, clients: ca)
+```
 
 **A client that remembers.** `http.new_client(limits: FetchLimits = FetchLimits(), roots: String = "") -> Client` gives a client that keeps what servers tell it between requests. The program holds the `Client` value and passes it where requests are made; there is no hidden cache shared by the whole program, so a new client knows nothing, and a test starts from nothing. Copies of a client share what it learned, as copies of a `Shared` value do (6.2), so tasks can share one.
 
@@ -407,5 +415,5 @@ const second = try web.get("https://example.com/news") // over HTTP/3
 
 ## Open questions
 
-- HTTP/3, the rest: a request body read piece by piece (`r.read_body()`), a handler cancelled when its client leaves, WebSockets over HTTP/3 (RFC 9220) and server-sent events, mutual TLS, telling clients to go (`GOAWAY`) on a stop, and QPACK's dynamic table.
+- HTTP/3, the rest: a request body read piece by piece (`r.read_body()`), a handler cancelled when its client leaves, WebSockets over HTTP/3 (RFC 9220) and server-sent events, telling clients to go (`GOAWAY`) on a stop, and QPACK's dynamic table.
 - A `Client`'s rest: keeping its connections open for its next requests (HTTP/1.1, HTTP/2 and QUIC), alternatives on another host, `ma` and `persist`, and a shorter wait for an alternative that doesn't answer (today QUIC's handshake deadline).

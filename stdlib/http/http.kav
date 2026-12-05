@@ -418,9 +418,10 @@ pub fn open(url: String, limits: FetchLimits = FetchLimits()) -> Session ! HttpE
 /// Serves HTTP on `listener`: each connection in a task of its own, on
 /// any core (spec 14.11), its requests answered by `handler`, each client
 /// held to `limits`. With `http3`, HTTP/3 too, over QUIC on the same port
-/// number, proving who it is with `cert` and `key`. Runs until the
-/// function that called it returns (its tasks are cancelled then, spec
-/// 9.2).
-pub fn serve(listener: Listener, handler: fn(Request) -> Response, limits: ServeLimits = ServeLimits(), cert: String = "", secret key: String = "", http3: Bool = false) ! NetError uses Net {
-    try server.serve(listener, handler, limits, cert, key, http3)
+/// number, proving who it is with `cert` and `key`, and with `clients`
+/// asking each HTTP/3 client for a certificate one of them signed
+/// (mutual TLS). Runs until the function that called it returns (its
+/// tasks are cancelled then, spec 9.2).
+pub fn serve(listener: Listener, handler: fn(Request) -> Response, limits: ServeLimits = ServeLimits(), cert: String = "", secret key: String = "", http3: Bool = false, clients: String = "") ! NetError uses Net {
+    try server.serve(listener, handler, limits, cert, key, http3, clients)
 }

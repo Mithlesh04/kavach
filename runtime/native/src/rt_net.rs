@@ -176,7 +176,7 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         } else if op == RtOp::NetListenQuic {
             let protocols = texts_of(b);
             release(b);
-            net::listen_quic(&address, &text(0), &text(1), &protocols)
+            net::listen_quic(&address, &text(0), &text(1), &protocols, &text(2))
                 .map_err(|f| fail(f, &address))
                 .ok()
         } else if op == RtOp::NetListen {
@@ -190,14 +190,14 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             let connecting = if matches!(op, RtOp::NetConnectTls | RtOp::NetConnectQuic) {
                 let protocols = texts_of(b);
                 release(b);
+                let extra = net::ClientTls {
+                    roots: text(0),
+                    cert: text(1),
+                    key: text(2),
+                };
                 if op == RtOp::NetConnectQuic {
-                    net::connect_quic(&address, &protocols, &text(0))
+                    net::connect_quic(&address, &protocols, &extra)
                 } else {
-                    let extra = net::ClientTls {
-                        roots: text(0),
-                        cert: text(1),
-                        key: text(2),
-                    };
                     net::connect_tls(&address, &protocols, &extra)
                 }
             } else {

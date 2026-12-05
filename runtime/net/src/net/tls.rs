@@ -130,19 +130,26 @@ fn client_config(extra: &ClientTls) -> Result<Arc<rustls::ClientConfig>, NetFail
         .with_safe_default_protocol_versions()
         .expect("rustls' default protocol versions")
         .with_root_certificates(roots(&extra.roots)?);
-    let config = if extra.cert.is_empty() {
-        builder.with_no_client_auth()
-    } else {
-        let key = PrivateKeyDer::from_pem_slice(extra.key.as_bytes()).map_err(|e| bad("key", e))?;
-        builder
-            .with_client_auth_cert(certificates(&extra.cert, "cert")?, key)
-            .map_err(|e| bad("cert", e))?
-    };
-    let config = Arc::new(config);
+    let config = Arc::new(identity(builder, extra)?);
     if plain {
         let _ = DEFAULT.set(Arc::clone(&config));
     }
     Ok(config)
+}
+
+/// A client's settings, finished with its own certificate chain and key
+/// when `extra` has them (mutual TLS), else with none.
+fn identity(
+    builder: rustls::ConfigBuilder<rustls::ClientConfig, rustls::client::WantsClientCert>,
+    extra: &ClientTls,
+) -> Result<rustls::ClientConfig, NetFail> {
+    if extra.cert.is_empty() {
+        return Ok(builder.with_no_client_auth());
+    }
+    let key = PrivateKeyDer::from_pem_slice(extra.key.as_bytes()).map_err(|e| bad("key", e))?;
+    builder
+        .with_client_auth_cert(certificates(&extra.cert, "cert")?, key)
+        .map_err(|e| bad("cert", e))
 }
 
 /// A TLS listener's settings: certificate chain `cert` and key `key`
@@ -181,16 +188,17 @@ pub(super) fn server_config(
 }
 
 /// The TLS settings inside QUIC (decision 0022): TLS 1.3 only, the same
-/// roots and those in `extra` (PEM), offering `protocols` (ALPN).
+/// roots and those `extra` adds, with its certificate when it has one
+/// (mutual TLS), offering `protocols` (ALPN).
 pub(super) fn quic_config(
     protocols: &[String],
-    extra: &str,
+    extra: &ClientTls,
 ) -> Result<rustls::ClientConfig, NetFail> {
-    let mut config = rustls::ClientConfig::builder_with_provider(provider())
+    let builder = rustls::ClientConfig::builder_with_provider(provider())
         .with_protocol_versions(&[&rustls::version::TLS13])
         .expect("rustls supports TLS 1.3")
-        .with_root_certificates(roots(extra)?)
-        .with_no_client_auth();
+        .with_root_certificates(roots(&extra.roots)?);
+    let mut config = identity(builder, extra)?;
     config.alpn_protocols = protocols.iter().map(|p| p.as_bytes().to_vec()).collect();
     Ok(config)
 }

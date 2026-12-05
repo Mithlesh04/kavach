@@ -136,24 +136,22 @@ impl<'a> Interp<'a> {
             net::listen_tls(address, &text(1), &text(2), &protocols, &text(4))
                 .map_err(|f| self.net_error(f, address))?
         } else if name == "listen_quic" {
-            // `(address, cert, key, protocols)`, arranged by `tls_args`.
+            // `(address, cert, key, protocols, clients)`, arranged by `tls_args`.
             let protocols = strings(args.get(3));
-            net::listen_quic(address, &text(1), &text(2), &protocols)
+            net::listen_quic(address, &text(1), &text(2), &protocols, &text(4))
                 .map_err(|f| self.net_error(f, address))?
         } else if name == "bind" {
             net::bind(address).map_err(|f| self.net_error(f, address))?
         } else {
+            // `(address, protocols, roots, cert, key)`, arranged by `tls_args`.
+            let extra = net::ClientTls {
+                roots: text(2),
+                cert: text(3),
+                key: text(4),
+            };
             let connecting = match name {
-                "connect_tls" => {
-                    let extra = net::ClientTls {
-                        roots: text(2),
-                        cert: text(3),
-                        key: text(4),
-                    };
-                    net::connect_tls(address, &protocols, &extra)
-                }
-                // `(address, protocols, roots, …)`, arranged by `tls_args`.
-                "connect_quic" => net::connect_quic(address, &protocols, &text(2)),
+                "connect_tls" => net::connect_tls(address, &protocols, &extra),
+                "connect_quic" => net::connect_quic(address, &protocols, &extra),
                 _ => net::connect(address),
             };
             let deadline = Some(Instant::now() + limit.unwrap_or(net::DEADLINE));
@@ -389,7 +387,7 @@ impl<'a> Interp<'a> {
     pub(crate) fn tls_args(&self, name: &str, args: crate::calls::Args<'a>) -> Vec<Value<'a>> {
         let names: &[&str] = match name {
             "listen_tls" => &["address", "cert", "key", "protocols", "clients"],
-            "listen_quic" => &["address", "cert", "key", "protocols"],
+            "listen_quic" => &["address", "cert", "key", "protocols", "clients"],
             "listen" => &["address", "reuse_port"],
             // `conn.start_tls` and `conn.accept_tls` (spec 14.10).
             "start_tls" => &["host", "protocols", "roots", "cert", "key"],

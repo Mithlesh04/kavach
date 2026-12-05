@@ -40,7 +40,7 @@ type Got = Ready(message: Message, used: Int, data: Bytes) |
     Closed |
     Refused(status: Int)
 
-pub fn serve(listener: Listener, handler: fn(Request) -> Response, limits: ServeLimits, cert: String, secret key: String, http3: Bool) ! NetError uses Net {
+pub fn serve(listener: Listener, handler: fn(Request) -> Response, limits: ServeLimits, cert: String, secret key: String, http3: Bool, clients: String) ! NetError uses Net {
     let answering = handler
     let quic: Listener? = none
     if http3 {
@@ -48,7 +48,7 @@ pub fn serve(listener: Listener, handler: fn(Request) -> Response, limits: Serve
         if cert.is_empty() or key.is_empty() {
             fail NetError.Failed(address: address, reason: "HTTP/3 needs `cert:` and `key:`: QUIC always runs over TLS")
         }
-        quic = try net.listen_quic(address, cert, key, protocols: ["h3"])
+        quic = try net.listen_quic(address, cert, key, protocols: ["h3"], clients: clients)
         const parts = address.split(":")
         answering = announcing(handler, parts[parts.len() - 1])
     }

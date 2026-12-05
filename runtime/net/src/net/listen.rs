@@ -143,13 +143,15 @@ pub fn listen_tls(
     ))
 }
 
-/// `net.listen_quic(address, cert, key, protocols)` (decision 0022).
+/// `net.listen_quic(address, cert, key, protocols, clients)` (decision
+/// 0022).
 pub fn listen_quic(
     address: &str,
     cert: &str,
     key: &str,
     protocols: &[String],
+    clients: &str,
 ) -> Result<Shared, NetFail> {
-    let (l, address) = quic::listen(address, cert, key, protocols)?;
+    let (l, address) = quic::listen(address, cert, key, protocols, clients)?;
     Ok(Shared::new(Socket::QuicListener(Box::new(l)), address))
 }

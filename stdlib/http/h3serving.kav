@@ -157,6 +157,7 @@ fn respond(conn: Connection, stream: Int, m: H3Message, handler: fn(Request) -> 
         headers: message.plain(m.headers),
         body: m.body,
         peer: conn.peer(),
+        client_cert: conn.client_cert(),
     )
     load.in_flight.update(n => n + 1)
     let response = server.busy(limits)

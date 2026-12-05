@@ -5,10 +5,9 @@
 //! `net.connect_tls`, `net.listen_tls`, `net.connect_quic` and
 //! `net.listen_quic` (spec 14.10) in native code. A runtime op takes three
 //! operands, so the call becomes: the address, the protocols, and the
-//! other texts in a list (`roots`, `cert`, `key` for a TLS client; `cert`,
-//! `key`, `clients` for a TLS listener; `roots` for a QUIC client; `cert`,
-//! `key` for a QUIC listener), each in its place however the call names
-//! them, and its default when left out.
+//! other texts in a list (`roots`, `cert`, `key` for a client; `cert`,
+//! `key`, `clients` for a listener, TLS or QUIC alike), each in its place
+//! however the call names them, and its default when left out.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
@@ -31,9 +30,12 @@ impl<'a> Lowerer<'a> {
             ),
             "listen_quic" => (
                 RtOp::NetListenQuic,
-                &["address", "cert", "key", "protocols"],
+                &["address", "cert", "key", "protocols", "clients"],
             ),
-            "connect_quic" => (RtOp::NetConnectQuic, &["address", "protocols", "roots"]),
+            "connect_quic" => (
+                RtOp::NetConnectQuic,
+                &["address", "protocols", "roots", "cert", "key"],
+            ),
             _ => (
                 RtOp::NetConnectTls,
                 &["address", "protocols", "roots", "cert", "key"],

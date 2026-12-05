@@ -29,12 +29,13 @@ NetDeadline,
 /// `conn.protocol()`: what TLS agreed to speak (ALPN).
 NetProtocol,
 /// QUIC (spec 14.10, decision 0022): `net.connect_quic(address,
-/// protocols, roots)`, the roots in a list (`lower_tls.rs`); a connection's `open_stream(two_way)`,
+/// protocols, roots, cert, key)`, the roots, certificate and key in a
+/// list (`lower_tls.rs`); a connection's `open_stream(two_way)`,
 /// `write_stream(stream, data, done)` (the stream and `done` in one
 /// operand: `stream * 2 + done`) and `read_stream(stream)`. All wait
 /// and can fail.
 NetConnectQuic,
-    net.connect_quic(address: String, protocols: [String], roots: String = default) -> Connection ! NetError
+    net.connect_quic(address: String, protocols: [String], roots: String = default, cert: String = default, key: String = default) -> Connection ! NetError
 NetOpenStream,
 NetWriteStream,
 NetReadStream,
@@ -97,9 +98,9 @@ NetSetNoDelay,
 NetJoinMulticast,
 NetLeaveMulticast,
 /// QUIC servers (spec 14.10, decision 0022): `net.listen_quic`, the
-/// address, the protocols, and the certificate and key in a list
-/// (`lower_tls.rs`); and a connection's `accept_stream()`, which waits
-/// and gives an `Int?`. Both can fail.
+/// address, the protocols, and the certificate, key and clients' roots
+/// in a list (`lower_tls.rs`); and a connection's `accept_stream()`,
+/// which waits and gives an `Int?`. Both can fail.
 NetListenQuic,
-    net.listen_quic(address: String, cert: String, key: String, protocols: [String] = default) -> Listener ! NetError
+    net.listen_quic(address: String, cert: String, key: String, protocols: [String] = default, clients: String = default) -> Listener ! NetError
 NetAcceptStream,

@@ -21,15 +21,17 @@ pub(crate) struct Listener {
     place: Arc<Mutex<Place>>,
 }
 
-/// `net.listen_quic(address, cert, key, protocols)`: the listener, and
-/// the address it got.
+/// `net.listen_quic(address, cert, key, protocols, clients)`: the
+/// listener, and the address it got. With `clients`, every client must
+/// show a certificate signed by one of them (mutual TLS).
 pub(in crate::net) fn listen(
     address: &str,
     cert: &str,
     key: &str,
     protocols: &[String],
+    clients: &str,
 ) -> Result<(Listener, String), NetFail> {
-    let tls = tls::server_config(cert, key, protocols, "")?;
+    let tls = tls::server_config(cert, key, protocols, clients)?;
     let crypto = QuicServerConfig::try_from(tls).map_err(|e| NetFail::Failed(e.to_string()))?;
     let config = ServerConfig::with_crypto(Arc::new(crypto));
     let socket = UdpSocket::bind(address_of(address).map_err(fail_of)?).map_err(fail_of)?;
