@@ -1,0 +1,67 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! The texts of panics and warnings both engines show alike: full and
+//! limited collections (spec 2.2, 2.9), indexes past the end, and
+//! `Shared` values a cycle kept alive (spec 6.2).
+
+/// The line for `n` `Shared` values made at `place` (`main.kav:9`) that
+/// a cycle kept alive to the end of the program (spec 6.2).
+pub fn leak_message(n: usize, place: &str) -> String {
+    match n {
+        1 => format!("leak: a `Shared` value made at {place} was never freed: a cycle keeps it"),
+        n => format!(
+            "leak: {n} `Shared` values made at {place} were never freed: a cycle keeps them"
+        ),
+    }
+}
+
+/// Printed after the leaks, once.
+pub const LEAK_HINT: &str = "  make the link back a `Weak`, so no cycle forms (spec 6.2)";
+
+/// The most entries `capacity(n)` may ask for (spec 2.2): a limit is kept
+/// in 32 bits.
+pub const MAX_CAPACITY: i64 = 4_294_967_294;
+
+/// The panic of adding to a full `what` ("list", "map", "set") whose
+/// limit is in its type or made by `capacity(n)` (spec 2.2).
+pub fn full_panic(what: &str, n: usize) -> String {
+    format!("the {what} is full (max {n})")
+}
+
+/// The panic of `capacity(n)` given more first entries than `n`, or a
+/// number above `MAX_CAPACITY` (spec 2.2).
+pub fn capacity_panic(kind: &str, n: i64, first: usize) -> String {
+    if n > MAX_CAPACITY {
+        return format!("capacity {n} is more than {MAX_CAPACITY}");
+    }
+    format!("`{kind}.capacity({n})` was given {first} first entries")
+}
+
+/// The `SizeError` of `try List<Int, max: 2>(xs)` and the other
+/// conversions into a type with numbers (spec 2.9): `what` ("list",
+/// "dict", "set", "bytes") of `count` entries doesn't fit type `shown`.
+pub fn size_error(what: &str, count: usize, shown: &str) -> String {
+    let s = if count == 1 { "" } else { "s" };
+    match what {
+        "bytes" => format!("{count} byte{s} don't fit `{shown}`"),
+        "dict" => format!("a dict of {count} key{s} doesn't fit `{shown}`"),
+        "set" => format!("a set of {count} value{s} doesn't fit `{shown}`"),
+        _ => format!("a list of {count} item{s} doesn't fit `{shown}`"),
+    }
+}
+
+/// The panic of index `i` past the end of a list of `n` items.
+pub fn list_index_panic(i: i128, n: usize) -> String {
+    let items = if n == 1 { "item" } else { "items" };
+    format!("index {i} is out of range: the list has {n} {items}")
+}
+
+/// The panic of index `i` past the end of `n` bytes.
+pub fn bytes_index_panic(i: i128, n: usize) -> String {
+    if n == 1 {
+        return format!("index {i} is out of range: there is 1 byte");
+    }
+    format!("index {i} is out of range: there are {n} bytes")
+}

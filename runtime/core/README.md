@@ -4,7 +4,11 @@ Code that both the interpreter and native code use, so the two give exactly the 
 
 | File | Job |
 |---|---|
-| `src/lib.rs` | How a `Float` prints (spec 1.11) |
+| `src/lib.rs` | The crate's modules, and what it gives at its root |
+| `src/print.rs` | How values print (spec 1.11): a `Float` or `Float32` in its shortest exact form, text between quotes |
+| `src/numbers.rs` | Whole-number powers (spec 1.8), and whether two floats are near (spec 14.2) |
+| `src/messages.rs` | The texts of panics and warnings both engines show: full collections (spec 2.2, 2.9), indexes past the end, leaks a cycle kept (spec 6.2) |
+| `src/place.rs` | Where work runs (spec 4.9, decision 0126): how many cores a program may use, where GPU work goes, how many `on threads` rounds run at once |
 | `src/decimal.rs` | `Decimal`: exact base-10 numbers (spec 2.1) |
 | `src/decimal_places.rs` | `Decimal<digits: d, places: p>` (spec 2.1): a value rounded to its places and checked against its digits, for the interpreter and native code |
 | `src/wide.rs` | `bits` types wider than 64 bits (`Int<bits: 128>`, spec 2.1): their limits, and each operation checked against them, for the interpreter and native code |
@@ -13,7 +17,7 @@ Code that both the interpreter and native code use, so the two give exactly the 
 | `src/json.rs` | JSON text (spec 2.12): a strict parser with limits and line/column errors, and the words decoding uses in its errors (its loop in `src/json/parse.rs`, the pieces of text in `src/json/read.rs`, writer in `src/json/write.rs`, tests in `src/json/tests.rs`); values are made by a `Build`er, a tree or a program's own values, or read piece by piece for decoding (`src/json/pull.rs`) |
 | `src/input.rs` | A line typed without being shown (`io.read_hidden`, spec 14.6, decision 0036) |
 | `src/fs_scope.rs` | What a narrowed `uses` allows while its function runs: folders file access is kept inside (`uses Fs("./data")`, spec 8.1), resolving a path's `..` and links, and the programs that may run (`uses Process("git")`, 14.23); and the spans and seeds of blocks given to a call (4.8): the current span, what a spawned task keeps, ending spans; native code's provided values (3.12) in `src/fs_scope/provided.rs` |
-| `src/gpu_setting.rs` | What `KAVACH_GPU` and `[run] gpu` ask for (spec 15.6): the system's choice, the CPU, a device's number or a vendor |
+| `src/gpu_setting.rs` | What `KAVACH_GPU` and `[run] gpu` ask for (spec 15.6): the system's choice, the CPU, a device's number or a vendor; and where a GPU `map` runs (spec 15.2) |
 | `src/trace.rs` | Span ids and the W3C `traceparent` header (spec 14.12, decision 0107) |
 | `src/writers.rs` | Files written piece by piece (`fs.create_writer`, spec 14.3): open writers by number, 64 KB gathered at a time, an unfinished file deleted |
 | `src/files/readers.rs` | Files read at any offset (`fs.open`, spec 14.3): open readers by number, each read clamped to the file as a slice is |
@@ -24,7 +28,7 @@ Code that both the interpreter and native code use, so the two give exactly the 
 | `src/zones.rs` | Time zones (spec 14.4, decision 0064): a zone's offset from UTC at a moment, through `jiff` |
 | `src/clipboard.rs` | The system clipboard (spec 14.17, decision 0066): text, through `arboard` |
 | `src/serial.rs` | Serial ports (spec 14.18, decision 0068): the open ports by number, through `serial2` |
-| `src/text_methods.rs` | Text methods the interpreter and native code share: `capitalize`, `title`, `words`, padding, `truncate`, `is_blank`, `last_index_of`, `count`, removing a prefix or suffix (spec 14.2) |
+| `src/text_methods.rs` | Text methods the interpreter and native code share: `capitalize`, `title`, `words`, padding, `truncate`, `is_blank`, `last_index_of`, `count`, removing a prefix or suffix, `repeat` (spec 14.2) |
 | `src/regex.rs` | Regular expressions (spec 14.8): a linear-time engine, and an advanced one with a backtracking limit |
 | `src/agents.rs` | The bookkeeping of agents' guards (spec 8.3, 8.5, 8.6): limit totals over rolling windows, asking a person; the audit log in `src/agents/audit.rs`, the state file in `src/agents/state.rs` (tests in `src/agents/tests.rs`) |
 | `src/app.rs` | `std.app`'s folders by each system's rule, and the crash report a panic writes (spec 14.30) |

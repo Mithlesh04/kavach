@@ -11,10 +11,6 @@ use num_bigint::{BigInt, Sign};
 use std::cmp::Ordering;
 use std::fmt;
 
-// `Decimal<digits: d, places: p>` (spec 2.1).
-#[path = "decimal_places.rs"]
-mod decimal_places;
-
 /// `mantissa × 10^-scale`, like [`Decimal`], with no size limit.
 #[derive(Clone, Debug)]
 pub struct BigDecimal {

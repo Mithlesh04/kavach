@@ -4,9 +4,10 @@
 
 //! Text methods (spec 14.2) that the interpreter and native code share:
 //! `capitalize`, `title`, `words`, padding, `is_blank`,
-//! `trim_start` and `trim_end`, `last_index_of`, `count`, and removing a
-//! prefix or suffix. Positions and lengths count characters. Also the
-//! kind checks of a `Char` (`is_digit`, `is_letter`, …).
+//! `trim_start` and `trim_end`, `last_index_of`, `count`, removing a
+//! prefix or suffix, and `repeat`. Positions and lengths count
+//! characters. Also the kind checks of a `Char` (`is_digit`,
+//! `is_letter`, …).
 
 /// Whether `c` separates words: a space, tab or line break.
 fn is_space(c: char) -> bool {
@@ -116,6 +117,37 @@ pub fn char_check(c: char, check: usize) -> bool {
         5 => c.is_lowercase(),
         _ => false,
     }
+}
+
+/// The longest text `repeat` makes: 1 GB.
+pub const MAX_REPEAT: usize = 1 << 30;
+
+/// `s.repeat(n)` (spec 14.2), or the panic message when the text would be
+/// longer than `MAX_REPEAT` or the memory can't be had (spec 5.6): asking
+/// for that much text is a bug in the program, not a crash of Kavach.
+pub fn repeat(s: &str, n: usize) -> Result<String, String> {
+    let too_big = || {
+        format!(
+            "out of memory: `repeat` asked for {n} copies of {} bytes",
+            s.len()
+        )
+    };
+    let total = s
+        .len()
+        .checked_mul(n)
+        .filter(|t| *t <= MAX_REPEAT)
+        .ok_or_else(too_big)?;
+    // Empty text repeated is empty, however many times: no loop of `n`
+    // rounds (a trillion took forever).
+    if s.is_empty() {
+        return Ok(String::new());
+    }
+    let mut out = String::new();
+    out.try_reserve_exact(total).map_err(|_| too_big())?;
+    for _ in 0..n {
+        out.push_str(s);
+    }
+    Ok(out)
 }
 
 #[cfg(test)]
