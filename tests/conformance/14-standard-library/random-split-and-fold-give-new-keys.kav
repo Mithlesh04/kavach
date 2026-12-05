@@ -1,0 +1,17 @@
+// Rule: `split` and `fold` give new keys: the keys of one split differ from each other, from their parent and from `fold`'s, and `key.split(n)[j]` is not `key.fold(j)`.
+// Spec: 14.15
+// expect output: 201
+// expect output: false
+
+use std.random
+
+fn main() {
+    const k = random.key(42)
+    let keys = k.split(100)
+    for i in 0..100 {
+        keys.push(k.fold(i))
+    }
+    keys.push(k)
+    print(keys.map(x => `{x.high} {x.low}`).unique().len())
+    print(k.split(5)[3] == k.fold(3))
+}

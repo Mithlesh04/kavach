@@ -1,0 +1,16 @@
+// Rule: `random.Key` is a record of two `UInt32`s: `random.key(seed)` puts the seed's top 32 bits in `high` and its bottom 32 in `low`.
+// Spec: 14.15
+// expect output: Key(high: 0, low: 7)
+// expect output: Key(high: 1, low: 5)
+// expect output: Key(high: 4294967295, low: 4294967295)
+// expect output: true
+
+use std.random
+
+fn main() {
+    print(random.key(7))
+    print(random.key(4_294_967_301))
+    print(random.key(-1))
+    const k: random.Key = random.key(7)
+    print(k == random.Key(high: 0, low: 7))
+}

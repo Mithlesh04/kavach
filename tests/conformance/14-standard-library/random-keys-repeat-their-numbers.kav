@@ -1,0 +1,19 @@
+// Rule: Keyed draws need no `uses Random`, and the same key gives the same numbers every time: a key made again from its seed draws the same `uniform`, `shuffle` and `categorical`.
+// Spec: 14.15
+// expect output: true
+// expect output: true
+// expect output: true
+
+use std.random
+
+fn draws(seed: Int) -> (Float, [Int], Int) {
+    const k = random.key(seed)
+    (k.fold(0).uniform<Float>(), k.fold(1).shuffle([1, 2, 3, 4, 5, 6, 7, 8]), k.fold(2).categorical([1.0, 2.0, 3.0]))
+}
+
+fn main() {
+    print(draws(42) == draws(42))
+    const k = random.key(3)
+    print(k.uniform<Float32>() == k.uniform<Float32>())
+    print(draws(42) != draws(43))
+}

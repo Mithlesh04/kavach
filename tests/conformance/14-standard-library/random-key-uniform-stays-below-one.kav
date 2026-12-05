@@ -1,0 +1,24 @@
+// Rule: `key.uniform<T>()` gives a number from 0.0 up to, not including, 1.0, for `Float` and `Float32`, spread evenly.
+// Spec: 14.15
+// expect output: true
+// expect output: true
+
+use std.random
+
+fn main() {
+    const k = random.key(7)
+    let inside = true
+    let low = 0
+    for i in 0..2000 {
+        const a = k.fold(i).uniform<Float>()
+        const b = k.fold(i).uniform<Float32>()
+        if a < 0.0 or a >= 1.0 or b < 0.0 or b >= 1.0 {
+            inside = false
+        }
+        if a < 0.5 {
+            low += 1
+        }
+    }
+    print(inside)
+    print(low > 900 and low < 1100)
+}

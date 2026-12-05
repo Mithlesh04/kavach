@@ -1,0 +1,16 @@
+// Rule: `key.categorical(weights)` gives an index, each as likely as its weight; a weight of 0 is never chosen.
+// Spec: 14.15
+// expect output: true
+// expect output: true
+
+use std.random
+
+fn main() {
+    const k = random.key(5)
+    let counts = [0, 0, 0, 0]
+    for i in 0..1000 {
+        counts[k.fold(i).categorical([0.0, 1.0, 0.0, 3.0])] += 1
+    }
+    print(counts[0] == 0 and counts[2] == 0)
+    print(counts[3] > 650 and counts[3] < 850)
+}

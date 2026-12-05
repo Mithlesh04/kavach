@@ -1,0 +1,10 @@
+// Rule: `key.categorical(weights)` requires weights of 0 or more, not all 0; all 0 is a contract failure.
+// Spec: 14.15
+// expect panic: contract failed
+
+use std.random
+
+fn main() {
+    const zero = [0.0][0]
+    print(random.key(1).categorical([zero, zero]))
+}

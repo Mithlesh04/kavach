@@ -1,0 +1,20 @@
+// Rule: A key's numbers come from Threefry-2x32 with 20 rounds: `split`, `fold`, `uniform` and `shuffle` give exactly the spec's recipe, in every engine.
+// Spec: 14.15
+// expect output: [Key(high: 107003909, low: 3364557040), Key(high: 2494418683, low: 513002203)]
+// expect output: Key(high: 2076733295, low: 1058203019)
+// expect output: Key(high: 1087176479, low: 1143549181)
+// expect output: true
+// expect output: true
+// expect output: [5, 4, 6, 8, 3, 1, 2, 7]
+
+use std.random
+
+fn main() {
+    const k = random.key(0)
+    print(k.split(2))
+    print(k.fold(1))
+    print(random.key(42).split(3)[2])
+    print(k.uniform<Float32>() == Float32(7_020_545.0 / 16_777_216.0))
+    print(k.uniform<Float>() == 3_769_126_584_792_905.0 / 9_007_199_254_740_992.0)
+    print(random.key(9).shuffle([1, 2, 3, 4, 5, 6, 7, 8]))
+}
