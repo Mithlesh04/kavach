@@ -195,9 +195,7 @@ fn push_packed(p: i64, item: u64, n: usize, size: usize) {
             // `lists::with_packed` keeps it, given back once; its items
             // were read above.
             drop(unsafe { Vec::from_raw_parts(l.ptr, words, words) });
-            let mut buf = Vec::with_capacity(room);
-            buf.resize(room, 0);
-            buf
+            vec![0; room]
         }
     };
     let start = if fits {
