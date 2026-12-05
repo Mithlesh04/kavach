@@ -108,9 +108,15 @@ fn read_at(file: &File, buf: &mut [u8], at: u64) -> std::io::Result<usize> {
     std::os::windows::fs::FileExt::seek_read(file, buf, at)
 }
 
+/// WASI (the playground) has no stable positioned read in Rust's
+/// standard library, so this moves the file's position, then reads. The
+/// playground has no threads, so no other read moves it in between.
 #[cfg(not(any(unix, windows)))]
-fn read_at(_file: &File, _buf: &mut [u8], _at: u64) -> std::io::Result<usize> {
-    Err(std::io::ErrorKind::Unsupported.into())
+fn read_at(file: &File, buf: &mut [u8], at: u64) -> std::io::Result<usize> {
+    use std::io::{Read, Seek, SeekFrom};
+    let mut file = file;
+    file.seek(SeekFrom::Start(at))?;
+    file.read(buf)
 }
 
 #[cfg(test)]
