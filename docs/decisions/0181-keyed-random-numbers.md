@@ -20,7 +20,7 @@ The GPU sets the limits. Kavach's GPU code is WGSL (decision [0044](0044-gpu-thr
    - `ks2 = 0x1BD11BDA ^ k0 ^ k1`; `x0 = c0 + k0`, `x1 = c1 + k1`.
    - Each round `r` (0 to 19): `x0 += x1`, `x1 = rotl(x1, R[r % 8])`, `x1 ^= x0`, with `R = [13, 15, 26, 6, 17, 29, 16, 24]`.
    - After rounds 4, 8, 12, 16 and 20 (`s` = 1 to 5): `x0 += ks[s % 3]`, `x1 += ks[(s + 1) % 3] + s`, where `ks = [k0, k1, ks2]`.
-   - All additions wrap at 32 bits. Key `(0, 0)` and counter `(0, 0)` give `(0x6b200159, 0x99ba4efe)`, Random123's first known answer; the tests check all of its known answers.
+   - All additions wrap at 32 bits. Key `(0, 0)` and counter `(0, 0)` give `(0x6b200159, 0x99ba4efe)`, Random123's first known answer (written from memory: check it and the constants against Random123's known-answer file before building); the tests check all of its known answers.
 
 2. **A key is `random.Key`, a record of two `UInt32`s, `high` and `low`.** `random.key(seed)` takes the seed's 64 bits: `high` is the top 32, `low` the bottom 32 (as JAX's `PRNGKey`). A key is a plain value: it can be printed, compared, saved and passed to a `gpu fn` (15.1 allows records of `UInt32`s).
 
