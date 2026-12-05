@@ -11,7 +11,7 @@
 | `Bool` | `true` or `false` |
 | `Char` | One Unicode character |
 | `String` | Immutable UTF-8 text |
-| `Bytes` | Immutable raw bytes: a `let` changes in place only through `b.write` (2.13) |
+| `Bytes` | Immutable raw bytes: a `let` changes in place only through `b.write`, `b.push_varint` and `b.push_svarint` (2.13) |
 | `Json` | A JSON value whose shape is known only when the program runs (2.12) |
 | `Unknown` | One value of any type, used only after `is` or `match` checks its type (2.23) |
 

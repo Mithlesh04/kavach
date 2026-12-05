@@ -30,6 +30,9 @@ print(greeting.text() ?? "?")          // hi
 | `b.as_list<T>()` | `[T]?`: the bytes read as numbers of type `T`, or `none` when their length isn't a whole number of them |
 | `b.read<T>(at, big_endian: false)` | `T?`: the number of type `T` whose bytes start at `at`, or `none` when they don't all fit |
 | `b.read_varint(at)` | `(value: UInt64, next: Int)?`: the unsigned LEB128 number (a varint) whose bytes start at `at`, and where the bytes after it start; `none` when it runs past the end or past 64 bits |
+| `b.read_svarint(at)` | `(value: Int, next: Int)?`: the signed LEB128 number whose bytes start at `at`, and where the bytes after it start; `none` when it runs past the end or past 64 bits |
+| `b.push_varint(n)` | Nothing: the `UInt64` `n` in unsigned LEB128 added to the end of `b`, in place; `b` must be a `let` |
+| `b.push_svarint(n)` | Nothing: the `Int` `n` in signed LEB128 added to the end of `b`, in place; `b` must be a `let` |
 | `b.write<T>(at, n, big_endian: false)` | Nothing: the bytes of the number `n` of type `T` written over `b`'s from `at` on, in place; `b` must be a `let`. Panics when they don't all fit |
 | `Bytes.of<T>(n, big_endian: false)` | `Bytes`: the bytes of the number `n` of type `T` |
 | `Bytes.of_list<T>(xs, big_endian: false)` | `Bytes`: the bytes of every number in the list `xs` of type `[T]`, in order, copied at once |
@@ -91,6 +94,20 @@ print(data.read_varint(first.next))   // (next: 3, value: 8)
 print(data.read_varint(3))            // (next: 13, value: 18446744073709551615)
 print(data.read_varint(13))           // none: no bytes are left
 print(Bytes([128]).read_varint(0))    // none: the number goes on past the end
+```
+
+`b.read_svarint(at)` reads a number in signed LEB128, the form DWARF and WebAssembly use for signed numbers: seven bits in each byte, as for `read_varint`, and the highest of the last byte's seven bits is the sign, so `-1` is the one byte `0x7f`. It gives an `Int`, and `none` in the same cases as `read_varint`: the bytes end before the number does, `at` is outside them, or the number doesn't fit `Int`. Protocol Buffers' signed `sint64` is another form, "zigzag", which `read_varint` reads.
+
+`b.push_varint(n)` and `b.push_svarint(n)` write these numbers: `n` in as few bytes as it needs, added to the end of `b`, as `xs.push(x)` adds an item to a list (2.2). `push_varint` takes a `UInt64` and `push_svarint` an `Int`. `b` must be a `let`, and only `b` changes; nothing is copied when nothing else holds its bytes. Reading the bytes back gives the same number.
+
+```kavach
+let out = Bytes([])
+out.push_varint(150)
+out.push_svarint(-65)
+print(out)                            // Bytes(9601bf7f)
+print(out.read_varint(0))             // (next: 2, value: 150)
+print(out.read_svarint(2))            // (next: 4, value: -65)
+print(Bytes([127]).read_svarint(0))   // (next: 1, value: -1)
 ```
 
 **A fixed length: `Bytes<len: n>`** ([decision 0137](../../decisions/0137-numbers-in-types.md), 2.9). `Bytes<len: 32>` is exactly 32 bytes: a hash, a key, a field of a file format. `crypto.sha256` gives one (14.19). An index written as a number is checked while compiling.
