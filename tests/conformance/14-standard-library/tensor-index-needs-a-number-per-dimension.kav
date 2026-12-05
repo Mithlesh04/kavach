@@ -1,6 +1,6 @@
-// Rule: A key of numbers only needs one for each dimension: `t[1]` of a matrix is a panic that names `t[i, :]`.
+// Rule: A key of numbers needs one for each dimension: `t[1]` of a matrix breaks the contract of `t[…]`.
 // Spec: 14.33
-// expect panic: a slice, as `t[i, :]`, takes the rest
+// expect panic: contract failed: require key.len() == self.shape.len()
 
 use std.tensor
 

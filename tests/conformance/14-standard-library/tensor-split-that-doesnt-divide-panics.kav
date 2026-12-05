@@ -1,6 +1,6 @@
-// Rule: `t.split(count)` of a size that `count` doesn't divide is a panic naming both.
+// Rule: `t.split(count)` requires a `count` that divides the axis's size.
 // Spec: 14.33
-// expect panic: `split` can't cut size 5 of axis 0 of [5] into 2 equal parts
+// expect panic: contract failed: require shapes.has_axis(self.shape.len(), axis) and count > 0 and self.shape[axis] % count == 0
 
 use std.tensor
 

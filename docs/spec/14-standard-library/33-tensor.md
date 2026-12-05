@@ -2,7 +2,7 @@
 
 A `Tensor<T>` holds numbers in any number of dimensions. It is Kavach's one array type, as NumPy's `ndarray` is Python's: a vector is a tensor of one dimension, a matrix one of two ([decision 0136](../../decisions/0136-tensor-the-one-array-type.md)). It serves science, data work and machine learning ([decision 0125](../../decisions/0125-kavach-for-ai-work.md)).
 
-Every operation checks its shapes, and names both shapes when they don't fit. Every result has the same bits on every machine, at every thread count, and on the CPU or the GPU (2.1).
+Every operation checks its shapes. A tensor always holds as many numbers as its shape counts: that is its invariant (7.3), so `Tensor(shape: [2], items: [1.0])` is a panic where it is made. What a method needs of its own tensor and its other arguments, as an axis it has or a square matrix, is its `require` (7.1), so breaking it is a contract failure naming the condition, and generated tests (11.2) try only what meets it. Two tensors whose shapes don't fit each other are a panic naming both shapes. Every result has the same bits on every machine, at every thread count, and on the CPU or the GPU (2.1).
 
 ```kavach
 use std.tensor
@@ -30,7 +30,7 @@ fn main() {
 | Call | Gives |
 |---|---|
 | `tensor.of(items: [T]) -> Tensor<T, dims: 1>` | A tensor of one dimension |
-| `tensor.of_rows(rows: [[T]]) -> Tensor<T, dims: 2>` | A matrix from its rows; rows of different lengths are a panic naming both lengths |
+| `tensor.of_rows(rows: [[T]]) -> Tensor<T, dims: 2>` | A matrix from its rows; it requires rows of one length |
 | `tensor.full(shape: [Int], value: T) -> Tensor<T>` | Every number `value` |
 | `tensor.zeros<T>(shape: [Int])`, `tensor.ones<T>(shape: [Int])` | Every number 0, or 1 |
 | `tensor.eye<T: Number>(n: Int) -> Tensor<T, dims: 2>` | `n` × `n`, 1 on the diagonal and 0 elsewhere |
@@ -52,9 +52,9 @@ random.seeded(7) {
 }
 ```
 
-- A shape's sizes are 0 or more; a negative one is a panic naming the shape. `tensor.full([], 2.5)` has shape `[]`: one number and no dimensions.
-- `arange`'s `step` of 0 is a panic. Each number is worked out as `start + i * step`, not by adding `step` again and again, so no rounding builds up.
-- `linspace`'s number `i` is `start + T(i) * ((end - start) / T(count - 1))`, and the last is exactly `end`. A `count` of 1 gives `[start]`, of 0 an empty tensor; a negative one is a panic.
+- A shape's sizes are 0 or more, and their product fits an `Int`: what `full`, `zeros`, `ones`, `eye`, `random` and `normal` require. `tensor.full([], 2.5)` has shape `[]`: one number and no dimensions.
+- `arange` requires a `step` other than 0. Each number is worked out as `start + i * step`, not by adding `step` again and again, so no rounding builds up.
+- `linspace`'s number `i` is `start + T(i) * ((end - start) / T(count - 1))`, and the last is exactly `end`. A `count` of 1 gives `[start]`, of 0 an empty tensor; it requires one of 0 or more.
 - Random tensors draw their numbers in order, through `std.random` (14.15). So `random.seeded(s) { … }` gives the same tensor on every machine and device, and under `kavach test` the `Random` fake gives repeatable ones (11.5). A `Float32` from `random` is never 1.0: a number that rounds up to 1.0 is drawn again. `normal` uses the Box–Muller method, with `std.math`'s functions, which give the same bits everywhere (decision 0122). It draws two numbers for each two it gives: `u = 1.0 - random.float()` and `v = random.float()` give `sqrt(-2 ln u) cos(2πv)`, then `sqrt(-2 ln u) sin(2πv)`, worked out as `Float`s; each `z` becomes `mean + std * T(z)`. For an odd count the last sine is not used.
 
 ## Shape, items and indexing
@@ -63,16 +63,16 @@ random.seeded(7) {
 |---|---|
 | `t.shape -> [Int]`, `t.items -> [T]` | Its sizes, and its numbers, the last dimension's next to each other |
 | `t.len() -> Int`, `t.dims() -> Int` | How many numbers it holds, and how many dimensions: `t.shape.len()` |
-| `t.item() -> T` | The one number of a tensor that holds exactly one, of any shape; any other count is a panic naming the shape |
-| `t[i, j, …] -> T` | The number at one index per dimension, each counted from 0; `#k` counts from the end (2.19). An index out of range is a panic naming it and the shape. It needs one number for each dimension: `t[1]` of a matrix is a panic that says to write `t[1, :]` |
-| `t[0:2, :, #1]` | A slice, as a new tensor: a slice keeps its dimension, a number drops it, as in NumPy. Fewer parts than dimensions take the rest whole; more is a panic naming both |
+| `t.item() -> T` | The one number of a tensor that holds exactly one, of any shape; it requires one |
+| `t[i, j, …] -> T` | The number at one index per dimension, each counted from 0; `#k` counts from the end (2.19). It requires each index in range, and one number for each dimension: for a row of a matrix write `t[1, :]`, not `t[1]` |
+| `t[0:2, :, #1]` | A slice, as a new tensor: a slice keeps its dimension, a number drops it, as in NumPy. Fewer parts than dimensions take the rest whole; it requires no more |
 | `t[i, j] = v` | Changes that number; `t` must be a `let` (2.19) |
 | `t[0:2, :] = u` | Changes the numbers of the slice to `u`'s, broadcast to the slice's shape (below); a number `x` for `u` sets each of them to `x` |
 | `t.get(at: [Int]) -> T?` | The number at `at`, or `none` when an index is out of range, as a list's `get` |
-| `t.reshape(shape: [Int]) -> Tensor<T>` | The same numbers in another shape with as many; another count is a panic naming both shapes |
-| `t.transpose() -> Tensor<T>` | The last two dimensions swapped; for a tensor of fewer than two, a compile error when its dimensions are known (below) and a panic otherwise |
+| `t.reshape(shape: [Int]) -> Tensor<T>` | The same numbers in another shape; it requires one that counts as many |
+| `t.transpose() -> Tensor<T>` | The last two dimensions swapped; for a tensor of fewer than two, a compile error when its dimensions are known (below), and otherwise it requires two or more |
 | `t.map(f: fn(T) -> U) -> Tensor<U>` | Each number through `f`, the shape kept |
-| `t.to_rows() -> [[T]]` | The rows of a matrix (a tensor of two dimensions) |
+| `t.to_rows() -> [[T]]` | The rows of a matrix; it requires a tensor of two dimensions |
 | `Tensor<U>(t)` | Each number converted to `U`, as `U(x)` converts one (2.1): `Tensor<Float>(counts)` |
 
 ```kavach
@@ -136,7 +136,7 @@ row_sums(tensor.of([1.0, 2.0]))   // error: `row_sums` takes a `Tensor<Float, di
 | `-a` | Each number negated |
 | `t + x`, `t * x`, … with a number `x: T` | The number used for every item, as a tensor of shape `[]` |
 | `t.clip(lo, hi)` | A compile error that names `clamp` |
-| `t.clamp(lo: T, hi: T) -> Tensor<T>` | Each number limited to `lo..=hi`, as a number's `clamp` (14.2) |
+| `t.clamp(lo: T, hi: T) -> Tensor<T>` | Each number limited to `lo..=hi`, as a number's `clamp` (14.2); it requires `lo` at most `hi` |
 
 **Broadcasting** lets two tensors of different shapes work item by item, as in NumPy:
 
@@ -221,11 +221,11 @@ print(m.std() ?? 0.0)             // 1.8708286933869707
 
 - **A float sum is exact, rounded once.** `sum` gives the true sum of its numbers, rounded once to `T`, as lists' sums do (to-do 27). No order changes it, so it has the same bits on every machine, core count and device. `mean` is that exact sum divided by the count, rounded once. `var` sums the squared distances from the mean the same way, then divides once. Each running sum of `cumsum` is exact, rounded once. A `NaN`, or `inf` with `-inf`, gives `NaN`; a result too large for `T` is `inf`, as IEEE 754 says.
 - `prod` multiplies in order, from index 0 up.
-- A reduction along an axis of size 0 is a panic naming the shape for `min`, `max`, `argmin`, `argmax` and `mean`, and so is `var` or `std` along an axis no longer than `correction`; `sum` gives 0 and `prod` 1 there.
+- `min`, `max`, `argmin`, `argmax` and `mean` along an axis require it of size 1 or more, and `var` and `std` one longer than `correction`; `sum` gives 0 and `prod` 1 along an axis of size 0.
 - `NaN` comes after every number, as in a list's `min`, `max` and `sort` (14.2): `max` and `argmax` find a `NaN` if there is one; `min` and `argmin` find one only when every number is `NaN`.
 - Whole numbers overflow as anywhere (5.6): `sum` and `prod` panic on a result that doesn't fit.
 - *Not built yet:* That panic names the axis.
-- An axis is from 0 up to `t.dims()`, not including it. Another one is a panic naming it. A written negative axis is a compile error, as `xs[-1]` is (2.19).
+- An axis is from 0 up to `t.dims()`, not including it: what each method that takes one requires. A written negative axis is a compile error, as `xs[-1]` is (2.19).
 - *Not built yet:* An axis out of range is a compile error when the number of dimensions is known.
 - `t.sum()` gives a `T` and `t.sum(axis: 0)` a tensor: `std.tensor` writes each reduction twice, once with `axis:`, and the call chooses by whether `axis:` is given. Only the standard library writes a method twice this way (2.16).
 
@@ -239,8 +239,8 @@ print(m.std() ?? 0.0)             // 1.8708286933869707
 | `t.percentile(q: Float)`, `t.percentile(q: Float, axis: Int)` | The `q`th percentile, `q` from 0 to 100, by linear interpolation between the two nearest numbers, as NumPy's default: `T?`, or a tensor along an axis |
 | `tensor.concatenate(parts: [Tensor<T>], axis: Int = 0)` | The parts one after another along the axis; their other sizes must match |
 | `tensor.stack(parts: [Tensor<T>], axis: Int = 0)` | The parts, all of one shape, along a new axis |
-| `t.split(count: Int, axis: Int = 0) -> [Tensor<T>]` | `count` equal parts along the axis; a size that doesn't divide is a panic naming both |
-| `t.split_at(points: [Int], axis: Int = 0) -> [Tensor<T>]` | Parts cut before each of `points`, which must go up |
+| `t.split(count: Int, axis: Int = 0) -> [Tensor<T>]` | `count` equal parts along the axis; it requires a `count` that divides its size |
+| `t.split_at(points: [Int], axis: Int = 0) -> [Tensor<T>]` | Parts cut before each of `points`; it requires points that go up, from 0 to the axis's size |
 
 ```kavach
 const t = tensor.of([3.0, 1.0, 2.0, 1.0])
@@ -255,7 +255,7 @@ print(tensor.arange(0, 6, 1).split(3)[1].items) // [2, 3]
 ```
 
 - The sort is stable, so `argsort` gives the same indexes everywhere.
-- `percentile` of no numbers is `none`, and along an axis of size 0 a panic. A `q` outside 0 to 100 is a panic naming it.
+- `percentile` of no numbers is `none`; along an axis, it requires one of size 1 or more. It requires a `q` from 0 to 100.
 - `concatenate` and `stack` of an empty list are a panic: there is no shape to give.
 
 ## Linear algebra
@@ -296,7 +296,7 @@ print(tensor.of([3.0, 4.0]).norm())   // 5.0
 - `inv`, `solve` and `det` use LU decomposition with partial pivoting. `eig` uses the Jacobi method, `svd` the one-sided Jacobi method. Each is one fixed algorithm, so its result has the same bits everywhere.
 - Each eigenvector and singular vector is turned so that its number of largest size (the first, if several) is positive. So the result is the same everywhere, not only up to a sign. For `svd`, each column of `u` is turned so, and the row of `vt` that goes with it is turned with it.
 - `svd` gives the reduced form: for an `[m, n]` matrix and `k = min(m, n)`, `u` is `[m, k]`, `s` is `[k]` and `vt` is `[k, n]`.
-- A matrix that isn't square where one is needed, or a non-symmetric one given to `eig`, is a panic naming its shape. `eig` checks symmetry exactly: `a[i, j] == a[j, i]` for every pair.
+- `inv`, `det` and `solve` require a square matrix, `svd` a matrix, and `eig` a symmetric one, checked exactly: `a[i, j] == a[j, i]` for every pair.
 - `Singular` is reported when a pivot is exactly 0; `det` of such a matrix is 0.0. The pivot of each column is the first number of largest size on or below the diagonal.
 
 ## The FFT

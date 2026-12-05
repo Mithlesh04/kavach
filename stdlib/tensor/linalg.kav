@@ -13,8 +13,10 @@ use std.tensor.{Tensor, Singular}
 
 extend<T> Tensor<T> {
     /// The inverse of a square matrix; `Singular` when it has none.
-    pub fn inv(self) -> Tensor<T> ! Singular where T: Floating {
-        const n = square(self, "inv")
+    pub fn inv(self) -> Tensor<T> ! Singular where T: Floating
+        require self.shape.len() == 2 and self.shape[0] == self.shape[1]
+    {
+        const n = self.shape[0]
         const lu = factor(self.items, n)
         if lu.zero_at != none {
             fail Singular(shape: self.shape)
@@ -29,8 +31,10 @@ extend<T> Tensor<T> {
     /// The `x` with `self @ x == b`, for a square matrix and a `b` of 1 or
     /// 2 dimensions, without working out the inverse; `Singular` when the
     /// matrix has no inverse.
-    pub fn solve(self, b: Tensor<T>) -> Tensor<T> ! Singular where T: Floating {
-        const n = square(self, "solve")
+    pub fn solve(self, b: Tensor<T>) -> Tensor<T> ! Singular where T: Floating
+        require self.shape.len() == 2 and self.shape[0] == self.shape[1]
+    {
+        const n = self.shape[0]
         if b.shape.len() < 1 or b.shape.len() > 2 or b.shape[0] != n {
             panic(`\`solve\` needs a \`b\` of 1 or 2 dimensions whose first size is {self.shape}'s ({n}), and has {b.shape}`)
         }
@@ -44,8 +48,10 @@ extend<T> Tensor<T> {
 
     /// The determinant of a square matrix: its pivots multiplied in order,
     /// negated for an odd number of row swaps; 0.0 when a pivot is 0.
-    pub fn det(self) -> T where T: Floating {
-        const n = square(self, "det")
+    pub fn det(self) -> T where T: Floating
+        require self.shape.len() == 2 and self.shape[0] == self.shape[1]
+    {
+        const n = self.shape[0]
         const lu = factor(self.items, n)
         if lu.zero_at != none {
             return T(0)
@@ -69,18 +75,6 @@ type Lu<T> {
     zero_at: Int?
 }
 
-/// `n` for a square matrix `t`, `n` × `n`; another shape is a panic
-/// naming it.
-fn square<T>(t: Tensor<T>, what: String) -> Int {
-    if t.shape.len() != 2 {
-        panic(`\`{what}\` needs a matrix, of 2 dimensions, and {t.shape} has {t.shape.len()}`)
-    }
-    if t.shape[0] != t.shape[1] {
-        panic(`\`{what}\` needs a square matrix, and has shape {t.shape}`)
-    }
-    t.shape[0]
-}
-
 /// How far `x` is from 0, its sign dropped.
 fn size_of<T: Number>(x: T) -> T
     example size_of(-2.0) == 2.0
@@ -93,7 +87,7 @@ fn size_of<T: Number>(x: T) -> T
 /// each row below loses `l` times the pivot's row, `l` its number over
 /// the pivot.
 fn factor<T: Number>(a: [T], n: Int) -> Lu<T>
-    require a.len() == n * n
+    require n >= 0 and n.checked_mul(n) == a.len()
     example factor([2.0, 1.0, 1.0, 3.0], 2).items == [2.0, 1.0, 0.5, 2.5]
     example factor([1.0, 2.0, 3.0, 4.0], 2).order == [1, 0]
     example factor([1.0, 2.0, 2.0, 4.0], 2).zero_at == 1

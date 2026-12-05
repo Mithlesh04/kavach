@@ -1,6 +1,6 @@
-// Rule: A `q` outside 0 to 100 is a panic naming it.
+// Rule: `percentile` requires a `q` from 0 to 100.
 // Spec: 14.33
-// expect panic: `percentile` needs `q` from 0 to 100, and has 101.0
+// expect panic: contract failed: require q >= 0.0 and q <= 100.0
 
 use std.tensor
 

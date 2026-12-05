@@ -1,6 +1,6 @@
-// Rule: A matrix that isn't square where one is needed is a panic naming its shape.
+// Rule: A matrix that isn't square where one is needed breaks the method's contract.
 // Spec: 14.33
-// expect panic: `det` needs a square matrix, and has shape [2, 3]
+// expect panic: contract failed: require self.shape.len() == 2 and self.shape[0] == self.shape[1]
 
 use std.tensor
 

@@ -58,6 +58,7 @@ fn start() -> Sum
 /// `s` with `x` added, exactly.
 fn add(s: Sum, x: Float) -> Sum
     require fits(s.limbs) and s.count < (1 << 61)
+    example add(start(), 1.5).count == 1
 {
     let out = s
     out.count += 1
@@ -105,6 +106,7 @@ fn add(s: Sum, x: Float) -> Sum
 /// last, which keeps the sign.
 fn carried(limbs: [Int]) -> [Int]
     require fits(limbs)
+    example carried(start().limbs) == start().limbs
 {
     let out = limbs
     for i in 0..out.len() - 1 {
@@ -142,6 +144,7 @@ fn two_to(k: Int) -> Float
 fn rounded(s: Sum, by: Int, bits: Int) -> Float
     require fits(s.limbs) and by > 0 and by < (1 << 31)
     require bits == 24 or bits == 53
+    example rounded(add(start(), 1.5), 1, 53) == 1.5
 {
     const inf = Float.from_bits(UInt64(2047) << 52)
     if s.nan or (s.up and s.down) {
@@ -200,7 +203,7 @@ fn rounded(s: Sum, by: Int, bits: Int) -> Float
 /// The exact sum of `xs`, divided by `by`, rounded once to `T`, a float
 /// type (`floating<T>()`).
 pub fn sum<T: Number>(xs: [T], by: Int) -> T
-    require by > 0
+    require by > 0 and by < (1 << 31)
     example sum([1e20, 1.0, -1e20], 1) == 1.0
     example sum([1.0, 2.0], 2) == 1.5
 {

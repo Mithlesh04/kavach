@@ -12,7 +12,9 @@ use std.tensor.shapes
 
 extend<T> Tensor<T> {
     /// The numbers sorted along `axis`, the last when it isn't given.
-    pub fn sort(self, axis: Int? = none) -> Tensor<T> where T: Number {
+    pub fn sort(self, axis: Int? = none) -> Tensor<T> where T: Number
+        require shapes.has_axis(self.shape.len(), axis)
+    {
         const a = shapes.axis_in(self, axis, "sort")
         const sorted = shapes.lanes(self.shape, self.items, a).map(xs => xs.sort())
         Tensor(shape: self.shape, items: shapes.from_lanes(self.shape, sorted, a))
@@ -20,7 +22,9 @@ extend<T> Tensor<T> {
 
     /// The indexes along `axis` that would sort it; equal numbers keep
     /// their order.
-    pub fn argsort(self, axis: Int? = none) -> Tensor<Int> where T: Number {
+    pub fn argsort(self, axis: Int? = none) -> Tensor<Int> where T: Number
+        require shapes.has_axis(self.shape.len(), axis)
+    {
         const a = shapes.axis_in(self, axis, "argsort")
         const ranks = shapes.lanes(self.shape, self.items, a).map(xs => (0..xs.len()).to_list().sort_by(i => xs[i]))
         Tensor(shape: self.shape, items: shapes.from_lanes(self.shape, ranks, a))
@@ -44,29 +48,30 @@ extend<T> Tensor<T> {
 
     /// The `q`th percentile, by linear interpolation between the two
     /// nearest numbers, as NumPy's default; `none` for no numbers.
-    pub fn percentile(self, q: Float) -> T? where T: Floating {
+    pub fn percentile(self, q: Float) -> T? where T: Floating
+        require q >= 0.0 and q <= 100.0
+    {
         if self.items.is_empty() {
             return none
         }
         at_percent(self.items, q)
     }
 
-    pub fn percentile(self, q: Float, axis: Int) -> Tensor<T> where T: Floating {
-        const a = shapes.axis_in(self, axis, "percentile")
-        if self.shape[a] == 0 {
-            panic(`\`percentile\` along axis {a} of {self.shape} has no numbers to work on`)
-        }
+    pub fn percentile(self, q: Float, axis: Int) -> Tensor<T> where T: Floating
+        require q >= 0.0 and q <= 100.0
+        require shapes.has_axis(self.shape.len(), axis) and self.shape[axis] > 0
+    {
+        const a = axis
         const out = shapes.lanes(self.shape, self.items, a).map(xs => at_percent(xs, q))
         Tensor(shape: shapes.without(self.shape, a), items: out)
     }
 
     /// `count` equal parts along `axis`.
-    pub fn split(self, count: Int, axis: Int = 0) -> [Tensor<T>] {
-        const a = shapes.axis_in(self, axis, "split")
+    pub fn split(self, count: Int, axis: Int = 0) -> [Tensor<T>]
+        require shapes.has_axis(self.shape.len(), axis) and count > 0 and self.shape[axis] % count == 0
+    {
+        const a = axis
         const size = self.shape[a]
-        if count <= 0 or size % count != 0 {
-            panic(`\`split\` can't cut size {size} of axis {a} of {self.shape} into {count} equal parts`)
-        }
         let points: [Int] = []
         for i in 1..count {
             points.push(i * (size / count))
@@ -76,14 +81,13 @@ extend<T> Tensor<T> {
 
     /// The parts cut before each of `points`, which must go up, along
     /// `axis`.
-    pub fn split_at(self, points: [Int], axis: Int = 0) -> [Tensor<T>] {
-        const a = shapes.axis_in(self, axis, "split_at")
+    pub fn split_at(self, points: [Int], axis: Int = 0) -> [Tensor<T>]
+        require shapes.has_axis(self.shape.len(), axis) and shapes.goes_up(points, self.shape[axis])
+    {
+        const a = axis
         const ends = [0] + points + [self.shape[a]]
         let parts: [Tensor<T>] = []
         for i in 0..ends.len() - 1 {
-            if ends[i] > ends[i + 1] or ends[i] < 0 {
-                panic(`\`split_at\` needs points that go up, from 0 to {self.shape[a]}, and has {points}`)
-            }
             let key: [Part] = []
             for _ in 0..a {
                 key.push(Part())
@@ -97,10 +101,9 @@ extend<T> Tensor<T> {
 }
 
 /// The `q`th percentile of `xs`, some numbers: NumPy's linear method.
-fn at_percent<T: Floating>(xs: [T], q: Float) -> T {
-    if not (q >= 0.0 and q <= 100.0) {
-        panic(`\`percentile\` needs \`q\` from 0 to 100, and has {q}`)
-    }
+fn at_percent<T: Floating>(xs: [T], q: Float) -> T
+    require not xs.is_empty() and q >= 0.0 and q <= 100.0
+{
     const sorted = xs.sort()
     if sorted[#1] != sorted[#1] {
         return sorted[#1]

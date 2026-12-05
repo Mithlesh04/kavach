@@ -1,6 +1,6 @@
-// Rule: An index out of range of its dimension is a panic naming it and the shape.
+// Rule: An index out of range of its dimension breaks the contract of `t[…]`.
 // Spec: 14.33
-// expect panic: index 3 is out of range for dimension 1 of [2, 3], of size 3
+// expect panic: contract failed: require key.len() == self.shape.len() and shapes.bad_key(self.shape, key) == ""
 
 use std.tensor
 

@@ -17,7 +17,9 @@ use std.tensor.shapes
 extend<T> Tensor<T> {
     /// The discrete Fourier transform of real numbers along `axis`, the
     /// last when it isn't given.
-    pub fn fft(self, axis: Int? = none) -> Spectrum<T> where T: Floating {
+    pub fn fft(self, axis: Int? = none) -> Spectrum<T> where T: Floating
+        require shapes.has_axis(self.shape.len(), axis)
+    {
         Spectrum(re: self, im: self.map(_ => T(0))).fft(axis)
     }
 }
@@ -112,7 +114,7 @@ fn power_of_two(n: Int) -> Bool
 
 /// The transform of the complex numbers `re` and `im`, as long.
 fn transformed<T: Floating>(re: [T], im: [T]) -> ([T], [T])
-    require re.len() == im.len()
+    require re.len() == im.len() and re.len() > 0
 {
     if power_of_two(re.len()) { radix2(re, im) } else { bluestein(re, im) }
 }
@@ -120,7 +122,7 @@ fn transformed<T: Floating>(re: [T], im: [T]) -> ([T], [T])
 /// The inverse transform: the conjugates transformed, conjugated, and
 /// divided by the length.
 fn inverted<T: Floating>(re: [T], im: [T]) -> ([T], [T])
-    require re.len() == im.len()
+    require re.len() == im.len() and re.len() > 0
 {
     const (r, m) = transformed(re, im.map(x => negated(x)))
     const n = T(re.len())

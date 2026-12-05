@@ -1,6 +1,6 @@
-// Rule: `t.item()` of a tensor that doesn't hold exactly one number is a panic naming its shape.
+// Rule: `t.item()` requires a tensor that holds exactly one number.
 // Spec: 14.33
-// expect panic: `item` needs a tensor of one number, and [2] holds 2
+// expect panic: contract failed: require self.items.len() == 1
 
 use std.tensor
 

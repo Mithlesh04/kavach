@@ -132,10 +132,9 @@ extend<T> Tensor<T>: Add<Tensor<T>>, Add<T>, Sub<Tensor<T>>, Sub<T>, Mul<Tensor<
     }
 
     /// Each number limited to `lo..=hi`, as a number's `clamp`.
-    pub fn clamp(self, lo: T, hi: T) -> Tensor<T> where T: Number {
-        if lo > hi {
-            panic(`\`clamp\` needs \`lo\` at most \`hi\`, and has {lo} and {hi}`)
-        }
+    pub fn clamp(self, lo: T, hi: T) -> Tensor<T> where T: Number
+        require not (lo > hi)
+    {
         self.map(x => if lo != lo { lo } else if hi != hi { hi } else if x < lo { lo } else if x > hi { hi } else { x })
     }
 

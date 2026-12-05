@@ -26,6 +26,7 @@ use std.tensor.fft
 pub type Tensor<T>: Index<[Part], T>, Index<Tensor<Bool>, Tensor<T>>, Slice<[Part]>, IndexSet<[Part], T>, IndexSet<Tensor<Bool>, T>, IndexSet<[Part], Tensor<T>>, IndexSet<Tensor<Bool>, Tensor<T>> {
     pub shape: [Int]
     pub items: [T]
+    invariant shapes.count(shape) == items.len()
 
     /// How many numbers it holds.
     pub fn len(self) -> Int {
@@ -38,10 +39,9 @@ pub type Tensor<T>: Index<[Part], T>, Index<Tensor<Bool>, Tensor<T>>, Slice<[Par
     }
 
     /// The one number of a tensor that holds exactly one, of any shape.
-    pub fn item(self) -> T {
-        if self.items.len() != 1 {
-            panic(`\`item\` needs a tensor of one number, and {self.shape} holds {self.items.len()}`)
-        }
+    pub fn item(self) -> T
+        require self.items.len() == 1
+    {
         self.items[0]
     }
 
@@ -54,10 +54,9 @@ pub type Tensor<T>: Index<[Part], T>, Index<Tensor<Bool>, Tensor<T>>, Slice<[Par
 
     /// `t[i, j]`: the number at one index per dimension; `#k` counts from
     /// the end of its dimension.
-    pub fn index(self, key: [Part]) -> T {
-        if key.len() != self.shape.len() {
-            panic(`\`t[…]\` of numbers needs one for each of the {self.shape.len()} dimensions of {self.shape}, and has {key.len()}: a slice, as \`t[i, :]\`, takes the rest`)
-        }
+    pub fn index(self, key: [Part]) -> T
+        require key.len() == self.shape.len() and shapes.bad_key(self.shape, key) == ""
+    {
         self.items[self.picked(key).0[0]]
     }
 
@@ -74,14 +73,18 @@ pub type Tensor<T>: Index<[Part], T>, Index<Tensor<Bool>, Tensor<T>>, Slice<[Par
     }
 
     /// `t[0:2, :, #1]`: a new tensor; a number drops its dimension.
-    pub fn slice(self, part: [Part]) -> Tensor<T> {
+    pub fn slice(self, part: [Part]) -> Tensor<T>
+        require shapes.bad_key(self.shape, part) == ""
+    {
         const (places, kept) = self.picked(part)
         Tensor(shape: kept, items: places.map(p => self.items[p]))
     }
 
     /// `t[i, j] = v`, and `t[0:2, :] = v`: each number the key picks
     /// becomes `v`.
-    pub fn index_set(self, key: [Part], value: T) -> Tensor<T> {
+    pub fn index_set(self, key: [Part], value: T) -> Tensor<T>
+        require shapes.key_sets(self.shape, key)
+    {
         let out = self
         for p in self.places_set(key).0 {
             out.items[p] = value
@@ -91,7 +94,9 @@ pub type Tensor<T>: Index<[Part], T>, Index<Tensor<Bool>, Tensor<T>>, Slice<[Par
 
     /// `t[0:2, :] = u`: the numbers the key picks become `u`'s, broadcast
     /// to the slice's shape.
-    pub fn index_set(self, key: [Part], value: Tensor<T>) -> Tensor<T> {
+    pub fn index_set(self, key: [Part], value: Tensor<T>) -> Tensor<T>
+        require shapes.key_sets(self.shape, key)
+    {
         const (places, shape) = self.places_set(key)
         if shapes.broadcast(value.shape, shape) != shape {
             panic(`can't set a slice of shape {shape} from {value.shape}`)
@@ -106,10 +111,9 @@ pub type Tensor<T>: Index<[Part], T>, Index<Tensor<Bool>, Tensor<T>>, Slice<[Par
 
     /// The places `t[…] = v` sets, and the slice's shape. A key of
     /// numbers only needs one for each dimension.
-    fn places_set(self, key: [Part]) -> ([Int], [Int]) {
-        if key.all(p => p.single) and key.len() != self.shape.len() {
-            panic(`\`t[…] = v\` needs one index for each of the {self.shape.len()} dimensions of {self.shape}, and has {key.len()}: a slice, as \`t[i, :] = v\`, sets the rest`)
-        }
+    fn places_set(self, key: [Part]) -> ([Int], [Int])
+        require shapes.key_sets(self.shape, key)
+    {
         self.picked(key)
     }
 
@@ -145,13 +149,10 @@ pub type Tensor<T>: Index<[Part], T>, Index<Tensor<Bool>, Tensor<T>>, Slice<[Par
         out
     }
 
-    /// What `key` picks: a panic naming the index and the shape when it
-    /// is out of range.
-    fn picked(self, key: [Part]) -> ([Int], [Int]) {
-        const problem = shapes.bad_key(self.shape, key)
-        if problem != "" {
-            panic(problem)
-        }
+    /// What `key` picks.
+    fn picked(self, key: [Part]) -> ([Int], [Int])
+        require shapes.bad_key(self.shape, key) == ""
+    {
         shapes.picked(self.shape, self.items, key)
     }
 
@@ -162,20 +163,24 @@ pub type Tensor<T>: Index<[Part], T>, Index<Tensor<Bool>, Tensor<T>>, Slice<[Par
     }
 
     /// The same numbers in another shape with as many of them.
-    pub fn reshape(self, shape: [Int]) -> Tensor<T> {
-        const wanted = shapes.count(shape) ?? -1
-        if wanted != self.items.len() {
-            panic(`\`reshape\` to {shape} needs {wanted} numbers, and this has {self.items.len()}`)
-        }
+    pub fn reshape(self, shape: [Int]) -> Tensor<T>
+        require shapes.count(shape) == self.items.len()
+    {
         Tensor(shape: shape, items: self.items)
     }
 
     /// The last two dimensions swapped.
-    pub fn transpose(self) -> Tensor<T> {
-        if self.shape.len() < 2 {
-            panic(`\`transpose\` swaps the last two dimensions, and {self.shape} has {self.shape.len()}`)
-        }
+    pub fn transpose(self) -> Tensor<T>
+        require self.shape.len() >= 2
+    {
         const (rows, cols) = (self.shape[#2], self.shape[#1])
+        let shape = self.shape
+        shape[#2] = cols
+        shape[#1] = rows
+        // No numbers: its sizes may be any, and their product needn't fit.
+        if self.items.is_empty() {
+            return Tensor(shape: shape, items: [])
+        }
         const plane = rows * cols
         let out: [T] = []
         for b in 0..(self.items.len() / plane.max(1)) {
@@ -185,9 +190,6 @@ pub type Tensor<T>: Index<[Part], T>, Index<Tensor<Bool>, Tensor<T>>, Slice<[Par
                 }
             }
         }
-        let shape = self.shape
-        shape[#2] = cols
-        shape[#1] = rows
         Tensor(shape: shape, items: out)
     }
 
@@ -197,10 +199,9 @@ pub type Tensor<T>: Index<[Part], T>, Index<Tensor<Bool>, Tensor<T>>, Slice<[Par
     }
 
     /// The rows of a matrix, each a list.
-    pub fn to_rows(self) -> [[T]] {
-        if self.shape.len() != 2 {
-            panic(`\`to_rows\` needs a matrix, of 2 dimensions, and {self.shape} has {self.shape.len()}`)
-        }
+    pub fn to_rows(self) -> [[T]]
+        require self.shape.len() == 2
+    {
         const cols = self.shape[1]
         let out: [[T]] = []
         for i in 0..self.shape[0] {
@@ -261,21 +262,27 @@ pub type Spectrum<T> {
 }
 
 /// A tensor of `shape`, every number `value`.
-pub fn full<T>(shape: [Int], value: T) -> Tensor<T> {
+pub fn full<T>(shape: [Int], value: T) -> Tensor<T>
+    require shapes.count(shape) != none
+{
     let items: [T] = []
-    for _ in 0..(shapes.count(shape) ?? panic(shapes.bad_shape(shape))) {
+    for _ in 0..shapes.sized(shape) {
         items.push(value)
     }
     Tensor(shape: shape, items: items)
 }
 
 /// A tensor of `shape`, every number 0.
-pub fn zeros<T: Number>(shape: [Int]) -> Tensor<T> {
+pub fn zeros<T: Number>(shape: [Int]) -> Tensor<T>
+    require shapes.count(shape) != none
+{
     full(shape, T(0))
 }
 
 /// A tensor of `shape`, every number 1.
-pub fn ones<T: Number>(shape: [Int]) -> Tensor<T> {
+pub fn ones<T: Number>(shape: [Int]) -> Tensor<T>
+    require shapes.count(shape) != none
+{
     full(shape, T(1))
 }
 
@@ -287,19 +294,20 @@ pub fn of<T>(items: [T]) -> Tensor<T>
 }
 
 /// A tensor of two dimensions from its rows, each as long.
-pub fn of_rows<T>(rows: [[T]]) -> Tensor<T> {
+pub fn of_rows<T>(rows: [[T]]) -> Tensor<T>
+    require rows.all(r => r.len() == rows[0].len())
+{
     let items: [T] = []
     for r in rows {
-        if r.len() != rows[0].len() {
-            panic(`every row needs {rows[0].len()} numbers, and one has {r.len()}`)
-        }
         items += r
     }
     Tensor(shape: [rows.len(), if rows.is_empty() { 0 } else { rows[0].len() }], items: items)
 }
 
 /// `n` × `n`, 1 on the diagonal and 0 elsewhere.
-pub fn eye<T: Number>(n: Int) -> Tensor<T> {
+pub fn eye<T: Number>(n: Int) -> Tensor<T>
+    require shapes.count([n, n]) != none
+{
     let t = zeros<T>([n, n])
     for i in 0..n {
         t.items[i * n + i] = T(1)
@@ -309,10 +317,9 @@ pub fn eye<T: Number>(n: Int) -> Tensor<T> {
 
 /// `start + i * step` for `i` from 0 up, while below `end` (above it for
 /// a negative `step`).
-pub fn arange<T: Number>(start: T, end: T, step: T = T(1)) -> Tensor<T> {
-    if step == T(0) {
-        panic("the step of `arange` can't be 0")
-    }
+pub fn arange<T: Number>(start: T, end: T, step: T = T(1)) -> Tensor<T>
+    require step != T(0)
+{
     let items: [T] = []
     let i = 0
     while true {
@@ -327,10 +334,9 @@ pub fn arange<T: Number>(start: T, end: T, step: T = T(1)) -> Tensor<T> {
 }
 
 /// `count` numbers from `start` to `end`, both included, evenly spaced.
-pub fn linspace<T: Floating>(start: T, end: T, count: Int) -> Tensor<T> {
-    if count < 0 {
-        panic(`\`linspace\` needs a count of 0 or more, and has {count}`)
-    }
+pub fn linspace<T: Floating>(start: T, end: T, count: Int) -> Tensor<T>
+    require count >= 0
+{
     if count == 1 {
         return of([start])
     }
@@ -343,9 +349,11 @@ pub fn linspace<T: Floating>(start: T, end: T, count: Int) -> Tensor<T> {
 }
 
 /// Each number from 0 up to, not including, 1, as `random.float()`.
-pub fn random<T: Floating>(shape: [Int]) -> Tensor<T> uses Random {
+pub fn random<T: Floating>(shape: [Int]) -> Tensor<T> uses Random
+    require shapes.count(shape) != none
+{
     let items: [T] = []
-    for _ in 0..(shapes.count(shape) ?? panic(shapes.bad_shape(shape))) {
+    for _ in 0..shapes.sized(shape) {
         let x = T(draw.float())
         while x >= T(1) {
             x = T(draw.float())
@@ -357,8 +365,10 @@ pub fn random<T: Floating>(shape: [Int]) -> Tensor<T> uses Random {
 
 /// Numbers from the normal distribution with this mean and standard
 /// deviation, by the Box–Muller method.
-pub fn normal<T: Floating>(shape: [Int], mean: T = 0.0, std: T = 1.0) -> Tensor<T> uses Random {
-    const n = shapes.count(shape) ?? panic(shapes.bad_shape(shape))
+pub fn normal<T: Floating>(shape: [Int], mean: T = 0.0, std: T = 1.0) -> Tensor<T> uses Random
+    require shapes.count(shape) != none
+{
+    const n = shapes.sized(shape)
     let items: [T] = []
     while items.len() < n {
         const u = 1.0 - draw.float()

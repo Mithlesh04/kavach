@@ -15,18 +15,11 @@ use std.tensor.{Tensor, Eig, Svd}
 extend<T> Tensor<T> {
     /// The eigenvalues of a symmetric matrix, smallest first, and its
     /// eigenvectors, one column for each value.
-    pub fn eig(self) -> Eig<T> where T: Floating {
-        if self.shape.len() != 2 or self.shape[0] != self.shape[1] {
-            panic(`\`eig\` needs a square matrix, and has shape {self.shape}`)
-        }
+    pub fn eig(self) -> Eig<T> where T: Floating
+        require self.shape.len() == 2 and self.shape[0] == self.shape[1]
+        require symmetric(self.items, self.shape[0])
+    {
         const n = self.shape[0]
-        for i in 0..n {
-            for j in i + 1..n {
-                if self.items[i * n + j] != self.items[j * n + i] {
-                    panic(`\`eig\` needs a symmetric matrix, and {self.shape} has [{i}, {j}] and [{j}, {i}] unequal`)
-                }
-            }
-        }
         const (a, v) = jacobi(self.items, n)
         const by = (0..n).to_list().sort_by(i => a[i * n + i])
         let vectors: [T] = []
@@ -41,10 +34,9 @@ extend<T> Tensor<T> {
     /// The reduced singular value decomposition: for an `[m, n]` matrix and
     /// `k = min(m, n)`, `u` is `[m, k]`, `s` is `[k]`, largest first, and
     /// `vt` is `[k, n]`.
-    pub fn svd(self) -> Svd<T> where T: Floating {
-        if self.shape.len() != 2 {
-            panic(`\`svd\` needs a matrix, of 2 dimensions, and {self.shape} has {self.shape.len()}`)
-        }
+    pub fn svd(self) -> Svd<T> where T: Floating
+        require self.shape.len() == 2
+    {
         const (m, n) = (self.shape[0], self.shape[1])
         if m < n {
             const s = one_sided(self.transpose().items, n, m)
@@ -52,6 +44,23 @@ extend<T> Tensor<T> {
         }
         flipped(one_sided(self.items, m, n))
     }
+}
+
+/// Whether the `n` × `n` matrix `items` is symmetric, exactly: `a[i, j]
+/// == a[j, i]` for every pair.
+fn symmetric<T>(items: [T], n: Int) -> Bool
+    require n >= 0 and n.checked_mul(n) == items.len()
+    example symmetric([1, 2, 2, 1], 2)
+    example not symmetric([1, 2, 3, 1], 2)
+{
+    for i in 0..n {
+        for j in i + 1..n {
+            if items[i * n + j] != items[j * n + i] {
+                return false
+            }
+        }
+    }
+    true
 }
 
 /// The smallest step of `T` from 1: 2^-52 for a `Float`, 2^-23 for a
@@ -88,7 +97,7 @@ fn rotation<T: Floating>(zeta: T) -> (T, T, T)
 /// number off the diagonal is 0. Gives the matrix, its diagonal the
 /// eigenvalues, and the rotations, `V`, its columns the eigenvectors.
 fn jacobi<T: Floating>(items: [T], n: Int) -> ([T], [T])
-    require items.len() == n * n
+    require n >= 0 and n.checked_mul(n) == items.len()
 {
     let a = items
     let v: [T] = []
@@ -144,6 +153,7 @@ fn jacobi<T: Floating>(items: [T], n: Int) -> ([T], [T])
 
 /// The sum of `x[i] * y[i]`, in order.
 fn dot<T: Number>(x: [T], y: [T]) -> T
+    require x.len() == y.len()
     example dot([1.0, 2.0], [3.0, 4.0]) == 11.0
 {
     let s = T(0)
@@ -158,7 +168,7 @@ fn dot<T: Number>(x: [T], y: [T]) -> T
 /// within `epsilon`. Their sizes are the singular values; the columns over
 /// their sizes are `u`'s; the rotations are `v`'s.
 fn one_sided<T: Floating>(items: [T], m: Int, n: Int) -> Svd<T>
-    require items.len() == m * n and m >= n
+    require m >= n and n >= 0 and m.checked_mul(n) == items.len()
 {
     let cols: [[T]] = []
     let v: [[T]] = []
@@ -209,7 +219,9 @@ fn one_sided<T: Floating>(items: [T], m: Int, n: Int) -> Svd<T>
 /// the first unit vector `e_i` that is not in the others' span, with
 /// their parts taken out (Gram and Schmidt), so the columns are
 /// orthonormal.
-fn completed<T: Floating>(columns: [[T]], m: Int) -> [[T]] {
+fn completed<T: Floating>(columns: [[T]], m: Int) -> [[T]]
+    require columns.all(c => c.is_empty() or c.len() == m)
+{
     let u = columns
     for k in 0..u.len() {
         if not u[k].is_empty() {
@@ -236,6 +248,7 @@ fn completed<T: Floating>(columns: [[T]], m: Int) -> [[T]] {
 /// The `rows` × `cols` matrix `items` with each column turned so that its
 /// number of largest size, the first if several, is positive.
 fn turned<T: Number>(items: [T], rows: Int, cols: Int) -> [T]
+    require rows >= 0 and cols >= 0 and rows.checked_mul(cols) == items.len()
     example turned([-2.0, 1.0, 1.0, -3.0], 2, 2) == [2.0, -1.0, -1.0, 3.0]
 {
     let out = items

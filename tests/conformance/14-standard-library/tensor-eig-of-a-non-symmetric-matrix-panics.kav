@@ -1,6 +1,6 @@
-// Rule: `eig` checks that its matrix is symmetric, exactly; another is a panic naming its shape.
+// Rule: `eig` requires a symmetric matrix, checked exactly; another breaks its contract.
 // Spec: 14.33
-// expect panic: `eig` needs a symmetric matrix, and [2, 2] has [0, 1] and [1, 0] unequal
+// expect panic: contract failed: require symmetric(self.items, self.shape[0])
 
 use std.tensor
 

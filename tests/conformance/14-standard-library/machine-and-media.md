@@ -192,7 +192,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.31.1, 8.1 | [font-installed-fonts-need-system.kav](font-installed-fonts-need-system.kav) | Listing the installed fonts and finding a fallback need `System`. | compile error |
 | 14.33 | [tensors-check-their-shapes.kav](tensors-check-their-shapes.kav) | Tensors: products, item-by-item operations, transposes and sums; a shape that doesn't fit is a panic naming both shapes. | runs |
 | 14.33 | [tensor-arange-counts-by-its-step.kav](tensor-arange-counts-by-its-step.kav) | `tensor.arange(start, end, step)` holds `start + i * step` while below `end`, or above it for a negative step. | runs |
-| 14.33 | [tensor-arange-step-of-zero-panics.kav](tensor-arange-step-of-zero-panics.kav) | `tensor.arange` with a step of 0 is a panic. | panic |
+| 14.33 | [tensor-arange-step-of-zero-panics.kav](tensor-arange-step-of-zero-panics.kav) | `tensor.arange` requires a step other than 0: a step of 0 breaks its contract. | panic |
 | 14.33 | [tensor-linspace-ends-exactly-at-end.kav](tensor-linspace-ends-exactly-at-end.kav) | `tensor.linspace(start, end, count)` spaces `count` numbers evenly, the last exactly `end`; a count of 1 gives `[start]` and 0 none. | runs |
 | 14.33 | [tensor-eye-has-ones-on-the-diagonal.kav](tensor-eye-has-ones-on-the-diagonal.kav) | `tensor.eye<T>(n)` is `n` × `n`, 1 on the diagonal and 0 elsewhere. | runs |
 | 14.33 | [tensor-random-repeats-under-a-seed.kav](tensor-random-repeats-under-a-seed.kav) | Random tensors draw through `std.random`, so one seed gives the same numbers; `random` gives numbers from 0 up to 1, `random_int` whole numbers in its range. | runs |
@@ -200,10 +200,10 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.33, 14.15 | [tensor-random-int-draws-as-random-int-does.kav](tensor-random-int-draws-as-random-int-does.kav) | `tensor.random_int` draws each number as `random.int` does, from the same bits, so under one seed both give the same numbers, and what is drawn after them is the same too. | runs |
 | 14.33 | [tensor-random-int-over-its-bound-panics.kav](tensor-random-int-over-its-bound-panics.kav) | `tensor.random_int` draws at most 16,777,216 (2^24) numbers at a time; asking for more is a contract failure. | panic |
 | 14.33 | [tensor-len-dims-and-item.kav](tensor-len-dims-and-item.kav) | `t.len()` counts the numbers, `t.dims()` the dimensions, and `t.item()` gives the one number of a tensor that holds one. | runs |
-| 14.33 | [tensor-item-of-many-numbers-panics.kav](tensor-item-of-many-numbers-panics.kav) | `t.item()` of a tensor that doesn't hold exactly one number is a panic naming its shape. | panic |
+| 14.33 | [tensor-item-of-many-numbers-panics.kav](tensor-item-of-many-numbers-panics.kav) | `t.item()` requires a tensor that holds exactly one number. | panic |
 | 14.33 | [tensor-index-takes-a-number-per-dimension.kav](tensor-index-takes-a-number-per-dimension.kav) | `t[i, j]` gives the number at one index per dimension; `#k` counts from the end of its own dimension. | runs |
-| 14.33 | [tensor-index-out-of-range-panics.kav](tensor-index-out-of-range-panics.kav) | An index out of range of its dimension is a panic naming it and the shape. | panic |
-| 14.33 | [tensor-index-needs-a-number-per-dimension.kav](tensor-index-needs-a-number-per-dimension.kav) | A key of numbers only needs one for each dimension: `t[1]` of a matrix is a panic that names `t[i, :]`. | panic |
+| 14.33 | [tensor-index-out-of-range-panics.kav](tensor-index-out-of-range-panics.kav) | An index out of range of its dimension breaks the contract of `t[…]`. | panic |
+| 14.33 | [tensor-index-needs-a-number-per-dimension.kav](tensor-index-needs-a-number-per-dimension.kav) | A key of numbers needs one for each dimension: `t[1]` of a matrix breaks the contract of `t[…]`. | panic |
 | 14.33 | [tensor-slice-keeps-its-dimensions.kav](tensor-slice-keeps-its-dimensions.kav) | A key with a slice gives a new tensor: a slice keeps its dimension, a number drops it, and the dimensions after the key are taken whole. | runs |
 | 14.33 | [tensor-index-set-changes-one-number.kav](tensor-index-set-changes-one-number.kav) | `t[i, j] = v` changes one number of a `let` tensor. | runs |
 | 14.33 | [tensor-get-gives-none-out-of-range.kav](tensor-get-gives-none-out-of-range.kav) | `t.get(at)` gives the number at `at`, or `none` when an index is out of range or the count is wrong. | runs |
@@ -236,17 +236,17 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.33 | [tensor-min-max-and-their-places.kav](tensor-min-max-and-their-places.kav) | `min`, `max`, `argmin` and `argmax` find the first smallest or largest; `NaN` comes after every number, and no numbers give `none`. | runs |
 | 14.33 | [tensor-mean-var-and-std.kav](tensor-mean-var-and-std.kav) | `mean` divides the exact sum by the count; `var` and `std` divide by the count minus `correction`, 1 unless given. | runs |
 | 14.33 | [tensor-cumsum-runs-along-the-last-axis.kav](tensor-cumsum-runs-along-the-last-axis.kav) | `t.cumsum()` gives the running sums along the last axis, or along `axis:`, the shape kept. | runs |
-| 14.33 | [tensor-reduction-of-an-empty-axis-panics.kav](tensor-reduction-of-an-empty-axis-panics.kav) | `min`, `max`, `argmin`, `argmax` and `mean` along an axis of size 0 are a panic naming the shape; `sum` gives 0 there. | panic |
-| 14.33 | [tensor-axis-out-of-range-panics.kav](tensor-axis-out-of-range-panics.kav) | An axis is from 0 up to `t.dims()`, not including it; another is a panic naming it. | panic |
+| 14.33 | [tensor-reduction-of-an-empty-axis-panics.kav](tensor-reduction-of-an-empty-axis-panics.kav) | `min`, `max`, `argmin`, `argmax` and `mean` along an axis of size 0 break their contract; `sum` gives 0 there. | panic |
+| 14.33 | [tensor-axis-out-of-range-panics.kav](tensor-axis-out-of-range-panics.kav) | An axis is from 0 up to `t.dims()`, not including it; another breaks the method's contract. | panic |
 | 14.33 | [tensor-written-negative-axis-is-an-error.kav](tensor-written-negative-axis-is-an-error.kav) | A written negative axis is a compile error, as `xs[-1]` is. | compile error |
 | 14.33 | [tensor-sort-and-argsort.kav](tensor-sort-and-argsort.kav) | `t.sort()` sorts along the last axis, or `axis:`, `NaN` last; `t.argsort()` gives the indexes that would sort it, equal numbers keeping their order. | runs |
 | 14.33 | [tensor-unique-gives-each-number-once.kav](tensor-unique-gives-each-number-once.kav) | `t.unique()` gives every number once, sorted, all `NaN`s as one, last. | runs |
 | 14.33 | [tensor-percentile-interpolates.kav](tensor-percentile-interpolates.kav) | `t.percentile(q)` is the `q`th percentile by linear interpolation between the two nearest numbers, as NumPy's default; along `axis:` a tensor. | runs |
-| 14.33 | [tensor-percentile-outside-0-to-100-panics.kav](tensor-percentile-outside-0-to-100-panics.kav) | A `q` outside 0 to 100 is a panic naming it. | panic |
+| 14.33 | [tensor-percentile-outside-0-to-100-panics.kav](tensor-percentile-outside-0-to-100-panics.kav) | `percentile` requires a `q` from 0 to 100. | panic |
 | 14.33 | [tensor-concatenate-and-stack.kav](tensor-concatenate-and-stack.kav) | `tensor.concatenate` puts tensors one after another along an axis; `tensor.stack` puts tensors of one shape along a new axis. | runs |
 | 14.33 | [tensor-joining-other-sizes-panics.kav](tensor-joining-other-sizes-panics.kav) | `concatenate` needs the other sizes to match; another is a panic naming both shapes. | panic |
 | 14.33 | [tensor-split-cuts-equal-parts.kav](tensor-split-cuts-equal-parts.kav) | `t.split(count)` cuts `count` equal parts along an axis, and `t.split_at(points)` cuts before each point. | runs |
-| 14.33 | [tensor-split-that-doesnt-divide-panics.kav](tensor-split-that-doesnt-divide-panics.kav) | `t.split(count)` of a size that `count` doesn't divide is a panic naming both. | panic |
+| 14.33 | [tensor-split-that-doesnt-divide-panics.kav](tensor-split-that-doesnt-divide-panics.kav) | `t.split(count)` requires a `count` that divides the axis's size. | panic |
 | 14.33 | [tensor-numpy-names-are-errors.kav](tensor-numpy-names-are-errors.kav) | NumPy's names for a tensor's methods are compile errors that name Kavach's: `t.rank()` names `t.dims()`. | compile error |
 | 14.33, 2.17 | [tensor-product-names-matmul.kav](tensor-product-names-matmul.kav) | `Matrix`'s `a.product(b, fast: true)` on a tensor is a compile error naming `a.matmul(b, fast: true)`. | compile error |
 | 14.33 | [tensor-matmul-of-vectors.kav](tensor-matmul-of-vectors.kav) | In `a @ b`, a 1-D `a` is a row and a 1-D `b` a column, that dimension taken out: two vectors give their dot product, of shape `[]`. | runs |
@@ -259,11 +259,11 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.33 | [tensor-solve-without-the-inverse.kav](tensor-solve-without-the-inverse.kav) | `a.solve(b)` gives the `x` with `a @ x == b`, for a `b` of 1 or 2 dimensions. | runs |
 | 14.33 | [tensor-solve-of-other-sizes-panics.kav](tensor-solve-of-other-sizes-panics.kav) | `solve` of a `b` whose first size isn't the matrix's is a panic naming both shapes. | panic |
 | 14.33 | [tensor-det-of-a-known-matrix.kav](tensor-det-of-a-known-matrix.kav) | `a.det()` multiplies the pivots of the LU decomposition, negated for an odd number of row swaps. | runs |
-| 14.33 | [tensor-matrix-not-square-panics.kav](tensor-matrix-not-square-panics.kav) | A matrix that isn't square where one is needed is a panic naming its shape. | panic |
+| 14.33 | [tensor-matrix-not-square-panics.kav](tensor-matrix-not-square-panics.kav) | A matrix that isn't square where one is needed breaks the method's contract. | panic |
 | 14.33 | [tensor-linear-algebra-needs-floating.kav](tensor-linear-algebra-needs-floating.kav) | Linear algebra needs `T: Floating`: `det` of whole numbers is a compile error naming the bound. | compile error |
 | 14.33 | [tensor-norm-is-the-root-of-the-squares.kav](tensor-norm-is-the-root-of-the-squares.kav) | `t.norm()` is the square root of the sum of the squares; `norm(axis:)` works along an axis. | runs |
 | 14.33 | [tensor-eig-of-a-symmetric-matrix.kav](tensor-eig-of-a-symmetric-matrix.kav) | `a.eig()` gives the eigenvalues, smallest first, and the eigenvectors as columns, each turned so its number of largest size is positive. | runs |
-| 14.33 | [tensor-eig-of-a-non-symmetric-matrix-panics.kav](tensor-eig-of-a-non-symmetric-matrix-panics.kav) | `eig` of a matrix that isn't exactly symmetric is a panic naming its shape. | panic |
+| 14.33 | [tensor-eig-of-a-non-symmetric-matrix-panics.kav](tensor-eig-of-a-non-symmetric-matrix-panics.kav) | `eig` requires a symmetric matrix, checked exactly; another breaks its contract. | panic |
 | 14.33 | [tensor-svd-gives-the-matrix-back.kav](tensor-svd-gives-the-matrix-back.kav) | `a.svd()` gives the reduced `u`, `s` (largest first) and `vt`, with `u @ diag(s) @ vt` the matrix up to rounding. | runs |
 | 14.33 | [tensor-fft-of-a-known-signal.kav](tensor-fft-of-a-known-signal.kav) | `t.fft()` gives the discrete Fourier transform as a `Spectrum`, not scaled, for any length. | runs |
 | 14.33 | [tensor-ifft-gives-the-signal-back.kav](tensor-ifft-gives-the-signal-back.kav) | `s.ifft()` divides by the length, so `t.fft().ifft()` gives `t` back; both work along an axis. | runs |
