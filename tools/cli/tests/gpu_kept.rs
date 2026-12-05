@@ -17,11 +17,15 @@ const KEPT: [(&str, &str); 4] = [
     ),
     (
         "length",
-        include_str!("../../../tests/conformance/15-gpu/gpu-kept-list-changes-length-after-sets.kav"),
+        include_str!(
+            "../../../tests/conformance/15-gpu/gpu-kept-list-changes-length-after-sets.kav"
+        ),
     ),
     (
         "drawn",
-        include_str!("../../../tests/conformance/15-gpu/gpu-a-drawn-list-is-drawn-with-items-set.kav"),
+        include_str!(
+            "../../../tests/conformance/15-gpu/gpu-a-drawn-list-is-drawn-with-items-set.kav"
+        ),
     ),
     (
         "as-it-was",
@@ -111,7 +115,10 @@ fn kept_lists_give_the_cpus_items() {
         for mode in ["on", "check", "cpu"] {
             let (got, err) = run(src, true, &[("KAVACH_GPU", mode)]);
             assert_eq!(got, want, "{name}, KAVACH_GPU={mode}: {err}");
-            assert!(!err.contains("not freed"), "{name}, KAVACH_GPU={mode}: {err}");
+            assert!(
+                !err.contains("not freed"),
+                "{name}, KAVACH_GPU={mode}: {err}"
+            );
         }
     }
 }
@@ -127,7 +134,10 @@ fn an_unchanged_list_is_drawn_without_sending_it() {
         return;
     }
     assert_eq!(got, "[255, 0, 0, 255]\n", "{err}");
-    let sent = err.lines().filter(|l| l.contains("a draw sent a list")).count();
+    let sent = err
+        .lines()
+        .filter(|l| l.contains("a draw sent a list"))
+        .count();
     // The mesh and its indices, once each.
     assert_eq!(sent, 2, "{err}");
     assert!(err.contains("a draw sent a list of 3 items"), "{err}");

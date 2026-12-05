@@ -51,6 +51,10 @@ pub fn list_set(list: i64, i: i64, value: i64, line: i32) -> i64 {
         // A flat list: the item's fields are copied in.
         let at = i as usize * w;
         crate::flat::store(&mut crate::heap::slots_mut(q)[at..at + w], value);
+    } else if let size @ 1.. = crate::flat::item_size(o.ty()) {
+        // A packed list (decision 0045): the item's bytes, in place, so a
+        // loop reading the buffer keeps reading it.
+        crate::flat::set_item(crate::heap::slots_mut(q), i as usize, size, value as u64);
     } else {
         let old =
             crate::heap::with_slots(q, |s| std::mem::replace(&mut s[i as usize], value as u64));

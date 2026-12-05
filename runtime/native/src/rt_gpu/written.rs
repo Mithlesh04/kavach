@@ -141,6 +141,8 @@ fn indices(list: i64) -> Vec<u32> {
     };
     let n = crate::heap::list_len_items_pub(list);
     with_kernel_bytes(list, item, n, |b| {
-        (b.as_chunks::<4>().0.iter()).map(|w| u32::from_le_bytes(*w)).collect()
+        (b.as_chunks::<4>().0.iter())
+            .map(|w| u32::from_le_bytes(*w))
+            .collect()
     })
 }

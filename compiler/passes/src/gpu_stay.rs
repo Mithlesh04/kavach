@@ -274,7 +274,10 @@ fn expr(e: &mut Expr, set_by_gpu: &HashSet<Local>, fetched: &HashSet<Local>, typ
     // `xs.len()` reads no items, and setting items of a list in GPU memory
     // sends only those there (spec 15.7): neither brings the list back.
     if let K::Rt(RtOp::ListLen | RtOp::ListSet | RtOp::ListSetPart, args) = &mut e.kind
-        && matches!(args.first().map(|a| &a.kind), Some(K::Local(_) | K::Move(_)))
+        && matches!(
+            args.first().map(|a| &a.kind),
+            Some(K::Local(_) | K::Move(_))
+        )
     {
         for a in args.iter_mut().skip(1) {
             expr(a, set_by_gpu, fetched, types);

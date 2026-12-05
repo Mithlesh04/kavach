@@ -22,8 +22,8 @@ mod reduce;
 mod slice;
 mod written;
 
-pub(crate) use kept::{resident, shown};
 use kept::{bring_back, drawn, fetch, forget, keep, take_alone, view_of, viewed};
+pub(crate) use kept::{resident, shown};
 pub(crate) use written::{check_indices, for_draw};
 
 /// The least work worth sending to an open GPU, in nanoseconds of the
@@ -341,7 +341,8 @@ fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> 
     {
         keep(list, on_gpu.clone(), false);
     }
-    if res.is_err() && range.is_none() {
+    // The CPU runs it next, or too with `KAVACH_GPU=check`.
+    if (res.is_err() || checking) && range.is_none() {
         fetch(list);
     }
     release(list);

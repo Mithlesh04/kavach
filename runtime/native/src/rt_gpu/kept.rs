@@ -49,7 +49,12 @@ struct Kept {
 }
 
 impl Kept {
-    fn new(list: i64, items: kavach_runtime_gpu::Resident, stale: bool, view: Option<View>) -> Kept {
+    fn new(
+        list: i64,
+        items: kavach_runtime_gpu::Resident,
+        stale: bool,
+        view: Option<View>,
+    ) -> Kept {
         Kept {
             list,
             items,
@@ -242,7 +247,9 @@ fn make_room(device: usize) -> bool {
 pub(super) fn flush(list: i64) {
     let dirty = RESIDENT.with(|r| {
         let mut r = r.borrow_mut();
-        let k = r.0.iter_mut().find(|k| k.list == list && !k.dirty.is_empty())?;
+        let k =
+            r.0.iter_mut()
+                .find(|k| k.list == list && !k.dirty.is_empty())?;
         Some((k.items.clone(), std::mem::take(&mut k.dirty)))
     });
     if let Some((items, dirty)) = dirty {
@@ -310,7 +317,12 @@ pub(crate) fn shown(frame: i64) {
 
 /// Whether a frame not shown yet draws `list`.
 pub(super) fn drawn(list: i64) -> bool {
-    RESIDENT.with(|r| r.borrow().0.iter().any(|k| k.list == list && !k.frames.is_empty()))
+    RESIDENT.with(|r| {
+        r.borrow()
+            .0
+            .iter()
+            .any(|k| k.list == list && !k.frames.is_empty())
+    })
 }
 
 /// The largest of kept index list `list`, once a draw checked it.
