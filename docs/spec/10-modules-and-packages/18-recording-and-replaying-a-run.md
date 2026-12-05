@@ -30,7 +30,7 @@ This is the journal of durable agents (8.5, [decision 0025](../../decisions/0025
 | A wait: `time.sleep`, `sleep_ms`, `sleep_ns`, a round of `for _ in time.every(…)`, `time.after` | `time.sleep()` |
 | Random numbers: every function of `std.random` (14.15) | `random.bits()`, once for each 64 bits drawn |
 | Random numbers in bulk: `tensor.random_int` (14.33) | `random_ints(n, from, until)`, once for all of them |
-| An environment variable: `env("HOME")` (10.13) | `env("HOME")`, with its value, or `null` when it is not set |
+| An environment variable: `env("HOME")` (10.13) | `env("HOME")`, with `null` when it is not set; its value is a secret, never written (below) |
 | A file read (14.3): `fs.read_text`, `read_bytes`, `map`, `lines`, `chunks`, `exists`, `list` | `fs.read_text("data.csv")` and so on, with what the read gave or its error |
 
 What doesn't come from outside is not written: numbers drawn inside `random.seeded` (14.15), a frozen clock (`time.freeze`, 14.4) and the fakes of `kavach test` (11.5).
@@ -46,9 +46,27 @@ What doesn't come from outside is not written: numbers drawn inside `random.seed
 {"journal":"run","version":1}
 {"call":"random.bits()","ok":-3264520932116482279}
 {"call":"time.now_ms()","ok":1764921600123}
-{"call":"env(\"REPORT_DIR\")","ok":"out"}
+{"call":"env(\"REPORT_DIR\")","ok":null}
 {"call":"fs.read_text(\"out/last.txt\")","error":{"variant":"NotFound","reason":"The system cannot find the file specified. (os error 2)"}}
 ```
+
+## Secrets
+
+A journal holds the values the program read, except secrets (8.7). The value of an environment variable is a secret (10.13), so it is never written. Its line says only that the answer was a secret, so the order of the answers stays:
+
+```
+{"call":"env(\"STRIPE_KEY\")","secret":true}
+```
+
+- That a variable is not set (`null`) is written, as that is not the secret.
+- **A replay that reaches a secret stops.** It panics at the line that asked, as a replay that differs does. Run the program without `--replay` instead:
+
+  ```
+  panic: the replay can't go on at answer 5 of the journal run.journal: `env("STRIPE_KEY")` gave a secret, so the journal doesn't hold it. Run the program without `--replay`
+    at pay.kav:10
+  ```
+
+- A file's contents are not a secret: the journal holds every file the program read, whole. Keep a journal as carefully as those files.
 
 ## Replaying
 

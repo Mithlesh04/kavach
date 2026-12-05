@@ -55,10 +55,10 @@ fn a_replay_prints_what_the_recorded_run_printed() {
     std::fs::write(dir.join("asks.kav"), ASKS).unwrap();
     std::fs::write(dir.join("data.txt"), "first").unwrap();
     let rec = ["run", "--record", "run.journal", "asks.kav"];
-    let recorded = kavach(&dir, &rec, Some("ada"));
+    let recorded = kavach(&dir, &rec, None);
     assert!(recorded.status.success(), "{}", text(&recorded.stderr));
     let printed = text(&recorded.stdout);
-    assert!(printed.ends_with(" ada first missing\n"), "{printed}");
+    assert!(printed.ends_with(" nobody first missing\n"), "{printed}");
     let journal = std::fs::read_to_string(dir.join("run.journal")).unwrap();
     assert!(
         journal.starts_with("{\"journal\":\"run\",\"version\":1}\n"),
@@ -67,7 +67,7 @@ fn a_replay_prints_what_the_recorded_run_printed() {
     assert!(journal.contains("\"call\":\"time.sleep()\""), "{journal}");
     assert!(journal.contains("\"variant\":\"NotFound\""), "{journal}");
 
-    // The outside world changed: another variable, the file gone. A real
+    // The outside world changed: the variable set, the file gone. A real
     // run sees that; the replay sees what the recording saw.
     std::fs::remove_file(dir.join("data.txt")).unwrap();
     let rep = ["run", "--replay", "run.journal", "asks.kav"];
@@ -76,8 +76,34 @@ fn a_replay_prints_what_the_recorded_run_printed() {
         assert!(replayed.status.success(), "{}", text(&replayed.stderr));
         assert_eq!(text(&replayed.stdout), printed);
     }
-    let live = kavach(&dir, &["run", "asks.kav"], None);
-    assert!(text(&live.stdout).ends_with(" nobody missing missing\n"));
+    let live = kavach(&dir, &["run", "asks.kav"], Some("grace"));
+    assert!(text(&live.stdout).ends_with(" grace missing missing\n"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// An environment variable's value is a secret (spec 8.7, 10.13): the
+/// journal says only that it was one, and a replay stops there.
+#[test]
+fn a_secret_stays_out_of_the_journal() {
+    let dir = folder("secret");
+    std::fs::write(dir.join("asks.kav"), ASKS).unwrap();
+    let rec = ["run", "--record", "run.journal", "asks.kav"];
+    let recorded = kavach(&dir, &rec, Some("sk_live_ada_42"));
+    assert!(recorded.status.success(), "{}", text(&recorded.stderr));
+    let journal = std::fs::read_to_string(dir.join("run.journal")).unwrap();
+    assert!(!journal.contains("sk_live_ada_42"), "{journal}");
+    let line = "{\"call\":\"env(\\\"KAVACH_REPLAY_WHO\\\")\",\"secret\":true}\n";
+    assert!(journal.contains(line), "{journal}");
+
+    let rep = ["run", "--replay", "run.journal", "asks.kav"];
+    let out = kavach(&dir, &rep, Some("sk_live_ada_42"));
+    assert_eq!(out.status.code(), Some(101));
+    let err = text(&out.stderr);
+    assert!(
+        err.contains("the replay can't go on at answer 5 of the journal run.journal: `env(\"KAVACH_REPLAY_WHO\")` gave a secret, so the journal doesn't hold it"),
+        "{err}"
+    );
+    assert!(err.contains("asks.kav:10"), "{err}");
     let _ = std::fs::remove_dir_all(&dir);
 }
 

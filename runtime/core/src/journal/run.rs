@@ -8,7 +8,8 @@
 //! in the same order. Its lines are the agent journal's call lines
 //! (`journal.rs`, decision 0025) without an event: a run is one event.
 //! Off until [`record`] or [`replay`]: a run without either pays one
-//! atomic load per question.
+//! atomic load per question. A secret (spec 8.7) is never written: its
+//! line says only that it was one, and a replay stops there.
 
 use crate::journal::Outcome;
 use crate::json::{self, Tree};
@@ -23,7 +24,8 @@ const HEADER: &str = "{\"journal\":\"run\",\"version\":1}";
 enum Mode {
     Record(std::fs::File),
     Replay {
-        answers: Vec<(String, Outcome)>,
+        /// `None`: the answer was a secret, left out.
+        answers: Vec<(String, Option<Outcome>)>,
         next: usize,
         /// A difference was reported: the run stops, so what is left
         /// isn't reported again.
@@ -76,7 +78,7 @@ pub fn replay(path: &Path) -> Result<(), String> {
 }
 
 /// The answers of a journal's text, in order.
-fn parse(text: &str) -> Result<Vec<(String, Outcome)>, String> {
+fn parse(text: &str) -> Result<Vec<(String, Option<Outcome>)>, String> {
     let mut lines = text.lines();
     if lines.next() != Some(HEADER) {
         return Err("is not the journal of a run: `kavach run --record` writes one".into());
@@ -93,10 +95,11 @@ fn parse(text: &str) -> Result<Vec<(String, Outcome)>, String> {
         else {
             return Err(broken());
         };
-        let outcome = match (ok, error) {
-            (_, Some(e)) => Outcome::Err(e.clone()),
-            (Some(v), None) => Outcome::Ok(v.clone()),
-            (None, None) => return Err(broken()),
+        let outcome = match (ok, error, field("secret")) {
+            (_, Some(e), _) => Some(Outcome::Err(e.clone())),
+            (Some(v), None, _) => Some(Outcome::Ok(v.clone())),
+            (None, None, Some(Tree::Bool(true))) => None,
+            (None, None, _) => return Err(broken()),
         };
         answers.push((call.clone(), outcome));
     }
@@ -125,6 +128,19 @@ pub fn replaying() -> bool {
 /// next answer when replaying. `Err` says where a replayed run differs
 /// from the recorded one, or that the journal can't be written.
 pub fn answer(call: &str, live: impl FnOnce() -> Outcome) -> Result<Outcome, String> {
+    ask(call, live, false)
+}
+
+/// [`answer`] for a question whose value is a secret (spec 8.7), such as
+/// `env("KEY")`: a value it gives is never written, only
+/// `{"call":…,"secret":true}`, so the order stays; a replay that reaches
+/// that line stops. That it gave nothing (`null`) or failed is written,
+/// as neither is the secret.
+pub fn answer_secret(call: &str, live: impl FnOnce() -> Outcome) -> Result<Outcome, String> {
+    ask(call, live, true)
+}
+
+fn ask(call: &str, live: impl FnOnce() -> Outcome, secret: bool) -> Result<Outcome, String> {
     if !replaying() {
         // Asked outside the lock: `live` may wait on the outside world.
         let outcome = live();
@@ -135,6 +151,7 @@ pub fn answer(call: &str, live: impl FnOnce() -> Outcome) -> Result<Outcome, Str
         }) = guard.as_mut()
         {
             let (key, value) = match &outcome {
+                Outcome::Ok(v) if secret && *v != Tree::Null => ("secret", Tree::Bool(true)),
                 Outcome::Ok(v) => ("ok", v.clone()),
                 Outcome::Err(e) => ("error", e.clone()),
             };
@@ -175,6 +192,14 @@ pub fn answer(call: &str, live: impl FnOnce() -> Outcome) -> Result<Outcome, Str
              the journal has `{was}` there, but the program asks `{call}`"
         ));
     }
+    let Some(outcome) = outcome else {
+        *differed = true;
+        return Err(format!(
+            "the replay can't go on at answer {n} of the journal {shown}: \
+             `{call}` gave a secret, so the journal doesn't hold it. \
+             Run the program without `--replay`"
+        ));
+    };
     *next += 1;
     Ok(outcome.clone())
 }
@@ -253,6 +278,28 @@ mod tests {
         assert!(unasked().is_none());
         let why = answer("random.bits()", never).unwrap_err();
         assert!(why.contains("ended after 3 answers"), "{why}");
+
+        // A secret is never written; a replay stops where it was asked.
+        record(&path).unwrap();
+        let key = || Outcome::Ok(Tree::Text("sk_live_42".into()));
+        answer_secret("env(\"UNSET\")", || Outcome::Ok(Tree::Null)).unwrap();
+        let got = answer_secret("env(\"KEY\")", key).unwrap();
+        assert!(matches!(got, Outcome::Ok(Tree::Text(ref t)) if t == "sk_live_42"));
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(!text.contains("sk_live_42"), "{text}");
+        assert!(
+            text.ends_with("{\"call\":\"env(\\\"KEY\\\")\",\"secret\":true}\n"),
+            "{text}"
+        );
+        replay(&path).unwrap();
+        let unset = answer_secret("env(\"UNSET\")", never).unwrap();
+        assert!(matches!(unset, Outcome::Ok(Tree::Null)));
+        let why = answer_secret("env(\"KEY\")", never).unwrap_err();
+        assert!(
+            why.contains("at answer 2 of the journal") && why.contains("gave a secret"),
+            "{why}"
+        );
+        assert!(unasked().is_none(), "a stop is reported once");
 
         std::fs::write(&path, "{\"next\":1}\n").unwrap();
         let why = replay(&path).unwrap_err();

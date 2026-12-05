@@ -5,7 +5,8 @@
 //! Recording and replaying a run in the interpreter (spec 10.18,
 //! decision 0173): the clock, random numbers, environment variables and
 //! file reads ask `kavach_runtime_core::journal::run`, which writes each
-//! answer down under `--record` and gives it back under `--replay`.
+//! answer down under `--record` and gives it back under `--replay`;
+//! an environment variable's value is a secret, never written.
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
@@ -140,7 +141,9 @@ impl<'a> Interp<'a> {
         Ok(run_journal::replaying())
     }
 
-    /// Environment variable `name`, as `live()` reads it.
+    /// Environment variable `name`, as `live()` reads it. Its value is a
+    /// secret (spec 10.13), so the journal never holds it: a replay stops
+    /// here, unless the variable was not set.
     pub(crate) fn recorded_env(
         &self,
         name: &str,
@@ -152,7 +155,8 @@ impl<'a> Interp<'a> {
         }
         let call = call_of("env", name);
         let live = || Outcome::Ok(live().map_or(Tree::Null, Tree::Text));
-        match self.journal_answer(&call, live, span)? {
+        let answer = run_journal::answer_secret(&call, live);
+        match answer.map_err(|why| self.panic(why, span))? {
             Outcome::Ok(Tree::Text(v)) => Ok(Some(v)),
             Outcome::Ok(Tree::Null) => Ok(None),
             _ => Err(self.unreadable(&call, span)),

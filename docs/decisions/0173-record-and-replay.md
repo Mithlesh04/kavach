@@ -30,6 +30,7 @@ Kavach already uses this once. A durable agent keeps a journal ([decision 0025](
 - A run can be repeated exactly on any machine, without the files, variables or time it first saw: the journal is the evidence of what came in.
 - A fixed program can be checked against the run that failed: it replays as long as it asks the same questions in the same order.
 - The journal holds what was read, so it can hold secrets (environment variables, file contents). It must be kept as carefully as those. A journal written with secrets left out is an open question.
+- 2026-12-05, on acceptance: secrets are left out (spec [10.18](../spec/10-modules-and-packages/18-recording-and-replaying-a-run.md#secrets)). An environment variable's line says only `"secret":true`, and a replay that reaches it stops; file contents are still kept.
 - A run with many reads makes a big journal: each file read is kept whole, and each random number is a line. Smaller forms (a file's hash when it didn't change) can come later without changing the format's lines.
 - A task whose turn depended on how long something outside took may ask in another order in a replay; the replay then stops at the first difference instead of giving wrong answers.
 
