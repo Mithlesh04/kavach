@@ -1,0 +1,49 @@
+// Rule: Under `kavach test`, a pipeline made only in a `test` block or a method draws, as one made in a function does: every pipeline gets its shaders. A machine with no GPU has no canvas.
+// Spec: 11.5, 15.3
+// expect test pass
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn white(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+gpu fragment fn green(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (0.0, 1.0, 0.0, 1.0)
+}
+
+type Painter {
+    corners: [Corner]
+
+    /// Draws with a pipeline made in a method no function calls.
+    fn paint(self, frame: Frame) uses Window {
+        frame.draw(gpu.pipeline(place, green), self.corners)
+    }
+}
+
+test "pipelines made here and in a method draw" uses Window {
+    const canvas = gpu.canvas(2, 1) catch _ => return
+    const left = [Corner(x: -1.0, y: -1.0), Corner(x: 0.0, y: -1.0), Corner(x: 0.0, y: 1.0), Corner(x: -1.0, y: -1.0), Corner(x: 0.0, y: 1.0), Corner(x: -1.0, y: 1.0)]
+    const right = [Corner(x: 0.0, y: -1.0), Corner(x: 1.0, y: -1.0), Corner(x: 1.0, y: 1.0), Corner(x: 0.0, y: -1.0), Corner(x: 1.0, y: 1.0), Corner(x: 0.0, y: 1.0)]
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    frame.draw(gpu.pipeline(place, white), left)
+    Painter(corners: right).paint(frame)
+    frame.show()
+    const px = canvas.pixels()
+    assert px[0:4] == [255, 255, 255, 255]
+    assert px[4:8] == [0, 255, 0, 255]
+}

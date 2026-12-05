@@ -157,11 +157,28 @@ pub fn lower_with(c: &Compiled, exports: &[&str]) -> Result<Program, Unsupported
     lower_passes(c, exports, kavach_passes::PassSet::from_env())
 }
 
+/// `lower`, also keeping a function that makes every pipeline the
+/// checker found (`lower_pipeline_maker.rs`), so the WGSL backend writes
+/// the shaders of one made in a `test` block or a method too (spec 11.5).
+pub fn lower_with_pipelines(c: &Compiled) -> Result<Program, Unsupported> {
+    lower_all(c, &[], kavach_passes::PassSet::from_env(), true)
+}
+
 /// `lower_with`, running the optional passes and speedups `passes` has on.
 pub(crate) fn lower_passes(
     c: &Compiled,
     exports: &[&str],
     passes: kavach_passes::PassSet,
+) -> Result<Program, Unsupported> {
+    lower_all(c, exports, passes, false)
+}
+
+/// `lower_passes`, with every pipeline's maker kept when `pipelines`.
+fn lower_all(
+    c: &Compiled,
+    exports: &[&str],
+    passes: kavach_passes::PassSet,
+    pipelines: bool,
 ) -> Result<Program, Unsupported> {
     let mut clock = kavach_times::Clock::start();
     let decl = c
@@ -342,6 +359,11 @@ pub(crate) fn lower_passes(
     let roots: Vec<FuncId> = exports.iter().filter_map(|n| l.top_level_fn(n)).collect();
     let mut kept = vec![entry];
     kept.extend(&roots);
+    // After the exports, which `exports` below pairs with their names.
+    if pipelines && let Some(maker) = l.pipeline_maker(&functions, &failed)? {
+        collect_functions(&mut l, &mut functions, &mut failed)?;
+        kept.push(maker);
+    }
     crate::collect::none_reached(&functions, &kept, failed)?;
     clock.lap("lowering");
     let (functions, kept, quiet_from, notes) =

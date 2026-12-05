@@ -78,6 +78,7 @@ mod lower_ops;
 mod lower_optional;
 mod lower_order;
 mod lower_own_order;
+mod lower_pipeline_maker;
 mod lower_places;
 mod lower_power;
 mod lower_print;
@@ -115,7 +116,7 @@ mod types;
 mod written_types;
 
 pub use library::{Library, library};
-pub use lower::{lower, lower_with};
+pub use lower::{lower, lower_with, lower_with_pipelines};
 
 /// A language feature the native compiler doesn't handle yet.
 #[derive(Clone, Debug, PartialEq, Eq)]

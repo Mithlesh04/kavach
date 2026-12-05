@@ -69,21 +69,20 @@ pub fn run(program: &Program, args: &[String]) -> Result<i32, String> {
 /// Gives the interpreter the shaders of the program's pipelines (spec
 /// 15.3), which only the WGSL backend can write. Only a program the
 /// checker found a `gpu.pipeline` call in pays for lowering it. Under
-/// `kavach test` (`every_fn`), the pipelines of every top-level function
-/// are written, as tests call them with no `main` (spec 11.5).
+/// `kavach test` (`every_fn`), every pipeline the checker found is
+/// written, wherever it is made: tests call functions with no `main`, and
+/// `test` blocks and methods make pipelines too (spec 11.5).
 pub fn give_shaders(c: &Compiled, every_fn: bool) {
     if c.gpu_pipelines.is_empty() {
         return;
     }
-    let names: Vec<&str> = (c.own_items().iter())
-        .filter(|_| every_fn)
-        .filter_map(|i| match &i.kind {
-            kavach_ast::ItemKind::Fn(f) if f.name.name != "main" => Some(f.name.name.as_str()),
-            _ => None,
-        })
-        .collect();
     // Before `attach`, which changes the pipelines' calls.
-    let Ok(program) = kavach_lower::lower_with(c, &names) else {
+    let lowered = if every_fn {
+        kavach_lower::lower_with_pipelines(c)
+    } else {
+        kavach_lower::lower(c)
+    };
+    let Ok(program) = lowered else {
         return;
     };
     let mut shaders = std::collections::HashMap::new();

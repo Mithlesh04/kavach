@@ -57,6 +57,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_set_loops.rs` | A set's `any`, `all`, `sum`, `count`, `find`, `map` and `filter` (spec 2.2), as the list loop over its items |
 | `src/lower_concat.rs` | `xs + ys`, `xs += ys` and `xs.pop()` on lists, as pushes and a cut (spec 2.2, 14.2) |
 | `src/lower_draw.rs` | `gpu.pipeline(v, f)` and a frame's draws (spec 15.3) |
+| `src/lower_pipeline_maker.rs` | `lower_with_pipelines`: one function, kept, that makes every pipeline the checker found, so `kavach test` writes the shaders of one made in a `test` block or a method (spec 11.5) |
 | `src/lower_gpu_choice.rs` | Choosing a GPU (spec 15.6): `xs.map(f, on: device)` inside a `GpuPlace` scope, a `gpu(n) fn`'s `// gpu n` kernel line, and `GpuStart` at the program's start |
 | `src/lower_range.rs` | A range a list method reads, built as the list of its numbers (spec 2.2) |
 | `src/lower_range_value.rs` | A range held in a value (spec 2.2): the hidden record `<range>`, made, and read as the list of its numbers by a `for` and the list methods |
