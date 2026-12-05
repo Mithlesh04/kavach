@@ -39,6 +39,8 @@ fn login(r: Request) -> Response {
 | `http.post_json<T>(url, body) -> T ! HttpError` | `POST url` with the `Json` value `body`, the response's JSON decoded into a `T` |
 | `http.json_response(status, value) -> Response` | A response with the `Json` value `value` (write `json.of(order)` for a typed value) |
 | `http.read_json<T>(request) -> T ! JsonError` | A request's JSON body decoded into a `T` |
+| `http.percent_encode(text) -> String` | `text` ready for a URL's path segment or query value: each UTF-8 byte but RFC 3986's unreserved characters (ASCII letters, digits, `-`, `.`, `_`, `~`) written `%XX`, in capitals (below) |
+| `http.percent_decode(text) -> String ! HttpError` | `text` with each `%XX` turned back into its byte; `BadUrl(url: text)` for a `%` without two hexadecimal digits after it, or bytes that aren't UTF-8 (below) |
 
 ```kavach
 use std.http
@@ -224,6 +226,18 @@ A body's size comes from `content-length`, or the body comes in chunks (`transfe
 match http.get("http://user:pw@example.com/") {
     ok(r) => print(r.status),
     err(e) => print(e),        // BadUrl(url: "http://user:pw@example.com/")
+}
+```
+
+**Encoding a URL's parts.** The client sends a path as written, so text put into a URL (a search word, a name with a `/` or a `&`) is encoded first with `http.percent_encode(text)`: every byte of its UTF-8 but RFC 3986's unreserved characters (ASCII letters, digits, `-`, `.`, `_`, `~`) becomes `%XX`, in capitals, so `&`, `=`, `/`, `?`, `+`, `%` and a space can't change what the URL means. `http.percent_decode(text)` turns each `%XX` back into its byte, in capitals or not; a `+` stays a `+` (a form's `+` for a space is the form's own rule). A `%` without two hexadecimal digits after it, or bytes that aren't UTF-8, fail with `BadUrl(url: text)`.
+
+```kavach
+const q = http.percent_encode("tea & café")
+print(q)                                   // tea%20%26%20caf%C3%A9
+print(try http.percent_decode(q))          // tea & café
+match http.percent_decode("100%") {
+    ok(t) => print(t),
+    err(e) => print(e),                    // BadUrl(url: "100%")
 }
 ```
 

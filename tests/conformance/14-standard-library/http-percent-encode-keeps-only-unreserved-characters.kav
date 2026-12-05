@@ -1,0 +1,18 @@
+// Rule: `http.percent_encode` keeps RFC 3986's unreserved characters and writes every other UTF-8 byte as `%XX` in capitals; `http.percent_decode` turns it back.
+// Spec: 14.11
+// expect output: AZaz09-._~
+// expect output: %20%26%3D%2F%3F%2B%25%23
+// expect output: caf%C3%A9%20%E2%82%AC
+// expect output: café €
+// expect output: é+x
+
+use std.http
+
+fn main() ! Error uses Console {
+    print(http.percent_encode("AZaz09-._~"))
+    print(http.percent_encode(" &=/?+%#"))
+    const q = http.percent_encode("café €")
+    print(q)
+    print(try http.percent_decode(q))
+    print(try http.percent_decode("%c3%A9+x"))
+}

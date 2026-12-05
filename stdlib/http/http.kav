@@ -266,6 +266,55 @@ pub fn read_json<T>(r: Request) -> T ! JsonError {
     try json.decode<T>(text)
 }
 
+/// `text` ready to go in a URL's path segment or query value (spec
+/// 14.11): each UTF-8 byte but RFC 3986's unreserved characters (ASCII
+/// letters, digits, `-`, `.`, `_`, `~`) written `%XX`, in capitals.
+pub fn percent_encode(text: String) -> String
+    example percent_encode("tea & cake") == "tea%20%26%20cake"
+    example percent_encode("a-Z.0_9~") == "a-Z.0_9~"
+    example percent_encode("é/?+%") == "%C3%A9%2F%3F%2B%25"
+{
+    const digits = "0123456789ABCDEF"
+    let parts: [String] = []
+    for c in text.chars() {
+        if Int(c) < 128 and (c.is_alphanumeric() or "-._~".contains(c)) {
+            parts.push(`{c}`)
+        } else {
+            for b in `{c}`.bytes().to_list() {
+                parts.push(`%{digits[Int(b) / 16]}{digits[Int(b) % 16]}`)
+            }
+        }
+    }
+    parts.join("")
+}
+
+/// `text` with each `%XX` turned back into its byte (spec 14.11); a `+`
+/// stays a `+`. `BadUrl` for a `%` without two hexadecimal digits after
+/// it, or bytes that aren't UTF-8.
+pub fn percent_decode(text: String) -> String ! HttpError
+    example percent_decode("tea%20%26%20cake") == "tea & cake"
+    example percent_decode("%c3%A9+x") == "é+x"
+    example percent_decode("100%") fails HttpError.BadUrl(url: "100%")
+    example percent_decode("%2G") fails HttpError.BadUrl(url: "%2G")
+    example percent_decode("%FF") fails HttpError.BadUrl(url: "%FF")
+{
+    const data = text.bytes()
+    let out: [UInt8] = []
+    let at = 0
+    while at < data.len() {
+        if Int(data[at]) != 37 {
+            out.push(data[at])
+            at += 1
+            continue
+        }
+        const high = message.hex_digit(data.get(at + 1) ?? 0) ?? fail HttpError.BadUrl(url: text)
+        const low = message.hex_digit(data.get(at + 2) ?? 0) ?? fail HttpError.BadUrl(url: text)
+        out.push(UInt8(high * 16 + low))
+        at += 3
+    }
+    Bytes(out).text() ?? fail HttpError.BadUrl(url: text)
+}
+
 /// A response's JSON body as a `T`, when its status is 2xx. Fields `T`
 /// doesn't have are skipped: a service may add fields without breaking
 /// its clients (decision 0096).

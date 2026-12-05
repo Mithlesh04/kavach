@@ -1,0 +1,17 @@
+// Rule: `http.percent_decode` fails with `BadUrl`, holding the text, for a `%` without two hexadecimal digits after it, or bytes that aren't UTF-8.
+// Spec: 14.11
+// expect output: BadUrl(url: "100%")
+// expect output: BadUrl(url: "%4")
+// expect output: BadUrl(url: "%G1")
+// expect output: BadUrl(url: "%FF")
+
+use std.http
+
+fn main() uses Console {
+    for text in ["100%", "%4", "%G1", "%FF"] {
+        match http.percent_decode(text) {
+            ok(t) => print(t),
+            err(e) => print(e),
+        }
+    }
+}
