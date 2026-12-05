@@ -120,6 +120,9 @@ pub(crate) struct Interp<'a> {
     /// The built-in types a generated test puts in for a generic
     /// function's or type's parameters (spec 11.2), for making values.
     pub(crate) filled: HashMap<DefId, kavach_checker::Ty>,
+    /// The number of the generated case running, for the watchdog to stop
+    /// it (`run.rs`); 0 outside one.
+    pub(crate) case: u64,
     /// Whether the failure travelling now was raised by `fail` or `try` in
     /// the running function, so it leaves the function: a call's `catch`
     /// handles only the call's own error (spec 5.3). A call boundary
@@ -219,6 +222,7 @@ impl<'a> Interp<'a> {
             checked_ctor: None,
             next_generics: None,
             filled: HashMap::new(),
+            case: 0,
             leaving: false,
             fake: None,
             frozen: None,
@@ -251,6 +255,8 @@ impl<'a> Interp<'a> {
         self.steps += 1;
         match self.step_limit {
             Some(limit) if self.steps > limit => Err(self.panic(OUT_OF_BUDGET, span)),
+            // Stopped by the clock, as on a slow machine (11.9).
+            Some(_) if crate::run::stopped(self.case) => Err(self.panic(OUT_OF_BUDGET, span)),
             _ => Ok(()),
         }
     }

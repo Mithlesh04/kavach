@@ -383,17 +383,23 @@ fn command(path: &str, run: impl FnOnce(&Compiled) -> kavach_interp::Output) -> 
     ExitCode::from(u8::try_from(code.unwrap_or(output.exit_code)).unwrap_or(1))
 }
 
-/// Stops `kavach test` when one test, example or generated case runs past
-/// sixty times the time budget (a minute by default), naming it (spec
-/// 11.9): a test waiting forever would otherwise hang the run.
+/// Stops `kavach test` when one test or example runs past sixty times the
+/// time budget (a minute by default), naming it (spec 11.9): a test
+/// waiting forever would otherwise hang the run. A generated case is
+/// asked to stop as too slow instead, and the run goes on; one that
+/// doesn't stop within ten more seconds ends the run too.
 fn watchdog(budget_ms: u64) {
     let limit = std::time::Duration::from_millis(budget_ms.saturating_mul(60));
+    let grace = std::time::Duration::from_secs(10);
     std::thread::spawn(move || {
         loop {
             std::thread::sleep(std::time::Duration::from_millis(500));
             if let Some((name, took)) = kavach_interp::longest_running()
                 && took > limit
             {
+                if took < limit + grace && kavach_interp::stop_generated_case() {
+                    continue;
+                }
                 eprintln!(
                     "error: {name} has run for {} s, past the limit of {} s, and was stopped (spec 11.9)",
                     took.as_secs(),

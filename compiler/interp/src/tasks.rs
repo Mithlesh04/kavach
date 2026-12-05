@@ -341,6 +341,7 @@ impl<'a> Interp<'a> {
             checked_ctor: None,
             next_generics: None,
             filled: self.filled.clone(),
+            case: self.case,
             leaving: false,
             fake: self.fake.clone(),
             frozen: self.frozen.clone(),

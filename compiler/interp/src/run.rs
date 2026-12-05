@@ -11,22 +11,78 @@ use crate::testing::{NativeKind, NativeTest};
 use crate::value::{Flow, Value};
 use kavach_ast::ItemKind;
 
-/// The test, example or generated case running now, and when it began,
-/// for `kavach test`'s watchdog (spec 11.9), which runs on another thread.
-static RUNNING: std::sync::Mutex<Option<(String, std::time::Instant)>> =
-    std::sync::Mutex::new(None);
+use std::sync::atomic::{AtomicU64, Ordering};
 
-/// Notes that `name` starts now, or (`None`) that nothing runs.
-pub(crate) fn running(name: Option<String>) {
+/// The tests, examples and generated cases running now: their numbers,
+/// names and when they began, for `kavach test`'s watchdog (spec 11.9),
+/// which runs on another thread. A run has one at a time; tests of the
+/// interpreter run several.
+static RUNNING: std::sync::Mutex<Vec<(u64, String, std::time::Instant)>> =
+    std::sync::Mutex::new(Vec::new());
+
+/// The number the next one to run gets; 0 is none.
+static NEXT: AtomicU64 = AtomicU64::new(1);
+
+/// The generated case the watchdog asked to stop: it stops at its next
+/// round or call, as too slow for the budget (11.9).
+static STOP: AtomicU64 = AtomicU64::new(0);
+
+/// How a generated case is named while it runs.
+pub(crate) const GENERATED: &str = "the generated test of";
+
+/// Notes that `name` starts now; gives its number for `finished`.
+pub(crate) fn running(name: String) -> u64 {
+    let id = NEXT.fetch_add(1, Ordering::Relaxed);
     if let Ok(mut r) = RUNNING.lock() {
-        *r = name.map(|n| (n, std::time::Instant::now()));
+        r.push((id, name, std::time::Instant::now()));
+    }
+    id
+}
+
+/// Notes that the one numbered `id` has finished.
+pub(crate) fn finished(id: u64) {
+    if let Ok(mut r) = RUNNING.lock() {
+        r.retain(|(n, ..)| *n != id);
     }
 }
 
 /// What has run the longest now, and for how long.
 pub fn longest_running() -> Option<(String, std::time::Duration)> {
     let r = RUNNING.lock().ok()?;
-    r.as_ref().map(|(n, at)| (n.clone(), at.elapsed()))
+    let longest = r.iter().min_by_key(|(_, _, at)| *at)?;
+    Some((longest.1.clone(), longest.2.elapsed()))
+}
+
+/// Asks the generated case that has run the longest to stop as too slow
+/// for the budget (spec 11.9). False when that is no generated case: a
+/// `test` block or an `example` that runs too long fails instead.
+pub fn stop_generated_case() -> bool {
+    let Ok(r) = RUNNING.lock() else {
+        return false;
+    };
+    match r.iter().min_by_key(|(_, _, at)| *at) {
+        Some((id, n, _)) if n.starts_with(GENERATED) => {
+            STOP.store(*id, Ordering::Relaxed);
+            true
+        }
+        _ => false,
+    }
+}
+
+/// Stops a case running now whose name passes `pick`, as the watchdog
+/// does: for tests of the interpreter, which run several at once.
+#[cfg(test)]
+pub(crate) fn stop_if(pick: impl Fn(&str) -> bool) {
+    if let Ok(r) = RUNNING.lock()
+        && let Some((id, ..)) = r.iter().find(|(_, n, _)| pick(n))
+    {
+        STOP.store(*id, Ordering::Relaxed);
+    }
+}
+
+/// Whether the watchdog asked case `id` to stop.
+pub(crate) fn stopped(id: u64) -> bool {
+    id != 0 && STOP.load(Ordering::Relaxed) == id
 }
 
 /// One `example` or `test`: true when it passes.
@@ -160,11 +216,11 @@ impl<'a> Interp<'a> {
                 // (spec 7.6); a test block chooses its own (`time.freeze`).
                 self.frozen = (!label.starts_with("test "))
                     .then(|| std::rc::Rc::new(std::cell::Cell::new((crate::fakes::START_MS, 0))));
-                running(Some(label.clone()));
+                let id = running(label.clone());
                 self.reached_c = false;
                 let printed = self.out.len();
                 let outcome = run(self);
-                running(None);
+                finished(id);
                 // A test that reaches C or raw memory runs in native code,
                 // from its start: what it printed here is dropped (11.2).
                 if self.reached_native(&outcome) {

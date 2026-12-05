@@ -123,7 +123,7 @@ mod wide;
 
 use kavach_driver::Compiled;
 pub use processes::set_restart;
-pub use run::longest_running;
+pub use run::{longest_running, stop_generated_case};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 #[cfg(feature = "system")]

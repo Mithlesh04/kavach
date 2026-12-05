@@ -144,3 +144,39 @@ fn a_case_too_big_for_one_go_is_not_a_failure() {
         out.stdout
     );
 }
+
+/// A generated case the watchdog stops by the clock, as on a slow
+/// machine, is too slow for the budget, not a failure (spec 11.9).
+#[test]
+fn a_case_stopped_by_the_clock_is_too_slow() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let src = "fn spin_forever(n: Int) -> Int {\n    let i = n.max(0)\n    while i >= 0 {\n        i = i * 1\n    }\n    i\n}\n";
+    let compiled = kavach_driver::compile(src, "spin.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    // The watchdog's part: only this test's case is asked to stop.
+    let done = Arc::new(AtomicBool::new(false));
+    let seen = done.clone();
+    let watchdog = std::thread::spawn(move || {
+        while !seen.load(Ordering::Relaxed) {
+            crate::run::stop_if(|n| n.contains("spin_forever"));
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+    });
+    // No step budget: only the clock stops it.
+    let opts = crate::TestOptions {
+        step_budget: u64::MAX,
+        ..Default::default()
+    };
+    let out = crate::test(&compiled, &opts);
+    done.store(true, Ordering::Relaxed);
+    watchdog.join().unwrap();
+    assert_eq!(out.exit_code, 0, "{}", out.stdout);
+    assert!(
+        out.stdout
+            .contains("! spin_forever: too slow for the budget (11.9): spin_forever("),
+        "{}",
+        out.stdout
+    );
+    assert!(out.stdout.contains("   1 too slow   "), "{}", out.stdout);
+}
