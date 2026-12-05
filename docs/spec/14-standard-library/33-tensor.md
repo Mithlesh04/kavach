@@ -204,7 +204,7 @@ A reduction works on every number, or along one dimension, its **axis**, counted
 | `t.sum()`, `t.prod()` | The sum or the product of every number, in order: `T` |
 | `t.min()`, `t.max()` | The smallest or largest number, or `none` for no numbers: `T?` |
 | `t.argmin()`, `t.argmax()` | The place of the first smallest or largest in `t.items`, or `none` for no numbers: `Int?` |
-| `t.mean()`, `t.var(correction: Int = 1)`, `t.std(correction: Int = 1)` | The mean, variance and standard deviation: `T?`, `none` when there are no more numbers than `correction` (for `mean`, no numbers). The variance divides by `len - correction`: by the count minus 1, as for lists; `correction: 0` is NumPy's form |
+| `t.mean()`, `t.var(correction: Int = 1)`, `t.std(correction: Int = 1)` | The mean, variance and standard deviation: `T?`, `none` when there are no numbers, or no more than `correction`. The variance divides by `len - correction`: by the count minus 1, as for lists; `correction: 0` is NumPy's form. A negative `correction` is allowed, as NumPy's `ddof` is; `var` and `std` require `len - correction` below 2^31 |
 | `t.sum(axis: Int)`, and `prod`, `min`, `max`, `mean`, `var`, `std` | The same along one axis, as a tensor with that dimension taken out |
 | `t.argmin(axis: Int)`, `t.argmax(axis: Int)` | The index along the axis of the first smallest or largest: a `Tensor<Int>` |
 | `t.cumsum(axis: Int? = none)` | The running sums along the axis, the last one for `none`: the shape kept |

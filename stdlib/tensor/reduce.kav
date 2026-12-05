@@ -96,23 +96,29 @@ extend<T> Tensor<T> {
     /// The variance: the squared distances from the mean, summed exactly
     /// and divided by `len - correction`; `none` when there are no more
     /// numbers than `correction`.
-    pub fn var(self, correction: Int = 1) -> T? where T: Floating {
+    pub fn var(self, correction: Int = 1) -> T? where T: Floating
+        require correction > self.items.len() - (1 << 31)
+    {
         variance(self.items, correction)
     }
 
     pub fn var(self, axis: Int, correction: Int = 1) -> Tensor<T> where T: Floating
         require shapes.has_axis(self.shape.len(), axis) and self.shape[axis] > correction
+        require correction > self.shape[axis] - (1 << 31)
     {
         spread(self, axis, correction, "var", xs => variance(xs, correction) ?? T(0))
     }
 
     /// The standard deviation, the square root of the variance.
-    pub fn std(self, correction: Int = 1) -> T? where T: Floating {
+    pub fn std(self, correction: Int = 1) -> T? where T: Floating
+        require correction > self.items.len() - (1 << 31)
+    {
         math.sqrt(variance(self.items, correction) ?? return none)
     }
 
     pub fn std(self, axis: Int, correction: Int = 1) -> Tensor<T> where T: Floating
         require shapes.has_axis(self.shape.len(), axis) and self.shape[axis] > correction
+        require correction > self.shape[axis] - (1 << 31)
     {
         spread(self, axis, correction, "std", xs => math.sqrt(variance(xs, correction) ?? T(0)))
     }
@@ -222,8 +228,16 @@ fn average<T: Number>(xs: [T]) -> T? {
     exact.sum(xs, xs.len())
 }
 
-fn variance<T: Number>(xs: [T], correction: Int) -> T? {
-    if xs.len() <= correction {
+/// The variance of `xs`, divided by `len - correction`: a negative
+/// `correction` is allowed, as NumPy's `ddof`, and the divisor must stay
+/// below `exact.sum`'s limit, 2^31. No numbers have no mean, so `none`.
+fn variance<T: Number>(xs: [T], correction: Int) -> T?
+    require correction > xs.len() - (1 << 31)
+    example variance([1.0, 3.0], 1) == 2.0
+    example variance([1.0, 3.0], -2) == 0.5
+    example variance<Float>([], -1) == none
+{
+    if xs.is_empty() or xs.len() <= correction {
         return none
     }
     const m = exact.sum(xs, xs.len())
