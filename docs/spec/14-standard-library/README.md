@@ -51,8 +51,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 - `std.devices` (14.18, chosen 2026-11-22, for a maintainer's review): baud 0 is refused, not taken as "hang up"; a file or folder is `Failed(path, "not a serial port")` on every system; `read(0)` and a negative `max` give empty `Bytes` at once, as negative counts do in 14.2.
 - Streamed reads that fail part way: now with streams, [2.22](../02-types/22-streams.md#open-questions).
 - `std.term` (14.13): turning colors on with a setting even when output is not a terminal.
-- `std.term`: background colors and colors by number (256 colors, RGB).
-- `std.term`: colors in the old Windows console (conhost without virtual terminal mode).
+- `std.term`: colors by number (256 colors, RGB).
 - Grouping and statistics (14.2): percentiles other than the quartiles. `xs.percentile(f, p)` (0 to 100), as to-do 28 plans for tensors, or `quantile(f, q)` (0 to 1), as pandas names it; one name for lists, tables and tensors.
 - 14.2: `xs.sum()`, `xs.mean()` and the others with no lambda, for a list of numbers, in place of `xs.mean(x => x)`.
 - 14.2: methods on dicts beyond `map_values` and `to_list` (`filter` by key or value, `sort_by` of the entries).

@@ -331,6 +331,7 @@ unsafe {
 | `p.read(i)` | The `i`th value (from 0) |
 | `p.write(i, v)` | Sets the `i`th value to `v` |
 | `p.text()` | For a `Ptr<UInt8>`: a copy of the text there, up to the first zero byte, as C keeps text; `none` for a null pointer; bytes that aren't UTF-8 panic. For a `Ptr<UInt16>`: the same for UTF-16 text, up to the first zero unit, as Windows keeps it ([10.7](10-modules-and-packages/07-interop.md#system-apis-from-c)) |
+| `p.text_ansi()` | For a `Ptr<UInt8>`: a copy of the text there in the system's ANSI code page, as Windows' `A` functions and C library keep it; on other systems the same as `p.text()` ([10.7](10-modules-and-packages/07-interop.md#system-apis-from-c)) |
 | `p.bytes(n)` | For a `Ptr<UInt8>`: a copy of the `n` bytes there, as `Bytes`; `.text()` on them gives `none` for bytes that aren't UTF-8, where `p.text()` panics |
 | `Ptr.from_int(n)` | The address `n`, for values C defines as numbers cast to pointers (SQLite's `SQLITE_TRANSIENT` is `-1`) |
 | `p.call(a, b)` | For a `Ptr<fn(A, B) -> R>`: calls the C function at `p` with those types ([10.7](10-modules-and-packages/07-interop.md#system-apis-from-c)) |
@@ -354,6 +355,24 @@ unsafe {
     *q = *p + p[1]
     print(p[2])                   // 15
     free(p)
+}
+```
+
+Two methods work on the address itself, for memory laid out in bytes, such as C's records of different sizes one after another:
+
+| Method | Gives |
+|---|---|
+| `p.offset(n)` | The address `n` bytes further on (back for a negative `n`), as the same `Ptr<T>`; `p + n` counts whole values of `T` instead |
+| `p.cast<U>()` | The same address as a `Ptr<U>`, as C's `(U*)p`: the memory read as another type. `U` is a type a `Ptr` may point at |
+
+```kavach
+unsafe {
+    const words: Ptr<UInt32> = alloc(2)
+    words[1] = 258
+    print(words.offset(4).read(0))      // 258: 4 bytes on is the second UInt32
+    const bytes = words.cast<UInt8>()   // the same 8 bytes, one at a time
+    print(bytes[4])                     // 2: the low byte of 258, on a little-endian machine
+    free(words)
 }
 ```
 
@@ -417,5 +436,6 @@ fn main() {
 
 - Mapping a device's registers into a program on Linux, through UIO or VFIO (`devices.map_registers(path, offset, size)`, behind a device capability, as serial ports are, 14.18), waits for a device to test it on.
 - Clusters and enumerated values in `kavach svd`.
+- `p.offset(n)` counts bytes (6.4, chosen 2026-12-06, for a maintainer's review), since `p + n` already counts values of `T`; the other choice was values, as Rust's `offset` counts them.
 
 Decisions are recorded in [0013](../decisions/0013-core-language-decisions.md).

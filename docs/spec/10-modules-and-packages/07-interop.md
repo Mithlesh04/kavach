@@ -130,6 +130,18 @@ fn title(window: Ptr<UInt8>) -> String {
 }
 ```
 
+**ANSI text.** Windows' older `A` functions and its C library (`getenv`, `strerror`) give text in the system's ANSI code page, such as Windows-1252, not UTF-8: there `é` is one byte, and `p.text()` panics on it. `p.text_ansi()` on a `Ptr<UInt8>` copies such text, up to the first zero byte, as Windows converts it: a byte the code page has no character for becomes a stand-in character, never a panic; `none` for a null pointer. On Linux, macOS and other systems, whose C text is UTF-8, it is the same as `p.text()`.
+
+```kavach
+extern c "c" {
+    fn getenv(name: String) -> Ptr<UInt8>
+}
+
+fn profile() -> String? {
+    unsafe { getenv("USERPROFILE").text_ansi() }    // C:\Users\José
+}
+```
+
 **Calls through a pointer.** `Ptr<fn(A, B) -> R>` is the address of a C function of those types, which are the types a C function may take and give. `p.call(a, b)` calls it, inside `unsafe`, as a C function declared with those types is called: text is copied, records go by value, callbacks are named functions. Such a `Ptr` is read from memory like any other, as a record's field or with `p.read(i)`, or made from an address with `Ptr.from_int(n)` and the type where it goes; `p.address()` gives the address. This is how a COM object is called, through its table of functions, and how Objective-C's `objc_msgSend` is called with each method's own types. Nothing checks that the function there has the stated types: as with `extern c`, the program says so.
 
 ```kavach

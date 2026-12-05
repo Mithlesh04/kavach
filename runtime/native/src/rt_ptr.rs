@@ -22,10 +22,10 @@ unsafe extern "C" {
 
 /// `alloc(a)` of items of `b` bytes; `free(a)`; the text `a` (owned)
 /// copied for C, with a zero byte after it, or as UTF-16; C's text at
-/// `a`, UTF-8 or UTF-16, as an optional text of type `code`.
+/// `a`, UTF-8, ANSI or UTF-16, as an optional text of type `code`.
 pub fn ptr_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
     match op {
-        RtOp::PtrReadText => {
+        RtOp::PtrReadText | RtOp::PtrReadTextAnsi => {
             if a == 0 {
                 return 0;
             }
@@ -33,14 +33,21 @@ pub fn ptr_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
             // `unsafe`, that `a` points to text ending in a zero byte
             // (spec 6.4).
             let bytes = unsafe { std::ffi::CStr::from_ptr(a as *const std::ffi::c_char) };
-            let Ok(text) = bytes.to_str() else {
-                panic_with("text from C that isn't UTF-8 (spec 6.4)", line);
+            let bytes = bytes.to_bytes();
+            let ansi = match op {
+                RtOp::PtrReadTextAnsi if !bytes.is_ascii() => ansi_text(bytes, line),
+                _ => None,
+            };
+            let text = match (ansi, std::str::from_utf8(bytes)) {
+                (Some(text), _) => std::borrow::Cow::Owned(text),
+                (None, Ok(text)) => std::borrow::Cow::Borrowed(text),
+                (None, Err(_)) => panic_with("text from C that isn't UTF-8 (spec 6.4)", line),
             };
             let ty = match crate::shapes::shape(crate::rt::type_of(code)) {
                 kavach_kir::Shape::Optional(t) => *t,
                 _ => crate::rt::type_of(code),
             };
-            crate::shapes::new_text(text, ty)
+            crate::shapes::new_text(&text, ty)
         }
         RtOp::PtrAlloc => {
             let (Ok(count), Ok(size)) = (usize::try_from(a), usize::try_from(b)) else {
@@ -92,6 +99,32 @@ pub fn ptr_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
         }
         _ => c_copy(a, line),
     }
+}
+
+/// C's text `bytes` in the system's ANSI code page (spec 10.7): Windows
+/// converts it, a byte the code page has no character for becoming its
+/// stand-in character.
+#[cfg(windows)]
+fn ansi_text(bytes: &[u8], line: i32) -> Option<String> {
+    use windows_sys::Win32::Globalization::{CP_ACP, MultiByteToWideChar};
+    let Ok(len) = i32::try_from(bytes.len()) else {
+        panic_with("text from C longer than 2 GB (spec 10.7)", line);
+    };
+    // SAFETY: `bytes` holds `len` bytes; no output asks only how many
+    // UTF-16 units the text takes.
+    let n = unsafe { MultiByteToWideChar(CP_ACP, 0, bytes.as_ptr(), len, std::ptr::null_mut(), 0) };
+    let mut units = vec![0u16; usize::try_from(n).unwrap_or(0)];
+    // SAFETY: `units` has room for the `n` units asked for.
+    let n = unsafe { MultiByteToWideChar(CP_ACP, 0, bytes.as_ptr(), len, units.as_mut_ptr(), n) };
+    units.truncate(usize::try_from(n).unwrap_or(0));
+    Some(String::from_utf16_lossy(&units))
+}
+
+/// On other systems C's text is UTF-8, read as `p.text()` reads it (spec
+/// 10.7).
+#[cfg(not(windows))]
+fn ansi_text(_bytes: &[u8], _line: i32) -> Option<String> {
+    None
 }
 
 /// The bytes `a` (owned) copied for C; C reads only as many as it is told.

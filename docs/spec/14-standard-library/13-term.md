@@ -18,6 +18,17 @@ fn main() {
 | `term.dim(s)` | faint |
 | `term.italic(s)` | in italics |
 | `term.underline(s)` | underlined |
+| `term.style(s, fg: Color? = none, bg: Color? = none)` | in text color `fg` on background color `bg`, each when given |
+
+`Color` is `Black | Red | Green | Yellow | Blue | Magenta | Cyan | White | Gray`, the colors of the functions above. Background colors come only from `style`:
+
+```kavach
+use std.term
+
+fn main() {
+    print(term.style(" WARN ", fg: Color.Black, bg: Color.Yellow) + " disk almost full")
+}
+```
 
 - **Colors are off when output is not a terminal.** When standard output goes to a file, a pipe or a test, or the environment variable `NO_COLOR` is set (`io.colors()` is `false`, 14.6), each function gives `s` unchanged. Logs and files never get escape codes.
 
@@ -26,8 +37,9 @@ fn main() {
   print(term.red("error:"))      // out.txt holds: error:
   ```
 
+- **Old Windows consoles show colors too.** The Windows console turns escape codes into colors only in its virtual terminal mode, which it leaves off for older programs. `kavach` and every program it builds turn the mode on when they start. Where the console can't turn it on (its legacy mode), `io.colors()` is `false`, and each function gives `s` unchanged.
 - **Styles nest.** A style inside another of the same kind ends only itself: in `term.red("a" + term.green("b") + "c")`, `c` is red again.
-- Each function ends with its own reset (the default color, or the end of bold, faint, italics or underline), never a full reset, so the outer styles stay on.
+- Each function ends with its own reset (the default text or background color, or the end of bold, faint, italics or underline), never a full reset, so the outer styles stay on.
 
 ## Progress bars
 

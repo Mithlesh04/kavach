@@ -160,10 +160,14 @@ impl Checker<'_> {
                     "read_volatile" => sig(vec![], t),
                     "write_volatile" => sig(vec![t], Ty::Unit),
                     "address" => sig(vec![], int),
+                    // `n` bytes on, the same type (spec 6.4).
+                    "offset" => sig(vec![int], Ty::Builtin("Ptr", vec![t])),
                     // UTF-8 text, or UTF-16 for Windows (spec 6.4, 10.7).
                     "text" if matches!(t, Ty::Prim(Prim::UInt8 | Prim::UInt16)) => {
                         sig(vec![], opt(string))
                     }
+                    // The ANSI code page's text on Windows (spec 10.7).
+                    "text_ansi" if t == Ty::Prim(Prim::UInt8) => sig(vec![], opt(string)),
                     // `n` bytes copied out (spec 6.4).
                     "bytes" if t == Ty::Prim(Prim::UInt8) => sig(vec![int], Ty::Prim(Prim::Bytes)),
                     _ => None,

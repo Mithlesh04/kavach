@@ -1,0 +1,11 @@
+// Rule: `p.cast<U>()` gives a `Ptr<U>`, so `U` must be a type a `Ptr` may point at: `p.cast<String>()` is a compile error.
+// Spec: 6.4
+// expect compile error
+
+fn main() {
+    unsafe {
+        const p: Ptr<UInt8> = alloc(8)
+        const _names = p.cast<String>()     // error: a `Ptr` points at memory C lays out
+        free(p)
+    }
+}

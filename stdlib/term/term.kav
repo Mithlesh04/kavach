@@ -95,6 +95,50 @@ pub fn underline(s: String) -> String uses Console {
     paint(s, 4, 24, io.colors())
 }
 
+/// A color for `term.style`: text or background.
+pub type Color = Black | Red | Green | Yellow | Blue | Magenta | Cyan | White | Gray
+
+/// The code of text color `c`; its background's is 10 more.
+fn color_code(c: Color) -> Int
+    example color_code(Color.Red) == 31
+    example color_code(Color.Gray) == 90
+{
+    match c {
+        Color.Black => 30,
+        Color.Red => 31,
+        Color.Green => 32,
+        Color.Yellow => 33,
+        Color.Blue => 34,
+        Color.Magenta => 35,
+        Color.Cyan => 36,
+        Color.White => 37,
+        Color.Gray => 90,
+    }
+}
+
+/// `s` in text color `fg` on background color `bg`, each when given,
+/// with escape codes when `on`.
+fn styled(s: String, fg: Color?, bg: Color?, on: Bool) -> String
+    example styled("hi", Color.Red, none, true) == `\u{1B}[31mhi\u{1B}[39m`
+    example styled("hi", none, Color.Blue, true) == `\u{1B}[44mhi\u{1B}[49m`
+    example styled("hi", none, Color.Gray, true) == `\u{1B}[100mhi\u{1B}[49m`
+    example styled("hi", Color.Black, Color.Yellow, false) == "hi"
+{
+    let out = s
+    if let c = fg {
+        out = paint(out, color_code(c), 39, on)
+    }
+    if let c = bg {
+        out = paint(out, color_code(c) + 10, 49, on)
+    }
+    out
+}
+
+/// `s` in text color `fg` on background color `bg`, each when given.
+pub fn style(s: String, fg: Color? = none, bg: Color? = none) -> String uses Console {
+    styled(s, fg, bg, io.colors())
+}
+
 /// A progress bar (spec 14.13): the job's size, the steps done, and the
 /// percentage drawn last (-1 before the first).
 pub type Progress {

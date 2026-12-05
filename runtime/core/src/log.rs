@@ -98,11 +98,24 @@ pub fn for_console(line: &str) -> String {
     colored(line)
 }
 
+/// Set when standard output is a Windows console that can't show escape
+/// codes as colors (spec 14.13).
+static CONSOLE_WITHOUT_COLORS: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+/// Standard output is a console that shows escape codes as they are, so
+/// `colors()` is `false` from now on (`runtime/native/src/rt_console.rs`).
+pub fn no_colors_in_console() {
+    CONSOLE_WITHOUT_COLORS.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
 /// Whether standard output shows colors (`io.colors()`, spec 14.6): it is
-/// a terminal, and `NO_COLOR` is not set.
+/// a terminal that shows them, and `NO_COLOR` is not set.
 pub fn colors() -> bool {
     use std::io::IsTerminal;
-    std::io::stdout().is_terminal() && std::env::var_os("NO_COLOR").is_none_or(|v| v.is_empty())
+    std::io::stdout().is_terminal()
+        && !CONSOLE_WITHOUT_COLORS.load(std::sync::atomic::Ordering::Relaxed)
+        && std::env::var_os("NO_COLOR").is_none_or(|v| v.is_empty())
 }
 
 /// `line` with its level word (`INFO`, …) in color.

@@ -273,7 +273,8 @@ pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line:
         | RtOp::PtrBytes
         | RtOp::PtrReadBytes
         | RtOp::PtrText16
-        | RtOp::PtrReadText16 => crate::rt_ptr::ptr_op(op, a, b, code, line),
+        | RtOp::PtrReadText16
+        | RtOp::PtrReadTextAnsi => crate::rt_ptr::ptr_op(op, a, b, code, line),
         // Ops of the other groups come through their own entries
         // (`RtOp::entry`).
         _ => panic_with(&format!("`{op:?}` goes through `{}`", op.entry()), line),

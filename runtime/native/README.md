@@ -79,7 +79,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_json_of.rs` | `json.of` of a dict of `Json` values: the dict becomes the object's map, shared, with no text in between |
 | `src/rt_log.rs` | `std.log`'s lines (spec 14.12): written as `[log]` in `kavach.toml` says, with `runtime/core`'s log writer |
 | `src/rt_journal.rs` | Durable agents (spec 8.5): each agent's journal (`runtime/core`), the events left unfinished, values to and from JSON; its own entry, so only programs with a durable agent link it |
-| `src/rt_ptr.rs` | Raw memory (spec 6.4): `alloc` and `free` are C's `calloc` and `free`; text copied for C with a zero byte after it, and C's text copied back (10.7); text and errors across a library's boundary, `<package>_free` and `<package>_last_error` (10.10) |
+| `src/rt_ptr.rs` | Raw memory (spec 6.4): `alloc` and `free` are C's `calloc` and `free`; text copied for C with a zero byte after it, and C's text copied back, UTF-8, UTF-16 or in the ANSI code page (10.7); text and errors across a library's boundary, `<package>_free` and `<package>_last_error` (10.10) |
 | `src/rt_otlp.rs` | Log events, spans and metrics to an OpenTelemetry collector (spec 14.12), with `runtime/net`'s exporter; its own entry, so only programs that export link it |
 | `src/rt_cli.rs` | `cli.parse<T>()`: reading and converting the arguments |
 | `src/rt_maps.rs` | Map and set operations, `Shared`, `list[i] = v` |
@@ -89,6 +89,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_crypto.rs` | `std.crypto` (spec 14.19): its own entry, so only a program that uses it links `ring` and `argon2` |
 | `src/rt_base64.rs` | `std.base64` (spec 14.20): its own entry |
 | `src/rt_compress.rs` | `std.compress` (spec 14.21): its own entry |
+| `src/rt_console.rs` | Colors in the Windows console (spec 14.13): the console's virtual terminal mode turned on when a program or `kavach` starts |
 | `src/rt_draw.rs` | `std.gpu`'s drawing (spec 14.24): its own entry, by number |
 | `src/rt_gpu/choice.rs` | Choosing a GPU (spec 15.6): the `GpuPlace` scope runtime/gpu asks, and the start's check that every GPU the program names is there |
 | `src/rt_gpu/range.rs` | `(a..b).map(f)` on the GPU (spec 15.2): the range's ends `GpuMap` gets, its first number and its length |

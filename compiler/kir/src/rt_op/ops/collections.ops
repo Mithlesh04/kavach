@@ -242,6 +242,10 @@ ConstKeep,
 /// on, in place when nothing else holds `a`; a panic when they don't fit.
 BytesWrite,
     inout Bytes.write(Int, T, big_endian: Bool = default)
+/// Text in the system's ANSI code page at address `a`, copied (spec
+/// 10.7): Windows converts it; elsewhere it is UTF-8, as `PtrReadText`
+/// reads it (`none` for a null pointer).
+PtrReadTextAnsi,
 // Lowered without an op of their own: `b.is_empty()` is `b.len() == 0`;
 // a set's walks are loops (`compiler/lower/src/lower_set_loops.rs`), and
 // so are a list's (`lower_lambda.rs`); `pop`, `enumerate` and

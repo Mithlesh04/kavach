@@ -65,6 +65,22 @@ impl Checker<'_> {
         Some(self.inf.resolve(lt))
     }
 
+    /// `p.cast<U>()`: the same address as a `Ptr<U>`, where `U` is a type
+    /// a `Ptr` may point at (spec 6.4).
+    pub(crate) fn ptr_cast(&mut self, generics: &[TypeExpr], args: &[Arg], span: Span) -> Ty {
+        self.need_unsafe("`.cast` of a `Ptr`", span);
+        if !args.is_empty() {
+            self.error(span, Code::Arguments, "`cast` takes no arguments: `p.cast<UInt8>()`");
+        }
+        let [g] = generics else {
+            self.error(span, Code::Check, "write the type to point at: `p.cast<UInt8>()`");
+            return Ty::Error;
+        };
+        let u = self.lower(g, None);
+        self.ptr_checks.push((u.clone(), g.span));
+        Ty::Builtin("Ptr", vec![u])
+    }
+
     /// Inside `unsafe` the resolver leaves `a[i] = v` to here: through a
     /// `Ptr` it writes memory, so `p` itself needn't change; any other
     /// index changes its variable, which must be a `let` (spec 1.4, 6.4).

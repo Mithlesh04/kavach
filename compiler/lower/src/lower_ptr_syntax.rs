@@ -4,8 +4,9 @@
 
 //! C's pointer syntax on `Ptr<T>` in native code (spec 6.4): `*p` and
 //! `p[i]` read, `*p = v` and `p[i] = v` write, `p + n` and `p - n` move
-//! the address. The same loads, stores and address arithmetic as
-//! `p.read(i)` and `p.write(i, v)` (`lower_ptr.rs`): no checks, as in C.
+//! the address, as `p.offset(n)` does by bytes. The same loads, stores
+//! and address arithmetic as `p.read(i)` and `p.write(i, v)`
+//! (`lower_ptr.rs`): no checks, as in C.
 
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_ptr::Fields;
@@ -108,6 +109,22 @@ impl<'a> Lowerer<'a> {
         let op = if back { FastOp::Sub } else { FastOp::Add };
         Ok(at(
             K::Fast(op, Box::new(p), Box::new(offset)),
+            Type::I64,
+            line,
+        ))
+    }
+
+    /// `p.offset(n)`: the address `n` bytes on, whatever `p` points at.
+    pub(crate) fn ptr_bytes_on(
+        &mut self,
+        base: &'a ast::Expr,
+        n: &'a ast::Expr,
+        line: u32,
+    ) -> Lowered<ir::Expr> {
+        let p = self.expr(base)?;
+        let n = self.expr(n)?;
+        Ok(at(
+            K::Fast(FastOp::Add, Box::new(p), Box::new(n)),
             Type::I64,
             line,
         ))

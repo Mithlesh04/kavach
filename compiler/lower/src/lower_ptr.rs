@@ -85,6 +85,13 @@ impl<'a> Lowerer<'a> {
         let Some(Ty::Builtin("Ptr", pointee)) = &ptr else {
             return None;
         };
+        // The address itself (spec 6.4): `cast` keeps it, `offset` moves
+        // it by bytes.
+        match (name, args) {
+            ("cast", []) => return Some(self.expr(base)),
+            ("offset", [n]) => return Some(self.ptr_bytes_on(base, &n.value, line)),
+            _ => {}
+        }
         // A C function's address (spec 10.7).
         if let Some(Ty::Fn(params, ret, _)) = pointee.first() {
             return Some(match (name, args) {
@@ -105,12 +112,14 @@ impl<'a> Lowerer<'a> {
         span: ast::Span,
     ) -> Lowered<ir::Expr> {
         let (t, size, fields) = self.pointee(ptr, span)?;
-        if let ("text", []) = (name, args) {
+        if let ("text" | "text_ansi", []) = (name, args) {
             let text = self.str_type();
             let ty = self.optional_type(text);
-            // UTF-16 for a `Ptr<UInt16>` (spec 6.4).
+            // UTF-16 for a `Ptr<UInt16>` (spec 6.4), the ANSI code page
+            // on request (10.7).
             let op = match t {
                 Type::U16 => RtOp::PtrReadText16,
+                _ if name == "text_ansi" => RtOp::PtrReadTextAnsi,
                 _ => RtOp::PtrReadText,
             };
             return Ok(at(K::Rt(op, vec![self.expr(base)?]), ty, line));

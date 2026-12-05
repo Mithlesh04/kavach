@@ -49,6 +49,7 @@ pub mod rt_cli;
 mod rt_clib;
 mod rt_clipboard;
 mod rt_compress;
+pub mod rt_console;
 mod rt_consts;
 mod rt_coroutines;
 mod rt_crypto;
@@ -315,6 +316,7 @@ pub unsafe extern "C-unwind" fn kv_main(
         rt::set_limit_slot(slot);
     }
     rt_stop::catch_stops(end_hooks);
+    rt_console::show_colors();
     ignore_broken_pipes();
     rt_std::set_args(std::env::args().skip(1).collect());
     // Its first `env` reads the `.env` beside it, or the one

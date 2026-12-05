@@ -39,6 +39,8 @@ fn main() -> ExitCode {
     // (decision 0063): on Unix every thread then has them blocked.
     let args =
         env::take_flags(std::env::args().skip(1).collect()).map_or_else(|_| Vec::new(), |(a, _)| a);
+    // Colors in an old Windows console too (spec 14.13).
+    kavach_runtime_native::rt_console::show_colors();
     if args.first().map(String::as_str) == Some("run") {
         let hooks = match args.get(1).map(String::as_str) {
             Some("--native") => kavach_runtime_native::end_hooks,

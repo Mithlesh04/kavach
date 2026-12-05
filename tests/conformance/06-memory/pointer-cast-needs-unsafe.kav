@@ -1,0 +1,10 @@
+// Rule: `p.cast<U>()` reads raw memory as another type, so it is allowed only inside `unsafe { … }`.
+// Spec: 6.4
+// expect compile error
+
+fn as_bytes(p: Ptr<UInt32>) -> Ptr<UInt8> {
+    p.cast<UInt8>()                 // error: `.cast` of a `Ptr` works on raw memory
+}
+
+fn main() {
+}

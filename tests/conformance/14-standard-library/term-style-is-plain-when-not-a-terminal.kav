@@ -1,0 +1,12 @@
+// Rule: when output is not a terminal, `term.style` gives its text back unchanged, whatever text and background colors it is given.
+// Spec: 14.13
+// expect output: WARN disk almost full
+// expect output: true
+
+use std.term
+
+fn main() {
+    const styled = term.style("WARN", fg: Color.Black, bg: Color.Yellow)
+    print(styled + " " + term.style("disk", bg: Color.Gray) + " almost full")
+    print(term.style("plain") == "plain" and not styled.contains(`\u{1B}`))
+}
