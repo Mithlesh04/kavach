@@ -86,6 +86,7 @@ The tests are listed in three files, by section:
 | 2.2 | [plus-equals-adds-to-a-list.kav](plus-equals-adds-to-a-list.kav) | `xs += ys` adds the items of `ys` to the end of `xs`; a copy made before doesn't change. | runs |
 | 2.2 | [plus-equals-on-a-const-list-is-an-error.kav](plus-equals-on-a-const-list-is-an-error.kav) | `xs += ys` changes `xs`, so `xs` must be a `let`. | compile error |
 | 2.2 | [ranges-have-list-methods.kav](ranges-have-list-methods.kav) | A range has the list methods that read it, giving what the list of its numbers would; `to_list()` gives that list. | runs |
+| 2.2 | [ranges-of-32-bit-numbers-have-list-methods.kav](ranges-of-32-bit-numbers-have-list-methods.kav) | A range of `Int32` or `UInt32` numbers has a list's methods too, as the list of its numbers in that type. | runs |
 | 2.2 | [a-float-key-has-one-place.kav](a-float-key-has-one-place.kav) | Any value can be a key; 0.0 and -0.0 are one key, and NaN equals NaN as a key or set item |
 | 2.2 | [a-map-slot-takes-a-value-not-an-optional.kav](a-map-slot-takes-a-value-not-an-optional.kav) | `m[k] = v` takes the map's value type: an optional map read must be unwrapped first. | compile error |
 | 2.2 | [enumerate-gives-index-and-item.kav](enumerate-gives-index-and-item.kav) | `xs.enumerate()` gives `(index, item)` pairs, as a value too. | runs |

@@ -137,8 +137,14 @@ impl FnEmit<'_> {
         self.store_local(var, &s);
         let held = self.hold_steady(body);
         let safe = self.safe_indexes(var, ty, body);
-        let sets = self.raw_set_targets(var, body);
-        let pushes = if inclusive {
+        // The checks below count in `i64`: a range of 32-bit numbers
+        // (`(0..n).map(f)` of `Int32`s, spec 2.2) runs as written.
+        let wide = ty == Type::I64;
+        let sets = match wide {
+            true => self.raw_set_targets(var, body),
+            false => Vec::new(),
+        };
+        let pushes = if inclusive || !wide {
             Vec::new()
         } else {
             self.raw_push_targets(var, body)
