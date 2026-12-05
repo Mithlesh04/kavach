@@ -1,0 +1,9 @@
+// Rule: The functions the standard library's Kavach code is built on, such as `log.metric_id`, are for the standard library only: a program that calls one is refused.
+// Spec: 14.1
+// expect compile error
+
+use std.log
+
+fn main() {
+    log.metric_id(0, "orders", 1.0)     // error: is for the standard library only
+}

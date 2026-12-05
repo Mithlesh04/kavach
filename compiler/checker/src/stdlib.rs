@@ -345,6 +345,7 @@ impl Checker<'_> {
                 return Some(Ty::Error);
             }
         };
+        self.std_hook_place(&module, name, span);
         self.std_capability(&module, name, span);
         // Keys and passwords are often secrets: std.crypto takes them, and
         // so does a TLS private `key` (8.7).

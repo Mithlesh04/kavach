@@ -20,6 +20,7 @@ The tests are listed in five files, by area:
 | 14.1 | [unknown-modules-are-errors.kav](unknown-modules-are-errors.kav) | Only the modules of chapter 14 exist in `std`. | compile error |
 | 14.1 | [std-types-are-named-by-use.kav](std-types-are-named-by-use.kav) | `use std.time.{Date}` names the type itself, which makes values and is checked like any type. | compile error |
 | 14.1 | [runtime-functions-are-not-named-alone.kav](runtime-functions-are-not-named-alone.kav) | `use std.fs.{read_text}` is a compile error: a function the runtime provides is called through its module. | compile error |
+| 14.1 | [std-hooks-are-only-for-the-standard-library.kav](std-hooks-are-only-for-the-standard-library.kav) | The functions the standard library's Kavach code is built on (`log.metric_id`, `process.start_id` and the others ending in `_id`) are refused outside the standard library. | compile error |
 | 14.2 | [number-methods.kav](number-methods.kav) | Numbers have abs, min, max and clamp. | runs |
 | 14.2 | [text-methods.kav](text-methods.kav) | Text has replace, lines, chars and index_of, and slices; positions count characters. | runs |
 | 14.2 | [text-split.kav](text-split.kav) | split returns the parts between separators, empty parts included. | runs |
