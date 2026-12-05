@@ -35,9 +35,14 @@ impl<'a> Interp<'a> {
             _ => String::new(),
         };
         let path = path.to_string();
+        // A file call runs on the runtime's pool while other tasks take
+        // their turns (spec 9.7), as in native code.
+        let p = path.clone();
         Ok(match op {
-            RtOp::FsReadText => self
-                .str_value(&std::fs::read_to_string(&path).map_err(|e| self.fs_error(&path, e))?),
+            RtOp::FsReadText => {
+                let read = self.off_worker(span, move || std::fs::read_to_string(p))?;
+                self.str_value(&read.map_err(|e| self.fs_error(&path, e))?)
+            }
             RtOp::FsLines => return self.open_reader(&path, None),
             RtOp::FsChunks => {
                 let size = match args.get(1) {
@@ -47,68 +52,77 @@ impl<'a> Interp<'a> {
                 return self.open_reader(&path, Some(size));
             }
             RtOp::FsReadBytes => {
-                let b = std::fs::read(&path).map_err(|e| self.fs_error(&path, e))?;
-                Value::Bytes(b.into())
+                let read = self.off_worker(span, move || std::fs::read(p))?;
+                Value::Bytes(read.map_err(|e| self.fs_error(&path, e))?.into())
             }
             // The interpreter reads a mapped part whole (spec 14.3).
             RtOp::FsMap => {
                 let b = std::fs::read(&path).map_err(|e| self.fs_error(&path, e))?;
                 Value::Bytes(mapped_part(b, args).into())
             }
-            RtOp::FsWriteBytes => {
+            RtOp::FsWriteBytes | RtOp::FsWriteDurable => {
                 let data = match args.get(1) {
-                    Some(Value::Bytes(b)) => b.clone(),
-                    _ => Rc::from(Vec::new()),
+                    Some(Value::Bytes(b)) => b.to_vec(),
+                    _ => Vec::new(),
                 };
-                write_atomically(&path, &*data).map_err(|e| self.fs_error(&path, e))?;
+                let durable = op == RtOp::FsWriteDurable;
+                let written = self.off_worker(span, move || {
+                    if durable {
+                        kavach_runtime_core::files::write_durably(&p, &data)
+                    } else {
+                        write_atomically(&p, &data)
+                    }
+                })?;
+                written.map_err(|e| self.fs_error(&path, e))?;
                 Value::Unit
             }
-            RtOp::FsWriteDurable => {
-                let data = match args.get(1) {
-                    Some(Value::Bytes(b)) => b.clone(),
-                    _ => Rc::from(Vec::new()),
-                };
-                kavach_runtime_core::files::write_durably(&path, &data)
-                    .map_err(|e| self.fs_error(&path, e))?;
+            RtOp::FsWriteText | RtOp::FsAppendText => {
+                let (body, replace) = (text(1), op == RtOp::FsWriteText);
+                let done = self.off_worker(span, move || {
+                    if replace {
+                        return write_atomically(&p, body);
+                    }
+                    use std::io::Write;
+                    std::fs::OpenOptions::new()
+                        .create(true)
+                        .append(true)
+                        .open(&p)
+                        .and_then(|mut f| f.write_all(body.as_bytes()))
+                })?;
+                done.map_err(|e| self.fs_error(&path, e))?;
                 Value::Unit
             }
-            RtOp::FsWriteText => {
-                write_atomically(&path, text(1)).map_err(|e| self.fs_error(&path, e))?;
-                Value::Unit
+            RtOp::FsExists => {
+                Value::Bool(self.off_worker(span, move || std::path::Path::new(&p).exists())?)
             }
-            RtOp::FsAppendText => {
-                use std::io::Write;
-                let mut f = std::fs::OpenOptions::new()
-                    .create(true)
-                    .append(true)
-                    .open(&path)
-                    .map_err(|e| self.fs_error(&path, e))?;
-                f.write_all(text(1).as_bytes())
-                    .map_err(|e| self.fs_error(&path, e))?;
-                Value::Unit
-            }
-            RtOp::FsExists => Value::Bool(std::path::Path::new(&path).exists()),
             RtOp::FsList => {
-                let mut names: Vec<String> = std::fs::read_dir(&path)
-                    .map_err(|e| self.fs_error(&path, e))?
-                    .flatten()
-                    .map(|e| e.file_name().to_string_lossy().to_string())
-                    .collect();
-                names.sort();
+                let listed = self.off_worker(span, move || {
+                    let entries = std::fs::read_dir(&p)?;
+                    let mut names: Vec<String> = entries
+                        .flatten()
+                        .map(|e| e.file_name().to_string_lossy().to_string())
+                        .collect();
+                    names.sort();
+                    Ok::<_, std::io::Error>(names)
+                })?;
+                let names = listed.map_err(|e| self.fs_error(&path, e))?;
                 Value::List(Rc::new(names.iter().map(|n| self.str_value(n)).collect()))
             }
             RtOp::FsRemove => {
-                let p = std::path::Path::new(&path);
-                let done = if p.is_dir() {
-                    std::fs::remove_dir(p)
-                } else {
-                    std::fs::remove_file(p)
-                };
+                let done = self.off_worker(span, move || {
+                    let p = std::path::Path::new(&p);
+                    if p.is_dir() {
+                        std::fs::remove_dir(p)
+                    } else {
+                        std::fs::remove_file(p)
+                    }
+                })?;
                 done.map_err(|e| self.fs_error(&path, e))?;
                 Value::Unit
             }
             RtOp::FsCreateDir => {
-                std::fs::create_dir_all(&path).map_err(|e| self.fs_error(&path, e))?;
+                let done = self.off_worker(span, move || std::fs::create_dir_all(p))?;
+                done.map_err(|e| self.fs_error(&path, e))?;
                 Value::Unit
             }
             RtOp::IoReadLine | RtOp::IoReadHidden if self.testing => Value::None,

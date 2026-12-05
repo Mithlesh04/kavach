@@ -59,6 +59,25 @@ pub(crate) fn wait_outside(
     true
 }
 
+/// A call that may block, such as a file's (spec 9.7): on the runtime's
+/// pool, while the other tasks take their turns. Without tasks, here.
+pub(crate) fn off_worker<T: Send + 'static>(
+    line: i32,
+    call: impl FnOnce() -> T + Send + 'static,
+) -> T {
+    turn();
+    let Some(s) = SCHED.get() else {
+        return call();
+    };
+    let mut out = None;
+    let waited = s.off_worker(ME.get(), call).map(|v| out = Some(v));
+    resumed(waited, None, line);
+    match out {
+        Some(v) => v,
+        None => panic_with("a file call ended without its result", line),
+    }
+}
+
 /// A cancel that came while this task didn't wait counts now: its next
 /// `cancelling()` is true (spec 9.6).
 pub(crate) fn note_cancel() {

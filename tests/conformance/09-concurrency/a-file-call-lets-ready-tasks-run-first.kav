@@ -1,0 +1,17 @@
+// Rule: a call of `std.fs` on a whole file is a wait: the tasks ready when it starts take their turns before the task that made it goes on, however quick the call.
+// Spec: 9.7, 14.3
+// expect output: the other task runs
+// expect output: written
+// expect output: hello
+
+use std.fs
+
+fn main() ! Error {
+    const _other = spawn {
+        print("the other task runs")
+    }
+    try fs.write_text("kavach-t-file-wait.txt", "hello")
+    print("written")
+    print(try fs.read_text("kavach-t-file-wait.txt"))
+    try fs.remove("kavach-t-file-wait.txt")
+}

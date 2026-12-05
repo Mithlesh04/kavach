@@ -326,7 +326,7 @@ A type with a method of its own named `timeout` keeps it: `.timeout` on a call w
 Tasks take turns in an order the language defines, so a program prints the same every time it runs, whether it is interpreted or built:
 
 - `spawn` makes the new task ready. The task that spawned it keeps running.
-- A task runs until it **waits**: for another task (`.wait()`, or a function that spawned tasks returning, 9.2), for time (`time.sleep_ms`, a round of `time.every_ms`), and later for channels and I/O. Then the task that became ready first runs. Tasks that became ready at the same time run in the order they were made ready: two sleeps that end together, in the order they began.
+- A task runs until it **waits**: for another task (`.wait()`, or a function that spawned tasks returning, 9.2), for time (`time.sleep_ms`, a round of `time.every_ms`), for a channel (9.4), a socket, or a file (below). Then the task that became ready first runs. Tasks that became ready at the same time run in the order they were made ready: two sleeps that end together, in the order they began.
 - A waiting task becomes ready when what it waits for happens. When no task is ready, the program waits for the earliest of them.
 - A sleep counts from when its task became ready, not from when the machine got round to running it: a sleeping task becomes ready at its time, and a task that waited for its turn has that wait taken off its next sleep. So a busy machine can't change the order.
 
@@ -400,6 +400,30 @@ fn main() {
 // put 2
 // took 2
 ```
+
+Most of `std.fs`'s calls on a whole file or a folder are waits too: `read_text`, `read_bytes`, `write_text`, `write_bytes`, `write_durable`, `append_text`, `exists`, `list`, `remove` and `create_dir` (14.3). The call runs on a small pool of threads the runtime keeps, and its task waits for it while other tasks take their turns, so a slow disk, a network drive or a pipe holds up only the task that uses it (a maintainer chose a pool of threads over io_uring and IOCP, 2026-12-06). The tasks that are ready when the call starts take their turns first, however quick the call, so the order doesn't hang on the disk's speed:
+
+```kavach
+use std.fs
+
+fn main() ! Error {
+    const _other = spawn {
+        print("the other task runs")
+    }
+    try fs.write_text("notes.txt", "hello")
+    print(try fs.read_text("notes.txt"))
+}
+// the other task runs
+// hello
+```
+
+What it costs:
+
+- Each such call goes to another thread and back, some microseconds, once the program has spawned a task. A program without tasks makes the call on its own thread.
+- A task that computes for long without waiting holds up a task whose file call is done, as it holds up one whose sleep is over.
+- A cancel or a time limit (9.6) doesn't end the wait: the call finishes, and the cancel counts at the task's next wait.
+- Inside `Shared.update`, where a task never waits (6.2), the call runs at once and keeps the turn.
+- The other file calls still keep the turn while they work: streamed reads (`fs.lines`, `fs.chunks`), `fs.open`'s reads, `fs.map`, writers, and the calls on a file's details, such as `fs.info` and `fs.copy`.
 
 ## 9.8 How tasks run
 

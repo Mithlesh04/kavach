@@ -329,3 +329,42 @@ fn a_sleep_over_before_its_first_turn_keeps_time_order() {
     tasks.into_iter().for_each(|(_, h)| h.join().unwrap());
     assert_eq!(*log.lock().unwrap(), ["fast", "slow"]);
 }
+
+/// Spec 9.7: a call on the pool (`off_worker`) lets the other tasks take
+/// their turns: here the call waits for what only another task does, so
+/// it would never end if it held up the task's worker.
+#[test]
+fn a_call_on_the_pool_lets_other_tasks_run() {
+    let s = Scheduler::new();
+    let log: Log = Arc::default();
+    let (send, receive) = std::sync::mpsc::channel::<i32>();
+    let l = Arc::clone(&log);
+    let (b, hb) = start(&s, move |_, _| {
+        note(&l, "b sends");
+        send.send(7).unwrap();
+    });
+    let got = s
+        .off_worker(0, move || receive.recv_timeout(Duration::from_secs(10)).ok())
+        .unwrap();
+    note(&log, &format!("main got {got:?}"));
+    s.wait_for(0, b).unwrap();
+    s.end(0);
+    hb.join().unwrap();
+    assert_eq!(*log.lock().unwrap(), ["b sends", "main got Some(7)"]);
+}
+
+/// Spec 9.7: the tasks ready when a call on the pool starts go first,
+/// however quick the call, so the order doesn't hang on the disk.
+#[test]
+fn ready_tasks_go_before_a_quick_call_returns() {
+    let s = Scheduler::new();
+    let log: Log = Arc::default();
+    let l = Arc::clone(&log);
+    let (b, hb) = start(&s, move |_, _| note(&l, "b"));
+    let got = s.off_worker(0, || 1).unwrap();
+    note(&log, &format!("main got {got}"));
+    s.wait_for(0, b).unwrap();
+    s.end(0);
+    hb.join().unwrap();
+    assert_eq!(*log.lock().unwrap(), ["b", "main got 1"]);
+}

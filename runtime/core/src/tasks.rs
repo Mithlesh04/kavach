@@ -473,6 +473,7 @@ fn wake(st: &mut State, t: TaskId, wait: u64, timer: Option<Instant>) -> Option<
     None
 }
 
+mod blocking;
 mod io;
 mod pick;
 use pick::push_ready;

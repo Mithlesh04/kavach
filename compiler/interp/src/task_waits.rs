@@ -102,6 +102,23 @@ impl<'a> Interp<'a> {
         result
     }
 
+    /// A call that may block, such as a file's (spec 9.7): on the
+    /// runtime's pool, while the other tasks take their turns. Without
+    /// tasks, here.
+    pub(crate) fn off_worker<T: Send + 'static>(
+        &mut self,
+        span: Span,
+        call: impl FnOnce() -> T + Send + 'static,
+    ) -> Result<T, Flow<'a>> {
+        let Some(sched) = self.tasks.as_ref().map(|t| Arc::clone(&t.sched)) else {
+            return Ok(call());
+        };
+        self.flush();
+        sched
+            .off_worker(self.task, call)
+            .map_err(|stop| self.stopped(stop, span))
+    }
+
     /// Refuses a wait inside `Shared.update` (spec 6.2), for waits that
     /// don't go through the scheduler, which refuses its own.
     pub(crate) fn refuse_if_held(&self, span: Span) -> Result<(), Flow<'a>> {

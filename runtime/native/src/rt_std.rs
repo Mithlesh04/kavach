@@ -222,17 +222,22 @@ pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
             return crate::rt_files::denied(&path);
         }
     }
+    // A file call runs on the runtime's pool while other tasks take their
+    // turns (spec 9.7); what it gives becomes a value back here.
+    use crate::rt_waits::off_worker as off;
     match op {
         RtOp::FsReadText => {
             let path = text(a);
-            match std::fs::read_to_string(&path) {
+            let p = path.clone();
+            match off(line, move || std::fs::read_to_string(p)) {
                 Ok(s) => new_str(s, type_of(code)),
                 Err(e) => fail("read", &path, e),
             }
         }
         RtOp::FsReadBytes => {
             let path = text(a);
-            match std::fs::read(&path) {
+            let p = path.clone();
+            match off(line, move || std::fs::read(p)) {
                 Ok(b) => crate::rt_bytes::new_bytes(b, type_of(code)),
                 Err(e) => fail("read", &path, e),
             }
@@ -241,11 +246,14 @@ pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
             let path = text(a);
             let body = crate::rt_bytes::with_bytes(b, <[u8]>::to_vec);
             crate::heap::release(b);
-            let written = if op == RtOp::FsWriteDurable {
-                kavach_runtime_core::files::write_durably(&path, &body)
-            } else {
-                write_atomically(&path, &body)
-            };
+            let (p, durable) = (path.clone(), op == RtOp::FsWriteDurable);
+            let written = off(line, move || {
+                if durable {
+                    kavach_runtime_core::files::write_durably(&p, &body)
+                } else {
+                    write_atomically(&p, &body)
+                }
+            });
             match written {
                 Ok(()) => 0,
                 Err(e) => fail("write", &path, e),
@@ -253,32 +261,42 @@ pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
         }
         RtOp::FsWriteText | RtOp::FsAppendText => {
             let (path, body) = (text(a), text(b));
-            let done = if op == RtOp::FsWriteText {
-                write_atomically(&path, &body).map_err(|e| ("write", e))
-            } else {
+            let (p, replace) = (path.clone(), op == RtOp::FsWriteText);
+            let done = off(line, move || {
+                if replace {
+                    return write_atomically(&p, &body).map_err(|e| ("write", e));
+                }
                 use std::io::Write;
                 std::fs::OpenOptions::new()
                     .create(true)
                     .append(true)
-                    .open(&path)
+                    .open(&p)
                     .map_err(|e| ("open", e))
                     .and_then(|mut f| f.write_all(body.as_bytes()).map_err(|e| ("write", e)))
-            };
+            });
             match done {
                 Ok(()) => 0,
                 Err((what, e)) => fail(what, &path, e),
             }
         }
-        RtOp::FsExists => std::path::Path::new(&text(a)).exists() as i64,
+        RtOp::FsExists => {
+            let p = text(a);
+            off(line, move || std::path::Path::new(&p).exists()) as i64
+        }
         RtOp::FsList => {
             let path = text(a);
-            match std::fs::read_dir(&path) {
-                Ok(entries) => {
-                    let mut names: Vec<String> = entries
-                        .flatten()
-                        .map(|e| e.file_name().to_string_lossy().to_string())
-                        .collect();
-                    names.sort();
+            let p = path.clone();
+            let listed = off(line, move || {
+                let entries = std::fs::read_dir(&p)?;
+                let mut names: Vec<String> = entries
+                    .flatten()
+                    .map(|e| e.file_name().to_string_lossy().to_string())
+                    .collect();
+                names.sort();
+                Ok::<_, std::io::Error>(names)
+            });
+            match listed {
+                Ok(names) => {
                     let item = item_of(code);
                     let slots = names.into_iter().map(|n| new_str(n, item) as u64).collect();
                     alloc_slots(type_of(code), 0, slots)
@@ -288,17 +306,22 @@ pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
         }
         RtOp::FsRemove => {
             let path = text(a);
-            let p = std::path::Path::new(&path);
-            let done = if p.is_dir() {
-                std::fs::remove_dir(p)
-            } else {
-                std::fs::remove_file(p)
-            };
+            let p = path.clone();
+            let done = off(line, move || {
+                let p = std::path::Path::new(&p);
+                if p.is_dir() {
+                    std::fs::remove_dir(p)
+                } else {
+                    std::fs::remove_file(p)
+                }
+            });
             done.map_or_else(|e| fail("remove", &path, e), |_| 0)
         }
         RtOp::FsCreateDir => {
             let path = text(a);
-            std::fs::create_dir_all(&path).map_or_else(|e| fail("create", &path, e), |_| 0)
+            let p = path.clone();
+            let done = off(line, move || std::fs::create_dir_all(p));
+            done.map_or_else(|e| fail("create", &path, e), |_| 0)
         }
         // In a durable handler, the time its journal has (spec 8.5).
         RtOp::TimeNowMs => journaled("time.now_ms", wall_ms(), line),
