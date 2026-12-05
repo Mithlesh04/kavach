@@ -1,6 +1,6 @@
 // Rule: A pattern with minutes (`mm`) but no hour is a mistake in the program, a panic: it breaks `format`'s `require`, so a month written `mm` by mistake never writes the minutes.
 // Spec: 14.4
-// expect panic: contract failed: require format.fits(pattern, "date", false)
+// expect panic: contract failed: require patterns.fits(pattern, "date", false)
 
 use std.time
 

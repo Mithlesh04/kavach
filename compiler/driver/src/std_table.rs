@@ -44,6 +44,11 @@ pub(crate) const BUILTIN: &[(&str, &str, &str)] = &[
         include_str!("../../../stdlib/time/time.kav"),
     ),
     (
+        "std/time/patterns.kav",
+        "std.time.patterns",
+        include_str!("../../../stdlib/time/patterns.kav"),
+    ),
+    (
         "std/time/format.kav",
         "std.time.format",
         include_str!("../../../stdlib/time/format.kav"),

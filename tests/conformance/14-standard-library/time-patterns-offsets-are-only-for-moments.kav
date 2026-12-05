@@ -1,6 +1,6 @@
 // Rule: Only a moment has an offset: `Z` or `ZZ` in the pattern of a `DateTime`'s `format` breaks its `require`, a panic, since a `DateTime` has no zone.
 // Spec: 14.4
-// expect panic: contract failed: require format.fits(pattern, "datetime", false)
+// expect panic: contract failed: require patterns.fits(pattern, "datetime", false)
 
 use std.time
 

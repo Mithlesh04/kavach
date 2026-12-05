@@ -8,6 +8,7 @@
 use std.time
 use std.time.digits
 use std.time.format
+use std.time.patterns
 pub use std.time.format.{parse_date, parse_time, parse_datetime, parse_moment}
 
 /// A length of time, in milliseconds. Written with a unit after a whole
@@ -131,10 +132,10 @@ pub type Date {
     /// The date as `pattern` writes it (spec 14.4): `D MMM YYYY` gives
     /// `4 Nov 2026`.
     pub fn format(self, pattern: String) -> String
-        require format.fits(pattern, "date", false)
+        require patterns.fits(pattern, "date", false)
         example Date(year: 2026, month: 11, day: 4).format("D MMM YYYY") == "4 Nov 2026"
     {
-        format.with_pattern(pattern, "date", DateTime(date: self, time: Time(hour: 0, minute: 0, second: 0, ms: 0)))
+        patterns.with_pattern(pattern, "date", DateTime(date: self, time: Time(hour: 0, minute: 0, second: 0, ms: 0)))
     }
 }
 
@@ -165,10 +166,10 @@ pub type Time {
     /// The time as `pattern` writes it (spec 14.4): `h:mm A` gives
     /// `9:05 PM`.
     pub fn format(self, pattern: String) -> String
-        require format.fits(pattern, "time", false)
+        require patterns.fits(pattern, "time", false)
         example Time(hour: 21, minute: 5, second: 0, ms: 0).format("h:mm A") == "9:05 PM"
     {
-        format.with_pattern(pattern, "time", DateTime(date: Date(year: 1970, month: 1, day: 1), time: self))
+        patterns.with_pattern(pattern, "time", DateTime(date: Date(year: 1970, month: 1, day: 1), time: self))
     }
 }
 
@@ -188,10 +189,10 @@ pub type DateTime {
 
     /// The date and time as `pattern` writes them (spec 14.4).
     pub fn format(self, pattern: String) -> String
-        require format.fits(pattern, "datetime", false)
+        require patterns.fits(pattern, "datetime", false)
         example utc(0).format("DD/MM/YYYY HH:mm") == "01/01/1970 00:00"
     {
-        format.with_pattern(pattern, "datetime", self)
+        patterns.with_pattern(pattern, "datetime", self)
     }
 
     /// The moment this is in UTC, in milliseconds since 1970-01-01 UTC.
@@ -255,11 +256,11 @@ pub type Zone {
     /// zone show it, with the zone's offset then for `Z` and `ZZ`.
     pub fn format(self, ms: Int, pattern: String) -> String
         require ms >= -30_000_000_000_000_000 and ms <= 30_000_000_000_000_000
-        require format.fits(pattern, "moment", false)
+        require patterns.fits(pattern, "moment", false)
         example Zone(name: "+05:30").format(0, "D MMM YYYY HH:mm ZZ") == "1 Jan 1970 05:30 +0530"
         example Zone(name: "UTC").format(0, "HH:mm Z") == "00:00 +00:00"
     {
-        format.with_pattern(pattern, "moment", self.at(ms), self.offset_seconds(ms))
+        patterns.with_pattern(pattern, "moment", self.at(ms), self.offset_seconds(ms))
     }
 
     /// Which moments the clocks in the zone show `dt`.

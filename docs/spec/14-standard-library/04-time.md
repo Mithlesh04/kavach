@@ -251,7 +251,7 @@ The rules that keep the usual pattern mistakes out:
 - **A 12-hour clock says AM or PM.** `h` and `hh` need `A`, and `A` needs one of them.
 - **Each field appears once**, and a `Date` takes only the fields of a date, a `Time` only those of a time: `d.format("HH:mm")` is a mistake.
 - **Only a moment has an offset.** `Z` and `ZZ` are fields of `z.format` and `parse_moment` alone: a `DateTime` has no zone, so `dt.format("HH:mm Z")` is a mistake.
-- A pattern that breaks these rules is a mistake in the program, not in its data: it breaks the `require` of `format` or `parse_*` (7.4), a panic. `d.format("YYYY-mm-DD")` stops with `contract failed: require format.fits(pattern, "date", false)`, and generated tests (11.5) try only patterns that keep the rules.
+- A pattern that breaks these rules is a mistake in the program, not in its data: it breaks the `require` of `format` or `parse_*` (7.4), a panic. `d.format("YYYY-mm-DD")` stops with `contract failed: require patterns.fits(pattern, "date", false)`, and generated tests (11.5) try only patterns that keep the rules.
 
 Reading takes only what `format` writes:
 
