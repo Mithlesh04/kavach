@@ -77,6 +77,8 @@ impl RtOp {
                 | RtOp::AudioRecord
                 | RtOp::ClipReadText
                 | RtOp::ClipWriteText
+                | RtOp::ClipReadImage
+                | RtOp::ClipWriteImage
                 | RtOp::SerialOpen
                 | RtOp::AgentAnswer
                 | RtOp::SerialRead

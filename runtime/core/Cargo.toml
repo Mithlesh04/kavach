@@ -18,8 +18,8 @@ num-bigint = "0.4"
 # (decision 0064), and a copy built in for when there is none, on every
 # system but macOS (below; decision 0150).
 jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-zoneinfo"] }
-# The system clipboard, text only (decision 0066).
-arboard = { version = "3", default-features = false, optional = true }
+# The system clipboard, text and pictures (decisions 0066, 0176).
+arboard = { version = "3", default-features = false, features = ["image-data"], optional = true }
 # Serial ports (decision 0068).
 serial2 = { version = "0.2", optional = true }
 # Unicode normal forms for `std.text` (decision 0102).

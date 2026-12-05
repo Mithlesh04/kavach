@@ -1,0 +1,17 @@
+// Rule: `clipboard.read_image()` gives `none` when the clipboard holds no picture: when it is empty, or holds text.
+// Spec: 14.17, 11.5
+// expect test pass
+
+use std.clipboard
+
+fn no_picture(text: String) -> Bool uses Clipboard
+    ensure result
+{
+    const at_start = clipboard.read_image() catch _ => return false
+    if at_start.is_some() {
+        return false
+    }
+    clipboard.write_text(text) catch _ => return false
+    const after_text = clipboard.read_image() catch _ => return false
+    after_text.is_none()
+}

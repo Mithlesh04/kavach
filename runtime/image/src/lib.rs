@@ -170,12 +170,18 @@ fn kept() -> MutexGuard<'static, (HashMap<i64, Image>, i64)> {
 /// picture: its number.
 pub fn decode_kept(bytes: &[u8], most: i64) -> Result<i64, String> {
     let most = u64::try_from(most).map_err(|_| format!("`most` is {most}: it can't be below 0"))?;
-    let img = decode_within(bytes, most)?;
+    Ok(keep(decode_within(bytes, most)?))
+}
+
+/// Keeps `img` until `std.image` has read its size and pixels (as
+/// `take_pixels` does): its number. The clipboard's picture comes this
+/// way too (spec 14.17).
+pub fn keep(img: Image) -> i64 {
     let mut k = kept();
     k.1 += 1;
     let n = k.1;
     k.0.insert(n, img);
-    Ok(n)
+    n
 }
 
 /// Picture `n`'s size; `(0, 0)` once it is gone.

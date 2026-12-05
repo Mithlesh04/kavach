@@ -5,7 +5,7 @@
 //! PNG written and read back, JPEG files of a known color read, and what
 //! isn't an image refused.
 
-use crate::{Image, MOST, decode, decode_within, png};
+use crate::{Image, MOST, decode, decode_within, keep, png, size, take_pixels};
 
 #[test]
 fn a_png_written_reads_back_the_same() {
@@ -147,4 +147,17 @@ fn a_picture_past_most_is_refused_from_its_header() {
     let red = include_bytes!("red.jpg");
     assert!(decode_within(red, 256).is_ok());
     assert!(decode_within(red, 255).is_err());
+}
+
+#[test]
+fn a_kept_picture_gives_its_size_then_its_pixels_once() {
+    let rgba = vec![1, 2, 3, 4, 5, 6, 7, 8];
+    let n = keep(Image {
+        width: 2,
+        height: 1,
+        rgba: rgba.clone(),
+    });
+    assert_eq!(size(n), (2, 1));
+    assert_eq!(take_pixels(n), rgba);
+    assert_eq!(size(n), (0, 0));
 }

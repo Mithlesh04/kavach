@@ -124,6 +124,8 @@ pub(crate) fn std_op(module: &str, name: &str) -> Option<RtOp> {
         ("fs", "reader_close_id") => RtOp::FsReaderClose,
         ("clipboard", "read_text") => RtOp::ClipReadText,
         ("clipboard", "write_text") => RtOp::ClipWriteText,
+        ("clipboard", "read_image_id") => RtOp::ClipReadImage,
+        ("clipboard", "write_image_id") => RtOp::ClipWriteImage,
         ("devices", "serial_ports") => RtOp::SerialPorts,
         ("devices", "open_serial_id") => RtOp::SerialOpen,
         ("devices", "read_serial") => RtOp::SerialRead,

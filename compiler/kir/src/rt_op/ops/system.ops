@@ -107,6 +107,11 @@ ZoneOffset,
 /// both can fail (`runtime/native/src/rt_clipboard.rs`).
 ClipReadText,
 ClipWriteText,
+/// `clipboard.read_image_id()` and `write_image_id(width, height,
+/// pixels)` (spec 14.17): the picture as one `std.image` keeps (its
+/// number, -1 for none); both can fail.
+ClipReadImage,
+ClipWriteImage,
 /// `env(name)` (spec 10.13): the variable, or an error when it is
 /// not set (`runtime/native/src/rt_std.rs`).
 EnvGet,

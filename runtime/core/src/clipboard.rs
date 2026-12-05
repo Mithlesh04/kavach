@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! The system clipboard for `std.clipboard` (spec 14.17, decision 0066),
-//! through `arboard`, for the interpreter and native code alike.
+//! The system clipboard for `std.clipboard` (spec 14.17, decisions 0066
+//! and 0176), through `arboard`, for the interpreter and native code
+//! alike: text, and pictures as RGBA pixels.
 
 /// Why the clipboard couldn't be read or written: `ClipboardError` in
 /// `std.clipboard`.
@@ -12,6 +13,10 @@ pub enum ClipError {
     Empty,
     Unavailable(String),
 }
+
+/// A picture on the clipboard: its width, height and pixels, four bytes
+/// each (red, green, blue, opacity), row by row from the top.
+pub type Picture = (usize, usize, Vec<u8>);
 
 /// The program's one clipboard, opened when first used. On Linux the text
 /// a program writes lives in the program itself (X11 and Wayland ask the
@@ -62,6 +67,35 @@ pub fn write_text(text: &str) -> Result<(), ClipError> {
     })
 }
 
+/// The clipboard's picture; `None` when it holds no picture.
+#[cfg(feature = "devices")]
+pub fn read_image() -> Result<Option<Picture>, ClipError> {
+    with(|c| match c.get_image() {
+        Ok(img) => Ok(Some((img.width, img.height, img.bytes.into_owned()))),
+        Err(arboard::Error::ContentNotAvailable) => Ok(None),
+        Err(e) => Err(ClipError::Unavailable(e.to_string())),
+    })
+}
+
+/// Puts a picture of `width` × `height` pixels, `rgba` as `read_image`
+/// gives them, on the clipboard.
+#[cfg(feature = "devices")]
+pub fn write_image(width: usize, height: usize, rgba: &[u8]) -> Result<(), ClipError> {
+    if Some(rgba.len()) != width.checked_mul(height).and_then(|n| n.checked_mul(4)) {
+        let why = format!("{width} × {height} pixels take 4 bytes each, not {} in all", rgba.len());
+        return Err(ClipError::Unavailable(why));
+    }
+    let img = arboard::ImageData {
+        width,
+        height,
+        bytes: std::borrow::Cow::Borrowed(rgba),
+    };
+    with(|c| {
+        c.set_image(img)
+            .map_err(|e| ClipError::Unavailable(e.to_string()))
+    })
+}
+
 /// The clipboard's text.
 #[cfg(not(feature = "devices"))]
 pub fn read_text() -> Result<String, ClipError> {
@@ -73,6 +107,22 @@ pub fn read_text() -> Result<String, ClipError> {
 /// Puts `text` on the clipboard.
 #[cfg(not(feature = "devices"))]
 pub fn write_text(_text: &str) -> Result<(), ClipError> {
+    Err(ClipError::Unavailable(
+        "built without clipboard support".to_string(),
+    ))
+}
+
+/// The clipboard's picture.
+#[cfg(not(feature = "devices"))]
+pub fn read_image() -> Result<Option<Picture>, ClipError> {
+    Err(ClipError::Unavailable(
+        "built without clipboard support".to_string(),
+    ))
+}
+
+/// Puts a picture on the clipboard.
+#[cfg(not(feature = "devices"))]
+pub fn write_image(_width: usize, _height: usize, _rgba: &[u8]) -> Result<(), ClipError> {
     Err(ClipError::Unavailable(
         "built without clipboard support".to_string(),
     ))

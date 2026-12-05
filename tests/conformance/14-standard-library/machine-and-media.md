@@ -7,6 +7,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.17 | [clipboard-needs-the-clipboard-capability.kav](clipboard-needs-the-clipboard-capability.kav) | Reading or writing the clipboard needs the capability `Clipboard`: what a person copied is private. | compile error |
 | 14.17 | [clipboard-error-is-empty-or-unavailable.kav](clipboard-error-is-empty-or-unavailable.kav) | `ClipboardError` is `Empty`, or `Unavailable(reason)` on a machine with no clipboard. | runs |
 | 14.17, 8.1 | [clipboard-writing-needs-the-capability.kav](clipboard-writing-needs-the-capability.kav) | Writing over the clipboard needs the capability `Clipboard`, as reading it does. | compile error |
+| 14.17, 11.5 | [clipboard-without-a-picture-reads-none.kav](clipboard-without-a-picture-reads-none.kav) | `clipboard.read_image()` gives `none` when the clipboard holds no picture: when it is empty, or holds text. | tests pass |
 | 14.18 | [serial-ports-need-the-serial-capability.kav](serial-ports-need-the-serial-capability.kav) | Listing, opening, reading and writing serial ports needs the capability `Serial`. | compile error |
 | 14.18 | [devices-a-missing-port-is-not-found.kav](devices-a-missing-port-is-not-found.kav) | Opening a serial port that isn't there fails with `DeviceError.NotFound`, holding the path asked for. | runs |
 | 14.18 | [devices-error-is-not-found-denied-or-failed.kav](devices-error-is-not-found-denied-or-failed.kav) | `DeviceError` is `NotFound(path)`, `Denied(path)` or `Failed(path, reason)`. | runs |

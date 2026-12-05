@@ -1,0 +1,18 @@
+// Rule: In a generated test, the clipboard's fake holds a picture too: a picture written is read back with its size and pixels.
+// Spec: 11.5, 14.17
+// expect test pass
+
+use std.clipboard
+use std.image
+
+fn copy_picture(red: UInt8) -> String uses Clipboard
+    ensure result == `2 × 1 ({red}, 0, 0, 255) (0, 7, 0, 255)`
+{
+    const img = image.new(2, 1, [red, 0, 0, 255, 0, 7, 0, 255])
+    clipboard.write_image(img) catch _ => return "not written"
+    const back = clipboard.read_image() catch _ => return "not read"
+    if let b = back {
+        return `{b.width} × {b.height} {b.pixel(0, 0)} {b.pixel(1, 0)}`
+    }
+    "no picture"
+}

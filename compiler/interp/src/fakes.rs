@@ -29,13 +29,21 @@ enum Entry {
     Missing,
 }
 
+/// What the case's clipboard holds: text or a picture, one at a time,
+/// as on a real clipboard (spec 14.17).
+#[derive(Clone, Debug)]
+pub(crate) enum Clip {
+    Text(String),
+    Picture(kavach_runtime_core::clipboard::Picture),
+}
+
 #[derive(Debug)]
 pub(crate) struct World {
     seed: u64,
     paths: BTreeMap<String, Entry>,
     now_ms: i128,
     /// The case's clipboard (spec 14.17): empty at the start.
-    pub(crate) clipboard: Option<String>,
+    pub(crate) clipboard: Option<Clip>,
     /// The capabilities faked: all of them in a generated test, only
     /// those a `test` block names with `with Fs = fake` there (11.8).
     pub(crate) only: Option<Vec<String>>,

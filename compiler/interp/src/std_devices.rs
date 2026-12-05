@@ -3,8 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! What is connected to the machine (spec 14.17, 14.18): the clipboard
-//! and serial ports, each behind its capability; under `kavach test` the
-//! clipboard is the case's fake.
+//! (text and pictures) and serial ports, each behind its capability;
+//! under `kavach test` the clipboard is the case's fake.
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
@@ -62,39 +62,80 @@ impl<'a> Interp<'a> {
         })
     }
 
-    /// `clipboard.read_text()` and `write_text(text)` (spec 14.17): the
-    /// system's clipboard, or under `kavach test` the case's fake one.
+    /// `clipboard.read_text()`, `write_text(text)`, `read_image_id()`
+    /// and `write_image_id(width, height, pixels)` (spec 14.17): the
+    /// system's clipboard, or under `kavach test` the case's fake one. A
+    /// picture read is kept by `std.image`'s runtime and given as its
+    /// number, -1 when there is none.
     pub(crate) fn clipboard_call(&mut self, name: &str, args: &[Value<'a>]) -> Eval<'a> {
+        use crate::fakes::Clip;
         use kavach_runtime_core::clipboard::{self, ClipError};
-        let text = match args.first() {
-            Some(Value::Str(s)) => s.to_string(),
-            _ => String::new(),
+        let size = |i: usize| match args.get(i) {
+            Some(Value::Int(n, _)) => usize::try_from(*n).unwrap_or(0),
+            _ => 0,
         };
-        let done = match (&self.fake, name) {
-            (Some(world), "read_text") => world.borrow().clipboard.clone().ok_or(ClipError::Empty),
-            (Some(world), _) => {
-                world.borrow_mut().clipboard = Some(text);
-                Ok(String::new())
+        let fake = self.fake.clone();
+        let put = |clip: Clip| {
+            if let Some(w) = &fake {
+                w.borrow_mut().clipboard = Some(clip);
             }
-            (None, "read_text") => clipboard::read_text(),
-            (None, _) => clipboard::write_text(&text).map(|()| String::new()),
         };
-        match (done, name) {
-            (Ok(text), "read_text") => Ok(self.str_value(&text)),
-            (Ok(_), _) => Ok(Value::Unit),
-            (Err(ClipError::Empty), _) => Err(Flow::Fail(self.builtin_variant(
-                "ClipboardError",
-                "Empty",
-                Vec::new(),
-            ))),
-            (Err(ClipError::Unavailable(why)), _) => {
-                let reason = vec![("reason", self.str_value(&why))];
-                Err(Flow::Fail(self.builtin_variant(
-                    "ClipboardError",
-                    "Unavailable",
-                    reason,
-                )))
+        let held = || fake.as_ref().map(|w| w.borrow().clipboard.clone());
+        let done = match name {
+            "read_text" => match held() {
+                Some(Some(Clip::Text(text))) => Ok(text),
+                Some(_) => Err(ClipError::Empty),
+                None => clipboard::read_text(),
             }
-        }
+            .map(|text| self.str_value(&text)),
+            "write_text" => {
+                let text = match args.first() {
+                    Some(Value::Str(s)) => s.to_string(),
+                    _ => String::new(),
+                };
+                if fake.is_some() {
+                    put(Clip::Text(text));
+                    Ok(Value::Unit)
+                } else {
+                    clipboard::write_text(&text).map(|()| Value::Unit)
+                }
+            }
+            "read_image_id" => match held() {
+                Some(Some(Clip::Picture(picture))) => Ok(Some(picture)),
+                Some(_) => Ok(None),
+                None => clipboard::read_image(),
+            }
+            .map(|picture| {
+                let kept = picture.map_or(-1, |(width, height, rgba)| {
+                    let fit = |v: usize| u32::try_from(v).unwrap_or(0);
+                    let (width, height) = (fit(width), fit(height));
+                    kavach_runtime_image::keep(kavach_runtime_image::Image { width, height, rgba })
+                });
+                Value::Int(i128::from(kept), Prim::Int)
+            }),
+            _ => {
+                let rgba = match args.get(2) {
+                    Some(Value::Bytes(b)) => b.to_vec(),
+                    _ => Vec::new(),
+                };
+                let (width, height) = (size(0), size(1));
+                if fake.is_some() {
+                    put(Clip::Picture((width, height, rgba)));
+                    Ok(Value::Unit)
+                } else {
+                    clipboard::write_image(width, height, &rgba).map(|()| Value::Unit)
+                }
+            }
+        };
+        done.map_err(|e| {
+            let error = match e {
+                ClipError::Empty => self.builtin_variant("ClipboardError", "Empty", Vec::new()),
+                ClipError::Unavailable(why) => {
+                    let reason = vec![("reason", self.str_value(&why))];
+                    self.builtin_variant("ClipboardError", "Unavailable", reason)
+                }
+            };
+            Flow::Fail(error)
+        })
     }
 }

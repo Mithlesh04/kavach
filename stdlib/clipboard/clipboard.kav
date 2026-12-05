@@ -2,9 +2,28 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-// std.clipboard (spec 14.17): the errors of the clipboard. Reading and
-// writing it need the operating system, so the runtime provides them;
-// they fail with these values.
+// std.clipboard (spec 14.17): the errors of the clipboard, and its
+// pictures as `std.image`'s `Image`. Reading and writing it need the
+// operating system, so the runtime provides them; they fail with these
+// values.
+
+use std.clipboard
+use std.image
 
 /// Why the clipboard couldn't be read or written.
 pub type ClipboardError = Empty | Unavailable(reason: String)
+
+/// The clipboard's picture, or `none` when it holds no picture.
+pub fn read_image() -> Image? ! ClipboardError uses Clipboard {
+    const id = try clipboard.read_image_id()
+    if id < 0 {
+        return none
+    }
+    const size = image.size_id(id)
+    Image(width: size[0], height: size[1], pixels: image.pixels_id(id).to_list())
+}
+
+/// Puts `img` on the clipboard, in place of what was there.
+pub fn write_image(img: Image) ! ClipboardError uses Clipboard {
+    try clipboard.write_image_id(img.width, img.height, Bytes(img.pixels))
+}

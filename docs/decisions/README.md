@@ -181,6 +181,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0173](0173-record-and-replay.md) | Record and replay a run: `kavach run --record` writes each answer from outside (clock, random numbers, environment, file reads) as the agent journal's call lines (0025), `--replay` gives them back in order and stops where the run differs; network, processes and AI answers next | Accepted |
 | [0174](0174-gpu-pipeline-cache-on-disk.md) | The GPU driver's pipeline cache saved on disk: in the program's cache folder (14.30), read when the GPU opens and written at the end, Vulkan only, given to `wgpu`'s `unsafe` `create_pipeline_cache` only after Kavach's own checksum | Proposed |
 | [0175](0175-tracy-fibers.md) | Tracy's fibers: native tasks that are coroutines show as one row each, through two `unsafe` calls in `runtime/tracy` (`___tracy_fiber_enter` and `___tracy_fiber_leave`, around each coroutine's `resume`), with `'static` names; programs built without `--tracy` hold none of it | Accepted (a maintainer's choice, 2026-12-05) |
+| [0176](0176-clipboard-images.md) | Pictures on the clipboard: `arboard`'s `image-data` feature turned on (it brings the `image` crate 0.25 with only the formats each system's clipboard uses), `clipboard.read_image() -> Image?` and `write_image(img)` as `std.image`'s RGBA `Image`; amends 0066 | Accepted (a maintainer's choice, 2026-12-05) |
 
 ## Open decisions
 
