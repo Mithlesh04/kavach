@@ -4,7 +4,8 @@
 
 //! TLS connections (decision 0021): rustls with ring. A client checks the
 //! server against Mozilla's root certificates, built in, and any roots
-//! the program adds; a server proves who it is with its certificate, and
+//! the program adds, or against the system's certificate store when the
+//! program asks (decision 0180); a server proves who it is with its certificate, and
 //! may ask clients for theirs (mutual TLS). The handshake runs on the
 //! helper thread that connects, or while accepting; afterwards the
 //! socket doesn't block, and the readiness queue wakes a task waiting
@@ -66,8 +67,15 @@ fn certificates(pem: &str, what: &str) -> Result<Vec<CertificateDer<'static>>, N
     Ok(certs)
 }
 
-/// The built-in roots, and those in `extra`.
+/// What `roots` holds to ask for the system's certificate store.
+const SYSTEM: &str = "system";
+
+/// The built-in roots, and those in `extra`; or, when `extra` is
+/// `"system"`, the system's certificate store instead (decision 0180).
 fn roots(extra: &str) -> Result<rustls::RootCertStore, NetFail> {
+    if extra == SYSTEM {
+        return system_roots();
+    }
     let mut roots = rustls::RootCertStore {
         roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
     };
@@ -77,6 +85,37 @@ fn roots(extra: &str) -> Result<rustls::RootCertStore, NetFail> {
         }
     }
     Ok(roots)
+}
+
+/// The system's certificate store, read the first time a program asks
+/// for it and then kept; a read that failed is tried again next time.
+fn system_roots() -> Result<rustls::RootCertStore, NetFail> {
+    static STORE: OnceLock<rustls::RootCertStore> = OnceLock::new();
+    if let Some(store) = STORE.get() {
+        return Ok(store.clone());
+    }
+    let found = rustls_native_certs::load_native_certs();
+    let errors: Vec<String> = found.errors.iter().map(|e| e.to_string()).collect();
+    let store = system_store(found.certs, &errors)?;
+    Ok(STORE.get_or_init(|| store).clone())
+}
+
+/// The certificates read from the system's store, with the `errors`
+/// met while reading it: those rustls can use, skipping the rest, as
+/// long as one is left.
+pub(super) fn system_store(
+    certs: Vec<CertificateDer<'static>>,
+    errors: &[String],
+) -> Result<rustls::RootCertStore, NetFail> {
+    let mut store = rustls::RootCertStore::empty();
+    store.add_parsable_certificates(certs);
+    if !store.is_empty() {
+        return Ok(store);
+    }
+    Err(NetFail::Failed(match errors.first() {
+        Some(e) => format!("roots: the system's certificate store can't be read: {e}"),
+        None => "roots: the system's certificate store has no certificates".into(),
+    }))
 }
 
 /// A client's settings: the defaults, built once, unless `extra` adds to

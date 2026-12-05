@@ -8,7 +8,7 @@ TCP connections and UDP datagrams, behind the `Net` capability (8.1). Addresses 
 | `listener.address() -> String` | The address it listens at, with the port the system picked |
 | `listener.accept() -> Connection ! NetError` | Waits for the next connection |
 | `net.connect(address) -> Connection ! NetError` | A connection to `address` |
-| `net.connect_tls(address, protocols: [String] = [], roots: String = "", cert: String = "", key: String = "") -> Connection ! NetError` | A connection encrypted with TLS (1.3, or 1.2 for servers without 1.3). The server's certificate must be valid for the host name in `address`, checked against root certificates built into Kavach ([decision 0021](../../decisions/0021-tls-through-rustls.md)) and the PEM certificates in `roots`, if any (a company's own certificate authority); there is no way to skip the check. `protocols` are offered to the server (ALPN), such as `["h2", "http/1.1"]`. With `cert` and `key` (PEM), the client proves who it is to a server that asks (mutual TLS) |
+| `net.connect_tls(address, protocols: [String] = [], roots: String = "", cert: String = "", key: String = "") -> Connection ! NetError` | A connection encrypted with TLS (1.3, or 1.2 for servers without 1.3). The server's certificate must be valid for the host name in `address`, checked against root certificates built into Kavach ([decision 0021](../../decisions/0021-tls-through-rustls.md)) and the PEM certificates in `roots`, if any (a company's own certificate authority), or, with `roots: "system"`, against the system's certificate store instead ([The system's certificates](#the-systems-certificates)); there is no way to skip the check. `protocols` are offered to the server (ALPN), such as `["h2", "http/1.1"]`. With `cert` and `key` (PEM), the client proves who it is to a server that asks (mutual TLS) |
 | `net.listen_tls(address, cert, key, protocols: [String] = [], clients: String = "") -> Listener ! NetError` | Listens for TLS connections, proving the server's identity with the certificate chain `cert` and private key `key` (PEM text, read with `fs.read_text` where they are files). `key` takes a secret (8.7), here and in `connect_tls`, so a key read with `env` or kept in a `secret` field needs no `reveal`. It chooses the first of `protocols` a client offers. With `clients` (PEM certificates), every client must present a certificate signed by one of them (mutual TLS); a client without one is refused while connecting |
 | `conn.read() -> Bytes? ! NetError` | Waits for data: the bytes that came (at most 64 KB at a time), or `none` once the other side has closed |
 | `conn.write(data) ! NetError` | Sends all of `data` (`Bytes`) |
@@ -53,7 +53,7 @@ QUIC (RFC 9000) carries many streams in one encrypted connection over UDP, each 
 
 | Function or method | Gives |
 |---|---|
-| `net.connect_quic(address, protocols: [String], roots: String = "") -> Connection ! NetError` | A QUIC connection to `address`, offering `protocols` (ALPN, such as `["h3"]`); `conn.protocol()` tells which one the server chose. The server's certificate is checked as `connect_tls` checks it, against the built-in roots and the PEM certificates in `roots` |
+| `net.connect_quic(address, protocols: [String], roots: String = "") -> Connection ! NetError` | A QUIC connection to `address`, offering `protocols` (ALPN, such as `["h3"]`); `conn.protocol()` tells which one the server chose. The server's certificate is checked as `connect_tls` checks it, against the built-in roots and the PEM certificates in `roots`, or the system's store with `roots: "system"` |
 | `net.listen_quic(address, cert, key, protocols: [String] = []) -> Listener ! NetError` | Listens for QUIC connections on a UDP port, proving the server's identity with `cert` and `key` as `listen_tls` does (`key` takes a secret); it chooses the first of `protocols` a client offers. `listener.accept()` gives each connection once its handshake is done |
 | `conn.open_stream(two_way: Bool) -> Int ! NetError` | Opens a stream, two-way or only for sending, and gives its number; waits while the other side allows no more |
 | `conn.accept_stream() -> Int? ! NetError` | Waits for the next two-way stream the other side opens and gives its number, or `none` once the connection has ended |
@@ -123,3 +123,20 @@ try sock.join_multicast("239.1.2.3")
 const d = try sock.receive()            // sent to 239.1.2.3:5000
 try sock.leave_multicast("239.1.2.3")
 ```
+
+## The system's certificates
+
+With `roots: "system"`, a client checks the server's certificate against the certificates the operating system trusts, instead of the roots built into Kavach ([decision 0180](../../decisions/0180-system-certificate-roots.md)). It works on `net.connect_tls`, `conn.start_tls` and `net.connect_quic`. A company that installs its own certificate authority on its machines, or a proxy that looks inside traffic, is then trusted without the program carrying its certificate.
+
+```kavach
+// Trusts what this machine trusts, such as the company's own authority.
+const conn = try net.connect_tls("intranet.shop:443", roots: "system")
+```
+
+It is opt-in. Without it, a program checks certificates the same way on every machine, whatever the machine has installed.
+
+- **Where the store is.** On Windows, the current user's trusted root certificates, which include the machine's. On macOS, the trust settings of the user, the administrator and the system. On Linux and other Unix systems, the file and folder of certificates that OpenSSL uses, such as `/etc/ssl/certs`.
+- **`SSL_CERT_FILE` and `SSL_CERT_DIR`.** When either is set, the certificates come from that PEM file or those folders instead of the system's store, as with OpenSSL.
+- **Read once.** The store is read the first time a connection asks for it, then kept for the rest of the program. A read that failed is tried again by the next connection.
+- **A store that can't be used.** When the store can't be read, or holds no certificate TLS can use, the call fails with `Failed(address, reason)`, and `reason` starts with `roots:`; nothing is sent. Certificates in the store that can't be read are skipped.
+- **The whole text.** `"system"` is the whole value of `roots`: the system's store and PEM certificates are not combined.

@@ -10,7 +10,9 @@
 //! certificate (decision 0099). And TLS begins on a plain connection, as
 //! PostgreSQL's `SSLRequest` does: `start_tls` and `accept_tls`. With the
 //! same certificates, `http.serve` answers HTTP/3 over QUIC beside its TCP
-//! side (spec 14.11), hostile requests included.
+//! side (spec 14.11), hostile requests included. And a client that
+//! trusts the system's certificate store (`roots: "system"`) trusts what
+//! the store holds, and nothing else.
 
 use std::path::Path;
 use std::process::Command;
@@ -334,4 +336,86 @@ true
 200 GET /again: 0 bytes
 ";
     run_with_certificates("http3", HTTP3, expected);
+}
+
+/// `roots: "system"` (decision 0180): the server's certificate is checked
+/// against the system's certificate store instead of the built-in roots.
+const SYSTEM_ROOTS: &str = r#"use std.cli
+use std.fs
+use std.net
+
+fn serve(listener: Listener) ! NetError uses Net {
+    while true {
+        const conn = try listener.accept()
+        try conn.write("hello".bytes())
+        conn.close()
+    }
+}
+
+fn main() ! Error {
+    const dir = cli.args()[0]
+    const cert = try fs.read_text(`{dir}/server.pem`)
+    const key = try fs.read_text(`{dir}/server.key`)
+    const listener = try net.listen_tls("127.0.0.1:0", cert, key)
+    const _server = spawn serve(listener)
+    const said = match net.connect_tls(listener.address(), roots: "system") {
+        ok(conn) => {
+            conn.close()
+            "trusted"
+        }
+        err(e) => match e {
+            NetError.Failed(_address, reason) => if reason.starts_with("roots:") { "store unreadable" } else { "not trusted" }
+            _ => `{e}`
+        }
+    }
+    print(said)
+}
+"#;
+
+/// `SSL_CERT_FILE` stands in for the system's store, so what this machine
+/// trusts decides nothing: the test's own authority there is trusted,
+/// another authority's file is read and the server refused, and a
+/// missing file is a store that can't be read. With the machine's real
+/// store, a server signed by an authority made a moment ago is refused.
+#[test]
+fn system_roots_trust_what_the_store_holds() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-system-roots-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    certificates(&dir);
+    let other = ["req", "-x509", "-days", "1", "-subj", "/CN=Another CA"];
+    let ec = ["-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes"];
+    let files = ["-keyout", "other.key", "-out", "other.pem"];
+    openssl(&dir, &[&other[..], &ec[..], &files[..]].concat());
+    let file = dir.join("system_roots.kav");
+    std::fs::write(&file, SYSTEM_ROOTS).unwrap();
+    for (store, expected) in [
+        (Some("ca.pem"), "trusted"),
+        (Some("other.pem"), "not trusted"),
+        (Some("missing.pem"), "store unreadable"),
+        // The machine's own store, whatever it holds or lacks.
+        (None, "not trusted or store unreadable"),
+    ] {
+        for native in [false, true] {
+            let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
+            cmd.arg("run");
+            if native {
+                cmd.arg("--native");
+            }
+            cmd.env_remove("SSL_CERT_FILE").env_remove("SSL_CERT_DIR");
+            if let Some(name) = store {
+                cmd.env("SSL_CERT_FILE", dir.join(name));
+            }
+            let out = cmd.arg(&file).arg(&dir).output().unwrap();
+            let said = String::from_utf8_lossy(&out.stdout);
+            let said = said.trim_end();
+            assert!(
+                !said.is_empty() && expected.split(" or ").any(|e| e == said),
+                "store {store:?}, native: {native}: {said}\n{}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+        }
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
 }

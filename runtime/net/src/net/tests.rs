@@ -96,3 +96,26 @@ fn threads_waiting_alone_on_one_queue_each_wake() {
         "took {took:?}: a thread slept on"
     );
 }
+
+/// `roots: "system"` (decision 0180) keeps the certificates rustls can
+/// use from the system's store and skips the rest; a store left with
+/// none fails, with a reason that starts with `roots:` and names the
+/// first error met while reading it.
+#[test]
+fn the_system_store_needs_a_certificate() {
+    use rustls::pki_types::CertificateDer;
+    let junk = || vec![CertificateDer::from(vec![1u8, 2, 3])];
+    let none = "roots: the system's certificate store has no certificates";
+    let denied = "roots: the system's certificate store can't be read: opening directory: denied";
+    for (certs, errors, said) in [
+        (vec![], vec![], none),
+        (junk(), vec![], none),
+        (vec![], vec!["opening directory: denied".to_string()], denied),
+        (junk(), vec!["opening directory: denied".to_string()], denied),
+    ] {
+        match super::tls::system_store(certs, &errors) {
+            Err(super::NetFail::Failed(why)) => assert_eq!(why, said),
+            _ => panic!("a store without a certificate was used: {said}"),
+        }
+    }
+}
