@@ -157,7 +157,8 @@ impl<'a> Interp<'a> {
             "events_open_id" if fake => Value::Int(-1, Prim::Int),
             "events_open_id" => Value::Int(i128::from(run::events::open()), Prim::Int),
             "events_next_id" if fake || id < 0 => {
-                let next = (self.fake.as_ref()).and_then(|w| w.borrow_mut().system_events.pop_front());
+                let next =
+                    (self.fake.as_ref()).and_then(|w| w.borrow_mut().system_events.pop_front());
                 row(self, next)
             }
             "events_next_id" => {
@@ -173,7 +174,11 @@ impl<'a> Interp<'a> {
 
     /// Listener `id`'s next change, waiting for one while other tasks run;
     /// `None` once it is closed.
-    fn next_change(&mut self, id: i64, span: Span) -> Result<Option<run::events::Change>, Flow<'a>> {
+    fn next_change(
+        &mut self,
+        id: i64,
+        span: Span,
+    ) -> Result<Option<run::events::Change>, Flow<'a>> {
         loop {
             let seen = run::events::count(id);
             if let Some(c) = run::events::next(id) {

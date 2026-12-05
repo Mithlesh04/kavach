@@ -19,7 +19,10 @@ fn a_device_interface_path_is_its_device_instance() {
             r"\\?\usbstor#disk&ven_sandisk&prod_cruzer#4c53&0#{53f56307-b6bf-11d0-94f2-00a0c91efb8b}",
             r"USBSTOR\DISK&VEN_SANDISK&PROD_CRUZER\4C53&0",
         ),
-        (r"\??\HID#VID_046D&PID_C52B&MI_00#7&1", r"HID\VID_046D&PID_C52B&MI_00\7&1"),
+        (
+            r"\??\HID#VID_046D&PID_C52B&MI_00#7&1",
+            r"HID\VID_046D&PID_C52B&MI_00\7&1",
+        ),
         ("", ""),
     ];
     for (path, id) in table {
@@ -50,22 +53,68 @@ fn a_kernel_uevent_of_a_usb_device_or_disk_is_a_change() {
     let usb = "/devices/pci0000:00/0000:00:14.0/usb1/1-2";
     let added = message(
         &format!("add@{usb}"),
-        &["ACTION=add", &format!("DEVPATH={usb}"), "SUBSYSTEM=usb", "DEVTYPE=usb_device", "SEQNUM=4211"],
+        &[
+            "ACTION=add",
+            &format!("DEVPATH={usb}"),
+            "SUBSYSTEM=usb",
+            "DEVTYPE=usb_device",
+            "SEQNUM=4211",
+        ],
     );
     assert_eq!(uevent(&added), Some(Change::DeviceAdded(usb.to_string())));
-    let disk = "/devices/pci0000:00/0000:00:14.0/usb1/1-2/1-2:1.0/host6/target6:0:0/6:0:0:0/block/sdb";
+    let disk =
+        "/devices/pci0000:00/0000:00:14.0/usb1/1-2/1-2:1.0/host6/target6:0:0/6:0:0:0/block/sdb";
     let removed = message(
         &format!("remove@{disk}"),
-        &["ACTION=remove", &format!("DEVPATH={disk}"), "SUBSYSTEM=block", "DEVTYPE=disk"],
+        &[
+            "ACTION=remove",
+            &format!("DEVPATH={disk}"),
+            "SUBSYSTEM=block",
+            "DEVTYPE=disk",
+        ],
     );
-    assert_eq!(uevent(&removed), Some(Change::DeviceRemoved(disk.to_string())));
+    assert_eq!(
+        uevent(&removed),
+        Some(Change::DeviceRemoved(disk.to_string()))
+    );
     // A USB interface, a partition, a power supply's change, udev's own
     // message and noise: no device change.
     for m in [
-        message("add@/x", &["ACTION=add", "DEVPATH=/x", "SUBSYSTEM=usb", "DEVTYPE=usb_interface"]),
-        message("add@/p", &["ACTION=add", "DEVPATH=/p", "SUBSYSTEM=block", "DEVTYPE=partition"]),
-        message("change@/b", &["ACTION=change", "SUBSYSTEM=power_supply", "POWER_SUPPLY_CAPACITY=41"]),
-        message("libudev", &["ACTION=add", "DEVPATH=/u", "SUBSYSTEM=usb", "DEVTYPE=usb_device"]),
+        message(
+            "add@/x",
+            &[
+                "ACTION=add",
+                "DEVPATH=/x",
+                "SUBSYSTEM=usb",
+                "DEVTYPE=usb_interface",
+            ],
+        ),
+        message(
+            "add@/p",
+            &[
+                "ACTION=add",
+                "DEVPATH=/p",
+                "SUBSYSTEM=block",
+                "DEVTYPE=partition",
+            ],
+        ),
+        message(
+            "change@/b",
+            &[
+                "ACTION=change",
+                "SUBSYSTEM=power_supply",
+                "POWER_SUPPLY_CAPACITY=41",
+            ],
+        ),
+        message(
+            "libudev",
+            &[
+                "ACTION=add",
+                "DEVPATH=/u",
+                "SUBSYSTEM=usb",
+                "DEVTYPE=usb_device",
+            ],
+        ),
         b"\xff\xfe".to_vec(),
         Vec::new(),
     ] {
@@ -104,7 +153,10 @@ fn volumes_that_came_and_went_are_told() {
 #[test]
 fn each_change_has_its_row() {
     assert_eq!(Change::DeviceAdded("X".into()).row(), ["DeviceAdded", "X"]);
-    assert_eq!(Change::VolumeUnmounted(r"E:\".into()).row(), ["VolumeUnmounted", r"E:\"]);
+    assert_eq!(
+        Change::VolumeUnmounted(r"E:\".into()).row(),
+        ["VolumeUnmounted", r"E:\"]
+    );
     assert_eq!(Change::OnBattery.row(), ["OnBattery", ""]);
     assert_eq!(Change::BatteryLevel(41).row(), ["BatteryLevel", "41"]);
 }
@@ -133,11 +185,17 @@ fn every_listener_hears_each_change_in_order() {
         let heard: Vec<Change> = std::iter::from_fn(|| next(id)).collect();
         // A real change the machine told meanwhile may come between.
         let ours: Vec<&Change> = (heard.iter())
-            .filter(|c| matches!(c, Change::DeviceAdded(t) if t.starts_with("TEST")) || **c == Change::BatteryLevel(-7))
+            .filter(|c| {
+                matches!(c, Change::DeviceAdded(t) if t.starts_with("TEST"))
+                    || **c == Change::BatteryLevel(-7)
+            })
             .collect();
         assert_eq!(
             ours,
-            [&Change::DeviceAdded("TEST\\KAVACH\\1".into()), &Change::BatteryLevel(-7)]
+            [
+                &Change::DeviceAdded("TEST\\KAVACH\\1".into()),
+                &Change::BatteryLevel(-7)
+            ]
         );
     }
     close(a);

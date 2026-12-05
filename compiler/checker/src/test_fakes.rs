@@ -44,7 +44,9 @@ impl Checker<'_> {
                     _ => self.error(
                         a.value.span,
                         Code::Arguments,
-                        format!("`fake` takes `events:`, a list of `{shown}`'s `{ty}`s (spec 11.8)"),
+                        format!(
+                            "`fake` takes `events:`, a list of `{shown}`'s `{ty}`s (spec 11.8)"
+                        ),
                     ),
                 }
             }
