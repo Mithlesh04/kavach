@@ -125,7 +125,8 @@ impl<'a> Interp<'a> {
         }
     }
 
-    /// `list.push(x)` and `map.insert(k, v)`: returns the changed receiver.
+    /// `list.push(x)`, `map.insert(k, v)`, `b.push_varint(n)`: returns the
+    /// changed receiver.
     pub(crate) fn mutate(
         &mut self,
         receiver: Value<'a>,
@@ -155,6 +156,19 @@ impl<'a> Interp<'a> {
             (Value::Map(mut m), "remove") => {
                 Rc::make_mut(&mut m).remove(&args.next().unwrap_or(Value::Unit));
                 Ok(Value::Map(m))
+            }
+            // `b.push_varint(n)`, `b.push_svarint(n)`: LEB128 (spec 2.13).
+            (Value::Bytes(mut b), "push_varint" | "push_svarint") => {
+                let n = match args.next() {
+                    Some(Value::Int(n, _)) => n,
+                    _ => 0,
+                };
+                let out = Rc::make_mut(&mut b);
+                match name {
+                    "push_varint" => kavach_runtime_core::push_varint(out, n as u64),
+                    _ => kavach_runtime_core::push_svarint(out, n as i64),
+                }
+                Ok(Value::Bytes(b))
             }
             // A `TextBuilder` (spec 2.18).
             (Value::Str(s), _) => self.builder_change(s, name, args.collect(), span),

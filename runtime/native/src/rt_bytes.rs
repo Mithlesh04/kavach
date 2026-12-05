@@ -94,6 +94,14 @@ pub fn bytes_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     if matches!(op, RtOp::BytesWrite) {
         return write_over(a, b, c, result, line);
     }
+    if matches!(op, RtOp::BytesPushVarint | RtOp::BytesPushSvarint) {
+        let mut piece = Vec::new();
+        match op {
+            RtOp::BytesPushVarint => kavach_runtime_core::push_varint(&mut piece, b as u64),
+            _ => kavach_runtime_core::push_svarint(&mut piece, b),
+        }
+        return grow(a, &piece, result);
+    }
     if matches!(op, RtOp::BytesOfList) {
         let out = numbers_as_bytes(a, b != 0, c.clamp(1, 8) as usize);
         release(a);
@@ -163,29 +171,38 @@ pub fn bytes_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             None => with_bytes(a, |d| as_list(d, result)),
         },
         _ => {
-            // BytesConcat: `a + b`. Bytes with no other holder grow in
-            // place (spec 6.1), so `data += piece` in a loop copies each
-            // piece once, not all the bytes each time.
-            if crate::heap::obj(a).rc == 1 && a != b && crate::heap::obj(a).ty() == result {
-                let grown = match &mut *crate::heap::data(a).borrow_mut() {
-                    Data::Bytes(x) => {
-                        with_bytes(b, |y| x.extend_from_slice(y));
-                        true
-                    }
-                    _ => false,
-                };
-                if grown {
-                    release(b);
-                    return a;
-                }
+            // BytesConcat: `a + b`, `a` grown in place when it can be, so
+            // `data += piece` in a loop copies each piece once, not all
+            // the bytes each time (spec 6.1).
+            if a == b {
+                let data = with_bytes(a, |x| [x, x].concat());
+                release(b);
+                release(a);
+                return new_bytes(data, result);
             }
-            let data = with_bytes(a, |x| with_bytes(b, |y| [x, y].concat()));
+            let out = with_bytes(b, |y| grow(a, y, result));
             release(b);
-            new_bytes(data, result)
+            return out;
         }
     };
     release(a);
     out
+}
+
+/// The bytes `p` (owned) with `piece` after them: `p` grown in place
+/// when nothing else holds it and its bytes are its own, a new `Bytes`
+/// otherwise.
+fn grow(p: i64, piece: &[u8], result: Type) -> i64 {
+    if crate::heap::obj(p).rc == 1
+        && crate::heap::obj(p).ty() == result
+        && let Data::Bytes(x) = &mut *crate::heap::data(p).borrow_mut()
+    {
+        x.extend_from_slice(piece);
+        return p;
+    }
+    let data = with_bytes(p, |x| [x, piece].concat());
+    release(p);
+    new_bytes(data, result)
 }
 
 /// `b.write<T>(at, n)` (spec 2.13): the bytes `piece` (owned) written

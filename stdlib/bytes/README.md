@@ -4,4 +4,4 @@
 
 | File | Contents |
 |---|---|
-| `bytes.kav` | `b.read_varint(at)`: an unsigned LEB128 number and where the bytes after it start |
+| `bytes.kav` | `b.read_varint(at)` and `b.read_svarint(at)`: an unsigned or signed LEB128 number and where the bytes after it start |

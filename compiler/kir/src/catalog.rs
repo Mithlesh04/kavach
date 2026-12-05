@@ -135,6 +135,8 @@ mod tests {
             .collect();
         found.sort_unstable();
         let mut want = vec![
+            ("Bytes", "push_svarint"),
+            ("Bytes", "push_varint"),
             ("Bytes", "write"),
             ("List", "pop"),
             ("List", "push"),

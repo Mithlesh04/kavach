@@ -1,0 +1,27 @@
+// Rule: `b.push_svarint(n)` adds the `Int` `n` in signed LEB128, in as few bytes as it needs, to the end of a `let`'s bytes; `read_svarint` reads it back.
+// Spec: 2.13
+// expect output: Bytes(007f3f40c000bf7f)
+// expect output: Bytes(ffffffffffffffffff008080808080808080807f)
+// expect output: 0 -1 63 -64 64 -65 9223372036854775807 -9223372036854775808
+
+fn main() {
+    let out = Bytes([])
+    const small = [0, -1, 63, -64, 64, -65]
+    for n in small {
+        out.push_svarint(n)
+    }
+    print(out)
+    let ends = Bytes([])
+    ends.push_svarint(9223372036854775807)
+    ends.push_svarint(-9223372036854775807 - 1)
+    print(ends)
+    out += ends
+    let back: [String] = []
+    let at = 0
+    while at < out.len() {
+        const read = out.read_svarint(at) ?? (value: 0, next: out.len())
+        back.push(String(read.value))
+        at = read.next
+    }
+    print(back.join(" "))
+}

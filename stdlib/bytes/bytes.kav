@@ -39,4 +39,46 @@ extend Bytes {
         }
         none
     }
+
+    /// The signed LEB128 number (as DWARF and WebAssembly write one)
+    /// whose bytes start at `at`, and where the bytes after it start;
+    /// `none` when the bytes end before it does, `at` is outside them, or
+    /// it doesn't fit `Int`.
+    pub fn read_svarint(self, at: Int) -> (value: Int, next: Int)?
+        example (Bytes([127]).read_svarint(0)?.value ?? 0) == -1
+        example (Bytes([192, 0]).read_svarint(0)?.value ?? 0) == 64
+        example (Bytes([7, 191, 127]).read_svarint(1)?.next ?? 0) == 3
+        example Bytes([255]).read_svarint(0) == none
+        example Bytes([1]).read_svarint(-1) == none
+    {
+        if at < 0 {
+            return none
+        }
+        let bits: UInt64 = 0
+        let shift = 0
+        let i = at
+        while i < self.len() {
+            const b = self[i]
+            i += 1
+            const part = UInt64(b & 127)
+            if shift < 63 {
+                bits = bits | part << UInt64(shift)
+            } else if (part == 0 or part == 127) and b & 128 == 0 {
+                // The tenth byte holds bit 63 and the sign, which agree.
+                bits = bits | (part & 1) << 63
+            } else {
+                return none
+            }
+            shift += 7
+            if b & 128 == 0 {
+                // The sign fills the bits above the last byte's.
+                if b & 64 != 0 and shift < 64 {
+                    bits = bits | ~((UInt64(1) << UInt64(shift)) - 1)
+                }
+                const value = if bits >> 63 == 0 { Int(bits) } else { -Int(~bits) - 1 }
+                return (value: value, next: i)
+            }
+        }
+        none
+    }
 }

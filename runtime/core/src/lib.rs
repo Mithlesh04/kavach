@@ -59,7 +59,7 @@ pub use messages::{
 };
 /// Whole numbers of any size (spec 2.1, decision 0041).
 pub use num_bigint::BigInt;
-pub use numbers::{big_pow, float_near, float32_near, int_pow};
+pub use numbers::{big_pow, float_near, float32_near, int_pow, push_svarint, push_varint};
 pub use place::{
     GpuPlace, PROGRAM_ROUNDS, RoundCount, cap_note, cores, gpu_place, place_count_panic,
     program_cores, set_file_cores, set_place_hook,

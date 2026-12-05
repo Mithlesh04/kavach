@@ -1,0 +1,32 @@
+// Rule: `b.read_svarint(at)` reads the signed LEB128 number whose bytes start at `at` and gives it with where the bytes after it start, or `none` when it runs past the end, `at` is outside the bytes, or it doesn't fit `Int`.
+// Spec: 2.13
+// expect output: (next: 1, value: -1)
+// expect output: (next: 3, value: 64)
+// expect output: (next: 5, value: -65)
+// expect output: (next: 6, value: 0)
+// expect output: (next: 16, value: -9223372036854775808)
+// expect output: (next: 26, value: 9223372036854775807)
+// expect output: (next: 2, value: -1)
+// expect output: none
+// expect output: none
+// expect output: none
+// expect output: none
+// expect output: none
+
+fn main() {
+    let data = Bytes([127, 192, 0, 191, 127, 0])
+    data += Bytes([128, 128, 128, 128, 128, 128, 128, 128, 128, 127])
+    data += Bytes([255, 255, 255, 255, 255, 255, 255, 255, 255, 0])
+    print(data.read_svarint(0))
+    print(data.read_svarint(1))
+    print(data.read_svarint(3))
+    print(data.read_svarint(5))
+    print(data.read_svarint(6))
+    print(data.read_svarint(16))
+    print(Bytes([255, 127]).read_svarint(0))
+    print(data.read_svarint(26))
+    print(Bytes([255]).read_svarint(0))
+    print(data.read_svarint(-1))
+    print(Bytes([128, 128, 128, 128, 128, 128, 128, 128, 128, 1]).read_svarint(0))
+    print(Bytes([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 127]).read_svarint(0))
+}

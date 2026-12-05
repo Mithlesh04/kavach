@@ -2,14 +2,15 @@
 
 Conformance tests for spec chapter [2. Types](../../../docs/spec/02-types/README.md). Format: [../README.md](../README.md).
 
-The tests are listed in four files, by section:
+The tests are listed in five files, by section:
 
 | Area | Sections | List |
 |---|---|---|
 | Built-in types: numbers, `Char`, `String`, conversions | 2.1 | [built-in-types.md](built-in-types.md) |
+| `Bytes`: raw data, read and written as numbers | 2.13 | [bytes.md](bytes.md) |
 | Operators, indexing and slicing for a program's own types | 2.16 | [operators.md](operators.md) |
 | `Unknown`: one value of any type | 2.23 | [unknown.md](unknown.md) |
-| The other types | 2.2 to 2.20 | Below |
+| The other types | 2.2 to 2.20, but 2.13 | Below |
 
 ## The other types
 
@@ -82,9 +83,6 @@ The tests are listed in four files, by section:
 | 2.9 | [a-functions-number-parameter-is-worked-out.kav](a-functions-number-parameter-is-worked-out.kav) | A function's number parameter is worked out from its arguments, and is a constant inside. | runs |
 | 2.9 | [a-functions-number-parameter-has-one-value.kav](a-functions-number-parameter-has-one-value.kav) | Arguments that give a number parameter two values are a compile error. | compile error |
 | 2.9 | [a-functions-number-parameter-written-at-the-call.kav](a-functions-number-parameter-written-at-the-call.kav) | A number parameter nothing shows is written at the call, with its name. | runs |
-| 2.13, 14.19 | [fixed-bytes-index-past-the-end-is-an-error.kav](fixed-bytes-index-past-the-end-is-an-error.kav) | `crypto.sha256` gives a `Bytes<len: 32>`; an index written as a number past it is a compile error. | compile error |
-| 2.13 | [fixed-bytes-fit-where-bytes-are-expected.kav](fixed-bytes-fit-where-bytes-are-expected.kav) | A `Bytes<len: n>` may go where `Bytes` is expected; plain `Bytes` become fixed only through `try` or `catch`. | runs |
-| 2.13 | [bytes-of-a-list-literal-have-its-length.kav](bytes-of-a-list-literal-have-its-length.kav) | `Bytes([…])` of a list literal of `n` numbers is a `Bytes<len: n>`. | compile error |
 | 2.2 | [small-signed-lists-keep-their-sign.kav](small-signed-lists-keep-their-sign.kav) | A list of `Int8` holds negative numbers, which print, compare and sort as numbers. | runs |
 | 2.2 | [small-number-lists-keep-every-value.kav](small-number-lists-keep-every-value.kav) | A list of 16- or 32-bit numbers holds every value of its item type, which it gives back, sorts and copies unchanged. | runs |
 | 2.2 | [plus-joins-two-lists.kav](plus-joins-two-lists.kav) | `xs + ys` is a new list, the items of `xs` then those of `ys`; neither changes. | runs |
@@ -184,23 +182,7 @@ The tests are listed in four files, by section:
 | 2.12 | [json-decode-refuses-unknown-fields.kav](json-decode-refuses-unknown-fields.kav) | Decoding refuses a field the type doesn't have, at its path; `unknown: JsonUnknown.Ignore` skips them. | runs |
 | 2.12, 7.3 | [json-decode-checks-invariants.kav](json-decode-checks-invariants.kav) | A decoded value is checked against its types' invariants; a broken one is a problem with the record's path, not a panic. | runs |
 | 2.12 | [json-decode-keeps-json-fields.kav](json-decode-keeps-json-fields.kav) | Decoding reads a field of type `Json` as written, whatever it holds. | runs |
-| 2.13 | [bytes-hold-raw-data.kav](bytes-hold-raw-data.kav) | `Bytes` holds raw data: from text or `[UInt8]`, indexed, sliced, joined, compared, back to text. | runs |
-| 2.13 | [bytes-index-out-of-range-panics.kav](bytes-index-out-of-range-panics.kav) | `b[i]` out of range panics. | panic |
-| 2.13 | [bytes-crc32c-checksums.kav](bytes-crc32c-checksums.kav) | `b.crc32c()` matches the published CRC32C check vectors. | runs |
-| 2.13 | [bytes-xxhash64-hashes.kav](bytes-xxhash64-hashes.kav) | `b.xxhash64()` is the XXH64 hash (seed 0), a `UInt64`, matching the reference implementation. | runs |
-| 2.13 | [bytes-read-as-numbers.kav](bytes-read-as-numbers.kav) | `b.as_list<T>()` reads little-endian numbers, or gives `none` for a length that isn't a whole number of them. | runs |
-| 2.13 | [as-list-needs-a-fixed-size-number.kav](as-list-needs-a-fixed-size-number.kav) | `b.as_list<T>()` takes only a number of fixed size. | compile error |
 | 1.6 | [a-keyword-cant-name-a-field.kav](a-keyword-cant-name-a-field.kav) | A keyword can't name a field, which could never be read. | compile error |
-| 2.13 | [bytes-know-when-empty.kav](bytes-know-when-empty.kav) | `b.is_empty()` gives whether `Bytes` holds no bytes. | runs |
-| 2.13 | [bytes-index-of-finds-a-part.kav](bytes-index-of-finds-a-part.kav) | `b.index_of(part)` gives where `part` first appears in `b`, or `none`; an empty `part` is at 0. | runs |
-| 2.13 | [bytes-read-numbers-at-a-place.kav](bytes-read-numbers-at-a-place.kav) | `b.read<T>(at, big_endian: false)` reads the number whose bytes start at `at`, in either order, or gives `none` when they don't all fit. | runs |
-| 2.13 | [bytes-of-gives-a-numbers-bytes.kav](bytes-of-gives-a-numbers-bytes.kav) | `Bytes.of<T>(n, big_endian: false)` gives a number's bytes, in either order. | runs |
-| 2.13 | [bytes-of-list-gives-a-lists-bytes.kav](bytes-of-list-gives-a-lists-bytes.kav) | `Bytes.of_list<T>(xs, big_endian: false)` gives the bytes of every number in a list, in order, each as `Bytes.of` gives it; `as_list` reads them back. | runs |
-| 2.13 | [read-needs-a-fixed-size-number.kav](read-needs-a-fixed-size-number.kav) | `b.read<T>(at)`, `b.write<T>(at, n)` and `Bytes.of<T>(n)` take only a number of fixed size. | compile error |
-| 2.13 | [bytes-write-numbers-in-place.kav](bytes-write-numbers-in-place.kav) | `b.write<T>(at, n, big_endian: false)` writes a number's bytes over a `let`'s from `at` on, in either order; another variable holding the same bytes keeps them. | runs |
-| 2.13 | [bytes-write-out-of-range-panics.kav](bytes-write-out-of-range-panics.kav) | `b.write<T>(at, n)` panics when the bytes don't all fit: a write never makes `b` longer. | panic |
-| 2.13 | [bytes-write-needs-a-let.kav](bytes-write-needs-a-let.kav) | `b.write<T>(at, n)` changes `b` in place, so `b` must be a `let`. | compile error |
-| 2.13 | [bytes-read-varints.kav](bytes-read-varints.kav) | `b.read_varint(at)` reads an unsigned LEB128 number and where the bytes after it start, or gives `none` past the end, outside the bytes or past 64 bits. | runs |
 | 2.12, 2.6 | [variants-named-like-jsons-are-written-with-their-type.kav](variants-named-like-jsons-are-written-with-their-type.kav) | A program's variant named like one of `Json`'s: each is written with its own union's name. | runs |
 | 2.14 | [anonymous-records-need-no-type.kav](anonymous-records-need-no-type.kav) | A record value or type is written inline with no declaration; matching is structural, and `type X = (…)` aliases the shape. | runs |
 | 2.14, 2.7 | [anonymous-record-fields-take-optionals.kav](anonymous-record-fields-take-optionals.kav) | Where an anonymous record of known fields is expected, a `T` fills a `T?` field. | runs |
@@ -327,12 +309,6 @@ The tests are listed in four files, by section:
 | 2.12 | [json-text-escapes-are-read.kav](json-text-escapes-are-read.kav) | `json.parse` reads every JSON escape in text, a surrogate pair as one character, and `json.stringify` writes text that reads back the same. | runs |
 | 2.12 | [json-values-of-every-kind-round-trip.kav](json-values-of-every-kind-round-trip.kav) | Decoding is the reverse of encoding: records, unions, optionals, lists, maps, sets, sized numbers, `Char`, `Decimal`, `BigInt` and nesting come back equal. | runs |
 | 2.12 | [json-whole-number-fields-refuse-fractions-and-overflow.kav](json-whole-number-fields-refuse-fractions-and-overflow.kav) | An integer field takes only a number written without a fraction or exponent that fits its type; anything else is a problem naming the type, while a `Float` field takes any number. | runs |
-| 2.13, 2.1 | [a-byte-is-a-uint8.kav](a-byte-is-a-uint8.kav) | `b[i]` is a `UInt8`, so using it as an `Int` needs a conversion. | compile error |
-| 2.13, 2.1 | [bytes-are-made-from-uint8-values.kav](bytes-are-made-from-uint8-values.kav) | `Bytes(list)` takes a `[UInt8]`, so a literal item outside 0 to 255 is a compile error. | compile error |
-| 2.13 | [bytes-get-and-slice-at-the-edges.kav](bytes-get-and-slice-at-the-edges.kav) | `b.get(i)` gives `none` outside the bytes, a negative `i` too; a slice `b[start:end]` clamps positions past the end; empty `Bytes` print as `Bytes()`. | runs |
-| 2.13 | [bytes-join-only-with-bytes.kav](bytes-join-only-with-bytes.kav) | `a + b` joins two `Bytes`; text must be turned into bytes first. | compile error |
-| 2.13 | [bytes-text-of-a-range.kav](bytes-text-of-a-range.kav) | `b.text(start, end)` is the bytes `start..end` as UTF-8 text, positions clamped as a slice clamps them, or `none` when they aren't valid UTF-8; `b[start:end].text()` gives the same. | runs |
-| 2.13, 2.1 | [bytes-need-a-list-of-uint8.kav](bytes-need-a-list-of-uint8.kav) | `Bytes(list)` takes a `[UInt8]`; a `[Int]` must be converted item by item. | compile error |
 | 2.14 | [anonymous-record-fields-change-through-let.kav](anonymous-record-fields-change-through-let.kav) | An anonymous record's fields are assigned through a `let`, like any record's, and a copy made before keeps its value. | runs |
 | 2.14 | [anonymous-record-fields-must-have-their-types.kav](anonymous-record-fields-must-have-their-types.kav) | Anonymous record types match only with the same field types. | compile error |
 | 2.14, 1.4 | [anonymous-record-fields-of-a-const-cannot-change.kav](anonymous-record-fields-of-a-const-cannot-change.kav) | An anonymous record's field can't be assigned through a `const`. | compile error |

@@ -1,0 +1,24 @@
+// Rule: `b.push_varint(n)` adds the `UInt64` `n` in unsigned LEB128, in as few bytes as it needs, to the end of a `let`'s bytes; `read_varint` reads it back, and another variable holding the same bytes keeps them.
+// Spec: 2.13
+// expect output: Bytes(003f40ff0180019601ffffffffffffffffff01)
+// expect output: 0 63 64 255 128 150 18446744073709551615
+// expect output: 0
+
+fn main() {
+    let out = Bytes([])
+    const kept = out
+    const numbers: [UInt64] = [0, 63, 64, 255, 128, 150, 18446744073709551615]
+    for n in numbers {
+        out.push_varint(n)
+    }
+    print(out)
+    let back: [String] = []
+    let at = 0
+    while at < out.len() {
+        const read = out.read_varint(at) ?? (value: 0, next: out.len())
+        back.push(String(read.value))
+        at = read.next
+    }
+    print(back.join(" "))
+    print(kept.len())
+}

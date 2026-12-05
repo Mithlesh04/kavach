@@ -176,7 +176,7 @@ const TABLE_METHODS: [(&str, &[&str]); 3] = [
         "std.collections.stats",
         &["mean", "median", "var", "std", "describe"],
     ),
-    ("std.bytes", &["read_varint"]),
+    ("std.bytes", &["read_varint", "read_svarint"]),
 ];
 
 /// The modules of the methods `text` calls: `.mean(` brings in

@@ -21,6 +21,8 @@ impl RtOp {
                 | RtOp::MapInsert
                 | RtOp::MapRemove
                 | RtOp::BytesWrite
+                | RtOp::BytesPushVarint
+                | RtOp::BytesPushSvarint
         )
     }
 

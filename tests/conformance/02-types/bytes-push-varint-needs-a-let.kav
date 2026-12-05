@@ -1,0 +1,10 @@
+// Rule: `b.push_varint(n)` and `b.push_svarint(n)` change `b` in place, so `b` must be a `let`.
+// Spec: 2.13
+// expect compile error
+
+fn main() {
+    const data = Bytes([1])
+    data.push_varint(150)                 // error: `push_varint` changes `data`, but it is a `const`
+    data.push_svarint(-1)                 // error: `push_svarint` changes `data`, but it is a `const`
+    print(data)
+}

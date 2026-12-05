@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Number operations both engines share: whole-number powers (spec 1.8)
-//! and whether two floats are near (spec 14.2).
+//! Number operations both engines share: whole-number powers (spec 1.8),
+//! whether two floats are near (spec 14.2) and the bytes of a LEB128
+//! number (spec 2.13).
 
 use num_bigint::BigInt;
 
@@ -70,4 +71,64 @@ pub fn float32_near(a: f32, b: f32) -> bool {
     }
     let gap = (a - b).abs();
     gap <= 1e-6 || gap <= 1e-5 * a.abs().max(b.abs())
+}
+
+/// `b.push_varint(n)` (spec 2.13): `n` in unsigned LEB128 onto `out`,
+/// in as few bytes as it needs.
+pub fn push_varint(out: &mut Vec<u8>, mut n: u64) {
+    while n >= 0x80 {
+        out.push(n as u8 | 0x80);
+        n >>= 7;
+    }
+    out.push(n as u8);
+}
+
+/// `b.push_svarint(n)` (spec 2.13): `n` in signed LEB128 onto `out`, in
+/// as few bytes as it needs: the last byte's bit 6 is the sign.
+pub fn push_svarint(out: &mut Vec<u8>, mut n: i64) {
+    loop {
+        let low = (n & 0x7f) as u8;
+        n >>= 7;
+        if (n == 0 && low & 0x40 == 0) || (n == -1 && low & 0x40 != 0) {
+            out.push(low);
+            return;
+        }
+        out.push(low | 0x80);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn leb128_bytes() {
+        let unsigned: [(u64, &[u8]); 5] = [
+            (0, &[0]),
+            (127, &[0x7f]),
+            (128, &[0x80, 1]),
+            (150, &[0x96, 1]),
+            (u64::MAX, &[0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 1]),
+        ];
+        for (n, want) in unsigned {
+            let mut out = Vec::new();
+            push_varint(&mut out, n);
+            assert_eq!(out, want, "{n}");
+        }
+        let signed: [(i64, &[u8]); 8] = [
+            (0, &[0]),
+            (-1, &[0x7f]),
+            (63, &[0x3f]),
+            (-64, &[0x40]),
+            (64, &[0xc0, 0]),
+            (-65, &[0xbf, 0x7f]),
+            (i64::MAX, &[0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0]),
+            (i64::MIN, &[0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x7f]),
+        ];
+        for (n, want) in signed {
+            let mut out = Vec::new();
+            push_svarint(&mut out, n);
+            assert_eq!(out, want, "{n}");
+        }
+    }
 }
