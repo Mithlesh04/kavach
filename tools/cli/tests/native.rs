@@ -158,6 +158,68 @@ fn native_code_matches_the_interpreter() {
     );
 }
 
+/// The programs with inline unions and arms on interface values (spec
+/// 2.6, 2.15), which `kavach build` must build with LLVM itself: it uses
+/// Cranelift when LLVM can't, so the test above passes either way.
+const INLINE_UNIONS: &[&str] = &[
+    "02-types/an-inline-union-holds-any-of-its-members.kav",
+    "02-types/an-inline-union-fits-a-wider-one.kav",
+    "02-types/a-type-name-for-an-inline-union.kav",
+    "02-types/none-in-an-inline-union-makes-it-optional.kav",
+    "02-types/inline-union-values-compare-by-member-and-value.kav",
+    "02-types/inline-unions-write-and-read-json.kav",
+    "02-types/json-that-fits-no-member-is-a-problem.kav",
+    "02-types/an-inline-union-can-be-a-key.kav",
+    "02-types/an-arm-takes-several-members.kav",
+    "02-types/is-narrows-an-inline-union.kav",
+    "02-types/is-takes-several-members.kav",
+    "02-types/is-checks-an-interface-value.kav",
+    "02-types/a-match-checks-the-type-an-interface-value-holds.kav",
+    "14-standard-library/type-of-an-inline-union-gives-its-member.kav",
+];
+
+/// Each of `INLINE_UNIONS` built by LLVM (`KAVACH_LLVM_IR=1` prints the
+/// IR it builds, or why it doesn't), then checked as above. Not run when
+/// LLVM's tools aren't installed.
+#[test]
+fn inline_unions_build_with_llvm() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let files: Vec<PathBuf> = (INLINE_UNIONS.iter())
+        .map(|f| root.join("tests/conformance").join(f))
+        .collect();
+    let out_dir = scratch().join(format!("kavach-llvm-unions-{}", std::process::id()));
+    fs::create_dir_all(&out_dir).unwrap();
+    let found = programs::each(&files, |n, path| {
+        let exe = out_dir.join(format!("llvm{n}{}", std::env::consts::EXE_SUFFIX));
+        let built = Command::new(env!("CARGO_BIN_EXE_kavach"))
+            .env("KAVACH_LLVM_IR", "1")
+            .arg("build")
+            .arg(path)
+            .arg("-o")
+            .arg(&exe)
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&built.stderr);
+        let not_for = said.lines().find(|l| l.starts_with("LLVM backend: not for"));
+        if !built.status.success() || not_for.is_some() {
+            let why = not_for.map_or_else(|| said.to_string(), String::from);
+            return Some(vec![format!("{}: {why}", path.display())]);
+        }
+        if !said.contains("define ") {
+            return None;
+        }
+        let checked = check(n, path, &root, &out_dir);
+        Some(checked.map_or_else(|| vec![format!("{}: doesn't run", path.display())], |c| c.1))
+    });
+    let _ = fs::remove_dir_all(&out_dir);
+    if found.iter().any(Option::is_none) {
+        println!("not run: LLVM's tools aren't installed");
+        return;
+    }
+    let mismatches: Vec<String> = found.into_iter().flatten().flatten().collect();
+    assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
+}
+
 /// Every program the interpreter runs lowers to KIR: the gaps alone,
 /// found in a minute without building anything. A type the checker left
 /// out is one (compiler review, cheap fix 4): lowering never reads it as
