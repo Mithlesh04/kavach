@@ -94,6 +94,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/stopping.rs` | A program holding its stop finishes its work after `SIGTERM`, and a server answers the request under way (decision 0088; Unix) |
 | `tests/task_kinds.rs` | `spawn`, `spawn thread` and `spawn cores` print the same, alone and together (spec 9.8, decision 0069) |
 | `tests/tls.rs` | TLS servers and mutual TLS, with certificates made for the test by `openssl` |
+| `tests/http_client.rs` | A `Client` remembers where a server speaks HTTP/3 (`alt-svc`) and sends its next requests there, on 127.0.0.1 with certificates made by `openssl` (spec 14.11) |
 | `tests/fonts.rs` | A font file read, text shaped into placed glyphs and drawn into a distance atlas, interpreted and natively (spec 14.31) |
 | `tests/textures.rs` | Textures on the CPU: `sample` gives what the GPU gives (spec 15.3) |
 | `tests/gpu.rs` | `map` on the GPU in native code, forced with `KAVACH_GPU=on` and compared with the CPU by `KAVACH_GPU=check` (spec 15.2) |
