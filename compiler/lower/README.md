@@ -33,7 +33,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_inout.rs` | `inout` parameters (spec 3.9, decision 0038): copied in, and copied back out through the tuple the function returns |
 | `src/lower_fn_errors.rs` | Function values that can fail (spec 3.4, 5.2, decision 0085): closures that return a value and an error |
 | `src/lower_methods.rs` | Method calls: user methods, through interface values (2.15), and fields holding functions (3.4) |
-| `src/lower_value_methods.rs` | Built-in methods that are one run-time operation each: those the catalog gives an op, then sockets, channels, optionals and whole numbers |
+| `src/lower_value_methods.rs` | Built-in methods that are one run-time operation each: those the catalog gives an op (with tasks' and channels'), then sockets, optionals and whole numbers |
 | `src/lower_c.rs` | C functions (`extern c`, spec 10.7): a function with no body, called as the C symbol of its name; calls through a `Ptr` to a function, and C variables' addresses |
 | `src/lower_c_entry.rs` | What C calls for a callback taking a `Shared` or a record (spec 10.7): a function made to take them as C passes them |
 | `src/lower_c_layout.rs` | Records and C unions laid out as C lays them out (spec 6.4, 10.7), records and unions inside too; a union made from one field |

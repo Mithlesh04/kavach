@@ -6,7 +6,8 @@
 //! `kavach_kir::catalog`), carried out by op as native code carries them
 //! out: text (spec 14.2), with `kavach_runtime_core::text_methods` for
 //! the methods that came from `std.text`, a `Char`'s kind checks, and
-//! dicts and sets, and `Shared` and `Weak`; `Bytes` are in `bytes.rs`,
+//! dicts and sets, `Shared` and `Weak`, and tasks and channels (their
+//! waits in `task_waits.rs` and `channels.rs`); `Bytes` are in `bytes.rs`,
 //! lists in `more_methods.rs`, numbers in `numbers.rs`.
 
 use crate::interp::Interp;
@@ -35,6 +36,10 @@ pub(crate) fn catalog_op(recv: &Value<'_>, name: &str) -> Option<RtOp> {
         Value::Decimal(_) | Value::BigDecimal(_) => "Decimal",
         Value::Shared(_) => "Shared",
         Value::Weak(_) => "Weak",
+        Value::Task(_) => "Task",
+        // A channel's sending end, and its receiving end (spec 9.4).
+        Value::Channel(_, None) => "Sender",
+        Value::Channel(_, Some(_)) => "Receiver",
         _ => return None,
     };
     kavach_kir::catalog::op(recv, name)
@@ -66,6 +71,26 @@ impl<'a> Interp<'a> {
             Value::Shared(cell) if op == RtOp::WeakMake => Ok(Value::Weak(Rc::downgrade(cell))),
             Value::Weak(cell) if op == RtOp::WeakShared => {
                 Ok(cell.upgrade().map_or(Value::None, Value::Shared))
+            }
+            // `task.wait()` (spec 9.1), and `task.cancel()` (9.6): it
+            // stops at once, even while it only computes.
+            Value::Task(t) if op == RtOp::TaskWait => self.wait_task(t, None, span),
+            Value::Task(t) if op == RtOp::TaskCancel => {
+                if let Some(tasks) = &self.tasks {
+                    tasks.sched.cancel_now(t.id);
+                }
+                Ok(Value::Unit)
+            }
+            // Channels (spec 9.4).
+            Value::Channel(c, _) => {
+                let arg = args.first().cloned().unwrap_or(Value::Unit);
+                match op {
+                    RtOp::ChanPut => self.channel_put(c, arg, None, span),
+                    RtOp::ChanTryPut => Ok(Value::Bool(self.channel_try_put(c, arg))),
+                    RtOp::ChanClose => self.channel_close(c),
+                    RtOp::ChanTake => self.channel_take(c, None, span),
+                    _ => Err(self.panic(format!("no method `{name}` here"), span)),
+                }
             }
             // A set is a dict whose values are nothing.
             Value::Map(m) | Value::Set(m) => {

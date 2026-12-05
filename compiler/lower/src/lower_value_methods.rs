@@ -4,7 +4,7 @@
 
 //! Built-in methods of values that are one run-time operation each
 //! (spec 2.2, 2.13, 14.2, 14.10): text, lists, dicts, `Bytes`, sockets,
-//! channels, optionals and whole numbers. Split from `lower_methods.rs`,
+//! optionals and whole numbers; tasks and channels by the catalog's op. Split from `lower_methods.rs`,
 //! which finds the method and works out its receiver and arguments.
 
 use crate::lower::{Lowered, Lowerer};
@@ -51,17 +51,6 @@ impl<'a> Lowerer<'a> {
                 let list = values.pop().expect("the list");
                 return Ok(self.enumerated(list, ty, line));
             }
-            (Some(Shape::Channel(t)), "put") => {
-                let value = values.pop().expect("a value");
-                values.push(self.coerce(value, t)?);
-                RtOp::ChanPut
-            }
-            (Some(Shape::Channel(t)), "try_put") => {
-                let value = values.pop().expect("a value");
-                values.push(self.coerce(value, t)?);
-                RtOp::ChanTryPut
-            }
-            (Some(Shape::Channel(_)), "close") => RtOp::ChanClose,
             (Some(Shape::Socket), "accept") => RtOp::NetAccept,
             (Some(Shape::Socket), "address") => RtOp::NetAddress,
             (Some(Shape::Socket), "read") => RtOp::NetRead,
@@ -113,7 +102,6 @@ impl<'a> Lowerer<'a> {
             (Some(Shape::Socket), "join_multicast") => RtOp::NetJoinMulticast,
             (Some(Shape::Socket), "leave_multicast") => RtOp::NetLeaveMulticast,
             (Some(Shape::Bytes), "as_list") => RtOp::BytesAsList,
-            (Some(Shape::Channel(_)), "take") => RtOp::ChanTake,
             (None, "wrapping_add") if is_int => RtOp::WrappingAdd,
             (None, "wrapping_sub") if is_int => RtOp::WrappingSub,
             (None, "wrapping_mul") if is_int => RtOp::WrappingMul,

@@ -117,4 +117,27 @@ mod tests {
         assert!(!changes("String", "replace") && !changes("List", "len"));
         assert!(!changes_some_receiver("len") && !changes_some_receiver("upper"));
     }
+
+    /// The methods of tasks and channels (spec 9.1, 9.4, 9.6) are the
+    /// catalog's, each with its op: the checker, lowering and the
+    /// interpreter have no other list of them.
+    #[test]
+    fn tasks_and_channels_are_in_the_catalog() {
+        let want = [
+            ("Task", "wait", RtOp::TaskWait),
+            ("Task", "cancel", RtOp::TaskCancel),
+            ("Sender", "put", RtOp::ChanPut),
+            ("Sender", "try_put", RtOp::ChanTryPut),
+            ("Sender", "close", RtOp::ChanClose),
+            ("Receiver", "take", RtOp::ChanTake),
+        ];
+        for (recv, name, o) in want {
+            assert_eq!(op(recv, name), Some(o), "{recv}.{name}");
+        }
+        let family = |r: &str| BUILTINS.iter().filter(|b| b.recv == r).count();
+        assert_eq!(family("Task") + family("Sender") + family("Receiver"), want.len());
+        // `wait` can fail with the task's error.
+        let wait = builtin("Task", "wait").expect("in the catalog");
+        assert!(matches!(wait.ret, Tpl::Fails(Tpl::Arg(0), Tpl::Named("Error", []))));
+    }
 }

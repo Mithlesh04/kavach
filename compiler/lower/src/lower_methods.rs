@@ -9,7 +9,6 @@
 use crate::lower::{Lowered, Lowerer, Owner};
 use crate::lower_lambda::LIST_LOOPS;
 use kavach_ast::{self as ast, ExprKind};
-use kavach_checker::Ty;
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
 use kavach_resolver::DefKind;
@@ -160,24 +159,6 @@ impl<'a> Lowerer<'a> {
                 .copied()
         {
             return self.generic_method_call(*def, f, Some(receiver), args, ty, line, call);
-        }
-        // `task.wait()` (spec 9.1): it can fail, with the task's error.
-        // `task.cancel()` (9.6): it stops at once.
-        let task = matches!(
-            self.c.expr_types.get(&(base.span.start, base.span.end)),
-            Some(Ty::Builtin("Task", _))
-        );
-        if task && (name.name == "wait" || name.name == "cancel") {
-            let op = if name.name == "wait" {
-                RtOp::TaskWait
-            } else {
-                RtOp::TaskCancel
-            };
-            return Ok(ir::Expr {
-                kind: K::Rt(op, vec![receiver]),
-                ty,
-                line,
-            });
         }
         if let Some((op, operands)) =
             self.json_method(owner.as_ref(), &name.name, &receiver, args)?

@@ -7,9 +7,10 @@
 //! catalog doesn't spell out. `pad_left` and `pad_right` fill with a
 //! space when `fill:` isn't given; a `Char`'s kind check passes which
 //! check; `s.contains(c)` with a `Char` passes its text; a set's `add`
-//! passes nothing as the value; a list's `push` gives its item the
-//! list's own shape; a float's `near` passes `Float`s and which
-//! tolerance; a `Decimal`'s `round_even` says so.
+//! passes nothing as the value; a list's `push` and a channel's `put`
+//! and `try_put` give their item the shape the list or channel holds; a
+//! float's `near` passes `Float`s and which tolerance; a `Decimal`'s
+//! `round_even` says so.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_kir::RtOp;
@@ -38,6 +39,12 @@ impl Lowerer<'_> {
             (Some(Shape::Shared(_)), _) => {
                 return kavach_kir::catalog::op("Shared", name)
                     .or_else(|| kavach_kir::catalog::op("Weak", name));
+            }
+            (Some(Shape::Task(_)), _) => "Task",
+            // Both ends of a channel have its shape (spec 9.4).
+            (Some(Shape::Channel(_)), _) => {
+                return kavach_kir::catalog::op("Sender", name)
+                    .or_else(|| kavach_kir::catalog::op("Receiver", name));
             }
             _ => return None,
         };
@@ -89,9 +96,11 @@ impl Lowerer<'_> {
                 let even = name == "round_even";
                 values.push(self.at(K::Int(i128::from(even)), Type::I64, line));
             }
-            // An item as the list holds it.
-            RtOp::ListPush => {
-                if let Some(Shape::List(item)) = self.shapes.shape(values[0].ty).cloned() {
+            // An item as the list, or the channel, holds it.
+            RtOp::ListPush | RtOp::ChanPut | RtOp::ChanTryPut => {
+                if let Some(Shape::List(item) | Shape::Channel(item)) =
+                    self.shapes.shape(values[0].ty).cloned()
+                {
                     let v = values.pop().expect("an item");
                     values.push(self.coerce(v, item)?);
                 }

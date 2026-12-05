@@ -113,7 +113,6 @@ impl Checker<'_> {
 
     fn core_method(&mut self, recv: &Ty, name: &str) -> Option<MethodSig> {
         let int = Ty::Prim(Prim::Int);
-        let boolean = Ty::Prim(Prim::Bool);
         let string = Ty::Prim(Prim::String);
         let sig = |params: Vec<Ty>, ret: Ty| {
             Some(MethodSig {
@@ -170,25 +169,6 @@ impl Checker<'_> {
                     _ => None,
                 }
             }
-            Ty::Builtin("Sender", args) => match name {
-                "put" => sig(vec![args.first().cloned().unwrap_or(Ty::Error)], Ty::Unit),
-                // Never waits: whether there was room (spec 9.4).
-                "try_put" => sig(vec![args.first().cloned().unwrap_or(Ty::Error)], boolean),
-                "close" => sig(vec![], Ty::Unit),
-                _ => None,
-            },
-            Ty::Builtin("Receiver", args) => match name {
-                // `Taken<T>` (spec 9.4, decision 0097).
-                "take" => {
-                    let item = args.first().cloned().unwrap_or(Ty::Error);
-                    let taken = match self.res.std_type("Taken") {
-                        Some(def) => Ty::Adt(def, vec![item]),
-                        None => Ty::Error,
-                    };
-                    sig(vec![], taken)
-                }
-                _ => None,
-            },
             // `std.net` (spec 14.10).
             Ty::Builtin("Listener", _) => {
                 let fails = |t: Ty| Ty::Result(Box::new(t), Box::new(self.builtin_ty("NetError")));
@@ -263,18 +243,6 @@ impl Checker<'_> {
                     _ => None,
                 }
             }
-            Ty::Builtin("Task", args) => match name {
-                // Stops the task at once (spec 9.6, decision 0075).
-                "cancel" => sig(vec![], Ty::Unit),
-                "wait" => sig(
-                    vec![],
-                    Ty::Result(
-                        Box::new(args.first().cloned().unwrap_or(Ty::Error)),
-                        Box::new(self.error_ty()),
-                    ),
-                ),
-                _ => None,
-            },
             _ => None,
         }
     }

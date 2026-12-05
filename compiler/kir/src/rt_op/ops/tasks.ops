@@ -6,6 +6,7 @@
 /// or error, handed over when it ends.
 TaskSpawn,
 TaskWait,
+    Task<T>.wait() -> T ! Error
 TaskMark,
 TaskJoin,
 TaskDone,
@@ -15,6 +16,7 @@ TaskCancelling,
 /// `task.cancel()` (spec 9.6): the task stops at once, even while it
 /// only computes.
 TaskCancel,
+    Task<T>.cancel()
 /// A point where a task cancelled with `cancel()` stops: a function's
 /// start, a loop round's (`stop_points.rs`). For such a task it sets
 /// the cancelling flag, as a cancelled wait does.
@@ -32,8 +34,11 @@ ChanPutFor,
 /// `close`, and `take` (a `Taken<T>`, decision 0097).
 ChanNew,
 ChanPut,
+    Sender<T>.put(T)
 ChanClose,
+    Sender<T>.close()
 ChanTake,
+    Receiver<T>.take() -> Taken<T>
 /// `for v in receive` over values held by value (spec 9.4): the next
 /// value itself, with no optional made for it; `ChanEnded` then says
 /// whether there was none, as the channel was closed and empty.
@@ -45,3 +50,4 @@ TaskParallel,
 /// `send.try_put(v)` (spec 9.4): puts `v` only when there is room, and
 /// says whether it did; it never waits.
 ChanTryPut,
+    Sender<T>.try_put(T) -> Bool

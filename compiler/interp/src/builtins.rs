@@ -196,7 +196,6 @@ impl<'a> Interp<'a> {
         if let Some(op) = crate::text_methods::catalog_op(&recv, name) {
             return self.catalog_call(op, &recv, name, &args, span);
         }
-        // `task.wait()` (spec 9.1).
         if let Value::Socket(s) = &recv {
             return self.socket_method(s, name, &args, None, span);
         }
@@ -205,30 +204,6 @@ impl<'a> Interp<'a> {
         }
         if let Value::Bytes(b) = &recv {
             return self.bytes_method(b, name, &args, span);
-        }
-        if let (Value::Task(t), "wait") = (&recv, name) {
-            return self.wait_task(t, None, span);
-        }
-        // `task.cancel()` (spec 9.6): it stops at once, even computing.
-        if let (Value::Task(t), "cancel") = (&recv, name) {
-            if let Some(tasks) = &self.tasks {
-                tasks.sched.cancel_now(t.id);
-            }
-            return Ok(Value::Unit);
-        }
-        // Channels (spec 9.4).
-        match (&recv, name) {
-            (Value::Channel(c, None), "put") => {
-                let v = args.into_iter().next().unwrap_or(Value::Unit);
-                return self.channel_put(c, v, None, span);
-            }
-            (Value::Channel(c, None), "try_put") => {
-                let v = args.into_iter().next().unwrap_or(Value::Unit);
-                return Ok(Value::Bool(self.channel_try_put(c, v)));
-            }
-            (Value::Channel(c, None), "close") => return self.channel_close(c),
-            (Value::Channel(c, Some(_)), "take") => return self.channel_take(c, None, span),
-            _ => {}
         }
         if let Some(v) = self.more_method(&recv, name, &args, span)? {
             return Ok(v);

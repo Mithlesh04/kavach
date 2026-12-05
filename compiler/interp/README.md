@@ -111,7 +111,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/std_app.rs` | `std.app` (spec 14.30): folders, crash reports and dialogs; under `kavach test`, fake folders |
 | `src/std_math.rs` | `std.math`'s functions of floats (spec 14.5): a `Float32` worked out as a `Float` and rounded once |
 | `src/std_matrix.rs` | `matrix.product_id`, behind `std.tensor`'s `@` (spec 14.33), through `kavach_runtime_matrix` as native code does |
-| `src/text_methods.rs` | Built-in methods the catalog gives an op (decision 0168), carried out by op: text (spec 14.2, with `runtime/core`'s text methods), a `Char`'s kind checks, dicts, sets, `Shared` and `Weak` |
+| `src/text_methods.rs` | Built-in methods the catalog gives an op (decision 0168), carried out by op: text (spec 14.2, with `runtime/core`'s text methods), a `Char`'s kind checks, dicts, sets, `Shared` and `Weak`, tasks' `wait` and `cancel`, and channels' `put`, `try_put`, `close` and `take` |
 | [src/testing/](src/testing/README.md) | Generated tests: values, shrinking, found cases, fix suggestions (spec 11) |
 | `src/tests.rs` | Tests of whole programs run by the interpreter: speed traps, and what `kavach test` finds |
 
