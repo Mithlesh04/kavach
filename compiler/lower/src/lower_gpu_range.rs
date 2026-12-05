@@ -27,7 +27,7 @@ impl<'a> Lowerer<'a> {
         if self.gpu_range(base)?.is_none() {
             return Ok(None);
         }
-        let closure = self.expr(f)?;
+        let closure = self.gpu_closure(f)?;
         let source = self.gpu_source(base)?;
         if !matches!(closure.kind, K::Closure { .. }) {
             // A function value: the CPU maps the range's list.

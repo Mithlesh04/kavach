@@ -10,6 +10,7 @@
 //! which the runtime reads as "use the CPU".
 
 use crate::lower::{Lowered, Lowerer};
+use crate::lower_tasks::fields;
 use kavach_ast as ast;
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
@@ -46,7 +47,7 @@ impl<'a> Lowerer<'a> {
         span: ast::Span,
     ) -> Lowered<ir::Expr> {
         let line = self.line(span);
-        let closure = self.expr(f)?;
+        let closure = self.gpu_closure(f)?;
         if !matches!(closure.kind, K::Closure { .. }) {
             return self.list_loop(method, list, f, ty, span);
         }
@@ -57,6 +58,43 @@ impl<'a> Lowerer<'a> {
             cpu: self.local_expr(held, line),
         };
         self.gpu_or_cpu(op, method, source, closure, f, ty, span)
+    }
+
+    /// Lambda `f` of a GPU op as a closure (spec 15.2). Each captured
+    /// record it reads only through fields gives it those fields instead
+    /// (`lower_tasks/fields.rs`), so the kernel gets them as captured
+    /// numbers: `q => step(q, peer.x)` captures `peer.x`, not `peer`.
+    pub(crate) fn gpu_closure(&mut self, f: &'a ast::Expr) -> Lowered<ir::Expr> {
+        let mut closure = self.expr(f)?;
+        let line = closure.line;
+        let K::Closure { func, env, captures } = &mut closure.kind else {
+            return Ok(closure);
+        };
+        let (func, n) = (*func, captures.len());
+        let Some(body) = self.ready.get_mut(&func) else {
+            return Ok(closure);
+        };
+        let Some(slots) = fields::narrow(body, n, n, &self.shapes.list) else {
+            return Ok(closure);
+        };
+        let old = std::mem::take(captures);
+        let mut held = Vec::new();
+        for s in slots {
+            let (value, ty) = match s {
+                fields::Slot::Whole(i) => (old[i].clone(), old[i].ty),
+                fields::Slot::Field(i, k, t) => {
+                    let read = K::GetField(Box::new(old[i].clone()), k);
+                    (ir::Expr { kind: read, ty: t, line }, t)
+                }
+            };
+            captures.push(value);
+            held.push(ty);
+        }
+        *env = self.shapes_intern(Shape::Closure(held));
+        if let Some(body) = self.ready.get_mut(&func) {
+            fields::retype_env(body, *env);
+        }
+        Ok(closure)
     }
 
     /// The GPU's try at `op` on `source` with `closure` (lowered from
@@ -125,7 +163,7 @@ impl<'a> Lowerer<'a> {
         let held = self.new_local(list.ty);
         let (op, closure, value_ty) = match (name, f) {
             ("sum", Some(f)) => {
-                let closure = self.expr(f)?;
+                let closure = self.gpu_closure(f)?;
                 if !matches!(closure.kind, K::Closure { .. }) {
                     return self.list_loop("sum", list, f, ty, span);
                 }
@@ -231,7 +269,7 @@ impl<'a> Lowerer<'a> {
     ) -> Lowered<ir::Expr> {
         let line = self.line(span);
         let at = |kind, ty| ir::Expr { kind, ty, line };
-        let (first, second) = (self.expr(f)?, self.expr(g)?);
+        let (first, second) = (self.gpu_closure(f)?, self.gpu_closure(g)?);
         if !matches!(first.kind, K::Closure { .. }) || !matches!(second.kind, K::Closure { .. }) {
             let middle = self.expr(middle)?;
             return self.gpu_map(middle, g, ty, span);

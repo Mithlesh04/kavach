@@ -51,7 +51,7 @@ A `gpu fn` is also an ordinary function: it can be called anywhere, and runs on 
 
 `list.map(f)` runs on the GPU when:
 
-1. `f` is a `gpu fn` taking one value, or a lambda made only of calls to `gpu fn`s, its parameter or the parameter's fields, numbers, and captured values of the four types above (`p => glow(p, gain)`, `p => step(p.x, p.v)`);
+1. `f` is a `gpu fn` taking one value, or a lambda made only of calls to `gpu fn`s, its parameter or the parameter's fields, numbers, and captured values of the four types above or fields of those types of a captured record (`p => glow(p, gain)`, `p => step(p.x, p.v)`, `q => step(q, peer.x)`);
 2. the list's items are one of those types, or tuples or records of 1 to 8 fields of those types. So two lists of numbers can run together through `collections.zip` (14.9):
 
 ```kavach
@@ -68,7 +68,7 @@ const sums = collections.zip(xs, ys).map(t => add(t.0, t.1))
 
 Otherwise the same `map` runs on the CPU. The code is the same either way, and so are the results.
 
-A lambda that would fit but reads a field of a captured record (`q => step(q, peer.x)`) runs on the CPU too, and the compiler warns, naming the field: copy it into a `const` first (`const px = peer.x`, then `q => step(q, px)`).
+A field of a captured record is captured as a number of its own, as if copied into a `const` first, so the GPU gets only the fields the lambda reads. A lambda that uses the whole record (`q => near(q, peer)`) runs on the CPU, as does one reading a field of a captured tuple (`t.0`): copy that into a `const` first.
 
 The code the GPU runs and the code the CPU runs give the same results:
 

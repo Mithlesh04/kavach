@@ -55,6 +55,47 @@ fn a_range_maps_with_no_items_sent() {
     assert!(kept.items.is_none());
 }
 
+/// A kernel's bindings and first lines, as `compiler/backend/wgsl`
+/// writes them, up to which item result `i` comes from.
+const HEAD: &str = "
+@group(0) @binding(0) var<storage, read> items: array<u32>;
+@group(0) @binding(1) var<storage, read_write> out: array<u32>;
+@group(0) @binding(2) var<storage, read> info: array<u32>;
+@group(0) @binding(3) var<storage, read_write> stop: array<atomic<u32>, 5>;
+@compute @workgroup_size(256)
+fn main(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) groups: vec3<u32>) {
+    let i = id.x + id.y * groups.x * 256u;
+    if (i >= info[0]) { return; }
+";
+
+/// Results two words wide of a list in GPU memory, in passes of 300
+/// items (spec 15.2): each pass reads its own items where they are, on
+/// a real GPU (skipped where there is none).
+#[test]
+fn wide_results_of_a_list_in_gpu_memory_come_in_passes() {
+    if !available() {
+        eprintln!("no GPU: skipped");
+        return;
+    }
+    let n = 1000usize;
+    let items: Vec<u8> = (0..n as u32).flat_map(u32::to_le_bytes).collect();
+    let mut out = vec![0u8; items.len()];
+    let same = format!("{HEAD}    out[i] = items[i];\n}}\n");
+    let kept = map(&same, Items::Bytes(&items), &[], &mut out, true, false).unwrap();
+    let list = kept.results.expect("one dispatch");
+    // `xs.map(x => (x, x + 7))`, as the compiler writes it.
+    let pair = format!(
+        "// out 2\n{HEAD}{}    out[i * 2u] = items[k];\n    out[i * 2u + 1u] = items[k] + info[1];\n}}\n",
+        slice::ITEM_AT
+    );
+    let mut out = vec![0u8; 8 * n];
+    let gpu = devices::compute_gpu().expect("a GPU");
+    map::resident_passes(gpu, &pair, &list, &[7], &mut out, 300).unwrap();
+    let word = |j: usize| u32::from_le_bytes(out[4 * j..4 * j + 4].try_into().unwrap());
+    let wrong = (0..n).find(|&i| word(2 * i) != i as u32 || word(2 * i + 1) != i as u32 + 7);
+    assert_eq!(wrong, None);
+}
+
 #[test]
 fn a_kernel_runs_and_stops_like_the_cpu() {
     if !available() {

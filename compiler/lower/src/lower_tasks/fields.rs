@@ -8,6 +8,8 @@
 //! S10). When the task's code reads a captured record only through its
 //! fields, and never changes it, the task gets those fields instead: the
 //! same values, as a captured variable is a copy made at the spawn.
+//! A GPU `map`'s lambda is narrowed the same way (`lower_gpu.rs`, spec
+//! 15.2), so the kernel gets the fields as captured numbers.
 
 use kavach_kir::ir::{Expr, ExprKind as K, Function, Local, Shape, Stmt, Type};
 use kavach_kir::walk::{any_in_block, exprs_mut, locals_mut};

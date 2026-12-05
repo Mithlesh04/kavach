@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 /// The line of a `map`'s kernel saying which item result `i` comes from
 /// (`ITEM_AT` of `compiler/backend/wgsl`).
-const ITEM_AT: &str = "    let k = i;\n";
+pub(crate) const ITEM_AT: &str = "    let k = i;\n";
 
 /// `map` with kernel `wgsl` of the slice of `items` from item `start`,
 /// every `step`th, each item `width` words, read where the items are:

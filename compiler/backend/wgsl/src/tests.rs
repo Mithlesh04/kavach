@@ -117,6 +117,22 @@ fn main() {
     assert!(!out.contains("items["), "{out}");
 }
 
+/// A lambda reading `peer.x` of a captured record captures that field as
+/// a number of its own, so the `map` has a kernel (spec 15.2); a field
+/// that is a record leaves it to the CPU.
+#[test]
+fn a_captured_records_field_is_a_captured_number() {
+    let src = |call: &str| {
+        format!(
+            "type Pos {{\n    x: Float32\n}}\n\ntype Peer {{\n    x: Float32\n    pos: Pos\n    seen: Int\n}}\n\ngpu fn step(q: Float32, by: Float32) -> Float32 {{\n    q + by\n}}\n\ngpu fn near(q: Float32, p: Pos) -> Float32 {{\n    q - p.x\n}}\n\nfn main() {{\n    const peer = Peer(x: 2.0, pos: Pos(x: 1.0), seen: 1)\n    const qs: [Float32] = [1.0, 2.0]\n    print(qs.map(q => {call}))\n}}\n"
+        )
+    };
+    let text = kernel_of(&src("step(q, peer.x)"));
+    assert!(text.contains("var<private> cap1: f32;"), "{text}");
+    assert!(!text.contains("cap2"), "{text}");
+    assert_eq!(kernel_of(&src("near(q, peer.pos)")), "");
+}
+
 /// A record of four 32-bit fields comes in and goes out as one `vec4`,
 /// which the GPU reads and writes faster than four words apart.
 #[test]

@@ -7,6 +7,7 @@
 //! memory, and moving items to another device through main memory. Work
 //! on a device that is lost meanwhile moves on to the next.
 
+use crate::slice::ITEM_AT;
 use crate::{Gpu, ITEMS};
 use crate::{GpuError, Items, Kept, Resident, devices, split};
 use std::ops::Range;
@@ -178,6 +179,15 @@ fn map_on(
     let words = out.len() / 4;
     let n = words / out_width;
     let bytes = match items {
+        // Results wider than the items, too many for one pass (spec
+        // 15.2): in passes, each reading its items where they are.
+        Items::Resident(r) if words > gpu.max_items && wgsl.contains(ITEM_AT) => {
+            resident_passes(gpu, wgsl, r, captures, out, gpu.max_items / out_width)?;
+            return Ok(Kept {
+                items: None,
+                results: None,
+            });
+        }
         Items::Resident(r) => {
             // Each item's fields are all read before its results are
             // written, at the same words.
@@ -244,6 +254,30 @@ fn map_on(
         items: resident(input, n * width),
         results: resident(Arc::new(results), words),
     })
+}
+
+/// `map` with kernel `wgsl` of `items` in GPU memory, `chunk` items a
+/// pass: each pass reads its items where they are, as a slice's `map`
+/// does (`slice.rs`), and its results come back into `out`.
+pub(crate) fn resident_passes(
+    gpu: &'static Gpu,
+    wgsl: &str,
+    items: &Resident,
+    captures: &[u32],
+    out: &mut [u8],
+    chunk: usize,
+) -> Result<(), GpuError> {
+    let (width, chunk, c) = (out_width(wgsl), chunk.max(1), captures.len());
+    let at = format!("    let k = info[{}u] + i * info[{}u];\n", c + 1, c + 2);
+    let pipeline = gpu.pipeline(&wgsl.replacen(ITEM_AT, &at, 1), false);
+    for (p, out) in out.chunks_mut(4 * width * chunk).enumerate() {
+        let words = out.len() / 4;
+        let mut info = captures.to_vec();
+        info.extend([(p * chunk) as u32, 1]);
+        let out = Some(out);
+        gpu.run(&pipeline, &items.buffer, words / width, words, &info, out, None, None)?;
+    }
+    Ok(())
 }
 
 /// The bytes of one item, and of its result.

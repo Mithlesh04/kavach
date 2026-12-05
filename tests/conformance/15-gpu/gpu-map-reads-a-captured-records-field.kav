@@ -1,4 +1,4 @@
-// Rule: A GPU `map` whose lambda reads a field of a captured record runs on the CPU, and the compiler warns, naming the field; the results are the same.
+// Rule: A GPU `map` whose lambda reads a field of a captured record captures that field as a number of its own, with no warning; the results are the same as with the field copied into a `const` first.
 // Spec: 15.2
 // expect warning
 // expect output: [3.0, 4.0]
@@ -16,7 +16,7 @@ gpu fn step(q: Float32, by: Float32) -> Float32 {
 fn main() {
     const peer = Peer(x: 2.0, seen: 1)
     const qs: [Float32] = [1.0, 2.0]
-    print(qs.map(q => step(q, peer.x)))   // warning: reads `peer.x`, a field of a captured record
+    print(qs.map(q => step(q, peer.x)))   // captures `peer.x`, not `peer`
     const px = peer.x
     print(qs.map(q => step(q, px)))
 }

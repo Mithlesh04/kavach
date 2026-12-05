@@ -389,7 +389,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
     let gpu_maps = checker
         .gpu_candidates
         .iter()
-        .filter(|(span, item, captures, kind)| {
+        .filter(|(span, item, captures, fields, kind)| {
             let item = checker.defaulted(item);
             let fits = match kind {
                 gpu::GpuCall::Map => gpu::gpu_item(&checker, &item),
@@ -402,7 +402,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
             fits && captures.iter().all(|d| {
                 let t = checker.locals.get(d).map(|t| checker.defaulted(t));
                 t.is_some_and(|t| gpu::gpu_type(&t))
-            })
+            }) && fields.iter().all(|f| expr_types.get(f).is_some_and(gpu::gpu_type))
         })
         .map(|(span, ..)| *span)
         .collect();

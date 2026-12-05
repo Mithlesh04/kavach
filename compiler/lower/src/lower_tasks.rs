@@ -25,7 +25,7 @@ use kavach_kir::walk::any_in_block;
 mod args;
 mod body;
 mod channels;
-mod fields;
+pub(crate) mod fields;
 mod parallel_map;
 
 fn at(kind: K, ty: Type, line: u32) -> ir::Expr {

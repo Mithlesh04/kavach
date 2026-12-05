@@ -115,7 +115,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_closure.rs` | Function values: closures, named functions as values, calls through them |
 | `src/lower_process.rs` | `spawn process f(args)` (spec 9.8): a task whose thunk runs the call in a child, and in the child an entry per call, run instead of the program |
 | `src/lower_tasks.rs` | `spawn` as a task body, a thunk and a closure; functions that spawn wait for their tasks (spec 9), and functions with `uses Fs("folder")` keep file access inside it (spec 8.1); `parallel_map` in `src/lower_tasks/parallel_map.rs`, `for v in receive` in `src/lower_tasks/channels.rs`; the task's function in `src/lower_tasks/body.rs`, a spawned call's field-path arguments read before the task in `src/lower_tasks/args.rs` |
-| `src/lower_tasks/fields.rs` | A task given only the fields of a captured record it reads (spec 9.1), not the whole record |
+| `src/lower_tasks/fields.rs` | A task given only the fields of a captured record it reads (spec 9.1), not the whole record; a GPU `map`'s lambda too, so the fields go to the GPU as numbers (spec 15.2) |
 | `src/lower_threads.rs` | `on threads(n) for …` (spec 4.9): each round a `spawn thread` task, at most `n` at once, its slot writes and sums applied in round order |
 | `src/lower_round.rs` | The task one round of an `on threads` loop runs, and what the loop does with it when it is waited for |
 | `src/lower_selected.rs` | `std.crypto` and a WebSocket's handshake: one op per family, the function chosen by its number |
