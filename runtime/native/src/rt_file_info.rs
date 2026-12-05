@@ -38,6 +38,11 @@ crate::rt_data::entry!(kv_rt_file_info, |op, a, b, c, code, line| {
     if two_paths && !crate::rt_scopes::allowed(&to) {
         return crate::rt_files::denied(&to);
     }
+    // Under `kavach test`'s `Fs` fake, the disk in memory, with no need
+    // of the pool (spec 11.2).
+    if let Some(v) = crate::rt_fake_fs::file_info_op(op, &path, &to, code) {
+        return v;
+    }
     // The call runs on the runtime's pool while other tasks take their
     // turns (spec 9.7).
     use crate::rt_waits::off_worker as off;

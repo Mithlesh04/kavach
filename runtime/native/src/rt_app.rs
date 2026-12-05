@@ -38,6 +38,20 @@ fn take(p: i64) -> String {
 // `AppDir`: `a` the kind, `b` the name (owned). `AppCrashReports`: `a`
 // the folder (owned).
 crate::rt_data::entry!(kv_rt_app, |op, a, b, _c, code, _line| {
+    // Under `kavach test`'s `Fs` fake (spec 11.2), as in the interpreter:
+    // no real folder is made, and no report would be written.
+    if crate::rt_fake_fs::disk().is_some() {
+        return match op {
+            RtOp::AppDir => {
+                let kind = ["data", "config", "cache"][a.clamp(0, 2) as usize];
+                new_str(format!("/fake/{kind}/{}", take(b)), type_of(code))
+            }
+            _ => {
+                release(a);
+                0
+            }
+        };
+    }
     match op {
         RtOp::AppDir => {
             let kind = [Kind::Data, Kind::Config, Kind::Cache][a.clamp(0, 2) as usize];

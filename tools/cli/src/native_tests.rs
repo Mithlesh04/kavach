@@ -5,7 +5,7 @@
 //! `kavach test` for tests that reach C (spec 11.2): they are built as
 //! one native program, as `kavach build` builds, and each runs in a
 //! process of its own, so a panic or a crash inside C stops only that
-//! test. Native code has the `Env` and `Clock` fakes (`with Env = fake`;
+//! test. Native code has the `Env`, `Clock` and `Fs` fakes (`with Env = fake`;
 //! an example's clock is always the fake one) and seeds random numbers
 //! as the interpreter does, so a test that uses another capability but
 //! `Console` isn't run.
@@ -18,7 +18,7 @@ use std::time::{Duration, Instant};
 
 /// The fakes of 11.5 native code has: a test given one with `with`
 /// gets it, named to its process in `KAVACH_TEST_FAKES`.
-const NATIVE_FAKES: [&str; 2] = ["Env", "Clock"];
+const NATIVE_FAKES: [&str; 3] = ["Env", "Clock", "Fs"];
 
 /// What every native test may use: its output is captured, and its
 /// random numbers come from its seed, given in `KAVACH_TEST_SEED`.

@@ -20,6 +20,11 @@ use kavach_runtime_core::files::readers;
 /// their turns (spec 9.7).
 pub(crate) fn reader_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     use crate::rt_waits::off_worker as off;
+    // Under `kavach test`'s `Fs` fake, the disk in memory, with no need
+    // of the pool (spec 11.2).
+    if let Some(v) = crate::rt_fake_fs::reader_op(op, a, b, c, code) {
+        return v;
+    }
     match op {
         RtOp::FsReaderOpen => {
             let path = str_of(a);

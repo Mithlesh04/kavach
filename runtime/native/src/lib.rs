@@ -62,6 +62,7 @@ pub mod rt_errors;
 mod rt_events;
 mod rt_exact;
 mod rt_families;
+mod rt_fake_fs;
 mod rt_file_info;
 mod rt_files;
 mod rt_fine_clock;

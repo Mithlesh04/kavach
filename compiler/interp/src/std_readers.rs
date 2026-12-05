@@ -13,14 +13,6 @@ use crate::value::{Eval, Value};
 use kavach_ast::Span;
 use kavach_checker::Prim;
 use kavach_runtime_core::files::readers;
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::rc::Rc;
-
-thread_local! {
-    /// The paths of readers of the fake file system, by number.
-    static FAKES: RefCell<HashMap<i64, String>> = RefCell::new(HashMap::new());
-}
 
 impl<'a> Interp<'a> {
     /// `fs.reader_open_id`, `reader_read_id`, `reader_size_id` and
@@ -69,7 +61,8 @@ impl<'a> Interp<'a> {
         })
     }
 
-    /// The same on the fake file system of `kavach test`.
+    /// The same on the fake file system of `kavach test`, whose readers
+    /// native code shares (`kavach_runtime_core::fake_fs`).
     fn fake_reader_call(
         &mut self,
         name: &str,
@@ -78,33 +71,25 @@ impl<'a> Interp<'a> {
         n: i64,
         args: &[Value<'a>],
     ) -> Eval<'a> {
-        if name == "reader_close_id" {
-            FAKES.with(|f| f.borrow_mut().remove(&id));
+        let Some(world) = self.fake.clone() else {
             return Ok(Value::Unit);
-        }
+        };
+        let mut w = world.borrow_mut();
+        let disk = &mut w.disk;
         let path = match (name, args.first()) {
             ("reader_open_id", Some(Value::Str(s))) => s.to_string(),
-            _ => FAKES.with(|f| f.borrow().get(&id).cloned().unwrap_or_default()),
+            _ => disk.reader_path(id),
         };
-        // The file as it is now: missing, a folder or its bytes.
-        let at_path = self.str_value(&path);
-        let data = match self.fake_fs("read_bytes", &[at_path])? {
-            Value::Bytes(b) => b,
-            _ => Rc::new(Vec::new()),
+        let int = |n: i64| Value::Int(i128::from(n), Prim::Int);
+        let done = match name {
+            "reader_open_id" => disk.reader_open(&path).map(int),
+            "reader_read_id" => disk.reader_read(id, at, n).map(|d| Value::Bytes(d.into())),
+            "reader_size_id" => disk.reader_size(id).map(int),
+            _ => {
+                disk.reader_close(id);
+                Ok(Value::Unit)
+            }
         };
-        Ok(match name {
-            "reader_open_id" => {
-                // Below 0, apart from real readers' numbers.
-                static NEXT: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(-1);
-                let n = NEXT.fetch_sub(1, std::sync::atomic::Ordering::Relaxed);
-                FAKES.with(|f| f.borrow_mut().insert(n, path));
-                Value::Int(i128::from(n), Prim::Int)
-            }
-            "reader_read_id" => {
-                let (start, end) = readers::span(data.len() as u64, at, n);
-                Value::Bytes(data[start as usize..end as usize].to_vec().into())
-            }
-            _ => Value::Int(data.len() as i128, Prim::Int),
-        })
+        done.map_err(|e| self.fs_error(&path, e))
     }
 }

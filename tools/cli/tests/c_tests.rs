@@ -102,8 +102,8 @@ fn tests_that_reach_c_run_in_native_code() {
         "measuring",
         "✓ test \"C agrees with Kavach\"",
         "✗ test \"a panic stops only its own test\"",
-        "  not run: test \"the disk is faked\": needs the Fs fake, which native code doesn't have yet",
-        "4 passed, 2 failed, 1 not run",
+        "✓ test \"the disk is faked\"",
+        "5 passed, 2 failed",
     ];
     let got: Vec<&str> = out.lines().collect();
     let mut at = 0;
@@ -385,4 +385,116 @@ test \"dice\" {{
     assert!(out.contains("1 passed, 0 failed\n"), "{out}");
     let (interpreted, out) = seeded("randominterp", "");
     assert_eq!(native, interpreted, "{out}");
+}
+
+/// A native test given `with Fs = fake` works on the interpreter's disk in
+/// memory: every kind of file call gives what the interpreter gives, and
+/// no real file is made; a test that would reach the real disk isn't run.
+#[test]
+fn native_tests_get_the_fs_fake() {
+    let program = "use std.app
+use std.fs
+
+extern c \"c\" {
+    fn llabs(n: Int) -> Int
+}
+
+fn magnitude(n: Int) -> Int {
+    unsafe { llabs(n) }
+}
+
+fn tour() ! FsError uses Fs {
+    print(`files there {fs.exists(\"logs\")}`)
+    try fs.create_dir(\"logs/old\")
+    try fs.write_text(\"logs/a.txt\", `one\ntwo`)
+    try fs.append_text(\"logs/a.txt\", `\nthree`)
+    try fs.write_bytes(\"logs/b.bin\", Bytes([1, 2, 3, 4, 5]))
+    const text = try fs.read_text(\"logs/a.txt\")
+    const part = try fs.map(\"logs/a.txt\", at: 4, len: 3)
+    print(`files read {text.len()} {(try fs.read_bytes(\"logs/b.bin\")).len()} {part.text()}`)
+    for line in try fs.lines(\"logs/a.txt\") {
+        print(`files line {line}`)
+    }
+    for piece in try fs.chunks(\"logs/b.bin\", 3) {
+        print(`files piece {piece.len()}`)
+    }
+    try fs.copy(\"logs/a.txt\", \"logs/c.txt\")
+    try fs.rename(\"logs/c.txt\", \"logs/d.txt\")
+    try fs.copy_all(\"logs/old\", \"logs/new\")
+    const w = try fs.create_writer(\"logs/e.txt\")
+    try w.write_text(\"written\")
+    print(`files finished {try w.finish()}`)
+    const r = try fs.open(\"logs/e.txt\")
+    print(`files read_at {(try r.read_at(2, 3)).text()} of {try r.size()}`)
+    print(`files size {(try fs.info(\"logs/d.txt\")).size}`)
+    try fs.set_read_only(\"logs/d.txt\", true)
+    try fs.remove_all(\"logs/new\")
+    try fs.remove(\"logs/b.bin\")
+    print(`files list {try fs.list(\"logs\")}`)
+    print(`files watched {(try fs.watch(\"logs\")).poll().len()}`)
+    const folder = app.data_dir(\"Shop\") catch _ => \"none\"
+    print(`files app {folder}`)
+    const missing = fs.read_text(\"nowhere.txt\") catch e => `{e}`
+    print(`files missing {missing}`)
+}
+
+test \"native code fakes the disk\" uses Fs with Fs = fake {
+    assert magnitude(-1) == 1
+    try tour()
+}
+
+test \"the interpreter fakes it the same\" uses Fs with Fs = fake {
+    try tour()
+}
+
+test \"the real disk\" uses Fs {
+    assert magnitude(-1) == 1
+    try fs.write_text(\"real.txt\", \"x\")
+}
+";
+    let dir = project("fsfake", &[("main.kav", program)]);
+    // Run in the project's folder, so a real write would show there.
+    let out = kavach()
+        .arg("test")
+        .arg(dir.join("src/main.kav"))
+        .current_dir(&dir)
+        .output()
+        .unwrap();
+    let code = out.status.code();
+    let out = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let printed: Vec<&str> = out.lines().filter(|l| l.starts_with("files ")).collect();
+    // Each line once in each engine, the same.
+    assert_eq!(printed.len(), 28, "{out}");
+    for line in &printed {
+        assert_eq!(printed.iter().filter(|l| *l == line).count(), 2, "{out}");
+    }
+    for line in [
+        "files there false",
+        "files read 13 5 two",
+        "files line three",
+        "files piece 2",
+        "files finished 7",
+        "files read_at itt of 7",
+        "files size 13",
+        "files list [\"a.txt\", \"d.txt\", \"e.txt\", \"old\"]",
+        "files watched 0",
+        "files app /fake/data/Shop",
+        "files missing NotFound(path: \"nowhere.txt\")",
+    ] {
+        assert!(printed.contains(&line), "no {line:?} in:\n{out}");
+    }
+    assert!(
+        out.lines().any(|l| l == "✓ test \"native code fakes the disk\""),
+        "{out}"
+    );
+    let real = "  not run: test \"the real disk\": uses the real Fs, which a native test may not reach: give it `with Fs = fake`";
+    assert!(out.lines().any(|l| l == real), "{out}");
+    assert!(out.contains("2 passed, 0 failed, 1 not run"), "{out}");
+    assert_eq!(code, Some(0), "{out}");
+    assert!(!dir.join("logs").exists() && !dir.join("real.txt").exists());
+    let _ = std::fs::remove_dir_all(&dir);
 }

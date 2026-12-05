@@ -22,11 +22,27 @@ use std::sync::{Arc, Mutex};
 const READ_AHEAD: usize = 1024 * 1024;
 
 pub struct Reader {
-    file: BufReader<std::fs::File>,
+    file: BufReader<Source>,
     path: String,
     chunk: Option<usize>,
     /// The pieces the helper thread reads, once it runs.
     ahead: Option<Receiver<std::io::Result<Words>>>,
+}
+
+/// What a reader reads: a file, or one of the fake disk's in memory
+/// (spec 11.2), which isn't read ahead.
+enum Source {
+    File(std::fs::File),
+    Fake(std::io::Cursor<Vec<u8>>),
+}
+
+impl Read for Source {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        match self {
+            Source::File(f) => f.read(buf),
+            Source::Fake(c) => c.read(buf),
+        }
+    }
 }
 
 /// A big piece of a file: its bytes in whole words, so a list can take the
@@ -135,7 +151,10 @@ impl Reader {
     /// one piece more than the loop has asked for and waits to hand it
     /// over. It ends at the file's end or when the reader is gone.
     fn start_ahead(&mut self, size: usize) -> std::io::Result<()> {
-        let file = self.file.get_ref().try_clone()?;
+        let Source::File(file) = self.file.get_ref() else {
+            return Err(std::io::ErrorKind::Unsupported.into());
+        };
+        let file = file.try_clone()?;
         let (give, take) = sync_channel(0);
         std::thread::spawn(move || {
             loop {
@@ -180,7 +199,12 @@ pub fn open(path: i64, size: Option<i64>, code: i64) -> i64 {
     if !crate::rt_scopes::allowed(&p) {
         return denied(&p);
     }
-    match std::fs::File::open(&p) {
+    // Under `kavach test`'s `Fs` fake, the file as it is now (spec 11.2).
+    let opened = match crate::rt_fake_fs::read(&p) {
+        Some(data) => data.map(|d| Source::Fake(std::io::Cursor::new(d))),
+        None => std::fs::File::open(&p).map(Source::File),
+    };
+    match opened {
         Ok(f) => alloc(
             type_of(code),
             Data::Reader(Arc::new(Mutex::new(Reader {
@@ -239,11 +263,13 @@ pub fn next(r: i64, code: i64, fails: bool, line: i32) -> i64 {
                 }
             }
         }
-        Some(size) if size >= READ_AHEAD => match rd.next_big(size) {
-            Ok(Words(_, 0)) => 0,
-            Ok(Words(words, len)) => crate::rt_bytes::new_words(words, len, item),
-            Err(e) => failed(&rd.path, e),
-        },
+        Some(size) if size >= READ_AHEAD && matches!(rd.file.get_ref(), Source::File(_)) => {
+            match rd.next_big(size) {
+                Ok(Words(_, 0)) => 0,
+                Ok(Words(words, len)) => crate::rt_bytes::new_words(words, len, item),
+                Err(e) => failed(&rd.path, e),
+            }
+        }
         Some(size) => {
             let piece = match read_piece(&mut rd.file, size) {
                 Ok(piece) => piece,

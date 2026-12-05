@@ -10,21 +10,11 @@
 //! there at `finish`.
 
 use crate::interp::Interp;
-use crate::value::{Eval, Flow, Value};
+use crate::value::{Eval, Value};
 use kavach_ast::Span;
 use kavach_checker::Prim;
 use kavach_runtime_core::writers;
-use std::cell::RefCell;
-use std::collections::HashMap;
 use std::rc::Rc;
-
-/// A writer on the fake file system: its path, the bytes so far, and
-/// whether it is finished.
-type FakeWriter = (String, Vec<u8>, bool);
-
-thread_local! {
-    static FAKES: RefCell<HashMap<i64, FakeWriter>> = RefCell::new(HashMap::new());
-}
 
 impl<'a> Interp<'a> {
     /// `fs.writer_open_id`, `writer_write_id`, `writer_finish_id` and
@@ -76,74 +66,34 @@ impl<'a> Interp<'a> {
         })
     }
 
-    /// The same on the fake file system of `kavach test`.
+    /// The same on the fake file system of `kavach test`, whose writers
+    /// native code shares (`kavach_runtime_core::fake_fs`).
     fn fake_writer_call(&mut self, name: &str, id: i64, args: &[Value<'a>]) -> Eval<'a> {
-        let finished = |path: &str, me: &Self| -> Flow<'a> {
-            me.fs_error(path, std::io::Error::other("finished"))
+        let Some(world) = self.fake.clone() else {
+            return Ok(Value::Unit);
         };
-        Ok(match name {
-            "writer_open_id" => {
-                let path = args.first().cloned().unwrap_or(Value::Unit);
-                // Made empty now, as a real one is.
-                self.fake_fs(
-                    "write_bytes",
-                    &[path.clone(), Value::Bytes(Rc::new(Vec::new()))],
-                )?;
-                let text = match path {
-                    Value::Str(s) => s.to_string(),
-                    _ => String::new(),
-                };
-                let n = FAKES.with(|f| {
-                    let mut f = f.borrow_mut();
-                    let n = -(f.len() as i64) - 1;
-                    f.insert(n, (text, Vec::new(), false));
-                    n
-                });
-                Value::Int(i128::from(n), Prim::Int)
-            }
+        let mut w = world.borrow_mut();
+        let disk = &mut w.disk;
+        let path = match (name, args.first()) {
+            ("writer_open_id", Some(Value::Str(s))) => s.to_string(),
+            _ => disk.writer_path(id),
+        };
+        let int = |n: i64| Value::Int(i128::from(n), Prim::Int);
+        let done = match name {
+            "writer_open_id" => disk.writer_open(&path).map(int),
             "writer_write_id" => {
                 let data = match args.get(1) {
                     Some(Value::Bytes(b)) => b.to_vec(),
                     _ => Vec::new(),
                 };
-                let done = FAKES.with(|f| match f.borrow_mut().get_mut(&id) {
-                    Some((_, bytes, false)) => {
-                        bytes.extend(data);
-                        None
-                    }
-                    Some((path, _, true)) => Some(path.clone()),
-                    None => Some(String::new()),
-                });
-                if let Some(path) = done {
-                    return Err(finished(&path, self));
-                }
-                Value::Unit
+                disk.writer_write(id, &data).map(|()| Value::Unit)
             }
-            "writer_finish_id" => {
-                let got = FAKES.with(|f| {
-                    f.borrow_mut().get_mut(&id).map(|(path, bytes, done)| {
-                        let first = !*done;
-                        *done = true;
-                        (path.clone(), bytes.clone(), first)
-                    })
-                });
-                let Some((path, bytes, first)) = got else {
-                    return Err(finished("", self));
-                };
-                if first {
-                    let at = self.str_value(&path);
-                    self.fake_fs("write_bytes", &[at, Value::Bytes(Rc::new(bytes.to_vec()))])?;
-                }
-                Value::Int(bytes.len() as i128, Prim::Int)
-            }
+            "writer_finish_id" => disk.writer_finish(id).map(int),
             _ => {
-                let gone = FAKES.with(|f| f.borrow_mut().remove(&id));
-                if let Some((path, _, false)) = gone {
-                    let at = self.str_value(&path);
-                    let _ = self.fake_fs("remove", &[at]);
-                }
-                Value::Unit
+                disk.writer_close(id);
+                Ok(Value::Unit)
             }
-        })
+        };
+        done.map_err(|e| self.fs_error(&path, e))
     }
 }

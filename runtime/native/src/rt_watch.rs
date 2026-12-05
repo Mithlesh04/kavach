@@ -28,6 +28,11 @@ crate::rt_data::entry!(kv_rt_watch, |op, a, _b, _c, code, _line| {
             if !crate::rt_scopes::allowed(&path) {
                 return crate::rt_files::denied(&path);
             }
+            // The fake file system never changes (spec 11.2, 14.3): its
+            // watcher is -1, which no real one is, so it gives no changes.
+            if crate::rt_fake_fs::disk().is_some() {
+                return -1;
+            }
             watch::watch(&path).unwrap_or_else(|e| crate::rt_std::fail("watch", &path, e))
         }
         // Waiting holds the task's turn, as a window's events do.

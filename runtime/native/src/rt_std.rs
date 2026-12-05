@@ -26,7 +26,7 @@ pub fn set_args(args: Vec<String>) {
 
 /// Whether `kavach test` fakes capability `cap` for this native test
 /// (spec 11.2): it names them in `KAVACH_TEST_FAKES`, split by commas.
-fn faking(cap: &str) -> bool {
+pub(crate) fn faking(cap: &str) -> bool {
     static FAKES: OnceLock<Vec<String>> = OnceLock::new();
     let fakes = FAKES.get_or_init(|| {
         let names = std::env::var("KAVACH_TEST_FAKES").unwrap_or_default();
@@ -104,7 +104,7 @@ fn write_atomically(path: &str, text: impl AsRef<[u8]>) -> std::io::Result<()> {
 }
 
 /// The item type of a list type `code`.
-fn item_of(code: i64) -> Type {
+pub(crate) fn item_of(code: i64) -> Type {
     match shape(type_of(code)) {
         Shape::List(t) | Shape::Optional(t) => *t,
         _ => Type::I64,
@@ -221,6 +221,10 @@ pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
             }
             return crate::rt_files::denied(&path);
         }
+    }
+    // Under `kavach test`'s `Fs` fake, the disk in memory (spec 11.2).
+    if file_op && let Some(v) = crate::rt_fake_fs::std_op(op, a, b, code) {
+        return v;
     }
     // A file call runs on the runtime's pool while other tasks take their
     // turns (spec 9.7); what it gives becomes a value back here.

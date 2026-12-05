@@ -20,6 +20,10 @@ use kavach_runtime_core::writers;
 // `finish` run on the runtime's pool while other tasks take their turns;
 // a write, gathered in memory, keeps the turn (spec 9.7).
 crate::rt_data::entry!(kv_rt_writers, |op, a, b, c, code, line| {
+    // Under `kavach test`'s `Fs` fake, the disk in memory (spec 11.2).
+    if let Some(v) = crate::rt_fake_fs::writer_op(op, a, b) {
+        return v;
+    }
     use crate::rt_waits::off_worker as off;
     match op {
         RtOp::FsReaderOpen | RtOp::FsReaderRead | RtOp::FsReaderSize | RtOp::FsReaderClose => {

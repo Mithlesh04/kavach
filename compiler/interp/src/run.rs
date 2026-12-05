@@ -192,6 +192,7 @@ impl<'a> Interp<'a> {
                         }
                         let mut world = crate::fakes::World::new(1);
                         world.only = Some(fakes.clone());
+                        world.disk.plain = true;
                         world.windows = crate::fake_window::Windows::scripted(Vec::new());
                         for (capability, e) in &events {
                             let events = i.eval(e)?;
