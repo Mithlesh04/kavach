@@ -50,7 +50,8 @@ usage:
   kavach proto file.kav                     print the .proto file for the program's types (spec 14.14)
   kavach svd chip.svd                       print typed register blocks for the chip it describes (spec 6.5)
   kavach check --format json <file.kav>   one compact JSON line per message
-  kavach fix <files or folders>   apply the fixes that have one right answer and add no error (spec 12.7)
+  kavach fix [files or folders]   apply the fixes that have one right answer and add no error (spec 12.7)
+                            to these, or to every file of the project and its workspace members
 
 tools for AI assistants (spec 13), which save reading whole files:
   kavach outline <file.kav>                 declarations without function bodies

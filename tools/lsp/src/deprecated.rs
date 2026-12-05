@@ -89,7 +89,7 @@ pub(crate) fn rewrite(c: &Compiled, base: usize, at: usize) -> Option<Edit> {
 }
 
 /// `text` of `e`, in parentheses unless it is one piece already.
-fn grouped(e: &Expr, text: &str) -> String {
+pub(crate) fn grouped(e: &Expr, text: &str) -> String {
     match e.kind {
         ExprKind::Name(_)
         | ExprKind::Int(_)

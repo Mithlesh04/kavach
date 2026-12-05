@@ -10,6 +10,7 @@ mod bundle;
 mod context;
 mod deps;
 mod env;
+mod fix;
 mod fmt;
 mod help;
 mod keep;
@@ -190,7 +191,7 @@ fn cli() -> ExitCode {
         ["context", name, path] => context::context(name, Some(path), "2000"),
         ["context", name, path, "--budget", budget] => context::context(name, Some(path), budget),
         ["query", "tokens", rest @ ..] => query_tokens(rest),
-        ["fix", rest @ ..] if !rest.is_empty() => fix(rest),
+        ["fix", rest @ ..] => fix::fix(rest),
         ["query", kind, name] => context::query(kind, name, None),
         ["query", kind, name, path] => context::query(kind, name, Some(path)),
         ["mcp"] => match kavach_ai::serve(std::io::stdin().lock(), std::io::stdout()) {
@@ -262,37 +263,6 @@ fn query_tokens(args: &[&str]) -> ExitCode {
     }
     for f in files {
         println!("{}", kavach_lsp::tokens_json_line(&f));
-    }
-    ExitCode::SUCCESS
-}
-
-/// `kavach fix <files or folders>…` (spec 10.4): the fixes that have one
-/// right answer, applied, with a line for each.
-fn fix(args: &[&str]) -> ExitCode {
-    let mut files = Vec::new();
-    for p in args {
-        kav_files(std::path::Path::new(p), &mut files);
-    }
-    let mut any = false;
-    for f in files {
-        match kavach_lsp::fix_file(&f) {
-            Ok((done, left)) => {
-                for title in &done {
-                    println!("{f}: {title}");
-                }
-                for note in &left {
-                    eprintln!("note: {f}: {note}");
-                }
-                any |= !done.is_empty();
-            }
-            Err(e) => {
-                eprintln!("error: {f}: {e}");
-                return ExitCode::from(1);
-            }
-        }
-    }
-    if !any {
-        println!("nothing to fix");
     }
     ExitCode::SUCCESS
 }

@@ -173,6 +173,23 @@ Many small rules matter at scale because they remove arguments between teams:
   `kavach fmt --check` reports files that are not formatted, for CI.
 - **One project layout** (10.3). Anyone can open any package and find their way.
 - **Errors with fixes.** Every compiler error says what to change, and `kavach fix` applies the fix when it is safe: when it has one right answer, and adds no error. Today that is code that never runs taken out (4.7), a call to a deprecated function rewritten (12.6), `=` in a condition made `==` (4.1), `0..=xs.len()` made `0..xs.len()` (4.4), `x % 2 == 1` made `x % 2 != 0` (1.8), a changed `const` made `let`, the `uses` a `pub` function needs added (8.1), and a name in the wrong style renamed with every use (1.5). The editor offers each as a quick fix, and also the fixes that may be wrong, which `kavach fix` leaves: a misspelled name changed to the closest one, and a `let` that hides an outer variable (1.4) made a change to that one.
+- **What is gone, fixed in one command.** When a new Kavach takes something away, its error says what to write instead, and where that has one right answer, `kavach fix` writes it. So code written for an older Kavach moves to a new one with `kavach fix` and no file, which fixes the whole project (10.5). Today that is a method that did a slice's job made the slice (2.19), text in `"""` written in backticks with `\`, `` ` `` and `{` escaped, so it is the same text (1.7), `Int.parse(s)` made `Int(s)` (2.1), `var` made `let`, `term.ask` made `term.prompt` (14.13), and `math.mean(xs)`, `collections.unique(xs)` and `collections.counts(xs)` made list methods (14.2). `std.matrix` and `Matrix` need a person's choice, so `kavach fix` leaves them. Text in `"""` that starts on the line of its quotes and goes on to the next is left too: no template reads the same.
+
+  ```kavach
+  const page = rows.slice(10, 20)      // error: `slice` is gone: write the slice `rows[10:20]`
+  const q = sql"""
+      select id from orders
+      """                              // error: Kavach has no `sql"""`: write the text in backticks
+  ```
+
+  After `kavach fix`:
+
+  ```kavach
+  const page = rows[10:20]
+  const q = sql`
+      select id from orders
+      `
+  ```
 - *Not built yet:* **No warnings in release builds** by default: `kavach build --release` treats warnings as errors unless `[build.release] warnings = "allow"`.
 
 ## Open questions

@@ -6,6 +6,7 @@
 //! can't match, or the `else if` that can't be true, taken out (the code
 //! is found in the compile's syntax tree, so the edit takes exactly it);
 //! a call to a deprecated function rewritten (spec 12.6, `deprecated.rs`);
+//! what is gone from Kavach written the new way (spec 12.7, `gone.rs`);
 //! and a plain `fn` called from a `gpu fn` marked `gpu` (spec 15.1).
 
 use crate::{Document, position};
@@ -49,6 +50,9 @@ pub(crate) fn fix(c: &Compiled, path: &str, text: &str, message: &str, at: usize
     let base = file.start as usize;
     if message.contains("` is deprecated: ") {
         return crate::deprecated::rewrite(c, base, at);
+    }
+    if let Some(e) = crate::gone::fix(c, base, text, message, at) {
+        return Some(e);
     }
     if let Some((title, from, to)) = remove_dead(c, base, text, message, at) {
         return Some(Edit {
