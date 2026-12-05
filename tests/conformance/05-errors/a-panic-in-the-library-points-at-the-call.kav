@@ -4,7 +4,7 @@
 // expect panic: needs [1, 2]'s last size (2) to match [3, 1]'s
 // expect stderr: panic: `@` needs [1, 2]'s last size (2) to match [3, 1]'s next to last (3)
 // expect stderr:   at a-panic-in-the-library-points-at-the-call.kav:12
-// expect stderr:   inside std/tensor/ops.kav:169
+// expect stderr:   inside std/tensor/ops.kav:168
 
 use std.tensor
 

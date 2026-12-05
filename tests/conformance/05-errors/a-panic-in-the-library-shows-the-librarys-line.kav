@@ -3,7 +3,7 @@
 // expect panic: needs [1, 2]'s last size
 // expect stderr: panic: `@` needs [1, 2]'s last size (2) to match [3, 1]'s next to last (3)
 // expect stderr:   at a-panic-in-the-library-shows-the-librarys-line.kav:13
-// expect stderr:   inside std/tensor/ops.kav:169
+// expect stderr:   inside std/tensor/ops.kav:168
 
 use std.tensor
 
