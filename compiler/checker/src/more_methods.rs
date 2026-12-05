@@ -128,7 +128,11 @@ impl Checker<'_> {
                 return Ty::Error;
             }
         };
-        let in_std = || self.res.modules[self.res.module_at(span.start)].name.starts_with("std.");
+        let in_std = || {
+            self.res.modules[self.res.module_at(span.start)]
+                .name
+                .starts_with("std.")
+        };
         let fixed = matches!(&item, Ty::Prim(p) if p.is_int())
             || matches!(item, Ty::Prim(Prim::Float | Prim::Float32))
             || (matches!(self.inf.resolve(&item), Ty::Param(_)) && in_std());

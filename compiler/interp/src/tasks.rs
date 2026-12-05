@@ -338,7 +338,10 @@ impl<'a> Interp<'a> {
             gen_rng: crate::testing::values::Rng::new(0),
             // Under `kavach test`, a `Random` fake of its own, seeded with
             // this task's next bits, as native code seeds it (spec 11.5).
-            random: self.random.as_mut().map(|r| crate::testing::values::Rng::new(r.next())),
+            random: self
+                .random
+                .as_mut()
+                .map(|r| crate::testing::values::Rng::new(r.next())),
             inout_out: Vec::new(),
             round_slots: Vec::new(),
             checked_ctor: None,
