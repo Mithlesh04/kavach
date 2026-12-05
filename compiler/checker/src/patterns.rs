@@ -18,7 +18,8 @@ impl Checker<'_> {
             PatternKind::Wildcard => {}
             PatternKind::Binding(id) => {
                 if let Some(&def) = self.decl.get(&id.span.start) {
-                    self.locals.insert(def, ty.clone());
+                    let ty = self.bound(ty.clone());
+                    self.locals.insert(def, ty);
                 }
             }
             PatternKind::Literal(_) | PatternKind::Range { .. } | PatternKind::None
@@ -405,7 +406,10 @@ impl Checker<'_> {
                 let read = self.frozen_scrutinee(&t, arms, scrutinee.span);
                 for arm in arms {
                     let named = matches!(arm.pattern.kind, PatternKind::Binding(_));
-                    self.bind(&arm.pattern, if named { &t } else { &read });
+                    let deep = !named && self.deep_frozen(&t);
+                    self.with_frozen_parts(deep, |c| {
+                        c.bind(&arm.pattern, if named { &t } else { &read })
+                    });
                     if let Some(g) = &arm.guard {
                         self.check_expect(g, &Ty::Prim(Prim::Bool));
                     }

@@ -311,9 +311,11 @@ impl Checker<'_> {
                 }
                 let ty = declared.unwrap_or_else(|| self.let_type(actual, *mutable));
                 self.warn_unnamed_drop(pattern, &ty);
-                if !self.destructure(pattern, &ty, value) {
-                    self.bind_sure(pattern, &ty);
-                }
+                self.with_frozen_parts(self.deep_frozen(&ty), |c| {
+                    if !c.destructure(pattern, &ty, value) {
+                        c.bind_sure(pattern, &ty);
+                    }
+                });
                 self.flow_pattern(pattern, value);
             }
             StmtKind::Assign { target, op, value } => {
@@ -361,7 +363,8 @@ impl Checker<'_> {
                 self.endless_head = crate::endless::head(iter).filter(|_| place.is_none());
                 let t = self.value(iter, None);
                 let item = self.item_type(&t, iter);
-                self.bind_sure(pattern, &item);
+                let deep = self.deep_frozen(&t);
+                self.with_frozen_parts(deep, |c| c.bind_sure(pattern, &item));
                 self.flow_pattern(pattern, iter);
                 match place {
                     Some(p) => {

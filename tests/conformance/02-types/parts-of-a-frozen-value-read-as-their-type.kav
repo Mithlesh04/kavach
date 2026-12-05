@@ -1,0 +1,29 @@
+// Rule: A part of a frozen value that can't change in place keeps its plain type, a part of a sealed value is frozen without the key, and `unfreeze()` gives a copy of a part that can change.
+// Spec: 2.20
+// expect output: 8
+// expect output: ["tea", "cake"]
+// expect output: ["tea"]
+// expect output: ["reader", "admin"]
+
+type Key {
+    n: Int
+}
+
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    const order = Order(id: 7, lines: ["tea"]).freeze()
+    const id: Int = order.id
+    print(id + 1)
+    let mine = order.lines.unfreeze()
+    mine.push("cake")
+    print(mine)
+    print(order.lines)
+    const sealed = [["reader"]].freeze(key: Key(n: 1))
+    let more = sealed[0].unfreeze()
+    more.push("admin")
+    print(more)
+}

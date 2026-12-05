@@ -1,0 +1,12 @@
+// Rule: A plain `T` doesn't go where a sealed `Frozen<T, K>` is written: only `.freeze(key: k)` makes one.
+// Spec: 2.20
+// expect compile error
+
+type Key {
+    n: Int
+}
+
+fn main() {
+    const s: Frozen<[Int], Key> = [3, 4]    // error: only `.freeze(key: …)` makes a sealed value
+    print(s)
+}

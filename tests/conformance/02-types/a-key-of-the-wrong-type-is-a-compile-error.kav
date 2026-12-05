@@ -6,7 +6,7 @@ type Key {
     n: Int
 }
 
-fn main() {
+fn main() ! Error {
     const s = [1, 2].freeze(key: Key(n: 1))
-    print(s.unfreeze(key: 1))               // error: expected `Key`
+    print(try s.unfreeze(key: 1))             // error: expected `Key`
 }

@@ -14,7 +14,9 @@ Values are already copies (6.1): no other code changes the value a variable hold
 
 ## Reading and changing
 
-Reading a frozen value works as on a `T`: its fields and items, the methods that don't change it, `for`, `print`, text, comparisons and `==`. A part read out is a copy of the part, of its own type (6.1).
+Reading a frozen value works as on a `T`: its fields and items, the methods that don't change it, `for`, `print`, text, comparisons and `==`. A part read out is a copy of the part (6.1), and frozen too when the whole value is (see **Nested values**).
+
+A frozen value prints, turns into text and encodes to JSON as its `T`, with nothing to say it is frozen: `print([1, 2].freeze())` prints `[1, 2]`.
 
 Every change is a compile error that says to call `unfreeze()`: assigning a field or an item, `push` and the other methods that change a value (2.2), `+=` and the other `op=`, and passing it, or a part of it, to an `inout` parameter (3.9).
 
@@ -34,7 +36,14 @@ copy.lines.push("cake")         // fine: `copy` is a plain `Order`
 
 - A `let` holding a frozen value may be given another frozen value of its type: `order = other.freeze()`. What the value holds stays fixed; the variable is still a variable.
 - `f with { x: 1 }` gives a new value that isn't frozen (2.4), as `with` makes a new value.
-- A plain `T` doesn't go where a `Frozen<T>` is written: call `.freeze()`, so the code shows where a value becomes frozen.
+- A plain `T` goes where a `Frozen<T>` is written, as a copy (6.1): `const f: Frozen<[Int]> = xs`, or `xs` given to a parameter `f: Frozen<[Int]>`. Changing `xs` later doesn't change `f`. A sealed `Frozen<T, K>` is made only by `.freeze(key: k)`, as only that gives it its key.
+
+```kavach
+let xs = [1, 2]
+const f: Frozen<[Int]> = xs     // a frozen copy of `xs`
+xs.push(3)
+print(f)                        // [1, 2]
+```
 - Freezing a value that is already frozen, and unfreezing one that isn't, are compile errors.
 
 ## Nested values
@@ -51,6 +60,17 @@ grid.push([1, 1])               // compile error: as above
 ```
 
 A `Frozen<T>` written in a signature is frozen all the way down; one frozen only at its top level fits there too.
+
+A part read out of a value frozen all the way down stays frozen: a field (`order.lines`), a tuple's part, an item or a slice (`xs[0]`, `xs[1:]`), a `for` loop's item, and a name a pattern takes it apart into, in `match`, `const` and `let`. Its type is `Frozen<P>`, so changing it is a compile error, and `unfreeze()` gives a copy of the part that can change. A part that can't change in place anyway (a number, text, a `Bool`, or a union whose variants hold no fields) keeps its plain type. A part of a sealed value is frozen without the key. The parts of a value frozen with `nested: false` are plain, as they may change.
+
+```kavach
+const order = Order(id: 7, lines: ["tea"]).freeze()
+let lines = order.lines         // a Frozen<[String]>
+lines.push("cake")              // compile error: `lines` is frozen
+const id: Int = order.id        // fine: an `Int` can't change in place
+let mine = order.lines.unfreeze()
+mine.push("cake")               // fine: `mine` is a plain `[String]`
+```
 
 ## Passing a frozen value
 
@@ -102,8 +122,8 @@ pub fn open(user: String) -> Frozen<Session, SessionKey> {
     Session(user: user, roles: ["reader"]).freeze(key: key)
 }
 
-pub fn promote(s: Frozen<Session, SessionKey>) -> Frozen<Session, SessionKey> {
-    let changed = s.unfreeze(key: key)
+pub fn promote(s: Frozen<Session, SessionKey>) -> Frozen<Session, SessionKey> ! Error {
+    let changed = try s.unfreeze(key: key)
     changed.roles.push("admin")
     changed.freeze(key: key)
 }
@@ -113,10 +133,10 @@ pub fn promote(s: Frozen<Session, SessionKey>) -> Frozen<Session, SessionKey> {
 // main.kav
 use session
 
-fn main() {
+fn main() ! Error {
     const s = session.open("asha")
     print(s.roles)                       // ["reader"]: other modules read it
-    const t = session.promote(s)
+    const t = try session.promote(s)
     s.unfreeze()                         // compile error: `s` is sealed with a key: only `unfreeze(key: …)` opens it
 }
 ```
@@ -124,7 +144,15 @@ fn main() {
 A wrong key is caught two ways:
 
 - **While compiling, by its type.** The key given to `unfreeze` must be of the type the value was sealed with. When that type is private to its module, only that module can name it, so code anywhere else that calls `unfreeze(key: …)` on the value is a compile error that names the module. A type that is `pub` but has a private field can't be made outside its module either (10.1).
-- **While running, by its value.** A key of the right type that isn't equal (`==`, 1.8) to the one the value was sealed with is a panic that says the key is wrong (5.6). `unfreeze()` without a key on a sealed value, and `unfreeze(key: …)` on a value with no key, are compile errors.
+- **While running, by its value.** A key of the right type that isn't equal (`==`, 1.8) to the one the value was sealed with is an error the program handles (5.1): `unfreeze(key: …)` can fail with an `Error` (5.5) that says the key is wrong, so it is written with `try`, `catch` or `match`. `unfreeze()` without a key on a sealed value, and `unfreeze(key: …)` on a value with no key, are compile errors.
+
+```kavach
+const s = [1, 2].freeze(key: Key(n: 1))
+const xs = s.unfreeze(key: Key(n: 2)) catch e => {
+    print(e)                            // this key isn't the one the value was sealed with, …
+    []
+}
+```
 
 A `match` on a sealed value reads its parts in its arms, or names the whole value in every arm, which keeps it sealed. Both in one `match` is a compile error, as the name would hold the value without its key: name it in every arm, or unfreeze it first.
 
@@ -154,7 +182,4 @@ A value frozen without a key is the plain value while running, and freezing and 
 
 ## Open questions
 
-- **A part read out of a deep-frozen value** is a plain copy today. Should `order.lines` give a `Frozen<[String]>`, as nested objects stay frozen in JavaScript?
-- **Printing and JSON.** A frozen value prints and encodes as its `T`. Should it say it is frozen, as a debugger might?
-- **`T` into `Frozen<T>`.** Should a plain value be frozen where a `Frozen<T>` is written, without `.freeze()`?
-- **A wrong key at run time** panics. Should `unfreeze(key: …)` instead fail with an error a program handles (5.1)?
+- **Items given by methods.** `xs.first()`, `xs.get(i)` and `m.values()` on a value frozen all the way down give plain copies. Should they give frozen parts, as `xs[0]` does?

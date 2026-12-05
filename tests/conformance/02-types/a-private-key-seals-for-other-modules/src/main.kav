@@ -4,11 +4,11 @@
 
 use session
 
-fn main() {
+fn main() ! Error {
     const s = session.open("asha")
     print(s.roles)
-    const t = session.promote(s)
+    const t = try session.promote(s)
     print(t.roles)
-    const opened = t.unfreeze(key: session.leaked())    // error: only module `session` can unfreeze this value: its key's type `SessionKey` is private there
+    const opened = try t.unfreeze(key: session.leaked())    // error: only module `session` can unfreeze this value: its key's type `SessionKey` is private there
     print(opened.user)
 }

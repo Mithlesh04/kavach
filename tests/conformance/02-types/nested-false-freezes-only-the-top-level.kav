@@ -8,7 +8,7 @@ type Bag {
     items: [Int]
 }
 
-fn main() {
+fn main() ! Error {
     let grid = [[0, 0], [0, 0]].freeze(nested: false)
     grid[0][1] = 5
     print(grid)
@@ -18,5 +18,5 @@ fn main() {
     let sealed = [[0], [0]].freeze(nested: false, key: 1)
     sealed[0].push(7)
     sealed[1][0] = 5
-    print(sealed.unfreeze(key: 1))
+    print(try sealed.unfreeze(key: 1))
 }

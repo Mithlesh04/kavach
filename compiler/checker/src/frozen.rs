@@ -24,8 +24,8 @@ pub enum FrozenCall {
     Unfreeze(bool),
 }
 
-/// The panic of `f.unfreeze(key: k)` with a key not equal to the one `f`
-/// was sealed with (spec 2.20).
+/// The error `f.unfreeze(key: k)` fails with, given a key not equal to the
+/// one `f` was sealed with (spec 2.20).
 pub const WRONG_KEY: &str =
     "this key isn't the one the value was sealed with, so `unfreeze` can't open it (spec 2.20)";
 
@@ -69,6 +69,9 @@ pub(crate) struct State {
     /// Sealed values read as their `T`: code generation takes the value
     /// out of its record `Sealed<T, K>` there.
     pub(crate) reads: HashSet<(u32, u32)>,
+    /// Binding the names of a pattern that takes apart a value frozen all
+    /// the way down: they are frozen too (`frozen_parts.rs`).
+    pub(crate) parts: bool,
 }
 
 /// How a value is named in a message: `order`, `order.lines`, or `this value`.
@@ -187,6 +190,9 @@ impl Checker<'_> {
             (Some(want), Some(k)) => {
                 self.check_expect(k, &want);
                 self.check_key_named(&want, e.span);
+                self.frozen.calls.insert(span, FrozenCall::Unfreeze(true));
+                // A wrong key fails with an `Error` (spec 2.20).
+                return Some(Ty::Result(Box::new(inner), Box::new(self.error_ty())));
             }
             (None, None) => {}
         }
@@ -261,6 +267,8 @@ impl Checker<'_> {
                 let inner = (**inner).clone();
                 Some(self.fits_ty(&inner, expected))
             }
+            // A plain `T` goes in as a copy; only `.freeze(key: k)` seals.
+            (a, Ty::Frozen(y, _, None)) if !open(a) => Some(self.fits_ty(a, y)),
             (a, Ty::Frozen(..)) if !open(a) => Some(false),
             _ => None,
         }
@@ -295,10 +303,10 @@ impl Checker<'_> {
                     ),
                 ))
             }
-            (_, Ty::Frozen(..)) => Some((
+            (_, Ty::Frozen(_, _, Some(_))) => Some((
                 Code::TypeMismatch,
                 format!(
-                    "expected `{want}`, found `{got}`: call `.freeze()` on the value to make one (spec 2.20)"
+                    "expected `{want}`, found `{got}`: only `.freeze(key: …)` makes a sealed value (spec 2.20)"
                 ),
             )),
             _ => None,
@@ -330,7 +338,8 @@ impl Checker<'_> {
             chain.push(base);
             at = base;
         }
-        for (i, part) in chain.iter().enumerate() {
+        // The outermost first, so the message names the value frozen.
+        for (i, part) in chain.iter().enumerate().rev() {
             let Some(t) = self.type_at(part.span) else {
                 continue;
             };

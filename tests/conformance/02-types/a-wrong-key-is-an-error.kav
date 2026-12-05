@@ -1,0 +1,19 @@
+// Rule: `unfreeze(key: k)` with a key of the right type that isn't equal to the one the value was sealed with fails with an `Error` the program handles.
+// Spec: 2.20
+// expect output: [1, 2]
+// expect output: this key isn't the one the value was sealed with, so `unfreeze` can't open it (spec 2.20)
+// expect output: []
+
+type Key {
+    n: Int
+}
+
+fn main() ! Error {
+    const s = [1, 2].freeze(key: Key(n: 1))
+    print(try s.unfreeze(key: Key(n: 1)))
+    const opened = s.unfreeze(key: Key(n: 2)) catch e => {
+        print(e)
+        []
+    }
+    print(opened)
+}

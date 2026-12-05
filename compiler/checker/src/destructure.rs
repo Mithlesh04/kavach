@@ -94,6 +94,7 @@ impl Checker<'_> {
                     ty
                 };
                 if let Some(&def) = self.decl.get(&id.span.start) {
+                    let t = self.bound(t);
                     self.locals.insert(def, t);
                     // Taken from a secret field, it is a secret (spec 8.7).
                     if secret {
@@ -153,7 +154,8 @@ impl Checker<'_> {
         if let Some(r) = rest
             && let Some(&def) = self.decl.get(&r.span.start)
         {
-            self.locals.insert(def, Ty::List(Box::new(item)));
+            let rest = self.bound(Ty::List(Box::new(item)));
+            self.locals.insert(def, rest);
         }
     }
 

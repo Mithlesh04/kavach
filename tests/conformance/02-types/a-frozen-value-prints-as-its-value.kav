@@ -1,0 +1,27 @@
+// Rule: A frozen value prints, turns into text and encodes to JSON as its `T`, with nothing to say it is frozen.
+// Spec: 2.20
+// expect output: [1, 2]
+// expect output: seen [1, 2]
+// expect output: [1,2]
+// expect output: Order(id: 7, lines: ["tea"])
+// expect output: [[1, 2]]
+
+use std.json
+
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn show<T>(x: T) {
+    print(x)
+    print(`seen {x}`)
+}
+
+fn main() {
+    const xs = [1, 2].freeze()
+    show(xs)
+    print(json.stringify(xs))
+    print(Order(id: 7, lines: ["tea"]).freeze())
+    print([xs])
+}

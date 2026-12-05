@@ -9,7 +9,7 @@
 //! made, and its key checked.
 
 use crate::interp::Interp;
-use crate::value::{Eval, Field, Value};
+use crate::value::{Eval, Field, Flow, Value};
 use kavach_ast::*;
 use kavach_resolver::DefId;
 use std::rc::Rc;
@@ -44,7 +44,7 @@ impl<'a> Value<'a> {
 impl<'a> Interp<'a> {
     /// The value of `x.freeze(key: k)` or `f.unfreeze(key: k)` when `e` is
     /// one: the sealed value made, or `f`'s value when `k` equals its key,
-    /// else a panic.
+    /// else an error.
     pub(crate) fn sealed_call(
         &mut self,
         e: &'a Expr,
@@ -86,7 +86,8 @@ impl<'a> Interp<'a> {
                     mut fields,
                     ..
                 } if fields.len() == 2 && fields[1].value == key => Ok(fields.swap_remove(0).value),
-                _ => Err(self.panic(kavach_checker::WRONG_KEY, e.span)),
+                // A wrong key fails with an `Error` (spec 2.20).
+                _ => Err(Flow::Fail(Value::BuiltinError(kavach_checker::WRONG_KEY.into()))),
             }
         })())
     }

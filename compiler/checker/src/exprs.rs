@@ -155,15 +155,21 @@ impl Checker<'_> {
                 self.note_type_of(e, callee, args);
                 t
             }
+            // A part of a value frozen all the way down is frozen (2.20).
             ExprKind::Field {
                 base,
                 name,
                 optional,
-            } => self.field(e, base, name, *optional),
+            } => {
+                let t = self.field(e, base, name, *optional);
+                self.part_of(base, t)
+            }
             ExprKind::TupleField { base, index } => {
                 let t = self.value(base, None);
                 match self.inf.resolve(&t) {
-                    Ty::Tuple(ts) if (*index as usize) < ts.len() => ts[*index as usize].clone(),
+                    Ty::Tuple(ts) if (*index as usize) < ts.len() => {
+                        self.part_of(base, ts[*index as usize].clone())
+                    }
                     Ty::Error | Ty::Var(_) => Ty::Error,
                     other => {
                         let shown = self.show(&other);
@@ -179,7 +185,7 @@ impl Checker<'_> {
             ExprKind::Index { base, index } => {
                 let t = self.index(base, index);
                 self.check_fixed_index(base, index);
-                t
+                self.part_of(base, t)
             }
             // Only inside `[ ]`, where `index` types them (spec 2.19).
             ExprKind::FromEnd(_) | ExprKind::Part { .. } | ExprKind::Dims(_) => Ty::Error,

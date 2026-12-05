@@ -7,7 +7,7 @@
 //! (`compiler/driver/src/frozen.rs`). A sealed value is the hidden record
 //! `Sealed<T, K>`, its `value` and then its `key` (decision 0169), which
 //! the runtime prints, compares, hashes and encodes as its value. Here it
-//! is made, and its key checked.
+//! is made, and its key checked: a wrong key fails with an `Error`.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
@@ -60,23 +60,30 @@ impl<'a> Lowerer<'a> {
             let fields = vec![self.coerce(base, value_ty)?, key];
             return Ok(at(K::Record { variant: 0, fields }, ty));
         }
-        // `{ let s = f; check s.key == k; s.value }`.
+        // `{ let s = f; if s.key != k { error = "…" }; s.value }`: a wrong
+        // key fails with an `Error`, which `outcome` reads (spec 2.20).
         let sealed = base;
         let local = self.new_local(sealed_ty);
+        let (err_ty, text_ty) = (self.error_type(), self.str_type());
+        let error = self.new_local(err_ty);
         let part =
             |i: u32, ty: Type| at(K::GetField(Box::new(at(K::Local(local), sealed_ty)), i), ty);
         let same = at(
             K::Binary(BinOp::Eq, Box::new(part(1, key_ty)), Box::new(key)),
             Type::Bool,
         );
+        let text = at(K::Str(kavach_checker::WRONG_KEY.to_string()), text_ty);
+        let wrong = Block {
+            stmts: vec![Stmt::Expr(at(K::Assign(error, Box::new(text)), Type::Unit))],
+            value: None,
+        };
+        let check = K::If(Box::new(same), Block::default(), wrong);
         let stmts = vec![
             Stmt::Let(local, sealed),
-            Stmt::Check {
-                cond: same,
-                message: kavach_checker::WRONG_KEY.to_string(),
-                line,
-            },
+            Stmt::Let(error, at(K::None, err_ty)),
+            Stmt::Expr(at(check, Type::Unit)),
         ];
+        self.pending_error = Some(error);
         Ok(at(
             K::Block(Block {
                 stmts,

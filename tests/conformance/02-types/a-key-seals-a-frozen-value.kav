@@ -20,8 +20,8 @@ fn open(user: String) -> Frozen<Session, SessionKey> {
     Session(user: user, roles: ["reader"]).freeze(key: key)
 }
 
-fn promote(s: Frozen<Session, SessionKey>) -> Frozen<Session, SessionKey> {
-    let changed = s.unfreeze(key: key)
+fn promote(s: Frozen<Session, SessionKey>) -> Frozen<Session, SessionKey> ! Error {
+    let changed = try s.unfreeze(key: key)
     changed.roles.push("admin")
     changed.freeze(key: key)
 }
@@ -30,13 +30,13 @@ fn count(s: Session) -> Int {
     s.roles.len()
 }
 
-fn main() {
+fn main() ! Error {
     const s = open("asha")
     print(`{s.user} {s.roles}`)
     for role in s.roles {
         print(role)
     }
-    const t = promote(s)
-    print(t.unfreeze(key: SessionKey(n: 1)))
+    const t = try promote(s)
+    print(try t.unfreeze(key: SessionKey(n: 1)))
     print(count(s))
 }
