@@ -318,7 +318,7 @@ const reply = try h2.request(conn, [
 print(reply.headers[":status"])       // 200
 ```
 
-HTTP/3 (RFC 9114) runs over QUIC (14.10). `http.get3(url)` sends `GET url` over HTTP/3 (`https://` only) and gives the same `Response` and `HttpError` as `http.get`. `http.get` itself stays on TCP; choosing HTTP/3 on its own, when a server announces it (`alt-svc: h3=":443"`), comes later. `http.serve` answers HTTP/3 too (below).
+HTTP/3 (RFC 9114) runs over QUIC (14.10). `http.get3(url)` sends `GET url` over HTTP/3 (`https://` only) and gives the same `Response` and `HttpError` as `http.get`. `http.get` itself stays on TCP and keeps nothing between requests; a `Client` chooses HTTP/3 on its own, once a server announces it (`alt-svc: h3=":443"`, *A client that remembers*, below). `http.serve` answers HTTP/3 too (below).
 
 `std.http.h3` has the parts, for programs that speak HTTP/3 themselves. A message is `H3Message(headers: {String: String}, body: Bytes)`, with the pseudo-headers among its headers. Headers are compressed with QPACK (RFC 9204) using its static table and literals only: Kavach announces a dynamic table of size 0, so a server never refers to one.
 
@@ -379,7 +379,25 @@ Every answer sent over TCP then says where HTTP/3 is, with `alt-svc: h3=":8443"`
 
 Over HTTP/3 each request stream's `handler` runs in a task of its own, as over HTTP/2; a client may have 100 streams open at once on a connection, the limit QUIC tells it. The same `ServeLimits` hold, counted together with the TCP side's connections and requests in flight. A request's frames are counted as `http.get3` counts a response's, each by the length it declares: its headers past `max_header_bytes` get 431, its body past `max_body_bytes` 413. All of it must come within `header_timeout`, plus the time `min_body_rate` gives its body, or it gets 408; broken frames get 400. A body is read whole into `r.body` (`r.read_body()` gives `none`). Past `max_connections` a new connection is closed, and past `max_in_flight` a request gets 503 with `retry-after`. A connection with no request open for `idle_timeout` is closed. A handler that panics gets 500; a `HEAD` answer is its headers alone; a streamed response is sent as it is read. `r.peer` is the client's address, and `r.client_cert` is `none`. On a stop signal, new HTTP/3 connections are closed at once, and those open finish the requests under way, then close, within the same `drain_timeout`.
 
+**A client that remembers.** `http.new_client(limits: FetchLimits = FetchLimits(), roots: String = "") -> Client` gives a client that keeps what servers tell it between requests. The program holds the `Client` value and passes it where requests are made; there is no hidden cache shared by the whole program, so a new client knows nothing, and a test starts from nothing. Copies of a client share what it learned, as copies of a `Shared` value do (6.2), so tasks can share one.
+
+| Written | Gives |
+|---|---|
+| `http.new_client(limits:, roots:) -> Client` | A client whose every response is held to `limits`, checking servers' certificates as `net.connect_tls` does with `roots` (a private authority's PEM certificates, or `"system"`, 14.10), over TCP and QUIC alike |
+| `c.get(url)`, `c.post(url, body) -> Response ! HttpError` | `GET url`, or `POST url` with `body`, through `c` |
+| `c.request(method, url, headers: [Header] = [], body: Bytes = Bytes([])) -> Response ! HttpError` | Any method, as `http.request` sends it, through `c` |
+
+What a client remembers is where an `https://` server says it also speaks HTTP/3: its `alt-svc` header (RFC 7838), such as the `alt-svc: h3=":8443"` that `http.serve` sends. The client's later requests to the same origin (scheme, host and port) go over HTTP/3, to that port on the same host, with any method, headers and body, each response held to the client's limits as `http.get3` holds one. The next `alt-svc` from that origin replaces what was remembered: `alt-svc: clear`, or one with no `h3` alternative on the same host, makes the client forget it. An alternative on another host (`h3="other.example.com:443"`) is not used yet, and neither are `ma` and `persist`: what is remembered stays until it is replaced or fails.
+
+When connecting over QUIC fails (UDP blocked, nothing listening), the client forgets the alternative and sends the request over TCP, as RFC 7838 asks; nothing was sent yet, so nothing is sent twice. A request that fails after it was sent over HTTP/3 fails, as it may have reached the server, and the alternative is forgotten too, so the next request goes over TCP. An `http://` URL always goes over TCP. `http.get`, `http.request` and the other calls never move to HTTP/3: they keep nothing.
+
+```kavach
+const web = http.new_client()
+const first = try web.get("https://example.com/")      // over TCP; it says `alt-svc: h3=":443"`
+const second = try web.get("https://example.com/news") // over HTTP/3
+```
+
 ## Open questions
 
 - HTTP/3, the rest: a request body read piece by piece (`r.read_body()`), a handler cancelled when its client leaves, WebSockets over HTTP/3 (RFC 9220) and server-sent events, mutual TLS, telling clients to go (`GOAWAY`) on a stop, and QPACK's dynamic table.
-- `http.get` choosing HTTP/3 on its own when a server announces it with `alt-svc`, which needs what was announced kept between requests.
+- A `Client`'s rest: keeping its connections open for its next requests (HTTP/1.1, HTTP/2 and QUIC), alternatives on another host, `ma` and `persist`, and a shorter wait for an alternative that doesn't answer (today QUIC's handshake deadline).

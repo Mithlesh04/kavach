@@ -134,7 +134,7 @@ pub fn plain_request(method: String, url: String, body: Bytes, kind: String) -> 
     if not kind.is_empty() {
         headers.push(Header(name: "content-type", value: kind))
     }
-    try call(method, url, headers, body, FetchLimits())
+    try call(method, url, headers, body, FetchLimits(), "")
 }
 
 /// Whether the client writes header `name` itself.
@@ -144,13 +144,13 @@ pub fn own_header(name: String) -> Bool {
 }
 
 /// A request to `url` on a connection of its own, its response held to
-/// `limits`.
-pub fn call(method: String, url: String, given: [Header], body: Bytes, limits: FetchLimits) -> Response ! HttpError uses Net {
+/// `limits`, a TLS server's certificate checked with `roots` (spec 14.10).
+pub fn call(method: String, url: String, given: [Header], body: Bytes, limits: FetchLimits, roots: String) -> Response ! HttpError uses Net {
     const headers = traced(given)
     const target = try split_url(url)
     try check_request(method, headers)
     const name = target.name
-    const conn = connect(target) catch e => {
+    const conn = connect(target, roots) catch e => {
         fail HttpError.Network(error: e)
     }
     if conn.protocol() == "h2" {
@@ -198,10 +198,11 @@ pub fn call(method: String, url: String, given: [Header], body: Bytes, limits: F
     response
 }
 
-/// A connection to `target`; with TLS, HTTP/2 is offered too.
-pub fn connect(target: Target) -> Connection ! NetError uses Net {
+/// A connection to `target`; with TLS, HTTP/2 is offered too, and the
+/// server's certificate is checked with `roots`.
+pub fn connect(target: Target, roots: String) -> Connection ! NetError uses Net {
     if target.secure {
-        return try net.connect_tls(target.host, protocols: ["h2", "http/1.1"])
+        return try net.connect_tls(target.host, protocols: ["h2", "http/1.1"], roots: roots)
     }
     try net.connect(target.host)
 }

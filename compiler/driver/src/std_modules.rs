@@ -344,6 +344,7 @@ mod tests {
                     "std.http.h2.serving",
                     "std.http.h3",
                     "std.http.h3.serving",
+                    "std.http.remembering",
                 ],
             ),
             // Public types and variants are seen everywhere (spec 14).

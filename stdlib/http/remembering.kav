@@ -1,0 +1,162 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.http.remembering (spec 14.11): `Client`, a client that keeps what
+// servers tell it between requests: where an `https://` origin also
+// speaks HTTP/3 (`alt-svc`, RFC 7838), so its later requests go over
+// HTTP/3. The program holds the client; nothing is kept for the whole
+// program. `std.http` shows `Client` and `new_client` as its own.
+
+use std.http
+use std.http.client
+use std.http.client.{Target}
+use std.http.h3
+use std.http.message
+use std.net
+
+/// A client that remembers where servers also speak HTTP/3 (spec
+/// 14.11), from `http.new_client`. Copies share what it learned.
+pub type Client {
+    limits: FetchLimits
+    roots: String
+    /// Each `https://` origin's (`host:port`) HTTP/3 address.
+    alternatives: Shared<{String: String}>
+
+    /// `GET url` through this client.
+    pub fn get(self, url: String) -> Response ! HttpError uses Net {
+        try self.request("GET", url)
+    }
+
+    /// `POST url` with `body` through this client.
+    pub fn post(self, url: String, body: Bytes) -> Response ! HttpError uses Net {
+        try self.request("POST", url, body: body)
+    }
+
+    /// A request with any `method`, `headers` and `body`: over HTTP/3
+    /// when the origin said where it speaks it, else as `http.request`
+    /// sends it.
+    pub fn request(self, method: String, url: String, headers: [Header] = [], body: Bytes = Bytes([])) -> Response ! HttpError uses Net {
+        const target = try client.split_url(url)
+        if not target.secure {
+            return try client.call(method, url, headers, body, self.limits, self.roots)
+        }
+        if let address = self.alternatives.get().get(target.host) {
+            const answered = try self.over_http3(address, target, method, headers, body)
+            if let r = answered {
+                self.learn(target, r)
+                return r
+            }
+        }
+        const r = try client.call(method, url, headers, body, self.limits, self.roots)
+        self.learn(target, r)
+        r
+    }
+
+    /// The request sent over HTTP/3 to `address`, or `none` when
+    /// connecting fails, so it goes over TCP. Either way a failure
+    /// forgets the alternative.
+    fn over_http3(self, address: String, target: Target, method: String, given: [Header], body: Bytes) -> Response? ! HttpError uses Net {
+        const headers = client.traced(given)
+        try client.check_request(method, headers)
+        const conn = net.connect_quic(address, ["h3"], roots: self.roots) catch e => {
+            self.forget(target.host)
+            return none
+        }
+        let pseudo = [
+            Header(name: ":method", value: method),
+            Header(name: ":scheme", value: "https"),
+            Header(name: ":authority", value: target.name),
+            Header(name: ":path", value: target.path),
+        ]
+        for h in headers {
+            if not client.own_header(h.name) {
+                pseudo.push(Header(name: h.name.lower(), value: h.value))
+            }
+        }
+        const reply = h3.request_within(conn, pseudo, body, self.limits) catch e => {
+            conn.close()
+            self.forget(target.host)
+            fail e
+        }
+        conn.close()
+        const status = Int(reply.headers.get(":status") ?? "") catch e => {
+            self.forget(target.host)
+            fail HttpError.BadMessage(reason: "no status in an HTTP/3 response")
+        }
+        Response(status: status, headers: message.plain(reply.headers), body: reply.body)
+    }
+
+    /// Keeps what `r`'s `alt-svc` says about `target`'s origin: the next
+    /// one replaces the last, and one without HTTP/3 on the same host
+    /// (`clear`) forgets it.
+    fn learn(self, target: Target, r: Response) {
+        const said = r.headers_named("alt-svc")
+        if said.is_empty() {
+            return
+        }
+        if let port = h3_port(said, target.name) {
+            const _ = self.alternatives.update(known => {
+                let n = known
+                n[target.host] = `{target.name}:{port}`
+                n
+            })
+        } else {
+            self.forget(target.host)
+        }
+    }
+
+    fn forget(self, origin: String) {
+        const _ = self.alternatives.update(known => {
+            let n = known
+            n.remove(origin)
+            n
+        })
+    }
+}
+
+/// A client that has learned nothing yet, each response held to
+/// `limits` and each server's certificate checked with `roots`.
+pub fn new_client(limits: FetchLimits = FetchLimits(), roots: String = "") -> Client {
+    Client(limits: limits, roots: roots, alternatives: Shared({:}))
+}
+
+/// The port of the first `h3` alternative on host `name` among the
+/// `alt-svc` values `said`, if any (RFC 7838 3): `clear`, other
+/// protocols and other hosts give none.
+pub fn h3_port(said: [String], name: String) -> Int?
+    example h3_port([`h3=":8443"`], "example.com") == 8443
+    example h3_port([`h2=":443", h3=":444"; ma=3600`], "example.com") == 444
+    example h3_port(["clear", `h3="Example.com:9000"`], "example.com") == 9000
+    example h3_port([`h3="other.com:443"`], "example.com") == none
+    example h3_port(["clear"], "example.com") == none
+    example h3_port([`h3=":0"`, `h3=":x"`, `h3=":99999"`, "h3=:443"], "example.com") == none
+{
+    for value in said {
+        for entry in value.split(",") {
+            const first = entry.split(";")[0].trim()
+            if not first.starts_with("h3=") {
+                continue
+            }
+            const quoted = first[3:]
+            if quoted.len() < 2 or not quoted.starts_with(`"`) or not quoted.ends_with(`"`) {
+                continue
+            }
+            const authority = quoted[1:quoted.len() - 1]
+            const colon = authority.last_index_of(":") ?? continue
+            const host = authority[:colon]
+            if not host.is_empty() and host.lower() != name.lower() {
+                continue
+            }
+            const digits = authority[colon + 1:]
+            if digits.is_empty() or not digits.chars().all(c => c.is_digit()) {
+                continue
+            }
+            const port = Int(digits) catch e => continue
+            if port >= 1 and port <= 65_535 {
+                return port
+            }
+        }
+    }
+    none
+}
