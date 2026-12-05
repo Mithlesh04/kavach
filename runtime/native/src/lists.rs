@@ -51,6 +51,7 @@ pub fn with_slots<R>(p: i64, f: impl FnOnce(&mut Vec<u64>) -> R) -> R {
 /// made again at exactly the limit's words.
 #[allow(unsafe_code)]
 fn with_packed<R>(p: i64, f: impl FnOnce(usize, &mut Vec<u64>) -> R) -> R {
+    crate::ring::settle(p);
     let size = crate::flat::item_size(obj(p).ty());
     let l = list_mut(p);
     let cap = crate::flat::words_for(l.cap, size);

@@ -1,4 +1,4 @@
-// Rule: A ring pushed onto many times after it is full keeps the last `n` items, oldest first, however it is read: `first`, `get`, `last`, `for`, `contains`, `to_list` and its slices, printing, `==` and `<`, and its copies.
+// Rule: A ring pushed onto many times after it is full keeps the last `n` items, oldest first, however it is read: `first`, `get`, `last`, `for`, `contains`, `to_list` and its slices, printing, `==` and `<`, and its copies, for rings of small numbers too.
 // Spec: 2.2
 // expect output: [96, 97, 98, 99, 100]
 // expect output: 96 98 100
@@ -11,6 +11,10 @@
 // expect output: 35 w35
 // expect output: 36 w36
 // expect output: [true, false, false]
+// expect output: [224, 225, 226, 227, 228, 229, 230, 231, 232]
+// expect output: [497, 498, 499, 500] [998000, 999000, 1000000]
+// expect output: [224, 225, 226, 227, 228, 229, 230, 231, 232] [225, 226, 227, 228, 229, 230, 231, 232, 7]
+// expect output: [498, 499] 500
 
 type Event {
     id: Int
@@ -62,4 +66,19 @@ fn main() {
         flags.push(i % 3 == 0)
     }
     print(flags)
+
+    let bytes: Ring<UInt8, max: 9> = Ring()
+    let halves: Ring<Int16, max: 4> = Ring()
+    let wides: Ring<Int32, max: 3> = Ring()
+    for i in 1..=1000 {
+        bytes.push(UInt8(i % 256))
+        halves.push(Int16(i - 500))
+        wides.push(Int32(i * 1000))
+    }
+    print(bytes)
+    print(`{halves} {wides}`)
+    let kept = bytes
+    bytes.push(UInt8(7))
+    print(`{kept} {bytes}`)
+    print(`{halves.to_list()[1:3]} {halves.last() ?? Int16(0)}`)
 }

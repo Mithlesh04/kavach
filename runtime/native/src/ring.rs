@@ -19,11 +19,14 @@
 //! its window starts into its buffer. Its `cap` stays `n`, its length, so
 //! generated code's push, which stores in place only while `len < cap`,
 //! always comes here. Code that changes a list's buffer as a `Vec`
-//! (`lists::with_words`) first gives the ring a buffer of its own size
+//! (`lists::with_words`, `with_packed`) first gives the ring a buffer of its own size
 //! (`settle`), and freeing gives back the whole buffer (`buffer`).
 //!
-//! A packed ring (small numbers, several to a word) can't move `ptr` by
-//! one item: its items move down one place in their words, in place.
+//! A packed ring (small numbers, `k` to a word) can't move `ptr` by one
+//! item, as an item can't start part-way into a word. Its buffer keeps
+//! `k` rows instead, each shifted one item on from the last, and `ptr`
+//! points into the row where the oldest item starts a word
+//! (`push_packed`).
 
 use crate::heap::{LIST, list_mut, list_ref, obj, obj_mut, slots};
 
@@ -47,8 +50,23 @@ pub(crate) fn buffer(p: i64) -> Option<(*mut u64, usize)> {
     if !windowed(p) {
         return None;
     }
-    let (w, start, n) = (width(p), obj(p).tag as usize, list_ref(p).len);
+    let (start, n) = (obj(p).tag as usize, list_ref(p).len);
+    if let size @ 1.. = crate::flat::item_size(obj(p).ty()) {
+        let (row, at) = rows(n, size, start);
+        return Some((list_ref(p).ptr.wrapping_sub(at), 8 / size * row));
+    }
+    let w = width(p);
     Some((list_ref(p).ptr.wrapping_sub(start * w), 2 * n * w))
+}
+
+/// A packed ring's window of `n` items of `size` bytes (`push_packed`):
+/// the words in each of its rows, and how many words into its buffer its
+/// items start when the oldest is item `start` of the window.
+fn rows(n: usize, size: usize, start: usize) -> (usize, usize) {
+    let k = 8 / size;
+    let row = crate::flat::words_for(2 * n + k, size);
+    let j = (k - start % k) % k;
+    (row, j * row + (start + j) / k)
 }
 
 /// Gives ring `p` (held only by the caller) a buffer of exactly its size
@@ -59,8 +77,9 @@ pub(crate) fn settle(p: i64) {
     let Some((base, room)) = buffer(p) else {
         return;
     };
-    let (w, n) = (width(p), list_ref(p).len);
-    let mut items = Vec::with_capacity(n * w);
+    let n = list_ref(p).len;
+    // A packed ring's words past its last item are zero (`push_packed`).
+    let mut items = Vec::with_capacity(slots(p).len());
     items.extend_from_slice(slots(p));
     // SAFETY: the window's buffer is a `Vec<u64>` taken apart with room
     // for `room` words (`push_full`), given back once: its words are
@@ -138,19 +157,69 @@ fn release_first(p: i64) {
     }
 }
 
-/// `push_full` for a packed ring: the items move down one place in their
-/// words (little-endian, decision 0045), and `item` goes last. The words
-/// past the last item stay zero, as `lists::with_packed` keeps them.
+/// `push_full` for a packed ring, `k = 8 / size` items to a word. Its
+/// window keeps `k` rows: row `j` holds the items `j` places on from the
+/// start of its words, so the oldest item starts a word in one of them,
+/// where `ptr` points. A push writes `item` into every row, `k` writes.
+/// When the rows are used up, they are written again from the items:
+/// once every `n` pushes or more, so a push costs O(1) on average. The
+/// `k` rows of about `2n` items take about `2n` words, as an unpacked
+/// ring's window does. The words past the last item stay zero, as
+/// `lists::with_packed` keeps them: nothing is written there before it.
+#[allow(unsafe_code)]
 fn push_packed(p: i64, item: u64, n: usize, size: usize) {
-    let bits = 8 * size as u32;
-    let words = crate::heap::slots_mut(p);
-    let mut carry = 0;
-    for word in words.iter_mut().rev() {
-        let low = *word << (64 - bits);
-        *word = (*word >> bits) | carry;
-        carry = low;
-    }
-    crate::flat::set_item(words, n - 1, size, item);
+    let k = 8 / size;
+    let (row, _) = rows(n, size, 0);
+    let room = k * row;
+    let old = buffer(p);
+    let start = obj(p).tag as usize;
+    let fits = old.is_some() && start + n + k <= row * k;
+    // When the rows are written again: the items after the oldest, then
+    // `item`.
+    let items: Vec<u64> = if fits {
+        Vec::new()
+    } else {
+        let words = slots(p);
+        (1..n)
+            .map(|i| crate::flat::get_item(words, i, size))
+            .chain([item])
+            .collect()
+    };
+    let mut buf = match old {
+        // SAFETY: as in `settle`; all its words are set.
+        Some((base, room)) => unsafe { Vec::from_raw_parts(base, room, room) },
+        None => {
+            let l = list_ref(p);
+            let words = crate::flat::words_for(l.cap, size);
+            // SAFETY: a packed list's buffer, of `words` words as
+            // `lists::with_packed` keeps it, given back once; its items
+            // were read above.
+            drop(unsafe { Vec::from_raw_parts(l.ptr, words, words) });
+            let mut buf = Vec::with_capacity(room);
+            buf.resize(room, 0);
+            buf
+        }
+    };
+    let start = if fits {
+        for (j, words) in buf.chunks_mut(row).enumerate() {
+            crate::flat::set_item(words, start + n + j, size, item);
+        }
+        start + 1
+    } else {
+        buf.fill(0);
+        for (j, words) in buf.chunks_mut(row).enumerate() {
+            for (i, v) in items.iter().enumerate() {
+                crate::flat::set_item(words, i + j, size, *v);
+            }
+        }
+        0
+    };
+    debug_assert_eq!(buf.capacity(), room);
+    let mut buf = std::mem::ManuallyDrop::new(buf);
+    let l = list_mut(p);
+    (l.ptr, l.len, l.cap) = (buf.as_mut_ptr().wrapping_add(rows(n, size, start).1), n, n);
+    let o = obj_mut(p);
+    (o.fixed_len, o.tag) = (WINDOW, start as u32);
 }
 
 #[cfg(test)]
@@ -186,7 +255,7 @@ mod tests {
         for ty in [INTS, BYTES] {
             for n in [1, 2, 5] {
                 let mut r = ring(ty, n);
-                for i in 0..6 * n {
+                for i in 0..20 * n {
                     r = push(r, i, 0);
                     let oldest = (i + 1 - n).max(0);
                     assert_eq!(numbers(r), (oldest..=i).collect::<Vec<_>>());
@@ -261,20 +330,22 @@ mod tests {
     /// given a buffer of its own size first (`settle`).
     fn windows_made_and_let_go() {
         let same: fn(i64) -> i64 = |i| i;
-        for (ty, item) in [(INTS, same), (PAIRS, pair)] {
+        for (ty, item) in [(INTS, same), (PAIRS, pair), (BYTES, same)] {
             let mut r = ring(ty, 3);
             for i in 0..10 {
                 r = push(r, item(i), 0);
             }
             release(r);
         }
-        let mut r = ring(INTS, 3);
-        for i in 0..10 {
-            r = push(r, i, 0);
+        for ty in [INTS, BYTES] {
+            let mut r = ring(ty, 3);
+            for i in 0..10 {
+                r = push(r, i, 0);
+            }
+            crate::lists::with_slots(r, |_| ());
+            assert_eq!(numbers(r), [7, 8, 9]);
+            release(r);
         }
-        crate::lists::with_words(r, |_| ());
-        assert_eq!(numbers(r), [7, 8, 9]);
-        release(r);
     }
 
     /// A window's buffer goes back with the size it was taken with.

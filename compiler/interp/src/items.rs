@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! A list's items, and the most it may hold when it was made with
-//! `List.capacity(n)` (spec 2.2). Used as a `Vec`: the limit is checked
+//! `List.capacity(n)` (spec 2.2). Read as a slice: the limit is checked
 //! where items are added.
 
 use crate::calls::Args;
@@ -16,7 +16,12 @@ use std::rc::Rc;
 
 #[derive(Clone, Debug, Default)]
 pub struct Items<'a> {
+    /// The items, after the first `dropped`.
     items: Vec<Value<'a>>,
+    /// How many items at the start of `items` a full ring has dropped:
+    /// each is `Unit` now, and they go once they are as many as the items
+    /// kept, so a push onto a full ring costs O(1) on average.
+    dropped: usize,
     /// At most this many items (spec 2.2), or no limit.
     pub limit: Option<usize>,
     /// A ring (`Ring<T>`): when full, a push drops the oldest item.
@@ -28,6 +33,7 @@ impl<'a> Items<'a> {
     pub fn new(items: Vec<Value<'a>>) -> Self {
         Items {
             items,
+            dropped: 0,
             limit: None,
             ring: false,
         }
@@ -39,21 +45,51 @@ impl<'a> Items<'a> {
     }
 
     /// The items, the limit left behind.
-    pub fn into_vec(self) -> Vec<Value<'a>> {
+    pub fn into_vec(mut self) -> Vec<Value<'a>> {
+        self.items.drain(..self.dropped);
         self.items
+    }
+
+    /// Adds `item` last, whatever the limit.
+    pub fn push(&mut self, item: Value<'a>) {
+        self.items.push(item);
+    }
+
+    /// Takes the last item away, if there is one.
+    pub fn pop(&mut self) -> Option<Value<'a>> {
+        if self.is_empty() {
+            return None;
+        }
+        self.items.pop()
+    }
+
+    /// Drops the first item, which is let go of now.
+    fn drop_first(&mut self) {
+        self.items[self.dropped] = Value::Unit;
+        self.dropped += 1;
+        if self.dropped >= self.items.len() - self.dropped {
+            self.items.drain(..self.dropped);
+            self.dropped = 0;
+        }
     }
 }
 
 impl<'a> Deref for Items<'a> {
-    type Target = Vec<Value<'a>>;
-    fn deref(&self) -> &Vec<Value<'a>> {
-        &self.items
+    type Target = [Value<'a>];
+    fn deref(&self) -> &[Value<'a>] {
+        &self.items[self.dropped..]
     }
 }
 
 impl<'a> DerefMut for Items<'a> {
-    fn deref_mut(&mut self) -> &mut Vec<Value<'a>> {
-        &mut self.items
+    fn deref_mut(&mut self) -> &mut [Value<'a>] {
+        &mut self.items[self.dropped..]
+    }
+}
+
+impl<'a> Extend<Value<'a>> for Items<'a> {
+    fn extend<I: IntoIterator<Item = Value<'a>>>(&mut self, iter: I) {
+        self.items.extend(iter);
     }
 }
 
@@ -73,7 +109,7 @@ impl<'a> From<Vec<Value<'a>>> for Items<'a> {
 /// of what a list holds.
 impl PartialEq for Items<'_> {
     fn eq(&self, other: &Self) -> bool {
-        self.items == other.items
+        **self == **other
     }
 }
 
@@ -89,7 +125,7 @@ pub fn push<'a>(items: &mut Rc<Items<'a>>, item: Value<'a>) -> Result<(), String
         if n == 0 {
             return Ok(());
         }
-        Rc::make_mut(items).remove(0);
+        Rc::make_mut(items).drop_first();
     }
     Rc::make_mut(items).push(item);
     Ok(())

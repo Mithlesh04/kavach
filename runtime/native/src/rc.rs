@@ -25,10 +25,14 @@ pub(crate) fn free(p: i64) {
     unsafe {
         match kind {
             LIST if crate::flat::packed(ty) => {
+                let window = crate::ring::buffer(p);
                 let l = Box::from_raw(p as *mut ListObj);
-                // Rounded up, as `lists::with_packed` keeps the buffer.
-                let cap = crate::flat::words_for(l.cap, crate::flat::item_size(ty));
-                drop(Vec::from_raw_parts(l.ptr, cap, cap));
+                // Rounded up, as `lists::with_packed` keeps the buffer;
+                // a ring's window gives back its whole buffer (`ring.rs`).
+                let (start, cap) = window.unwrap_or_else(|| {
+                    (l.ptr, crate::flat::words_for(l.cap, crate::flat::item_size(ty)))
+                });
+                drop(Vec::from_raw_parts(start, cap, cap));
             }
             LIST => {
                 let width = crate::flat::width(ty).max(1);
