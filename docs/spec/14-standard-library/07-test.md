@@ -74,4 +74,4 @@ test "a tenth, three times" {
 
 - The assertions fail with an error, not a panic, so a function's generated tests (11.2) take a `NotClose` as an expected result, and code outside tests can handle it: `test.assert_close(a, b) catch e => print(e.why)`.
 - `std.test`'s functions are written in Kavach (`stdlib/test/test.kav`), the rule once, for `T: Floating`.
-- For a maintainer's review (chosen 2026-12-05): the defaults are `near`'s, with `abs` of `1e-12` (`1e-6` for `Float32`) rather than 0, so results near 0 are close to 0; `NaN` is close to nothing, even `NaN`; the assertions fail with `NotClose` rather than panic, as a panic is a failure of their own generated tests; a step counts the two zeros as one place.
+- Settled (a maintainer, 2026-12-06, as chosen 2026-12-05): the defaults are `near`'s, with `abs` of `1e-12` (`1e-6` for `Float32`) rather than 0, so results near 0 are close to 0; `NaN` is close to nothing, even `NaN`; the assertions fail with `NotClose` rather than panic, as a panic is a failure of their own generated tests; a step counts the two zeros as one place.
