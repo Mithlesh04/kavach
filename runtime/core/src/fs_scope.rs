@@ -233,7 +233,8 @@ pub fn may_reach(scopes: &[Scope], address: &str) -> bool {
     let (h, p) = address.rsplit_once(':').unwrap_or((address, ""));
     scopes.iter().all(|s| match s {
         Scope::Host { host, port } => {
-            host.as_deref().is_none_or(|w| bare(w).eq_ignore_ascii_case(bare(h)))
+            host.as_deref()
+                .is_none_or(|w| bare(w).eq_ignore_ascii_case(bare(h)))
                 && port.is_none_or(|w| p.parse::<u16>() == Ok(w))
         }
         _ => true,
@@ -295,7 +296,11 @@ mod tests {
             ("[::1]:9000", "[::1]:9001", false),
         ];
         for (scope, address, allowed) in table {
-            assert_eq!(may_reach(&[host_scope(scope)], address), allowed, "{scope} {address}");
+            assert_eq!(
+                may_reach(&[host_scope(scope)], address),
+                allowed,
+                "{scope} {address}"
+            );
         }
         // They nest: an address must match both.
         let both = [host_scope("127.0.0.1:"), host_scope(":9000")];

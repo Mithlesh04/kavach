@@ -231,7 +231,7 @@ impl Parser<'_> {
             };
             if self.at(&TokenKind::LParen) && path.segments[0].name == "Net" {
                 self.bump();
-                f.net_scope = Some(self.net_scope());
+                f.net_scope = Some(Box::new(self.net_scope()));
                 self.expect(&TokenKind::RParen, "`)` after the host and port");
             } else if let (true, Some((what, how))) = (self.at(&TokenKind::LParen), narrowed) {
                 self.bump();
@@ -270,11 +270,22 @@ impl Parser<'_> {
         matches!(self.kind(), TokenKind::Comma | TokenKind::RParen)
     }
 
+    /// At a token followed by the `,` or `)` after an argument.
+    fn ends_after_one(&self) -> bool {
+        matches!(self.nth(1), TokenKind::Comma | TokenKind::RParen)
+    }
+
     /// Reports `message` for an argument of a narrowed `uses` that isn't
-    /// written in the code, and skips it, up to its `,` or `)`.
+    /// written in the code, and skips it.
     fn not_constant(&mut self, message: String) {
         let help = "help: what a function may reach is read from its signature, so it can't come from a value";
-        self.error_here(Code::Syntax, format!("{message}\n{help}"));
+        self.wrong_argument(format!("{message}\n{help}"));
+    }
+
+    /// Reports `message` for an argument of a narrowed `uses`, and skips
+    /// it, up to its `,` or `)`.
+    fn wrong_argument(&mut self, message: String) {
+        self.error_here(Code::Syntax, message);
         let mut depth = 0;
         loop {
             match self.kind() {
@@ -292,7 +303,8 @@ impl Parser<'_> {
     /// 8.1): each written in the code, at least one of them.
     fn net_scope(&mut self) -> NetScope {
         let mut scope = NetScope::default();
-        let takes = "`Net(…)` takes `host:` and `port:`: `Net(host: \"api.example.com\", port: 443)`";
+        let takes =
+            "`Net(…)` takes `host:` and `port:`: `Net(host: \"api.example.com\", port: 443)`";
         loop {
             let start = self.span();
             let name = self.text();
@@ -319,14 +331,17 @@ impl Parser<'_> {
                         }
                         _ => None,
                     };
+                    let message =
+                        "write the port as a whole number from 1 to 65535: `Net(port: 443)`";
+                    let written = matches!(self.kind(), TokenKind::Int(_)) && self.ends_after_one();
                     match port {
                         Some(p) => {
                             scope.port = Some(p);
                             self.bump();
                         }
-                        None => self.not_constant(
-                            "write the port as a whole number from 1 to 65535: `Net(port: 443)`".into(),
-                        ),
+                        // Written in the code, but no port.
+                        None if written => self.wrong_argument(message.into()),
+                        None => self.not_constant(message.into()),
                     }
                 }
                 _ => {

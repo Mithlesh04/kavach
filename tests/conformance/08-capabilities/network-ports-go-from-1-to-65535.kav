@@ -1,4 +1,4 @@
-// Rule: the port of `uses Net(port: n)` is a whole number from 1 to 65535.
+// Rule: the port of `uses Net(port: n)` is a whole number from 1 to 65535, written in the code.
 // Spec: 8.1
 // expect compile error
 

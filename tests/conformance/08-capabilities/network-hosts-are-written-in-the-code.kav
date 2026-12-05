@@ -1,0 +1,12 @@
+// Rule: the host of `uses Net(host: …)` is written in the code as text, never taken from a value.
+// Spec: 8.1
+// expect compile error
+
+use std.net
+
+fn fetch(host: String) ! NetError uses Net(host: host) {    // error: write the host as plain text
+    const conn = try net.connect(`{host}:443`)
+}
+
+fn main() {
+}

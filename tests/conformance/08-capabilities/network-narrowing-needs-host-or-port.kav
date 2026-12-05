@@ -1,0 +1,12 @@
+// Rule: `uses Net(…)` names a host, a port or both: `Net()` is not allowed.
+// Spec: 8.1
+// expect compile error
+
+use std.net
+
+fn serve() ! NetError uses Net() {    // error: `Net(…)` takes `host:` and `port:`
+    const listener = try net.listen("0.0.0.0:8080")
+}
+
+fn main() {
+}

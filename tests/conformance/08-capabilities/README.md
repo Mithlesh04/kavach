@@ -17,9 +17,10 @@ Conformance tests for spec chapter [8. Capabilities and agents](../../../docs/sp
 | 8.1 | [file-folders-are-written-in-the-code.kav](file-folders-are-written-in-the-code.kav) | The folder of `uses Fs("…")` is written in the code as text, never taken from a value. | compile error |
 | 8.1 | [network-access-keeps-to-its-host.kav](network-access-keeps-to-its-host.kav) | With `uses Net(host: "…")`, every address named (also in callees and tasks) must have that host, compared as text, or the call fails with `Denied`. | runs |
 | 8.1 | [network-access-keeps-to-its-port.kav](network-access-keeps-to-its-port.kav) | With `uses Net(port: n)`, every address listened at, bound, connected to or sent to must have port `n`, or the call fails with `Denied`. | runs |
-| 8.1 | [network-host-and-port-are-written-in-the-code.kav](network-host-and-port-are-written-in-the-code.kav) | The host and port of `uses Net(…)` are written in the code, never taken from a value. | compile error |
-| 8.1 | [network-ports-go-from-1-to-65535.kav](network-ports-go-from-1-to-65535.kav) | The port of `uses Net(port: n)` is a whole number from 1 to 65535. | compile error |
-| 8.1 | [network-narrowing-takes-host-and-port.kav](network-narrowing-takes-host-and-port.kav) | `uses Net(…)` takes only `host:` and `port:`, at least one of them. | compile error |
+| 8.1 | [network-hosts-are-written-in-the-code.kav](network-hosts-are-written-in-the-code.kav) | The host of `uses Net(host: …)` is written in the code as text, never taken from a value. | compile error |
+| 8.1 | [network-ports-go-from-1-to-65535.kav](network-ports-go-from-1-to-65535.kav) | The port of `uses Net(port: n)` is a whole number from 1 to 65535, written in the code. | compile error |
+| 8.1 | [network-narrowing-takes-host-and-port.kav](network-narrowing-takes-host-and-port.kav) | `uses Net(…)` takes only `host:` and `port:`. | compile error |
+| 8.1 | [network-narrowing-needs-host-or-port.kav](network-narrowing-needs-host-or-port.kav) | `uses Net(…)` names a host, a port or both: `Net()` is not allowed. | compile error |
 | 8.1 | [methods-need-their-capabilities.kav](methods-need-their-capabilities.kav) | Calling a method needs the capabilities the method uses, as calling a function does. | compile error |
 | 8.2 | [capability-errors-have-denied.kav](capability-errors-have-denied.kav) | Every capability method declares an error type with `Denied(reason: String)`. | compile error |
 | 8.2 | [capability-calls-outside-agents-are-denied.kav](capability-calls-outside-agents-are-denied.kav) | Outside a running agent, a declared capability call fails with `Denied`. | runs |

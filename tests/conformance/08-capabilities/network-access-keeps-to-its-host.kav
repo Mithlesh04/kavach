@@ -25,4 +25,5 @@ fn main() ! NetError {
     for line in reach(listener.address()) {
         print(line)
     }
+    listener.close()
 }

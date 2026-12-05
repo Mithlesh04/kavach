@@ -101,7 +101,7 @@ pub struct FnDecl {
     /// The program of `uses Process("git")`: only it may be run (14.23).
     pub process_scope: Option<String>,
     /// The host and port of `uses Net(host:, port:)` (spec 8.1).
-    pub net_scope: Option<NetScope>,
+    pub net_scope: Option<Box<NetScope>>,
     pub requires: Vec<Expr>,
     pub ensures: Vec<Expr>,
     pub examples: Vec<Example>,
