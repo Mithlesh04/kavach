@@ -1,0 +1,31 @@
+// Rule: with `uses Net(port: n)`, every address a function listens at, binds, connects to or sends to must have port `n`, or the call fails with `Denied`.
+// Spec: 8.1
+// expect output: Denied(address: "127.0.0.1:0")
+// expect output: Denied(address: "127.0.0.1:0")
+// expect output: Denied(address: "127.0.0.1:7")
+
+use std.net
+
+fn try_listen(address: String) -> String uses Net(port: 9) {
+    const listener = net.listen(address) catch e => return `{e}`
+    listener.close()
+    "listening"
+}
+
+fn try_bind(address: String) -> String uses Net(port: 9) {
+    const sock = net.bind(address) catch e => return `{e}`
+    sock.close()
+    "bound"
+}
+
+fn try_send(sock: UdpSocket, to: String) -> String uses Net(port: 9) {
+    sock.send("ping".bytes(), to) catch e => return `{e}`
+    "sent"
+}
+
+fn main() ! NetError {
+    print(try_listen("127.0.0.1:0"))
+    print(try_bind("127.0.0.1:0"))
+    const sock = try net.bind("127.0.0.1:0")
+    print(try_send(sock, "127.0.0.1:7"))
+}

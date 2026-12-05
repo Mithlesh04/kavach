@@ -39,6 +39,11 @@ pub(crate) fn finish(
         if let Some(program) = &f.process_scope {
             scoped.push((i, RtOp::ScopeProgram, program.clone()));
         }
+        if let Some(n) = &f.net_scope {
+            let port = n.port.map_or(String::new(), |p| p.to_string());
+            let text = format!("{}:{port}", n.host.as_deref().unwrap_or(""));
+            scoped.push((i, RtOp::ScopeNet, text));
+        }
     }
     let text_ty = l.str_type();
     crate::lower_tasks::scope_files(&mut functions, &scoped, error_ty, text_ty);

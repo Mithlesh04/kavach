@@ -86,6 +86,7 @@ mod tests {
             NetFail::Failed(why) => why,
             NetFail::Refused => "refused".into(),
             NetFail::TimedOut => "timed out".into(),
+            NetFail::Denied => "denied".into(),
         }
     }
 

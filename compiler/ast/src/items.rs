@@ -66,6 +66,14 @@ pub enum GpuStage {
     Fragment,
 }
 
+/// `uses Net(host: "api.stripe.com", port: 443)` (spec 8.1): the only
+/// host and port the function's addresses may have; `None` allows any.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct NetScope {
+    pub host: Option<String>,
+    pub port: Option<u16>,
+}
+
 /// A function, method or agent handler, with its full signature (spec 3.5).
 #[derive(Clone, Debug, PartialEq)]
 pub struct FnDecl {
@@ -92,6 +100,8 @@ pub struct FnDecl {
     pub fs_scope: Option<String>,
     /// The program of `uses Process("git")`: only it may be run (14.23).
     pub process_scope: Option<String>,
+    /// The host and port of `uses Net(host:, port:)` (spec 8.1).
+    pub net_scope: Option<NetScope>,
     pub requires: Vec<Expr>,
     pub ensures: Vec<Expr>,
     pub examples: Vec<Example>,

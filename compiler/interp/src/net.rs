@@ -21,6 +21,7 @@ impl<'a> Interp<'a> {
         let error = match f {
             NetFail::Refused => self.builtin_variant("NetError", "Refused", vec![at]),
             NetFail::TimedOut => self.builtin_variant("NetError", "TimedOut", vec![at]),
+            NetFail::Denied => self.builtin_variant("NetError", "Denied", vec![at]),
             NetFail::Failed(reason) => {
                 let why = ("reason", self.str_value(&reason));
                 self.builtin_variant("NetError", "Failed", vec![at, why])
@@ -111,6 +112,10 @@ impl<'a> Interp<'a> {
             }
         }
         let address = address.as_str();
+        // An address a `uses Net(host:, port:)` doesn't allow (spec 8.1).
+        if !kavach_runtime_core::fs_scope::may_reach(&self.fs_scopes, address) {
+            return Err(self.net_error(NetFail::Denied, address));
+        }
         // A generated test never reaches the network (spec 11.5).
         if self.faking("Net") {
             return self.fake_net(name, address);
@@ -270,6 +275,9 @@ impl<'a> Interp<'a> {
                     Some(Value::Str(t)) => t.to_string(),
                     _ => String::new(),
                 };
+                if !kavach_runtime_core::fs_scope::may_reach(&self.fs_scopes, &to) {
+                    return Err(self.net_error(NetFail::Denied, &to));
+                }
                 self.net_wait(deadline, &to, span, (&**s, s.wants_write()), || {
                     s.send_to(&data, &to)
                 })?;

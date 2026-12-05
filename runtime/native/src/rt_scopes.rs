@@ -84,6 +84,11 @@ pub(crate) fn allowed(path: &str) -> bool {
     SCOPES.with(|s| scope::inside(&s.borrow(), path))
 }
 
+/// Whether `address` has the host and port of this task's `Net(…)`s.
+pub(crate) fn may_reach(address: &str) -> bool {
+    SCOPES.with(|s| scope::may_reach(&s.borrow(), address))
+}
+
 /// The span the task runs in.
 pub(crate) fn current_span() -> Option<SpanId> {
     SCOPES.with(|s| scope::current_span(&s.borrow()))
@@ -197,11 +202,12 @@ fn leave_ending_spans(depth: usize, failed: bool) {
 /// failed) goes back to.
 pub(crate) fn scope_op(op: RtOp, a: i64, b: i64) -> i64 {
     match op {
-        RtOp::FsScopeEnter | RtOp::ScopeProgram => {
+        RtOp::FsScopeEnter | RtOp::ScopeProgram | RtOp::ScopeNet => {
             let text = str_of(a);
             release(a);
             push(match op {
                 RtOp::FsScopeEnter => Scope::Folder(scope::resolve(&text)),
+                RtOp::ScopeNet => scope::host_scope(&text),
                 _ => Scope::Program(text),
             })
         }

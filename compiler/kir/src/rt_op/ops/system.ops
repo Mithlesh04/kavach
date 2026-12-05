@@ -189,6 +189,10 @@ AudioPlaying,
 /// program `a` (owned) may be run; `FsScopeLeave` ends it, as it ends a
 /// folder.
 ScopeProgram,
+/// `uses Net(host:, port:)` (spec 8.1): while the function runs, only
+/// addresses with the host and port in text `a` (owned, `host:port`,
+/// either part empty for any) may be reached; `FsScopeLeave` ends it.
+ScopeNet,
 /// `std.process` (spec 14.23), by the child's number
 /// (`runtime/native/src/rt_run.rs`): start (the program, its arguments,
 /// the folder then the environment's names and values; can fail), the

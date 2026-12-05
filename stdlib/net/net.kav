@@ -12,7 +12,8 @@ use std.net
 /// Why a network operation failed.
 pub type NetError = Refused(address: String) |
     TimedOut(address: String) |
-    Failed(address: String, reason: String)
+    Failed(address: String, reason: String) |
+    Denied(address: String)
 
 /// The names of the certificate a client showed a server, with mutual TLS
 /// (spec 14.10): its common name, and its DNS and URI subject-alternative

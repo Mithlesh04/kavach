@@ -175,6 +175,7 @@ fn wait<T>(
                 return Err(Trouble::TimedOut("the network timed out".into()));
             }
             Try::Fail(NetFail::Failed(why)) => return Err(Trouble::Network(why)),
+            Try::Fail(NetFail::Denied) => return Err(Trouble::Network("denied".into())),
             Try::Wait => {
                 if Instant::now() >= deadline {
                     return Err(Trouble::TimedOut("the call took too long".into()));

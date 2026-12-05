@@ -1,0 +1,12 @@
+// Rule: the port of `uses Net(port: n)` is a whole number from 1 to 65535.
+// Spec: 8.1
+// expect compile error
+
+use std.net
+
+fn serve() ! NetError uses Net(port: 70000) {    // error: write the port as a whole number from 1 to 65535
+    const listener = try net.listen("0.0.0.0:70000")
+}
+
+fn main() {
+}

@@ -6,7 +6,7 @@ A capability is permission to affect the outside world. Built-in capabilities:
 |---|---|
 | `Console` | Printing and reading the terminal |
 | `Fs` | Reading and writing files |
-| `Net` | Network access |
+| `Net` | Network access; `Net(host: "…", port: n)` only that host and port |
 | `Env` | Environment variables, process arguments |
 | `Clock` | Waiting: `sleep`, intervals and timers (14.4). Reading the time needs none |
 | `Random` | Random numbers |
@@ -101,3 +101,41 @@ const report = load_report("../secrets") catch e => ""   // Denied: outside ./re
 ```
 
 The folder is relative to the folder the program runs in, as paths are (14.3).
+
+The folder is written as text in the `uses` clause, never taken from a value, so reading the signature tells what the function may touch. Anything else is a compile error:
+
+```kavach
+fn load(dir: String) -> String ! FsError uses Fs.read(dir) {   // error: write the folder as plain text
+    try fs.read_text(`{dir}/report.txt`)
+}
+```
+
+### Narrower network access
+
+`Net` can be kept to one host, one port, or both:
+
+| Written | Allows |
+|---|---|
+| `uses Net` | Every network operation |
+| `uses Net(host: "api.stripe.com")` | Only addresses with that host, on any port |
+| `uses Net(port: 8080)` | Only addresses with that port, on any host |
+| `uses Net(host: "127.0.0.1", port: 5432)` | Only that one address |
+
+The address is checked when the program runs, as a folder is: while a function with `uses Net(…)` runs, every address it names to connect to, listen at, bind or send to (14.10), in it and in everything it calls, must have that host and port, or the call fails with `Denied(address)` before anything is sent. HTTP and the other protocols built on `std.net` connect through it, so they are kept to the address too. Reading and writing a connection already open, and accepting on a listener, name no address and are not checked. As folders do, these nest: inside two of them, an address must match both. A task keeps them from the function that spawned it.
+
+```kavach
+fn charge(body: Bytes) -> Response ! HttpError uses Net(host: "api.stripe.com", port: 443) {
+    try http.post("https://api.stripe.com/v1/charges", body)
+}
+
+fn leak() ! NetError uses Net(host: "api.stripe.com") {
+    const conn = try net.connect("attacker.example:443")   // Denied: another host
+}
+```
+
+The host is compared as text, ignoring case and the brackets around an IPv6 address: names are not looked up, so `Net(host: "localhost")` doesn't allow `127.0.0.1`. The host is written as text and the port as a whole number from 1 to 65535, in the `uses` clause, never from a value; `host:` and `port:` are the only arguments, and at least one is given. Anything else is a compile error:
+
+```kavach
+fn fetch(host: String) ! NetError uses Net(host: host) { … }   // error: write the host as plain text
+fn serve() ! NetError uses Net(port: 70000) { … }               // error: write the port as a whole number from 1 to 65535
+```

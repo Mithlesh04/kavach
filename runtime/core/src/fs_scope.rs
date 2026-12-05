@@ -3,8 +3,9 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Folders that file access is kept inside (`uses Fs("./data")`, spec
-//! 8.1), and programs that may be run (`uses Process("git")`, 14.23): one
-//! check for the interpreter and native code. Each call of a function so
+//! 8.1), programs that may be run (`uses Process("git")`, 14.23), and the
+//! host and port of `uses Net(host:, port:)` (8.1): one check for the
+//! interpreter and native code. Each call of a function so
 //! narrowed adds its [`Scope`] while it runs; a task keeps its spawner's.
 //!
 //! A path is turned into the absolute path it really names: the part that
@@ -58,6 +59,12 @@ pub enum Scope {
     Folder(PathBuf),
     /// `Process("git")`, as written.
     Program(String),
+    /// `Net(host: "api.stripe.com", port: 443)`: the host as written and
+    /// the port; `None` allows any.
+    Host {
+        host: Option<String>,
+        port: Option<u16>,
+    },
     /// `log.span(name) { … }` (14.12): the span, its parent, its name and
     /// when it started.
     Span {
@@ -204,6 +211,35 @@ pub fn may_run(scopes: &[Scope], program: &str) -> bool {
     })
 }
 
+/// The `Net(…)` scope written as text, `host:port` with either part
+/// empty for any, as native code is given it.
+pub fn host_scope(text: &str) -> Scope {
+    let (host, port) = text.rsplit_once(':').unwrap_or((text, ""));
+    Scope::Host {
+        host: (!host.is_empty()).then(|| host.to_string()),
+        port: port.parse().ok(),
+    }
+}
+
+/// A host without the brackets of an IPv6 address.
+fn bare(host: &str) -> &str {
+    (host.strip_prefix('[').and_then(|h| h.strip_suffix(']'))).unwrap_or(host)
+}
+
+/// Whether `address` (`host:port`) has the host and port of each
+/// `Net(…)` of `scopes`: hosts compared as text, ignoring case, not
+/// looked up (spec 8.1).
+pub fn may_reach(scopes: &[Scope], address: &str) -> bool {
+    let (h, p) = address.rsplit_once(':').unwrap_or((address, ""));
+    scopes.iter().all(|s| match s {
+        Scope::Host { host, port } => {
+            host.as_deref().is_none_or(|w| bare(w).eq_ignore_ascii_case(bare(h)))
+                && port.is_none_or(|w| p.parse::<u16>() == Ok(w))
+        }
+        _ => true,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -243,5 +279,28 @@ mod tests {
         assert!(!may_run(&named(&["git"]), "/usr/bin/git"));
         assert!(!may_run(&named(&["git", "make"]), "git"));
         assert!(may_run(&[Scope::Folder(PathBuf::from("/data"))], "git"));
+    }
+
+    #[test]
+    fn addresses_keep_to_each_host_and_port() {
+        let table: [(&str, &str, bool); 9] = [
+            ("api.stripe.com:", "api.stripe.com:443", true),
+            ("api.stripe.com:", "API.Stripe.com:80", true),
+            ("api.stripe.com:", "evil.example:443", false),
+            (":8080", "0.0.0.0:8080", true),
+            (":8080", "127.0.0.1:0", false),
+            ("127.0.0.1:5432", "127.0.0.1:5432", true),
+            ("127.0.0.1:5432", "localhost:5432", false),
+            ("::1:", "[::1]:9000", true),
+            ("[::1]:9000", "[::1]:9001", false),
+        ];
+        for (scope, address, allowed) in table {
+            assert_eq!(may_reach(&[host_scope(scope)], address), allowed, "{scope} {address}");
+        }
+        // They nest: an address must match both.
+        let both = [host_scope("127.0.0.1:"), host_scope(":9000")];
+        assert!(may_reach(&both, "127.0.0.1:9000"));
+        assert!(!may_reach(&both, "127.0.0.1:9001"));
+        assert!(may_reach(&[Scope::Program("git".into())], "x:1"));
     }
 }

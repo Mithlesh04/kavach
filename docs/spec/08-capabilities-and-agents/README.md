@@ -18,8 +18,6 @@ Each section is a file of its own: new sections go at the end, with the next num
 
 ## Open questions
 
-- Fine-grained built-in capabilities beyond files, e.g. `Net("api.stripe.com")`.
-- A folder that comes from a value (`uses Fs(config.dir)`), not only written text.
 - How events reach agents in production: HTTP, queues, schedules. Probably a `std.ai` server helper.
 - Where approval requests are delivered (webhook, Slack, email) and the timeout setting.
 - Providers other than Anthropic, fallbacks, prices and `ai.ask_full` are in 8.4; money budgets in `limit Ai` in 8.3 ([decision 0140](../../decisions/0140-ai-providers.md)).

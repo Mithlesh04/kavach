@@ -87,6 +87,10 @@ impl<'a> Interp<'a> {
         if let Some(program) = &f.process_scope {
             self.fs_scopes.push(Scope::Program(program.clone()));
         }
+        if let Some(n) = &f.net_scope {
+            let (host, port) = (n.host.clone(), n.port);
+            self.fs_scopes.push(Scope::Host { host, port });
+        }
         before
     }
 

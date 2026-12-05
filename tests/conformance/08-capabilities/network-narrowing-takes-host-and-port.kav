@@ -1,0 +1,16 @@
+// Rule: `uses Net(…)` takes only `host:` and `port:`, at least one of them.
+// Spec: 8.1
+// expect compile error
+
+use std.net
+
+fn fetch() ! NetError uses Net(path: "/v1") {    // error: `Net(…)` takes `host:` and `port:`
+    const conn = try net.connect("api.example.com:443")
+}
+
+fn serve() ! NetError uses Net() {    // error: `Net(…)` takes `host:` and `port:`
+    const listener = try net.listen("0.0.0.0:8080")
+}
+
+fn main() {
+}

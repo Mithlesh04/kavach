@@ -179,6 +179,9 @@ pub enum NetFail {
     Refused,
     TimedOut,
     Failed(String),
+    /// An address a `uses Net(host:, port:)` doesn't allow (spec 8.1),
+    /// found by the engines before the system is asked.
+    Denied,
 }
 
 /// What one try gave: done, not yet (try again later), or failed.

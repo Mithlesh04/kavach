@@ -78,7 +78,7 @@ const request = try client.read_stream(stream)
 A failed network operation returns a `NetError`, from `std.net`:
 
 ```kavach
-pub type NetError = Refused(address: String) | TimedOut(address: String) | Failed(address: String, reason: String)
+pub type NetError = Refused(address: String) | TimedOut(address: String) | Failed(address: String, reason: String) | Denied(address: String)
 ```
 
 **A port nobody listens on.** `net.connect` or `net.connect_tls` to such a port fails with `Refused(address)`, and so does an HTTP or gRPC call that connects there. On Linux and macOS the answer comes at once. On Windows it takes about 2 seconds: when the other side refuses, Windows tries twice more before it gives up, and Kavach waits for the system's answer. A name with several addresses is tried one address at a time, so `localhost`, which is `::1` and `127.0.0.1` on Windows, takes about 4 seconds. With `.timeout(d)` shorter than that, the call fails with `TimedOut` instead of `Refused`.
@@ -87,6 +87,8 @@ pub type NetError = Refused(address: String) | TimedOut(address: String) | Faile
 // Windows: about 2 s, then Refused. With 500 ms: TimedOut after 500 ms.
 const conn = try net.connect("127.0.0.1:9000").timeout(500.ms)
 ```
+
+`Denied` is an address that a `uses Net(host:, port:)` around the call doesn't allow (8.1); nothing was sent.
 
 ## Socket options
 

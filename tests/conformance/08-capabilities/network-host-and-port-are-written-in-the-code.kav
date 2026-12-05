@@ -1,0 +1,16 @@
+// Rule: the host and port of `uses Net(…)` are written in the code, as text and a whole number, never taken from a value.
+// Spec: 8.1
+// expect compile error
+
+use std.net
+
+fn fetch(host: String) ! NetError uses Net(host: host) {    // error: write the host as plain text
+    const conn = try net.connect(`{host}:443`)
+}
+
+fn serve(port: Int) ! NetError uses Net(port: port) {      // error: write the port as a whole number from 1 to 65535
+    const listener = try net.listen(`0.0.0.0:{port}`)
+}
+
+fn main() {
+}

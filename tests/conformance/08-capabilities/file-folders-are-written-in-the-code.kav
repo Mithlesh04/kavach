@@ -1,0 +1,12 @@
+// Rule: the folder of `uses Fs("…")` is written in the code as text, never taken from a value.
+// Spec: 8.1
+// expect compile error
+
+use std.fs
+
+fn load(dir: String) -> String ! FsError uses Fs.read(dir) {    // error: write the folder as plain text
+    try fs.read_text(`{dir}/report.txt`)
+}
+
+fn main() {
+}

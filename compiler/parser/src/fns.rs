@@ -56,6 +56,7 @@ impl Parser<'_> {
             uses: Vec::new(),
             fs_scope: None,
             process_scope: None,
+            net_scope: None,
             requires: Vec::new(),
             ensures: Vec::new(),
             examples: Vec::new(),
@@ -218,8 +219,8 @@ impl Parser<'_> {
     }
 
     /// `uses Net, Fs.read("./data"), Process("git")` (spec 8.1, 14.23):
-    /// capabilities, the folder file access is kept inside, and the one
-    /// program that may be run.
+    /// capabilities, the folder file access is kept inside, the one
+    /// program that may be run, and the host and port of `Net(…)`.
     fn uses_clause(&mut self, f: &mut FnDecl) {
         loop {
             let path = self.path("a capability");
@@ -228,25 +229,16 @@ impl Parser<'_> {
                 "Process" => Some(("the program", "`Process(\"git\")`")),
                 _ => None,
             };
-            if let (true, Some((what, how))) = (self.at(&TokenKind::LParen), narrowed) {
+            if self.at(&TokenKind::LParen) && path.segments[0].name == "Net" {
                 self.bump();
-                let start = self.span();
-                let text = match self.at(&TokenKind::StrStart).then(|| self.string()) {
-                    Some(ExprKind::Str(parts)) => match parts.as_slice() {
-                        [StrPart::Text(t)] => Some(t.clone()),
-                        [] => Some(String::new()),
-                        _ => None,
-                    },
-                    _ => None,
-                };
-                match (text, path.segments[0].name.as_str()) {
+                f.net_scope = Some(self.net_scope());
+                self.expect(&TokenKind::RParen, "`)` after the host and port");
+            } else if let (true, Some((what, how))) = (self.at(&TokenKind::LParen), narrowed) {
+                self.bump();
+                match (self.plain_text(), path.segments[0].name.as_str()) {
                     (Some(t), "Fs") => f.fs_scope = Some(t),
                     (Some(t), _) => f.process_scope = Some(t),
-                    (None, _) => self.error(
-                        start,
-                        Code::Syntax,
-                        format!("write {what} as plain text: {how}"),
-                    ),
+                    (None, _) => self.not_constant(format!("write {what} as plain text: {how}")),
                 }
                 self.expect(&TokenKind::RParen, &format!("`)` after {what}"));
             }
@@ -255,6 +247,104 @@ impl Parser<'_> {
                 break;
             }
         }
+    }
+
+    /// The text of a string with no `{…}` in it, consumed; `None`, with
+    /// nothing consumed, at anything else.
+    fn plain_text(&mut self) -> Option<String> {
+        if !self.at(&TokenKind::StrStart) {
+            return None;
+        }
+        match self.string() {
+            ExprKind::Str(parts) => match parts.as_slice() {
+                [StrPart::Text(t)] => Some(t.clone()),
+                [] => Some(String::new()),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    /// At the `,` or `)` after an argument.
+    fn ends_argument(&self) -> bool {
+        matches!(self.kind(), TokenKind::Comma | TokenKind::RParen)
+    }
+
+    /// Reports `message` for an argument of a narrowed `uses` that isn't
+    /// written in the code, and skips it, up to its `,` or `)`.
+    fn not_constant(&mut self, message: String) {
+        let help = "help: what a function may reach is read from its signature, so it can't come from a value";
+        self.error_here(Code::Syntax, format!("{message}\n{help}"));
+        let mut depth = 0;
+        loop {
+            match self.kind() {
+                TokenKind::LParen | TokenKind::LBracket => depth += 1,
+                TokenKind::RParen | TokenKind::RBracket if depth > 0 => depth -= 1,
+                TokenKind::RParen | TokenKind::Comma if depth == 0 => return,
+                TokenKind::Newline | TokenKind::LBrace | TokenKind::Eof => return,
+                _ => {}
+            }
+            self.bump();
+        }
+    }
+
+    /// `host: "api.stripe.com", port: 443` inside `uses Net(…)` (spec
+    /// 8.1): each written in the code, at least one of them.
+    fn net_scope(&mut self) -> NetScope {
+        let mut scope = NetScope::default();
+        let takes = "`Net(…)` takes `host:` and `port:`: `Net(host: \"api.example.com\", port: 443)`";
+        loop {
+            let start = self.span();
+            let name = self.text();
+            let named = self.at(&TokenKind::Ident) && *self.nth(1) == TokenKind::Colon;
+            match (named, name) {
+                (true, "host") if scope.host.is_none() => {
+                    self.bump();
+                    self.bump();
+                    match self.plain_text() {
+                        Some(t) if !t.is_empty() && self.ends_argument() => scope.host = Some(t),
+                        _ => self.not_constant(
+                            "write the host as plain text: `Net(host: \"api.example.com\")`".into(),
+                        ),
+                    }
+                }
+                (true, "port") if scope.port.is_none() => {
+                    self.bump();
+                    self.bump();
+                    let port = match (self.kind(), self.nth(1)) {
+                        (TokenKind::Int(n), TokenKind::Comma | TokenKind::RParen)
+                            if (1..=65535).contains(n) =>
+                        {
+                            Some(*n as u16)
+                        }
+                        _ => None,
+                    };
+                    match port {
+                        Some(p) => {
+                            scope.port = Some(p);
+                            self.bump();
+                        }
+                        None => self.not_constant(
+                            "write the port as a whole number from 1 to 65535: `Net(port: 443)`".into(),
+                        ),
+                    }
+                }
+                _ => {
+                    self.error(start, Code::Syntax, takes);
+                    while !matches!(
+                        self.kind(),
+                        TokenKind::RParen | TokenKind::Newline | TokenKind::LBrace | TokenKind::Eof
+                    ) {
+                        self.bump();
+                    }
+                    return scope;
+                }
+            }
+            if !self.eat(&TokenKind::Comma) || self.at(&TokenKind::RParen) {
+                break;
+            }
+        }
+        scope
     }
 
     /// `deprecated "message" fix expression` and its line break, before a

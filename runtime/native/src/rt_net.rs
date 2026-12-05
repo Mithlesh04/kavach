@@ -36,6 +36,7 @@ fn fail(f: NetFail, address: &str) -> i64 {
     let error = match f {
         NetFail::Refused => crate::rt_json::new_variant(ty, "Refused", &[text(address)]),
         NetFail::TimedOut => crate::rt_json::new_variant(ty, "TimedOut", &[text(address)]),
+        NetFail::Denied => crate::rt_json::new_variant(ty, "Denied", &[text(address)]),
         NetFail::Failed(why) => {
             crate::rt_json::new_variant(ty, "Failed", &[text(address), text(&why)])
         }
@@ -157,6 +158,14 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         // bring their other texts in a list (`compiler/lower/src/lower_tls.rs`).
         let texts = texts_of(c);
         release(c);
+        // An address a `uses Net(host:, port:)` doesn't allow (spec 8.1).
+        if !crate::rt_scopes::may_reach(&address) {
+            let plain = [RtOp::NetListen, RtOp::NetConnect, RtOp::NetBind];
+            if !plain.contains(&op) {
+                release(b);
+            }
+            return fail(NetFail::Denied, &address);
+        }
         let text = |i: usize| texts.get(i).cloned().unwrap_or_default();
         let made = if op == RtOp::NetListenTls {
             let protocols = texts_of(b);
@@ -317,6 +326,9 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             let to = str_of(c);
             release(b);
             release(c);
+            if !crate::rt_scopes::may_reach(&to) {
+                return fail(NetFail::Denied, &to);
+            }
             let _ = wait(deadline, &to, line, (&*s, s.wants_write()), || {
                 s.send_to(&data, &to)
             });
