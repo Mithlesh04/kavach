@@ -21,3 +21,5 @@ A library has `src/lib.kav` instead of `src/main.kav`.
 A file named `name.test.kav` is the tests of `name.kav` beside it, not a module of its own (11.8). So a glance at a folder shows which modules have hand-written tests.
 
 Build output and caches go to `.kavach/`, which is never committed: `kavach build` writes the executable to `.kavach/bin/<name>` (`<name>.exe` on Windows), where `<name>` is the package name.
+
+The files a build makes on the way go to `.kavach/tmp/` too: the object files and linker input of `kavach build` and `kavach build --lib`, and the program `kavach test` builds for the tests that reach C (11.2). Each build has a folder of its own there, removed when it ends; one a stopped build left behind (Ctrl+C) is removed by a later build once it is a day old. So a project's build stays on the project's drive. For a file in no project (10.9), the same folders go in the system's temporary folder. `kavach run --native` compiles into memory and writes no files.

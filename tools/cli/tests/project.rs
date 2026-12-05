@@ -296,3 +296,29 @@ fn a_stuck_test_is_named_and_stopped() {
     assert!(started.elapsed().as_secs() < 30);
     let _ = std::fs::remove_dir_all(&root);
 }
+
+/// A build's files on the way go in the project's `.kavach/tmp/` and are
+/// removed when it ends; `run --native` writes none (spec 10.3).
+#[test]
+fn a_build_works_in_the_project_folder() {
+    let base = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-build-folder-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    std::fs::create_dir_all(&base).unwrap();
+    assert!(kavach(&base, &["new", "scratch-app"]).status.success());
+    let root = base.join("scratch-app");
+    let tmp = root.join(".kavach/tmp");
+    assert!(kavach(&root, &["run", "--native"]).status.success());
+    assert!(!tmp.exists(), "`run --native` wrote files");
+    // A file where the folder goes: the build can't work there.
+    std::fs::create_dir_all(root.join(".kavach")).unwrap();
+    std::fs::write(&tmp, "").unwrap();
+    assert!(!kavach(&root, &["build"]).status.success());
+    std::fs::remove_file(&tmp).unwrap();
+    let build = kavach(&root, &["build"]);
+    let stderr = String::from_utf8_lossy(&build.stderr);
+    assert!(build.status.success(), "{stderr}");
+    let left: Vec<_> = std::fs::read_dir(&tmp).unwrap().collect();
+    assert!(left.is_empty(), "left behind: {left:?}");
+    let _ = std::fs::remove_dir_all(&base);
+}

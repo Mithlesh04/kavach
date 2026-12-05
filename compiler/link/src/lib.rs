@@ -12,4 +12,4 @@ mod link;
 pub mod resources;
 
 pub use app_info::AppInfo;
-pub use link::{Exe, build_folder, link, link_library};
+pub use link::{Exe, build_folder, link, link_library, set_build_root};

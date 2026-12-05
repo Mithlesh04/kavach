@@ -63,14 +63,28 @@ fn runtime_lib() -> Result<PathBuf, String> {
 /// Links `object` with the runtime library and the C libraries `libs`
 /// (spec 10.7): `"c"` and `"m"` are always there; another `"z"` is `-lz`,
 /// or `z.lib` on Windows.
+/// Where `build_folder` puts its folders, once `set_build_root` named it.
+static BUILD_ROOT: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
+
+/// Puts this process's build folders in `dir`: a project's
+/// `.kavach/tmp/` (spec 10.3). Without it, they go in the system's
+/// temporary folder.
+pub fn set_build_root(dir: &Path) {
+    if let Ok(mut root) = BUILD_ROOT.lock() {
+        *root = Some(dir.to_path_buf());
+    }
+}
+
 /// The temporary folder a build of this process works in,
-/// `<temp>/<prefix>-<pid>`. A build stopped half way (Ctrl+C) leaves its
-/// folder behind, so the folders with this prefix older than a day go
-/// first: their builds ended long ago.
+/// `<root>/<prefix>-<pid>`, `<root>` being `set_build_root`'s folder or
+/// the system's temporary folder. A build stopped half way (Ctrl+C)
+/// leaves its folder behind, so the folders with this prefix older than
+/// a day go first: their builds ended long ago.
 pub fn build_folder(prefix: &str) -> PathBuf {
-    let temp = std::env::temp_dir();
-    remove_old(&temp, prefix, std::time::Duration::from_secs(86_400));
-    temp.join(format!("{prefix}-{}", std::process::id()))
+    let root = BUILD_ROOT.lock().ok().and_then(|r| r.clone());
+    let root = root.unwrap_or_else(std::env::temp_dir);
+    remove_old(&root, prefix, std::time::Duration::from_secs(86_400));
+    root.join(format!("{prefix}-{}", std::process::id()))
 }
 
 /// Removes the folders `<prefix>-<pid>` in `dir` older than `age`.

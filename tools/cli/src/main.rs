@@ -325,10 +325,15 @@ fn read(path: &str) -> Result<Compiled, ExitCode> {
 /// `path` compiled, as a library when `library` (spec 10.10), with its
 /// project, `kavach.toml` and dependencies (`kavach_pipeline::check_file`).
 pub(crate) fn read_as(path: &str, library: bool) -> Result<Compiled, ExitCode> {
-    kavach_pipeline::check_file(path, library).map_err(|e| {
+    let compiled = kavach_pipeline::check_file(path, library).map_err(|e| {
         eprintln!("error: {e}");
         ExitCode::from(2)
-    })
+    })?;
+    // A build's files on the way go in the project (spec 10.3).
+    if let Some(root) = &compiled.config.root {
+        kavach_link::set_build_root(&root.join(".kavach").join("tmp"));
+    }
+    Ok(compiled)
 }
 
 /// The nearest `kavach.toml` for `path`, or the defaults (spec 10.4).
