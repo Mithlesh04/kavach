@@ -126,8 +126,15 @@ impl<'a> Lowerer<'a> {
         let at = |me: &Self, kind, ty| me.at(kind, ty, line);
         let as_int =
             |me: &Self, e: &ir::Expr| at(me, K::Convert(Box::new(e.clone()), false), Type::I64);
-        let gap = K::Rt(RtOp::WrappingSub, vec![as_int(self, end), as_int(self, start)]);
-        let gap = at(self, K::Convert(Box::new(at(self, gap, Type::I64)), false), Type::U64);
+        let gap = K::Rt(
+            RtOp::WrappingSub,
+            vec![as_int(self, end), as_int(self, start)],
+        );
+        let gap = at(
+            self,
+            K::Convert(Box::new(at(self, gap, Type::I64)), false),
+            Type::U64,
+        );
         let held = self.new_local(Type::U64);
         let get = |me: &Self| me.local_expr(held, line);
         let (order, limit) = match inclusive {
@@ -175,7 +182,10 @@ impl<'a> Lowerer<'a> {
             crate::lower_expr::wrap(at(self, panic, Type::Unit), false),
             Block::default(),
         );
-        vec![Stmt::Let(held, gap), Stmt::Expr(at(self, check, Type::Unit))]
+        vec![
+            Stmt::Let(held, gap),
+            Stmt::Expr(at(self, check, Type::Unit)),
+        ]
     }
 
     /// `for var in start..end` (`..=` when `inclusive`) in a type wider
