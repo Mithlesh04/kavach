@@ -4,6 +4,7 @@ import { taggedLiteralsDoc } from "./tools-literals";
 import { embedDoc } from "./tools-embed";
 import { shipDoc } from "./tools-ship";
 import { watchDoc as kavachWatchDoc } from "./tools-watch";
+import { recordDoc } from "./tools-record";
 import { limitsDoc } from "./limits";
 import {
   auditDoc as kavachAuditDoc, callingCDoc, cCallbacksDoc, cDotsDoc, cLoadedDoc, cNumbersDoc, cRecordsDoc, cTextDoc, libraryDoc,
@@ -47,6 +48,7 @@ export const toolsLessons: Record<string, LessonDoc> = {
   "tools/the-kavach-command/new": newDoc,
   "tools/the-kavach-command/run": runDoc,
   "tools/the-kavach-command/watch-and-hot": kavachWatchDoc,
+  "tools/the-kavach-command/record-and-replay": recordDoc,
   "tools/the-kavach-command/build": kavachBuildDoc,
   "tools/the-kavach-command/test": testDoc,
   "tools/the-kavach-command/check": checkDoc,

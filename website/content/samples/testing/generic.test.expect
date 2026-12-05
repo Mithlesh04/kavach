@@ -1,0 +1,8 @@
+✓ total: example total([1.5, 2.5]) == 4.0
+1 passed, 0 failed
+seed 7
+✓ larger<Int>  200 cases
+✓ larger<String>  200 cases
+✓ total<Float>  200 cases
+✓ total<Float32>  200 cases
+4 functions   4 ✓   0 ✗   0 weakly tested

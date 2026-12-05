@@ -1,0 +1,6 @@
+use std.fs
+
+fn main() ! Error uses Fs, Console {
+    const before = fs.read_text("count.txt") catch _ => "0"
+    print(`count {before}`)
+}

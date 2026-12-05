@@ -1,0 +1,20 @@
+use std.fs
+
+fn ends(path: String) -> String ! FsError uses Fs.read {
+    const f = try fs.open(path)
+    const tail = try f.read_at(4, 4, from_end: true)    // the last 4 bytes, read first
+    const head = try f.read_at(0, 4)                    // the first 4
+    const past = try f.read_at(20000, 4)                // past the end: empty, not an error
+    `{try f.size()} bytes: {head.text() ?? "?"} … {tail.text() ?? "?"}, {past.len()} past the end`
+}
+
+fn main() ! FsError uses Fs, Console {
+    try fs.write_text("trace.log", "HEAD" + "0123456789".repeat(1000) + "TAIL")
+    print(try ends("trace.log"))
+    try fs.remove("trace.log")
+    const missing = fs.open("missing.log") catch e => {
+        print(e)
+        return
+    }
+    print(try missing.size())
+}

@@ -1,0 +1,8 @@
+use std.fs
+
+fn main() ! Error uses Fs, Console {
+    const before = fs.read_text("visits.txt") catch _ => "0"
+    const n = try Int(before) + 1
+    print(`visit {n}`)
+    try fs.write_text("visits.txt", `{n}`)
+}

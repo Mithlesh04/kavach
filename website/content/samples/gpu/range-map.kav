@@ -1,0 +1,10 @@
+gpu fn wave(i: Int32, k: Float32) -> Float32 {
+    Float32(i % 4) * k
+}
+
+fn main() {
+    const n: Int32 = 100_000
+    const waves = (0..n).map(i => wave(i, 0.5))   // no list of 0 to n - 1 is made
+    print(waves[0:6])
+    print(waves.len())
+}

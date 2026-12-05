@@ -1,0 +1,14 @@
+use std.fs
+
+fn block(path: String, at: Int) -> String ! FsError uses Fs.read {
+    const part = try fs.map(path, at: at, len: 4)     // only these 4 bytes are mapped
+    part.text() ?? "?"
+}
+
+fn main() ! FsError uses Fs, Console {
+    try fs.write_text("trace.log", "HEAD" + "0123456789".repeat(1000) + "TAIL")
+    print(try block("trace.log", 0))
+    print(try block("trace.log", 5004))
+    print(try block("trace.log", 10006))              // near the end: shorter, not an error
+    try fs.remove("trace.log")
+}

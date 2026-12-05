@@ -1,0 +1,10 @@
+use std.app
+
+fn main() uses Window, Console {
+    const images = Filter(name: "Images", extensions: ["png", "jpg"])
+    const text = Filter(name: "Text", extensions: ["txt"])
+    const photo = app.open_file("Choose a photo", filters: [images, text])
+    const saved = app.save_file("Save the photo", "photo.png", filters: [images])
+    print(photo ?? "cancelled")
+    print(saved ?? "cancelled")
+}

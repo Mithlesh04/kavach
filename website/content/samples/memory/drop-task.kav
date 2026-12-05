@@ -1,0 +1,21 @@
+type Note: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`freed {self.name}`)
+    }
+}
+
+fn write(name: String) -> Note {
+    Note(name: name)
+}
+
+fn main() ! Error {
+    for i in 0..2 {
+        const t = spawn write(`round {i}`)
+        const a = try t.wait()
+        const b = try t.wait()            // the same value again, not a second one
+        print(`got {a.name} and {b.name}`)
+    }                                     // `t`, `a` and `b` end here: freed once
+    print("end")
+}

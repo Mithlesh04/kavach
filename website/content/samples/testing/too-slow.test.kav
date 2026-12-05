@@ -1,0 +1,15 @@
+/// Counts up to `n`, one step at a time.
+fn count_to(n: Int) -> Int
+    require n >= 0
+    ensure result == n
+{
+    let i = 0
+    while i < n {
+        i += 1
+    }
+    i
+}
+
+fn main() {
+    print(count_to(3))
+}

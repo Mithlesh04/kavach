@@ -1,0 +1,8 @@
+fn main() {
+    const note = `
+        first
+	second
+        third
+        `
+    print(note)
+}

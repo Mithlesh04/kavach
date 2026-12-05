@@ -1,0 +1,11 @@
+$ kavach run --record run.journal src/main.kav
+visit 1
+$ kavach run src/main.kav
+visit 2
+$ kavach run --replay run.journal src/main.kav
+visit 1
+$ kavach run src/main.kav
+visit 2
+$ kavach run --replay run.journal changed.kav
+panic: the replay differs from the journal run.journal at answer 1: the journal has `fs.read_text("visits.txt")` there, but the program asks `fs.read_text("count.txt")`
+  at changed.kav:4

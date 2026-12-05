@@ -361,6 +361,35 @@ export const fromTypesDoc: LessonDoc = {
       </ul>
       <P>When no generated input meets a function&apos;s <C>require</C>, its examples are what checks it, and the report says so:</P>
       <Ex name="testing/not-generated.test" />
+      <H2>Generic functions</H2>
+      <P>
+        A <Link href="/docs/types/generics/">generic</Link> function, or a method of a generic type, is checked with
+        built-in types put in for its type parameters. Each parameter takes the first two types that meet its bounds,
+        and each filling is checked as a function of its own, named with its types:
+      </P>
+      <Ex name="testing/generic.test" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The order is <C>Int</C>, <C>String</C>, <C>Float</C>, <C>Float32</C>, <C>Bool</C>, <C>Decimal</C>, <C>Char</C>. So no bound, or <C>Comparable</C>, gives <C>Int</C> and <C>String</C>; <C>Floating</C> gives <C>Float</C> and <C>Float32</C>; a bit operator&apos;s interface gives <C>Int</C> and <C>Bool</C>.</li>
+        <li><C>Number</C>, or an arithmetic operator&apos;s interface, tries the floats first. A whole number&apos;s overflow comes with the type put in, not with the generic code, so an <C>Int</C> would report it as the code&apos;s bug. It takes <C>Int</C> only when the bounds need a whole number, as <C>T: Number, BitAnd</C> does.</li>
+        <li>With an interface of your own, the built-in types the program <Link href="/docs/types/interfaces/">extends</Link> with it are put in.</li>
+        <li>A found case is saved under the filling&apos;s name, <C>larger&lt;Int&gt;</C>; a method of a generic type is named with the type&apos;s, <C>Pair&lt;Int&gt;.sum</C>.</li>
+      </ul>
+      <H2>Too slow for the budget</H2>
+      <P>
+        A case that runs past its time budget without a panic is not a failure: the input may simply ask for much
+        work. The report lists the function as too slow, with that input, and its generated cases stop there:
+      </P>
+      <Ex name="testing/too-slow.test" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The budget is counted in work done, loop rounds and calls, not in seconds, so the same seed gives the same report on every machine.</li>
+        <li>A case that asks for more memory than Kavach makes in one go, as a list of every number below the largest <C>Int</C>, is listed as <strong className="text-ink">too big for one go</strong> the same way.</li>
+        <li>Every other panic is a failure. Shrinking a failure stops at the first smaller input that is too slow or too big, and shows the smallest found until then.</li>
+        <li>To test such a function on big inputs, give it a <C>require</C> that limits them, as <Link href="/docs/standard-library/tensors/making-tensors/">tensor.random</Link> does.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/11-testing/generic-code-is-tested-with-built-in-types.kav" label="generic code, tested" />
+        <SrcRef file="tests/conformance/11-testing/endless-loops-are-too-slow.kav" label="too slow, tested" />
+      </div>
       <SrcRef file="docs/spec/11-testing.md" label="spec 11.2 · every function is tested" />
     </>
   ),

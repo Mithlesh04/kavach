@@ -58,6 +58,20 @@ export const secretFieldsDoc: LessonDoc = {
       <P>The rest of the record is logged as usual, so the entry is still useful. Only the card is hidden.</P>
       <P>JSON hides it the same way:</P>
       <Ex name="json/sub-secret" />
+      <H2>In a union&apos;s variant</H2>
+      <P>
+        A field of a <Link href="/docs/types/unions/">union</Link>&apos;s variant may be <C>secret</C> too. It prints
+        and goes into JSON as <C>&lt;secret&gt;</C>, and a function that takes a <C>secret</C> parameter may be given
+        it:
+      </P>
+      <Ex name="agents/secret-variant" />
+      <P>A name a <C>match</C> takes from a secret field is a secret, so it can&apos;t go into text:</P>
+      <Ex name="agents/secret-variant-match.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/02-types/11-secret-fields.md" label="spec 2.11 · secret fields" />
+        <SrcRef file="tests/conformance/08-capabilities/union-fields-can-be-secret.kav" label="variant fields, tested" />
+        <SrcRef file="tests/conformance/08-capabilities/union-secret-fields-stay-secret.kav" label="match, tested" />
+      </div>
     </>
   ),
 };
@@ -96,7 +110,7 @@ export const secretParamsDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A built-in method&apos;s parameters aren&apos;t <C>secret</C>, so <C>name.contains(card)</C> and <C>cards.push(card)</C> are refused.</li>
         <li>A field that isn&apos;t <C>secret</C> can&apos;t take one, when the record is made or later.</li>
-        <li>A lambda given to a method of a secret may use its secrets: in <C>{"cards.map(c => c.upper())"}</C> the result is secret anyway.</li>
+        <li>A lambda given to a method of a secret may use its secrets: in <C>{"cards.map(c => c.upper())"}</C> the result is secret anyway. A dot lambda is a lambda too: in <C>cards.map(.upper())</C> the value it takes is a secret.</li>
       </ul>
       <P>
         Only what is computed counts. The condition of an <C>if</C>, or the value a <C>match</C> looks at,
@@ -131,12 +145,15 @@ export const secretResultsDoc: LessonDoc = {
         <C>-&gt; secret T</C> instead:
       </P>
       <Ex name="agents/secret-result-lambda.fails" />
+      <P>A dot lambda is refused the same way: <C>customers.map(.card)</C> is <C>{"customers.map(c => c.card)"}</C>:</P>
+      <Ex name="agents/secret-dot-lambda.fails" />
       <P>Interface methods and the methods that implement them agree on it.</P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/08-capabilities-and-agents/07-secrets.md" label="spec 8.7 · returning a secret" />
         <SrcRef file="tests/conformance/08-capabilities/returning-a-secret-says-so.kav" label="tested" />
         <SrcRef file="tests/conformance/08-capabilities/secret-results-stay-secret.kav" label="stays secret, tested" />
         <SrcRef file="tests/conformance/08-capabilities/lambdas-return-no-secrets.kav" label="lambdas, tested" />
+        <SrcRef file="tests/conformance/08-capabilities/dot-lambdas-return-no-secrets.kav" label="dot lambdas, tested" />
         <SrcRef file="docs/decisions/0094-secret-results.md" label="decision 0094" />
       </div>
     </>

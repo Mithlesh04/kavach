@@ -161,6 +161,7 @@ export const aliases: Record<string, string> = {
   "start/mistakes-caught-before-a-run": "bugs common mistakes typo off by one null index out of range divide by zero static analysis linter compile time safety catch errors early",
   "functions/deprecating-a-function": "deprecated deprecation obsolete @Deprecated #[deprecated] warnings.warn rename migrate migration codemod api change",
   "tools/the-kavach-command/fix": "autofix auto fix lint dead code unreachable eslint --fix cargo fix clippy --fix ruff --fix",
+  "tools/the-kavach-command/record-and-replay": "record replay journal reproduce reproducible rerun repeat a run deterministic rr time travel debugging --record --replay",
   "tools/small-files":"file length limit lines maintainability large codebase split deprecated refactor",
   "tools/tools-for-ai": "ai assistant llm claude cursor copilot tokens mcp outline query context index",
   "speed/gpu": "gpu cuda opencl metal vulkan webgpu wgsl kernel shader compute parallel graphics card",

@@ -146,7 +146,8 @@ export const forRangeDoc: LessonDoc = {
       <Ex name="for/no-end" />
       <P>
         <C>infinity</C> is a <C>Float</C>, the same value as <C>math.inf</C>. Writing it says an endless loop is meant,
-        so it gets no warning. The count is an <C>Int</C>, and it runs on one core.
+        so it gets no warning. The count is an <C>Int</C>, and it runs on one core. Counting past the largest{" "}
+        <C>Int</C> panics, as <C>i + 1</C> would.
       </P>
       <P>A range always has an end, so leaving it off is a compile error that says what to write:</P>
       <Ex name="for/no-end-needs-infinity.fails" />
@@ -159,6 +160,7 @@ export const forRangeDoc: LessonDoc = {
         <SrcRef file="docs/spec/04-control-flow.md" label="spec 4.4 · counting with no end" />
         <SrcRef file="tests/conformance/01-basics/a-range-that-never-ends-is-not-a-list.kav" label="only a for, tested" />
         <SrcRef file="tests/conformance/04-control-flow/an-endless-for-runs-on-one-core.kav" label="one core, tested" />
+        <SrcRef file="tests/conformance/04-control-flow/counting-past-the-largest-int-panics.kav" label="past the largest Int, tested" />
       </div>
     </>
   ),

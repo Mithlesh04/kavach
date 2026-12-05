@@ -82,6 +82,12 @@ export const makeStringsDoc: LessonDoc = {
         <li>A template whose text starts on the same line as its backtick stays on that line. A line break in it is an error that says to start the text on the next line.</li>
       </ul>
       <P>
+        The indentation removed may be tabs or spaces, but it must be the same characters on every line that holds
+        text, as in Swift and C#. A tab and a space look alike on screen, so a mix is refused at the line that differs.
+        Here <C>second</C> is indented with a tab:
+      </P>
+      <Ex name="strings/over-lines-mixed.fails" />
+      <P>
         Python writes text over lines in three quotes. Kavach has one form for it, backticks, so{" "}
         <C>&quot;&quot;&quot;</C> is an error that shows the backtick form:
       </P>
@@ -103,6 +109,8 @@ export const makeStringsDoc: LessonDoc = {
         <SrcRef file="tests/conformance/01-basics/quoted-text-stays-on-one-line.kav" label="one line, tested" />
         <SrcRef file="tests/conformance/01-basics/a-template-over-lines-drops-common-indentation.kav" label="over lines, tested" />
         <SrcRef file="tests/conformance/01-basics/a-template-over-lines-keeps-empty-lines.kav" label="empty lines, tested" />
+        <SrcRef file="tests/conformance/01-basics/a-template-over-lines-may-be-indented-with-tabs.kav" label="tabs, tested" />
+        <SrcRef file="tests/conformance/01-basics/a-template-over-lines-is-indented-the-same-way.kav" label="no mix, tested" />
         <SrcRef file="tests/conformance/01-basics/a-template-on-its-backticks-line-stays-there.kav" label="on its line, tested" />
         <SrcRef file="tests/conformance/01-basics/json-over-lines-in-a-template.kav" label="JSON over lines, tested" />
         <SrcRef file="tests/conformance/01-basics/triple-quotes-are-not-kavach.kav" label="no triple quotes, tested" />

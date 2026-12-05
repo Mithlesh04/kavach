@@ -23,7 +23,8 @@ const where: [op: string, runs: string, note: React.ReactNode][] = [
   ["calling a gpu fn directly", "the CPU", <>a <C>gpu fn</C> is also an ordinary function</>],
   ["sum, min, max of Int32 or UInt32", "the GPU, when the list is already in GPU memory", <>only the result comes back; a list on the CPU stays there</>],
   ["filter of a list already in GPU memory", "the GPU, when its items are one of the four number types and its lambda fits a gpu fn", <>the kept items stay there, in their order; not yet for records and tuples</>],
-  ["a slice xs[a:b:step] of a list in GPU memory", "the GPU, when the list is only there or the slice stays there too", <>only the slice&apos;s items come back when the CPU reads it</>],
+  ["a slice xs[a:b:step] of a list in GPU memory", "the GPU, when the list is only there or the slice stays there too", <>a <C>map</C> reads it in place; only the slice&apos;s items come back when the CPU reads it</>],
+  ["(a..b).map(f) with Int32 or UInt32 ends", "the GPU, as list.map does", <>no list of the range&apos;s numbers is made or copied</>],
   ["other filters; sum, min, max of floats", "the CPU, on one core", <>a loop of your own can use every core: see <Link href="/docs/speed/loops-on-all-cores/">Loops on All Cores</Link></>],
   ["sort", "the CPU; a long list of whole numbers on every core", <>see <Link href="/docs/speed/fast-sorting/">Fast Sorting</Link></>],
 ];
@@ -418,10 +419,18 @@ export const gpuCanDoc: LessonDoc = {
       </P>
       <Ex name="gpu/sum-overflow.panics" />
       <P>
-        A slice of a list in GPU memory is made there too, so a <C>map</C> can follow it without a copy back, and reading
-        it brings back only its items. The results are the CPU&apos;s, clamping and <C>#k</C> included:
+        A <C>map</C> of a slice of a list in GPU memory reads the slice in place, from its first item, every{" "}
+        <C>step</C>th: the slice is never made as a list of its own. It is made there only when something else reads
+        it, such as the CPU, <C>filter</C> or <C>sum</C>, and reading it brings back only its items. The results are
+        the CPU&apos;s, clamping and <C>#k</C> included:
       </P>
       <Ex name="gpu/slice-on-gpu" />
+      <P>A range&apos;s <C>map</C>, with <C>Int32</C> or <C>UInt32</C> ends, makes no list either: each item is worked out where it runs, as the start plus its place.</P>
+      <Ex name="gpu/range-map" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/15-gpu/gpu-map-reads-a-slice-in-place.kav" label="a slice in place, tested" />
+        <SrcRef file="tests/conformance/15-gpu/gpu-range-map-makes-no-list.kav" label="a range, tested" />
+      </div>
       <Note>For speed on the GPU, keep the CPU out of the middle: chain maps in one expression, and read a GPU list only when you need its items. The less a list travels between GPU and CPU, the faster.</Note>
       <Streams />
       <H2>Helpers and loops</H2>

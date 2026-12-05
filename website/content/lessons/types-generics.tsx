@@ -67,6 +67,16 @@ export const genericsDoc: LessonDoc = {
       <Ex name="types/fraction-needs-floating.fails" />
       <P>And a type that is no number doesn&apos;t meet the bound:</P>
       <Ex name="types/number-bound-string.fails" />
+      <P>
+        A generic type&apos;s bound holds wherever the type is written, not only where a value is made. A{" "}
+        <C>Sorted&lt;String&gt;</C> in a field&apos;s type, a signature or a variable&apos;s type is refused at once:
+      </P>
+      <Ex name="types/bound-where-written.fails" />
+      <P>
+        So is <C>Sorted&lt;U&gt;</C> inside a function whose own <C>U</C> has no <C>Number</C> bound. Interface and
+        operator bounds work the same way.
+      </P>
+      <SrcRef file="tests/conformance/02-types/a-written-type-meets-its-number-bound.kav" label="bounds where written, tested" />
       <H2>A bound on one method</H2>
       <P>
         A generic type&apos;s method may add a bound to the type&apos;s parameter with <C>where</C>, after its result

@@ -1,0 +1,5 @@
+run --record run.journal src/main.kav
+run src/main.kav
+run --replay run.journal src/main.kav
+run src/main.kav
+run --replay run.journal changed.kav

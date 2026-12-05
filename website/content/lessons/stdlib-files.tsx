@@ -120,6 +120,41 @@ export const readingDoc: LessonDoc = {
         <li><strong className="text-ink">Replacing the file is safe:</strong> <C>fs.write_bytes</C> writes a new file and renames it, so <C>Bytes</C> mapped before keep the old contents.</li>
         <li>The interpreter and <C>kavach test</C>&apos;s fake files read the whole file instead: the same bytes, without the sharing.</li>
       </ul>
+      <H2>Part of a file</H2>
+      <P>
+        <C>fs.map(path, at:, len:)</C> maps only the <C>len</C> bytes from byte <C>at</C>, or from <C>at</C> to the
+        end when <C>len</C> is left out. Only that part is mapped, so a block from the middle of a file of gigabytes
+        costs only its own memory. It is clamped to the file as a slice is: a part past the end is shorter, or empty,
+        never an error.
+      </P>
+      <Ex name="files/map-part" />
+      <H2>Reading at any offset</H2>
+      <P>
+        <C>fs.open(path)</C> gives a <C>FileReader</C>, which reads any part of a file, in any order.{" "}
+        <C>f.read_at(offset, n)</C> gives at most <C>n</C> bytes from byte <C>offset</C>, and with{" "}
+        <C>from_end: true</C> the offset counts back from the end. Formats with an index, such as a table at the end
+        of a file, read only the parts they need:
+      </P>
+      <Ex name="files/read-at" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Each read says where it starts, so nothing moves between reads, and tasks can share one reader.</li>
+        <li>A read is a slice of the file as it is now: past the end it gives fewer bytes, or none, never an error.</li>
+        <li>It is the safe sibling of a mapping. When another program makes the file shorter, a read gives fewer bytes, never a crash, and another program&apos;s writes show in the reads after them.</li>
+        <li><C>from_end:</C>, not a negative offset: a negative number never counts from the end in Kavach, and the end of a file that grows is not a fixed number.</li>
+        <li>A missing file fails with <C>NotFound</C>, a folder with <C>IsFolder</C>. The file is closed when the last holder of the reader lets go.</li>
+        <li>It needs <C>Fs.read</C>, and under <C>kavach test</C> the reads come from the fake file system.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/fs/fs.kav" line={81} symbol="pub fn map" />
+        <SrcRef file="stdlib/fs/fs.kav" line={89} symbol="pub type FileReader" />
+        <SrcRef file="stdlib/fs/fs.kav" line={110} symbol="pub fn open" />
+        <SrcRef file="runtime/core/src/files/readers.rs" line={101} symbol="fn read_at" label="the system read" />
+        <SrcRef file="tests/conformance/14-standard-library/fs-map-maps-part-of-a-file.kav" label="part of a file, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/fs-read-at-reads-any-part.kav" label="read_at, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/fs-read-at-sees-a-shorter-file.kav" label="a shorter file, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/fs-open-stays-inside-its-folder.kav" label="inside its folder, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/fs-read-at-and-map-use-the-fake-disk-under-test.kav" label="fake disk, tested" />
+      </div>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/03-fs.md" label="spec 14.3 · files" />
         <SrcRef file="tests/conformance/14-standard-library/big-chunks-read-the-whole-file-in-order.kav" label="big pieces, tested" />

@@ -1,0 +1,18 @@
+type Bits: BitXor, Shl<Int>, Shr<Int> {
+    v: Int
+
+    fn bit_xor(self, other: Bits) -> Bits { Bits(v: self.v ^ other.v) }
+    fn shl(self, other: Int) -> Bits { Bits(v: self.v << other) }
+    fn shr(self, other: Int) -> Bits { Bits(v: self.v >> other) }
+}
+
+fn main() {
+    const a = Bits(v: 5)
+    print(a ^ Bits(v: 3))       // a.bit_xor(Bits(v: 3))
+    print(a << 2)               // a.shl(2)
+    print(a >> 1)               // a.shr(1)
+    let b = a
+    b ^= Bits(v: 1)             // b = b ^ Bits(v: 1)
+    b <<= 3                     // b = b << 3
+    print(b)
+}

@@ -1,0 +1,10 @@
+fn main() {
+    const readings = [12, -1, 30]
+    const scaled = readings.map(r => {
+        if r < 0 {
+            return none          // no reading: the lambda gives an `Int?`
+        }
+        r * 10                   // an `Int` fills the `Int?`
+    })
+    print(scaled)
+}

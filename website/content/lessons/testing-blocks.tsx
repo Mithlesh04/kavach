@@ -74,11 +74,15 @@ export const testBlocksDoc: LessonDoc = {
       </P>
       <Ex name="testing/left-task.test" />
       <P>
-        A test, an <C>example</C> or a generated case that runs past sixty times <C>time_budget</C> (a minute by
-        default) is stopped. <C>kavach test</C> names it and fails, so one waiting for something that never comes
-        can&apos;t hang the run:
+        A test or an <C>example</C> that runs past sixty times <C>time_budget</C> (a minute by default) is stopped.{" "}
+        <C>kavach test</C> names it and fails, so one waiting for something that never comes can&apos;t hang the run:
       </P>
       <CodeBlock code={stuck} file="kavach test" lang="text" />
+      <P>
+        A generated case stopped there, as on a slow machine, is{" "}
+        <Link href="/docs/errors/testing/tests-from-types/#too-slow-for-the-budget">too slow for the budget</Link>, not
+        a failure, and the run goes on.
+      </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/11-testing/a-test-cancels-the-tasks-it-leaves.kav" label="tested" />
         <SrcRef file="tools/cli/tests/project.rs" symbol="a_stuck_test_is_named_and_stopped" label="time limit, tested" />

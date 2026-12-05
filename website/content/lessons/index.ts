@@ -107,9 +107,10 @@ import { slicingDoc } from "./collections-slicing";
 import { groupingDoc } from "./collections-grouping";
 import { nestedDoc } from "./collections-nested";
 import {
-  declaringDoc, defaultsDoc, dotDoc, fnValuesDoc, functionsDoc, lambdasDoc, namedArgsDoc, namedDoc, parametersDoc,
-  recursionDoc, resultsDoc, returningDoc, signatureDoc, writingLambdaDoc,
+  declaringDoc, defaultsDoc, fnValuesDoc, functionsDoc, namedArgsDoc, namedDoc, parametersDoc, recursionDoc, resultsDoc,
+  returningDoc, signatureDoc,
 } from "./functions";
+import { dotDoc, lambdasDoc, writingLambdaDoc } from "./functions-lambdas";
 import { inoutDoc } from "./functions-inout";
 import { orderDoc } from "./functions-order";
 import { containDoc } from "./errors-contain";

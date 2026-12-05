@@ -69,20 +69,21 @@ export const groupingDoc: LessonDoc = {
       <Ex name="grouping/sum-on-cores" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A sum of whole numbers is spread too. It panics on overflow only where the sum on one core does, at the same item.</li>
-        <li>The lambda is spread when it does only arithmetic on the item, numbers written in the code, whole numbers from outside and items of lists. Any other runs on one core, and gives the same value.</li>
+        <li>The lambda is spread when it does only arithmetic on the item, or on the number fields of a record item (<C>{"o => o.price * rate"}</C>), with numbers written in the code, numbers from outside, whole or float, and items of lists. Any other runs on one core, and gives the same value.</li>
         <li>On one core, as on a machine with one, it runs as fast as a plain <C>sum(f)</C>.</li>
         <li>In other languages a parallel float sum usually changes with the number of threads, as each adds in its own order. Here it can&apos;t.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/02-built-in-methods.md" line={150} label="spec 14.2 · sum on cores" />
         <SrcRef file="tests/conformance/14-standard-library/on-cores-float-sums-give-the-one-core-bits.kav" label="the same bits, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/on-cores-sums-of-captures-and-records-give-the-one-core-bits.kav" label="records and captures, tested" />
       </div>
       <H2>Statistics</H2>
       <Ex name="grouping/stats" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>mean</C> and <C>median</C> give a <C>Float</C> for whole numbers and <C>Float</C>, a <C>Float32</C> for <C>Float32</C>, and a <C>Decimal</C> for <C>Decimal</C>. <C>var</C>, <C>std</C> and <C>describe</C> give <C>Float</C>s.</li>
         <li>An empty list gives <C>none</C>, so each result is an optional, read with <C>??</C>.</li>
-        <li><C>var</C> and <C>std</C> divide by the count minus 1, the sample form pandas and R use; <C>correction: 0</C> is NumPy&apos;s.</li>
+        <li><C>var</C> and <C>std</C> divide by the count minus 1, the sample form pandas and R use; <C>correction: 0</C> is NumPy&apos;s. A negative <C>correction</C> is allowed, as NumPy&apos;s <C>ddof</C> is.</li>
         <li><C>mean</C> adds exactly and divides once, so it gives the same bits in any order, on any number of cores.</li>
         <li><C>describe</C> gives the count, mean, standard deviation, smallest, quartiles and largest. The quartiles are at 0.25, 0.5 and 0.75 of the way through the sorted values, as pandas, NumPy and R do.</li>
         <li><C>min_by</C> and <C>max_by</C> give the item, the first one on a tie.</li>

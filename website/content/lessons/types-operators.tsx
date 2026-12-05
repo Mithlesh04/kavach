@@ -69,6 +69,20 @@ export const ownOperatorsDoc: LessonDoc = {
       <H2>The power operator</H2>
       <P><C>Pow</C> gives <C>**</C>, and <C>**=</C> with it:</P>
       <Ex name="types/operators-pow" />
+      <H2>Bit operators</H2>
+      <P>
+        <C>BitXor</C>, <C>Shl</C> and <C>Shr</C> give <C>^</C>, <C>&lt;&lt;</C> and <C>&gt;&gt;</C>, as a bit vector
+        needs. A shift usually takes an <C>Int</C> on the right, so the type implements <C>Shl&lt;Int&gt;</C>.{" "}
+        <C>^=</C>, <C>&lt;&lt;=</C> and <C>&gt;&gt;=</C> come with them:
+      </P>
+      <Ex name="types/operators-bits" />
+      <P>
+        <C>BitAnd</C>, <C>BitOr</C> and <C>BitNot</C> give <C>&amp;</C>, <C>|</C> and <C>~</C> the same way, as a
+        tensor&apos;s <Link href="/docs/standard-library/tensors/masks/">masks</Link> use them. The whole-number types
+        meet <C>BitAnd</C>, <C>BitOr</C> and <C>BitNot</C> as bounds in generic code, but not yet <C>BitXor</C>,{" "}
+        <C>Shl</C> or <C>Shr</C>: those three are for your own types today.
+      </P>
+      <SrcRef file={`${TESTS}/bit-xor-and-shifts-call-the-types-own-methods.kav`} label="^, << and >>, tested" />
       <H2>Ordering with Comparable</H2>
       <P>
         <C>Comparable</C> gives <C>&lt;</C>, <C>&lt;=</C>, <C>&gt;</C> and <C>&gt;=</C> from one method,{" "}
@@ -171,8 +185,9 @@ export const ownOperatorsDoc: LessonDoc = {
       <Ex name="types/own-index" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>p[0]</C> calls <C>p.index(0)</C>, and <C>p[1] = &quot;storm&quot;</C> is <C>p = p.index_set(1, &quot;storm&quot;)</C>, so it needs a <C>let</C>, as <C>+=</C> does.</li>
-        <li><C>p[#1]</C> is <C>p.index(p.len() - 1)</C>: <C>#</C> needs a method <C>fn len(self) -&gt; Int</C>.</li>
+        <li><C>p[#1]</C> is <C>p.index(p.len() - 1)</C>, and <C>p[#1] = &quot;away&quot;</C> is <C>p = p.index_set(p.len() - 1, &quot;away&quot;)</C>: <C>#</C> needs a method <C>fn len(self) -&gt; Int</C>.</li>
         <li><C>slice</C> is given a <C>Part</C>: what was written between the brackets, with <C>none</C> for a part left out.</li>
+        <li>The key fits as any argument fits: with <C>Index&lt;Int?, Out&gt;</C>, <C>x[2]</C> works, as <C>x.index(2)</C> does, since an <C>Int</C> fills an <C>Int?</C>.</li>
         <li>Like the other operator methods, these are pure. An index out of range may panic, as a list&apos;s does.</li>
       </ul>
       <P>
@@ -220,6 +235,7 @@ export const ownOperatorsDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/own-types-take-a-tuple-key.kav`} label="a tuple key, tested" />
         <SrcRef file={`${TESTS}/part-bounds-are-plain-numbers.kav`} label="bounds, tested" />
         <SrcRef file={`${TESTS}/hash-on-an-own-type-needs-len.kav`} label="# needs len, tested" />
+        <SrcRef file={`${TESTS}/own-types-set-from-the-end.kav`} label="set from the end, tested" />
         <SrcRef file={`${TESTS}/an-index-method-is-pure.kav`} label="pure, tested" />
         <SrcRef file={`${TESTS}/a-key-of-any-length.kav`} label="a key of any length, tested" />
       </div>

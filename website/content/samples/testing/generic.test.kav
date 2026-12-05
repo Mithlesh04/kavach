@@ -1,0 +1,22 @@
+/// The larger of two values.
+fn larger<T: Comparable>(a: T, b: T) -> T
+    ensure result >= a and result >= b
+{
+    if a > b { a } else { b }
+}
+
+/// The items added up.
+fn total<T: Number>(items: [T]) -> T
+    example total([1.5, 2.5]) == 4.0
+{
+    let sum = T(0)
+    for x in items {
+        sum += x
+    }
+    sum
+}
+
+fn main() {
+    print(larger("pear", "apple"))
+    print(total([1, 2, 3]))
+}

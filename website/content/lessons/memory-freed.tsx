@@ -128,6 +128,22 @@ export const freedDoc: LessonDoc = {
         never freed, and is reported: see <Link href="/docs/memory/shared-state/">Shared State</Link>.
       </P>
       <Ex name="memory/drop-shared" />
+      <P>
+        <strong className="text-ink">A task&apos;s result</strong> is one value, however many times{" "}
+        <C>.wait()</C> gives it, so its <C>drop</C> runs once. It goes at the end of the block that holds the{" "}
+        <C>Task</C> and the copies, even an inner one, such as a loop&apos;s round:
+      </P>
+      <Ex name="memory/drop-task" />
+      <P>
+        A copy moved out of that block, returned from a function or kept in a variable outside it, keeps the value
+        alive there. A task still running when its <C>Task</C> is let go of hands its value over later, and that value
+        goes when the function that spawned the task lets go of it.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/09-concurrency.md" label="spec 9.1 · a Drop value a task gave" />
+        <SrcRef file="tests/conformance/09-concurrency/a-waited-drop-value-ends-with-its-inner-block.kav" label="its block, tested" />
+        <SrcRef file="tests/conformance/09-concurrency/a-waited-drop-value-moved-out-drops-with-its-holder.kav" label="moved out, tested" />
+      </div>
       <H2>Deleting a variable</H2>
       <P>
         There is no <C>delete</C> (C++), <C>del</C> (Python) or <C>= null</C> (JavaScript). The compiler already

@@ -113,6 +113,7 @@ export const gpuDrawDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The blocks are BC1 to BC7, which desktop GPUs read, or ASTC 4×4, which phones read. Width and height are each a multiple of 4.</li>
         <li>Its mip levels, the smaller copies for far away, come with it.</li>
+        <li>A file may be supercompressed with Zstandard, to be smaller on disk: each mip level is decompressed, through <Link href="/docs/standard-library/compression/">std.compress</Link>&apos;s zstd, before the GPU gets it. One supercompressed with Basis Universal is <C>BadTexture</C> for now.</li>
         <li>A GPU that can&apos;t read its blocks gives <C>Unavailable</C>.</li>
         <li>Only the GPU reads it, so <C>sample</C> on the CPU is a panic.</li>
         <li><C>texture.width</C> and <C>texture.height</C> give any texture&apos;s size in pixels.</li>
@@ -154,6 +155,9 @@ export const gpuDrawDoc: LessonDoc = {
         <SrcRef file="tests/conformance/15-gpu/frame-draw-gives-the-textures-its-fragment-fn-reads.kav" label="textures: given, tested" />
         <SrcRef file="tests/conformance/15-gpu/gpu-fn-reads-a-texture-only-by-sample.kav" label="only sample, tested" />
         <SrcRef file="tests/conformance/14-standard-library/a-bad-ktx2-file-is-bad-texture.kav" label="BadTexture, tested" />
+        <SrcRef file="runtime/gpu/src/ktx2.rs" line={139} symbol="fn unpack" label="Zstandard levels" />
+        <SrcRef file="runtime/gpu/src/ktx2.rs" line={201} symbol="fn a_zstd_supercompressed_file_is_decompressed" label="Zstandard, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/a-basis-ktx2-file-is-bad-texture.kav" label="Basis Universal, tested" />
         <SrcRef file="tools/cli/tests/textures.rs" symbol="a_texture_samples_on_the_cpu_as_on_the_gpu" label="sampled on the CPU, tested" />
       </div>
     </>

@@ -174,7 +174,9 @@ export const runDoc: LessonDoc = {
       <P>
         <C>kavach run hello.kav</C> runs one file with no project at all. <C>--native</C> compiles it to machine code
         first, and <C>--dry-run</C> runs it without touching the outside world: see{" "}
-        <Link href="/docs/agents/agent-modes/dry-runs/">Dry runs</Link>.
+        <Link href="/docs/agents/agent-modes/dry-runs/">Dry runs</Link>. <C>--record</C> and <C>--replay</C> keep a
+        run&apos;s answers from outside and run it again with them: see{" "}
+        <Link href="/docs/tools/the-kavach-command/record-and-replay/">record and replay</Link>.
       </P>
     </>
   ),

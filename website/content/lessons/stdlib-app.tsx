@@ -79,10 +79,22 @@ export const appDoc: LessonDoc = {
         <li>On a machine with no screen, a dialog gives <C>none</C>, or <C>false</C> for <C>confirm</C>.</li>
         <li>Under <C>kavach test</C>, with <C>Window</C> faked, a dialog shows nothing and the person cancels: it gives <C>none</C>, or <C>false</C> for <C>confirm</C>. See <Link href="/docs/errors/testing/windows-in-tests/">Windows in tests</Link>.</li>
       </ul>
+      <H2>File types</H2>
+      <P>
+        A <C>Filter(name:, extensions:)</C> names a kind of file and its extensions, without the dot. Given filters,
+        the open and save dialogs list them in order, the first chosen at first, and show only the files of the
+        chosen one. With none, they show every file. A dialog waits for a person, so this program is shown here, not
+        run:
+      </P>
+      <Ex name="app/dialog-filters.shown" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/app/app.kav" line={39} symbol="pub type Filter" />
+        <SrcRef file="stdlib/app/app.kav" line={46} symbol="pub fn open_file" />
+        <SrcRef file="tests/conformance/14-standard-library/app-file-dialogs-take-filters.kav" label="filters, tested" />
+      </div>
       <Note>
         An executable&apos;s icon is set in <C>kavach.toml</C>: see{" "}
-        <Link href="/docs/tools/the-kavach-command/build/">kavach build</Link>. Not yet: the line of each call in a crash report, and file
-        type filters in <C>open_file</C>.
+        <Link href="/docs/tools/the-kavach-command/build/">kavach build</Link>. Not yet: the line of each call in a crash report.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.30 · std.app" />

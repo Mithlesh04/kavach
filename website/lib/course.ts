@@ -192,7 +192,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["Environment Variables", "10.13"],
     ["Editions", "10.8"],
     ["Limits and Sizes", "—"],
-    ["The kavach Command", "—", ["new", "run", "watch and hot", "build", "test", "check", "fix"]],
+    ["The kavach Command", "—", ["new", "run", "watch and hot", "record and replay", "build", "test", "check", "fix"]],
     ["Shipping an App", "10.17"],
     ["Formatter", "—"],
     ["Editor Setup", "—"],
