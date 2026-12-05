@@ -171,6 +171,7 @@ mod tests {
             ("fs", "reader_read_id", RtOp::FsReaderRead),
             ("fs", "reader_size_id", RtOp::FsReaderSize),
             ("fs", "reader_close_id", RtOp::FsReaderClose),
+            ("fs", "chown_ids", RtOp::FileInfoChown),
             ("cli", "stop_hold", RtOp::CliStopHold),
             ("cli", "stop_asked", RtOp::CliStopAsked),
             ("cli", "stop_done", RtOp::CliStopDone),
