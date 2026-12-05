@@ -1,5 +1,10 @@
 {
-  "_how": "Who makes Kavach, for the site header, footers, Kavach Home and page metadata. One place: change it here.",
+  "_how": "Who makes Kavach, for the site header, footers, Kavach Home and page metadata, and Kavach's official social channels. One place: change it here.",
   "nameHindi": "कवच",
-  "lead": { "name": "Mithlesh", "role": "Creator and lead of Kavach, and writer of this course", "url": "https://github.com/Mithlesh04", "linkedin": "https://www.linkedin.com/in/mithlesh-kumar-7999573aa" }
+  "lead": { "name": "Mithlesh", "role": "Creator and lead of Kavach, and writer of this course", "url": "https://github.com/Mithlesh04", "linkedin": "https://www.linkedin.com/in/mithlesh-kumar-7999573aa" },
+  "social": [
+    { "name": "Instagram", "url": "https://www.instagram.com/kavachlang/" },
+    { "name": "X", "url": "https://x.com/KavachLang" },
+    { "name": "YouTube", "url": "https://www.youtube.com/@KavachLang" }
+  ]
 }

@@ -24,11 +24,12 @@ export default async function Home() {
   const dict = ratioOf("lookups", "dict", "kavach", "python");
   const record = winsAgainstCpp();
   const ms = (v: number) => v.toLocaleString("en-US");
-  // What the language is, for search engines: its names, its source, its licenses.
+  // What the language is, for search engines: its names, its source, its
+  // official social channels, its licenses.
   const names = ["KavachLang", "Kavach programming language", project.nameHindi];
   const structured = [
     { "@context": "https://schema.org", "@type": "WebSite", name: "Kavach", alternateName: names, url: `${SITE_URL}/`, publisher: PUBLISHER },
-    { "@context": "https://schema.org", ...PUBLISHER, sameAs: [versions.repo] },
+    { "@context": "https://schema.org", ...PUBLISHER, sameAs: [versions.repo, ...project.social.map((s) => s.url)] },
     {
       "@context": "https://schema.org",
       "@type": "ComputerLanguage",
