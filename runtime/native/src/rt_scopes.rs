@@ -34,9 +34,13 @@ pub(crate) fn swap_scopes(scopes: Vec<Scope>) -> Vec<Scope> {
 }
 
 /// What a task spawned now keeps; a copy of each provided value for a
-/// task on `another_thread`, as reference counts aren't atomic.
+/// task on `another_thread`, as reference counts aren't atomic. Under
+/// `kavach test`, a `Random` fake of its own, seeded with this task's
+/// next bits, as the interpreter seeds it (spec 11.5).
 pub(crate) fn inherited(another_thread: bool) -> Vec<Scope> {
+    let fake = crate::rt_random::fake_bits().map(Scope::RandomFake);
     let mut kept = SCOPES.with(|s| scope::inherited(&s.borrow()));
+    kept.extend(fake);
     for s in kept.iter_mut().filter(|_| another_thread) {
         if let Scope::Provided(p) = s
             && p.counted
@@ -105,6 +109,17 @@ pub(crate) fn current_place() -> (usize, scope::GpuPlace) {
 /// 64 bits from the innermost `random.seeded` block, if any.
 pub(crate) fn seeded_bits() -> Option<u64> {
     SCOPES.with(|s| scope::seeded_bits(&s.borrow()))
+}
+
+/// The next bits of this task's `Random` fake, if it is a spawned task
+/// of a native test (`inherited`).
+pub(crate) fn task_fake_bits() -> Option<u64> {
+    SCOPES.with(|s| {
+        s.borrow_mut().iter_mut().find_map(|s| match s {
+            Scope::RandomFake(state) => Some(kavach_runtime_core::seeded::split_mix(state)),
+            _ => None,
+        })
+    })
 }
 
 pub(crate) fn push(entry: Scope) -> i64 {

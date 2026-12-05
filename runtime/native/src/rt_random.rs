@@ -12,15 +12,20 @@ use std::sync::{Mutex, OnceLock};
 
 /// The `Random` fake of a native test (spec 11.5): `kavach test` gives
 /// the test's seed in `KAVACH_TEST_SEED`, and the numbers are drawn from
-/// it as the interpreter draws them, so both give the same.
-fn fake_bits() -> Option<u64> {
+/// it as the interpreter draws them, so both give the same. The main
+/// task draws from the seed; a spawned task from a generator of its own
+/// (`rt_scopes::inherited`).
+pub(crate) fn fake_bits() -> Option<u64> {
     static FAKE: OnceLock<Option<Mutex<u64>>> = OnceLock::new();
     let fake = FAKE.get_or_init(|| {
         let seed = std::env::var("KAVACH_TEST_SEED").ok()?;
         seed.parse().ok().map(Mutex::new)
     });
-    let mut state = fake.as_ref()?.lock().unwrap_or_else(|e| e.into_inner());
-    Some(kavach_runtime_core::seeded::split_mix(&mut state))
+    let fake = fake.as_ref()?;
+    crate::rt_scopes::task_fake_bits().or_else(|| {
+        let mut state = fake.lock().unwrap_or_else(|e| e.into_inner());
+        Some(kavach_runtime_core::seeded::split_mix(&mut state))
+    })
 }
 
 /// A `random.seeded` block's numbers first (spec 14.15), then the fake's.

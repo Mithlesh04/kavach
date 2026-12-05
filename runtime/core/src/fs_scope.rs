@@ -81,6 +81,9 @@ pub enum Scope {
     Place { cores: usize, gpu: GpuPlace },
     /// `provide T = value { … }` (spec 3.12), in native code.
     Provided(Provided),
+    /// The `Random` fake (spec 11.5) of a task native code spawned under
+    /// `kavach test`: its generator's state, seeded from its spawner's.
+    RandomFake(u64),
 }
 
 /// Where the code runs now: the fewest cores an `on cores(n)` around it
@@ -139,10 +142,11 @@ pub fn rename_span(scopes: &mut [Scope], name: &str) -> bool {
 }
 
 /// What a task spawned here keeps: all but the seeds, which belong to the
-/// task that runs their block.
+/// task that runs their block, and the `Random` fake, which each task
+/// has its own of.
 pub fn inherited(scopes: &[Scope]) -> Vec<Scope> {
     (scopes.iter())
-        .filter(|s| !matches!(s, Scope::Seeded(_)))
+        .filter(|s| !matches!(s, Scope::Seeded(_) | Scope::RandomFake(_)))
         .cloned()
         .collect()
 }

@@ -13,13 +13,6 @@ impl Rng {
         Rng(seed)
     }
 
-    /// A generator for a spawned task: its own numbers, the same each run.
-    pub(crate) fn fork(&self, salt: u64) -> Self {
-        let mut r = Rng(self.0 ^ salt.wrapping_mul(0xA24B_AED4_963E_E407));
-        r.next();
-        r
-    }
-
     /// `seed` mixed with `text`: a seed of its own for each named thing.
     pub(crate) fn hash(seed: u64, text: &str) -> u64 {
         text.bytes().fold(seed, |h, b| {

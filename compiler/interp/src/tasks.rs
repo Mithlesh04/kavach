@@ -287,7 +287,7 @@ impl<'a> Interp<'a> {
 
     /// The interpreter task `id` runs in: the program's tables, and a
     /// copy of the frame that spawned it.
-    fn child(&self, tasks: Tasks<'a>, id: TaskId) -> Interp<'a> {
+    fn child(&mut self, tasks: Tasks<'a>, id: TaskId) -> Interp<'a> {
         let top = self.frames.last().expect("a frame");
         let frame = Frame {
             vars: top.vars.clone(),
@@ -336,7 +336,9 @@ impl<'a> Interp<'a> {
             fs_scopes: kavach_runtime_core::fs_scope::inherited(&self.fs_scopes),
             provided: self.provided.clone(),
             gen_rng: crate::testing::values::Rng::new(0),
-            random: self.random.as_ref().map(|r| r.fork(id as u64)),
+            // Under `kavach test`, a `Random` fake of its own, seeded with
+            // this task's next bits, as native code seeds it (spec 11.5).
+            random: self.random.as_mut().map(|r| crate::testing::values::Rng::new(r.next())),
             inout_out: Vec::new(),
             round_slots: Vec::new(),
             checked_ctor: None,

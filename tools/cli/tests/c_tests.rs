@@ -332,8 +332,9 @@ test \"the real clock\" {{
 }
 
 /// A native test draws its random numbers from its seed, as the
-/// interpreter does: the same test gives the same numbers in both
-/// engines, and never the system's.
+/// interpreter does, and each task it spawns from a generator of its
+/// own: the same test gives the same numbers in both engines, and never
+/// the system's.
 #[test]
 fn native_tests_get_the_random_fake() {
     let program = |reach_c: &str| {
@@ -350,6 +351,11 @@ fn magnitude(n: Int) -> Int {{
 
 test \"dice\" {{
 {reach_c}    print(`dice {{random.int(1, 7)}} {{random.int(-1_000_000, 1_000_000)}} {{random.float()}} {{random.bool()}}`)
+    const a = spawn {{ random.int(0, 1_000_000) }}
+    const b = spawn {{ random.int(0, 1_000_000) }}
+    const x = try a.wait()
+    const y = try b.wait()
+    print(`dice tasks {{x}} {{y}} then {{random.int(0, 1_000_000)}}`)
 }}
 "
         )
@@ -367,14 +373,14 @@ test \"dice\" {{
             String::from_utf8_lossy(&out.stdout),
             String::from_utf8_lossy(&out.stderr)
         );
-        let dice = out
-            .lines()
-            .find(|l| l.starts_with("dice "))
-            .map(String::from);
+        let dice: Vec<String> = (out.lines())
+            .filter(|l| l.starts_with("dice "))
+            .map(String::from)
+            .collect();
         (dice, out)
     };
     let (native, out) = seeded("randomnative", "    assert magnitude(-1) == 1\n");
-    assert!(native.is_some(), "{out}");
+    assert_eq!(native.len(), 2, "{out}");
     assert!(out.lines().any(|l| l == "✓ test \"dice\""), "{out}");
     assert!(out.contains("1 passed, 0 failed\n"), "{out}");
     let (interpreted, out) = seeded("randominterp", "");
