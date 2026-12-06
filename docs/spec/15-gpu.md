@@ -177,6 +177,7 @@ frame.draw(dots, square, instances: swarm, shared: Camera(zoom: 1.0))
 - Both follow the rules of a `gpu fn` (15.1), and are ordinary functions on the CPU too.
 - A `gpu vertex fn` takes the vertex, then, if the draw has them, the instance and the value shared by the whole draw, in that order: one, two or three records. It gives a record whose field `position` is four `Float32`s, as a tuple or a `Vec4<Float32>` (14.28): where the corner lands, from -1 to 1 across the window (x right, y up), then depth and `w`, as GPUs take them. Its other fields, `Float32`s, go to the fragment fn, blended between the triangle's corners.
 - A `gpu fragment fn` takes the vertex fn's result and gives the pixel's color: red, green, blue and opacity, each from 0 to 1, as four `Float32`s or a `Vec4<Float32>`.
+- The GPU blends that color over what the frame holds, by its opacity, plain or premultiplied (14.24.1). Like `/` and `sqrt` (15.2), blending may round differently from one GPU vendor to another: a blended part of a color may differ by one step (one in 255).
 - **The shared value in the fragment fn.** A `gpu fragment fn` may take the value shared by the draw after its input, before any textures: a colour, a corner radius or a time every pixel reads. It is the same value the vertex fn takes last, of the same type; a vertex fn that doesn't read it need not take it, and the draw still gives it as `shared:`. A vertex fn and a fragment fn taking shared values of two types is a compile error.
 
 ```kavach

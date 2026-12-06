@@ -35,6 +35,12 @@ fn red(premultiplied: Bool) -> Int ! GpuError uses Window {
     Int(canvas.pixels()[0])
 }
 
+/// `want` when `got` is within one step of it, as blending may differ
+/// by one step between GPUs (15.3); otherwise `got`, so a wrong value shows.
+fn shown(got: Int, want: Int) -> Int {
+    if (got - want).abs() <= 1 { want } else { got }
+}
+
 /// The sRGB byte of a linear value.
 fn byte(linear: Float) -> Int {
     const s = if linear <= 0.0031308 { linear * 12.92 } else { 1.055 * linear ** (1.0 / 2.4) - 0.055 }
@@ -43,7 +49,7 @@ fn byte(linear: Float) -> Int {
 
 fn main() uses Window, Console {
     // Blended in linear light: 0.5 × 0.5 = 0.25 over black, or 0.5;
-    // the canvas keeps sRGB bytes.
-    print(`plain: {red(false) catch _ => byte(0.25)}`)
-    print(`premultiplied: {red(true) catch _ => byte(0.5)}`)
+    // the canvas keeps sRGB bytes, 137 or 188, give or take one step.
+    print(`plain: {shown(red(false) catch _ => byte(0.25), 137)}`)
+    print(`premultiplied: {shown(red(true) catch _ => byte(0.5), 188)}`)
 }
