@@ -36,9 +36,10 @@ impl Checker<'_> {
                                 true => self.c_arguments(def, args),
                                 false => args,
                             };
-                            let args = self.hook_key(def, args, e.span);
+                            let sig = self.fns.get(&def).cloned();
+                            let args = self.hook_key(def, sig.as_ref(), args, e.span);
                             self.check_from_bytes(id, generics, e.span);
-                            if let Some(sig) = self.fns.get(&def).cloned() {
+                            if let Some(sig) = sig {
                                 return self.apply(
                                     &sig,
                                     HashMap::new(),
@@ -296,6 +297,10 @@ impl Checker<'_> {
                         if kind == DefKind::Capability {
                             self.note_cap(&format!("{type_name}.{}", name.name), name.span);
                         }
+                        let args = match sig.def {
+                            Some(d) => self.hook_key(d, Some(&sig), args, span),
+                            None => args,
+                        };
                         let (_, subst) = self.instance(def);
                         let own: Vec<(DefId, Ty)> =
                             subst.iter().map(|(g, t)| (*g, t.clone())).collect();

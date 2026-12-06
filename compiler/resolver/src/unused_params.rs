@@ -127,6 +127,16 @@ impl Resolver {
     }
 }
 
+/// Where the name of each function, method and handler of `file` whose
+/// signature something else fixes starts: `main`, an agent's handler and
+/// a method that implements an interface or a capability. Such a method
+/// can't call a hook (spec 3.11).
+pub fn fixed_signatures(file: &File) -> HashSet<u32> {
+    (functions(file).into_iter())
+        .filter_map(|(f, fixed)| fixed.then_some(f.name.span.start))
+        .collect()
+}
+
 /// Every function, method and handler of `file`, and whether something
 /// else fixes its signature (`main`, an interface, an agent).
 fn functions(file: &File) -> Vec<(&FnDecl, bool)> {

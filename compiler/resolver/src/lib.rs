@@ -25,6 +25,7 @@ mod std_names;
 mod types;
 mod unused;
 mod unused_params;
+pub use unused_params::fixed_signatures;
 mod walk;
 
 use kavach_ast::{Code, File, Span};

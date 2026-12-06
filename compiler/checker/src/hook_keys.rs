@@ -8,25 +8,31 @@
 //! key be where a call without one can't.
 
 use crate::checker::Checker;
+use crate::decl_info::FnSig;
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Arg, Code, File, ItemKind, Span};
+use kavach_ast::{Arg, Code, File, Span};
 use kavach_resolver::DefId;
 use std::collections::HashMap;
 
 impl Checker<'_> {
-    /// The arguments of a call of function `def` at `call` without its
-    /// key: the last argument, when it is named `key` and `def` has no
-    /// parameter of that name. Checks the key's type, and notes it for
-    /// [`Checker::check_keys`].
-    pub(crate) fn hook_key<'x>(&mut self, def: DefId, args: &'x [Arg], call: Span) -> &'x [Arg] {
+    /// The arguments of a call of function or method `def`, whose
+    /// signature is `sig`, at `call` without its key: the last argument,
+    /// when it is named `key` and `def` has no parameter of that name.
+    /// Checks the key's type, and notes it for [`Checker::check_keys`].
+    pub(crate) fn hook_key<'x>(
+        &mut self,
+        def: DefId,
+        sig: Option<&FnSig>,
+        args: &'x [Arg],
+        call: Span,
+    ) -> &'x [Arg] {
         let Some((last, rest)) = args.split_last() else {
             return args;
         };
         let Some(name) = last.name.as_ref().filter(|n| n.name == "key") else {
             return args;
         };
-        let param = (self.fns.get(&def)).is_some_and(|s| s.params.iter().any(|p| p.name == "key"));
-        if param {
+        if sig.is_some_and(|s| s.params.iter().any(|p| p.name == "key")) {
             return args;
         }
         let t = self.value(&last.value, None);
@@ -49,7 +55,8 @@ impl Checker<'_> {
     }
 
     /// Refuses a key on a call of a function that isn't a hook, and a
-    /// parameter named `key` on a hook (spec 3.11).
+    /// parameter named `key` on a hook, a function's or a method's (spec
+    /// 3.11).
     pub(crate) fn check_keys<T>(&mut self, file: &File, hooks: &HashMap<DefId, T>) {
         for (def, at, _) in self.hook_keys.clone() {
             if !hooks.contains_key(&def) {
@@ -57,10 +64,7 @@ impl Checker<'_> {
                 self.error(at, Code::Arguments, format!("`{name}` isn't a hook, so its call takes no key: `key:` is only for a hook's call (spec 3.11)"));
             }
         }
-        for item in &file.items {
-            let ItemKind::Fn(f) = &item.kind else {
-                continue;
-            };
+        for f in crate::hook_callers::functions(file) {
             if !(self.decl.get(&f.name.span.start)).is_some_and(|d| hooks.contains_key(d)) {
                 continue;
             }

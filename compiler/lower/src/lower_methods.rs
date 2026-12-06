@@ -81,7 +81,10 @@ impl<'a> Lowerer<'a> {
                     return self.generic_method_call(def, f, None, args, ty, line, call);
                 }
                 if let Some(&fid) = self.method_ids.get(&(Owner::Adt(def), name.name.clone())) {
-                    let values = self.arguments(self.decl_of(fid), args, span)?;
+                    let f = self.decl_of(fid);
+                    let (args, key) = crate::lower_hooks::split_key(f, args);
+                    let mut values = self.arguments(f, args, span)?;
+                    values.extend(self.site_arg(f, span, key, line)?);
                     let call = ir::Expr {
                         kind: K::Call(fid, values),
                         ty,
@@ -188,8 +191,11 @@ impl<'a> Lowerer<'a> {
             if matches!(self.decl_of(fid).c_loaded, Some(ast::CLoaded::Function(_))) {
                 return self.loaded_call(fid, receiver, args, ty, span);
             }
+            let f = self.decl_of(fid);
+            let (args, key) = crate::lower_hooks::split_key(f, args);
             let mut values = vec![receiver];
-            values.extend(self.arguments(self.decl_of(fid), args, span)?);
+            values.extend(self.arguments(f, args, span)?);
+            values.extend(self.site_arg(f, span, key, line)?);
             let call = ir::Expr {
                 kind: K::Call(fid, values),
                 ty,

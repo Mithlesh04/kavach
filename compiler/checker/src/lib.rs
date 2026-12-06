@@ -63,6 +63,7 @@ mod gpu_fit;
 mod gpu_walk;
 mod grouped_sums;
 mod growing_calls;
+mod hook_callers;
 mod hook_keys;
 mod hooks;
 mod iface_bounds;
@@ -357,7 +358,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
     checker.check_unwraps(file);
     checker.check_secrets_later();
     let (hook_sites, found_hooks) = checker.check_hooks(file);
-    hooks::mark(file, &found_hooks);
+    hook_callers::mark(file, &found_hooks);
     let models = checker.ai_models(file);
     let agent_settings = checker.agent_settings(file);
     let param_literals = (checker.literals.iter())

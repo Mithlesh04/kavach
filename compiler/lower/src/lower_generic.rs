@@ -205,6 +205,7 @@ impl<'a> Lowerer<'a> {
         call: &'a ast::Expr,
     ) -> Lowered<ir::Expr> {
         let span = call.span;
+        let (args, key) = crate::lower_hooks::split_key(f, args);
         let wholes = self.call_wholes(f, args, call, Some(owner));
         let type_params = self.type_generics(owner);
         let mut subst = HashMap::new();
@@ -256,6 +257,7 @@ impl<'a> Lowerer<'a> {
             all.push(self.coerce(v, want)?);
         }
         let types = self.call_types(span);
+        all.extend(self.site_arg(f, span, key, line)?);
         let fid = self.typed_instance(
             owner,
             f,

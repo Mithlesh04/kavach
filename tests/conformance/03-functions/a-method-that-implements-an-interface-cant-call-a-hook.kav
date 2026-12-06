@@ -1,0 +1,24 @@
+// Rule: A method that implements an interface's method can't call a hook, as a call through the interface can't tell which method runs.
+// Spec: 3.11
+// expect compile error
+
+hook fn use_id() -> Int {
+    site_id()
+}
+
+interface Labeled {
+    fn label(self) -> String
+}
+
+type Row: Labeled {
+    name: String
+
+    fn label(self) -> String {      // error: a method that implements an interface can't be one
+        const id = use_id()
+        `{self.name}#{id}`
+    }
+}
+
+fn main() {
+    print(Row(name: "a").label())
+}

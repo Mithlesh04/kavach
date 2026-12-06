@@ -177,6 +177,10 @@ impl Checker<'_> {
                 self.check_wheres(*owner, &n, &subst, e.span);
             }
             self.note_frozen_self(base, &held, sig.def);
+            let args = match sig.def {
+                Some(d) => self.hook_key(d, Some(&sig), args, e.span),
+                None => args,
+            };
             let t = self.apply(&sig, subst, generics, args, e.span, &name.name);
             self.loaded_callbacks(&sig, args);
             self.settle_stats(&name.name, &sig, args, &t);

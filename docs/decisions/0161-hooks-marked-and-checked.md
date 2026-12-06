@@ -45,3 +45,5 @@ hook fn use_label(name: String) -> String {
 ## Note, 2026-12-06
 
 A maintainer settled two of this record's open points (spec [3.11](../spec/03-functions.md#311-hooks)): a function that calls a hook is a hook too, so it gets an id at each place it is called and its callers follow the hook rules (`main` and methods excepted); and a hook call is a compile error after an early `return`, `try` or `fail`, on the right of `and`, `or` or `??`, and inside a `catch`. Keys (`hook(key: k)`, an `Int` or a `String` joined into the id with XXH64) were built on 2026-12-06 (spec 3.11).
+
+Later the same day a maintainer made methods follow the same rule: a method that calls a hook is a hook, with an id at each place it is called. A method that implements an interface's or a capability's method can't call a hook, as a call through the interface, or one the language makes (`drop`, `compare`), can't tell which method runs.
