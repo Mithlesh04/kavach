@@ -267,3 +267,32 @@ type Account {
     pub(read) balance: Int
 //  ^^^^^^^^^ storage.modifier.kavach
 }
+
+// Words that are keywords only in one place (spec 1.6) are plain names elsewhere.
+fn search(n: Int) -> Int {
+    const result = n * 2
+//        ^^^^^^ - variable.language.result.kavach
+    let when = result
+//      ^^^^ - keyword.control.kavach
+//             ^^^^^^ - variable.language.result.kavach
+    const by = when + 1
+//        ^^ - keyword.other.agent.kavach
+    const fix = by
+//        ^^^ - keyword.other.kavach
+    const fails = fix
+//        ^^^^^ - keyword.control.contract.kavach
+    fails
+}
+
+fn parse_age(text: String) -> Int ! AgeError
+    example parse_age("x") fails AgeError.NotANumber
+//                         ^^^^^ keyword.control.contract.kavach
+{
+    try Int(text) catch _ => fail AgeError.NotANumber
+}
+
+deprecated "use parse_age instead" fix parse_age(text)
+//                                 ^^^ keyword.other.kavach
+pub fn age(text: String) -> Int ! AgeError {
+    try parse_age(text)
+}
