@@ -28,15 +28,18 @@ const PANICS: &[&str] = &[
 fn sources() -> Vec<(String, String)> {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut out = Vec::new();
-    let mut folders = vec![dir];
+    let mut folders = vec![dir.clone()];
     while let Some(folder) = folders.pop() {
         for entry in std::fs::read_dir(&folder).expect("the source folder") {
             let path = entry.expect("an entry").path();
             if path.is_dir() {
                 folders.push(path);
             } else if path.extension().is_some_and(|e| e == "rs") {
+                // Within `src`: the folder above may have "tests" in its
+                // name (a worktree called `flaky-tests`).
+                let inside = path.strip_prefix(&dir).unwrap_or(&path);
                 let name = path.display().to_string();
-                if !name.contains("tests") {
+                if !inside.to_string_lossy().contains("tests") {
                     out.push((name, std::fs::read_to_string(&path).expect("a file")));
                 }
             }
