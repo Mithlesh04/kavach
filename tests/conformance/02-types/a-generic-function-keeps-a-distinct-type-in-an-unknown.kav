@@ -1,0 +1,34 @@
+// Rule: A generic function given a distinct type and the type it holds puts each into an `Unknown` with its own type, through other generic functions too.
+// Spec: 2.23, 2.21, 2.9
+// expect output: NetId
+// expect output: Int
+// expect output: [NetId]
+// expect output: [Int]
+// expect output: true
+// expect output: false
+// expect output: 4
+
+use std.reflect
+
+type NetId = distinct Int
+
+fn keep<T>(x: T) -> Unknown {
+    x
+}
+
+fn listed<T>(x: T) -> Unknown {
+    keep([x])
+}
+
+fn main() {
+    print(reflect.type_of(keep(NetId(3))))
+    print(reflect.type_of(keep(3)))
+    print(reflect.type_of(listed(NetId(5))))
+    print(reflect.type_of(listed(5)))
+    print(keep(NetId(3)) is NetId)
+    print(keep(3) is NetId)
+    const u = keep(3)
+    if u is Int {
+        print(u + 1)
+    }
+}

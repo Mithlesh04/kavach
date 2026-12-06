@@ -68,6 +68,12 @@ pub struct UnionFacts {
     /// type has a type parameter. By the span of the expression: its
     /// type there, and the tags of the types it may have.
     pub unknown_finds: HashMap<(u32, u32), (Ty, Vec<u32>)>,
+    /// The calls of generic functions whose type parameters decide what
+    /// goes into an `Unknown`, through their callees too: each type
+    /// parameter's whole type there, by the span of the call. Native
+    /// code makes such calls copies of their own, so a `NetId` and an
+    /// `Int`, kept alike, are two copies (spec 2.23).
+    pub unknown_call_types: HashMap<(u32, u32), Vec<(DefId, Ty)>>,
     /// The tags of the types an `Unknown` may hold or is checked for, in
     /// the order first seen: native code's union for `Unknown`.
     pub unknown: Vec<u32>,

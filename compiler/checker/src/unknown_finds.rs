@@ -75,5 +75,17 @@ impl Checker<'_> {
                 }
             }
         }
+        // The calls of the functions found, with their whole types, so
+        // native code gives each its own copy.
+        let fns: Vec<_> = seen.iter().filter_map(|(f, ..)| *f).collect();
+        for (_, callee, args, span) in &calls {
+            if !fns.contains(callee) {
+                continue;
+            }
+            let mut args: Vec<_> = args.iter().map(|(g, t)| (*g, self.settled(t))).collect();
+            args.sort_by_key(|(g, _)| *g);
+            let at = (span.start, span.end);
+            self.unions.facts.unknown_call_types.insert(at, args);
+        }
     }
 }

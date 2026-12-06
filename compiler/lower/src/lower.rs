@@ -108,9 +108,10 @@ pub(crate) struct Lowerer<'a> {
     /// Module constants (`lower_consts.rs`).
     pub(crate) consts: crate::lower_consts::Consts<'a>,
     /// Instances made so far: (function or owner type, name, type
-    /// arguments). Methods have no definition of their own, so the name
-    /// tells them apart.
-    pub(crate) instances: HashMap<(DefId, String, Vec<Type>), FuncId>,
+    /// arguments, and the whole types of a copy of its own for an
+    /// `Unknown`, `lower_unknown.rs`). Methods have no definition of
+    /// their own, so the name tells them apart.
+    pub(crate) instances: HashMap<(DefId, String, Vec<Type>, String), FuncId>,
     /// The type arguments of each function instance, by function.
     pub(crate) fn_subst: HashMap<FuncId, HashMap<DefId, Type>>,
     /// The type arguments in effect: generic parameter → type.
@@ -124,6 +125,10 @@ pub(crate) struct Lowerer<'a> {
     /// made.
     pub(crate) fn_wholes: HashMap<FuncId, HashMap<DefId, kavach_checker::Prim>>,
     pub(crate) wholes: HashMap<DefId, kavach_checker::Prim>,
+    /// The whole types of the type parameters of each instance made for
+    /// an `Unknown` (`lower_unknown.rs`), and those of the one being made.
+    pub(crate) fn_types: HashMap<FuncId, HashMap<DefId, kavach_checker::Ty>>,
+    pub(crate) types: HashMap<DefId, kavach_checker::Ty>,
     /// Names brought in by `use std.<module>`, and the module (spec 14).
     pub(crate) std_modules: HashMap<DefId, String>,
     pub(crate) agents: crate::lower_agents::Agents<'a>,
@@ -243,6 +248,8 @@ fn lower_all(
         stand_ins: Vec::new(),
         fn_wholes: HashMap::new(),
         wholes: HashMap::new(),
+        fn_types: HashMap::new(),
+        types: HashMap::new(),
         std_modules: HashMap::new(),
         agents: Default::default(),
         dest_finals: HashMap::new(),

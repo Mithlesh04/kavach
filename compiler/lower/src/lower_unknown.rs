@@ -9,7 +9,11 @@
 //! writes JSON for it as for an inline union, and `is` and type arms
 //! test its variant (`lower_members.rs`). A value goes in as the member
 //! the checker chose by its whole type, not by its KIR type: a `NetId`
-//! and an `Int` are both `I64` but two members.
+//! and an `Int` are both `I64` but two members. So a generic function
+//! whose type parameters decide what goes into an `Unknown` gets a copy
+//! for each set of whole types its calls give them
+//! (`UnionFacts::unknown_call_types`): `keep(NetId(1))` and `keep(1)`
+//! are two copies, though one would do for code that keeps them alike.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast::Span;
@@ -17,6 +21,8 @@ use kavach_checker::{Ty, TypeTest};
 use kavach_kir::ir::{
     self, Block, ExprKind as K, FieldShape, Shape, Stmt, Type, TypeId, VariantShape,
 };
+use kavach_resolver::DefId;
+use std::collections::HashMap;
 
 impl Lowerer<'_> {
     /// The KIR type of `Unknown`: one union for the whole program. Its
@@ -56,8 +62,8 @@ impl Lowerer<'_> {
     /// checker said so (spec 2.23): the member of the type it went in with.
     pub(crate) fn put_in_unknown(&mut self, e: ir::Expr, at: Span) -> Lowered<ir::Expr> {
         let (key, c) = ((at.start, at.end), self.c);
-        if let Some((_, tags)) = c.unions.unknown_finds.get(&key) {
-            return self.find_in_unknown(e, tags, at);
+        if let Some((ty, tags)) = c.unions.unknown_finds.get(&key) {
+            return self.find_in_unknown(e, ty, tags, at);
         }
         let Some(&tag) = self.c.unions.unknown_wraps.get(&key) else {
             return Ok(e);
@@ -86,11 +92,28 @@ impl Lowerer<'_> {
         })
     }
 
-    /// `e` put into an `Unknown` with the tag, one of `tags`, of the type
-    /// it has here (spec 2.23): in this copy of a generic function, the
-    /// one whose code type is `e`'s; for an interface value, the one its
-    /// type code names while the program runs.
-    fn find_in_unknown(&mut self, e: ir::Expr, tags: &[u32], at: Span) -> Lowered<ir::Expr> {
+    /// The whole types call `call` gives the type parameters of a
+    /// function made a copy of its own for an `Unknown`, as this copy
+    /// sees them; `None` for other calls.
+    pub(crate) fn call_types(&self, call: Span) -> Option<Vec<(DefId, Ty)>> {
+        let (c, types) = (self.c, &self.types);
+        let args = c.unions.unknown_call_types.get(&(call.start, call.end))?;
+        let whole = |(g, t): &(DefId, Ty)| (*g, with_types(t, types));
+        Some(args.iter().map(whole).collect())
+    }
+
+    /// `e`, of checked type `ty`, put into an `Unknown` with the tag, one
+    /// of `tags`, of the type it has here (spec 2.23): in this copy of a
+    /// generic function, the one of its whole type, or else of its code
+    /// type; for an interface value, the one its type code names while
+    /// the program runs.
+    fn find_in_unknown(
+        &mut self,
+        e: ir::Expr,
+        ty: &Ty,
+        tags: &[u32],
+        at: Span,
+    ) -> Lowered<ir::Expr> {
         let want = self.unknown_type(at)?;
         if e.ty == want {
             return Ok(e);
@@ -104,13 +127,18 @@ impl Lowerer<'_> {
         if matches!(self.shapes.shape(e.ty), Some(Shape::Iface { .. })) {
             return self.iface_in_unknown(e, tags, &types, want, at);
         }
+        let whole = with_types(ty, &self.types);
+        if let Some(i) = types.iter().position(|t| *t == whole) {
+            return self.unknown_member(e, tags[i], want, at);
+        }
         let mut found = None;
         for (tag, t) in tags.iter().zip(&types) {
             if self.kir_type(&plain(t), at)? != e.ty {
                 continue;
             }
             if found.is_some() {
-                // A `NetId` and an `Int` share one copy (spec 2.21).
+                // A `NetId` and an `Int` share a copy made without its
+                // whole types, as for a generic function used as a value.
                 let what = "two types kept alike, put into an `Unknown` by one generic function";
                 return Err(self.unsupported(what, at));
             }
@@ -166,6 +194,31 @@ fn block(v: ir::Expr) -> Block {
     Block {
         stmts: Vec::new(),
         value: Some(Box::new(v)),
+    }
+}
+
+/// `ty` with each type parameter in `types` replaced, all the way down.
+fn with_types(ty: &Ty, types: &HashMap<DefId, Ty>) -> Ty {
+    let one = |t: &Ty| with_types(t, types);
+    let all = |ts: &[Ty]| ts.iter().map(one).collect();
+    let b = |t: &Ty| Box::new(one(t));
+    match ty {
+        Ty::Param(d) => types.get(d).cloned().unwrap_or_else(|| ty.clone()),
+        Ty::Sized(t, k, n) => Ty::Sized(b(t), *k, b(n)),
+        Ty::Frozen(t, deep, k) => Ty::Frozen(b(t), *deep, k.as_ref().map(|k| b(k))),
+        Ty::List(t) => Ty::List(b(t)),
+        Ty::Set(t) => Ty::Set(b(t)),
+        Ty::Optional(t) => Ty::Optional(b(t)),
+        Ty::Range(t) => Ty::Range(b(t)),
+        Ty::Map(k, v) => Ty::Map(b(k), b(v)),
+        Ty::Result(o, e) => Ty::Result(b(o), b(e)),
+        Ty::Tuple(ts) => Ty::Tuple(all(ts)),
+        Ty::Union(ts) => Ty::Union(all(ts)),
+        Ty::Anon(fs) => Ty::Anon(fs.iter().map(|(n, t)| (n.clone(), one(t))).collect()),
+        Ty::Fn(ps, r, u) => Ty::Fn(all(ps), b(r), u.clone()),
+        Ty::Adt(d, ts) => Ty::Adt(*d, all(ts)),
+        Ty::Builtin(n, ts) => Ty::Builtin(n, all(ts)),
+        other => other.clone(),
     }
 }
 

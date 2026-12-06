@@ -1,0 +1,23 @@
+// Rule: A generic type's method given a distinct type and the type it holds, as its type's parameter or its own, puts each into an `Unknown` with its own type.
+// Spec: 2.23, 2.21, 2.9
+// expect output: NetId
+// expect output: Int
+// expect output: [NetId]
+// expect output: [Int]
+
+use std.reflect
+
+type NetId = distinct Int
+
+type Box<T> {
+    item: T
+    fn held(self) -> Unknown { self.item }
+    fn listed<U>(self, other: U) -> Unknown { [other] }
+}
+
+fn main() {
+    print(reflect.type_of(Box(item: NetId(1)).held()))
+    print(reflect.type_of(Box(item: 1).held()))
+    print(reflect.type_of(Box(item: 1).listed(NetId(2))))
+    print(reflect.type_of(Box(item: 1).listed(2)))
+}

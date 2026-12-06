@@ -97,7 +97,8 @@ impl<'a> Lowerer<'a> {
             .filter_map(|g| self.decl.get(&g.name.span.start).copied())
             .collect();
         type_args.extend(self.whole_key(&params, &wholes));
-        let fid = self.instance(def, f, type_args, subst, None);
+        let types = self.call_types(span);
+        let fid = self.typed_instance(def, f, type_args, subst, None, types);
         if !wholes.is_empty() {
             self.fn_wholes.insert(fid, wholes);
         }
@@ -254,12 +255,14 @@ impl<'a> Lowerer<'a> {
         for (v, want) in values.into_iter().zip(wants?) {
             all.push(self.coerce(v, want)?);
         }
-        let fid = self.instance(
+        let types = self.call_types(span);
+        let fid = self.typed_instance(
             owner,
             f,
             type_args,
             subst,
             Some(crate::lower::Owner::Adt(owner)),
+            types,
         );
         if !wholes.is_empty() {
             self.fn_wholes.insert(fid, wholes);
@@ -309,13 +312,32 @@ impl<'a> Lowerer<'a> {
         subst: HashMap<DefId, Type>,
         owner: Option<crate::lower::Owner>,
     ) -> FuncId {
-        let key = (def, f.name.name.clone(), type_args);
+        self.typed_instance(def, f, type_args, subst, owner, None)
+    }
+
+    /// `instance`, a copy of its own for `types`, the whole types of its
+    /// type parameters, when they decide what goes into an `Unknown`
+    /// (`lower_unknown.rs`).
+    pub(crate) fn typed_instance(
+        &mut self,
+        def: DefId,
+        f: &'a ast::FnDecl,
+        type_args: Vec<Type>,
+        subst: HashMap<DefId, Type>,
+        owner: Option<crate::lower::Owner>,
+        types: Option<Vec<(DefId, kavach_checker::Ty)>>,
+    ) -> FuncId {
+        let text = types.as_ref().map(|t| format!("{t:?}")).unwrap_or_default();
+        let key = (def, f.name.name.clone(), type_args, text);
         if let Some(fid) = self.instances.get(&key) {
             return *fid;
         }
         let fid = self.fns.len() as FuncId;
         self.fns.push((Some(f), owner));
         self.fn_subst.insert(fid, subst);
+        if let Some(types) = types {
+            self.fn_types.insert(fid, types.into_iter().collect());
+        }
         self.instances.insert(key, fid);
         fid
     }
