@@ -1,0 +1,38 @@
+// Rule: one task may read a connection while another writes to it: a write waiting for room doesn't keep the read waiting, nor the other way round.
+// Spec: 14.10, 9.7
+// expect output: client read 1048576 bytes
+// expect output: server heard: done
+
+use std.net
+
+// Waits for the client's word while the other task writes.
+fn hear(conn: Connection) -> String ! NetError uses Net {
+    const got = (try conn.read().timeout(5.seconds)) ?? Bytes([])
+    got.text() ?? "?"
+}
+
+fn serve(listener: Listener) -> String ! NetError uses Net {
+    const conn = try listener.accept()
+    const heard = spawn hear(conn)
+    // 1 MB, more than the system takes at once, so these writes wait for
+    // room while `hear` waits to read.
+    const piece = "x".repeat(16_384).bytes()
+    for _ in 0..64 {
+        try conn.write(piece).timeout(5.seconds)
+    }
+    heard.wait() catch e => `hear failed: {e}`
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn serve(listener)
+    const conn = try net.connect(listener.address())
+    let total = 0
+    while total < 64 * 16_384 {
+        const data = (try conn.read().timeout(5.seconds)) ?? break
+        total += data.len()
+    }
+    print(`client read {total} bytes`)
+    try conn.write("done".bytes())
+    print(`server heard: {try server.wait()}`)
+}

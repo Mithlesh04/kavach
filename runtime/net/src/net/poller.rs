@@ -124,9 +124,17 @@ struct Entry {
     events: u64,
     reads: u64,
     writes: u64,
-    /// The task waiting, and for what.
-    waiter: Option<(Waker, Want)>,
+    /// The tasks waiting, and for what: one task may read while another
+    /// writes, and each must wake at its own event. A waiter whose task
+    /// gave up (a timeout, a cancel) stays until an event takes it; its
+    /// wake-up does nothing then.
+    waiters: Vec<(Waker, Want)>,
 }
+
+/// The most waiters a socket keeps. Only tasks that gave up pile up, when
+/// they wait again and again with no event between (`read().timeout(d)`
+/// in a loop on a quiet connection): past this, the oldest is let go.
+const MOST_WAITERS: usize = 16;
 
 impl Entry {
     fn count(&self, want: Want) -> u64 {
@@ -135,6 +143,14 @@ impl Entry {
             Want::Write => self.writes,
             Want::Any => self.events,
         }
+    }
+
+    /// Adds a task waiting for `want`, beside those waiting already.
+    fn add_waiter(&mut self, wake: Waker, want: Want) {
+        if self.waiters.len() >= MOST_WAITERS {
+            drop(self.waiters.remove(0));
+        }
+        self.waiters.push((wake, want));
     }
 }
 

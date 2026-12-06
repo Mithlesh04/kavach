@@ -42,15 +42,78 @@ fn found_within_a_second(p: &Poller, woken: &mut Vec<Waker>) -> bool {
 /// A socket numbered `n` on `p`, whose task waits to read.
 fn reader(p: &Poller) -> usize {
     let n = 1 << WORKER_BITS;
-    let waiter = Some((Box::new(|| {}) as Waker, Want::Read));
-    sockets(p).insert(
-        n,
-        Entry {
-            waiter,
-            ..Entry::default()
-        },
-    );
+    let mut entry = Entry::default();
+    entry.add_waiter(Box::new(|| {}), Want::Read);
+    sockets(p).insert(n, entry);
     n
+}
+
+/// A waker that counts its calls in `calls`.
+fn counted(calls: &std::sync::Arc<std::sync::atomic::AtomicUsize>) -> Waker {
+    let calls = std::sync::Arc::clone(calls);
+    Box::new(move || {
+        calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    })
+}
+
+/// One task reads a socket while another writes to it: each waits for
+/// its own event, and neither wait takes the other's place (both waited
+/// for their deadlines before, 2026-12-06).
+#[test]
+fn a_reader_and_a_writer_each_wake_at_their_own_event() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let p = make().unwrap();
+    let n = 1 << WORKER_BITS;
+    let (reads, writes) = (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
+    let mut entry = Entry::default();
+    entry.add_waiter(counted(&reads), Want::Read);
+    entry.add_waiter(counted(&writes), Want::Write);
+    sockets(&p).insert(n, entry);
+    let seen = |read, write| Seen { n, read, write };
+    let mut woken = Vec::new();
+    assert!(take_events(&p, &[seen(true, false)], &mut woken));
+    woken.drain(..).for_each(|wake| wake());
+    assert_eq!(
+        (reads.load(Ordering::SeqCst), writes.load(Ordering::SeqCst)),
+        (1, 0)
+    );
+    assert!(take_events(&p, &[seen(false, true)], &mut woken));
+    woken.drain(..).for_each(|wake| wake());
+    assert_eq!(
+        (reads.load(Ordering::SeqCst), writes.load(Ordering::SeqCst)),
+        (1, 1)
+    );
+    assert!(sockets(&p)[&n].waiters.is_empty());
+}
+
+/// Waits given up pile up only so far: past `MOST_WAITERS` the oldest
+/// goes, and an event still wakes the rest.
+#[test]
+fn a_socket_keeps_only_its_latest_waiters() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let calls = Arc::new(AtomicUsize::new(0));
+    let mut entry = Entry::default();
+    for _ in 0..MOST_WAITERS + 5 {
+        entry.add_waiter(counted(&calls), Want::Read);
+    }
+    assert_eq!(entry.waiters.len(), MOST_WAITERS);
+    let p = make().unwrap();
+    let n = 1 << WORKER_BITS;
+    sockets(&p).insert(n, entry);
+    let mut woken = Vec::new();
+    assert!(take_events(
+        &p,
+        &[Seen {
+            n,
+            read: true,
+            write: false
+        }],
+        &mut woken
+    ));
+    woken.drain(..).for_each(|wake| wake());
+    assert_eq!(calls.load(Ordering::SeqCst), MOST_WAITERS);
 }
 
 #[test]
@@ -126,14 +189,11 @@ fn a_socket_moved_after_its_first_read_still_wakes_its_task() {
     let m = 1 << WORKER_BITS | 1;
     let woke = Arc::new(AtomicBool::new(false));
     let flag = Arc::clone(&woke);
-    let waiter = Some((
-        Box::new(move || flag.store(true, Ordering::SeqCst)) as Waker,
+    let mut entry = Entry::default();
+    entry.add_waiter(
+        Box::new(move || flag.store(true, Ordering::SeqCst)),
         Want::Read,
-    ));
-    let entry = Entry {
-        waiter,
-        ..Entry::default()
-    };
+    );
     sockets(&second).insert(m, entry);
     assert!(second.registry.register(&mut s, m));
     peer.write_all(b"x").unwrap();

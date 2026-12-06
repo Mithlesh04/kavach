@@ -85,7 +85,7 @@ pub fn wait_for(n: usize, seen: u64, want: Want, wake: Waker) -> bool {
     let mut all = sockets(p);
     match all.get_mut(&n) {
         Some(entry) if entry.count(want) == seen => {
-            entry.waiter = Some((wake, want));
+            entry.add_waiter(wake, want);
             true
         }
         _ => false,

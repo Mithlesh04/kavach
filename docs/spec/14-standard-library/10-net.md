@@ -24,7 +24,7 @@ TCP connections and UDP datagrams, behind the `Net` capability (8.1). Addresses 
 | `sock.receive() -> Datagram ! NetError` | Waits for the next datagram: `Datagram(data: Bytes, from: String)`, with the sender's address |
 | `sock.address()`, `sock.close()` | As for a listener |
 
-Waiting is waiting in the sense of 9.7: while a task waits for the network, other tasks run, and a cancelled task stops there (9.6). Every wait except `accept`, `accept_stream` and `receive` has a deadline, 30 seconds, so a server that stops answering can't hang the program: then the call fails with `TimedOut`. Copies of a `Listener`, `Connection` or `UdpSocket` share it, like `Shared` (6.2). Using one needs `Net`, like `net.connect`.
+Waiting is waiting in the sense of 9.7: while a task waits for the network, other tasks run, and a cancelled task stops there (9.6). Every wait except `accept`, `accept_stream` and `receive` has a deadline, 30 seconds, so a server that stops answering can't hang the program: then the call fails with `TimedOut`. Copies of a `Listener`, `Connection` or `UdpSocket` share it, like `Shared` (6.2). So one task may read a connection while another writes to it: a write waiting for room doesn't hold up the read, nor the other way round. Using one needs `Net`, like `net.connect`.
 
 A TLS listener's `accept` also runs the handshake, within the same deadline: a client that doesn't finish it is dropped, and `accept` waits for the next one. Handshakes go on side by side, so a slow or silent client holds up neither the other clients nor the program's other tasks.
 

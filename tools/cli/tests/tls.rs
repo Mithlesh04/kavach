@@ -367,3 +367,51 @@ fn system_roots_trust_what_the_store_holds() {
     }
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// One task reads a TLS connection while another writes 1 MB to it
+/// (spec 14.10, 9.7), as `http.serve`'s HTTP/2 does: the writes wait for
+/// room while the read waits for the client's word, and each wakes at
+/// its own event (both waited until the deadline before, 2026-12-06).
+const READ_WHILE_WRITING: &str = r#"use std.cli
+use std.fs
+use std.net
+
+fn hear(conn: Connection) -> String ! NetError uses Net {
+    const got = (try conn.read().timeout(5.seconds)) ?? Bytes([])
+    got.text() ?? "?"
+}
+
+fn serve(listener: Listener) -> String ! NetError uses Net {
+    const conn = try listener.accept()
+    const heard = spawn hear(conn)
+    const piece = "x".repeat(16_384).bytes()
+    for _ in 0..64 {
+        try conn.write(piece).timeout(5.seconds)
+    }
+    heard.wait() catch e => `hear failed: {e}`
+}
+
+fn main() ! Error {
+    const dir = cli.args()[0]
+    const ca = try fs.read_text(`{dir}/ca.pem`)
+    const cert = try fs.read_text(`{dir}/server.pem`)
+    const key = try fs.read_text(`{dir}/server.key`)
+    const listener = try net.listen_tls("127.0.0.1:0", cert, key)
+    const server = spawn serve(listener)
+    const conn = try net.connect_tls(listener.address(), roots: ca)
+    let total = 0
+    while total < 64 * 16_384 {
+        const data = (try conn.read().timeout(5.seconds)) ?? break
+        total += data.len()
+    }
+    print(`client read {total} bytes`)
+    try conn.write("done".bytes())
+    print(`server heard: {try server.wait()}`)
+}
+"#;
+
+#[test]
+fn one_task_reads_while_another_writes() {
+    let expected = "client read 1048576 bytes\nserver heard: done\n";
+    run_with_certificates("read-while-writing", READ_WHILE_WRITING, expected);
+}

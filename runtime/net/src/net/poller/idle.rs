@@ -168,8 +168,9 @@ pub(super) fn take_events_via<'q>(
     interrupted || woken.len() > before
 }
 
-/// Counts event `e` on its socket in `all`, and adds the waker of the
-/// task waiting for it to `woken`.
+/// Counts event `e` on its socket in `all`, and adds the wakers of the
+/// tasks waiting for it to `woken`; those waiting for something else
+/// wait on (a write's task, when the event is a read).
 fn count(all: &mut HashMap<usize, Entry>, e: &Seen, woken: &mut Vec<Waker>) {
     let Some(entry) = all.get_mut(&e.n) else {
         return;
@@ -177,13 +178,18 @@ fn count(all: &mut HashMap<usize, Entry>, e: &Seen, woken: &mut Vec<Waker>) {
     entry.events += 1;
     entry.reads += u64::from(e.read);
     entry.writes += u64::from(e.write);
-    let wanted = match entry.waiter.as_ref().map(|(_, w)| *w) {
-        Some(Want::Read) => e.read,
-        Some(Want::Write) => e.write,
-        _ => true,
-    };
-    if wanted && let Some((wake, _)) = entry.waiter.take() {
-        woken.push(wake);
+    let mut i = 0;
+    while i < entry.waiters.len() {
+        let wanted = match entry.waiters[i].1 {
+            Want::Read => e.read,
+            Want::Write => e.write,
+            Want::Any => true,
+        };
+        if wanted {
+            woken.push(entry.waiters.remove(i).0);
+        } else {
+            i += 1;
+        }
     }
 }
 
