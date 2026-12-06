@@ -1209,6 +1209,10 @@
 <priority>0.6</priority>
 </url>
 <url>
+<loc>https://kavachlang.com/docs/agents/capabilities/narrower-network-access/</loc>
+<priority>0.6</priority>
+</url>
+<url>
 <loc>https://kavachlang.com/docs/agents/your-own-capabilities/</loc>
 <priority>0.8</priority>
 </url>
@@ -1418,6 +1422,10 @@
 </url>
 <url>
 <loc>https://kavachlang.com/docs/tools/the-kavach-command/watch-and-hot/</loc>
+<priority>0.6</priority>
+</url>
+<url>
+<loc>https://kavachlang.com/docs/tools/the-kavach-command/record-and-replay/</loc>
 <priority>0.6</priority>
 </url>
 <url>
@@ -1826,6 +1834,10 @@
 </url>
 <url>
 <loc>https://kavachlang.com/docs/std/std-json/</loc>
+<priority>0.8</priority>
+</url>
+<url>
+<loc>https://kavachlang.com/docs/std/std-bytes/</loc>
 <priority>0.8</priority>
 </url>
 <url>

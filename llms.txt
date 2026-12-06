@@ -257,7 +257,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Math: Math functions](https://kavachlang.com/docs/basics/math/math-functions/): sqrt, pow, the angle and hyperbolic functions, cbrt, hypot, abs, min, max, clamp, sign and copysign: std.math's functions of numbers.
 - [Math: Constants](https://kavachlang.com/docs/basics/math/constants/): math.pi, math.e and math.tau, and math.inf and math.nan for infinity and NaN: Floats, to full precision.
 - [Math: Logarithms and exponents](https://kavachlang.com/docs/basics/math/logarithms-and-exponents/): ln, log10, log2 and log(x, base); exp, exp2; log1p and expm1, exact near zero; erf, erfc, gamma and lgamma.
-- [Math: Rounding](https://kavachlang.com/docs/basics/math/rounding/): floor rounds down, ceil up, round to the nearest with halves away from zero, trunc toward zero, and round(x, places) to a number of digits.
+- [Math: Rounding](https://kavachlang.com/docs/basics/math/rounding/): floor rounds down, ceil up, round to the nearest with halves away from zero, trunc toward zero, and round(x, places) to a number of digits. With even: true, a half goes to the even neighbour.
 - [Math: Whole numbers](https://kavachlang.com/docs/basics/math/whole-numbers/): x.pow(n), checked_pow, is_even, is_odd and the bit counts are methods of whole numbers; std.math adds isqrt, comb, perm, gcd, lcm, factorial and is_prime.
 - [Math: Exact numbers](https://kavachlang.com/docs/basics/math/exact-numbers/): Numbers written in the code are worked out exactly, so 0.1 + 0.2 == 0.3 is true; math.fma rounds a multiply and an add once.
 - [Booleans](https://kavachlang.com/docs/basics/booleans/): A Bool is true or false. Comparisons make them, and and, or, not combine them.
@@ -409,7 +409,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Files: Reading](https://kavachlang.com/docs/standard-library/files/reading/): fs.read_text reads a whole file; fs.lines reads it one line at a time, for files of any size.
 - [Files: Writing](https://kavachlang.com/docs/standard-library/files/writing/): fs.write_text replaces a file in one step; fs.append_text adds to its end.
 - [Files: Folders](https://kavachlang.com/docs/standard-library/files/folders/): fs.create_dir makes a folder and its parents; fs.list gives the names in a folder, sorted.
-- [Files: Details and permissions](https://kavachlang.com/docs/standard-library/files/details-and-permissions/): fs.info gives a file's kind, size, time of change and permissions; fs.set_read_only and fs.set_permissions change them.
+- [Files: Details and permissions](https://kavachlang.com/docs/standard-library/files/details-and-permissions/): fs.info gives a file's kind, size, time of change, permissions and owner; fs.set_read_only, fs.set_permissions and fs.set_owner change them.
 - [Files: Watching for changes](https://kavachlang.com/docs/standard-library/files/watching-for-changes/): fs.watch hears when files change: a game reloads its shaders, a tool rebuilds on save. poll() gives the changes without waiting; next() waits for one.
 - [Command-line Programs](https://kavachlang.com/docs/standard-library/command-line-programs/): A command-line program reads the words typed after its name. cli.args gives them as a list; cli.parse turns them into a record.
 - [Command-line Programs: Arguments](https://kavachlang.com/docs/standard-library/command-line-programs/arguments/): Describe the options as a record, and cli.parse reads them, checks their types, and writes the help text for you.
@@ -511,6 +511,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Capabilities: Default capabilities](https://kavachlang.com/docs/agents/capabilities/default-capabilities/): Every function in a package may use its default capabilities without writing uses. The default is Console, so print needs no uses; kavach.toml can change it.
 - [Capabilities: Pure functions](https://kavachlang.com/docs/agents/capabilities/pure-functions/): A function that uses no capability is pure: it can't affect the outside world at all. With default = [] in kavach.toml, every function without uses is.
 - [Capabilities: Narrower file access](https://kavachlang.com/docs/agents/capabilities/narrower-file-access/): Fs can be granted in part: Fs.read only reads, Fs.write only changes, and Fs("./data") stays inside one folder.
+- [Capabilities: Narrower network access](https://kavachlang.com/docs/agents/capabilities/narrower-network-access/): Net can be kept to one host, one port, or both: uses Net(host: "api.stripe.com", port: 443). Any other address fails with Denied before anything is sent.
 - [Your Own Capabilities](https://kavachlang.com/docs/agents/your-own-capabilities/): Declare a capability for an outside system your code depends on, such as payments or email. Code calls it by name; who answers is decided elsewhere.
 - [Your Own Capabilities: Declaring a capability](https://kavachlang.com/docs/agents/your-own-capabilities/declaring-a-capability/): A capability names methods. Every method can be refused, so its error type must have a Denied(reason: String) case.
 - [Your Own Capabilities: Implementing one](https://kavachlang.com/docs/agents/your-own-capabilities/implementing-one/): An implementation is an ordinary type with type Name: Capability, giving a body to each method.
@@ -567,6 +568,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [The kavach Command: new](https://kavachlang.com/docs/tools/the-kavach-command/new/): kavach new my-app makes a project folder you can run at once.
 - [The kavach Command: run](https://kavachlang.com/docs/tools/the-kavach-command/run/): kavach run checks a program and runs it at once, like a script. Words after -- go to the program.
 - [The kavach Command: watch and hot](https://kavachlang.com/docs/tools/the-kavach-command/watch-and-hot/): kavach run --watch runs a program again each time a file it uses changes; --hot swaps in changed functions while it runs. Each time, it says why.
+- [The kavach Command: record and replay](https://kavachlang.com/docs/tools/the-kavach-command/record-and-replay/): kavach run --record writes what a run got from outside to a journal; kavach run --replay runs the program again with the same answers.
 - [The kavach Command: build](https://kavachlang.com/docs/tools/the-kavach-command/build/): kavach build writes an executable: one file that runs your program at native speed.
 - [The kavach Command: test](https://kavachlang.com/docs/tools/the-kavach-command/test/): kavach test runs a file's examples and test blocks, then tests it generates from your types and contracts.
 - [The kavach Command: check](https://kavachlang.com/docs/tools/the-kavach-command/check/): kavach check finds every error without running anything: quick, and safe to run on any code.
@@ -687,6 +689,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [std.base64](https://kavachlang.com/docs/std/std-base64/): Every type, method and function of std.base64: what the spec lists, then each declaration in its source, with its examples and the line that declares it.
 - [std.compress](https://kavachlang.com/docs/std/std-compress/): Every type, method and function of std.compress: what the spec lists, then each declaration in its source, with its examples and the line that declares it.
 - [std.json](https://kavachlang.com/docs/std/std-json/): Every type, method and function of std.json: what the spec lists, then each declaration in its source, with its examples and the line that declares it.
+- [std.bytes](https://kavachlang.com/docs/std/std-bytes/): Every type, method and function of std.bytes: what the spec lists, then each declaration in its source, with its examples and the line that declares it.
 - [std.tasks](https://kavachlang.com/docs/std/std-tasks/): Every type, method and function of std.tasks: what the spec lists, then each declaration in its source, with its examples and the line that declares it.
 - [std.net](https://kavachlang.com/docs/std/std-net/): Every type, method and function of std.net: what the spec lists, then each declaration in its source, with its examples and the line that declares it.
 - [std.http](https://kavachlang.com/docs/std/std-http/): Every type, method and function of std.http: what the spec lists, then each declaration in its source, with its examples and the line that declares it.
@@ -725,3 +728,9 @@ version's git tag; benchmarks carry one command to reproduce them.
 ## Source
 
 - [Repository](https://github.com/Mithlesh04/kavach)
+
+## Official channels
+
+- [Kavach on Instagram](https://www.instagram.com/kavachlang/)
+- [Kavach on X](https://x.com/KavachLang)
+- [Kavach on YouTube](https://www.youtube.com/@KavachLang)
