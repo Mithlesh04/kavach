@@ -1,4 +1,4 @@
-// Rule: `crypto.random_bytes(n)` fails with a `MemoryError` when the system won't give `n` bytes.
+// Rule: `crypto.random_bytes(n)` fails with a `MemoryError` when `n` is past 1 GB, before asking the system for any.
 // Spec: 14.19, 5.10
 // expect output: out of memory: no room for 4611686018427387904 random bytes
 // expect output: 16

@@ -55,10 +55,11 @@ pub fn equal(a: &[u8], b: &[u8]) -> bool {
 }
 
 /// `crypto.random_bytes(n)`: `n` random bytes, or the `MemoryError`'s
-/// message when the system won't give their memory (spec 5.10).
+/// message past the 1 GB Kavach makes in one go, or when the system
+/// won't give their memory (spec 5.10).
 pub fn random_bytes(n: usize) -> Result<Vec<u8>, String> {
     let mut out = Vec::new();
-    if out.try_reserve_exact(n).is_err() {
+    if n > kavach_runtime_core::MAX_REPEAT || out.try_reserve_exact(n).is_err() {
         return Err(format!("out of memory: no room for {n} random bytes"));
     }
     out.resize(n, 0);
@@ -240,12 +241,12 @@ mod tests {
             .collect()
     }
 
-    /// Too many to have fails before asking the system for any (spec 5.10).
+    /// Past 1 GB fails before asking the system for any (spec 5.10).
     #[test]
-    fn random_bytes_too_many_is_an_error() {
+    fn random_bytes_past_1_gb_is_an_error() {
         assert_eq!(random_bytes(16).map(|b| b.len()), Ok(16));
-        let why = random_bytes(1 << 62).expect_err("no room");
-        assert_eq!(why, "out of memory: no room for 4611686018427387904 random bytes");
+        let why = random_bytes((1 << 30) + 1).expect_err("past 1 GB");
+        assert_eq!(why, "out of memory: no room for 1073741825 random bytes");
     }
 
     #[test]
