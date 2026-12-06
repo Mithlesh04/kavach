@@ -28,7 +28,7 @@ fn text_type() -> Type {
 }
 
 /// 0 with the `NetError` for `f` set.
-fn fail(f: NetFail, address: &str) -> i64 {
+pub(crate) fn fail(f: NetFail, address: &str) -> i64 {
     let Some(ty) = crate::shapes::find_union("NetError", "Refused") else {
         return 0;
     };
@@ -158,13 +158,19 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         // bring their other texts in a list (`compiler/lower/src/lower_tls.rs`).
         let texts = texts_of(c);
         release(c);
-        // An address a `uses Net(host:, port:)` doesn't allow (spec 8.1).
-        if !crate::rt_scopes::may_reach(&address) {
+        // An address a `uses Net(host:, port:)` doesn't allow (spec 8.1),
+        // or the `Net` fake of `kavach test` (spec 11.2): no network.
+        let denied = !crate::rt_scopes::may_reach(&address);
+        let faked = match denied {
+            true => None,
+            false => crate::rt_fake_net::open(op, &address, type_of(code)),
+        };
+        if denied || faked.is_some() {
             let plain = [RtOp::NetListen, RtOp::NetConnect, RtOp::NetBind];
             if !plain.contains(&op) {
                 release(b);
             }
-            return fail(NetFail::Denied, &address);
+            return faked.unwrap_or_else(|| fail(NetFail::Denied, &address));
         }
         let text = |i: usize| texts.get(i).cloned().unwrap_or_default();
         let made = if op == RtOp::NetListenTls {
@@ -209,6 +215,10 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             .ok()
         };
         return made.map_or(0, |s| socket(s, type_of(code)));
+    }
+    // A connection to the `Net` fake's server (spec 11.2).
+    if let Some(v) = crate::rt_fake_net::conn_op(op, a, b, c, code) {
+        return v;
     }
     let Some(s) = shared(a) else {
         release(a);

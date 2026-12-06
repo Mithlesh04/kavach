@@ -36,6 +36,7 @@ Code that both the interpreter and native code use, so the two give exactly the 
 | `src/chrome_trace.rs` | Spans written as a Chrome trace when `KAVACH_TRACE` names a file (spec 14.12) |
 | `src/fake_clock.rs` | The `Clock` fake of `kavach test` (spec 11.5), for the interpreter and native code: it starts at 2026-01-01, and sleeping moves it on at once |
 | `src/fake_fs.rs` | The `Fs` fake of `kavach test` (spec 11.5), for the interpreter and native code: files in memory, decided from the case's seed or empty, readers and writers by number |
+| `src/fake_net.rs` | The `Net` fake of `kavach test` (spec 11.5), for the interpreter and native code: a connect fails or reaches a fake server, decided from the case's seed and the address; the server answers once, with HTTP to an HTTP request |
 | `src/fine_clock.rs` | A nanosecond clock that never jumps, and the spin at the end of a precise wait (spec 14.4) |
 | `src/journal.rs` | The journal of a durable agent (spec 8.5, decision 0025): events, call outcomes and ends as JSON lines, and the events a crash left unfinished; and the journal of a whole run in `src/journal/run.rs` (spec 10.18, decision 0173): each answer from outside written down under `kavach run --record`, given back in order under `--replay` |
 | `src/log.rs` | Where `std.log` writes (spec 14.12): the console, and a file set aside when it grows past a size (tests in the file); whether standard output shows colors (`io.colors()`, spec 14.6) |

@@ -56,6 +56,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_channels.rs` | Channels (spec 9.4), as in the interpreter |
 | `src/rt_bytes.rs` | `Bytes` (spec 2.13): raw data in one buffer |
 | `src/rt_net.rs` | `std.net` (spec 14.10): TCP, with the code in `runtime/core` |
+| `src/rt_fake_net.rs` | The `Net` fake of a native test (spec 11.2): connections to the interpreter's fake server, from `runtime/core` |
 | `src/rt_writers.rs` | `FileWriter` (spec 14.3): its own entry, by the writer's number, which carries `FileReader` too |
 | `src/rt_readers.rs` | `FileReader` (spec 14.3): a file read at any offset, by the reader's number |
 | `src/rt_strings.rs` | Text: making it, string interpolation, its length, comparing and `+` (growing text with one holder in place); split from `rt_data.rs`, which re-exports these |

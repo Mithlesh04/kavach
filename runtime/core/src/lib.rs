@@ -20,6 +20,7 @@ mod decimal_places;
 pub mod env_file;
 pub mod fake_clock;
 pub mod fake_fs;
+pub mod fake_net;
 pub mod file_info;
 pub mod files;
 pub mod fine_clock;
