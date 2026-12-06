@@ -1,0 +1,9 @@
+// Rule: An implementation in a dependency that uses a default capability its entry doesn't grant is still refused, though its interface's method needs no grant.
+// Spec: 10.12, 8.1
+// expect compile error
+
+use status
+
+fn main() {
+    print(status.code(status.ApiError.NotFound))
+}

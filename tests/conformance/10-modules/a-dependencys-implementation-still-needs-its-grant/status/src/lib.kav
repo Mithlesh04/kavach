@@ -1,0 +1,20 @@
+/// An HTTP status for an error.
+pub(out) interface Status {
+    fn status(self) -> Int
+}
+
+pub(out) type ApiError = NotFound | Gone
+
+extend ApiError: Status {
+    fn status(self) -> Int {    // error: `status` in the package `status` uses Console, which the package isn't granted
+        print("looking it up")
+        match self {
+            ApiError.NotFound => 404,
+            ApiError.Gone => 410,
+        }
+    }
+}
+
+pub(out) fn code<E: Status>(e: E) -> Int {
+    e.status()
+}

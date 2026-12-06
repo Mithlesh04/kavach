@@ -226,12 +226,20 @@ impl Checker<'_> {
     /// Infers `uses` and reports every capability used without permission.
     pub(crate) fn check_capabilities(&mut self, file: &File) {
         let infos = self.fn_infos(file);
-        // An interface's method may use its package's defaults (0148).
+        // An interface's method may use its package's defaults (0148), in
+        // a dependency only those its entry grants (spec 10.12): what a
+        // dependency isn't granted, no implementation of it may use, so no
+        // caller of it is charged for it.
+        let granted_to = |i: &FnInfo, cap: &str| {
+            let module = &self.res.modules[self.res.module_at(i.decl.name.span.start)];
+            (self.opts.granted.iter().find(|(p, _)| *p == module.package))
+                .is_none_or(|(_, g)| g.iter().any(|g| kavach_resolver::cap_covers(g, cap)))
+        };
         let mut effective: HashMap<DefId, BTreeSet<String>> = (infos.iter())
             .map(|(d, i)| {
                 let mut caps = i.declared.clone().unwrap_or_default();
                 if i.iface.is_some() {
-                    caps.extend(i.defaults.iter().cloned());
+                    caps.extend(i.defaults.iter().filter(|c| granted_to(i, c)).cloned());
                 }
                 (*d, caps)
             })

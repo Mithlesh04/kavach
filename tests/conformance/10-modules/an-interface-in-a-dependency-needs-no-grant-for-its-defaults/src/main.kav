@@ -1,0 +1,9 @@
+// Rule: An interface's method in a dependency, which has no body, needs no grant for its package's default capabilities: only what its implementations use is checked against the dependency's `can`.
+// Spec: 10.12, 8.1
+// expect output: 404
+
+use status
+
+fn main() {
+    print(status.code(status.ApiError.NotFound))    // the program prints; `status` never does
+}
