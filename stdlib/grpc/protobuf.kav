@@ -8,6 +8,7 @@
 // schema, which is the type's `n`th declared field. Everything here is
 // Kavach code: the compiler knows nothing about Protocol Buffers.
 
+use std.bytes
 use std.json
 
 /// Why a message can't be read, or a value can't be sent.
@@ -174,14 +175,19 @@ fn varint_at(data: Bytes, at: Int) -> (value: UInt64, next: Int) ! ProtoError
 
 /// Why the varint at `at` in `data` can't be read. Only its tenth byte
 /// can go past 64 bits, once the nine before it all go on.
-fn varint_fault(data: Bytes, at: Int) -> String {
+fn varint_fault(data: Bytes, at: Int) -> String
+    require at >= 0
+{
+    const left = data.len() - at
+    if left < 10 {
+        return "a number is cut off"
+    }
     for i in at..at + 9 {
-        if (data.get(i) ?? 0) < 128 {
+        if data[i] < 128 {
             return "a number is cut off"
         }
     }
-    const tenth = data.get(at + 9) ?? 0
-    if tenth & 127 > 1 or data.len() > at + 10 {
+    if data[at + 9] & 127 > 1 or left > 10 {
         "a number is too long"
     } else {
         "a number is cut off"
