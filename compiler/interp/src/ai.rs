@@ -164,7 +164,7 @@ impl<'a> Interp<'a> {
         };
         let (full, answer) = self.answer_type(t, span);
         // Built where native code builds it (`kavach_driver::ask_schema`).
-        let Some((schema, wrapped)) = kavach_driver::ask_schema(self.c, &answer) else {
+        let Some((schema, wrapped, shape)) = kavach_driver::ask_schema(self.c, &answer) else {
             return (Err(self.panic(kavach_driver::NO_SCHEMA, span)), shown);
         };
         let mut settings = Vec::new();
@@ -183,7 +183,7 @@ impl<'a> Interp<'a> {
             t: answer,
             span,
         };
-        let asked = match ai::ask(&mut side, &settings, prompt, &schema, wrapped) {
+        let asked = match ai::ask(&mut side, &settings, prompt, &schema, wrapped, &shape) {
             Ok(a) => a,
             Err(stop) => return (Err(stop), shown),
         };
@@ -229,7 +229,7 @@ impl<'a> Interp<'a> {
             return Ok(None);
         }
         let (_, answer) = self.answer_type(t, span);
-        let Some((schema, _)) = kavach_driver::ask_schema(self.c, &answer) else {
+        let Some((schema, ..)) = kavach_driver::ask_schema(self.c, &answer) else {
             return Err(self.panic(kavach_driver::NO_SCHEMA, span));
         };
         let Some(first) = model.in_turn().next() else {

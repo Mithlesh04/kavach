@@ -124,6 +124,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/ai_providers.rs` | Each kind of trouble as its own `AiError`, `retry-after` honoured, and a program's own provider, against a fake server (spec 8.4, decision 0140) |
 | `tests/ai_google.rs` | Google access tokens from a service account's key, against a fake server (spec 8.4) |
 | `tests/ai_signing.rs` | Requests signed with AWS Signature Version 4, against a fake server (spec 8.4) |
+| `tests/ai_shapes.rs` | Dicts and tuples in `ask<T>`, sent in their wire shape and turned back, against a fake server (spec 8.4) |
 | `tests/ai_fake/` | A fake AI provider on this machine, shared by the AI tests |
 | [`tests/approvals/`](tests/approvals/README.md) | Approvals that wait for a person, across restarts, and answered in code (spec 8.3) |
 | [`tests/common/`](tests/common/README.md) | Code the test targets share: a watch that names a program still running after a minute |

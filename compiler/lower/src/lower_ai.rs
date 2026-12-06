@@ -165,7 +165,7 @@ impl<'a> Lowerer<'a> {
             (true, Ty::Adt(_, args)) => args.first().cloned().unwrap_or(Ty::Error),
             _ => ok.clone(),
         };
-        let Some((schema, wrapped)) = kavach_driver::ask_schema(self.c, &answer) else {
+        let Some((schema, wrapped, shape)) = kavach_driver::ask_schema(self.c, &answer) else {
             return Err(self.unsupported(kavach_driver::NO_SCHEMA, span));
         };
         // Each model's settings, with its price, in the order they are
@@ -175,6 +175,7 @@ impl<'a> Lowerer<'a> {
             ("models".into(), Tree::Array(models.collect())),
             ("schema".into(), schema),
             ("wrapped".into(), Tree::Bool(wrapped)),
+            ("shape".into(), shape),
             ("full".into(), Tree::Bool(full)),
         ];
         let request = json::write(&Tree::Object(fields), 0);

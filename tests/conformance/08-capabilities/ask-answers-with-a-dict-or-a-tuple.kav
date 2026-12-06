@@ -1,0 +1,25 @@
+// Rule: `ask<T>` answers with a dict or a tuple, alone or inside a record: they travel in a wire shape of their own, and the program gets the dict or the tuple.
+// Spec: 8.4
+// expect output: checked
+
+type Shelves {
+    names: {Int: String}
+    total: Int
+}
+
+fn stock() -> {String: Int} ! AiError uses Ai {
+    try ask<{String: Int}>("How many of each item are left?")
+}
+
+fn shelves() -> Shelves ! AiError uses Ai {
+    try ask<Shelves>("Name the shelves.")
+}
+
+fn best() -> (String, Int) ! AiError uses Ai {
+    try ask<(String, Int)>("Which item sells best, and how many?")
+}
+
+fn main() {
+    // Never called: a test must not reach a paid model.
+    print("checked")
+}

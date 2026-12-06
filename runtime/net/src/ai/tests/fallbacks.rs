@@ -15,7 +15,7 @@ fn ask_list(fake: &mut Fake, n: usize, retries: i64) -> Asked<Tree> {
     set_keys();
     let schema = Tree::Object(vec![("type".into(), Tree::Text("object".into()))]);
     let models = vec![settings(retries); n];
-    let Ok(asked) = ask(fake, &models, "Refund?", &schema, false) else {
+    let Ok(asked) = ask(fake, &models, "Refund?", &schema, false, &Tree::Null) else {
         panic!("stopped");
     };
     asked

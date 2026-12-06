@@ -17,6 +17,13 @@ const decision = try ask<RefundDecision>(`Should we refund order {order.id}?`)
 - Kavach builds an output schema from `T`. Doc comments (`///`) on types and fields become their descriptions for the model.
 - The first try writes `T` into the prompt in a short form (its fields, types, choices and doc comments), which costs a third of the tokens of the provider's structured-output mode ([decision 0057](../../decisions/0057-ask-puts-the-type-in-the-prompt.md)). The response is validated against `T`. An answer that doesn't fit is asked again in structured-output mode, which holds the model to the schema (default: 2 retries), then fails with `AiError.InvalidOutput`.
 - In the answer, a field set to `null` counts as missing, so it takes its default, or `none` (2.12): a field `tone: String = "plain"` that comes as `"tone": null` is `"plain"`. In structured-output mode some providers write `null` for every field the model leaves out. Only `ask` reads `null` this way. `json.decode` still refuses `null` in a field that isn't optional, even one with a default.
+- Structured outputs take closed objects only, so a dict and a tuple travel in a shape of their own, the same for every provider (the wire shape, for a maintainer's review). A dict `{K: V}` is a list of `{"key": K, "value": V}` records, and a tuple `(A, B)` a record whose fields are named by position, `{"0": A, "1": B}`. The answer is turned back before it is checked, so the program sees only the dict or the tuple. A dict's key may be of any type with a schema, and goes back as JSON writes keys (2.12). An answer that gives one key twice doesn't fit `T`: it is asked again, then fails with `InvalidOutput`. Sets and functions have no schema, and models write `Bytes`' base64 badly, so an `ask` for one stops with a message that says so.
+
+```kavach
+// The model answers [{"key": "pen", "value": 3}, {"key": "ink", "value": 1}].
+const stock = try ask<{String: Int}>("How many of each item are left?")
+print(stock["pen"] ?? 0)   // 3
+```
 - The model is chosen in the code, with a `Model` value from `std.ai` ([decision 0056](../../decisions/0056-the-model-is-chosen-in-code.md), its settings [decision 0059](../../decisions/0059-model-settings-follow-the-providers.md)):
 
 ```kavach

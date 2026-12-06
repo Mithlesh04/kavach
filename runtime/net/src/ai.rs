@@ -136,8 +136,9 @@ pub fn ask<S: Side>(
     prompt: &str,
     schema: &Tree,
     wrapped: bool,
+    shape: &Tree,
 ) -> Result<Asked<S::Value>, S::Stop> {
-    let asked = ask_once(side, models, prompt, schema, wrapped)?;
+    let asked = ask_once(side, models, prompt, (schema, wrapped, shape))?;
     if asked.read {
         costs::record(None, &asked.usage, asked.cost.as_ref().ok());
     }
@@ -211,15 +212,15 @@ fn count_cost(cost: &mut Result<Spend, String>, req: &Request, usage: &Usage) {
 }
 
 /// Asks for a `T` with `prompt`, its JSON Schema `schema` (`wrapped`: the
-/// answer is `{"value": …}`), and the settings of each model, in the
-/// order they are tried (spec 8.4, *Fallbacks*).
+/// answer is `{"value": …}`; `shape`: its wire shape, `unwire`), and the
+/// settings of each model, in the order they are tried (spec 8.4,
+/// *Fallbacks*).
 #[cfg(feature = "sockets")]
 fn ask_once<S: Side>(
     side: &mut S,
     models: &[Tree],
     prompt: &str,
-    schema: &Tree,
-    wrapped: bool,
+    (schema, wrapped, shape): (&Tree, bool, &Tree),
 ) -> Result<Asked<S::Value>, S::Stop> {
     let reqs: Vec<Request> = (models.iter())
         .map(|m| Request {
@@ -287,9 +288,12 @@ fn ask_once<S: Side>(
             false => tree,
         };
         // A field set to `null` is missing, as models held to a schema
-        // write one left out (spec 8.4); not so in `json.decode`.
-        let read = without_nulls(&tree);
-        if let Some(v) = side.fits(&read) {
+        // write one left out (spec 8.4); not so in `json.decode`. Dicts
+        // and tuples are turned back from their wire shape after.
+        let read = unwire::unwire(&without_nulls(&tree), shape);
+        if let Some(read) = read
+            && let Some(v) = side.fits(&read)
+        {
             asked.result = Ok(v);
             asked.answer = read;
             return Ok(asked);
@@ -301,7 +305,7 @@ fn ask_once<S: Side>(
 }
 
 /// `t` without the fields set to `null`, in every object in it. An
-/// answer's objects are all records, as `ask` refuses maps (spec 8.4).
+/// answer's objects are all records, as dicts travel as lists (spec 8.4).
 #[cfg(feature = "sockets")]
 fn without_nulls(t: &Tree) -> Tree {
     match t {
@@ -466,6 +470,8 @@ mod google_creds;
 mod send;
 #[cfg(feature = "sockets")]
 mod sigv4;
+#[cfg(feature = "sockets")]
+mod unwire;
 mod wire;
 
 pub use count::Counted;

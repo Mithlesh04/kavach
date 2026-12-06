@@ -2,12 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! The JSON Schema `ask<T>` sends the model (spec 8.4), built from `T`,
-//! with the doc comments of types and fields as descriptions. Structured
-//! outputs need an object at the top, with every object closed
-//! (`additionalProperties: false`), so a `T` that is not a record is
-//! wrapped as `{"value": …}`.
-//! The interpreter and native code both send this schema.
+//! The JSON Schema of a type (`json.schema<T>()`, spec 2.12), built from
+//! it, with the doc comments of types and fields as descriptions; and the
+//! one `ask<T>` sends the model (spec 8.4, `ask`).
 
 use crate::Compiled;
 use kavach_ast::{Field, ItemKind, TypeBody, TypeDecl, VariantValue};
@@ -16,29 +13,8 @@ use kavach_resolver::DefId;
 use kavach_runtime_core::json::Tree;
 use kavach_runtime_core::json::dates::Kind;
 
-/// The schema for answers of type `t`, and whether the answer is wrapped
-/// in `{"value": …}`; `None` for a type a schema can't express (a map, a
-/// tuple, a function).
-pub fn ask_schema(c: &Compiled, t: &Ty) -> Option<(Tree, bool)> {
-    let s = Schemas::new(c);
-    let inner = s.schema(t)?;
-    // A model answers closed objects only, so maps stay out of `ask`,
-    // wherever one hides; and it writes base64 badly, so `Bytes` do too.
-    if open_objects(&inner)
-        || kavach_runtime_core::json::write(&inner, 0).contains("\"contentEncoding\"")
-    {
-        return None;
-    }
-    if let Ty::Adt(def, _) = t
-        && matches!(s.decl(*def), Some(d) if matches!(&d.body, TypeBody::Record(r) if !r.distinct))
-    {
-        return Some((inner, false));
-    }
-    Some((
-        closed(vec![("value".into(), inner)], vec![text("value")]),
-        true,
-    ))
-}
+mod ask;
+pub use ask::{NO_SCHEMA, ask_schema};
 
 /// The JSON Schema of `t` (`json.schema<T>()`, spec 2.12), or `None`
 /// for a type with none (maps, tuples, functions).
@@ -115,20 +91,6 @@ fn describe(c: &Compiled, def: kavach_resolver::DefId, ty: &Ty, any: bool) -> Op
     ]))
 }
 
-/// The message for a `T` with no schema.
-pub const NO_SCHEMA: &str = "`ask` can't answer with this type yet: maps, tuples and functions don't fit the model's closed objects (use a list of records), and models write `Bytes`' base64 badly";
-
-/// Whether the schema holds an object that isn't closed (a map's).
-fn open_objects(t: &Tree) -> bool {
-    match t {
-        Tree::Object(fs) => fs.iter().any(|(k, v)| {
-            (k == "additionalProperties" && !matches!(v, Tree::Bool(false))) || open_objects(v)
-        }),
-        Tree::Array(xs) => xs.iter().any(open_objects),
-        _ => false,
-    }
-}
-
 fn text(s: &str) -> Tree {
     Tree::Text(s.to_string())
 }
@@ -142,6 +104,8 @@ struct Schemas<'c> {
     /// What each type parameter of the generic records being described
     /// stands for: `T` is `Item` inside `Page<Item>`.
     args: std::cell::RefCell<std::collections::HashMap<DefId, Ty>>,
+    /// For `ask` (spec 8.4): dicts and tuples in their wire shape.
+    ask: bool,
 }
 
 impl<'c> Schemas<'c> {
@@ -149,6 +113,7 @@ impl<'c> Schemas<'c> {
         Schemas {
             c,
             args: Default::default(),
+            ask: false,
         }
     }
 
@@ -230,6 +195,35 @@ impl<'c> Schemas<'c> {
                 ("type".into(), text("array")),
                 ("items".into(), self.schema(item)?),
             ]),
+            // In `ask`, a dict is a list of key-value records and a tuple
+            // a record with its positions as names, each marked for
+            // `ask::wire_shape` (spec 8.4).
+            Ty::Map(k, v) if self.ask => {
+                let entry = closed(
+                    vec![
+                        ("key".into(), self.schema(k)?),
+                        ("value".into(), self.schema(v)?),
+                    ],
+                    vec![text("key"), text("value")],
+                );
+                Tree::Object(vec![
+                    ("type".into(), text("array")),
+                    ("items".into(), entry),
+                    (ask::WIRE.into(), text("dict")),
+                ])
+            }
+            Ty::Tuple(xs) if self.ask => {
+                let mut properties = Vec::new();
+                for (i, x) in xs.iter().enumerate() {
+                    properties.push((i.to_string(), self.schema(x)?));
+                }
+                let required = (0..xs.len()).map(|i| text(&i.to_string())).collect();
+                let Tree::Object(mut parts) = closed(properties, required) else {
+                    return None;
+                };
+                parts.push((ask::WIRE.into(), text("tuple")));
+                Tree::Object(parts)
+            }
             // A map with text keys: an open object (spec 2.12).
             Ty::Map(k, v) if **k == Ty::Prim(Prim::String) => Tree::Object(vec![
                 ("type".into(), text("object")),

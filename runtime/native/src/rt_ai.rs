@@ -92,9 +92,9 @@ impl ai::Side for Asking {
 /// `ask` with `pair` (owned: the prompt's text, then the closure `wire`
 /// gave for each model), the settings the compiler described in `request`
 /// (owned text: each model's, in the order they are tried, the schema,
-/// and whether the answer is wrapped in `{"value": …}`) and the decoding
-/// templates of `T` (owned). Gives a `T` of type `code`, or 0 with an
-/// `AiError` set.
+/// whether the answer is wrapped in `{"value": …}`, and its wire shape)
+/// and the decoding templates of `T` (owned). Gives a `T` of type `code`,
+/// or 0 with an `AiError` set.
 pub fn ask(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i64 {
     crate::rt_tasks::turn();
     crate::rt_tasks::refuse_if_held(line);
@@ -125,6 +125,7 @@ pub fn ask(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i64
     let wrapped = matches!(field("wrapped"), Some(Tree::Bool(true)));
     let full = matches!(field("full"), Some(Tree::Bool(true)));
     let schema = field("schema").unwrap_or(Tree::Null);
+    let shape = field("shape").unwrap_or(Tree::Null);
     let wires = (1..=models.len()).map(|i| slots(pair)[i] as i64).collect();
     let mut side = Asking {
         wires,
@@ -133,7 +134,7 @@ pub fn ask(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i64
         line,
         full,
     };
-    let asked = ai::ask(&mut side, &models, &prompt_text, &schema, wrapped);
+    let asked = ai::ask(&mut side, &models, &prompt_text, &schema, wrapped, &shape);
     // The pair holds the closures: they go once the asking is done.
     release(pair);
     let Ok(asked) = asked else {

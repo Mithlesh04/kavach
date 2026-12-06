@@ -147,7 +147,14 @@ fn set_keys() {
 fn ask_fake(fake: &mut Fake, retries: i64) -> Asked<Tree> {
     set_keys();
     let schema = Tree::Object(vec![("type".into(), Tree::Text("object".into()))]);
-    let Ok(asked) = ask(fake, &[settings(retries)], "Refund?", &schema, false) else {
+    let Ok(asked) = ask(
+        fake,
+        &[settings(retries)],
+        "Refund?",
+        &schema,
+        false,
+        &Tree::Null,
+    ) else {
         panic!("stopped");
     };
     asked
@@ -277,7 +284,7 @@ fn a_provider_without_a_key_reads_no_variable() {
     if let Tree::Object(fs) = &mut s {
         fs.retain(|(k, _)| k != "api_key_env");
     }
-    let Ok(asked) = ask(&mut f, &[s], "?", &schema, false) else {
+    let Ok(asked) = ask(&mut f, &[s], "?", &schema, false, &Tree::Null) else {
         panic!("stopped");
     };
     let sent = server.join().unwrap();
@@ -296,7 +303,14 @@ fn a_missing_key_sends_nothing() {
             Tree::Text("TEST_NOT_SET_AI_KEY".into()),
         ));
     }
-    let Ok(asked) = ask(&mut f, &[s], "?", &Tree::Object(Vec::new()), false) else {
+    let Ok(asked) = ask(
+        &mut f,
+        &[s],
+        "?",
+        &Tree::Object(Vec::new()),
+        false,
+        &Tree::Null,
+    ) else {
         panic!("stopped");
     };
     assert_eq!(
