@@ -30,7 +30,8 @@ fn main() ! Error {
     for n in receive {
         total += n
     }
-    const slow = spawn SLOW report(\"slow\", 60)
+    // Far apart, so a busy machine that starts a task late keeps the order.
+    const slow = spawn SLOW report(\"slow\", 600)
     const fast = spawn FAST report(\"fast\", 20)
     print(`both started, total {total}`)
     print(`{try slow.wait()} and {try fast.wait()} are back`)

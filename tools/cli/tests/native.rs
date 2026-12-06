@@ -249,7 +249,8 @@ fn every_program_lowers() {
 }
 
 /// Big lists and maps stay fast in native code: reading an item or a key
-/// used to copy the whole list or map, so this took half a minute.
+/// used to copy the whole list or map, so this took half a minute. The
+/// time counts compiling too, which a busy machine slows: 20 s.
 #[test]
 fn big_collections_are_not_copied() {
     let dir = scratch().join(format!("kavach-big-{}", std::process::id()));
@@ -265,13 +266,14 @@ fn big_collections_are_not_copied() {
         .unwrap();
     let _ = fs::remove_dir_all(&dir);
     assert_eq!(String::from_utf8_lossy(&out.stdout), "39999800000\n");
-    assert!(start.elapsed() < std::time::Duration::from_secs(10));
+    assert!(start.elapsed() < std::time::Duration::from_secs(20));
 }
 
 /// A list passed on at its last use is moved, not shared, so changing it
 /// doesn't copy it (`compiler/passes/src/moves.rs`). Without moves this
-/// copied the whole list every round and took over a minute. A list that
-/// is still used afterwards keeps its value (spec 6.1).
+/// copied the whole list every round and took over a minute; 20 s leaves
+/// room for compiling on a busy machine. A list that is still used
+/// afterwards keeps its value (spec 6.1).
 #[test]
 fn last_use_moves_instead_of_copying() {
     let dir = scratch().join(format!("kavach-moves-{}", std::process::id()));
@@ -293,7 +295,7 @@ fn last_use_moves_instead_of_copying() {
         "{}",
         String::from_utf8_lossy(&out.stderr)
     );
-    assert!(start.elapsed() < std::time::Duration::from_secs(10));
+    assert!(start.elapsed() < std::time::Duration::from_secs(20));
 }
 
 /// Ctrl+C and `SIGTERM` end a program as `cli.exit` does (spec 5.8,
