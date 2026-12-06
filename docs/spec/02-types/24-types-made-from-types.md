@@ -33,7 +33,7 @@ The words are written in type positions and worked out when compiling. A type ma
 - **What `R` may be:** a declared record (2.4), with its type arguments when it is generic (`Pair<Int, String> without right`); an anonymous record or its alias (2.14); or a type made by these words. Any other type, such as a `Frozen<T>` (2.20), an optional or a type parameter, is a compile error.
 - **Each name must be a field of `R`.** A name it doesn't have is a compile error that lists the fields it has, as a misspelled field is. So is a name written twice, and a `without` that leaves no field.
 - **The result is an anonymous record** (2.14). It matches structurally: `User only id, name` is the same type as `(id: Int, name: String)` written out. Each kept field has its type, and stays one that may be left out when it was one (`nick?: String`, 2.4).
-- **Nothing else comes with it:** no methods, no `invariant`s, no interfaces, and no default values. A field that had a default (`age: Int = 0`) must be given.
+- **Nothing else comes with it:** no methods, no `invariant`s, no interfaces. **Default values stay** (a maintainer, 2026-12-06): a kept field with a default (`age: Int = 0`) may be left out when a value of the shape is built, as for a `User`. This, like a `secret` field, is an exception to 2.14, where anonymous records have no defaults.
 - **A `secret` field stays secret** (2.11), the one mark that comes along. It still prints as `<secret>`, and the secret rules (8.7) hold for it. A field left out with `without` is gone: it isn't in the value at all, a stronger promise than `secret`.
 
 ```kavach
@@ -133,6 +133,7 @@ Each field of a `partial` value is in one of three states (a maintainer, 2026-12
 
 - **A field is given a value of `R`'s field type:** `name` takes a `String`, and `nick`, a `String?`, also takes `none`, which clears it. So only a field that is optional in `R` can be cleared: `(name: none)` is a compile error, as `User`'s `name` is a `String`.
 - **Reading** `changes.nick` gives a `String?`: `none` when it is left out or cleared. `changes.has(nick)` gives `true` when the field was given a value or cleared, and `false` when it was left out. A method the type declares itself named `has` is used instead.
+- **Giving a field only when an optional holds a value** takes an `if let` (a maintainer, 2026-12-06): `(nick: n)` with `n: String?` clears `nick` when `n` is `none`, so to leave it out instead, write `if let v = n { changes.nick = v }`. There is no shorthand.
 - **Printing** leaves out the fields left out: `print(c)` prints `(email: "asha@new.in")`, and a cleared field prints `nick: none`. `==` compares the states too: `(nick: none)` is not equal to `()`.
 - **`changes.without(a)` and `changes.only(a)`** give a `partial` of the fields kept, in the states they were in.
 
@@ -184,6 +185,4 @@ print(json.stringify(c))          // {"email":"asha@new.in","nick":null}
 
 ## Open questions
 
-- **Giving a field only when an optional holds a value.** `(nick: n)` with `n: String?` clears `nick` when `n` is `none`. A short way to leave the field out instead is not decided; today it takes `if let v = n { changes.nick = v }`.
-- **Default values** of the fields kept by `without` and `only`, which aren't kept today.
 - **More forms, if a program needs them:** every field required (TypeScript's `Required`), a function's result and parameter types (`ReturnType`, `Parameters`, such as `result of f`), and the type inside a `Task<T>` or a `T?` (`Awaited`, `NonNullable`). Decision 0185 says why they wait.
