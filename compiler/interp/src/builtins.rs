@@ -47,17 +47,27 @@ impl<'a> Interp<'a> {
         if name == "random_ints" {
             return self.random_ints(&args, span);
         }
-        // `std.tensor`'s memory, asked for at once (spec 5.10). Past 1 GB,
-        // each number at its own size as native code holds it, is refused
-        // before asking: the system's refusal ends the program (5.6).
+        // `std.tensor`'s memory, asked for at once (spec 5.10). Past the
+        // machine's memory, or 1 GB under `kavach test` (11.9), each
+        // number at its own size as native code holds it, is refused
+        // before asking; the system's refusal is given back here, not the
+        // end of the program (5.6).
         if name == "room_for" {
             let n = match args.first() {
                 Some((_, Value::Int(n, _))) => usize::try_from(*n).unwrap_or(0),
                 _ => 0,
             };
             let bytes = n.saturating_mul(self.item_size_at(span));
+            #[cfg(feature = "system")]
+            let past = kavach_runtime_process::machine::past_memory(bytes);
+            #[cfg(not(feature = "system"))]
+            let past = bytes > isize::MAX as usize;
+            let past = past || (self.no_changes && bytes > kavach_runtime_core::MAX_REPEAT);
             let mut items: Vec<Value<'a>> = Vec::new();
-            if bytes > kavach_runtime_core::MAX_REPEAT || items.try_reserve_exact(n).is_err() {
+            let refused = past
+                || kavach_runtime_core::refusals::given_back(|| items.try_reserve_exact(n))
+                    .is_err();
+            if refused {
                 let why = kavach_runtime_core::no_room(n);
                 return Err(Flow::Fail(Value::BuiltinError(why.into())));
             }

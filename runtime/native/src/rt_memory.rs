@@ -6,7 +6,10 @@
 //! refuses ends the program with `panic: out of memory` and exit code
 //! 101, as other panics do, instead of Rust's abort. Every allocation goes
 //! through here, the runtime's and the interpreter's alike, since the
-//! `kavach` command links this library too.
+//! `kavach` command links this library too. Only inside
+//! `kavach_runtime_core::refusals::given_back`, where `room_for` asks for
+//! a tensor's memory, is a refused block given back as a null pointer, so
+//! that call fails with a `MemoryError` instead (spec 5.10).
 //!
 //! Big blocks freed are kept a while, for the next of the same size: a new
 //! one comes from the system with its pages unmapped, and the first write
@@ -168,10 +171,23 @@ fn out_of_memory(size: usize) -> ! {
     crate::rt_end::quit(101)
 }
 
+/// A block of `size` bytes the system refused: a null pointer for a call
+/// that asked to be given refusals back, or the end of the program.
+#[cold]
+fn refused(size: usize) -> *mut u8 {
+    if kavach_runtime_core::refusals::wanted_back() {
+        return std::ptr::null_mut();
+    }
+    out_of_memory(size)
+}
+
 // SAFETY: every method passes its arguments on to the system allocator
 // unchanged, and gives back what it gave, so the contract of `GlobalAlloc`
 // holds as it does for `System`; a null pointer, the only refusal, ends
-// the program instead of being given back. A big block freed is kept
+// the program instead of being given back, except inside
+// `refusals::given_back`, where it is given back as `GlobalAlloc` allows
+// (and `realloc` then leaves the old block as it was, never freed or
+// moved). A big block freed is kept
 // instead of passed on, and given out again only as a block of the same
 // size and alignment, uninitialized as `alloc` may be, so what `alloc`
 // promises holds for it too; nothing else can reach it while it is kept.
@@ -186,7 +202,9 @@ fn out_of_memory(size: usize) -> ! {
 // doesn't call back either. A thread's first span, or first block given
 // back, registers a thread-local destructor (`small_blocks::leaving`),
 // and std keeps its list of those in the C library's memory or in memory
-// from `System`, never from the global allocator. Tests: `small_blocks/tests.rs`
+// from `System`, never from the global allocator. `refusals::wanted_back`
+// reads a thread-local `Cell` set up at compile time, which needs no
+// memory and registers no destructor. Tests: `small_blocks/tests.rs`
 // (`blocks_freed_on_other_threads_stay_whole`,
 // `a_thread_that_ends_leaves_its_blocks_for_others`,
 // `a_thread_that_only_frees_leaves_its_blocks_too`), which allocate
@@ -201,7 +219,7 @@ unsafe impl GlobalAlloc for Allocator {
                 p = unsafe { small_blocks::take(layout.size()) };
             }
             if p.is_null() {
-                out_of_memory(layout.size());
+                return refused(layout.size());
             }
             #[cfg(test)]
             watch::took(p, layout.size());
@@ -221,7 +239,7 @@ unsafe impl GlobalAlloc for Allocator {
             p = unsafe { System.alloc(layout) };
         }
         if p.is_null() {
-            out_of_memory(layout.size());
+            return refused(layout.size());
         }
         #[cfg(test)]
         watch::took(p, layout.size());
@@ -230,10 +248,13 @@ unsafe impl GlobalAlloc for Allocator {
 
     unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
         if small_block(layout) {
-            // SAFETY: as above, and `alloc` gave `size` bytes to write.
+            // SAFETY: as above, and `alloc` gave `size` bytes to write,
+            // unless it gave a refusal back.
             unsafe {
                 let p = self.alloc(layout);
-                std::ptr::write_bytes(p, 0, layout.size());
+                if !p.is_null() {
+                    std::ptr::write_bytes(p, 0, layout.size());
+                }
                 return p;
             }
         }
@@ -244,7 +265,7 @@ unsafe impl GlobalAlloc for Allocator {
             p = unsafe { System.alloc_zeroed(layout) };
         }
         if p.is_null() {
-            out_of_memory(layout.size());
+            return refused(layout.size());
         }
         if kept_size(layout.size()) {
             note_zeroed(p);
@@ -292,9 +313,13 @@ unsafe impl GlobalAlloc for Allocator {
             }
         }
         if small || new_small {
-            // SAFETY: both blocks are as long as what is copied, and apart.
+            // SAFETY: both blocks are as long as what is copied, and apart;
+            // a refusal given back leaves the old block as it was.
             unsafe {
                 let p = self.alloc(new);
+                if p.is_null() {
+                    return p;
+                }
                 std::ptr::copy_nonoverlapping(ptr, p, layout.size().min(new_size));
                 self.dealloc(ptr, layout);
                 return p;
@@ -307,7 +332,7 @@ unsafe impl GlobalAlloc for Allocator {
             p = unsafe { System.realloc(ptr, layout, new_size) };
         }
         if p.is_null() {
-            out_of_memory(new_size);
+            return refused(new_size);
         }
         #[cfg(test)]
         watch::moved(ptr, layout.size(), p, new_size);
@@ -406,6 +431,26 @@ mod tests {
         let mut new = Vec::with_capacity(64);
         new.resize(64, 2u8);
         assert!(new.iter().all(|b| *b == 2));
+    }
+
+    /// A block the system refuses, asked for inside `given_back`, fails
+    /// the `try_reserve` that asked, and the program goes on (spec 5.10).
+    /// 4 EB is past every machine's address space, so nothing is taken.
+    #[test]
+    fn a_refused_block_is_given_back_when_asked() {
+        use kavach_runtime_core::refusals::given_back;
+        let mut huge: Vec<u8> = Vec::new();
+        assert!(given_back(|| huge.try_reserve_exact(1 << 62)).is_err());
+        // A big block, grown by the system, and a small one, moved.
+        let mut words: Vec<u64> = vec![7; 1 << 18];
+        assert!(given_back(|| words.try_reserve_exact(1 << 59)).is_err());
+        assert!(
+            words.iter().all(|w| *w == 7),
+            "a refused growth leaves the block"
+        );
+        let mut small = vec![1u8; 8];
+        assert!(given_back(|| small.try_reserve_exact(1 << 62)).is_err());
+        assert_eq!(small, [1; 8]);
     }
 
     /// A block shorter than the address its free list writes into it is

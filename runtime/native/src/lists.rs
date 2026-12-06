@@ -121,29 +121,36 @@ pub extern "C-unwind" fn kv_list_reserve(p: i64, extra: i64) {
 }
 
 /// Room made for `n` items in list `p` (held only by the caller), or
-/// `false` past the 1 GB Kavach makes in one go, asked of no one, or when
-/// the system won't give it (`room_for`, spec 5.10).
+/// `false` past the machine's memory (1 GB in a test, spec 11.9), asked
+/// of no one, or when the system won't give it, which is given back here
+/// instead of ending the program (`room_for`, spec 5.10).
 pub fn try_room(p: i64, n: usize) -> bool {
-    let past_1_gb = |bytes: usize| bytes > kavach_runtime_core::MAX_REPEAT;
+    let past = |bytes: usize| {
+        (under_test() && bytes > kavach_runtime_core::MAX_REPEAT)
+            || kavach_runtime_process::machine::past_memory(bytes)
+    };
+    let room = |w: &mut Vec<u64>, want: usize| {
+        let more = want.saturating_sub(w.len());
+        kavach_runtime_core::refusals::given_back(|| w.try_reserve_exact(more)).is_ok()
+    };
     if let size @ 1.. = crate::flat::item_size(obj(p).ty()) {
-        let Some(bytes) = n.checked_mul(size).filter(|b| !past_1_gb(*b)) else {
+        let Some(bytes) = n.checked_mul(size).filter(|b| !past(*b)) else {
             return false;
         };
-        let want = bytes.div_ceil(8);
-        return with_packed(p, |_, w| {
-            w.try_reserve_exact(want.saturating_sub(w.len())).is_ok()
-        });
+        return with_packed(p, |_, w| room(w, bytes.div_ceil(8)));
     }
     let width = crate::flat::width(obj(p).ty()).max(1);
-    let Some(want) = n
-        .checked_mul(width)
-        .filter(|w| !past_1_gb(w.saturating_mul(8)))
-    else {
+    let Some(want) = n.checked_mul(width).filter(|w| !past(w.saturating_mul(8))) else {
         return false;
     };
-    with_words(p, |w| {
-        w.try_reserve_exact(want.saturating_sub(w.len())).is_ok()
-    })
+    with_words(p, |w| room(w, want))
+}
+
+/// Whether this program is a native test of `kavach test`, which always
+/// gives it a seed (`rt_random`).
+fn under_test() -> bool {
+    static UNDER_TEST: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *UNDER_TEST.get_or_init(|| std::env::var_os("KAVACH_TEST_SEED").is_some())
 }
 
 /// List `p` (held only by the caller) with room made for exactly its

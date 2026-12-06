@@ -371,6 +371,8 @@ test "the editor counts keys pressed" uses Window, Input with Window = fake(even
 
 A test or an `example` that runs past sixty times `time_budget` (a minute by default) is stopped, and `kavach test` names it and fails, so one waiting for something that never comes can't hang the run. A generated case stopped there, as on a slow machine before its budget of work runs out, is too slow for the budget, as above, and the run goes on.
 
+Under `kavach test` (generated cases, examples and `test` blocks, in both engines), `std.tensor`'s making functions ask for at most 1 GB, not the machine's memory (5.10): a bigger shape fails with a `MemoryError` at once, and a generated case is then too big for one go, as above.
+
 After its results, `kavach test` names what no person has checked: each function with no `ensure` or `example` ("weakly tested": only checked for panics; a `require` limits its inputs but checks no result), and each module with nothing written to check it, no `example`, `ensure`, `invariant` or `test` block in it or in its `name.test.kav` (11.8). Generated tests still try such code, but only for panics; the list says where a person should look first.
 
 ```

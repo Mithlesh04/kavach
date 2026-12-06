@@ -81,6 +81,15 @@ pub fn number(which: i64) -> i64 {
     }
 }
 
+/// Whether `bytes` is more than the machine's memory, read once: the
+/// limit of `std.tensor`'s making functions (spec 14.33). Never where the
+/// system doesn't say how much memory it has.
+pub fn past_memory(bytes: usize) -> bool {
+    static TOTAL: std::sync::OnceLock<i64> = std::sync::OnceLock::new();
+    let total = *TOTAL.get_or_init(|| facts::memory().0);
+    total > 0 && bytes as u64 > total as u64
+}
+
 /// How many threads can run at once for this program.
 fn logical() -> i64 {
     kavach_runtime_core::cores() as i64

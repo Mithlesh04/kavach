@@ -48,3 +48,4 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing.m
 | 11.5, 14.24.1 | [a-test-draws-into-a-canvas.kav](a-test-draws-into-a-canvas.kav) | A test draws into a canvas with a pipeline and reads its pixels back; no window is needed. | tests pass |
 | 11.5, 15.3 | [a-test-block-may-make-a-pipeline.kav](a-test-block-may-make-a-pipeline.kav) | Under `kavach test`, a pipeline made only in a `test` block or a method draws, as one made in a function does. | tests pass |
 | 11.8 | [a-test-that-returns-has-passed.kav](a-test-that-returns-has-passed.kav) | `return` ends a test early, and the test has passed. | tests pass |
+| 11.9, 5.10 | [a-tensor-past-1-gb-fails-under-test.kav](a-tensor-past-1-gb-fails-under-test.kav) | Under `kavach test`, a tensor whose numbers would take more than 1 GB fails with a `MemoryError` at once, however much memory the machine has. | tests pass |

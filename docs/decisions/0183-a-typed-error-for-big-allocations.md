@@ -38,3 +38,7 @@ Two things make this hard to fit into Kavach's errors (decision [0007](0007-erro
 - **"Under `try`" for the standard library only**, as a number conversion fails with a `SizeError` only under `try` (spec 2.1). The same for the caller, but a function written in Kavach has no way to know it is called under `try`, so it needs a mechanism only the compiler's own built-ins have, and a package (a model loader) couldn't offer the same.
 - **A size threshold** (allocations of 64 MB or more fail, smaller ones panic). Rejected as above: a magic number, and two behaviours for one call.
 - **A per-task memory budget** that turns any allocation past it into an error. Bigger: every allocation pays for the check, and an error can come from any line. It belongs with `limit` for durable jobs (to-do G11).
+
+## Note, 2026-12-06
+
+A maintainer chose the limit for `std.tensor`'s making functions: the machine's physical memory, as `system.memory().total` reports it (spec 14.25). Past it, or when the system refuses the block, they fail with a `MemoryError`. Kavach's allocator now gives a refused block back to `room_for` as a refusal, instead of ending the program; every other refused allocation still ends it (spec 5.6). This replaces a 1 GB cap built first, which kept model weights over 1 GB out of tensors.

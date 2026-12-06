@@ -141,6 +141,9 @@ fn the_machine_says_what_it_is() {
         assert!(!text(5).is_empty(), "a hostname");
         let (total, available) = (number(2), number(3));
         assert!(total > 0 && available > 0 && available <= total);
+        // `std.tensor`'s limit (14.33): the memory, not one byte more.
+        let total = total as usize;
+        assert!(!crate::machine::past_memory(total) && crate::machine::past_memory(total + 1));
         assert!(number(5) > 0, "time since the start");
         if cfg!(target_arch = "x86_64") {
             assert!(!text(3).is_empty() && !text(4).is_empty(), "the processor");

@@ -1,0 +1,11 @@
+// Rule: Under `kavach test`, a tensor whose numbers would take more than 1 GB fails with a `MemoryError` at once, however much memory the machine has.
+// Spec: 11.9, 5.10
+// expect test pass
+
+use std.tensor
+
+test "a tensor just past 1 GB is refused" {
+    // 1 GB and 8 bytes of `Float`s.
+    const t = tensor.zeros<Float>([(1 << 27) + 1]) catch _ => tensor.zeros<Float>([1])
+    assert t.shape == [1]
+}
