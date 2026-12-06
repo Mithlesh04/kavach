@@ -43,6 +43,7 @@ mod hot_changes;
 mod inout;
 mod interp;
 mod items;
+mod joined;
 mod journal;
 mod json;
 mod json_dates;

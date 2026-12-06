@@ -77,6 +77,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/json.rs` | `Json` and `std.json` (spec 2.12): parsing, writing, encoding, literals, `j["key"]`, printing |
 | `src/json_encode.rs` | Values as JSON (spec 2.12, decision 0132): `secret` fields hidden by `json.of`, whole values kept for the journal and other processes |
 | `src/json_texts.rs` | `json.decode_texts<T>` and `json.encode_texts` (spec 2.12): a record read from, and written as, one text for each field |
+| `src/joined.rs` | Chains joined into one loop (spec 6.1): item by item over a list or range, no list between steps; a failure found by running the steps again one at a time; a chain that can't be joined runs step by step |
 | `src/grouped_sums.rs` | `xs.group_by(key).map_values(g => g.sum(f))` in one pass, with no groups made, as native code runs it (spec 14.2) |
 | `src/cli.rs` | `cli.parse<T>()`: options from a record's fields, and the usage text |
 | `src/agents.rs` | Agents (spec 8.2, 8.3): `start`, handlers, capability calls through the guard, dry runs and test fakes |
