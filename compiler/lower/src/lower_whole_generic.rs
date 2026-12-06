@@ -73,8 +73,7 @@ impl<'a> Lowerer<'a> {
             _ => None,
         };
         if let (Some(owner), Some(base)) = (owner, receiver)
-            && let Some(Ty::Adt(_, targs)) =
-                self.c.expr_types.get(&(base.span.start, base.span.end))
+            && let Some(Ty::Adt(_, targs)) = self.value_ty(base)
         {
             for (d, t) in self.type_generics(owner).into_iter().zip(targs) {
                 if let Some(p) = self.narrow(t) {

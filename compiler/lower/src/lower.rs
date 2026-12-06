@@ -440,4 +440,13 @@ impl<'a> Lowerer<'a> {
             })
             .map(|(_, f)| *f)
     }
+
+    /// The checker's type of the value `e` gives: a call whose
+    /// `MemoryError` goes unhandled (spec 5.10) is typed with its error.
+    pub(crate) fn value_ty(&self, e: &ast::Expr) -> Option<&'a kavach_checker::Ty> {
+        match self.c.expr_types.get(&(e.span.start, e.span.end))? {
+            kavach_checker::Ty::Result(ok, _) => Some(ok),
+            t => Some(t),
+        }
+    }
 }

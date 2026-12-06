@@ -25,7 +25,7 @@ impl<'a> Lowerer<'a> {
         ty: Type,
         line: u32,
     ) -> Lowered<Option<ir::Expr>> {
-        let kind = match self.c.expr_types.get(&(base.span.start, base.span.end)) {
+        let kind = match self.value_ty(base) {
             Some(Ty::Prim(Prim::String)) => "String",
             Some(Ty::Builtin("StrView", _)) => "StrView",
             Some(Ty::Builtin("TextBuilder", _)) => "TextBuilder",

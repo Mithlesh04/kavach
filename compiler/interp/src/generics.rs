@@ -29,6 +29,15 @@ impl<'a> Interp<'a> {
         subst(ty, generics)
     }
 
+    /// The checker's type of the value `e` gives: a call whose
+    /// `MemoryError` goes unhandled (spec 5.10) is typed with its error.
+    pub(crate) fn value_ty(&self, e: &Expr) -> Option<&'a Ty> {
+        match self.c.expr_types.get(&(e.span.start, e.span.end))? {
+            Ty::Result(ok, _) => Some(ok),
+            t => Some(t),
+        }
+    }
+
     /// The type arguments `args` of the generic record or union `def`, by
     /// its parameters: `Box<Yes>` puts `Yes` in for `Box`'s `T`.
     pub(crate) fn type_params(&self, def: DefId, args: &[Ty]) -> HashMap<DefId, Ty> {
@@ -88,14 +97,9 @@ impl<'a> Interp<'a> {
             true => HashMap::new(),
             false => self.type_args(f, call, args),
         };
-        // A receiver from a call that may fail but isn't handled, which
-        // only `MemoryError` allows (spec 5.10), has the value's type.
         if let ExprKind::Field { base, .. } = &callee.kind
-            && let Some(t) = self.c.expr_types.get(&(base.span.start, base.span.end))
-            && let Ty::Adt(def, ts) = self.concrete(match t {
-                Ty::Result(ok, _) => ok,
-                t => t,
-            })
+            && let Some(t) = self.value_ty(base)
+            && let Ty::Adt(def, ts) = self.concrete(t)
             && !ts.is_empty()
         {
             self.owner_generics(f, def, &ts, &mut out);

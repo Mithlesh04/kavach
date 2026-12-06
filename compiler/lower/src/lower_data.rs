@@ -235,7 +235,7 @@ impl<'a> Lowerer<'a> {
             .iter()
             .find(|(u, _)| *u == name.name);
         let int_base = matches!(
-            self.c.expr_types.get(&(base.span.start, base.span.end)),
+            self.value_ty(base),
             Some(kavach_checker::Ty::Prim(kavach_checker::Prim::Int))
         ) || matches!(base.kind, ExprKind::Int(_));
         if let (Some((_, factor)), true) = (unit, int_base) {

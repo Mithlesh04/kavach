@@ -39,7 +39,12 @@ pub fn grouped_sum<'e>(
     };
     // A list, or a `Table` (14.34), whose rows are kept as a list.
     let table = res.builtin_type("std.table", "Table");
-    match types.get(&(items.span.start, items.span.end)) {
+    // From a call whose `MemoryError` goes unhandled (spec 5.10): its value.
+    let items_ty = match types.get(&(items.span.start, items.span.end)) {
+        Some(Ty::Result(ok, _)) => Some(&**ok),
+        t => t,
+    };
+    match items_ty {
         Some(Ty::List(_)) => {}
         Some(Ty::Adt(d, _)) if Some(*d) == table => {}
         _ => return None,

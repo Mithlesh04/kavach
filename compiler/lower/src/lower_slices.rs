@@ -112,7 +112,7 @@ impl<'a> Lowerer<'a> {
         let b = self.expr(base)?;
         // A view's slice is a view of the same string (spec 2.18).
         let view = matches!(
-            self.c.expr_types.get(&(base.span.start, base.span.end)),
+            self.value_ty(base),
             Some(kavach_checker::Ty::Builtin("StrView", _))
         );
         // `s[a:b]` with no step and no `#`: the ends alone, no list.

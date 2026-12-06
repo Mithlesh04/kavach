@@ -90,7 +90,7 @@ impl<'a> Lowerer<'a> {
         base: &ast::Expr,
         name: &str,
     ) -> Option<(&'a ast::ExtendDecl, &'a ast::FnDecl)> {
-        let kind = match self.c.expr_types.get(&(base.span.start, base.span.end))? {
+        let kind = match self.value_ty(base)? {
             Ty::List(_) => "List",
             Ty::Map(..) => "Dict",
             Ty::Set(_) => "Set",

@@ -1,0 +1,29 @@
+// Rule: A call whose only error is `MemoryError`, left unhandled, gives a value that every method of its type works on, as it does on any other value of that type.
+// Spec: 5.10
+// expect output: {1: 9, 0: 6}
+// expect output: [1, 2, 3]
+// expect output: 2
+// expect output: 6
+// expect output: 4.0
+// expect output: Duration(ms: 2000)
+
+use std.tensor
+
+extend<T> [T] {
+    fn second(self) -> T {
+        self[1]
+    }
+}
+
+fn two() -> Int ! MemoryError {
+    2
+}
+
+fn main() {
+    print((1..6).to_list().group_by(x => x % 2).map_values(g => g.sum(x => x)))
+    print((1..4).to_list().unique())
+    print((1..4).to_list().second())
+    print("ab".repeat(3).view().len())
+    print(tensor.zeros<Float>([2, 2]).add(1.0).sum())
+    print(two().seconds)
+}

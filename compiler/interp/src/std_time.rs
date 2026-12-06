@@ -216,9 +216,8 @@ impl<'a> Interp<'a> {
         let (_, factor) = kavach_checker::DURATION_UNITS
             .iter()
             .find(|(u, _)| *u == name.name)?;
-        let ty = self.c.expr_types.get(&(base.span.start, base.span.end));
         let int = matches!(
-            ty,
+            self.value_ty(base),
             Some(kavach_checker::Ty::Prim(kavach_checker::Prim::Int))
         ) || matches!(base.kind, kavach_ast::ExprKind::Int(_));
         if !int {
