@@ -1,6 +1,6 @@
 # 0184. Copy-free views of mapped `Bytes`: `tensor.view_bytes`
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer chose 2026-12-06: the exception, a copy for numbers not aligned, and `tensor.view_bytes`)
 - **Date:** 2026-12-06
 - **Changes, once accepted:** spec [14.33](../spec/14-standard-library/33-tensor.md#making-tensors) (a new function, and its open question on `from_bytes` with no copy closed), [6.1](../spec/06-memory.md#61-level-1-automatic) (one named exception) and [14.3](../spec/14-standard-library/03-fs.md#mapping-a-file) (a line on views); to-do Phase 2, item 13, from step 4, item 1 (G4)
 
@@ -79,8 +79,6 @@ fn main() ! FsError uses Fs.read, Console {
 - Tensor views that share numbers with another tensor (slices, `transpose`), another open question in 14.33.
 - Whether `from_bytes`, and `view_bytes` when it copies, fail with a `MemoryError` ([decision 0183](0183-a-typed-error-for-big-allocations.md)) like the other making functions.
 
-## For a maintainer to decide
+## Decided
 
-1. Accept the exception to 6.1 for `view_bytes`, with the three rules of 14.3.
-2. Numbers not aligned: a copy (proposed) or an error.
-3. The way in: `tensor.view_bytes` (proposed) or `b.view<T>()`.
+A maintainer chose (2026-12-06): accept the exception to 6.1 for `view_bytes`, with the three rules of 14.3; numbers not aligned are copied once, not an error; the way in is `tensor.view_bytes`.
