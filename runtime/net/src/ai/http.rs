@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! A small HTTP/1.1 client for the model call: one POST (or a GET, for a
-//! Google token) on a connection that closes after it. It runs on the call's helper thread, so it may
+//! A small HTTP/1.1 client for the model call: one POST (or a GET or PUT,
+//! for a Google token) on a connection that closes after it. It runs on the call's helper thread, so it may
 //! block; `wait` tries the non-blocking network steps until a deadline,
 //! waiting on the socket's queue between tries.
 
@@ -99,6 +99,15 @@ pub(crate) fn get(
     timeout: std::time::Duration,
 ) -> Result<Whole, Trouble> {
     send("GET", url, headers, &[], timeout)
+}
+
+/// Sends `PUT` with no body to `url`, as `post` sends.
+pub(crate) fn put(
+    url: &str,
+    headers: &[(&str, &str)],
+    timeout: std::time::Duration,
+) -> Result<Whole, Trouble> {
+    send("PUT", url, headers, &[], timeout)
 }
 
 fn send(

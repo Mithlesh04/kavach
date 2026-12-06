@@ -154,7 +154,10 @@ fn run_in(
         .env_remove("AWS_PROFILE")
         .env("AWS_SHARED_CREDENTIALS_FILE", dir.join("aws-credentials"))
         .env("AWS_CONFIG_FILE", dir.join("aws-config"))
+        .env_remove("AWS_REGION")
+        .env_remove("AWS_DEFAULT_REGION")
         .env_remove("GOOGLE_APPLICATION_CREDENTIALS")
+        .env_remove("GOOGLE_EXTERNAL_ACCOUNT_ALLOW_EXECUTABLES")
         .env("CLOUDSDK_CONFIG", &dir)
         .env("GCE_METADATA_HOST", "127.0.0.1:0")
         .env("KAVACH_AI_URL", url);

@@ -10,6 +10,7 @@ mod aws_profiles;
 mod fake_google_key;
 mod fallbacks;
 mod google;
+mod google_federation;
 mod google_sources;
 mod hostile_replies;
 mod signing;

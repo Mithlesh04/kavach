@@ -309,3 +309,52 @@ fn gclouds_default_file_gives_a_users_token() {
         assert_eq!(header(&sent[1], "authorization"), Some("Bearer ya29.user"));
     }
 }
+
+#[test]
+fn an_external_account_from_aws_signs_its_subject_token_with_awss_variables() {
+    for native in MODES {
+        let (url, server) = fake_server(vec![token("sts.aws", 3599), ok(), ok()]);
+        // A FAKE file in the test's build folder; the AWS credentials are
+        // fake ones given with `--env`.
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-gfed-{}-{native}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("external.json");
+        let text = format!(
+            r#"{{"type":"external_account","audience":"//iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/providers/aws","subject_token_type":"urn:ietf:params:aws:token-type:aws4_request","token_url":"{url}/sts","client_id":"fake-client","credential_source":{{"environment_id":"aws1","regional_cred_verification_url":"https://sts.{{region}}.amazonaws.com?Action=GetCallerIdentity&Version=2011-06-15"}}}}"#
+        );
+        std::fs::write(&file, text).unwrap();
+        let file = file.to_string_lossy().into_owned();
+        let forced = [
+            (VARIABLE, file.as_str()),
+            ("AWS_REGION", "us-east-2"),
+            ("AWS_ACCESS_KEY_ID", "FAKEKEY"),
+            ("AWS_SECRET_ACCESS_KEY", "fake-secret"),
+        ];
+        let (out, _) = run_forced(GOOGLE, &url, &forced, native);
+        let sent = server.join().unwrap();
+        assert_eq!(out, "true\ntrue\n", "native: {native}");
+        assert_eq!(sent.len(), 3, "native: {native}");
+        assert!(sent[0].starts_with("POST /sts HTTP/1.1"), "{}", sent[0]);
+        // The signed request, encoded twice: once as the subject token,
+        // once in the form.
+        assert!(
+            sent[0].contains("sts.us-east-2.amazonaws.com"),
+            "{}",
+            sent[0]
+        );
+        assert!(
+            sent[0].contains("Credential%253DFAKEKEY%252F"),
+            "{}",
+            sent[0]
+        );
+        assert!(!sent[0].contains("fake-secret"), "{}", sent[0]);
+        let basic = base64::encode(b"fake-client:", false, true);
+        assert_eq!(
+            header(&sent[0], "authorization"),
+            Some(format!("Basic {basic}").as_str())
+        );
+        assert_eq!(header(&sent[1], "authorization"), Some("Bearer sts.aws"));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}

@@ -469,6 +469,10 @@ mod google;
 #[cfg(feature = "sockets")]
 mod google_creds;
 #[cfg(feature = "sockets")]
+mod google_external;
+#[cfg(feature = "sockets")]
+mod google_subject;
+#[cfg(feature = "sockets")]
 mod send;
 #[cfg(feature = "sockets")]
 mod sigv4;

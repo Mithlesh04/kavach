@@ -10,7 +10,7 @@
 //! shortly before it ends. Nothing here prints or keeps in an error a
 //! key, a secret, the JWT or a token.
 
-use super::google_creds::{Account, Credentials, External, Source, Subject};
+use super::google_creds::{Account, Credentials, External, Source};
 use super::http;
 use super::wire::Kind;
 use kavach_runtime_core::base64;
@@ -128,7 +128,7 @@ fn fetch(
             let jwt = assertion(account, scope, seconds).map_err(|m| (Kind::BadKey, m))?;
             let grant = "urn:ietf:params:oauth:grant-type:jwt-bearer";
             let form = [("grant_type", grant), ("assertion", jwt.as_str())];
-            post_form(&account.token_uri, &form, timeout)
+            post_form(&account.token_uri, &form, None, timeout)
         }
         Source::User {
             client_id,
@@ -142,7 +142,7 @@ fn fetch(
                 ("client_secret", secret.as_str()),
                 ("refresh_token", refresh.as_str()),
             ];
-            post_form(token_uri, &form, timeout)
+            post_form(token_uri, &form, None, timeout)
         }
         Source::External(external) => exchange(external, scope, timeout),
         Source::Impersonated { of, url, delegates } => {
@@ -162,46 +162,23 @@ fn fetch(
     }
 }
 
-/// An external account's subject token, exchanged at Google's STS.
+/// An external account's subject token, exchanged at Google's STS. Its
+/// `client_id` and `client_secret` go in `authorization: Basic`; a
+/// workforce pool's user project in `options`, only without them.
 fn exchange(
     external: &External,
     scope: &str,
     timeout: Duration,
 ) -> Result<(String, Option<Duration>), (Kind, String)> {
-    let text = match &external.subject {
-        Subject::File(path) => std::fs::read_to_string(path).map_err(|e| {
-            let m = format!("the subject token file can't be read: {}", e.kind());
-            (Kind::BadKey, fetching(&m))
-        })?,
-        Subject::Url(url, headers) => {
-            let shown: Vec<(&str, &str)> = (headers.iter())
-                .map(|(k, v)| (k.as_str(), v.as_str()))
-                .collect();
-            let (status, _, body) = reached(http::get(url, &shown, timeout))?;
-            if !(200..300).contains(&status) {
-                let m = format!("the subject token's address said {status}");
-                return Err((Kind::Other(status), fetching(&m)));
-            }
-            String::from_utf8_lossy(&body).into_owned()
-        }
+    let subject = super::google_subject::token(external, timeout)?;
+    let options = match (&external.user_project, &external.client) {
+        (Some(project), None) => Some(json::write(
+            &Tree::Object(vec![("userProject".into(), Tree::Text(project.clone()))]),
+            0,
+        )),
+        _ => None,
     };
-    let subject = match &external.json_field {
-        None => Some(text.trim().to_string()),
-        Some(name) => match json::parse(&text, &Limits::default()) {
-            Ok(tree) => match super::wire::field(&tree, name) {
-                Some(Tree::Text(s)) => Some(s.trim().to_string()),
-                _ => None,
-            },
-            Err(_) => None,
-        },
-    };
-    let Some(subject) = subject.filter(|s| !s.is_empty()) else {
-        return Err((
-            Kind::BadKey,
-            fetching("the subject token is empty or not there"),
-        ));
-    };
-    let form = [
+    let mut form = vec![
         (
             "grant_type",
             "urn:ietf:params:oauth:grant-type:token-exchange",
@@ -215,7 +192,10 @@ fn exchange(
         ("subject_token", subject.as_str()),
         ("subject_token_type", external.subject_type.as_str()),
     ];
-    post_form(&external.token_url, &form, timeout)
+    form.extend(options.as_deref().map(|o| ("options", o)));
+    let basic = (external.client.as_ref())
+        .map(|(id, secret)| base64::encode(format!("{id}:{secret}").as_bytes(), false, true));
+    post_form(&external.token_url, &form, basic.as_deref(), timeout)
 }
 
 /// The token of the account `url` names, for `scope`, got with `first`.
@@ -269,16 +249,20 @@ fn impersonate(
     Err(trouble(status, "", message))
 }
 
-/// Posts `form` to a token server and reads its reply.
+/// Posts `form` to a token server, with `basic` credentials if given,
+/// and reads its reply.
 fn post_form(
     url: &str,
     form: &[(&str, &str)],
+    basic: Option<&str>,
     timeout: Duration,
 ) -> Result<(String, Option<Duration>), (Kind, String)> {
     let body: Vec<String> = (form.iter())
         .map(|(k, v)| format!("{}={}", encode(k), encode(v)))
         .collect();
-    let headers = [("content-type", "application/x-www-form-urlencoded")];
+    let basic = basic.map(|b| format!("Basic {b}"));
+    let mut headers = vec![("content-type", "application/x-www-form-urlencoded")];
+    headers.extend(basic.as_deref().map(|b| ("authorization", b)));
     let sent = http::post(url, &headers, body.join("&").as_bytes(), timeout);
     let (status, _, reply) = reached(sent)?;
     read_reply(status, &String::from_utf8_lossy(&reply))
@@ -286,7 +270,7 @@ fn post_form(
 
 /// `text` percent-encoded for a form or a query: all but letters,
 /// digits, `-`, `.`, `_` and `~`.
-fn encode(text: &str) -> String {
+pub(crate) fn encode(text: &str) -> String {
     let mut out = String::new();
     for b in text.bytes() {
         match b {
@@ -300,7 +284,9 @@ fn encode(text: &str) -> String {
 }
 
 /// A reply, or the trouble of getting none.
-fn reached(sent: Result<http::Whole, http::Trouble>) -> Result<http::Whole, (Kind, String)> {
+pub(crate) fn reached(
+    sent: Result<http::Whole, http::Trouble>,
+) -> Result<http::Whole, (Kind, String)> {
     sent.map_err(|t| match t {
         http::Trouble::TimedOut(m) => (Kind::TimedOut, fetching(&m)),
         http::Trouble::Network(m) => (Kind::Network, fetching(&m)),
@@ -308,7 +294,7 @@ fn reached(sent: Result<http::Whole, http::Trouble>) -> Result<http::Whole, (Kin
     })
 }
 
-fn fetching(why: &str) -> String {
+pub(crate) fn fetching(why: &str) -> String {
     format!("getting a Google access token failed: {why}")
 }
 

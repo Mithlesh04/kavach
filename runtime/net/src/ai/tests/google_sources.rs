@@ -217,11 +217,11 @@ fn the_kinds_of_file_are_read_and_bad_ones_say_why() {
         ),
         (
             external(r#"{"environment_id":"aws1"}"#, ""),
-            Err("has an AWS credential_source"),
+            Err("has no regional_cred_verification_url"),
         ),
         (
             external(r#"{"executable":{"command":"x"}}"#, ""),
-            Err("has an executable credential_source"),
+            Ok("external"),
         ),
         (
             external(r#"{}"#, ""),

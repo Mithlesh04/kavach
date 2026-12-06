@@ -9,6 +9,7 @@
 //! file are read here; `google.rs` gets their tokens. Nothing here
 //! prints or keeps in an error a key, a secret or a file's path.
 
+pub(crate) use super::google_external::{Aws, External, Program, Subject, external};
 use super::http;
 use super::wire::{Failure, field};
 use kavach_runtime_core::base64;
@@ -24,7 +25,7 @@ pub(crate) const VARIABLE: &str = "GOOGLE_APPLICATION_CREDENTIALS";
 
 /// The token servers a file that names none uses.
 const OAUTH: &str = "https://oauth2.googleapis.com/token";
-const STS: &str = "https://sts.googleapis.com/v1/token";
+pub(super) const STS: &str = "https://sts.googleapis.com/v1/token";
 
 /// How long the metadata server has to say it is there.
 const PROBE: Duration = Duration::from_secs(2);
@@ -50,7 +51,7 @@ pub(crate) enum Source {
         token_uri: String,
     },
     /// Workload identity federation (`"type": "external_account"`).
-    External(External),
+    External(Box<External>),
     /// Another account's token, got with the first one's.
     Impersonated {
         of: Box<Source>,
@@ -59,24 +60,6 @@ pub(crate) enum Source {
     },
     /// The metadata server at this host (and port).
     Metadata(String),
-}
-
-/// An external account: where its subject token is, and where it is
-/// exchanged.
-pub(crate) struct External {
-    pub audience: String,
-    pub subject_type: String,
-    pub token_url: String,
-    pub subject: Subject,
-    /// The JSON field the subject token is in; `None`: the whole text.
-    pub json_field: Option<String>,
-}
-
-/// Where a subject token is read from.
-pub(crate) enum Subject {
-    File(String),
-    /// An address, and the headers to ask it with.
-    Url(String, Vec<(String, String)>),
 }
 
 /// A service account's key. The key is PKCS #8.
@@ -104,15 +87,16 @@ pub(crate) fn find(
     let variable = named.unwrap_or(VARIABLE).to_string();
     if let Some(path) = read(&variable) {
         let what = format!("the Google credentials file that {variable} names");
-        let found = Credentials::load(&path, &what).map_err(Failure::BadKey)?;
-        return Ok((found, variable));
+        let found = Credentials::load(&path, &what).and_then(|c| c.with(&read, &what));
+        return Ok((found.map_err(Failure::BadKey)?, variable));
     }
     if named.is_some() {
         return Err(Failure::NoKey(variable));
     }
     if let Some(path) = gcloud_file(&read).filter(|p| p.exists()) {
         let path = path.to_string_lossy();
-        let found = Credentials::load(&path, "gcloud's default credentials file");
+        let what = "gcloud's default credentials file";
+        let found = Credentials::load(&path, what).and_then(|c| c.with(&read, what));
         return Ok((found.map_err(Failure::BadKey)?, variable));
     }
     let host = read("GCE_METADATA_HOST").unwrap_or_else(|| "169.254.169.254".into());
@@ -177,6 +161,38 @@ impl Credentials {
         })
     }
 
+    /// These credentials, with what an external account takes from the
+    /// variables (`read`): leave to run a program, and AWS's region and
+    /// credentials. `what` names the file in an error.
+    pub(crate) fn with(
+        mut self,
+        read: &dyn Fn(&str) -> Option<String>,
+        what: &str,
+    ) -> Result<Credentials, String> {
+        let mut source = &mut self.source;
+        while let Source::Impersonated { of, .. } = source {
+            source = of;
+        }
+        let Source::External(external) = source else {
+            return Ok(self);
+        };
+        match &mut external.subject {
+            Subject::Program(_)
+                if read("GOOGLE_EXTERNAL_ACCOUNT_ALLOW_EXECUTABLES").as_deref() != Some("1") =>
+            {
+                Err(format!(
+                    "{what} runs a program, which needs GOOGLE_EXTERNAL_ACCOUNT_ALLOW_EXECUTABLES set to 1 (spec 8.4)"
+                ))
+            }
+            Subject::Aws(aws) => {
+                aws.region = read("AWS_REGION").or_else(|| read("AWS_DEFAULT_REGION"));
+                aws.keys = super::sigv4::Keys::read(read).ok();
+                Ok(self)
+            }
+            _ => Ok(self),
+        }
+    }
+
     pub(crate) fn metadata(host: String) -> Credentials {
         Credentials {
             id: hash(&format!("metadata server {host}")),
@@ -191,7 +207,7 @@ fn hash(text: &str) -> String {
 }
 
 /// Field `name`, as text that is not empty.
-fn text(tree: &Tree, name: &str) -> Option<String> {
+pub(super) fn text(tree: &Tree, name: &str) -> Option<String> {
     match field(tree, name) {
         Some(Tree::Text(s)) if !s.trim().is_empty() => Some(s.trim().to_string()),
         _ => None,
@@ -200,7 +216,7 @@ fn text(tree: &Tree, name: &str) -> Option<String> {
 
 /// Field `name`, a token server's address, else `default`; `None` if it
 /// is not one a token may be fetched from.
-fn server(tree: &Tree, name: &str, default: &str) -> Option<String> {
+pub(super) fn server(tree: &Tree, name: &str, default: &str) -> Option<String> {
     let url = text(tree, name).unwrap_or_else(|| default.into());
     allowed(&url).then_some(url)
 }
@@ -214,7 +230,7 @@ fn source(tree: &Tree) -> Result<Source, &'static str> {
             refresh: text(tree, "refresh_token").ok_or("has no refresh_token")?,
             token_uri: server(tree, "token_uri", OAUTH).ok_or(NOT_HTTPS)?,
         }),
-        Some("external_account") => impersonated(tree, Source::External(external(tree)?)),
+        Some("external_account") => impersonated(tree, Source::External(Box::new(external(tree)?))),
         Some("impersonated_service_account") => {
             if text(tree, "service_account_impersonation_url").is_none() {
                 return Err("has no service_account_impersonation_url");
@@ -230,7 +246,8 @@ fn source(tree: &Tree) -> Result<Source, &'static str> {
     }
 }
 
-const NOT_HTTPS: &str = "has a token server that is not https:// (http:// only on this machine)";
+pub(super) const NOT_HTTPS: &str =
+    "has a token server that is not https:// (http:// only on this machine)";
 
 /// `of`, through the account the file's impersonation address names, if
 /// it names one.
@@ -252,60 +269,6 @@ fn impersonated(tree: &Tree, of: Source) -> Result<Source, &'static str> {
         of: Box::new(of),
         url,
         delegates,
-    })
-}
-
-fn external(tree: &Tree) -> Result<External, &'static str> {
-    let audience = text(tree, "audience").ok_or("has no audience")?;
-    let subject_type = text(tree, "subject_token_type").ok_or("has no subject_token_type")?;
-    let token_url = server(tree, "token_url", STS).ok_or(NOT_HTTPS)?;
-    let Some(from @ Tree::Object(_)) = field(tree, "credential_source") else {
-        return Err("has no credential_source");
-    };
-    if field(from, "environment_id").is_some() {
-        return Err("has an AWS credential_source, which Kavach doesn't read yet");
-    }
-    if field(from, "executable").is_some() {
-        return Err("has an executable credential_source, which Kavach doesn't read yet");
-    }
-    let subject = match (text(from, "file"), text(from, "url")) {
-        (Some(file), _) => Subject::File(file),
-        (None, Some(url)) if url.starts_with("https://") || url.starts_with("http://") => {
-            // Only headers that can't break the request's head.
-            let fine =
-                |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_graphic() || b == b' ');
-            let headers = match field(from, "headers") {
-                Some(Tree::Object(all)) => (all.iter())
-                    .filter_map(|(k, v)| match v {
-                        Tree::Text(v) if fine(k) && !k.contains([' ', ':']) && fine(v) => {
-                            Some((k.clone(), v.clone()))
-                        }
-                        _ => None,
-                    })
-                    .collect(),
-                _ => Vec::new(),
-            };
-            Subject::Url(url, headers)
-        }
-        _ => return Err("has a credential_source with no file or http(s) url"),
-    };
-    let json_field = match field(from, "format") {
-        None => None,
-        Some(format) => match text(format, "type").as_deref() {
-            None | Some("text") => None,
-            Some("json") => Some(
-                text(format, "subject_token_field_name")
-                    .ok_or("has a json format with no subject_token_field_name")?,
-            ),
-            Some(_) => return Err("has a format that is not text or json"),
-        },
-    };
-    Ok(External {
-        audience,
-        subject_type,
-        token_url,
-        subject,
-        json_field,
     })
 }
 
