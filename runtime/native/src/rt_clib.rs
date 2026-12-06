@@ -116,6 +116,27 @@ fn find(handle: usize, name: &str) -> Option<usize> {
     address.map(|f| f as usize)
 }
 
+/// The libraries `load_for_run` loaded, which `system_symbol` looks in.
+static FOR_RUN: Mutex<Vec<usize>> = Mutex::new(Vec::new());
+
+/// Loads the library at `path` for `kavach run --native`, so
+/// `system_symbol` finds its functions: a package's C files, built into
+/// a shared library (spec 10.7). It stays loaded until the program ends.
+pub fn load_for_run(path: &str) -> Result<(), String> {
+    let handle = open(path).map_err(|why| format!("the library {path} can't be loaded: {why}"))?;
+    FOR_RUN
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .push(handle);
+    Ok(())
+}
+
+/// The address of `name` in a library `load_for_run` loaded.
+fn loaded_for_run(name: &str) -> Option<usize> {
+    let handles = FOR_RUN.lock().unwrap_or_else(|e| e.into_inner());
+    handles.iter().find_map(|h| find(*h, name))
+}
+
 #[cfg(not(any(unix, windows)))]
 fn open(_: &str) -> Result<usize, String> {
     Err("this system can't load libraries yet".into())
@@ -130,11 +151,15 @@ fn find(_: usize, _: &str) -> Option<usize> {
 /// `kavach run --native` (spec 10.7). On Windows the program itself,
 /// `ucrtbase.dll` and the older `msvcrt.dll` are looked in: the Universal
 /// C library has much of `printf`'s family only in its headers, and
-/// `msvcrt.dll`, on every Windows, exports most of it. `None` when no
-/// library loaded here has it.
+/// `msvcrt.dll`, on every Windows, exports most of it. A library
+/// `load_for_run` loaded is looked in first. `None` when no library
+/// loaded here has it.
 #[cfg(windows)]
 #[allow(unsafe_code)]
 pub fn system_symbol(name: &str) -> Option<usize> {
+    if let Some(at) = loaded_for_run(name) {
+        return Some(at);
+    }
     let c = std::ffi::CString::new(name).ok()?;
     let found = |module: *mut std::ffi::c_void| {
         // SAFETY: `module` is null (this program) or a loaded library;
@@ -159,6 +184,9 @@ pub fn system_symbol(name: &str) -> Option<usize> {
 #[cfg(unix)]
 #[allow(unsafe_code)]
 pub fn system_symbol(name: &str) -> Option<usize> {
+    if let Some(at) = loaded_for_run(name) {
+        return Some(at);
+    }
     let c = std::ffi::CString::new(name).ok()?;
     // SAFETY: `c` is a C string; looks in every loaded library, reads only.
     let at = unsafe { libc::dlsym(libc::RTLD_DEFAULT, c.as_ptr()) };
@@ -166,6 +194,6 @@ pub fn system_symbol(name: &str) -> Option<usize> {
 }
 
 #[cfg(not(any(unix, windows)))]
-pub fn system_symbol(_: &str) -> Option<usize> {
-    None
+pub fn system_symbol(name: &str) -> Option<usize> {
+    loaded_for_run(name)
 }

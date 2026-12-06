@@ -5,10 +5,11 @@
 //! C files a package carries (`[c]`, spec 10.7, decision 0182): a
 //! dependency's C file, compiled with its define, is linked by `kavach
 //! build` with each backend and by `kavach test`'s native program, its
-//! object kept for the next build; `kavach run --native` says it can't
-//! compile it yet. Without a C compiler the test says it was not run.
+//! object kept for the next build; `kavach run --native` links it into a
+//! shared library it loads, kept for the next run. Without a C compiler
+//! the test says it was not run.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 const ADDER_TOML: &str = "[package]
@@ -87,10 +88,11 @@ fn said(out: &Output) -> String {
     )
 }
 
-#[test]
-fn a_packages_c_file_is_compiled_and_linked() {
+/// The adder package and the app using it, in a new folder named after
+/// `name`: the app's folder.
+fn project(name: &str) -> PathBuf {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
-        .join(format!("kavach-csources-{}", std::process::id()));
+        .join(format!("kavach-csources-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     write(&dir.join("adder/kavach.toml"), ADDER_TOML);
     write(&dir.join("adder/c/adder.h"), ADDER_H);
@@ -99,6 +101,13 @@ fn a_packages_c_file_is_compiled_and_linked() {
     let app = dir.join("app");
     write(&app.join("kavach.toml"), APP_TOML);
     write(&app.join("src/main.kav"), APP_MAIN);
+    app
+}
+
+#[test]
+fn a_packages_c_file_is_compiled_and_linked() {
+    let app = project("build");
+    let dir = app.parent().unwrap().to_path_buf();
     let exe = app.join(format!("app{}", std::env::consts::EXE_SUFFIX));
     let mut objects = Vec::new();
     for backend in ["llvm", "cranelift"] {
@@ -136,18 +145,48 @@ fn a_packages_c_file_is_compiled_and_linked() {
         "{text}"
     );
     assert!(text.contains(" 0 failed"), "{text}");
-    let jit = kavach()
-        .args(["run", "--native", "src/main.kav"])
-        .current_dir(&app)
-        .output()
-        .unwrap();
-    let text = said(&jit);
-    assert!(!jit.status.success(), "{text}");
-    assert!(
-        text.contains("`add_step` is in a package's C files"),
-        "{text}"
-    );
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// `kavach run --native` builds the C files into a shared library and
+/// loads it; a second run reuses the library, compiling nothing.
+#[test]
+fn run_native_loads_a_packages_c_files() {
+    let app = project("jit");
+    let library = std::env::consts::DLL_EXTENSION;
+    let mut runs = Vec::new();
+    for _ in 0..2 {
+        let jit = kavach()
+            .args(["run", "--native", "src/main.kav"])
+            .current_dir(&app)
+            .output()
+            .unwrap();
+        let text = said(&jit);
+        if text.contains("can't find a C compiler") || text.contains("can't find the MSVC") {
+            println!("not run: no C compiler here: {text}");
+            let _ = std::fs::remove_dir_all(app.parent().unwrap());
+            return;
+        }
+        assert!(jit.status.success(), "{text}");
+        assert_eq!(String::from_utf8_lossy(&jit.stdout), "42\n", "{text}");
+        let files = kept(&app);
+        let made: Vec<_> = (files.iter())
+            .filter(|f| f.ends_with(&format!(".{library}")))
+            .map(|f| {
+                let at = app.join(".kavach/tmp/c").join(f);
+                (f.clone(), at.metadata().unwrap().modified().unwrap())
+            })
+            .collect();
+        runs.push((files, made));
+    }
+    let (files, made) = &runs[0];
+    // The object and the library, nothing else.
+    assert_eq!(files.len(), 2, "{files:?}");
+    assert_eq!(made.len(), 1, "{files:?}");
+    assert!(made[0].0.starts_with("run-native-"), "{files:?}");
+    // The second run found both and touched neither.
+    assert_eq!(runs[0], runs[1]);
+    let _ = std::fs::remove_dir_all(app.parent().unwrap());
 }
 
 /// A package with C files must say `unsafe = true`.

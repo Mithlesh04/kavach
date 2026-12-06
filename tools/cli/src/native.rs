@@ -58,6 +58,25 @@ pub(crate) fn c_files(root: &std::path::Path) -> Result<(), ExitCode> {
     Ok(())
 }
 
+/// Loads the packages' C files `program` calls (spec 10.7), built into a
+/// shared library, so the code run in memory finds them.
+fn load_c_files(program: &kavach_kir::Program) -> Result<(), String> {
+    let bundled = kavach_link::bundled_libraries();
+    let mut calls: Vec<String> = (program.functions.iter())
+        .filter(|f| f.external.as_ref().is_some_and(|l| bundled.contains(l)))
+        .map(|f| f.name.clone())
+        .collect();
+    if calls.is_empty() {
+        return Ok(());
+    }
+    calls.sort();
+    calls.dedup();
+    match kavach_link::shared_library(&calls)? {
+        Some(library) => kavach_runtime_native::load_for_run(&library.to_string_lossy()),
+        None => Ok(()),
+    }
+}
+
 /// Whether `kavach build --tracy` was asked for.
 static TRACY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
@@ -175,15 +194,8 @@ pub(crate) fn native(path: &str, args: &[&str]) -> ExitCode {
         Ok(p) => p,
         Err(code) => return code,
     };
-    // A package's C files are compiled only when linking (spec 10.7).
-    let bundled = kavach_link::bundled_libraries();
-    let in_c_files = (program.functions.iter())
-        .find(|f| f.external.as_ref().is_some_and(|l| bundled.contains(l)));
-    if let Some(f) = in_c_files {
-        eprintln!(
-            "error: the C function `{}` is in a package's C files (`[c]` in kavach.toml), which `kavach run --native` doesn't compile yet: build the program with `kavach build` (spec 10.7)",
-            f.name
-        );
+    if let Err(e) = load_c_files(&program) {
+        eprintln!("error: {e}");
         return ExitCode::from(3);
     }
     let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();

@@ -290,7 +290,7 @@ pub fn link_library(
     run(cmd)
 }
 
-fn run(mut cmd: Command) -> Result<(), String> {
+pub(crate) fn run(mut cmd: Command) -> Result<(), String> {
     let output = cmd.output().map_err(|e| match e.kind() {
         std::io::ErrorKind::NotFound => missing_linker(&cmd),
         _ => format!("can't run the linker: {e}"),
@@ -320,7 +320,7 @@ fn missing_linker(cmd: &Command) -> String {
 }
 
 #[cfg(windows)]
-fn linker() -> Result<Command, String> {
+pub(crate) fn linker() -> Result<Command, String> {
     cc::windows_registry::find_tool("x86_64-pc-windows-msvc", "link.exe")
         .map(|tool| tool.to_command())
         .ok_or_else(|| {
@@ -329,7 +329,7 @@ fn linker() -> Result<Command, String> {
 }
 
 #[cfg(not(windows))]
-fn linker() -> Result<Command, String> {
+pub(crate) fn linker() -> Result<Command, String> {
     Ok(Command::new(
         std::env::var("CC").unwrap_or_else(|_| "cc".into()),
     ))

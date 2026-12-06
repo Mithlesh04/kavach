@@ -5,7 +5,9 @@
 //! C files a package carries (spec 10.7, decision 0182), compiled with
 //! the system's C compiler before linking. The objects are kept in the
 //! build root's `c/` folder, a project's `.kavach/tmp/c/`, named by a
-//! hash of all that makes them, so a later build reuses them.
+//! hash of all that makes them, so a later build reuses them. For
+//! `kavach run --native` they are linked into a shared library, kept
+//! there too.
 
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
@@ -70,6 +72,65 @@ pub(crate) fn objects() -> Result<Vec<PathBuf>, String> {
         }
     }
     Ok(out)
+}
+
+/// How the shared libraries `shared_library` builds start.
+const SHARED: &str = "run-native-";
+
+/// The C files set by `set_c_files`, built into one shared library that
+/// `kavach run --native` loads (spec 10.7); `None` when there are none.
+/// On Windows it exports `exports`, the C functions the program calls;
+/// elsewhere it exports all it defines. It is kept beside the objects,
+/// named by a hash of them and of `exports`, so a later run reuses it.
+pub fn shared_library(exports: &[String]) -> Result<Option<PathBuf>, String> {
+    let objects = objects()?;
+    if objects.is_empty() {
+        return Ok(None);
+    }
+    let dir = crate::link::build_root().join("c");
+    let mut hash = DefaultHasher::new();
+    for object in &objects {
+        object.file_name().hash(&mut hash);
+    }
+    exports.hash(&mut hash);
+    let ext = std::env::consts::DLL_EXTENSION;
+    let name = format!("{SHARED}{:016x}.{ext}", hash.finish());
+    let library = dir.join(&name);
+    if library.is_file() {
+        return Ok(Some(library));
+    }
+    // Linked under another name first, as an object is compiled.
+    let partial_start = format!("partial-{}-", std::process::id());
+    let partial = dir.join(format!("{partial_start}{name}"));
+    let mut cmd = crate::link::linker()?;
+    if cfg!(windows) {
+        cmd.args(["/NOLOGO", "/DLL"])
+            .arg(format!("/OUT:{}", partial.display()))
+            .args(&objects);
+        cmd.args(exports.iter().map(|e| format!("/EXPORT:{e}")));
+    } else {
+        let shared = if cfg!(target_os = "macos") {
+            "-dynamiclib"
+        } else {
+            "-shared"
+        };
+        cmd.arg(shared).args(&objects).arg("-o").arg(&partial);
+    }
+    let kept = crate::link::run(cmd).and_then(|()| match std::fs::rename(&partial, &library) {
+        // Another run made the same library meanwhile.
+        Err(e) if !library.is_file() => Err(format!("can't keep {}: {e}", library.display())),
+        _ => Ok(()),
+    });
+    // The partial files (on Windows also an import library and an
+    // export file) and older libraries go.
+    for entry in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+        let file = entry.file_name().to_string_lossy().into_owned();
+        let old = file.starts_with(SHARED) && file.ends_with(ext) && file != name;
+        if file.starts_with(&partial_start) || old {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
+    kept.map(|()| Some(library))
 }
 
 /// A C compiler found on this machine.
