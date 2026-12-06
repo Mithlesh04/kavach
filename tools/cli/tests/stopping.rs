@@ -103,21 +103,7 @@ fn a_named_signal_lets_the_program_save_its_state() {
     let ready = dir.join("ready");
     let saved = dir.join("checkpoint");
     let src = format!(
-        "use std.cli
-use std.fs
-use std.time
-
-fn main() ! Error {{
-    const hold = cli.on_stop(grace: 20.seconds, also: [StopSignal.Usr1])
-    try fs.write_text(\"{}\", \"yes\")
-    while not hold.asked() {{
-        time.sleep(20.ms)
-    }}
-    try fs.write_text(\"{}\", \"saved\")
-    print(\"saved\")
-    hold.done()
-}}
-",
+        "use std.cli\nuse std.fs\nuse std.time\n\nfn main() ! Error {{\n    const hold = cli.on_stop(grace: 20.seconds, also: [StopSignal.Usr1])\n    try fs.write_text(\"{}\", \"yes\")\n    while not hold.asked() {{\n        time.sleep(20.ms)\n    }}\n    try fs.write_text(\"{}\", \"saved\")\n    print(\"saved\")\n    hold.done()\n}}\n",
         ready.display(),
         saved.display()
     );
@@ -129,8 +115,11 @@ fn main() ! Error {{
         send(&child, "USR1");
         let out = child.wait_with_output().unwrap();
         let err = String::from_utf8_lossy(&out.stderr);
-        assert_eq!(String::from_utf8_lossy(&out.stdout), "saved
-", "{name}: {err}");
+        assert_eq!(
+            String::from_utf8_lossy(&out.stdout),
+            "saved\n",
+            "{name}: {err}"
+        );
         assert_eq!(out.status.code(), Some(128 + USR.0), "{name}: {err}");
         assert_eq!(fs::read_to_string(&saved).unwrap(), "saved", "{name}");
         // `SIGUSR2` wasn't named: the system's default ends the program.
