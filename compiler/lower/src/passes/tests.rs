@@ -109,3 +109,15 @@ fn a_list_added_to_a_variable_is_joined_and_put_back_when_off() {
         )
     });
 }
+
+/// A chain over a range joins whatever passes are on (spec 6.1): with
+/// every one off, `map` over the range pushes onto no list.
+#[test]
+fn a_chain_over_a_range_builds_no_list_with_the_passes_off() {
+    let src = main_of("    print((1..10_000_000_000).map(i => i % 7).find(x => x == 3))");
+    let p = lowered(&src, "none");
+    assert!(!in_main(&p, |e| matches!(
+        e.kind,
+        ExprKind::Rt(RtOp::ListPush, _)
+    )));
+}

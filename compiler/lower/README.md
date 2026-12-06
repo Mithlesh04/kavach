@@ -52,6 +52,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_errors.rs` | Calls that can fail, `try`, `catch`, `fail`, `context`, and an unhandled `MemoryError` as a panic (spec 5.10) |
 | `src/lower_lambda.rs` | Inlined lambdas, list methods that take them, `Shared.update` |
 | `src/lower_lambda/list_loops.rs` | A list's methods that take a lambda, as one loop over the list |
+| `src/lower_lambda/range_loops.rs` | Those methods over a range written where it is read, with the quiet `map` and `filter` steps before them that can't fail: one loop counting through the range, no list, whichever passes are on (spec 6.1) |
 | `src/lower_lambda/bodies.rs` | `flat_map`'s inner loop, and a lambda's body of statements |
 | `src/lower_lambda/exact_sums.rs` | A list's `sum(f)` of floats (spec 14.2, decision 0135): an exact sum, handed to the runtime in batches |
 | `src/lower_set_loops.rs` | A set's `any`, `all`, `sum`, `count`, `find`, `map` and `filter` (spec 2.2), as the list loop over its items |

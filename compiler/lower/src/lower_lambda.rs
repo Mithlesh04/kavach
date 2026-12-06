@@ -17,6 +17,7 @@ mod bodies;
 mod called;
 mod exact_sums;
 mod list_loops;
+mod range_loops;
 mod scan;
 use scan::{assigned, mentions};
 
