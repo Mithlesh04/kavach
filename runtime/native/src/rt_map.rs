@@ -72,7 +72,9 @@ pub fn map_op(path: i64, at: i64, len: i64, code: i64) -> i64 {
     // Under `kavach test`'s `Fs` fake, a copy of the part (spec 11.2).
     let mapped = match crate::rt_fake_fs::map(&path, at, len) {
         Some(part) => part.map(|d| crate::rt_bytes::new_bytes(d, crate::rt::type_of(code))),
-        None => map(&path, at, len).map(|m| crate::rt_bytes::new_mapped(m, crate::rt::type_of(code))),
+        None => {
+            map(&path, at, len).map(|m| crate::rt_bytes::new_mapped(m, crate::rt::type_of(code)))
+        }
     };
     match mapped {
         Ok(bytes) => bytes,

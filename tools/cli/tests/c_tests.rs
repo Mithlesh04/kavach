@@ -406,8 +406,8 @@ fn magnitude(n: Int) -> Int {
 fn tour() ! FsError uses Fs {
     print(`files there {fs.exists(\"logs\")}`)
     try fs.create_dir(\"logs/old\")
-    try fs.write_text(\"logs/a.txt\", `one\ntwo`)
-    try fs.append_text(\"logs/a.txt\", `\nthree`)
+    try fs.write_text(\"logs/a.txt\", `one\\ntwo`)
+    try fs.append_text(\"logs/a.txt\", `\\nthree`)
     try fs.write_bytes(\"logs/b.bin\", Bytes([1, 2, 3, 4, 5]))
     const text = try fs.read_text(\"logs/a.txt\")
     const part = try fs.map(\"logs/a.txt\", at: 4, len: 3)
@@ -487,12 +487,10 @@ test \"the real disk\" uses Fs {
     ] {
         assert!(printed.contains(&line), "no {line:?} in:\n{out}");
     }
-    assert!(
-        out.lines().any(|l| l == "✓ test \"native code fakes the disk\""),
-        "{out}"
-    );
     let real = "  not run: test \"the real disk\": uses the real Fs, which a native test may not reach: give it `with Fs = fake`";
-    assert!(out.lines().any(|l| l == real), "{out}");
+    for line in ["✓ test \"native code fakes the disk\"", real] {
+        assert!(out.lines().any(|l| l == line), "{out}");
+    }
     assert!(out.contains("2 passed, 0 failed, 1 not run"), "{out}");
     assert_eq!(code, Some(0), "{out}");
     assert!(!dir.join("logs").exists() && !dir.join("real.txt").exists());

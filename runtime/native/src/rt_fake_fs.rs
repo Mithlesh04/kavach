@@ -42,7 +42,8 @@ pub(crate) fn std_op(op: RtOp, a: i64, b: i64, code: i64) -> Option<i64> {
         RtOp::FsWriteText | RtOp::FsAppendText => {
             let data = str_of(b).into_bytes();
             release(b);
-            disk.write(&path, data, op == RtOp::FsAppendText).map(|()| 0)
+            disk.write(&path, data, op == RtOp::FsAppendText)
+                .map(|()| 0)
         }
         RtOp::FsExists => Ok(i64::from(disk.exists(&path))),
         RtOp::FsList => disk.list(&path).map(|names| {

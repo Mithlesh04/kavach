@@ -48,7 +48,9 @@ pub struct Disk {
 
 /// `./a/b/` and `a/b` are the same path.
 fn clean(path: &str) -> String {
-    path.trim_start_matches("./").trim_end_matches('/').to_string()
+    path.trim_start_matches("./")
+        .trim_end_matches('/')
+        .to_string()
 }
 
 fn parent(path: &str) -> &str {
@@ -300,7 +302,10 @@ impl Disk {
 
     /// The path writer `id` writes.
     pub fn writer_path(&self, id: i64) -> String {
-        self.writers.get(&id).map(|w| w.path.clone()).unwrap_or_default()
+        self.writers
+            .get(&id)
+            .map(|w| w.path.clone())
+            .unwrap_or_default()
     }
 
     /// Gathers `data`: it reaches the file at `finish`.
