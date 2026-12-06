@@ -32,6 +32,8 @@ print(t.summary ?? "no summary")       // no summary
 const older = asha with { age: asha.age + 1 }
 ```
 
+`with` also takes a `partial` value (2.24): `user with changes` copies `user` with each field `changes` holds a value for.
+
 Through a `let` binding, fields can be assigned directly. This changes only that variable's value:
 
 ```kavach
