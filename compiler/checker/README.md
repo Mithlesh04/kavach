@@ -92,6 +92,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/record_patterns.rs` | Record patterns, `Customer(name, age)`: their fields' types and who may name them (spec 4.3) |
 | `src/read_only.rs` | `pub(read)` fields (spec 10.1): changing one outside its type's module is refused |
 | `src/frozen.rs` | Frozen values (spec 2.20): `x.freeze()`, `f.unfreeze()`, the changes refused, and where a `Frozen<T>` fits a `T` |
+| `src/frozen_fn_args.rs` | A function given a frozen value's items where its parameter is written as a plain type must only read it (spec 2.20) |
 | `src/frozen_parts.rs` | The parts of a value frozen all the way down stay frozen: fields, items, slices, `for` items and pattern names (spec 2.20) |
 | `src/frozen_reads.rs` | Which functions only read a parameter, so a frozen value may be passed to it (spec 2.20) |
 | `src/frozen_sealed.rs` | Where a sealed value, the record `Sealed<T, K>` while running, is read as its value (spec 2.20) |

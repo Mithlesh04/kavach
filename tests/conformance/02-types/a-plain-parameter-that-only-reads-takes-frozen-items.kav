@@ -1,0 +1,31 @@
+// Rule: A function given a frozen value's items whose parameter is written as a plain type takes them when it only reads that parameter, a named function or a lambda, for a built-in method or one added with `extend<T> [T]`.
+// Spec: 2.20
+// expect output: [10, 20]
+// expect output: [7, 8]
+// expect output: 1
+
+type Order {
+    id: Int
+    lines: [String]
+}
+
+extend<T> [T] {
+    fn count_where(self, test: fn(T) -> Bool) -> Int {
+        self.count(test)
+    }
+}
+
+fn total(o: Order) -> Int {
+    o.lines.len() * 10
+}
+
+fn is_big(o: Order) -> Bool {
+    o.lines.len() > 1
+}
+
+fn main() {
+    const orders = [Order(id: 7, lines: ["tea"]), Order(id: 8, lines: ["tea", "cake"])].freeze()
+    print(orders.map(total))
+    print(orders.map((o: Order) => o.id))
+    print(orders.count_where(is_big))
+}

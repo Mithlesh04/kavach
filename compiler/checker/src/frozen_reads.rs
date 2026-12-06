@@ -16,11 +16,11 @@ use kavach_resolver::{DefId, DefKind};
 use std::collections::{HashMap, HashSet};
 
 pub(crate) type Types = HashMap<(u32, u32), Ty>;
-type Memo = HashMap<(DefId, Option<usize>), Result<(), Why>>;
+pub(crate) type Memo = HashMap<(DefId, Option<usize>), Result<(), Why>>;
 
 /// What a function does with a parameter other than read it, with the
 /// code a message that says so has.
-type Why = (Code, String);
+pub(crate) type Why = (Code, String);
 
 impl Checker<'_> {
     /// Every frozen value given where a `T` is written: an error unless
@@ -36,7 +36,7 @@ impl Checker<'_> {
             .reads
             .extend(crate::frozen_sealed::sealed_reads(self, file, &types));
         let passed = std::mem::take(&mut self.frozen.passed);
-        if passed.is_empty() {
+        if passed.is_empty() && self.frozen.given.is_empty() {
             return;
         }
         let mut fns = HashMap::new();
@@ -77,10 +77,11 @@ impl Checker<'_> {
             };
             self.error(p.span, code, message);
         }
+        self.check_given_fns(&fns, &types, &mut memo);
     }
 }
 
-fn collect_fns<'f>(c: &Checker, item: &'f Item, out: &mut HashMap<DefId, &'f FnDecl>) {
+pub(crate) fn collect_fns<'f>(c: &Checker, item: &'f Item, out: &mut HashMap<DefId, &'f FnDecl>) {
     let methods: &[Item] = match &item.kind {
         ItemKind::Fn(f) => {
             if let Some(&def) = c.decl.get(&f.name.span.start) {
@@ -103,7 +104,7 @@ fn collect_fns<'f>(c: &Checker, item: &'f Item, out: &mut HashMap<DefId, &'f FnD
 /// Whether function `def` only reads parameter `param` (`None` for
 /// `self`); `Err` says what it does instead. A call back into a function
 /// being worked out counts as reading.
-fn only_reads(
+pub(crate) fn only_reads(
     c: &Checker,
     fns: &HashMap<DefId, &FnDecl>,
     types: &Types,
@@ -141,44 +142,59 @@ fn only_reads(
                 .map_or("it".to_string(), |p| p.name.name.clone()),
             None => "self".to_string(),
         };
-        let mut uses = Uses {
-            c,
-            types,
-            target,
-            name: name.clone(),
-            all: Vec::new(),
-            ok: HashSet::new(),
-            why: HashMap::new(),
-            calls: Vec::new(),
-            callees: HashSet::new(),
-        };
-        uses.expr(&mut Expr {
+        let body = Expr {
             kind: ExprKind::Block(body.clone()),
             span: body.span,
-        });
-        let passed: HashSet<u32> = uses.calls.iter().map(|(s, ..)| s.start).collect();
-        if let Some(bad) =
-            (uses.all.iter()).find(|s| !uses.ok.contains(&s.start) && !passed.contains(&s.start))
-        {
-            return Err(uses
-                .why
-                .get(&bad.start)
-                .cloned()
-                .unwrap_or_else(|| (Code::TypeMismatch, format!("gives `{name}` back"))));
-        }
-        for (_, callee, p) in std::mem::take(&mut uses.calls) {
-            if let Err((code, why)) = only_reads(c, fns, types, memo, callee, p) {
-                let g = &c.res.defs[callee].name;
-                return Err((code, format!("passes `{name}` to `{g}`, which {why}")));
-            }
-        }
-        Ok(())
+        };
+        body_reads(c, fns, types, memo, &body, target, name)
     })();
     memo.insert((def, param), result.clone());
     result
 }
 
-enum Target {
+/// Whether `body`, a function's or a lambda's, only reads `target`,
+/// named `name` in a message; `Err` says what it does instead.
+pub(crate) fn body_reads(
+    c: &Checker,
+    fns: &HashMap<DefId, &FnDecl>,
+    types: &Types,
+    memo: &mut Memo,
+    body: &Expr,
+    target: Target,
+    name: String,
+) -> Result<(), Why> {
+    let mut uses = Uses {
+        c,
+        types,
+        target,
+        name: name.clone(),
+        all: Vec::new(),
+        ok: HashSet::new(),
+        why: HashMap::new(),
+        calls: Vec::new(),
+        callees: HashSet::new(),
+    };
+    uses.expr(&mut body.clone());
+    let passed: HashSet<u32> = uses.calls.iter().map(|(s, ..)| s.start).collect();
+    if let Some(bad) =
+        (uses.all.iter()).find(|s| !uses.ok.contains(&s.start) && !passed.contains(&s.start))
+    {
+        return Err(uses
+            .why
+            .get(&bad.start)
+            .cloned()
+            .unwrap_or_else(|| (Code::TypeMismatch, format!("gives `{name}` back"))));
+    }
+    for (_, callee, p) in std::mem::take(&mut uses.calls) {
+        if let Err((code, why)) = only_reads(c, fns, types, memo, callee, p) {
+            let g = &c.res.defs[callee].name;
+            return Err((code, format!("passes `{name}` to `{g}`, which {why}")));
+        }
+    }
+    Ok(())
+}
+
+pub(crate) enum Target {
     Param(DefId),
     SelfValue,
 }

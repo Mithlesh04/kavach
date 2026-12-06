@@ -66,6 +66,9 @@ pub(crate) struct State {
     pub(crate) at: Option<(Callee, usize, Span)>,
     pub(crate) at_name: String,
     pub(crate) passed: Vec<Passed>,
+    /// Functions given frozen items where a plain type is written
+    /// (`frozen_fn_args.rs`).
+    pub(crate) given: Vec<crate::frozen_fn_args::GivenFn>,
     /// Sealed values read as their `T`: code generation takes the value
     /// out of its record `Sealed<T, K>` there.
     pub(crate) reads: HashSet<(u32, u32)>,
@@ -90,7 +93,7 @@ pub(crate) fn shown(e: &Expr) -> String {
 }
 
 /// `x.unfreeze()`, or with the key when the value is sealed.
-fn unfreeze_of(name: &str, sealed: bool) -> String {
+pub(crate) fn unfreeze_of(name: &str, sealed: bool) -> String {
     match (name, sealed) {
         ("this value", false) => "`unfreeze()`".to_string(),
         ("this value", true) => "`unfreeze(key: …)`".to_string(),

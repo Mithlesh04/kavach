@@ -184,6 +184,7 @@ impl Checker<'_> {
                 None => args,
             };
             let t = self.apply(&sig, subst, generics, args, e.span, &name.name);
+            self.note_ext_fns_given_items(base, &name.name, args, &sig);
             self.loaded_callbacks(&sig, args);
             self.settle_stats(&name.name, &sig, args, &t);
             // `t.map(f)` that makes rows gives a table (spec 14.34).
@@ -310,6 +311,7 @@ impl Checker<'_> {
                 c.args_with(args, &params, &secret, e.span, &label, "argument");
             });
             self.c_through = false;
+            self.note_fns_given_items(base, &name.name, args, &params);
             if let Some(Ty::Fn(ps, _, _)) = through {
                 self.check_callback_args(&ps, args);
             }

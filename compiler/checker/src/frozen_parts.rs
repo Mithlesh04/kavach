@@ -66,7 +66,7 @@ impl Checker<'_> {
 
     /// Whether `base`, a method's receiver already checked, is frozen
     /// all the way down.
-    fn frozen_receiver(&self, base: &Expr) -> bool {
+    pub(crate) fn frozen_receiver(&self, base: &Expr) -> bool {
         self.frozen.used && (self.type_at(base.span)).is_some_and(|t| self.deep_frozen(&t))
     }
 

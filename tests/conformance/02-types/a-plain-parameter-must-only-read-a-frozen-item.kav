@@ -1,0 +1,25 @@
+// Rule: A function given a frozen value's items whose parameter is written as a plain type, a named function or a lambda, must only read that parameter: one that keeps the item or gives it back is a compile error.
+// Spec: 2.20
+// expect compile error
+
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn keep(o: Order) -> Order {
+    o
+}
+
+fn main() {
+    const orders = [Order(id: 7, lines: ["tea"])].freeze()
+    print(orders.map(keep))                 // error: `keep` gives `o` back
+    print(orders.map((o: Order) => o))      // error: this lambda gives `o` back
+    print(orders.map((o: Order) => {        // error: this lambda puts `o` in a variable
+        let copy = o
+        copy.lines.push("cake")
+        copy.id
+    }))
+    const f: fn(Order) -> Int = o => o.id
+    print(orders.map(f))                    // error: the compiler can't tell
+}

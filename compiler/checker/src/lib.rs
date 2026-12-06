@@ -52,6 +52,7 @@ mod fields;
 mod fits;
 mod fn_values;
 mod frozen;
+mod frozen_fn_args;
 mod frozen_parts;
 mod frozen_reads;
 mod frozen_sealed;

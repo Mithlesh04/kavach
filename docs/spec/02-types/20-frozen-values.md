@@ -100,6 +100,22 @@ let mine = orders.map(o => o.unfreeze())
 mine[0].lines.push("cake")              // fine: `mine` is a plain `[Order]`
 ```
 
+A function whose parameter is written as a plain type, a lambda `(o: Order) => …` or a named function given as `orders.map(total)`, takes a frozen item only when it only reads that parameter, as any function given a frozen value does (see **Passing a frozen value**). One that keeps the item or gives it back is a compile error that says to write `Frozen<…>` for the parameter, or to call the method on `orders.unfreeze()`.
+
+```kavach
+fn total(o: Order) -> Int {
+    o.lines.len() * 10                  // only reads `o`
+}
+
+fn keep(o: Order) -> Order {
+    o                                   // gives `o` back
+}
+
+const sums = orders.map(total)          // fine: a plain [Int]
+orders.map(keep)                        // compile error: `keep` gives `o` back
+orders.map((o: Order) => o)             // compile error: this lambda gives `o` back
+```
+
 ## Passing a frozen value
 
 A `Frozen<T>` goes where a `T` is written only as an argument, and only to a function that **only reads** that parameter. The compiler knows which functions do. So a reading function stays plain, `fn total(o: Order) -> Int`, and still takes a frozen order, while no function can hand back a copy that can change.
