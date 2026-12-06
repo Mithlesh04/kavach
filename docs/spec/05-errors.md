@@ -300,7 +300,7 @@ fn batch(rows: Int) -> Tensor<Float32> {
 |---|---|
 | `r.to_list()` of a range (2.2) | its list would take more than the 1 GB Kavach makes in one go (5.6) |
 | `s.repeat(n)` of text (14.2) | its text would take more than the 1 GB Kavach makes in one go (5.6), or the system won't give it |
-| `tensor.full`, `zeros`, `ones`, `eye`, `arange`, `linspace`, `random`, `normal` (14.33) | the system won't give the memory for its numbers, or their size in bytes doesn't fit an `Int`. `arange` works out how many numbers it makes before it makes any |
+| `tensor.full`, `zeros`, `ones`, `eye`, `arange`, `linspace`, `random`, `normal` (14.33) | its numbers would take more than the 1 GB Kavach makes in one go (5.6), each counted at its own size, or the system won't give their memory. `arange` works out how many numbers it makes before it makes any |
 | `crypto.random_bytes(n)` (14.19) | `n` is past the 1 GB Kavach makes in one go (5.6), or the system won't give `n` bytes |
 
 **Not handled, it is a panic** (a maintainer, 2026-12-06). A call whose only error is `MemoryError` may be written without `try`, `catch` or `match`. When it fails there, the program panics with the error's message, as it did before `MemoryError` existed (5.6). So a script that makes a tensor writes nothing new, and only code that can do something better handles it. This is the one error that may go unhandled: a call that can fail with any other error, alone or with `MemoryError`, still needs `try`, `catch` or `match` (5.2).

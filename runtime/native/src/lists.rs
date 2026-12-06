@@ -121,10 +121,12 @@ pub extern "C-unwind" fn kv_list_reserve(p: i64, extra: i64) {
 }
 
 /// Room made for `n` items in list `p` (held only by the caller), or
-/// `false` when the system won't give it (`room_for`, spec 5.10).
+/// `false` past the 1 GB Kavach makes in one go, asked of no one, or when
+/// the system won't give it (`room_for`, spec 5.10).
 pub fn try_room(p: i64, n: usize) -> bool {
+    let past_1_gb = |bytes: usize| bytes > kavach_runtime_core::MAX_REPEAT;
     if let size @ 1.. = crate::flat::item_size(obj(p).ty()) {
-        let Some(bytes) = n.checked_mul(size) else {
+        let Some(bytes) = n.checked_mul(size).filter(|b| !past_1_gb(*b)) else {
             return false;
         };
         let want = bytes.div_ceil(8);
@@ -133,7 +135,10 @@ pub fn try_room(p: i64, n: usize) -> bool {
         });
     }
     let width = crate::flat::width(obj(p).ty()).max(1);
-    let Some(want) = n.checked_mul(width) else {
+    let Some(want) = n
+        .checked_mul(width)
+        .filter(|w| !past_1_gb(w.saturating_mul(8)))
+    else {
         return false;
     };
     with_words(p, |w| {

@@ -51,8 +51,8 @@ pub fn capacity_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
 }
 
 /// `room_for(n)` (spec 5.10): an empty list of type `code` with room for
-/// `n` items made at once, or 0 with a `MemoryError` set when the system
-/// won't give it, or their size in bytes doesn't fit.
+/// `n` items made at once, or 0 with a `MemoryError` set past 1 GB or
+/// when the system won't give it.
 pub fn room(n: i64, code: i64) -> i64 {
     let n = n.max(0) as usize;
     let list = crate::heap::alloc_slots(type_of(code), 0, Vec::new());

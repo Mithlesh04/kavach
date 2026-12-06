@@ -47,14 +47,17 @@ impl<'a> Interp<'a> {
         if name == "random_ints" {
             return self.random_ints(&args, span);
         }
-        // `std.tensor`'s memory, asked for at once (spec 5.10).
+        // `std.tensor`'s memory, asked for at once (spec 5.10). Past 1 GB,
+        // each number at its own size as native code holds it, is refused
+        // before asking: the system's refusal ends the program (5.6).
         if name == "room_for" {
             let n = match args.first() {
                 Some((_, Value::Int(n, _))) => usize::try_from(*n).unwrap_or(0),
                 _ => 0,
             };
+            let bytes = n.saturating_mul(self.item_size_at(span));
             let mut items: Vec<Value<'a>> = Vec::new();
-            if items.try_reserve_exact(n).is_err() {
+            if bytes > kavach_runtime_core::MAX_REPEAT || items.try_reserve_exact(n).is_err() {
                 let why = kavach_runtime_core::no_room(n);
                 return Err(Flow::Fail(Value::BuiltinError(why.into())));
             }
@@ -175,6 +178,23 @@ impl<'a> Interp<'a> {
             (other, _) => {
                 Err(self.panic(format!("{} has no method `{name}`", other.display()), span))
             }
+        }
+    }
+
+    /// The size in bytes of an item of the list that the call at `span`
+    /// makes (`room_for`): a number's own size, 8 for any other item.
+    fn item_size_at(&self, span: Span) -> usize {
+        let ty = match self.c.expr_types.get(&(span.start, span.end)) {
+            Some(kavach_checker::Ty::Result(ok, _)) => self.concrete(ok),
+            Some(ty) => self.concrete(ty),
+            None => return 8,
+        };
+        match ty {
+            kavach_checker::Ty::List(item) => match *item {
+                kavach_checker::Ty::Prim(p) => crate::bytes::size_of(p),
+                _ => 8,
+            },
+            _ => 8,
         }
     }
 

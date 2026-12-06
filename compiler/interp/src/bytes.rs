@@ -248,7 +248,7 @@ impl<'a> Interp<'a> {
 }
 
 /// How many bytes a number of type `prim` takes (spec 2.13).
-fn size_of(prim: Prim) -> usize {
+pub(crate) fn size_of(prim: Prim) -> usize {
     match prim {
         Prim::Int8 | Prim::UInt8 => 1,
         Prim::Int16 | Prim::UInt16 => 2,
