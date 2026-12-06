@@ -121,7 +121,7 @@ impl<'a> Interp<'a> {
                 vs.len() == ts.len() && vs.iter().zip(ts).all(|(x, t)| self.fits(x, t))
             }
             // An anonymous record (spec 2.14): its fields by name.
-            (Value::Record { def, fields, .. }, Ty::Anon(ts)) if *def == usize::MAX => {
+            (Value::Record { def, fields, .. }, Ty::Anon(ts, _)) if *def == usize::MAX => {
                 fields.len() == ts.len()
                     && fields.iter().all(|f| {
                         (ts.iter().find(|(n, _)| **n == *f.name))
@@ -139,7 +139,7 @@ impl<'a> Interp<'a> {
                 | Ty::Set(_)
                 | Ty::Map(..)
                 | Ty::Tuple(_)
-                | Ty::Anon(_)
+                | Ty::Anon(..)
                 | Ty::Union(_),
             ) => holds(v, ty),
             // Functions, interface values, `Shared` and the like: their
@@ -181,7 +181,7 @@ fn known(ty: &Ty) -> bool {
         Ty::Map(k, v) | Ty::Result(k, v) => known(k) && known(v),
         Ty::Tuple(ts) | Ty::Adt(_, ts) | Ty::Builtin(_, ts) | Ty::Union(ts) => ts.iter().all(known),
         Ty::Fn(ps, r, _) => ps.iter().all(known) && known(r),
-        Ty::Anon(fs) => fs.iter().all(|(_, t)| known(t)),
+        Ty::Anon(fs, _) => fs.iter().all(|(_, t)| known(t)),
         Ty::Sized(t, _, n) => known(t) && known(n),
         Ty::Frozen(t, _, k) => known(t) && k.as_deref().is_none_or(known),
         _ => true,

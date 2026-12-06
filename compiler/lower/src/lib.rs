@@ -69,6 +69,7 @@ mod lower_lambda;
 mod lower_literal_values;
 mod lower_loaded;
 mod lower_log;
+mod lower_made;
 mod lower_match;
 mod lower_members;
 mod lower_methods;

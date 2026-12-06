@@ -18,6 +18,9 @@ pub(crate) struct Parser<'a> {
     /// Set in a match guard, where `x => …` ends the guard instead of
     /// starting a lambda.
     pub(crate) in_guard: bool,
+    /// Set where a `,` ends a type (a parameter list, type arguments, a
+    /// tuple), so `User without a, b` there names only `a` (spec 2.24).
+    pub(crate) comma_ends_type: bool,
 }
 
 impl<'a> Parser<'a> {
@@ -34,6 +37,7 @@ impl<'a> Parser<'a> {
             errors: Vec::new(),
             dot_lambda: 0,
             in_guard: false,
+            comma_ends_type: false,
         }
     }
 

@@ -70,6 +70,8 @@ impl<'a> Interp<'a> {
                 }
             }
             TypeKind::List(item) => Ty::List(Box::new(self.ty_of(item)?)),
+            // `User without password` (spec 2.24), as the checker made it.
+            TypeKind::Made { .. } => self.c.made.types.get(&(t.span.start, t.span.end))?.clone(),
             TypeKind::Optional(inner) => Ty::Optional(Box::new(self.ty_of(inner)?)),
             TypeKind::Map(k, v) => Ty::Map(Box::new(self.ty_of(k)?), Box::new(self.ty_of(v)?)),
             // An anonymous record (spec 2.14): its fields sorted by name,
@@ -79,7 +81,7 @@ impl<'a> Interp<'a> {
                     .map(|(n, t)| Some((n.name.clone(), self.ty_of(t)?)))
                     .collect::<Option<Vec<_>>>()?;
                 fs.sort_by(|a, b| a.0.cmp(&b.0));
-                Ty::Anon(fs)
+                Ty::Anon(fs, Default::default())
             }
             _ => return None,
         })

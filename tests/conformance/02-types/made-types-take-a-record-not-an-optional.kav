@@ -1,0 +1,13 @@
+// Rule: An optional before `without` or `only` is a compile error whose help makes the result optional.
+// Spec: 2.24
+// expect compile error
+
+type User {
+    id: Int
+    password: String
+}
+
+fn main() {
+    const u: User? without password = none    // error: make the result optional
+    print(u)
+}

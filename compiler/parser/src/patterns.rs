@@ -18,7 +18,7 @@ impl Parser<'_> {
         let start = self.span();
         let name = self.ident("a name for the value");
         self.bump();
-        let ty = self.type_expr();
+        let ty = self.type_in(true);
         Pattern {
             kind: PatternKind::Typed(name, ty),
             span: self.span_from(start),

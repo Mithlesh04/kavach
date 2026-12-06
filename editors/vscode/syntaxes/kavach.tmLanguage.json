@@ -387,6 +387,11 @@
           "match": "(?<==\\s)\\bdistinct\\b(?=\\s+[A-Z])"
         },
         {
+          "comment": "`without` and `only` are keywords only in a type, after the type and before a field name: `User without password` (spec 2.24); `u.without(password)` is a method, and elsewhere they are ordinary names",
+          "name": "keyword.other.kavach",
+          "match": "(?<=[\\w>)\\]]\\s)\\b(without|only)\\b(?=\\s+[a-z_]\\w*\\b(?!\\s*[=(:.]))"
+        },
+        {
           "comment": "`union` is a keyword only before a type's name and `{`, inside an `extern` block: C's union (spec 10.7); elsewhere it is an ordinary name",
           "name": "storage.type.kavach",
           "match": "\\bunion\\b(?=\\s+[A-Z]\\w*\\s*\\{)"

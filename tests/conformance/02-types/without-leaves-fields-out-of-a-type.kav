@@ -1,0 +1,19 @@
+// Rule: `R without a, b` is an anonymous record of every field of `R` except `a` and `b`.
+// Spec: 2.24
+// expect output: (email: "asha@example.com", id: 1, name: "Asha")
+// expect output: Asha
+
+type User {
+    id: Int
+    name: String
+    email: String
+    password: String
+}
+
+type PublicUser = User without password
+
+fn main() {
+    const p: PublicUser = (id: 1, name: "Asha", email: "asha@example.com")
+    print(p)
+    print(p.name)
+}

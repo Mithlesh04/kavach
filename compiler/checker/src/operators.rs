@@ -213,7 +213,7 @@ impl Checker<'_> {
             Ty::Sized(t, ..) | Ty::Frozen(t, ..) => self.holds_fn(&t, seen),
             Ty::Map(k, v) => self.holds_fn(&k, seen) || self.holds_fn(&v, seen),
             Ty::Tuple(ts) | Ty::Union(ts) => ts.iter().any(|t| self.holds_fn(t, seen)),
-            Ty::Anon(fields) => fields.iter().any(|(_, t)| self.holds_fn(t, seen)),
+            Ty::Anon(fields, _) => fields.iter().any(|(_, t)| self.holds_fn(t, seen)),
             _ => false,
         }
     }

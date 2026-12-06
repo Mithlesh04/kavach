@@ -113,7 +113,7 @@ impl Checker<'_> {
                     fs.push((name.name.clone(), ty));
                 }
                 fs.sort_by(|a, b| a.0.cmp(&b.0));
-                Ty::Anon(fs)
+                Ty::Anon(fs, Default::default())
             }
             // A function that can fail returns a `Result` (spec 3.4).
             TypeKind::Fn {
@@ -168,6 +168,7 @@ impl Checker<'_> {
                 Ty::Error
             }
             TypeKind::Union(members) => self.lower_union(t, members, self_ty),
+            TypeKind::Made { base, only, names } => self.made_type(t, base, *only, names, self_ty),
             TypeKind::None => {
                 self.error(t.span, Code::TypeMismatch, "`none` alone is not a type: write it in a union, `String | none`, or write an optional, `String?` (spec 2.6, 2.7)");
                 Ty::Error

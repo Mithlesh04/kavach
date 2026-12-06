@@ -83,6 +83,8 @@ mod list_keys;
 mod literal_values;
 mod literals;
 mod loop_place;
+mod made_types;
+mod made_values;
 mod method_names;
 mod methods;
 mod mismatch;
@@ -138,6 +140,7 @@ mod unwraps;
 mod user_index;
 mod user_ops;
 mod where_bounds;
+mod with_records;
 mod written;
 
 pub use agent_settings::{AgentSetup, AuditSetup};
@@ -156,12 +159,13 @@ use kavach_ast::{Expr, File, Span};
 pub use kavach_resolver::Diagnostic;
 use kavach_resolver::{DefId, Resolution};
 pub use literals::LiteralUse;
+pub use made_types::MadeFacts;
 pub use reflect::{show_type, type_member_lines};
 pub use size_calls::Settled;
 use std::collections::{HashMap, HashSet};
 pub use stdlib::MODULES as STD_MODULES;
 pub use tagged_templates::{Hole, ParamConv};
-pub use ty::{Prim, SizeKind, Ty, UNKNOWN};
+pub use ty::{Made, MadeFrom, Prim, SizeKind, Ty, UNKNOWN};
 pub use type_of::{TypeName, TypeOf};
 
 /// The units a whole number can be followed by to make a `Duration`
@@ -313,6 +317,8 @@ pub struct Checked {
     pub hook_sites: HashMap<(u32, u32), i64>,
     /// The type a `provide` or `T.current()` is for, by span (spec 3.12).
     pub provided: HashMap<(u32, u32), i64>,
+    /// Types made from other types, and their values (spec 2.24).
+    pub made: MadeFacts,
 }
 
 /// The built-in methods a value of type `t` has (spec 14.2), for tools
@@ -485,5 +491,6 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
         unions: std::mem::take(&mut checker.unions.facts),
         hook_sites,
         provided: std::mem::take(&mut checker.provided),
+        made: std::mem::take(&mut checker.made.facts),
     }
 }

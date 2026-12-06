@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Field access, indexing and `with`, plus the arena rule (spec 6.3);
-//! secrets are in `secrets.rs`.
+//! Field access and indexing, plus the arena rule (spec 6.3); `with` is
+//! in `with_records.rs`, secrets in `secrets.rs`.
 
 use crate::checker::{Checker, Shape};
 use crate::ty::{Prim, Ty};
@@ -119,10 +119,10 @@ impl Checker<'_> {
                 }
                 _ => None,
             },
-            Ty::Anon(fs) => fs
+            Ty::Anon(fs, made) => fs
                 .iter()
                 .find(|(n, _)| *n == name.name)
-                .map(|(_, ty)| (ty.clone(), false)),
+                .map(|(n, ty)| (ty.clone(), made.is_secret(n))),
             Ty::Error | Ty::Var(_) => return Ty::Error,
             _ => None,
         };
@@ -215,83 +215,6 @@ impl Checker<'_> {
                 );
                 Ty::Error
             }
-        }
-    }
-
-    pub(crate) fn with(&mut self, span: Span, base: &Expr, fields: &[(Ident, Expr)]) -> Ty {
-        let t = self.value(base, None);
-        if let Ty::Anon(shape) = self.inf.resolve(&t) {
-            return self.with_anon(&t, shape, fields);
-        }
-        let Ty::Adt(def, args) = self.inf.resolve(&t) else {
-            if !matches!(self.inf.resolve(&t), Ty::Error | Ty::Var(_)) {
-                self.error(base.span, Code::TypeMismatch, "`with` needs a record value");
-            }
-            return Ty::Error;
-        };
-        let Some(Shape::Record(infos)) = self.types.get(&def).map(|t| t.shape.clone()) else {
-            return Ty::Error;
-        };
-        let subst = self.subst_of(def, &args);
-        // Its fields take secrets as the record's literal's do (spec 8.7).
-        self.secret_flow.checked.insert((span.start, span.end));
-        if self.c_unions.contains(&def) {
-            let name = self.def_name(def).to_string();
-            self.c_union_changed(base.span, &name);
-        }
-        for (name, value) in fields {
-            match infos.iter().find(|f| f.name == name.name) {
-                Some(f) => {
-                    self.check_field_access(def, f, name);
-                    self.check_read_only_name(name, "set with `with`");
-                    let ft = self.inf.subst(&f.ty, &subst);
-                    self.check_expect(value, &ft);
-                    self.check_with_secret(f.secret, value, &name.name, def);
-                }
-                None => {
-                    let owner = self.def_name(def);
-                    let (code, message) = match gone_field(owner, &name.name) {
-                        Some(gone) => (Code::AgentSetting, gone.to_string()),
-                        None => (
-                            Code::NoField,
-                            format!("`{owner}` has no field `{}`", name.name),
-                        ),
-                    };
-                    self.error(name.span, code, message);
-                    self.value(value, None);
-                }
-            }
-        }
-        // A new value, not frozen (spec 2.20).
-        match self.inf.shallow_keep(&t) {
-            Ty::Frozen(..) => Ty::Adt(def, args),
-            _ => t,
-        }
-    }
-
-    /// `with` on an anonymous record (spec 2.14): a copy of the same type,
-    /// each field set to a value of that field's type.
-    fn with_anon(&mut self, t: &Ty, shape: Vec<(String, Ty)>, fields: &[(Ident, Expr)]) -> Ty {
-        for (name, value) in fields {
-            match shape.iter().find(|(n, _)| *n == name.name) {
-                Some((_, ft)) => {
-                    self.check_expect(value, ft);
-                }
-                None => {
-                    let shown = self.show(&Ty::Anon(shape.clone()));
-                    self.error(
-                        name.span,
-                        Code::NoField,
-                        format!("`{shown}` has no field `{}`", name.name),
-                    );
-                    self.value(value, None);
-                }
-            }
-        }
-        // A new value, not frozen (spec 2.20).
-        match self.inf.shallow_keep(t) {
-            Ty::Frozen(..) => Ty::Anon(shape),
-            _ => t.clone(),
         }
     }
 

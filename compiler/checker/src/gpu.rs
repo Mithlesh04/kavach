@@ -81,7 +81,7 @@ pub(crate) fn gpu_item(c: &Checker<'_>, t: &Ty) -> bool {
     }
     let fields: Vec<Ty> = match t {
         Ty::Tuple(ts) => ts.clone(),
-        Ty::Anon(fs) => fs.iter().map(|(_, t)| t.clone()).collect(),
+        Ty::Anon(fs, _) => fs.iter().map(|(_, t)| t.clone()).collect(),
         Ty::Adt(def, args) if args.is_empty() => match c.types.get(def).map(|i| &i.shape) {
             Some(crate::checker::Shape::Record(fs)) => {
                 fs.iter().map(|f| c.defaulted(&f.ty)).collect()

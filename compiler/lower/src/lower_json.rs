@@ -157,7 +157,12 @@ impl<'a> Lowerer<'a> {
         span: ast::Span,
     ) -> Lowered<Option<[ir::Expr; 2]>> {
         let at = |kind, ty| ir::Expr { kind, ty, line };
-        let Some(def) = self.shapes.def_of(record) else {
+        // A type made from a record has its defaults too (spec 2.24).
+        let Some(def) = self
+            .shapes
+            .def_of(record)
+            .or_else(|| self.made_record_of(record))
+        else {
             return Ok(None);
         };
         let decl_span = self.c.resolution.defs[def].span;
@@ -171,13 +176,20 @@ impl<'a> Lowerer<'a> {
         if r.fields.iter().all(|f| f.default.is_none()) {
             return Ok(None);
         }
-        let types: Vec<Type> = match self.shapes.shape(record) {
-            Some(Shape::Record { fields, .. }) => fields.iter().map(|f| f.ty).collect(),
+        let shape: Vec<(String, Type)> = match self.shapes.shape(record) {
+            Some(Shape::Record { fields, .. }) => {
+                fields.iter().map(|f| (f.name.clone(), f.ty)).collect()
+            }
             _ => return Err(self.unsupported("this record", span)),
         };
         let (mut values, mut mask) = (Vec::new(), 0i128);
-        for (i, (f, t)) in r.fields.iter().zip(types).enumerate() {
-            let value = match &f.default {
+        for (i, (name, t)) in shape.into_iter().enumerate() {
+            let default = r
+                .fields
+                .iter()
+                .find(|f| f.name.name == name)
+                .and_then(|f| f.default.as_ref());
+            let value = match default {
                 Some(d) => {
                     mask |= 1 << i.min(63);
                     let v = self.expr(d)?;

@@ -86,7 +86,7 @@ impl<'a> Interp<'a> {
                 let params = self.type_params(*def, args);
                 self.field_ty(*def, name).map(|f| subst(&f, &params))
             }
-            Ty::Anon(fields) => fields
+            Ty::Anon(fields, _) => fields
                 .iter()
                 .find(|(n, _)| n == name)
                 .map(|(_, f)| f.clone()),

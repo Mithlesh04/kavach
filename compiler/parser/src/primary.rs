@@ -218,7 +218,7 @@ impl Parser<'_> {
                 self.bump();
             }
             let name = self.ident("a parameter name");
-            let ty = self.eat(&TokenKind::Colon).then(|| self.type_expr());
+            let ty = self.eat(&TokenKind::Colon).then(|| self.type_in(true));
             params.push(LambdaParam { name, ty });
             if !self.eat(&TokenKind::Comma) {
                 break;

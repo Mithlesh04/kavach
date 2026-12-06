@@ -117,7 +117,7 @@ impl Checker<'_> {
             Ty::List(t) | Ty::Optional(t) | Ty::Set(t) => self.held_state(&t, seen),
             Ty::Sized(t, ..) | Ty::Frozen(t, ..) => self.held_state(&t, seen),
             Ty::Map(k, v) | Ty::Result(k, v) => self.held_in([&*k, &*v], seen),
-            Ty::Anon(fields) => self.held_in(fields.iter().map(|(_, t)| t), seen),
+            Ty::Anon(fields, _) => self.held_in(fields.iter().map(|(_, t)| t), seen),
             _ => None,
         }
     }

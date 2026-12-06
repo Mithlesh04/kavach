@@ -183,6 +183,7 @@ impl<'a> Interp<'a> {
                         secret: false,
                     });
                 }
+                self.made_literal(&mut fields, e.span)?;
                 fields.sort_by(|a, b| a.name.cmp(&b.name));
                 Ok(Value::Record {
                     def: usize::MAX,

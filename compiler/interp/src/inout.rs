@@ -179,7 +179,7 @@ impl<'a> Interp<'a> {
             }
             Ty::Map(k, v) => self.may_hold_drop(k, seen) || self.may_hold_drop(v, seen),
             Ty::Tuple(ts) => ts.iter().any(|x| self.may_hold_drop(x, seen)),
-            Ty::Anon(fs) => fs.iter().any(|(_, x)| self.may_hold_drop(x, seen)),
+            Ty::Anon(fs, _) => fs.iter().any(|(_, x)| self.may_hold_drop(x, seen)),
             Ty::Builtin(_, args) => args.iter().any(|a| self.may_hold_drop(a, seen)),
             Ty::Prim(_) | Ty::Unit | Ty::Never | Ty::Error => false,
             _ => true,

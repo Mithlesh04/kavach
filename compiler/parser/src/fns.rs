@@ -110,7 +110,7 @@ impl Parser<'_> {
                 let is_secret = self.eat_kw(Keyword::Secret);
                 let name = self.ident("a parameter name");
                 let ty = if self.eat(&TokenKind::Colon) {
-                    Some(self.type_expr())
+                    Some(self.type_in(true))
                 } else {
                     self.error(
                         name.span,

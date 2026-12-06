@@ -51,9 +51,10 @@ impl Checker<'_> {
                     Code::Arguments, format!("`{name}` needs its type {what} {list}: write `{name}<{fill}>`, or the function's own type parameter, as `{name}<T>` (spec 2.9)"),
                 );
             }
-            TypeKind::List(x) | TypeKind::Optional(x) | TypeKind::WithNums(x, _) => {
-                self.bare_generics(x)
-            }
+            TypeKind::List(x)
+            | TypeKind::Optional(x)
+            | TypeKind::WithNums(x, _)
+            | TypeKind::Made { base: x, .. } => self.bare_generics(x),
             TypeKind::Map(k, v) => {
                 self.bare_generics(k);
                 self.bare_generics(v);

@@ -221,14 +221,15 @@ impl Lowerer<'_> {
             }
             // An anonymous record (spec 2.14): a record shape with no
             // name, interned by its fields, so equal shapes share one.
-            Ty::Anon(fs) => {
+            // A `secret` field kept by `without` or `only` (spec 2.24).
+            Ty::Anon(fs, made) => {
                 let fields = fs
                     .iter()
                     .map(|(n, t)| {
                         Ok(FieldShape {
                             name: n.clone(),
                             ty: self.kir_type(t, span)?,
-                            secret: false,
+                            secret: made.is_secret(n),
                         })
                     })
                     .collect::<Lowered<Vec<_>>>()?;

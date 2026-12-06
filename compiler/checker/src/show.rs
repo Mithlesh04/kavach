@@ -7,23 +7,51 @@
 
 use crate::checker::Checker;
 use crate::infer::VarKind;
-use crate::ty::Ty;
+use crate::ty::{Made, Ty};
 
 impl Checker<'_> {
     /// A type as a part of `?` or `|`: a function type in parentheses,
     /// as code must write it there (2.7).
     fn show_part(&self, ty: &Ty) -> String {
         match self.inf.resolve_keep(ty) {
-            Ty::Fn(..) => format!("({})", self.show(ty)),
-            _ => self.show(ty),
+            Ty::Fn(..) => format!("({})", self.show_in(ty)),
+            _ => self.show_in(ty),
         }
     }
 
-    /// A type as people write it, for messages.
+    /// A type as people write it, for messages. A type made with
+    /// `without` or `only` shows as written, then its fields (spec 2.24):
+    /// `` `User only id, name`, that is `(id: Int, name: String)` ``, so
+    /// messages that quote a type in backticks read right.
     pub(crate) fn show(&self, ty: &Ty) -> String {
+        match self.inf.resolve_keep(ty) {
+            Ty::Anon(fs, made @ Made(Some(_))) => {
+                let written = made.0.as_ref().map_or("", |m| m.written.as_str());
+                format!("{written}`, that is `{}", self.show_fields(&fs, &made))
+            }
+            _ => self.show_in(ty),
+        }
+    }
+
+    /// An anonymous record's fields: `(id: Int, nick?: String)`.
+    pub(crate) fn show_fields(&self, fs: &[(String, Ty)], made: &Made) -> String {
+        let shown: Vec<String> = (fs.iter())
+            .map(|(n, t)| match self.inf.resolve_keep(t) {
+                Ty::Optional(inner) if made.has_default(n) => {
+                    format!("{n}?: {}", self.show_in(&inner))
+                }
+                _ => format!("{n}: {}", self.show_in(t)),
+            })
+            .collect();
+        format!("({})", shown.join(", "))
+    }
+
+    /// A type inside another, for messages: one made with `without` or
+    /// `only` shows as written.
+    pub(crate) fn show_in(&self, ty: &Ty) -> String {
         let list = |ts: &[Ty]| {
             ts.iter()
-                .map(|t| self.show(t))
+                .map(|t| self.show_in(t))
                 .collect::<Vec<_>>()
                 .join(", ")
         };
@@ -39,12 +67,12 @@ impl Checker<'_> {
             Ty::Unit => "nothing".to_string(),
             Ty::Never => "never".to_string(),
             Ty::Error => "?".to_string(),
-            Ty::List(t) => format!("[{}]", self.show(&t)),
-            Ty::Set(t) => format!("Set<{}>", self.show(&t)),
-            Ty::Map(k, v) => format!("{{{}: {}}}", self.show(&k), self.show(&v)),
+            Ty::List(t) => format!("[{}]", self.show_in(&t)),
+            Ty::Set(t) => format!("Set<{}>", self.show_in(&t)),
+            Ty::Map(k, v) => format!("{{{}: {}}}", self.show_in(&k), self.show_in(&v)),
             // `String | Int | none`: `(String | Int)?` reads as a tuple.
             Ty::Optional(t) if matches!(self.inf.resolve(&t), Ty::Union(_)) => {
-                format!("{} | none", self.show(&t))
+                format!("{} | none", self.show_in(&t))
             }
             // `(fn() -> Int)?`: `fn() -> Int?` gives an optional.
             Ty::Optional(t) => format!("{}?", self.show_part(&t)),
@@ -52,15 +80,10 @@ impl Checker<'_> {
                 .map(|t| self.show_part(t))
                 .collect::<Vec<_>>()
                 .join(" | "),
-            Ty::Range(t) => format!("Range<{}>", self.show(&t)),
+            Ty::Range(t) => format!("Range<{}>", self.show_in(&t)),
             Ty::Tuple(ts) => format!("({})", list(&ts)),
-            Ty::Anon(fs) => format!(
-                "({})",
-                fs.iter()
-                    .map(|(n, t)| format!("{n}: {}", self.show(t)))
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            ),
+            Ty::Anon(_, Made(Some(m))) => m.written.clone(),
+            Ty::Anon(fs, made) => self.show_fields(&fs, &made),
             Ty::Fn(ps, r, limit) => {
                 let uses = match limit.as_deref() {
                     None => String::new(),
@@ -71,10 +94,10 @@ impl Checker<'_> {
                     Ty::Result(o, e) => format!(
                         "fn({}) -> {} ! {}{uses}",
                         list(&ps),
-                        self.show(&o),
-                        self.show(&e)
+                        self.show_in(&o),
+                        self.show_in(&e)
                     ),
-                    r => format!("fn({}) -> {}{uses}", list(&ps), self.show(&r)),
+                    r => format!("fn({}) -> {}{uses}", list(&ps), self.show_in(&r)),
                 }
             }
             Ty::Adt(d, ts) => {
@@ -83,8 +106,8 @@ impl Checker<'_> {
                 let shown: Vec<String> = (ts.iter().enumerate())
                     .map(
                         |(i, t)| match generics.get(i).filter(|g| self.is_num_param(**g)) {
-                            Some(g) => format!("{}: {}", self.def_name(*g), self.show(t)),
-                            None => self.show(t),
+                            Some(g) => format!("{}: {}", self.def_name(*g), self.show_in(t)),
+                            None => self.show_in(t),
                         },
                     )
                     .collect();
@@ -95,21 +118,23 @@ impl Checker<'_> {
             }
             Ty::Num(n) => n.to_string(),
             Ty::Sized(base, kind, n) => {
-                let n = format!("{}: {}", kind.name(), self.show(&n));
+                let n = format!("{}: {}", kind.name(), self.show_in(&n));
                 match self.inf.resolve_keep(&base) {
-                    Ty::List(_) | Ty::Map(..) => format!("{}<{n}>", self.show(&base)),
-                    Ty::Set(t) => format!("Set<{}, {n}>", self.show(&t)),
+                    Ty::List(_) | Ty::Map(..) => format!("{}<{n}>", self.show_in(&base)),
+                    Ty::Set(t) => format!("Set<{}, {n}>", self.show_in(&t)),
                     Ty::Builtin(name, ts) if !ts.is_empty() => {
                         format!("{name}<{}, {n}>", list(&ts))
                     }
-                    other => format!("{}<{n}>", self.show(&other)),
+                    other => format!("{}<{n}>", self.show_in(&other)),
                 }
             }
             Ty::Builtin(n, ts) => format!("{n}{}", args(&ts)),
-            Ty::Frozen(t, _, None) => format!("Frozen<{}>", self.show(&t)),
-            Ty::Frozen(t, _, Some(k)) => format!("Frozen<{}, {}>", self.show(&t), self.show(&k)),
+            Ty::Frozen(t, _, None) => format!("Frozen<{}>", self.show_in(&t)),
+            Ty::Frozen(t, _, Some(k)) => {
+                format!("Frozen<{}, {}>", self.show_in(&t), self.show_in(&k))
+            }
             Ty::Param(d) => self.def_name(d).to_string(),
-            Ty::Result(o, _) => self.show(&o),
+            Ty::Result(o, _) => self.show_in(&o),
             Ty::Var(v) => match self.inf.kind(v) {
                 VarKind::IntLiteral => "Int".to_string(),
                 VarKind::FloatLiteral => "Float".to_string(),
@@ -141,10 +166,11 @@ impl Checker<'_> {
             Ty::Map(k, v) => Ty::Map(d(k), d(v)),
             Ty::Result(o, e) => Ty::Result(d(o), d(e)),
             Ty::Tuple(ts) => Ty::Tuple(all(ts)),
-            Ty::Anon(fs) => Ty::Anon(
+            Ty::Anon(fs, m) => Ty::Anon(
                 fs.iter()
                     .map(|(n, t)| (n.clone(), self.default_vars(t)))
                     .collect(),
+                m.clone(),
             ),
             Ty::Fn(ps, r, u) => Ty::Fn(all(ps), d(r), u.clone()),
             Ty::Adt(id, ts) => Ty::Adt(*id, all(ts)),

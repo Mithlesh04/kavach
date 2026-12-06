@@ -154,7 +154,9 @@ impl Resolver {
                     self.callee(callee);
                 }
                 generics.iter().for_each(|t| self.type_expr(t));
-                args.iter().for_each(|a| self.expr(&a.value));
+                if !self.field_name_args(callee, args) {
+                    args.iter().for_each(|a| self.expr(&a.value));
+                }
             }
             ExprKind::With { base, fields } => {
                 self.expr(base);

@@ -233,7 +233,7 @@ impl Checker<'_> {
                 }
                 _ => return self.not_a_record(p, &ty),
             },
-            Ty::Anon(fs) => fs
+            Ty::Anon(fs, _) => fs
                 .iter()
                 .map(|(n, t)| (n.clone(), t.clone(), false))
                 .collect(),

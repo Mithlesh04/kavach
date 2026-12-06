@@ -23,6 +23,15 @@ type RequestId = distinct String
 const unique = distinct.len()
 //             ^^^^^^^^ - keyword.other.kavach
 
+type PublicUser = User without password, token
+//                     ^^^^^^^ keyword.other.kavach
+
+type Login = User only email, password
+//                ^^^^ keyword.other.kavach
+
+const shown = asha.without(password)
+//                 ^^^^^^^ - keyword.other.kavach
+
 extern c "c" {
     union Number {
 //  ^^^^^ storage.type.kavach

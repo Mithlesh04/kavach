@@ -1,0 +1,16 @@
+// Rule: TypeScript's `Pick`, `Partial` and the others, when the program declares no type of that name, are compile errors whose help line shows the Kavach form.
+// Spec: 2.24
+// expect compile error
+
+type User {
+    id: Int
+    name: String
+}
+
+fn short(u: Pick<User, id>) -> Int {    // error: write `User only id`
+    u.id
+}
+
+fn main() {
+    print("never")
+}

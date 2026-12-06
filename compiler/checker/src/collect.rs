@@ -94,6 +94,7 @@ impl Checker<'_> {
 
     pub(crate) fn collect(&mut self, file: &File) {
         self.collect_numbers(file);
+        self.note_made_records(file);
         // Aliases first, so a signature below can use one (spec 2.14).
         for item in &file.items {
             if let ItemKind::Type(t) = &item.kind
@@ -275,7 +276,7 @@ impl Checker<'_> {
         }
         let shape = match &t.body {
             TypeBody::Record(r) => {
-                let fields = self.fields(&r.fields, &self_ty);
+                let fields = self.field_infos(&r.fields, &self_ty);
                 if r.distinct
                     && let Some(f) = fields.first()
                 {
@@ -300,7 +301,7 @@ impl Checker<'_> {
                             .get(&v.name.span.start)
                             .copied()
                             .unwrap_or(usize::MAX),
-                        fields: self.fields(&v.fields, &self_ty),
+                        fields: self.field_infos(&v.fields, &self_ty),
                         value: v.value.clone(),
                     })
                     .collect(),
@@ -312,7 +313,7 @@ impl Checker<'_> {
         self.types.insert(def, TypeInfo { generics, shape });
     }
 
-    fn fields(&mut self, fields: &[Field], self_ty: &Ty) -> Vec<FieldInfo> {
+    pub(crate) fn field_infos(&mut self, fields: &[Field], self_ty: &Ty) -> Vec<FieldInfo> {
         fields
             .iter()
             .map(|f| FieldInfo {

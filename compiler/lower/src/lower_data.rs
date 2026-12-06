@@ -180,7 +180,12 @@ impl<'a> Lowerer<'a> {
     }
     /// Default `d` of a field of type `def`, made as type `ty`: a default
     /// of generic type (`items: [Item<S>] = []`) takes `ty`'s arguments.
-    fn field_default(&mut self, def: DefId, d: &'a ast::Expr, ty: Type) -> Lowered<ir::Expr> {
+    pub(crate) fn field_default(
+        &mut self,
+        def: DefId,
+        d: &'a ast::Expr,
+        ty: Type,
+    ) -> Lowered<ir::Expr> {
         let params = self.type_generics(def);
         let args = self.shapes.args_of(ty).unwrap_or_default().to_vec();
         let mut subst = self.subst.clone();

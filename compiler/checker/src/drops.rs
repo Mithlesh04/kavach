@@ -46,7 +46,7 @@ impl Checker<'_> {
             Ty::List(t) | Ty::Optional(t) | Ty::Set(t) => self.holds(t, seen),
             Ty::Map(k, v) => self.holds(k, seen) || self.holds(v, seen),
             Ty::Tuple(ts) => ts.iter().any(|t| self.holds(t, seen)),
-            Ty::Anon(fields) => fields.iter().any(|(_, t)| self.holds(t, seen)),
+            Ty::Anon(fields, _) => fields.iter().any(|(_, t)| self.holds(t, seen)),
             _ => false,
         }
     }

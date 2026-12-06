@@ -58,6 +58,15 @@ impl Checker<'_> {
                     ),
                 )
             }
+            // A whole record doesn't fit a shape made from it (2.24).
+            (Ty::Anon(fs, made), Ty::Adt(d, _), _)
+                if made.0.as_ref().is_some_and(|m| m.record == Some(*d)) =>
+            {
+                (
+                    Code::TypeMismatch,
+                    self.whole_record(e, *d, fs, &want, &got),
+                )
+            }
             _ if self.only_limits_differ(&we, &ga) => (
                 Code::Capability,
                 format!(

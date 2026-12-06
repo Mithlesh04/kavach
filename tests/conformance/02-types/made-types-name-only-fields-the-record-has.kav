@@ -1,0 +1,15 @@
+// Rule: Each name after `without` or `only` must be a field of the record; the message lists its fields.
+// Spec: 2.24
+// expect compile error
+
+type User {
+    id: Int
+    name: String
+}
+
+type Short = User without phone    // error: `User` has no field `phone`; its fields are `id`, `name`
+
+fn main() {
+    const s: Short = (id: 1, name: "Asha")
+    print(s.id)
+}

@@ -198,6 +198,10 @@ impl Checker<'_> {
             }
             return t;
         }
+        // `u.without(password)`, `u.only(id)` (spec 2.24).
+        if let Some(t) = self.made_value(e, base, &recv, name, args) {
+            return t;
+        }
         // `s.contains(c)`: a `Char` is looked for as its text (spec 14.2).
         if let (Ty::Prim(Prim::String), "contains", [arg]) = (&recv, name.name.as_str(), args)
             && arg.name.is_none()
@@ -354,7 +358,7 @@ impl Checker<'_> {
                 return (*ret).clone();
             }
         }
-        if let Ty::Anon(fs) = &recv
+        if let Ty::Anon(fs, _) = &recv
             && let Some((_, fty)) = fs.iter().find(|(n, _)| *n == name.name)
             && let Ty::Fn(ps, ret, _) = self.inf.resolve(fty)
         {

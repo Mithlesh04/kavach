@@ -280,3 +280,24 @@ fn inline_unions() {
         ),
     ]);
 }
+
+/// Types made from other types (spec 2.24): every name up to the end, one
+/// name where a `,` ends the type, and all of them in parentheses.
+#[test]
+fn made_types() {
+    check_all(&[
+        (
+            "type P = User without password, token",
+            "(type P = (User without password token))",
+        ),
+        (
+            "fn f(u: User only id, n: Int) {}",
+            "(fn f (u:(User only id) n:Int) {})",
+        ),
+        (
+            "fn f(u: (User without a, b)) {}",
+            "(fn f (u:(User without a b)) {})",
+        ),
+        ("const without = only", "(const without only)"),
+    ]);
+}

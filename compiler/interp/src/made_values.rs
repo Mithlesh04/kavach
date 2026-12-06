@@ -1,0 +1,163 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! Values of types made from other types (spec 2.24): `u.without(a)` and
+//! `u.only(a)` keep some of a record's fields, and a literal of such a
+//! type gets the default values of the fields it leaves out.
+
+use crate::interp::Interp;
+use crate::value::{Eval, Field, Flow, Value};
+use kavach_ast::*;
+use kavach_checker::{Made, Ty};
+use kavach_runtime_core::json::{Tree, expected, path_field};
+use std::rc::Rc;
+
+impl<'a> Interp<'a> {
+    /// `x.freeze(key: k)` and `f.unfreeze(key: k)` (`frozen.rs`), or
+    /// `u.without(a)` and `u.only(a)`, when `e` is one of them.
+    pub(crate) fn sealed_or_made(
+        &mut self,
+        e: &'a Expr,
+        callee: &'a Expr,
+        args: &'a [Arg],
+    ) -> Option<Eval<'a>> {
+        if let Some(sealed) = self.sealed_call(e, callee, args) {
+            return Some(sealed);
+        }
+        if !self.c.made.calls.contains(&(e.span.start, e.span.end)) {
+            return None;
+        }
+        let ExprKind::Field { base, .. } = &callee.kind else {
+            return None;
+        };
+        Some(self.made_call(base, e.span))
+    }
+
+    /// `u.without(a)` or `u.only(a)`: a new anonymous record of the fields
+    /// the call's type keeps, each a copy, `secret` ones still secret.
+    fn made_call(&mut self, base: &'a Expr, span: Span) -> Eval<'a> {
+        let value = self.eval(base)?;
+        let Some(Ty::Anon(kept, _)) = self.c.expr_types.get(&(span.start, span.end)) else {
+            return Err(self.panic("this record's type isn't known here".to_string(), span));
+        };
+        let fields = match value {
+            Value::Record { fields, .. } => fields,
+            other => {
+                let message = format!("{} is not a record", other.display());
+                return Err(self.panic(message, span));
+            }
+        };
+        let mut out: Vec<Field<'a>> = (fields.into_iter())
+            .filter(|f| kept.iter().any(|(n, _)| **n == *f.name))
+            .collect();
+        out.sort_by(|a, b| a.name.cmp(&b.name));
+        Ok(Value::Record {
+            def: usize::MAX,
+            name: Rc::from(""),
+            fields: out,
+            args: None,
+            life: None,
+        })
+    }
+
+    /// The fields of an anonymous record literal at `span`, when its type
+    /// was made from a record: each kept `secret` field marked so, and each
+    /// field left out given its default value (spec 2.24).
+    pub(crate) fn made_literal(
+        &mut self,
+        fields: &mut Vec<Field<'a>>,
+        span: Span,
+    ) -> Result<(), Flow<'a>> {
+        let Some(Ty::Anon(all, made)) = self.c.expr_types.get(&(span.start, span.end)) else {
+            return Ok(());
+        };
+        if made.0.is_none() {
+            return Ok(());
+        }
+        let made = made.clone();
+        for f in fields.iter_mut() {
+            f.secret = made.is_secret(&f.name);
+        }
+        for (name, _) in all {
+            if !fields.iter().any(|f| *f.name == **name) {
+                self.made_default(fields, &made, name)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Adds field `name` with its default value from the record `made`
+    /// was made from, when it has one.
+    fn made_default(
+        &mut self,
+        fields: &mut Vec<Field<'a>>,
+        made: &Made,
+        name: &str,
+    ) -> Result<(), Flow<'a>> {
+        let record = made.0.as_ref().and_then(|m| m.record);
+        let decl = record.and_then(|d| self.records.get(&d).copied());
+        let declared: &'a [kavach_ast::Field] = match decl.map(|d| &d.body) {
+            Some(TypeBody::Record(r)) => &r.fields,
+            _ => &[],
+        };
+        let found = declared.iter().find(|f| f.name.name == name);
+        if let Some(default) = found.and_then(|f| f.default.as_ref()) {
+            let value = self.eval(default)?;
+            fields.push(Field {
+                name: Rc::from(name),
+                value,
+                secret: made.is_secret(name),
+            });
+        }
+        Ok(())
+    }
+
+    /// A JSON object read as `fs`, the fields of a type made from a record
+    /// (spec 2.24): a field the type doesn't have is refused (decision
+    /// 0096), so a field left out can't be smuggled in.
+    pub(crate) fn decode_anon(
+        &mut self,
+        given: &[(String, Tree)],
+        fs: &[(String, Ty)],
+        made: &Made,
+        path: &str,
+    ) -> Eval<'a> {
+        if !crate::json_decode::ignoring_unknown() {
+            for (k, _) in given {
+                if !fs.iter().any(|(n, _)| n == k) {
+                    self.problem(&path_field(path, k), expected::NO_FIELD)?;
+                }
+            }
+        }
+        let mut fields = Vec::new();
+        for (name, ty) in fs {
+            let at = path_field(path, name);
+            let value = match given.iter().find(|(k, _)| k == name) {
+                Some((_, t)) => self.decode(t, ty, &at)?,
+                None if made.has_default(name) => {
+                    let mut one = Vec::new();
+                    self.made_default(&mut one, made, name)?;
+                    match one.pop() {
+                        Some(f) => f.value,
+                        None => Value::None,
+                    }
+                }
+                None if matches!(ty, Ty::Optional(_)) => Value::None,
+                None => self.problem(path, &expected::field(name))?,
+            };
+            fields.push(Field {
+                name: Rc::from(name.as_str()),
+                value,
+                secret: made.is_secret(name),
+            });
+        }
+        Ok(Value::Record {
+            def: usize::MAX,
+            name: Rc::from(""),
+            fields,
+            args: None,
+            life: None,
+        })
+    }
+}

@@ -1,0 +1,17 @@
+// Rule: TypeScript's `Omit<User, "password">` is not a Kavach type; the help line shows the Kavach form.
+// Spec: 2.24
+// expect compile error
+
+type User {
+    id: Int
+    name: String
+    password: String
+}
+
+fn public(u: Omit<User, "password">) -> Int {    // error: write `User without password`
+    u.id
+}
+
+fn main() {
+    print("never")
+}

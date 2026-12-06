@@ -1,0 +1,13 @@
+// Rule: `u.without(…)` takes the names of fields the value has, checked as the type forms are.
+// Spec: 2.24
+// expect compile error
+
+type User {
+    id: Int
+    name: String
+}
+
+fn main() {
+    const u = User(id: 1, name: "Asha")
+    print(u.without(phone))    // error: `User` has no field `phone`
+}

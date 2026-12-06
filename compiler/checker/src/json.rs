@@ -91,6 +91,8 @@ impl Checker<'_> {
             t if t.is_unknown() => Some(UNKNOWN_JSON.to_string()),
             Ty::List(x) | Ty::Set(x) | Ty::Optional(x) => self.decodable_in(x, seen),
             Ty::Tuple(ts) => ts.iter().find_map(|t| self.decodable_in(t, seen)),
+            // An anonymous record, such as `User without password` (2.24).
+            Ty::Anon(fs, _) => fs.iter().find_map(|(_, t)| self.decodable_in(t, seen)),
             // An inline union whose members' JSON looks alike (spec 2.6).
             Ty::Union(ms) => {
                 (ms.iter().find_map(|t| self.decodable_in(t, seen))).or_else(|| self.json_alike(ms))
@@ -162,7 +164,7 @@ impl Checker<'_> {
             t if t.is_unknown() => Some(UNKNOWN_JSON.to_string()),
             Ty::List(x) | Ty::Optional(x) => self.schema_in(x, seen),
             Ty::Map(k, v) if self.inf.resolve(k) == STRING => self.schema_in(v, seen),
-            Ty::Anon(fs) => fs.iter().find_map(|(_, x)| self.schema_in(x, seen)),
+            Ty::Anon(fs, _) => fs.iter().find_map(|(_, x)| self.schema_in(x, seen)),
             Ty::Adt(def, _) if seen.contains(def) || self.is_json(&t) => None,
             Ty::Adt(def, _) => {
                 seen.push(*def);

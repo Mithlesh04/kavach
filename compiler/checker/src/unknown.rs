@@ -282,7 +282,7 @@ impl Checker<'_> {
                 Ty::List(x) | Ty::Set(x) | Ty::Optional(x) | Ty::Range(x) => any(x),
                 Ty::Map(a, b) | Ty::Result(a, b) => any(a) || any(b),
                 Ty::Tuple(ts) | Ty::Adt(_, ts) | Ty::Builtin(_, ts) => ts.iter().any(any),
-                Ty::Anon(fs) => fs.iter().any(|(_, t)| any(t)),
+                Ty::Anon(fs, _) => fs.iter().any(|(_, t)| any(t)),
                 Ty::Fn(ps, r, _) => ps.iter().any(any) || any(r),
                 Ty::Sized(t, ..) | Ty::Frozen(t, ..) => any(t),
                 _ => false,
@@ -304,7 +304,7 @@ fn vars_in(t: &Ty, out: &mut Vec<u32>) {
         Ty::Tuple(ts) | Ty::Union(ts) | Ty::Adt(_, ts) | Ty::Builtin(_, ts) => {
             ts.iter().for_each(|t| vars_in(t, out));
         }
-        Ty::Anon(fs) => fs.iter().for_each(|(_, t)| vars_in(t, out)),
+        Ty::Anon(fs, _) => fs.iter().for_each(|(_, t)| vars_in(t, out)),
         Ty::Fn(ps, r, _) => {
             ps.iter().for_each(|t| vars_in(t, out));
             vars_in(r, out);

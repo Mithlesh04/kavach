@@ -28,7 +28,8 @@ impl Parser<'_> {
         }
     }
 
-    /// One member of an inline union: a type, or `none`.
+    /// One member of an inline union: a type, or `none`. `without` and
+    /// `only` take the one type right before them (spec 2.24).
     fn union_member(&mut self) -> TypeExpr {
         if self.at_kw(Keyword::None) {
             let span = self.span();
@@ -38,7 +39,9 @@ impl Parser<'_> {
                 span,
             };
         }
-        self.type_one()
+        let start = self.span();
+        let ty = self.type_one();
+        self.made_type(ty, start)
     }
 
     /// One type, with no `|` after it.
@@ -48,19 +51,19 @@ impl Parser<'_> {
             // `{String: Int}`, a dict (spec 2.2, decision 0130).
             TokenKind::LBrace => {
                 self.bump();
-                let key = Box::new(self.type_expr());
+                let key = Box::new(self.type_in(false));
                 self.expect(
                     &TokenKind::Colon,
                     "`:` between the key's and the value's types",
                 );
-                let value = Box::new(self.type_expr());
+                let value = Box::new(self.type_in(false));
                 self.expect(&TokenKind::RBrace, "`}`");
                 self.with_nums(TypeKind::Map(key, value), start)
             }
             TokenKind::LBracket => {
                 let open = self.span();
                 self.bump();
-                let item = Box::new(self.type_expr());
+                let item = Box::new(self.type_in(false));
                 let kind = if self.eat(&TokenKind::Colon) {
                     self.error(
                         open,
@@ -100,7 +103,7 @@ impl Parser<'_> {
                 while !self.at(&TokenKind::RParen) && !self.at(&TokenKind::Eof) {
                     let name = self.ident("a field name");
                     self.expect(&TokenKind::Colon, "`:` and the field's type");
-                    fields.push((name, self.type_expr()));
+                    fields.push((name, self.type_in(true)));
                     if !self.eat(&TokenKind::Comma) {
                         break;
                     }
@@ -110,9 +113,11 @@ impl Parser<'_> {
             }
             // `(fn() -> Int)?`: one type in parentheses is that type, so
             // an optional function type can be written (spec 2.7).
+            // `(User without email, password)`: a form first takes every
+            // name up to the `)` (spec 2.24).
             TokenKind::LParen => {
                 let ends_in_comma = self.list_ends_in_comma();
-                let mut types = self.type_list();
+                let mut types = self.type_list(true);
                 match (types.len(), ends_in_comma) {
                     (1, false) => types.remove(0).kind,
                     _ => TypeKind::Tuple(types),
@@ -121,7 +126,7 @@ impl Parser<'_> {
             TokenKind::Keyword(Keyword::Fn) => {
                 self.bump();
                 let params = if self.at(&TokenKind::LParen) {
-                    self.type_list()
+                    self.type_list(false)
                 } else {
                     self.error_here(Code::Syntax, "expected `(` and parameter types after `fn`");
                     Vec::new()
@@ -140,15 +145,19 @@ impl Parser<'_> {
                     uses,
                 }
             }
-            TokenKind::Ident => {
-                let path = self.path("a type name");
-                let args = if self.at(&TokenKind::Lt) {
-                    self.type_args()
-                } else {
-                    Vec::new()
-                };
-                TypeKind::Named { path, args }
-            }
+            // `Omit<User, "password">` (spec 2.24).
+            TokenKind::Ident => match self.typescript_type() {
+                Some(kind) => kind,
+                None => {
+                    let path = self.path("a type name");
+                    let args = if self.at(&TokenKind::Lt) {
+                        self.type_args()
+                    } else {
+                        Vec::new()
+                    };
+                    TypeKind::Named { path, args }
+                }
+            },
             _ => {
                 self.error_here(Code::Syntax, "expected a type");
                 if !self.at_end_of_line() {
@@ -208,12 +217,13 @@ impl Parser<'_> {
         false
     }
 
-    /// `(A, B)`
-    fn type_list(&mut self) -> Vec<TypeExpr> {
+    /// `(A, B)`. With `group`, the first may be a form that names
+    /// several fields, as in `(User without a, b)` (spec 2.24).
+    fn type_list(&mut self, group: bool) -> Vec<TypeExpr> {
         self.bump();
         let mut types = Vec::new();
         while !self.at(&TokenKind::RParen) && !self.at(&TokenKind::Eof) {
-            types.push(self.type_expr());
+            types.push(self.type_in(!(group && types.is_empty())));
             if !self.eat(&TokenKind::Comma) {
                 break;
             }
@@ -226,10 +236,12 @@ impl Parser<'_> {
     /// len: 3>` (spec 2.9).
     pub(crate) fn type_args(&mut self) -> Vec<TypeExpr> {
         self.bump();
+        let old = std::mem::replace(&mut self.comma_ends_type, true);
         let mut args = vec![self.type_arg()];
         while self.eat(&TokenKind::Comma) {
             args.push(self.type_arg());
         }
+        self.comma_ends_type = old;
         self.close_angle();
         args
     }

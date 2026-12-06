@@ -140,7 +140,7 @@ impl Checker<'_> {
             | Ty::Map(..)
             | Ty::Set(_)
             | Ty::Tuple(_)
-            | Ty::Anon(_)
+            | Ty::Anon(..)
             | Ty::Sized(..)
             | Ty::Prim(Prim::Bytes) => frozen(t),
             Ty::Adt(def, _) => match self.types.get(&def).map(|i| &i.shape) {

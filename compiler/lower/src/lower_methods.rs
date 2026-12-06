@@ -40,6 +40,9 @@ impl<'a> Lowerer<'a> {
         if let Some(on) = self.map_on_device(base, name, args, ty, line, call) {
             return on;
         }
+        if self.c.made.calls.contains(&(span.start, span.end)) {
+            return self.made_call(base, ty, line, span);
+        }
         if self.c.sealed_calls.contains(&(span.start, span.end)) {
             return self.sealed_call(name.name == "freeze", base, args, ty, line);
         }

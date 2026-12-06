@@ -36,6 +36,11 @@ thread_local! {
     static IGNORE: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
 }
 
+/// Whether decoding skips fields its type doesn't have (decision 0096).
+pub(crate) fn ignoring_unknown() -> bool {
+    IGNORE.with(std::cell::Cell::get)
+}
+
 /// How many problems are noted so far, to try an inline union's member
 /// and take its problems back (`members.rs`).
 pub(crate) fn problems_noted() -> Option<usize> {
@@ -338,6 +343,8 @@ impl<'a> Interp<'a> {
             (Ty::Adt(def, _), _) if crate::json::is_json(*def) => Ok(self.json_value(t.clone())),
             (Ty::Adt(def, args), _) => self.decode_type(t, *def, args, path),
             (Ty::Union(members), _) => self.decode_member(t, members, path),
+            // `User without password` (spec 2.24): an anonymous record.
+            (Ty::Anon(fs, made), Tree::Object(given)) => self.decode_anon(given, fs, made, path),
             _ => wrong(expected::OBJECT),
         }
     }

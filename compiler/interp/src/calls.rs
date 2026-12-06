@@ -99,8 +99,8 @@ impl<'a> Interp<'a> {
         if let Some(&key) = self.c.provided.get(&(e.span.start, e.span.end)) {
             return Some(Ok(self.provided_value(key)));
         }
-        if let Some(sealed) = self.sealed_call(e, callee, args) {
-            return Some(sealed);
+        if let Some(value) = self.sealed_or_made(e, callee, args) {
+            return Some(value);
         }
         // A sum per key in one pass (14.2); a chain as one loop (6.1).
         self.grouped_sum(e).or_else(|| self.joined_chain(e))

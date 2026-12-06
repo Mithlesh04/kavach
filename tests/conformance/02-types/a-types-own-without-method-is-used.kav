@@ -1,0 +1,16 @@
+// Rule: A method the type declares itself named `without` is used instead of the built-in one.
+// Spec: 2.24
+// expect output: 5
+
+type Bag {
+    count: Int
+
+    fn without(self, n: Int) -> Int {
+        self.count - n
+    }
+}
+
+fn main() {
+    const b = Bag(count: 8)
+    print(b.without(3))
+}

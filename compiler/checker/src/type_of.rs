@@ -124,7 +124,7 @@ impl Checker<'_> {
             Ty::Map(..) => "Dict",
             Ty::Set(_) => "Set",
             Ty::Tuple(_) => "Tuple",
-            Ty::Anon(_) => "Record",
+            Ty::Anon(..) => "Record",
             Ty::Optional(_) => "Optional",
             Ty::Fn(..) => "Function",
             Ty::Union(_) => "Union",

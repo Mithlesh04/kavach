@@ -1,0 +1,16 @@
+// Rule: A field named twice after `without` or `only` is a compile error.
+// Spec: 2.24
+// expect compile error
+
+type User {
+    id: Int
+    name: String
+    email: String
+}
+
+type Short = User only id, id    // error: the field `id` is written twice
+
+fn main() {
+    const s: Short = (id: 1)
+    print(s.id)
+}

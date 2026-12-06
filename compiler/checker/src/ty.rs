@@ -148,8 +148,9 @@ pub enum Ty {
     Optional(Box<Ty>),
     Tuple(Vec<Ty>),
     /// `(lo: Int, hi: Int)`: an anonymous record (spec 2.14). Fields are
-    /// kept sorted by name, so equal shapes are equal types.
-    Anon(Vec<(String, Ty)>),
+    /// kept sorted by name, so equal shapes are equal types. A type made
+    /// from a record (2.24) also carries `Made`, which equality ignores.
+    Anon(Vec<(String, Ty)>, Made),
     Range(Box<Ty>),
     /// Parameters, result (a `Result` for one that can fail), and the
     /// most its functions may use (`uses`, spec 3.4): `None` sets no limit.
@@ -184,6 +185,47 @@ pub enum Ty {
     /// one order in a program, the first written (`inline_unions.rs`),
     /// so equal unions are equal here.
     Union(Vec<Ty>),
+}
+
+/// What a type made from a record (`User without password`, spec 2.24)
+/// keeps besides its fields' types. Empty for an anonymous record written
+/// out. Types are equal whatever their `Made`: the shape is the type.
+#[derive(Clone, Debug, Default)]
+pub struct Made(pub Option<std::sync::Arc<MadeFrom>>);
+
+#[derive(Clone, Debug)]
+pub struct MadeFrom {
+    /// The type as written, for messages: `User only id, name`.
+    pub written: String,
+    /// The declared record it was made from, whose default values fill
+    /// the kept fields left out of a literal.
+    pub record: Option<DefId>,
+    /// The kept fields that have a default value in `record`.
+    pub defaults: Vec<String>,
+    /// The kept fields marked `secret` (2.11).
+    pub secret: Vec<String>,
+}
+
+impl PartialEq for Made {
+    fn eq(&self, _: &Made) -> bool {
+        true
+    }
+}
+
+impl Made {
+    /// Whether field `name` is secret.
+    pub fn is_secret(&self, name: &str) -> bool {
+        self.0
+            .as_ref()
+            .is_some_and(|m| m.secret.iter().any(|s| s == name))
+    }
+
+    /// Whether field `name` may be left out of a literal.
+    pub fn has_default(&self, name: &str) -> bool {
+        self.0
+            .as_ref()
+            .is_some_and(|m| m.defaults.iter().any(|s| s == name))
+    }
 }
 
 /// What a collection's number says (spec 2.2).

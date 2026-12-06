@@ -1,0 +1,10 @@
+// Rule: `without` and `only` work on anonymous record values too.
+// Spec: 2.24
+// expect output: (w: 2)
+// expect output: (h: 3)
+
+fn main() {
+    const r = (w: 2, h: 3)
+    print(r.without(h))
+    print(r.only(h))
+}

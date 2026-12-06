@@ -246,7 +246,10 @@ fn plain(ty: &Ty) -> Ty {
         Ty::Result(o, e) => Ty::Result(b(o), b(e)),
         Ty::Tuple(ts) => Ty::Tuple(all(ts)),
         Ty::Union(ts) => Ty::Union(all(ts)),
-        Ty::Anon(fs) => Ty::Anon(fs.iter().map(|(n, t)| (n.clone(), plain(t))).collect()),
+        Ty::Anon(fs, m) => Ty::Anon(
+            fs.iter().map(|(n, t)| (n.clone(), plain(t))).collect(),
+            m.clone(),
+        ),
         Ty::Fn(ps, r, u) => Ty::Fn(all(ps), b(r), u.clone()),
         Ty::Adt(d, ts) => Ty::Adt(*d, all(ts)),
         Ty::Builtin(n, ts) => Ty::Builtin(n, all(ts)),

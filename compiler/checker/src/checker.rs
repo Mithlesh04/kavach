@@ -53,6 +53,8 @@ pub(crate) struct Checker<'a> {
     /// `type Handler = (on: fn(Int) -> Int)`: the anonymous type each
     /// alias stands for (spec 2.14).
     pub(crate) aliases: HashMap<DefId, Ty>,
+    /// Types made from other types (spec 2.24, `made_types.rs`).
+    pub(crate) made: crate::made_types::MadeTypes,
     /// Inline unions and `is` (`inline_unions.rs`).
     pub(crate) unions: crate::inline_unions::Unions,
     /// Records with an invariant: `try T(...)` may fail (spec 7.3).
@@ -318,6 +320,7 @@ impl<'a> Checker<'a> {
             in_unsafe: 0,
             types: HashMap::new(),
             aliases: HashMap::new(),
+            made: Default::default(),
             unions: Default::default(),
             costly_invariants: Default::default(),
             invariant_records: Default::default(),

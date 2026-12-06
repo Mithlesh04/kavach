@@ -265,10 +265,14 @@ impl<'a> Lowerer<'a> {
                 };
                 let (mut exprs, mut written, mut acts) = (Vec::new(), Vec::new(), Vec::new());
                 for f in &fields {
-                    let at = fs
-                        .iter()
-                        .position(|(n, _)| n.name == f.name)
-                        .ok_or_else(|| self.unsupported("this record here", e.span))?;
+                    // A field left out takes its default (spec 2.24).
+                    let Some(at) = fs.iter().position(|(n, _)| n.name == f.name) else {
+                        let v = self.made_default(e, &f.name)?;
+                        written.push(None);
+                        acts.push(crate::lower_order::may_act(&v));
+                        exprs.push(self.coerce(v, f.ty)?);
+                        continue;
+                    };
                     let v = self.expr(&fs[at].1)?;
                     written.push(Some(at));
                     acts.push(crate::lower_order::may_act(&v));

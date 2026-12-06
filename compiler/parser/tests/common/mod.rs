@@ -103,6 +103,12 @@ pub fn ty(t: &TypeExpr) -> String {
         TypeKind::WithNums(base, nums) => format!("{}<{}>", ty(base), list(nums, ty)),
         TypeKind::Union(ms) => format!("(union {})", list(ms, ty)),
         TypeKind::None => "none".to_string(),
+        TypeKind::Made { base, only, names } => format!(
+            "({} {} {})",
+            ty(base),
+            if *only { "only" } else { "without" },
+            list(names, |n| n.name.clone())
+        ),
         TypeKind::Error => "ERR".to_string(),
     }
 }

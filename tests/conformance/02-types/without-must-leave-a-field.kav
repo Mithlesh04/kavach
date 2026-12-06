@@ -1,0 +1,14 @@
+// Rule: A `without` that leaves no field is a compile error.
+// Spec: 2.24
+// expect compile error
+
+type Point {
+    x: Int
+    y: Int
+}
+
+type Nothing = Point without x, y    // error: leaves no field
+
+fn main() {
+    print("never")
+}

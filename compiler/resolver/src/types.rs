@@ -10,8 +10,42 @@ use crate::resolver::Resolver;
 use kavach_ast::*;
 
 impl Resolver {
+    /// `u.without(password)` and `u.only(id, name)` (spec 2.24): the
+    /// arguments are field names, so a name that isn't a value here is no
+    /// error. A type's own `without` method may take values, so a name
+    /// that is one is still linked. `false` for other calls.
+    pub(crate) fn field_name_args(&mut self, callee: &Expr, args: &[Arg]) -> bool {
+        let ExprKind::Field { name, .. } = &callee.kind else {
+            return false;
+        };
+        let names =
+            (args.iter()).all(|a| a.name.is_none() && matches!(a.value.kind, ExprKind::Name(_)));
+        if !matches!(name.name.as_str(), "without" | "only") || args.is_empty() || !names {
+            return false;
+        }
+        for a in args {
+            if let ExprKind::Name(id) = &a.value.kind
+                && self.lookup(&id.name).is_some()
+            {
+                self.use_value(id);
+            }
+        }
+        true
+    }
+
     pub(crate) fn type_expr(&mut self, t: &TypeExpr) {
         match &t.kind {
+            // `Omit<User, password>`, when the program has no `Omit`.
+            TypeKind::Named { path, args }
+                if path.segments.len() == 1 && self.lookup(&path.segments[0].name).is_none() =>
+            {
+                if let Some(message) = typescript_type(&path.segments[0].name, args) {
+                    self.error(t.span, Code::NotKavach, message);
+                    return;
+                }
+                self.use_type(&path.segments[0]);
+                args.iter().for_each(|a| self.type_expr(a));
+            }
             TypeKind::Named { path, args } => {
                 // `orders.Order`: a type in another module (spec 10.2).
                 let module = match path.segments.as_slice() {
@@ -52,6 +86,8 @@ impl Resolver {
                 args.iter().for_each(|a| self.type_expr(a));
             }
             TypeKind::List(inner) | TypeKind::Optional(inner) => self.type_expr(inner),
+            // The names after `without` and `only` are fields (spec 2.24).
+            TypeKind::Made { base, .. } => self.type_expr(base),
             TypeKind::Map(k, v) => {
                 self.type_expr(k);
                 self.type_expr(v);
@@ -82,5 +118,44 @@ impl Resolver {
             }
             TypeKind::Error | TypeKind::None => {}
         }
+    }
+}
+
+/// The message for TypeScript's utility type `name` written with `args`,
+/// which Kavach writes with words (spec 2.24); `None` for other names.
+fn typescript_type(name: &str, args: &[TypeExpr]) -> Option<String> {
+    let shown: Vec<String> = args.iter().map(show).collect();
+    let (base, rest) = shown.split_first()?;
+    let rest = rest.join(", ");
+    let kavach = match name {
+        "Omit" | "Exclude" => format!("{base} without {rest}"),
+        "Pick" | "Extract" => format!("{base} only {rest}"),
+        "Partial" => format!("partial {base}"),
+        _ => return None,
+    };
+    Some(format!(
+        "`{name}` is TypeScript's, not a Kavach type (spec 2.24)
+help: write `{kavach}`"
+    ))
+}
+
+/// A written type, plainly, for the help line above.
+fn show(t: &TypeExpr) -> String {
+    match &t.kind {
+        TypeKind::Named { path, args } => {
+            let name: Vec<&str> = path.segments.iter().map(|s| s.name.as_str()).collect();
+            match args.is_empty() {
+                true => name.join("."),
+                false => {
+                    let args: Vec<String> = args.iter().map(show).collect();
+                    format!("{}<{}>", name.join("."), args.join(", "))
+                }
+            }
+        }
+        // `Exclude<Item, A | B>` names two members.
+        TypeKind::Union(ms) => ms.iter().map(show).collect::<Vec<_>>().join(", "),
+        TypeKind::List(x) => format!("[{}]", show(x)),
+        TypeKind::Optional(x) => format!("{}?", show(x)),
+        _ => "…".to_string(),
     }
 }

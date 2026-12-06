@@ -53,6 +53,7 @@ mod json_texts;
 mod left_out;
 mod literal_checks;
 mod literal_values;
+mod made_values;
 mod map;
 mod members;
 mod module_consts;

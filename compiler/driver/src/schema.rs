@@ -128,7 +128,10 @@ impl<'c> Schemas<'c> {
             Ty::Map(k, v) => Ty::Map(one(k), one(v)),
             Ty::Tuple(xs) => Ty::Tuple(xs.iter().map(|x| self.apply(x)).collect()),
             Ty::Adt(d, xs) => Ty::Adt(*d, xs.iter().map(|x| self.apply(x)).collect()),
-            Ty::Anon(fs) => Ty::Anon(fs.iter().map(|(n, x)| (n.clone(), self.apply(x))).collect()),
+            Ty::Anon(fs, m) => Ty::Anon(
+                fs.iter().map(|(n, x)| (n.clone(), self.apply(x))).collect(),
+                m.clone(),
+            ),
             other => other.clone(),
         }
     }
@@ -232,7 +235,7 @@ impl<'c> Schemas<'c> {
             Ty::Adt(def, args) => self.instance_schema(*def, args)?,
             // An anonymous record (spec 2.14): an object with its fields,
             // in the order of their names.
-            Ty::Anon(fs) => {
+            Ty::Anon(fs, _) => {
                 let mut properties = Vec::new();
                 let mut required = Vec::new();
                 for (name, ty) in fs {

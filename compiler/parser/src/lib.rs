@@ -14,6 +14,7 @@ mod index;
 mod items;
 mod literals;
 mod loaded;
+mod made_types;
 mod maps;
 mod optional_calls;
 mod parser;

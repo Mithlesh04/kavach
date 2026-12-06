@@ -1,0 +1,15 @@
+// Rule: The JSON schema of a made type lists only the kept fields.
+// Spec: 2.24, 2.12
+// expect output: {"type":"object","properties":{"id":{"type":"integer"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false}
+
+use std.json
+
+type User {
+    id: Int
+    name: String
+    password: String
+}
+
+fn main() {
+    print(json.schema<User without password>())
+}

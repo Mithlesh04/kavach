@@ -189,7 +189,7 @@ impl Checker<'_> {
             // A function that can't fail, given where one that can is.
             (t, Ty::Result(ok, _)) => self.limits_fit(t, ok, way),
             (Ty::Tuple(xs), Ty::Tuple(ys)) => all(xs, ys, way),
-            (Ty::Anon(xs), Ty::Anon(ys)) => xs
+            (Ty::Anon(xs, _), Ty::Anon(ys, _)) => xs
                 .iter()
                 .zip(ys)
                 .all(|((_, x), (_, y))| self.limits_fit(x, y, way)),
@@ -210,7 +210,7 @@ impl Checker<'_> {
                 Ty::List(x) | Ty::Set(x) | Ty::Optional(x) | Ty::Range(x) => any(x),
                 Ty::Map(a, b) | Ty::Result(a, b) => any(a) || any(b),
                 Ty::Tuple(ts) | Ty::Adt(_, ts) | Ty::Builtin(_, ts) => ts.iter().any(any),
-                Ty::Anon(fs) => fs.iter().any(|(_, t)| any(t)),
+                Ty::Anon(fs, _) => fs.iter().any(|(_, t)| any(t)),
                 Ty::Sized(t, ..) | Ty::Frozen(t, ..) => any(t),
                 _ => false,
             }

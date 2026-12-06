@@ -248,7 +248,7 @@ fn unknown(ty: &Ty) -> bool {
         Ty::List(t) | Ty::Set(t) | Ty::Optional(t) | Ty::Range(t) => unknown(t),
         Ty::Map(a, b) | Ty::Result(a, b) => unknown(a) || unknown(b),
         Ty::Tuple(ts) | Ty::Adt(_, ts) | Ty::Builtin(_, ts) => ts.iter().any(unknown),
-        Ty::Anon(fs) => fs.iter().any(|(_, t)| unknown(t)),
+        Ty::Anon(fs, _) => fs.iter().any(|(_, t)| unknown(t)),
         Ty::Fn(ps, r, _) => ps.iter().any(unknown) || unknown(r),
         _ => false,
     }

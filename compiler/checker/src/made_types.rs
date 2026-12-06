@@ -1,0 +1,265 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! Types made from other types (spec 2.24): `User without password` and
+//! `User only id, name` are anonymous records (2.14) of the fields kept,
+//! which keep their default values and `secret`. The values,
+//! `u.without(password)` and `u.only(id)`, are in `made_values.rs`.
+
+use crate::checker::{Checker, Shape};
+use crate::decl_info::FieldInfo;
+use crate::ty::{Made, MadeFrom, Ty};
+use kavach_ast::*;
+use kavach_resolver::DefId;
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+
+/// What the checker keeps for these types while it works.
+#[derive(Default)]
+pub(crate) struct MadeTypes {
+    /// Each record's type parameters and fields as written, so a form
+    /// written before its record is collected can be worked out.
+    records: HashMap<DefId, (Vec<DefId>, Vec<Field>)>,
+    /// The unions, which these forms don't take yet.
+    unions: HashSet<DefId>,
+    /// Records being worked out, so one made from itself stops.
+    busy: Vec<DefId>,
+    pub(crate) facts: MadeFacts,
+}
+
+/// What running code needs (spec 2.24).
+#[derive(Clone, Debug, Default)]
+pub struct MadeFacts {
+    /// The type of each `without` or `only` type written, by its span.
+    pub types: HashMap<(u32, u32), Ty>,
+    /// Each `u.without(…)` and `u.only(…)` of the built-in methods, by
+    /// the call's span.
+    pub calls: HashSet<(u32, u32)>,
+}
+
+impl Checker<'_> {
+    /// Notes every record's fields as written, before any type is worked
+    /// out: a form may name a record declared later (spec 2.24).
+    pub(crate) fn note_made_records(&mut self, file: &File) {
+        for item in &file.items {
+            let ItemKind::Type(t) = &item.kind else {
+                continue;
+            };
+            let Some(&def) = self.decl.get(&t.name.span.start) else {
+                continue;
+            };
+            match &t.body {
+                TypeBody::Record(r) => {
+                    let generics = (t.generics.iter())
+                        .filter_map(|g| self.decl.get(&g.name.span.start).copied())
+                        .collect();
+                    self.made.records.insert(def, (generics, r.fields.clone()));
+                }
+                TypeBody::Union(_) => {
+                    self.made.unions.insert(def);
+                }
+                TypeBody::Alias(_) => {}
+            }
+        }
+    }
+
+    /// `base without a, b` or `base only a, b` (spec 2.24).
+    pub(crate) fn made_type(
+        &mut self,
+        t: &TypeExpr,
+        base: &TypeExpr,
+        only: bool,
+        names: &[Ident],
+        self_ty: Option<&Ty>,
+    ) -> Ty {
+        let lowered = self.lower(base, self_ty);
+        let ty = self.made_from(&lowered, base.span, t.span, only, names);
+        self.made
+            .facts
+            .types
+            .insert((t.span.start, t.span.end), ty.clone());
+        ty
+    }
+
+    /// `ty` with the fields `names` left out, or with only those: an
+    /// anonymous record marked with what it was made from. `at` is where
+    /// `ty` is written, and `whole` the whole form.
+    pub(crate) fn made_from(
+        &mut self,
+        ty: &Ty,
+        at: Span,
+        whole: Span,
+        only: bool,
+        names: &[Ident],
+    ) -> Ty {
+        let Some((fields, from)) = self.fields_to_make_from(ty, at, only, names) else {
+            return Ty::Error;
+        };
+        let word = if only { "only" } else { "without" };
+        let mut seen: Vec<&str> = Vec::new();
+        for n in names {
+            if seen.contains(&n.name.as_str()) {
+                let message = format!("the field `{}` is written twice", n.name);
+                self.error(n.span, Code::Duplicate, message);
+                return Ty::Error;
+            }
+            seen.push(&n.name);
+            if !fields.iter().any(|f| f.name == n.name) {
+                let shown = self.show(ty);
+                let list: Vec<String> = fields.iter().map(|f| format!("`{}`", f.name)).collect();
+                let message = format!(
+                    "`{shown}` has no field `{}`; its fields are {}",
+                    n.name,
+                    list.join(", ")
+                );
+                self.error(n.span, Code::NoField, message);
+                return Ty::Error;
+            }
+        }
+        let kept: Vec<&FieldInfo> = (fields.iter())
+            .filter(|f| seen.contains(&f.name.as_str()) == only)
+            .collect();
+        let written = format!("{} {word} {}", self.show_in(ty), seen.join(", "));
+        if kept.is_empty() {
+            let message = format!("`{written}` leaves no field (spec 2.24)");
+            self.error(whole, Code::Check, message);
+            return Ty::Error;
+        }
+        let mut fs: Vec<(String, Ty)> = kept
+            .iter()
+            .map(|f| (f.name.clone(), f.ty.clone()))
+            .collect();
+        fs.sort_by(|a, b| a.0.cmp(&b.0));
+        let made = MadeFrom {
+            written,
+            record: from,
+            defaults: (kept.iter().filter(|f| f.has_default))
+                .map(|f| f.name.clone())
+                .collect(),
+            secret: (kept.iter().filter(|f| f.secret))
+                .map(|f| f.name.clone())
+                .collect(),
+        };
+        Ty::Anon(fs, Made(Some(Arc::new(made))))
+    }
+
+    /// The fields of `ty`, the type before `without` or `only`, and the
+    /// declared record they come from; `None` after an error.
+    pub(crate) fn fields_to_make_from(
+        &mut self,
+        ty: &Ty,
+        at: Span,
+        only: bool,
+        names: &[Ident],
+    ) -> Option<(Vec<FieldInfo>, Option<DefId>)> {
+        let word = if only { "only" } else { "without" };
+        let shown = self.show(ty);
+        let message = match self.inf.resolve_keep(ty) {
+            Ty::Error => return None,
+            Ty::Adt(def, args) => match self.fields_of_record(def, &args) {
+                Some(fields) => return Some((fields, Some(def))),
+                None if self.made.unions.contains(&def) => format!(
+                    "`{word}` on a union's variants isn't built yet: today it takes a record (spec 2.24)"
+                ),
+                None => {
+                    format!("`{shown}` is not a record, so it has no fields to keep (spec 2.24)")
+                }
+            },
+            Ty::Anon(fs, made) => {
+                let m = made.0.as_ref();
+                let fields = (fs.into_iter())
+                    .map(|(name, ty)| FieldInfo {
+                        has_default: made.has_default(&name),
+                        secret: made.is_secret(&name),
+                        name,
+                        ty,
+                        is_pub: true,
+                        read_only: false,
+                    })
+                    .collect();
+                return Some((fields, m.and_then(|m| m.record)));
+            }
+            Ty::Param(_) => format!(
+                "`{shown}` is a type parameter, so its fields aren't known here: `{word}` takes a record whose fields are known (spec 2.24)"
+            ),
+            Ty::Optional(_) => {
+                let names: Vec<&str> = names.iter().map(|n| n.name.as_str()).collect();
+                let inner = shown.trim_end_matches('?');
+                format!(
+                    "`{shown}` is an optional: `{word}` takes the record itself (spec 2.24)\nhelp: make the result optional, `({inner} {word} {})?`",
+                    names.join(", ")
+                )
+            }
+            Ty::Union(_) => format!(
+                "`{word}` on an inline union's members isn't built yet: today it takes a record (spec 2.24)"
+            ),
+            _ => format!("`{shown}` is not a record, so it has no fields to keep (spec 2.24)"),
+        };
+        self.error(at, Code::TypeMismatch, message);
+        None
+    }
+
+    /// The fields of record `def` with type arguments `args`, worked out
+    /// now when the record isn't collected yet; `None` for another type.
+    fn fields_of_record(&mut self, def: DefId, args: &[Ty]) -> Option<Vec<FieldInfo>> {
+        let (generics, fields) = match self.types.get(&def).map(|t| &t.shape) {
+            Some(Shape::Record(fs)) => (self.types[&def].generics.clone(), fs.clone()),
+            _ => {
+                let (generics, written) = self.made.records.get(&def)?.clone();
+                if self.made.busy.contains(&def) {
+                    return None;
+                }
+                self.made.busy.push(def);
+                let self_ty = Ty::Adt(def, generics.iter().map(|g| Ty::Param(*g)).collect());
+                let fields = self.field_infos(&written, &self_ty);
+                self.made.busy.pop();
+                (generics, fields)
+            }
+        };
+        let subst: HashMap<DefId, Ty> = generics.into_iter().zip(args.iter().cloned()).collect();
+        Some(
+            (fields.into_iter())
+                .map(|f| FieldInfo {
+                    ty: self.inf.subst(&f.ty, &subst),
+                    ..f
+                })
+                .collect(),
+        )
+    }
+
+    /// The message for a whole record `d` given where a shape made from
+    /// it, with fields `kept`, is expected: the help names the call that
+    /// leaves the other fields out (spec 2.24).
+    pub(crate) fn whole_record(
+        &self,
+        e: &Expr,
+        d: DefId,
+        kept: &[(String, Ty)],
+        want: &str,
+        got: &str,
+    ) -> String {
+        let value = match &e.kind {
+            ExprKind::Name(id) => id.name.clone(),
+            _ => "x".to_string(),
+        };
+        let all: Vec<String> = match self.types.get(&d).map(|t| &t.shape) {
+            Some(Shape::Record(fs)) => fs.iter().map(|f| f.name.clone()).collect(),
+            _ => Vec::new(),
+        };
+        let dropped: Vec<&str> = (all.iter())
+            .filter(|n| !kept.iter().any(|(k, _)| k == *n))
+            .map(|n| n.as_str())
+            .collect();
+        let call = match dropped.is_empty() {
+            true => {
+                let kept: Vec<&str> = kept.iter().map(|(n, _)| n.as_str()).collect();
+                format!("{value}.only({})", kept.join(", "))
+            }
+            false => format!("{value}.without({})", dropped.join(", ")),
+        };
+        format!(
+            "expected `{want}`, found `{got}`: a whole `{got}` doesn't fit, so the fields left out are always named in the code (spec 2.24)\nhelp: write `{call}`"
+        )
+    }
+}

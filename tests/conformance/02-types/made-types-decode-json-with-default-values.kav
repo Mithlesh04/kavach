@@ -1,0 +1,20 @@
+// Rule: Decoding JSON into a made type fills a kept field left out of the object with its default value, as for the record.
+// Spec: 2.24, 2.12
+// expect output: (age: 7, id: 1, nick: none)
+
+use std.json
+
+type User {
+    id: Int
+    age: Int = 7
+    nick?: String
+    password: String
+}
+
+fn main() {
+    const u = json.decode<User without password>(`\{"id": 1}`) catch e => {
+        print(e)
+        return
+    }
+    print(u)
+}

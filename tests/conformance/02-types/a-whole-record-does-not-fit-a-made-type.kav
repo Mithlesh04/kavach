@@ -1,0 +1,17 @@
+// Rule: A whole record given where a type made from it is expected is a compile error whose help names `.without(...)`.
+// Spec: 2.24
+// expect compile error
+
+type User {
+    id: Int
+    name: String
+    password: String
+}
+
+fn public(u: User) -> User without password {
+    u    // error: help: write `u.without(password)`
+}
+
+fn main() {
+    print("never")
+}

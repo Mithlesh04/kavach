@@ -1,0 +1,13 @@
+// Rule: A form on a generic record takes its type arguments: `Pair<Int, String> without right` is `(left: Int)`.
+// Spec: 2.24
+// expect output: 7
+
+type Pair<A, B> {
+    left: A
+    right: B
+}
+
+fn main() {
+    const l: Pair<Int, String> without right = (left: 7)
+    print(l.left)
+}

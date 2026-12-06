@@ -1,0 +1,9 @@
+// Rule: `without` and `only` are keywords only inside a type; elsewhere they are ordinary names.
+// Spec: 2.24, 1.6
+// expect output: 3
+
+fn main() {
+    const without = 1
+    const only = 2
+    print(without + only)
+}

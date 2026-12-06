@@ -1,0 +1,16 @@
+// Rule: An optional of a made type is written in parentheses, `(User without password)?`.
+// Spec: 2.24
+// expect output: none
+// expect output: 1
+
+type User {
+    id: Int
+    password: String
+}
+
+fn main() {
+    let found: (User without password)? = none
+    print(found)
+    found = (id: 1)
+    print(found?.id ?? 0)
+}

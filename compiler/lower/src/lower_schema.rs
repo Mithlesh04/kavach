@@ -302,7 +302,7 @@ impl<'a> Lowerer<'a> {
                         let fields = (fields.iter())
                             .map(|f| Some((f.name.clone(), self.checker_ty(f.ty)?)))
                             .collect::<Option<Vec<_>>>()?;
-                        Some(Ty::Anon(fields))
+                        Some(Ty::Anon(fields, Default::default()))
                     }
                     // A generic record's instance keeps its type arguments:
                     // `Page<Item>`'s fields are described with `T` as `Item`.

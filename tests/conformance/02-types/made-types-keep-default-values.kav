@@ -1,0 +1,21 @@
+// Rule: A kept field with a default value, or one that may be left out, may be left out of a literal of the made type.
+// Spec: 2.24
+// expect output: 0
+// expect output: none
+// expect output: 30
+
+type User {
+    id: Int
+    name: String
+    age: Int = 0
+    nick?: String
+    password: String
+}
+
+fn main() {
+    const a: User without password = (id: 1, name: "Asha")
+    print(a.age)
+    print(a.nick)
+    const b: User without password = (id: 2, name: "Ravi", age: 30)
+    print(b.age)
+}

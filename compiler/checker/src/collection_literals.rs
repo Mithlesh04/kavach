@@ -82,9 +82,9 @@ impl Checker<'_> {
     pub(crate) fn record_literal(&mut self, fields: &[(Ident, Expr)], expected: Option<&Ty>) -> Ty {
         // Where a record of known fields is expected, each field is
         // checked against its type, so a `T` fills a `T?` (2.7).
-        let wanted = match expected.map(|t| self.inf.resolve(t)) {
-            Some(Ty::Anon(fs)) => fs,
-            _ => Vec::new(),
+        let (wanted, made) = match expected.map(|t| self.inf.resolve(t)) {
+            Some(Ty::Anon(fs, made)) => (fs, made),
+            _ => (Vec::new(), Default::default()),
         };
         let mut fs: Vec<(String, Ty)> = Vec::new();
         for (name, x) in fields {
@@ -105,8 +105,17 @@ impl Checker<'_> {
             }
             fs.push((name.name.clone(), ty));
         }
+        // A field with a default value, in a type made from a record, may
+        // be left out (spec 2.24): running code fills it in.
+        for (name, want) in &wanted {
+            if made.has_default(name) && !fs.iter().any(|(n, _)| n == name) {
+                fs.push((name.clone(), want.clone()));
+            }
+        }
         fs.sort_by(|a, b| a.0.cmp(&b.0));
-        Ty::Anon(fs)
+        // Its fields' marks (`secret`, defaults) when it is that shape.
+        let same = fs.len() == wanted.len() && fs.iter().zip(&wanted).all(|(a, b)| a.0 == b.0);
+        Ty::Anon(fs, if same { made } else { Default::default() })
     }
 
     /// `Set.of(a, b, …)`.

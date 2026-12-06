@@ -1,0 +1,11 @@
+// Rule: `T without name` on a type parameter is a compile error: the fields must be known where the form is written.
+// Spec: 2.24
+// expect compile error
+
+fn strip<T>(x: T) -> T without name {    // error: is a type parameter
+    x
+}
+
+fn main() {
+    print("never")
+}

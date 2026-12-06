@@ -2,7 +2,7 @@
 
 Conformance tests for spec chapter [2. Types](../../../docs/spec/02-types/README.md). Format: [../README.md](../README.md).
 
-The tests are listed in five files, by section:
+The tests are listed in six files, by section:
 
 | Area | Sections | List |
 |---|---|---|
@@ -10,6 +10,7 @@ The tests are listed in five files, by section:
 | `Bytes`: raw data, read and written as numbers | 2.13 | [bytes.md](bytes.md) |
 | Operators, indexing and slicing for a program's own types | 2.16 | [operators.md](operators.md) |
 | `Unknown`: one value of any type | 2.23 | [unknown.md](unknown.md) |
+| Types made from other types: `without`, `only` | 2.24 | [types-made-from-types.md](types-made-from-types.md) |
 | The other types | 2.2 to 2.20, but 2.13 | Below |
 
 ## The other types

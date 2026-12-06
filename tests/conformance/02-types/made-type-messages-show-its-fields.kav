@@ -1,0 +1,14 @@
+// Rule: A message shows a made type as written, then the fields it gives.
+// Spec: 2.24
+// expect compile error
+
+type User {
+    id: Int
+    name: String
+    email: String
+}
+
+fn main() {
+    const s: User only id, name = 5    // error: `User only id, name`, that is `(id: Int, name: String)`
+    print(s.id)
+}

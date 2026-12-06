@@ -100,6 +100,13 @@ impl Parser<'_> {
                     match self.nth(n + 1) {
                         Lt | Question => return true,
                         Dot if lower => return true,
+                        // `User without password` (spec 2.24).
+                        Ident
+                            if matches!(self.nth_text(n + 1), "without" | "only")
+                                && *self.nth(n + 2) == Ident =>
+                        {
+                            return true;
+                        }
                         _ => {}
                     }
                 }

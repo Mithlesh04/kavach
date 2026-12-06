@@ -54,7 +54,7 @@ impl Checker<'_> {
                 }
                 _ => None,
             },
-            Ty::Anon(fs) => Some(fs),
+            Ty::Anon(fs, _) => Some(fs),
             _ => None,
         }
     }
@@ -249,7 +249,7 @@ fn tables_in(t: &Ty, table: DefId, out: &mut Vec<Ty>) {
             tables_in(k, table, out);
             tables_in(v, table, out);
         }
-        Ty::Anon(fs) => fs.iter().for_each(|(_, x)| tables_in(x, table, out)),
+        Ty::Anon(fs, _) => fs.iter().for_each(|(_, x)| tables_in(x, table, out)),
         _ => {}
     }
 }
@@ -261,7 +261,7 @@ fn has_var(t: &Ty) -> bool {
         Ty::Adt(_, a) | Ty::Tuple(a) | Ty::Builtin(_, a) => a.iter().any(has_var),
         Ty::List(x) | Ty::Set(x) | Ty::Optional(x) => has_var(x),
         Ty::Map(k, v) | Ty::Result(k, v) => has_var(k) || has_var(v),
-        Ty::Anon(fs) => fs.iter().any(|(_, x)| has_var(x)),
+        Ty::Anon(fs, _) => fs.iter().any(|(_, x)| has_var(x)),
         Ty::Fn(ps, r, _) => ps.iter().any(has_var) || has_var(r),
         _ => false,
     }

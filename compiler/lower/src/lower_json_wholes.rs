@@ -89,7 +89,7 @@ impl<'a> Lowerer<'a> {
                 }
                 node
             }
-            Ty::Anon(_) | Ty::Adt(..) => {
+            Ty::Anon(..) | Ty::Adt(..) => {
                 if matches!(t, Ty::Adt(..)) {
                     plan.made.push((t.clone(), at));
                 }
@@ -107,7 +107,7 @@ impl<'a> Lowerer<'a> {
         let ty = self.kir_type(t, span)?;
         let shape = self.shapes.shape(ty).cloned();
         let (union, groups): (bool, Vec<Vec<Option<Ty>>>) = match (t, shape) {
-            (Ty::Anon(fs), Some(Shape::Record { fields, .. })) => {
+            (Ty::Anon(fs, _), Some(Shape::Record { fields, .. })) => {
                 let of = |name: &str| fs.iter().find(|(n, _)| n == name).map(|(_, t)| t.clone());
                 (false, vec![fields.iter().map(|f| of(&f.name)).collect()])
             }
@@ -178,7 +178,7 @@ impl<'a> Lowerer<'a> {
             Ty::Tuple(ts) | Ty::Builtin(_, ts) => {
                 ts.iter().any(|t| self.holds_whole(t, fields, seen))
             }
-            Ty::Anon(fs) => fs.iter().any(|(_, t)| self.holds_whole(t, fields, seen)),
+            Ty::Anon(fs, _) => fs.iter().any(|(_, t)| self.holds_whole(t, fields, seen)),
             Ty::Sized(x, _, _) | Ty::Frozen(x, _, _) => self.holds_whole(x, fields, seen),
             Ty::Adt(def, args) => {
                 if !seen.insert(*def) {
@@ -212,10 +212,11 @@ fn substitute(t: &Ty, params: &HashMap<DefId, Ty>) -> Ty {
         Ty::Adt(d, ts) => Ty::Adt(*d, all(ts)),
         Ty::Builtin(n, ts) => Ty::Builtin(n, all(ts)),
         Ty::Sized(x, k, n) => Ty::Sized(one(x), *k, n.clone()),
-        Ty::Anon(fs) => Ty::Anon(
+        Ty::Anon(fs, m) => Ty::Anon(
             fs.iter()
                 .map(|(n, t)| (n.clone(), substitute(t, params)))
                 .collect(),
+            m.clone(),
         ),
         t => t.clone(),
     }

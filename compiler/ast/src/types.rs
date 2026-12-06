@@ -51,6 +51,14 @@ pub enum TypeKind {
     /// `none` as a member of an inline union: `String | Int | none` is
     /// `(String | Int)?` (spec 2.6).
     None,
+    /// `User without password, token` and `User only id, name` (spec
+    /// 2.24): a type made from another, keeping some of its fields;
+    /// `only` is `true` for `only`.
+    Made {
+        base: Box<TypeExpr>,
+        only: bool,
+        names: Vec<Ident>,
+    },
     /// Stands in for a type that had a syntax error.
     Error,
 }

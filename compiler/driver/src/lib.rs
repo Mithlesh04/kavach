@@ -160,6 +160,8 @@ pub struct Compiled {
     pub sealed_calls: std::collections::HashSet<(u32, u32)>,
     /// Inline unions' members and type checks (spec 2.6, 2.15).
     pub unions: kavach_checker::UnionFacts,
+    /// Types made from other types and their values (spec 2.24).
+    pub made: kavach_checker::MadeFacts,
     /// The number of each place a hook is called, by span (spec 3.11).
     pub hook_sites: HashMap<(u32, u32), i64>,
     /// The type a `provide` or `T.current()` is for, by span (spec 3.12).
@@ -489,6 +491,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
             .map(|(s, _)| *s)
             .collect(),
         unions: checked.unions,
+        made: checked.made,
         hook_sites: checked.hook_sites,
         provided: checked.provided,
         range_lists: checked.range_lists,
