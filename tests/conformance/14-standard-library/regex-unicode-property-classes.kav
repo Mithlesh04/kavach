@@ -1,0 +1,20 @@
+// Rule: Both regex engines take Unicode property classes: `\p{L}` any letter, `\p{N}` any number, `\P{L}` anything but a letter.
+// Spec: 14.8
+// expect output: ["naïve", "你好世界", "λόγος", "x"]
+// expect output: ["42", "٣٤", "½", "Ⅻ"]
+// expect output: [" ", "! ", " 42 ", " ٣٤ ½ Ⅻ 😀"]
+// expect output: ["naïve", "你好世界", "λόγος", "x"]
+// expect output: ["42", "٣٤", "½", "Ⅻ"]
+// expect output: [" ", "! ", " 42 ", " ٣٤ ½ Ⅻ 😀"]
+
+use std.regex
+
+fn main() ! Error {
+    const text = "naïve 你好世界! λόγος 42 x ٣٤ ½ Ⅻ 😀"
+    for advanced in [false, true] {
+        for pattern in ["\p{L}+", "\p{N}+", "\P{L}+"] {
+            const r = if advanced { try regex.advanced(pattern) } else { try regex.new(pattern) }
+            print(r.find_all(text))
+        }
+    }
+}

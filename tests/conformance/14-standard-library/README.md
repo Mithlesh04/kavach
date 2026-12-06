@@ -334,6 +334,9 @@ The tests are listed in five files, by area:
 | 14.8 | [regex-flags-laziness-and-unicode.kav](regex-flags-laziness-and-unicode.kav) | Patterns take the common syntax: `(?i)` ignores case, `*?` and `+?` are lazy, `{2,3}` repeats, and classes such as `\w` cover Unicode letters. | runs |
 | 14.8 | [regex-replace-changes-only-the-first-match.kav](regex-replace-changes-only-the-first-match.kav) | `replace` changes only the first match and `replace_all` every one; `$1` inserts a group, and text without a match comes back as it was. | runs |
 | 14.8 | [regexes-are-equal-when-their-patterns-are.kav](regexes-are-equal-when-their-patterns-are.kav) | Two `Regex` values are equal when their patterns are, even when the patterns match the same text. | runs |
+| 14.8 | [regex-unicode-property-classes.kav](regex-unicode-property-classes.kav) | Both regex engines take Unicode property classes: `\p{L}` any letter, `\p{N}` any number, `\P{L}` anything but a letter. | runs |
+| 14.8 | [advanced-regex-splits-like-a-tokenizer.kav](advanced-regex-splits-like-a-tokenizer.kav) | An advanced pattern takes a tokenizer's splitting pattern, with `(?!\S)`, and splits text as that tokenizer does. | runs |
+| 14.8 | [advanced-regex-counts-work-per-search.kav](advanced-regex-counts-work-per-search.kav) | An advanced pattern's work is counted for each search on its own, so a pattern that matches everywhere runs over a megabyte of text without giving up. | runs |
 | 14.9 | [text-finds-numbers.kav](text-finds-numbers.kav) | `std.text` finds numbers inside other text. | runs |
 | 14.9 | [collections-module.kav](collections-module.kav) | `std.collections` makes chunks, zips two lists and flattens lists. | runs |
 | 14.9 | [text-normal-forms.kav](text-normal-forms.kav) | `text.nfc`, `nfd`, `nfkc` and `nfkd` give a text in a Unicode normal form. | runs |

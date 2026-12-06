@@ -18,7 +18,7 @@ const parts = date.named_captures("due 2026-10") ?? {:}
 print(parts["year"] ?? "")                      // 2026
 ```
 
-A string in quotes is exactly what is written (1.7), so `"\d+"` needs no escaping. The syntax is the common one: classes (`\d`, `\w`, `\s`, `[a-z]`), repetition (`*`, `+`, `?`, `{2,5}`, lazy `*?`), groups, named groups `(?<name>…)`, anchors `^ $ `, flags such as `(?i)` for ignoring case, and Unicode.
+A string in quotes is exactly what is written (1.7), so `"\d+"` needs no escaping. The syntax is the common one: classes (`\d`, `\w`, `\s`, `[a-z]`), repetition (`*`, `+`, `?`, `{2,5}`, lazy `*?`), groups, named groups `(?<name>…)`, anchors `^ $ `, flags such as `(?i)` for ignoring case, and Unicode. Both engines take Unicode property classes: `\p{L}` is any letter and `\p{N}` any number, in every script, and `\P{L}` is anything but a letter.
 
 Methods of `Regex`:
 
@@ -35,3 +35,12 @@ Methods of `Regex`:
 A `Regex` prints as `Regex("pattern")`. Two are equal when their patterns are.
 
 If an advanced pattern gives up on some text, that is a panic (5.6) saying so: for text from outside, prefer `regex.new`.
+
+The work is counted for each search on its own, from where it starts to the match it finds. `find_all`, `replace_all` and `split` start a new count after each match, so a pattern that matches near every place it is tried runs over text of any length. A tokenizer's splitting pattern is one: GPT-2's needs `(?!\S)`, so it runs on the advanced engine.
+
+```kavach
+const words = try regex.advanced("'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+")
+print(words.find_all("Hello world!  123"))    // ["Hello", " world", "!", " ", " 123"]
+```
+
+One very long match can still give up: GPT-2's pattern does on a run of a million spaces, which `\s+(?!\S)` takes in one match. A tokenizer for text from outside can split with `regex.new`, leaving out `\s+(?!\S)|`, and do that alternative's work itself: a run of whitespace with more text after it gives its last character to what follows.
