@@ -1,0 +1,9 @@
+// Rule: A chain whose last step stops early still panics on what the steps before it would panic on past that point.
+// Spec: 6.1
+// expect panic
+
+fn main() {
+    const xs = [1, 2, 3, 0]
+    // `any` has its answer at the first item, but `map` divides by zero at the last.
+    print(xs.map(x => 10 / x).any(x => x > 1))
+}

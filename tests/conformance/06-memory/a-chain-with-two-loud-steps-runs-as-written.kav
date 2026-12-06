@@ -1,0 +1,21 @@
+// Rule: A chain with two loud steps is not joined: each step runs over all the items before the next starts.
+// Spec: 6.1
+// expect output: a 1
+// expect output: a 2
+// expect output: a 3
+// expect output: b 1
+// expect output: b 2
+// expect output: b 3
+// expect output: 2
+
+fn main() {
+    const xs = [1, 2, 3]
+    const n = xs.map(x => {
+        print(`a {x}`)
+        x
+    }).map(x => {
+        print(`b {x}`)
+        x
+    }).count(x => x > 1)
+    print(n)
+}

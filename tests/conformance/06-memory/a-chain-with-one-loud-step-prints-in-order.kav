@@ -1,0 +1,16 @@
+// Rule: A chain with one loud step and steps that can't fail prints what it prints in the order the steps in turn would.
+// Spec: 6.1
+// expect output: saw 1
+// expect output: saw 2
+// expect output: saw 3
+// expect output: saw 4
+// expect output: [3, 4]
+
+fn main() {
+    const xs = [1, 2, 3, 4]
+    const big = xs.filter(x => x > 0).map(x => {
+        print(`saw {x}`)
+        x
+    }).filter(x => x > 2)
+    print(big)
+}

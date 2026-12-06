@@ -1,0 +1,17 @@
+// Rule: When a step of a joined chain panics, the chain gives the panic of the first step that panics on any item, as running the steps in turn would.
+// Spec: 6.1
+// expect panic: map met 3
+
+fn checked(x: Int) -> Int {
+    if x == 3 {
+        panic("map met 3")
+    }
+    x
+}
+
+fn main() {
+    const xs = [1, 2, 3, 4]
+    // `filter` panics on the first item, but `map` runs on every item first.
+    const n = xs.map(x => checked(x)).filter(x => 10 / (x - 1) > 0).count(x => x > 0)
+    print(n)
+}

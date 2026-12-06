@@ -111,7 +111,7 @@ Copying everything would be slow, so the compiler avoids it:
 
    A stream's steps go item by item instead, loud or quiet: that is what a stream is (2.22).
 
-   *Not built yet:* today only LLVM builds (`kavach build`) join chains, and only steps that do nothing but compute; when a check in one fails, the chain runs again as written, building its lists. The interpreter, Cranelift builds, ranges, slices, early stops, loud steps, and finding a failure without building lists are still to come.
+   *Built so far:* the checker marks each step quiet or loud, and whether it can fail or panic, and both engines read that one answer. The interpreter joins `map`, `filter`, `flat_map` and `enumerate` over a list or a range, ending in a step or in `sum`, `count`, `any`, `all`, `find`, `find_index`, `find_last_index` or `for_each`, loud steps as the rule above allows. Native code (LLVM and Cranelift builds) joins steps that only compute over a list or a range written where it is read, and an end that stops early. Both find a failure or panic by running the steps again, one at a time, with no lists. `any`, `all`, `find` and `find_index` stop at their answer when nothing can tell: their function is quiet and can't fail or panic. *Not built yet:* slices, `for` over a chain, the other ends (`min`, `max`, …) and loud steps in native code, which run as written.
 
 You never see any of this. You write simple value code and get performance close to hand-managed memory. **No optimization changes what a program does:** moving, sharing underneath, changing in place, joining loops, keeping a record in registers or spreading work over cores gives the same output, the same panics at the same lines and the same values in every copy as running each step on its own copies would. Native code and the interpreter are checked against each other on every conformance test, and chapter 6's tests change one copy through each optimized path and check the others.
 
@@ -433,6 +433,8 @@ fn main() {
 - Names that are keywords get `_` at the end (`in_`). Not read yet: clusters and enumerated values; each skipped part is named in a comment in the module.
 
 ## Open questions
+
+- Whether `any`, `all`, `find` and `find_index` stop at their answer when their function is loud or can fail or panic. Both engines call it on every item today (14.2 doesn't say), so a chain stops early only when nothing can tell.
 
 - Mapping a device's registers into a program on Linux, through UIO or VFIO (`devices.map_registers(path, offset, size)`, behind a device capability, as serial ports are, 14.18), waits for a device to test it on.
 - Clusters and enumerated values in `kavach svd`.

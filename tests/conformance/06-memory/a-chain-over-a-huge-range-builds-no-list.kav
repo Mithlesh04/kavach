@@ -1,0 +1,11 @@
+// Rule: A chain over a range builds no list between its steps, so a range of ten billion numbers needs memory for one item; a step that has its answer stops there when nothing can tell.
+// Spec: 6.1
+// expect output: 3
+// expect output: true
+// expect output: 14
+
+fn main() {
+    print((1..10_000_000_000).map(i => i % 7).find(x => x == 3))
+    print((1..10_000_000_000).filter(i => i % 1000 == 999).any(x => x > 5000))
+    print((1..=6).map(i => i * i % 7).sum(x => x))
+}
