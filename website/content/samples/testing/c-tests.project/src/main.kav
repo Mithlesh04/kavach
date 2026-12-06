@@ -1,4 +1,5 @@
 use std.fs
+use std.net
 
 extern c "m" {
     fn erf(x: Float) -> Float
@@ -16,6 +17,12 @@ test "erf is odd" {
 
 test "the table is saved" uses Fs with Fs = fake {
     try fs.write_text("erf.txt", `{error_function(1.0)}`)
+    assert (try fs.read_text("erf.txt")).starts_with("0.84")
+}
+
+test "the rates are fetched" uses Net with Net = fake {
+    assert error_function(0.0) == 0.0
+    const _conn = net.connect("rates.example:80") catch _ => return
 }
 
 test "the shop's mode is read" uses Env with Env = fake {

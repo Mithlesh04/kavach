@@ -10,7 +10,7 @@ gpu fn step(q: Float32, by: Float32) -> Float32 {
 fn main() {
     const peer = Peer(x: 2.0, seen: 1)
     const qs: [Float32] = [1.0, 2.0]
-    print(qs.map(q => step(q, peer.x)))   // reads a field of a captured record: runs on the CPU
+    print(qs.map(q => step(q, peer.x)))   // captures `peer.x` alone, not all of `peer`
     const px = peer.x
-    print(qs.map(q => step(q, px)))       // a plain Float32: can run on the GPU
+    print(qs.map(q => step(q, px)))       // the same as copying it into a `const` first
 }

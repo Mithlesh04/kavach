@@ -53,8 +53,8 @@ export const gpuScreenDoc: LessonDoc = {
         <li>A clear of opacity 0, <C>frame.clear(0.0, 0.0, 0.0, 0.0)</C>, leaves every pixel see-through: a rounded panel or a shadow is drawn over it.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="stdlib/gpu/gpu.kav" line={84} symbol="clear" />
-        <SrcRef file="runtime/gpu/src/draw.rs" line={327} symbol="clear" />
+        <SrcRef file="stdlib/gpu/gpu.kav" line={85} symbol="clear" />
+        <SrcRef file="runtime/gpu/src/draw.rs" line={335} symbol="clear" />
         <SrcRef file="tests/conformance/14-standard-library/gpu-clear-takes-an-opacity.kav" label="opacity, tested" />
       </div>
       <H2>Drawing triangles</H2>
@@ -90,7 +90,7 @@ export const gpuScreenDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="compiler/backend/wgsl/src/render.rs" line={5} label="render.rs · the pipeline's WGSL" />
         <SrcRef file="runtime/gpu/src/pipelines.rs" line={166} symbol="ready_for" />
-        <SrcRef file="runtime/gpu/src/render.rs" line={79} symbol="draw_into" />
+        <SrcRef file="runtime/gpu/src/render.rs" line={82} symbol="draw_into" />
         <SrcRef file="runtime/gpu/src/draw.rs" line={90} label="draw.rs:90 · Fifo, 2 frames" />
       </div>
       <div className="flex flex-wrap gap-2.5">

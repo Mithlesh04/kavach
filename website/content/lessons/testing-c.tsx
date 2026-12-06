@@ -35,20 +35,41 @@ export const testsReachingCDoc: LessonDoc = {
         <li>Their results join the report in their places, with the same lines and the same counts.</li>
         <li>A native test that runs past sixty times <C>time_budget</C> is stopped, and fails.</li>
       </ul>
-      <H2>The Env fake</H2>
+      <H2>The fakes native code has</H2>
       <P>
-        Native code has one of the <Link href="/docs/errors/testing/fakes/">fakes</Link> so far: <C>Env</C>, for a{" "}
-        <C>test</C> block given <C>with Env = fake</C>. It gives the same values as the interpreter&apos;s fake, and
-        never reads a real variable, so <C>&quot;the shop&apos;s mode is read&quot;</C> runs. A test that would read
-        the real <C>Env</C>, like <C>&quot;the real mode&quot;</C>, isn&apos;t run, and its reason says to give it{" "}
-        <C>with Env = fake</C>.
+        Native code has four of the <Link href="/docs/errors/testing/fakes/">fakes</Link> so far. Each gives the same
+        values as the interpreter&apos;s, from one shared implementation:
+      </P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>
+          <C>Env</C>, for a <C>test</C> block given <C>with Env = fake</C>. It never reads a real variable, so{" "}
+          <C>&quot;the shop&apos;s mode is read&quot;</C> runs.
+        </li>
+        <li>
+          <C>Fs</C>, for a <C>test</C> block given <C>with Fs = fake</C>: an empty disk in memory, never full. Every
+          file call goes to it, so <C>&quot;the table is saved&quot;</C> writes and reads back a file that never
+          reaches the real disk.
+        </li>
+        <li>
+          <C>Clock</C>, for a <C>test</C> block given <C>with Clock = fake</C>, and for every <C>example</C>. It starts
+          at 2026-01-01 00:00 UTC, and a sleep moves it on at once.
+        </li>
+        <li>
+          <C>Random</C>, always. Each test draws from a seed made from the run&apos;s seed and its name, and each task
+          it spawns from a generator of its own, so a test gives the same numbers in both engines.
+        </li>
+      </ul>
+      <P>
+        A test that would reach the real <C>Env</C>, <C>Fs</C> or clock, like <C>&quot;the real mode&quot;</C>,
+        isn&apos;t run. Its reason says to give it <C>with Env = fake</C>, <C>with Fs = fake</C> or{" "}
+        <C>with Clock = fake</C>.
       </P>
       <H2>What native tests can&apos;t do yet</H2>
       <P>
-        Native code has no other fakes yet. Its output is captured, but nothing else real may be reached. So a test
-        that reaches C and uses any other capability but <C>Console</C> is not run, like{" "}
-        <C>&quot;the table is saved&quot;</C> above. The clock and random numbers count too, and so does any other
-        capability given with <C>with</C>.
+        A native test&apos;s output is captured, but nothing else real may be reached. So a test that reaches C and
+        uses any other capability but <C>Console</C> is not run, like <C>&quot;the rates are fetched&quot;</C> above:
+        native code has no <C>Net</C> fake yet. So is any other capability given with <C>with</C>, and a test that
+        calls <C>time.freeze</C>.
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A test not run is listed with the reason, and it doesn&apos;t fail <C>kavach test</C>.</li>
@@ -57,14 +78,19 @@ export const testsReachingCDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 11.2 · tests that reach C" />
-        <SrcRef file={SPEC} line={99} label="spec 11.2 · the Env fake" />
-        <SrcRef file="compiler/interp/src/run.rs" line={226} symbol="reached_native" label="set aside for native code" />
-        <SrcRef file="tools/cli/src/native_tests.rs" line={32} symbol="fn run" label="the native runner" />
-        <SrcRef file="tools/cli/src/native_tests.rs" line={19} symbol="NATIVE_FAKES" label="the fakes native code has" />
-        <SrcRef file="tools/cli/src/native_tests.rs" line={187} symbol="fn no_fake" />
+        <SrcRef file={SPEC} line={99} label="spec 11.2 · the fakes native code has" />
+        <SrcRef file="compiler/interp/src/testing/mod.rs" line={89} symbol="fn reached_native" label="set aside for native code" />
+        <SrcRef file="tools/cli/src/native_tests.rs" line={38} symbol="fn run" label="the native runner" />
+        <SrcRef file="tools/cli/src/native_tests.rs" line={21} symbol="NATIVE_FAKES" label="the fakes native code has" />
+        <SrcRef file="tools/cli/src/native_tests.rs" line={195} symbol="fn no_fake" />
+        <SrcRef file="runtime/core/src/fake_fs.rs" line={38} symbol="pub struct Disk" label="the Fs fake, shared" />
+        <SrcRef file="runtime/core/src/fake_clock.rs" line={16} symbol="pub struct Clock" label="the Clock fake, shared" />
         <SrcRef file="tools/cli/tests/c_tests.rs" line={94} symbol="tests_that_reach_c_run_in_native_code" label="tested" />
         <SrcRef file="tools/cli/tests/c_tests.rs" line={156} symbol="without_a_linker_tests_that_reach_c_are_not_run" label="no linker, tested" />
         <SrcRef file="tools/cli/tests/c_tests.rs" line={199} symbol="native_tests_get_the_env_fake" label="the Env fake, tested" />
+        <SrcRef file="tools/cli/tests/c_tests.rs" line={394} symbol="native_tests_get_the_fs_fake" label="the Fs fake, tested" />
+        <SrcRef file="tools/cli/tests/c_tests.rs" line={263} symbol="native_tests_get_the_clock_fake" label="the Clock fake, tested" />
+        <SrcRef file="tools/cli/tests/c_tests.rs" line={339} symbol="native_tests_get_the_random_fake" label="the Random fake, tested" />
       </div>
     </>
   ),

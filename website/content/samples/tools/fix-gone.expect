@@ -1,0 +1,14 @@
+$ kavach fix
+src/main.kav: Write the slice `[1:]`
+src/main.kav: Write the slice `[::-1]`
+src/main.kav: Write `Int(…)`
+src/main.kav: 3 fixes
+$ kavach run
+[1, 2]
+[2, 1, 3]
+42
+warning: `catch` does nothing here: this can't fail
+ --> src/main.kav:5:15
+  |
+5 |     const n = Int("42") catch _ => 0
+  |               ^^^^^^^^^

@@ -1,0 +1,2 @@
+out of memory: a list of the 9223372036854775807 numbers of a range: a chain reads them one at a time, as (a..b).map(f).sum() does, with no list
+0

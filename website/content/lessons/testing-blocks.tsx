@@ -7,10 +7,11 @@ import type { LessonDoc } from "@/lib/chapter";
 import { loadProjectFiles } from "@/lib/samples";
 import { fileFigure } from "@/lib/spec-tables";
 import { Ex, Files, H2, P } from "./parts";
+import { ModuleTable } from "./spec-table";
 
 // ---------- Testing › test blocks ----------
 //
-// Spec 11.8: a test block, its asserts, the capabilities it is given,
+// Spec 11.8: a test block, its asserts, close floats (14.7), the capabilities it is given,
 // the tasks it leaves, ending it early with return, and where its file
 // goes.
 
@@ -40,6 +41,41 @@ export const testBlocksDoc: LessonDoc = {
       <Ex name="testing/assert-sides.test" />
       <SrcRef file="tests/conformance/11-testing/a-failing-assert-shows-both-sides.kav" label="both sides, tested" />
       <Ex name="testing/sub-random.test" />
+      <H2>Comparing floats</H2>
+      <P>
+        Rounding makes most computed floats differ in their last bits, so a test compares them as close, never
+        with <C>==</C>. <C>test.assert_close(got, want)</C> from <C>std.test</C> fails with a <C>NotClose</C> that
+        names both values and their difference, and <C>try</C> turns it into the test&apos;s failure.{" "}
+        <C>test.assert_all_close</C> compares two lists of floats:
+      </P>
+      <Ex name="testing/assert-close.test" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The first line passes: <C>Float32(0.1) * Float32(3.0)</C> is not exactly <C>0.3</C>, but it is close.</li>
+        <li>
+          Close is one rule in all of Kavach, the same as <C>x.near(y)</C>: equal, or within a share of the larger
+          (<C>rel</C>), or within a small gap near zero (<C>abs</C>). <C>ulps</C> counts steps from one float to the next,
+          and is off unless given.
+        </li>
+        <li><C>NaN</C> is close to nothing, not even to <C>NaN</C>. An infinity is close only to itself.</li>
+        <li>
+          It fails with an error, not a panic, so code outside tests can handle it too:{" "}
+          <C>test.assert_close(a, b) catch e =&gt; print(e.why)</C>. <C>tensor.assert_close</C> does the same for
+          tensors.
+        </li>
+      </ul>
+      <ModuleTable file="07-test.md" number="14.7" first="Tolerance" />
+      <P>Giving one tolerance leaves the others at their defaults: <C>test.is_close(100.0, 101.0, rel: 0.01)</C> is <C>true</C>.</P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/07-test.md" line={28} label="spec 14.7 · close floats" />
+        <SrcRef file="stdlib/test/test.kav" line={71} symbol="pub fn is_close" />
+        <SrcRef file="stdlib/test/test.kav" line={84} symbol="pub fn assert_close" />
+        <SrcRef file="stdlib/test/test.kav" line={94} symbol="pub fn assert_all_close" />
+        <SrcRef file="stdlib/tensor/tensor.kav" line={445} symbol="pub fn assert_close" label="tensor.assert_close" />
+        <SrcRef file="tests/conformance/14-standard-library/assert-close-fails-a-test.kav" label="a test fails, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/close-floats-default-to-near.kav" label="near's defaults, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/close-floats-take-rel-and-abs.kav" label="rel and abs, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/close-floats-nan-is-close-to-nothing.kav" label="NaN, tested" />
+      </div>
       <H2>Tests use nothing unless given</H2>
       <P>
         A test runs with no capabilities unless its name is followed by <C>uses</C>. Reaching one without it,

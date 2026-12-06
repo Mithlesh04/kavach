@@ -1,0 +1,11 @@
+use std.tensor
+
+fn main() {
+    const a = tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])
+    const b = a * 1.0000000001                 // as if computed another way
+    print(a == b)                              // every bit must match
+    tensor.assert_close(a, b) catch e => print(e.why)
+    print("a and b are close")
+    const c = tensor.of_rows([[1.0, 2.0], [3.5, 4.0]])
+    tensor.assert_close(a, c) catch e => print(e.why)
+}

@@ -28,11 +28,12 @@ export function tensorTable(heading: string) {
 
 /** The sub-pages, in order, for the overview's list. */
 const PAGES: [string, string, string][] = [
-  ["making-tensors", "Making tensors", "of, of_rows, zeros, eye, arange, linspace, random numbers, converting"],
+  ["making-tensors", "Making tensors", "of, of_rows, zeros, eye, arange, linspace, random numbers, from_bytes, converting"],
   ["indexing", "Indexing", "t[i, j], #k, slices of each dimension, setting a number, get and item"],
   ["arithmetic-and-broadcasting", "Arithmetic and broadcasting", "+ - * / % ** item by item, a number for every item, NumPy's broadcasting"],
   ["masks", "Masks", "comparisons that give a Tensor<Bool>, t[mask], tensor.where, eq"],
   ["reductions", "Reductions", "sum, min, max, mean, std along an axis or over every number; exact float sums"],
+  ["softmax-and-sampling", "Softmax and sampling", "softmax, log_softmax and logsumexp without overflow; sample the next token by a key"],
   ["sorting-and-joining", "Sorting and joining", "sort, argsort, unique, percentile, concatenate, stack, split"],
   ["linear-algebra", "Linear algebra", "inv, solve, det, eig, svd, and Singular for a matrix with no inverse"],
   ["the-fft", "The FFT", "fft, ifft, a Spectrum of complex numbers, any length"],
@@ -72,7 +73,7 @@ export const tensorDoc: LessonDoc = {
         condition, and the tests <C>kavach test</C> makes try only inputs that meet it. Two tensors whose shapes
         don&apos;t fit each other are a panic that names both shapes.
       </P>
-      <SrcRef file="stdlib/tensor/tensor.kav" line={29} symbol="invariant shapes.count(shape) == items.len()" label="the invariant" />
+      <SrcRef file="stdlib/tensor/tensor.kav" line={30} symbol="invariant shapes.count(shape) == items.len()" label="the invariant" />
       <H2>The pages on tensors</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         {PAGES.map(([slug, title, what]) => (
@@ -134,12 +135,12 @@ export const tensorDoc: LessonDoc = {
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${TENSOR_SPEC}`} label="spec 14.33 · std.tensor" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={26} symbol="type Tensor" />
-        <SrcRef file={`${TENSOR_SRC}/ops.kav`} line={118} symbol="fn matmul" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={27} symbol="type Tensor" />
+        <SrcRef file={`${TENSOR_SRC}/ops.kav`} line={143} symbol="fn matmul" />
         <SrcRef file="docs/decisions/0136-tensor-the-one-array-type.md" label="decision 0136" />
         <SrcRef file="docs/decisions/0125-kavach-for-ai-work.md" label="decision 0125" />
         <SrcRef file={`${TENSOR_TESTS}/tensors-check-their-shapes.kav`} label="shapes, tested" />
-        <SrcRef file={`${TENSOR_SRC}/ops.kav`} line={124} symbol="fn matmul (fast)" />
+        <SrcRef file={`${TENSOR_SRC}/ops.kav`} line={149} symbol="fn matmul (fast)" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-matmul-of-equal-batches.kav`} label="batches, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-matmul-of-vectors.kav`} label="vectors, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-matmul-broadcasts-batches.kav`} label="broadcast batches, tested" />

@@ -1,0 +1,1 @@
+error: a hook's key is an `Int` or a `String`, not `Bool` (spec 3.11)

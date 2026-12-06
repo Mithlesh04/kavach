@@ -1,0 +1,8 @@
+fn main() {
+    const n = 9223372036854775807
+    const xs = (0..n).to_list() catch e => {
+        print(e)
+        []
+    }
+    print(xs.len())
+}

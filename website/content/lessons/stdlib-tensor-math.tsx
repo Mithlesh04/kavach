@@ -50,9 +50,9 @@ export const tensorMathDoc: LessonDoc = {
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${TENSOR_SPEC}`} label="spec 14.33 · item by item" />
-        <SrcRef file={`${TENSOR_SRC}/ops.kav`} line={14} symbol="fn add" />
-        <SrcRef file={`${TENSOR_SRC}/ops.kav`} line={109} symbol="fn clamp" />
-        <SrcRef file={`${TENSOR_SRC}/shapes.kav`} line={60} symbol="fn broadcast" />
+        <SrcRef file={`${TENSOR_SRC}/ops.kav`} line={16} symbol="fn add" />
+        <SrcRef file={`${TENSOR_SRC}/ops.kav`} line={135} symbol="fn clamp" />
+        <SrcRef file={`${TENSOR_SRC}/shapes.kav`} line={62} symbol="fn broadcast" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-broadcasting-follows-numpy.kav`} label="broadcasting, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-number-on-the-right.kav`} label="a number, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-shapes-that-dont-broadcast-panic.kav`} label="shapes that don't fit, tested" />
@@ -92,6 +92,19 @@ export const tensorMasksDoc: LessonDoc = {
       </ul>
       <P>On two plain <C>Bool</C>s, you write <C>and</C> and <C>or</C>, as everywhere in Kavach:</P>
       <Ex name="tensor/mask-bool.fails" />
+      <H2>Close, not equal</H2>
+      <P>
+        Rounding makes most computed numbers differ in their last bits, so compare computed tensors with{" "}
+        <C>tensor.assert_close(got, want)</C>, not <C>==</C>. It fails with a <C>NotClose</C> unless both have one
+        shape and each number is close to the one in the same place, naming how many aren&apos;t and the first by its
+        place:
+      </P>
+      <Ex name="tensor/assert-close" />
+      <P>
+        Close is the one rule of <Link href="/docs/errors/testing/test-blocks/#comparing-floats">close floats</Link>,
+        with the same <C>rel:</C>, <C>abs:</C> and <C>ulps:</C>. In a test, <C>try</C> turns its error into the
+        test&apos;s failure.
+      </P>
       <H2>Every call</H2>
       {tensorTable("Comparisons, masks and `where`")}
       <P>
@@ -100,9 +113,11 @@ export const tensorMasksDoc: LessonDoc = {
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${TENSOR_SPEC}`} label="spec 14.33 · masks" />
-        <SrcRef file={`${TENSOR_SRC}/ops.kav`} line={99} symbol="fn eq" />
+        <SrcRef file={`${TENSOR_SRC}/ops.kav`} line={125} symbol="fn eq" />
         <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={65} symbol="fn index (a mask)" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={344} symbol="fn where" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={419} symbol="fn where" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={445} symbol="fn assert_close" />
+        <SrcRef file={`${TENSOR_TESTS}/tensor-assert-close-names-the-place.kav`} label="assert_close, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-comparison-gives-a-mask.kav`} label="comparisons, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-mask-picks-numbers.kav`} label="masks, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-where-chooses-item-by-item.kav`} label="where, tested" />

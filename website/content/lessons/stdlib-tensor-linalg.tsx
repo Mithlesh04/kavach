@@ -69,13 +69,13 @@ export const tensorLinalgDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${TENSOR_SPEC}`} label="spec 14.33 · linear algebra" />
         <SrcRef file={`${TENSOR_SRC}/linalg.kav`} line={16} symbol="fn inv" />
-        <SrcRef file={`${TENSOR_SRC}/linalg.kav`} line={32} symbol="fn solve" />
-        <SrcRef file={`${TENSOR_SRC}/linalg.kav`} line={47} symbol="fn det" />
+        <SrcRef file={`${TENSOR_SRC}/linalg.kav`} line={34} symbol="fn solve" />
+        <SrcRef file={`${TENSOR_SRC}/linalg.kav`} line={51} symbol="fn det" />
         <SrcRef file={`${TENSOR_SRC}/decompose.kav`} line={18} symbol="fn eig" />
-        <SrcRef file={`${TENSOR_SRC}/decompose.kav`} line={44} symbol="fn svd" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={191} symbol="type Singular" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={198} symbol="type Eig" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={205} symbol="type Svd" />
+        <SrcRef file={`${TENSOR_SRC}/decompose.kav`} line={37} symbol="fn svd" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={237} symbol="type Singular" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={244} symbol="type Eig" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={251} symbol="type Svd" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-inv-gives-the-inverse.kav`} label="inv, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-solve-without-the-inverse.kav`} label="solve, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-solve-of-other-sizes-panics.kav`} label="solve's sizes, tested" />
@@ -126,10 +126,10 @@ export const tensorFftDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${TENSOR_SPEC}`} label="spec 14.33 · the FFT" />
         <SrcRef file={`${TENSOR_SRC}/fft.kav`} line={20} symbol="fn fft" />
-        <SrcRef file={`${TENSOR_SRC}/fft.kav`} line={33} symbol="fn ifft" />
-        <SrcRef file={`${TENSOR_SRC}/fft.kav`} line={38} symbol="fn abs" />
-        <SrcRef file={`${TENSOR_SRC}/fft.kav`} line={184} symbol="fn bluestein" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={214} symbol="type Spectrum" />
+        <SrcRef file={`${TENSOR_SRC}/fft.kav`} line={35} symbol="fn ifft" />
+        <SrcRef file={`${TENSOR_SRC}/fft.kav`} line={40} symbol="fn abs" />
+        <SrcRef file={`${TENSOR_SRC}/fft.kav`} line={176} symbol="fn bluestein" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={259} symbol="type Spectrum" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-fft-of-a-known-signal.kav`} label="fft, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-ifft-gives-the-signal-back.kav`} label="ifft, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-spectrum-of-two-shapes-panics.kav`} label="one shape, tested" />

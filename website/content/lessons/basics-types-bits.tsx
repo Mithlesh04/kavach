@@ -149,7 +149,7 @@ export const rangeDoc: LessonDoc = {
         <SrcRef file={SPEC} label="spec 2.1 · Int<range: a..=b>" />
         <SrcRef file="docs/decisions/0137-numbers-in-types.md" label="decision 0137" />
         <SrcRef file={`${CHECK}/constants.rs`} line={127} label="a literal outside the range" />
-        <SrcRef file={`${CHECK}/int_numbers.rs`} line={59} symbol="fn range_hint" />
+        <SrcRef file={`${CHECK}/int_numbers.rs`} line={63} symbol="fn number_hint" />
         <SrcRef file={`${CHECK}/int_numbers.rs`} line={259} label="bit operators refused" />
         <SrcRef file={`${TESTS}/a-range-keeps-its-range-through-arithmetic.kav`} label="arithmetic, tested" />
         <SrcRef file={`${TESTS}/a-literal-beside-a-range-need-only-be-an-int.kav`} label="literals beside it, tested" />

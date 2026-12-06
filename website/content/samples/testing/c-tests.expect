@@ -1,11 +1,12 @@
 $ kavach test --seed 7
 ✓ error_function: example error_function(0.0) == 0.0
 ✓ test "erf is odd"
-  not run: test "the table is saved": needs the Fs fake, which native code doesn't have yet
+✓ test "the table is saved"
+  not run: test "the rates are fetched": needs the Net fake, which native code doesn't have yet
 SHOP_MODE: 8080
 ✓ test "the shop's mode is read"
   not run: test "the real mode": uses the real Env, which a native test may not reach: give it `with Env = fake`
-3 passed, 0 failed, 2 not run
+4 passed, 0 failed, 2 not run
 seed 7
 0 functions   0 ✓   0 ✗   0 weakly tested
   not generated: erf: a C function, which runs only in native code (10.7)

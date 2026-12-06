@@ -1,0 +1,5 @@
+use adder
+
+fn main() {
+    print(adder.answer(2))
+}

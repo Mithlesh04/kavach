@@ -1,0 +1,13 @@
+use std.reflect
+
+fn main() {
+    const u: Unknown = "kavach"
+    print(u)
+    print(`it holds {u}`)
+    print(u == "kavach")
+    print(u == 7)
+    print(reflect.type_of(u))
+    const one: Unknown = 1
+    const also_one: Unknown = 1.0
+    print(one == also_one)              // an `Int` and a `Float`: never converted
+}

@@ -1,0 +1,11 @@
+use std.tensor
+
+fn main() {
+    const x = tensor.of([1000.0, 1000.0])
+    print(x.softmax().items)       // exp(1000.0) alone is inf
+    print(x.logsumexp())
+    print(tensor.of([1000.0, 0.0]).log_softmax().items)
+    const m = tensor.of_rows([[0.0, 0.0], [1.0, 1.0]])
+    print(m.softmax().to_rows())   // along the last axis: each row adds up to 1
+    print(m.softmax(axis: 0).shape)
+}

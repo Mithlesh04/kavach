@@ -4,6 +4,7 @@ import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
 import { specBlock } from "@/lib/spec-tables";
 import { Ex, Files, H2, Note, P } from "./parts";
+import { ModuleTable } from "./spec-table";
 
 // ---------- Syntax ----------
 
@@ -132,8 +133,9 @@ export const keywordsDoc: LessonDoc = {
       <P>
         <C>var</C> declares nothing: it is reserved only so that writing it gives a clear message pointing to{" "}
         <Link href="/docs/basics/variables/let/">let</Link>. A few more words, such as <C>result</C> in a contract,
-        are keywords only in one place and ordinary names everywhere else.
+        are keywords only in one place and ordinary names everywhere else:
       </P>
+      <ModuleTable file="01-basics/06-keywords.md" number="1.6" first="Word" />
       <P>
         A keyword used as a name is one error, which names the keyword and asks for another name. The compiler
         reads on past it, so the rest of the file is still checked:

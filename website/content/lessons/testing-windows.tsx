@@ -113,7 +113,7 @@ export const windowsInTestsDoc: LessonDoc = {
         <SrcRef file={FAKE} line={171} symbol="fn scripted" />
         <SrcRef file={`${TESTS}/a-test-may-script-window-events.kav`} label="scripted events, tested" />
         <SrcRef file={`${TESTS}/scripted-input-needs-listening.kav`} label="listen first, tested" />
-        <SrcRef file={`${TESTS}/only-window-fake-takes-arguments.kav`} label="only Window, tested" />
+        <SrcRef file={`${TESTS}/only-window-and-system-fakes-take-arguments.kav`} label="only Window and System, tested" />
       </div>
       <H2>Checking what is drawn</H2>
       <P>

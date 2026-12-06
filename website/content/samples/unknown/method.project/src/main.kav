@@ -1,0 +1,4 @@
+fn main() {
+    const u: Unknown = "kavach"
+    print(u.len())
+}

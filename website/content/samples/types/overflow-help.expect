@@ -7,5 +7,6 @@ error: this always panics: integer overflow: 127 + 127 doesn't fit in Int8 (spec
 help: for 254, widen first: Int(a) + Int(b); to wrap: a.wrapping_add(b)
 $ kavach fix src
 src/main.kav: Widen first: `Int(a) + Int(b)`
+src/main.kav: 1 fix
 $ kavach run
 254

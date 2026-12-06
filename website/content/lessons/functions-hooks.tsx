@@ -52,7 +52,7 @@ export const hooksDoc: LessonDoc = {
       <P>The same holds inside a lambda, which may run any number of times:</P>
       <Ex name="functions/hook-in-lambda.fails" />
       <ul className={list}>
-        <li>Refused: inside an <C>if</C> or <C>if let</C> branch, a <C>match</C> arm, a <C>for</C> or <C>while</C> loop (a <C>while</C>&apos;s condition too), a lambda or a <C>spawn</C>.</li>
+        <li>Refused: inside an <C>if</C> or <C>if let</C> branch, a <C>match</C> arm, a <C>for</C> or <C>while</C> loop (a <C>while</C>&apos;s condition too), a lambda or a <C>spawn</C>. A call with a key may be in the branches and loops (<Link href="#a-key-for-each-item">below</Link>).</li>
         <li>Refused too: in a contract, an <C>example</C> or a parameter&apos;s default. Call it in the body.</li>
         <li>Allowed: an <C>if</C>&apos;s condition, a <C>match</C>&apos;s value and a <C>for</C>&apos;s list, as each runs once.</li>
       </ul>
@@ -67,7 +67,7 @@ export const hooksDoc: LessonDoc = {
       <Ex name="functions/hook-after-return.fails" />
       <P>Call the hook before the <C>return</C>, keep its value in a <C>const</C>, and use that where you need it.</P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/checker/src/hooks.rs" line={51} symbol="const RETURNED" label="the three places" />
+        <SrcRef file="compiler/checker/src/hooks.rs" line={52} symbol="const RETURNED" label="the three places" />
         <SrcRef file={`${TESTS}/a-hook-cant-be-called-after-an-early-return.kav`} label="after return, tested" />
         <SrcRef file={`${TESTS}/a-hook-cant-be-called-on-the-right-of-and-or.kav`} label="and, or, ??, tested" />
         <SrcRef file={`${TESTS}/a-hook-cant-be-called-in-a-catch-handler.kav`} label="catch, tested" />
@@ -83,7 +83,7 @@ export const hooksDoc: LessonDoc = {
         <li><C>main</C> isn&apos;t a hook, as nothing calls it. A method that calls a hook isn&apos;t one either, so it may still be called in a loop.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/checker/src/hooks.rs" line={117} symbol="fn find_hooks" label="which functions are hooks" />
+        <SrcRef file="compiler/checker/src/hooks.rs" line={125} symbol="fn find_hooks" label="which functions are hooks" />
         <SrcRef file={`${TESTS}/a-function-that-calls-a-hook-is-a-hook.kav`} label="a caller is a hook, tested" />
         <SrcRef file={`${TESTS}/a-hooks-caller-gets-an-id-at-each-place.kav`} label="an id at each place, tested" />
       </div>
@@ -97,22 +97,59 @@ export const hooksDoc: LessonDoc = {
         <li>The compiler numbers the places where hooks are called: 1, 2, 3 and on, in the order they are written in the program.</li>
         <li>A hook called from code that isn&apos;t a hook has its call&apos;s number as its id.</li>
         <li>A hook called from another hook, whose id is <C>outer</C>, has <C>outer * 1_000_003 + n</C>, where <C>n</C> is its call&apos;s number, wrapping on overflow. So a hook inside a hook has a different id for each place the outer hook is called from.</li>
+        <li>A call through the hook&apos;s module, <C>ui.use_label(&quot;a&quot;)</C>, is a place like a plain call.</li>
         <li>The same program gives the same ids on every run, in <C>kavach run</C> and in native code.</li>
       </ul>
       <Ex name="functions/hook-in-hook" />
+      <SrcRef file={`${TESTS}/a-hook-called-through-its-module-gets-its-id/src/main.kav`} label="through its module, tested" />
+      <H2>A key for each item</H2>
+      <P>
+        A hook called once per item, such as one row of a list, takes a key: <C>key:</C>, written as the call&apos;s
+        last argument. Each key gets its own id at its place, so a call with a key may be inside a loop. The same key
+        at the same place gives the same id, and shares what is kept for it:
+      </P>
+      <Ex name="functions/hook-key" />
+      <ul className={list}>
+        <li>The key is an <C>Int</C> or a <C>String</C>, such as an item&apos;s id.</li>
+        <li>A call with a key may also be in an <C>if</C> or <C>if let</C> branch, a <C>match</C> arm, after an early <C>return</C>, <C>try</C> or <C>fail</C>, on the right of <C>and</C>, <C>or</C> or <C>??</C>, and in a <C>catch</C> handler: a call that is skipped or runs again can&apos;t take another key&apos;s id.</li>
+        <li>A lambda, a <C>spawn</C>, a contract, an <C>example</C> and a parameter&apos;s default still can&apos;t call a hook, with a key or without.</li>
+        <li>The key is worked out last, after the call&apos;s other arguments, as it is written last.</li>
+        <li>The id is the XXH64 hash (seed 0) of the id the call would have without a key, as 8 bytes, followed by the key&apos;s bytes: <C>(Bytes.of&lt;Int&gt;(id) + k).xxhash64()</C>, where <C>k</C> is <C>Bytes.of&lt;Int&gt;(key)</C> for an <C>Int</C> and <C>key.bytes()</C> for a <C>String</C>. Two keys get the same id only if their hashes happen to be equal, which is rare.</li>
+      </ul>
+      <P>Any other type of key is refused:</P>
+      <Ex name="functions/hook-key-type.fails" />
+      <P>
+        <C>key:</C> is only for a hook&apos;s call, so a call of any other function with it is refused, and a hook
+        can&apos;t have a parameter named <C>key</C>:
+      </P>
+      <Ex name="functions/hook-key-not-hook.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={SPEC} line={367} symbol="**Keys.**" label="spec 3.11 · keys" />
+        <SrcRef file="compiler/checker/src/hook_keys.rs" line={53} symbol="fn check_keys" label="the checks" />
+        <SrcRef file="compiler/interp/src/hooks.rs" line={41} symbol="to_le_bytes" label="the key's id" />
+        <SrcRef file="compiler/lower/src/lower_hooks.rs" line={19} symbol="fn split_key" label="in native code" />
+        <SrcRef file={`${TESTS}/a-hook-with-a-key-may-be-called-in-a-loop.kav`} label="in a loop, tested" />
+        <SrcRef file={`${TESTS}/two-hook-calls-with-one-key-share-an-id.kav`} label="one key, one id, tested" />
+        <SrcRef file={`${TESTS}/a-keys-id-is-the-xxhash-of-the-id-and-the-key.kav`} label="the hash, tested" />
+        <SrcRef file={`${TESTS}/a-hooks-key-is-worked-out-last.kav`} label="worked out last, tested" />
+        <SrcRef file={`${TESTS}/a-hooks-key-is-an-int-or-a-string.kav`} label="Int or String, tested" />
+        <SrcRef file={`${TESTS}/a-key-is-only-for-a-hooks-call.kav`} label="only for a hook, tested" />
+        <SrcRef file={`${TESTS}/a-hook-cant-have-a-parameter-named-key.kav`} label="no key parameter, tested" />
+        <SrcRef file={`${TESTS}/a-hook-with-a-key-cant-be-called-in-a-lambda.kav`} label="not in a lambda, tested" />
+      </div>
       <Note>
         Not checked yet: a hook call in the arguments of a <C>?.</C> call, which is skipped when the value is{" "}
         <C>none</C>. An added hook call changes the ids of the calls after it, so state kept by id doesn&apos;t
-        reliably survive <Link href="/docs/tools/the-kavach-command/watch-and-hot/">--hot</Link>. Hook methods and
-        keyed hooks, for a hook called once per item, are not part of this version.
+        reliably survive <Link href="/docs/tools/the-kavach-command/watch-and-hot/">--hot</Link>. Hook methods are not
+        part of this version.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} line={304} label="spec 3.11 · hooks" />
         <SrcRef file="docs/decisions/0161-hooks-marked-and-checked.md" label="decision 0161" />
-        <SrcRef file="compiler/checker/src/hooks.rs" line={52} symbol="fn check_hooks" label="where a hook may be called" />
-        <SrcRef file="compiler/checker/src/hooks.rs" line={18} symbol="SITE_STEP" label="the ids" />
-        <SrcRef file="compiler/interp/src/hooks.rs" line={16} symbol="fn hook_site" />
-        <SrcRef file="compiler/lower/src/lower_hooks.rs" line={18} symbol="fn site_arg" label="in native code" />
+        <SrcRef file="compiler/checker/src/hooks.rs" line={82} symbol="fn check_hooks" label="where a hook may be called" />
+        <SrcRef file="compiler/checker/src/hooks.rs" line={22} symbol="SITE_STEP" label="the ids" />
+        <SrcRef file="compiler/interp/src/hooks.rs" line={18} symbol="fn hook_site" />
+        <SrcRef file="compiler/lower/src/lower_hooks.rs" line={35} symbol="fn site_arg" label="in native code" />
       </div>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`${TESTS}/a-hook-cant-be-called-under-if.kav`} label="under if, tested" />

@@ -34,7 +34,7 @@ const today: [cmd: string, does: string][] = [
   ["kavach test --keep", "turn each found case that now passes into an example on its function"],
   ["kavach check [file.kav]", "only check for errors; --format json for tools"],
   ["kavach fmt [files or folders] [--check]", "set the layout of the files given, or of the project's src/ and tests/; --check only lists the ones not formatted"],
-  ["kavach fix <files or folders>", "apply the fixes that have one right answer and add no error, renames of names in the wrong style among them"],
+  ["kavach fix [files or folders]", "apply the fixes that have one right answer and add no error, to the files given or the whole project: renames of names in the wrong style, and what is gone from Kavach written the new way, among them"],
   ["kavach audit [--fail-on-unsafe]", "list unsafe code, revealed secrets, audited calls, the program's capability use and each package's default capabilities; --fail-on-unsafe fails when there is unsafe code"],
   ["kavach approvals", "list the agents' requests that wait for a person"],
   ["kavach approve <id> --as <name>", "approve a waiting request; kavach deny <id> --as <name> [--reason …] refuses it"],
@@ -145,7 +145,9 @@ const codes = () => {
 };
 const fixed = loadProject("tools/fix", ["src/main.kav"]);
 const fixedErrors = loadProject("tools/fix-errors", ["src/main.kav"]);
-const fixCount = (fixedErrors.output ?? "").split("\n").filter((l) => l.startsWith("src/main.kav: ")).length;
+// One line per fix; the line that counts them, `src/main.kav: 4 fixes`, is left out.
+const fixCount = (fixedErrors.output ?? "").split("\n").filter((l) => l.startsWith("src/main.kav: ") && !/: \d+ fix(es)?$/.test(l)).length;
+const fixedGone = loadProject("tools/fix-gone", ["src/main.kav"]);
 
 // What `kavach fix` changes, as spec 12.7 lists it; each row links to the
 // page that teaches the mistake.
@@ -158,6 +160,7 @@ const fixes: { key: string; mistake: React.ReactNode; writes: React.ReactNode }[
   { key: "const", mistake: <>A <C>const</C> that is changed</>, writes: <C>let</C> },
   { key: "uses", mistake: <>A <C>pub</C> function that uses a capability without saying so</>, writes: <>the <C>uses</C> it needs, such as <C>uses Fs.read</C></> },
   { key: "names", mistake: <>A <Link href="/docs/basics/syntax/names/">name in the wrong style</Link>, such as <C>totalPrice</C></>, writes: <>the name in the right style, <C>total_price</C>, at the declaration and every use</> },
+  { key: "gone", mistake: <>Something gone from Kavach: <C>xs.skip(1)</C> and the other methods that did a slice&apos;s job, text in <C>&quot;&quot;&quot;</C>, <C>Int.parse(s)</C>, <C>var</C>, <C>term.ask</C>, <C>math.mean(xs)</C>, <C>collections.unique(xs)</C> and <C>collections.counts(xs)</C></>, writes: <>the new way: <C>xs[1:]</C>, the text in backticks, <C>Int(s)</C>, <C>let</C>, <C>term.prompt</C>, and the list methods</> },
 ];
 const formatted = loadProject("tools/fmt", ["src/main.kav"]);
 // The spec's own example: the commit in it changes with every compiler, so no sample could hold it still.
@@ -197,6 +200,15 @@ export const buildDoc: LessonDoc = {
       <P>
         The program may be running while it is built again. Windows can&apos;t overwrite a running program, so there
         the old file is set aside, and a later build removes it.
+      </P>
+      <P>
+        The files a build makes on the way, its object files and linker input, go to the project&apos;s{" "}
+        <C>.kavach/tmp/</C>, so the build stays on the project&apos;s drive. Each build has a folder of its own there,
+        removed when it ends; one a stopped build left behind is removed by a later build once it is a day old. A
+        file in no project uses the system&apos;s temporary folder, and <C>kavach run --native</C> writes no files.{" "}
+        <SrcRef file="docs/spec/10-modules-and-packages/03-project-layout.md" line={25} label="spec 10.3" />{" "}
+        <SrcRef file="compiler/link/src/link.rs" line={80} symbol="pub fn build_folder" />{" "}
+        <SrcRef file="tools/cli/tests/project.rs" line={303} symbol="a_build_works_in_the_project_folder" label="tested" />
       </P>
       <H2>A smaller executable</H2>
       <Terminal commands session={"kavach build --compress hello.kav -o hello\n./hello"} />
@@ -257,7 +269,7 @@ export const buildDoc: LessonDoc = {
         <SrcRef file="tools/cli/tests/windows_resources.rs" line={187} symbol="a_built_program_has_its_icon_and_a_manifest" label="icon and manifest, tested" />
         <SrcRef file="docs/decisions/0120-windows-icon-and-manifest.md" label="decision 0120" />
         <SrcRef file="tools/cli/tests/version.rs" line={44} symbol="a_program_says_what_built_it_and_answers_version_only_when_asked_to" label="its test, in every way of running" />
-        <SrcRef file="runtime/native/src/rt_std.rs" line={399} symbol="a_program_for_other_operations_is_stopped_with_a_reason" label="the run-time library's check" />
+        <SrcRef file="runtime/native/src/rt_std.rs" line={491} symbol="a_program_for_other_operations_is_stopped_with_a_reason" label="the run-time library's check" />
       </div>
       <H2>No console window on Windows</H2>
       <P>
@@ -331,7 +343,7 @@ export const checkDoc: LessonDoc = {
 };
 
 export const fixDoc: LessonDoc = {
-  lead: "kavach fix makes the changes that have one right answer, in every file you name, and says what it changed.",
+  lead: "kavach fix makes the changes that have one right answer, in the files you name or the whole project, and says what it changed.",
   simple: <>Like a spell checker that corrects only the mistakes with one sure answer, <C>kavach fix</C> fixes those in your files, tells you each change, and leaves the unsure ones for you to decide.</>,
   minutes: 2,
   before: ["tools/the-kavach-command/check"],
@@ -344,7 +356,7 @@ export const fixDoc: LessonDoc = {
           The run warns twice: an <Link href="/docs/basics/if-else/">else if that can never be true</Link>, and a{" "}
           <Link href="/docs/basics/match/">match arm that can never match</Link>. Each has one right fix: take it out.
         </li>
-        <li><C>kavach fix src</C> takes out both and prints one line per fix. Run again, there is <C>nothing to fix</C>, and the program runs without warnings.</li>
+        <li><C>kavach fix src</C> takes out both. It prints one line per fix, then how many each file got. Run again, there is <C>nothing to fix</C>, and the program runs without warnings.</li>
         <li>The <C>else</C> after the removed branch stays, joined to the branch before, so <C>grade</C> still has an answer for every score.</li>
       </ul>
       <H2>Errors it fixes too</H2>
@@ -380,6 +392,25 @@ export const fixDoc: LessonDoc = {
         <li>The editor offers every fix one at a time, as quick fixes: see <Link href="/docs/tools/editor-setup/">Editor Setup</Link>.</li>
         <li>Which everyday mistakes it fixes, measured: <Link href="/docs/start/mistakes-caught-before-a-run/">Mistakes Caught Before a Run</Link>.</li>
       </ul>
+      <H2>A whole project in one command</H2>
+      <P>
+        With no file or folder, <C>kavach fix</C> fixes every <C>.kav</C> file in the project&apos;s <C>src/</C> and{" "}
+        <C>tests/</C>, and in those of each member of its workspace. So code written for an older Kavach moves to a new
+        one in one step. Here are three forms Kavach took away, each an error that says what to write instead:
+      </P>
+      <CodeBlock code={fixedGone.files[0].code} file="src/main.kav, before" />
+      <Terminal session={fixedGone.output ?? ""} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Each rewrite keeps the meaning: <C>scores.skip(1)</C> is the slice <C>scores[1:]</C>, and <C>Int.parse(&quot;42&quot;)</C> is <C>Int(&quot;42&quot;)</C>, which fails the same way.</li>
+        <li>Text in <C>&quot;&quot;&quot;</C> is written in backticks, with <C>{"\\"}</C>, <C>{"`"}</C> and <C>{"{"}</C> escaped, so it stays the same text.</li>
+        <li><C>std.matrix</C> and <C>Matrix</C> need a person&apos;s choice, so <C>kavach fix</C> leaves them, with their message.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/12-maintainability.md" line={176} label="spec 12.7 · what is gone, fixed in one command" />
+        <SrcRef file="tools/cli/src/fix.rs" line={13} symbol="pub(crate) fn fix" label="kavach fix" />
+        <SrcRef file="tools/lsp/src/gone.rs" line={17} symbol="pub(crate) fn fix" label="the fixes for what is gone" />
+        <SrcRef file="tools/cli/tests/fix.rs" line={63} symbol="a_workspace_is_fixed_in_one_command" label="a workspace, tested" />
+      </div>
     </>
   ),
 };

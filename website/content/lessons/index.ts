@@ -38,6 +38,8 @@ import { freedDoc } from "./memory-freed";
 import { memoryStepsDoc } from "./memory-steps";
 import { errorKindsDoc } from "./errors-kinds";
 import { nanDoc } from "./errors-nan";
+import { memoryErrorDoc } from "./errors-memory";
+import { unknownDoc } from "./types-unknown";
 import { monitorDoc } from "./agents-monitor";
 import { practiceDoc } from "./agents-practice";
 import {
@@ -45,8 +47,8 @@ import {
 } from "./speed";
 import {
   channelsDoc, deadlockDoc, leakDoc, manyDoc, putTakeDoc, racesDoc, sendersDoc, taskFailsDoc, tasksDoc,
-  timeoutsDoc as taskTimeoutsDoc,
 } from "./concurrency";
+import { timeoutsDoc as taskTimeoutsDoc } from "./concurrency-timeouts";
 import { howTasksRunDoc, turnsDoc } from "./concurrency-running";
 import { httpCallDoc, httpDoc, httpJsonDoc, httpServeDoc, httpSessionDoc, httpSocketsDoc } from "./networks-http";
 import { httpSafeDoc, httpServe3Doc } from "./networks-http-safe";
@@ -305,6 +307,7 @@ export const lessons: Record<string, LessonDoc> = {
   "types/generics": genericsDoc,
   "types/interfaces": interfacesDoc,
   "types/interface-values": interfaceValuesDoc,
+  "types/unknown": unknownDoc,
   "types/operators-for-your-types": ownOperatorsDoc,
   "types/frozen-values": frozenDoc,
   "types/frozen-values/sealed-with-a-key": frozenKeyDoc,
@@ -325,6 +328,7 @@ export const lessons: Record<string, LessonDoc> = {
   "errors/panics/when-a-program-stops": stopsDoc,
   "errors/panics/containing-a-panic": containDoc,
   "errors/watching-for-nan": nanDoc,
+  "errors/running-out-of-memory": memoryErrorDoc,
   "errors/contracts": contractsDoc,
   "errors/contracts/require": requireDoc,
   "errors/contracts/ensure": ensureDoc,

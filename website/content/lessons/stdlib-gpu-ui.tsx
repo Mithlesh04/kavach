@@ -102,9 +102,9 @@ export const gpuUiDoc: LessonDoc = {
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.24.1 · drawing for user interfaces" />
-        <SrcRef file="stdlib/gpu/gpu.kav" line={49} symbol="set_clip" />
-        <SrcRef file="stdlib/gpu/gpu.kav" line={120} symbol="Canvas" />
-        <SrcRef file="stdlib/gpu/gpu.kav" line={250} symbol="update" />
+        <SrcRef file="stdlib/gpu/gpu.kav" line={50} symbol="set_clip" />
+        <SrcRef file="stdlib/gpu/gpu.kav" line={143} symbol="Canvas" />
+        <SrcRef file="stdlib/gpu/gpu.kav" line={273} symbol="update" />
       </div>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`${TESTS}/gpu-clip-keeps-draws-inside.kav`} label="clip, tested" />

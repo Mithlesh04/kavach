@@ -1,0 +1,16 @@
+use std.random
+use std.tensor
+
+fn main() {
+    const logits = tensor.of([2.0, 1.0, 0.0, -5.0])   // about 0.665, 0.245, 0.090 and 0.0006
+    const k = random.key(4)
+    print(logits.sample(k, temperature: 0.0))        // the largest, whatever the key
+    const first = logits.sample(k.fold(1))
+    const again = logits.sample(k.fold(1))
+    print(first == again)                             // the key alone decides
+    let seen = [false, false, false, false]
+    for i in 0..300 {
+        seen[logits.sample(k.fold(i), top_p: 0.9)] = true
+    }
+    print(seen)                                       // 0 and 1 hold 0.9 of the probability
+}

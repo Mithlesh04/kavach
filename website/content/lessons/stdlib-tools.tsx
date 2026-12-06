@@ -319,7 +319,7 @@ export const randomDoc: LessonDoc = {
         <li>These numbers are not safe for keys, tokens or passwords: anyone who knows the seed knows the numbers.</li>
         <li><C>uses Random</C> is still needed. Under <C>kavach test</C>, the seed wins over the test run&apos;s.</li>
         <li>Seeds nest: an inner <C>seeded</C> block draws from its own seed, and the outer one goes on where it left off.</li>
-        <li>The seed belongs to the task running the block. A task spawned inside it draws from the system, since tasks may take turns in different orders on different machines.</li>
+        <li>The seed belongs to the task running the block. A task spawned inside it draws from the system, since tasks may take turns in different orders on different machines. For numbers that repeat across tasks, give each task a <Link href="/docs/standard-library/random-numbers/keys/">key</Link>.</li>
         <li>The numbers come from xoshiro256**, its state made from the seed by SplitMix64, as their published versions make it.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">

@@ -9,6 +9,7 @@ src/main.kav: Write `==`
 src/main.kav: Declare it with `let`
 src/main.kav: Write `..` instead of `..=`
 src/main.kav: Write `counts[i] % 2 != 0`
+src/main.kav: 4 fixes
 $ kavach run
 3 is odd
 four

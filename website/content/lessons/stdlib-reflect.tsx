@@ -93,23 +93,25 @@ export const reflectDoc: LessonDoc = {
       <H2>Functions only the standard library may call</H2>
       <P>
         Much of the standard library is written in Kavach, on top of functions the runtime provides that work by a
-        number or give raw text: those whose names end in <C>_id</C> (<C>process.start_id</C>,{" "}
-        <C>window.open_id</C>, <C>log.metric_id</C>), and <C>log.trace_id_text</C> and{" "}
-        <C>log.traceparent_text</C>. They are for the standard library only. A program calls the functions built on
-        them, and a call to one anywhere else is refused:
+        number or give raw text. The built-in catalog marks them <C>std</C>: those whose names end in <C>_id</C>{" "}
+        (<C>process.start_id</C>, <C>window.open_id</C>, <C>log.metric_id</C>), <C>log.trace_id_text</C>,{" "}
+        <C>log.traceparent_text</C>, <C>fs.stat</C> and <C>cli.stop_hold</C>. They are for the standard library
+        only. A program calls the functions built on them, and a call to one anywhere else is refused:
       </P>
       <Ex name="reflect/std-only.fails" />
       <P>
-        So they aren&apos;t members either, nor are the other functions a module keeps for its own Kavach code, such
-        as <C>fs.stat</C>, which a program is told to replace with <C>fs.info</C>. <C>fs.members()</C> lists{" "}
-        <C>info</C> but not <C>stat</C>, and <C>cli.members()</C> lists <C>on_stop</C> but not <C>stop_hold</C>:
+        So they aren&apos;t members either, and the editor&apos;s completion doesn&apos;t offer them. A call to{" "}
+        <C>fs.stat</C> is told to use <C>fs.info</C> instead. <C>fs.members()</C> lists <C>info</C> but not{" "}
+        <C>stat</C>, and <C>cli.members()</C> lists <C>on_stop</C> but not <C>stop_hold</C>:
       </P>
       <Ex name="reflect/std-only-members" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/01-organization.md" line={18} label="spec 14.1 · for the standard library only" />
         <SrcRef file="docs/spec/14-standard-library/32-reflect.md" line={82} label="spec 14.32 · not members" />
+        <SrcRef file="docs/decisions/0168-one-built-in-catalog.md" label="decision 0168 · one built-in catalog" />
         <SrcRef file="compiler/checker/src/std_hooks.rs" line={15} symbol="fn std_hook_place" label="where a call is refused" />
-        <SrcRef file="compiler/checker/src/catalog.rs" line={80} symbol="fn catalog_functions" label="where members leave them out" />
+        <SrcRef file="compiler/checker/src/stdlib.rs" line={132} symbol="fs.stat" label="fs.stat, refused" />
+        <SrcRef file="compiler/checker/src/catalog.rs" line={114} symbol="fn catalog_functions" label="where members leave them out" />
         <SrcRef file="tests/conformance/14-standard-library/std-hooks-are-only-for-the-standard-library.kav" label="refused, tested" />
         <SrcRef file="tests/conformance/14-standard-library/reflect-std-members-leave-out-hooks.kav" label="not members, tested" />
       </div>

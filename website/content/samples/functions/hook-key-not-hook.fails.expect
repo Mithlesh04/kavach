@@ -1,0 +1,1 @@
+error: `label` isn't a hook, so its call takes no key: `key:` is only for a hook's call (spec 3.11)

@@ -1,0 +1,8 @@
+[package]
+name = "adder"
+version = "0.1.0"
+unsafe = true
+
+[c]
+sources = ["c/adder.c"]
+defines = ["STEP=40"]

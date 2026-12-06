@@ -30,7 +30,8 @@ export const inlineUnionsDoc: LessonDoc = {
       <Note>
         A <Link href="/docs/types/unions/declaring/">declared union</Link> names its cases, as <C>Shape.Circle</C>.
         An inline union needs no names: its cases are types that already exist. TypeScript writes the same thing as{" "}
-        <C>string | number</C>.
+        <C>string | number</C>. A value that may be of any type at all is an{" "}
+        <Link href="/docs/types/unknown/">Unknown</Link>.
       </Note>
       <H2>Maybe nothing</H2>
       <P>

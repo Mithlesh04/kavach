@@ -2,17 +2,27 @@ import Link from "next/link";
 import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
-import { Ex, H2, Note, P, Syntax } from "./parts";
+import { specTables } from "@/lib/spec-tables";
+import { Ex, H2, Note, P, SpecCode, Syntax } from "./parts";
+import { Table } from "./spec-table";
 
 // ---------- HTTP › Safe URLs and headers, Serving HTTP/3 ----------
 //
 // Spec 14.11: text from outside can never add a line to a request or a
 // response (URLs, methods, headers, a handler's response, a malformed
-// request); and http.serve answering HTTP/3 beside HTTP/1.1 and HTTP/2.
+// request); and http.serve answering HTTP/3 beside HTTP/1.1 and HTTP/2,
+// with mutual TLS, and a Client that moves to HTTP/3 when told where it is.
 
 const SPEC = "docs/spec/14-standard-library/11-http.md";
 const TESTS = "tests/conformance/14-standard-library";
 const list = "m-0 flex list-disc flex-col gap-1.5 pl-5";
+
+/** Spec 14.11's table of a Client's calls. */
+const CLIENT = (() => {
+  const t = specTables("14-standard-library/11-http.md", "14.11").find((x) => x.rows.some((r) => r[0].includes("http.new_client")));
+  if (!t) throw new Error("spec 14.11: no table of http.new_client");
+  return t;
+})();
 
 export const httpSafeDoc: LessonDoc = {
   lead: "A URL, a method or a header often comes from outside the program. In std.http none of them can add a line to a request or a response, so header injection and response splitting can't happen.",
@@ -50,8 +60,8 @@ export const httpSafeDoc: LessonDoc = {
         <li>Both are written in Kavach, in <C>std.http</C>.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="stdlib/http/http.kav" line={272} symbol="pub fn percent_encode" />
-        <SrcRef file="stdlib/http/http.kav" line={294} symbol="pub fn percent_decode" />
+        <SrcRef file="stdlib/http/http.kav" line={274} symbol="pub fn percent_encode" />
+        <SrcRef file="stdlib/http/http.kav" line={296} symbol="pub fn percent_decode" />
         <SrcRef file={`${TESTS}/http-percent-encode-keeps-only-unreserved-characters.kav`} label="encode, tested" />
         <SrcRef file={`${TESTS}/http-percent-decode-refuses-a-bad-escape.kav`} label="a bad escape, tested" />
       </div>
@@ -139,11 +149,39 @@ export const httpServe3Doc: LessonDoc = {
         <li>A handler that panics gets 500. A <C>HEAD</C> answer is its headers alone, and a streamed response is sent as it is read.</li>
         <li><C>r.peer</C> is the client&apos;s address. On a stop signal, new HTTP/3 connections are closed at once, and those open finish their requests within the same <C>drain_timeout</C>.</li>
       </ul>
+      <H2>Mutual TLS</H2>
+      <P>
+        With <C>clients</C> (PEM certificates), every HTTP/3 client must show a certificate one of them signed, as{" "}
+        <Link href="/docs/networks/sockets/quic/#mutual-tls">net.listen_quic</Link> asks it. A client without one fails
+        its handshake and never reaches the handler:
+      </P>
+      <SpecCode file="14-standard-library/11-http.md" number="14.11" text="http3: true, clients: ca" />
+      <ul className={list}>
+        <li><C>clients</C> is for the QUIC side only. The TCP side asks for certificates when its listener does, so give <C>net.listen_tls</C> the same <C>clients</C>, as here.</li>
+        <li><C>r.client_cert</C> holds the names on the client&apos;s certificate, over HTTP/3 as over TCP.</li>
+        <li>A client proves who it is with <C>cert</C> and <C>key</C> on <C>net.connect_quic</C>.</li>
+      </ul>
+      <H2>A client that remembers</H2>
+      <P>
+        <C>http.get</C> keeps nothing between requests, so it stays on TCP. A <C>Client</C> from{" "}
+        <C>http.new_client()</C> remembers where an <C>https://</C> server says it also speaks HTTP/3, in its{" "}
+        <C>alt-svc</C> header, and sends its later requests to that server over HTTP/3:
+      </P>
+      <SpecCode file="14-standard-library/11-http.md" number="14.11" text="http.new_client()" />
+      <Table header={CLIENT.header} rows={CLIENT.rows} wrapFirst />
+      <ul className={list}>
+        <li>The program holds the <C>Client</C> and passes it where requests are made. There is no hidden cache for the whole program, so a new client knows nothing, and a test starts from nothing. Copies share what it learned, so tasks can share one.</li>
+        <li>It remembers per origin (scheme, host and port). The next <C>alt-svc</C> from there replaces it; <C>alt-svc: clear</C> makes it forget.</li>
+        <li>When connecting over QUIC fails, as where UDP is blocked, it forgets the alternative and sends the request over TCP. Nothing was sent yet, so nothing is sent twice.</li>
+        <li>A request that fails after it was sent over HTTP/3 fails, as it may have reached the server, and the next one goes over TCP.</li>
+        <li>An <C>http://</C> URL always goes over TCP.</li>
+      </ul>
       <Note>
-        Not part of this version, over HTTP/3: a body read piece by piece (the body is read whole into <C>r.body</C>, and{" "}
-        <C>r.read_body()</C> gives <C>none</C>), a handler cancelled when its client leaves, WebSockets and server-sent
-        events (501), client certificates (<C>r.client_cert</C> is <C>none</C>), and telling clients to go on a stop.{" "}
-        <C>http.get</C> doesn&apos;t move to HTTP/3 on its own when a server announces it: call <C>http.get3</C>.
+        Not part of this version: a client keeping its connections open for its next requests, an alternative on
+        another host, and <C>alt-svc</C>&apos;s <C>ma</C> and <C>persist</C>. Over HTTP/3, also not yet: a body read
+        piece by piece (the body is read whole into <C>r.body</C>, and <C>r.read_body()</C> gives <C>none</C>), a
+        handler cancelled when its client leaves, WebSockets and server-sent events (501), and telling clients to go on
+        a stop.
       </Note>
       <Note>
         A TLS example needs certificates, which expire, so the server above isn&apos;t run on this page. The test below
@@ -151,10 +189,15 @@ export const httpServe3Doc: LessonDoc = {
         Kavach&apos;s tests run.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={345} label="spec 14.11 · serving HTTP/3" />
+        <SrcRef file={SPEC} line={367} label="spec 14.11 · serving HTTP/3" />
         <SrcRef file="docs/decisions/0022-http2-and-http3.md" label="decision 0022" />
         <SrcRef file="stdlib/http/h3serving.kav" label="std.http's HTTP/3 server" />
-        <SrcRef file="tools/cli/tests/tls.rs" line={326} symbol="one_handler_answers_http3_beside_tcp" label="tested" />
+        <SrcRef file="tools/cli/tests/tls.rs" line={219} symbol="one_handler_answers_http3_beside_tcp" label="tested" />
+        <SrcRef file={SPEC} line={390} label="spec 14.11 · mutual TLS over HTTP/3" />
+        <SrcRef file="tools/cli/tests/tls.rs" line={276} symbol="quic_clients_prove_who_they_are" label="mutual TLS, tested" />
+        <SrcRef file={SPEC} line={398} label="spec 14.11 · a client that remembers" />
+        <SrcRef file="stdlib/http/remembering.kav" line={120} symbol="pub fn new_client" />
+        <SrcRef file="tools/cli/tests/http_client.rs" line={80} symbol="a_client_remembers_where_http3_is" label="remembering, tested" />
         <SrcRef file={`${TESTS}/http3-serving-needs-a-cert-and-key.kav`} label="a certificate needed, tested" />
       </div>
     </>

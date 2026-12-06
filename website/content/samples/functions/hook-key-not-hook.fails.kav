@@ -1,0 +1,7 @@
+fn label(name: String) -> String {
+    name
+}
+
+fn main() {
+    print(label("a", key: 1))
+}

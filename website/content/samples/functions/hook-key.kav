@@ -1,0 +1,13 @@
+hook fn use_row(name: String) -> String {
+    `{name}#{site_id()}`
+}
+
+fn main() {
+    let rows: [String] = []
+    for name in ["a", "b", "a"] {
+        rows.push(use_row(name, key: name))
+    }
+    print(rows.len())
+    print(rows[0] == rows[2])      // the same key at the same place: the same id
+    print(rows[0] == rows[1])      // another key: another id
+}

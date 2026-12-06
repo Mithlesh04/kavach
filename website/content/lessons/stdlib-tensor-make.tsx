@@ -11,7 +11,7 @@ import { TENSOR_SPEC, TENSOR_SRC, TENSOR_TESTS, tensorTable } from "./stdlib-ten
 // many dimensions.
 
 export const tensorMakeDoc: LessonDoc = {
-  lead: "tensor.of, of_rows, zeros, ones, full and eye make a tensor from numbers; arange and linspace count; random and normal draw, the same under one seed on every machine.",
+  lead: "tensor.of, of_rows, zeros, ones, full and eye make a tensor from numbers; arange and linspace count; random and normal draw, the same under one seed on every machine; from_bytes reads numbers stored as bytes.",
   simple: <>To start working with a grid of numbers you either write the numbers out, fill a shape with one number, or count along a line. Random ones come from the same generator as the rest of Kavach, so a seed gives the same numbers every time.</>,
   minutes: 5,
   before: ["standard-library/tensors"],
@@ -50,9 +50,28 @@ export const tensorMakeDoc: LessonDoc = {
       <Ex name="tensor/random-int-bound.panics" />
       <P>The bound lets the tests <C>kavach test</C> makes from that contract end in time: they skip shapes it rules out.</P>
       <P>They need <C>uses Random</C>, as every random number does. <C>normal</C> uses the Box–Muller method, with <C>std.math</C>&apos;s functions, which give the same bits everywhere.</P>
+      <H2>From bytes</H2>
+      <P>
+        <C>tensor.from_bytes&lt;T&gt;(b, shape)</C> makes a tensor from numbers stored as bytes, such as a model&apos;s
+        weights in a file. The bytes are little-endian, so a file reads the same on every machine:
+      </P>
+      <Ex name="tensor/from-bytes" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>T</C> is written, and is a number of fixed size, as for <Link href="/docs/standard-library/bytes/">b.as_list&lt;T&gt;()</Link>: <C>Int8</C> to <C>Int</C>, <C>UInt8</C> to <C>UInt64</C>, <C>Float32</C> or <C>Float</C>. Another type is a compile error.</li>
+        <li><C>b</C> holds exactly as many numbers as the shape counts. A byte too many, or too few, breaks the <C>require</C>.</li>
+        <li>A block of a file read with <C>fs.map(path, at:, len:)</C> becomes a tensor in one call. The numbers are copied once, so they need no alignment. A tensor that shares the mapped file&apos;s memory, with no copy, is planned.</li>
+      </ul>
       <H2>Converting</H2>
       <P><C>Tensor&lt;U&gt;(t)</C> converts each number to <C>U</C>, as <C>U(x)</C> converts one:</P>
       <Ex name="tensor/convert" />
+      <H2>Too big for memory</H2>
+      <P>
+        <C>full</C>, <C>zeros</C>, <C>ones</C>, <C>eye</C>, <C>arange</C>, <C>linspace</C>, <C>random</C> and{" "}
+        <C>normal</C> fail with a <Link href="/docs/errors/">MemoryError</Link> before making any number when their
+        numbers would take more than 1 GB, each at its own size, so a trainer can try a smaller batch:{" "}
+        <C>tensor.zeros&lt;Float32&gt;([rows, 4096]) catch _ =&gt; …</C>. Not handled, it is a panic. The 1 GB cap on
+        tensors is still under review.
+      </P>
       <H2>Every call</H2>
       {tensorTable("Making tensors")}
       <Note>
@@ -61,13 +80,21 @@ export const tensorMakeDoc: LessonDoc = {
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${TENSOR_SPEC}`} label="spec 14.33 · making tensors" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={239} symbol="fn of" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={268} symbol="fn arange" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={302} symbol="fn random" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={294} symbol="fn of" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={337} symbol="fn arange" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={372} symbol="fn random" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={303} symbol="fn from_bytes" />
+        <SrcRef file={`${TENSOR_TESTS}/tensor-from-bytes-reads-little-endian-numbers.kav`} label="from_bytes, tested" />
+        <SrcRef file={`${TENSOR_TESTS}/tensor-from-bytes-reads-a-mapped-file.kav`} label="a mapped file, tested" />
+        <SrcRef file={`${TENSOR_TESTS}/tensor-from-bytes-needs-a-fixed-size-number.kav`} label="a fixed size, tested" />
+        <SrcRef file={`${TENSOR_TESTS}/tensor-from-bytes-of-the-wrong-length-panics.kav`} label="the wrong length, tested" />
+        <SrcRef file={`${TENSOR_TESTS}/tensor-past-1-gb-fails-with-a-memory-error.kav`} label="past 1 GB, tested" />
+        <SrcRef file={`${TENSOR_TESTS}/tensor-arange-too-big-fails-with-a-memory-error.kav`} label="arange too big, tested" />
+        <SrcRef file="docs/spec/05-errors.md" line={324} label="spec 5 · the 1 GB cap, an open question" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-arange-counts-by-its-step.kav`} label="arange, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-linspace-ends-exactly-at-end.kav`} label="linspace, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-eye-has-ones-on-the-diagonal.kav`} label="eye, tested" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={335} symbol="fn random_int" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={410} symbol="fn random_int" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-random-repeats-under-a-seed.kav`} label="random, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-random-int-draws-as-random-int-does.kav`} label="random_int as random.int, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-random-int-draws-many-at-once.kav`} label="many at once, tested" />
@@ -130,9 +157,9 @@ export const tensorIndexDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${TENSOR_SPEC}`} label="spec 14.33 · indexing" />
         <SrcRef file="docs/spec/02-types/19-indexing-and-slicing.md" label="spec 2.19 · many dimensions" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={57} symbol="fn index" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={58} symbol="fn index" />
         <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={77} symbol="fn slice" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={83} symbol="fn index_set" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={86} symbol="fn index_set" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-index-takes-a-number-per-dimension.kav`} label="tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-slice-keeps-its-dimensions.kav`} label="slices, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-index-set-changes-one-number.kav`} label="setting, tested" />

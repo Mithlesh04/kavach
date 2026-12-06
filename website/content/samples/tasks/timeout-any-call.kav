@@ -1,0 +1,21 @@
+fn total(a: Int, b: Int, c: Int) -> Int {
+    a + b + c
+}
+
+fn search(depth: Int) -> Int {
+    let best = 0
+    while true {            // a bug: the search never ends
+        best = best % 1000 + depth
+    }
+    best
+}
+
+fn main() {
+    const quick = total(1, 2, 3).timeout(5.seconds) catch _ => 0
+    print(quick)
+    const best = search(3).timeout(50.ms) catch e => {
+        print(e)
+        0
+    }
+    print(`best: {best}`)
+}

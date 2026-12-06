@@ -1,0 +1,12 @@
+fn numbers(n: Int) -> [Int] ! MemoryError {
+    try (0..n).to_list()
+}
+
+fn main() {
+    const few = numbers(3) catch _ => []
+    const many = numbers(134_217_729) catch _ => {
+        print("too many for one go: ask for fewer")
+        []
+    }
+    print(few.len() + many.len())
+}

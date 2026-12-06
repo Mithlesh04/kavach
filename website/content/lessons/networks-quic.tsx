@@ -103,12 +103,26 @@ export const quicDoc: LessonDoc = {
         <li>The server proves who it is with <C>cert</C> and <C>key</C>, as <C>listen_tls</C> does, and <C>key</C> takes a secret. It chooses the first of <C>protocols</C> a client offers; <C>conn.protocol()</C> says which.</li>
         <li><C>listener.accept()</C> gives each connection once its handshake is done.</li>
         <li><C>open_stream(two_way)</C> opens a stream, two-way or only for sending, and gives its number. It waits while the other side allows no more.</li>
-        <li><C>accept_stream()</C> waits for the next two-way stream the other side opens, or gives <C>none</C> once the connection has ended. Like <C>accept</C>, it has no deadline.</li>
+        <li><C>accept_stream()</C> waits for the next two-way stream the other side opens, or gives <C>none</C> once the connection has ended. Like <C>accept</C>, it has no deadline unless <C>.timeout(d)</C> gives one, as it can to <C>net.connect_quic</C>.</li>
         <li><C>write_stream(s, data, done)</C> sends all of <C>data</C>; <C>done: true</C> ends the stream&apos;s sending side. <C>read_stream(s)</C> gives the bytes that came, or <C>none</C> once the other side has ended its side.</li>
         <li>A stream ended on both sides is forgotten: a read on it after its <C>none</C> fails. Streams only for sending that the other side opens are not read.</li>
         <li><C>read</C> and <C>write</C> fail on a QUIC connection, and the stream methods on a TCP one.</li>
         <li>A QUIC listener&apos;s connections share its UDP socket. Closing the listener refuses new clients and leaves the connections it accepted open.</li>
       </ul>
+      <H2>Mutual TLS</H2>
+      <P>
+        As over TLS, a QUIC server can ask every client to prove who it is. <C>clients</C> on{" "}
+        <C>net.listen_quic</C> holds the PEM certificates of the authorities it trusts; the client shows its own with{" "}
+        <C>cert</C> and <C>key</C> on <C>net.connect_quic</C>:
+      </P>
+      <Syntax code={'const listener = try net.listen_quic("0.0.0.0:4433", cert, key, protocols: ["h3"], clients: ca)\nconst conn = try net.connect_quic("orders.internal:4433", ["h3"], roots: ca, cert: mine, key: my_key)'} />
+      <ul className={list}>
+        <li>A client without a certificate one of them signed fails its handshake, and <C>accept</C> never gives it.</li>
+        <li><C>conn.client_cert()</C> gives the names on the client&apos;s certificate, and <C>conn.peer_certificate()</C> the certificate itself, as over <Link href="/docs/networks/sockets/tls/">TLS</Link>.</li>
+        <li><C>key</C> takes a secret on both sides.</li>
+      </ul>
+      <P>Settings that aren&apos;t PEM fail before anything is sent, so this runs without a network:</P>
+      <Ex name="net/quic-mutual-tls" />
       <P>
         Most programs never call these: <Link href="/docs/networks/http/serving-http-3/">http.serve</Link> answers
         HTTP/3 over QUIC, and <C>http.get3</C> asks over it.
@@ -120,10 +134,12 @@ export const quicDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} line={52} label="spec 14.10 · QUIC" />
         <SrcRef file="docs/decisions/0022-http2-and-http3.md" label="decision 0022" />
-        <SrcRef file="runtime/net/src/net/quic/listen.rs" line={26} symbol="listen" label="listening for QUIC" />
+        <SrcRef file="runtime/net/src/net/quic/listen.rs" line={27} symbol="listen" label="listening for QUIC" />
         <SrcRef file="runtime/net/src/net/quic/tests.rs" line={14} symbol="a_quic_handshake_agrees_on_http3" label="tested" />
-        <SrcRef file="tools/cli/tests/tls.rs" line={326} symbol="one_handler_answers_http3_beside_tcp" label="served over QUIC, tested" />
+        <SrcRef file="tools/cli/tests/tls.rs" line={219} symbol="one_handler_answers_http3_beside_tcp" label="served over QUIC, tested" />
         <SrcRef file={`${TESTS}/net-quic-listeners-prove-who-they-are.kav`} label="a certificate needed, tested" />
+        <SrcRef file="tools/cli/tests/tls.rs" line={276} symbol="quic_clients_prove_who_they_are" label="mutual TLS, tested" />
+        <SrcRef file={`${TESTS}/net-quic-mutual-tls-settings-are-checked.kav`} label="mutual TLS settings, tested" />
       </div>
     </>
   ),

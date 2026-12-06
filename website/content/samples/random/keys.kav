@@ -1,0 +1,18 @@
+use std.random
+
+/// A die rolled from its own key: no `uses Random`.
+fn roll(key: random.Key) -> Int {
+    key.categorical([1.0, 1.0, 1.0, 1.0, 1.0, 1.0]) + 1
+}
+
+fn main() ! Error {
+    const k = random.key(9)
+    print(k)
+    print(k.shuffle([1, 2, 3, 4, 5, 6, 7, 8]))   // the same order on every run
+    const dice = k.split(4).map(d => spawn cores roll(d))
+    let rolls: [Int] = []
+    for t in dice {
+        rolls.push(try t.wait())
+    }
+    print(rolls)                                  // the same on 1 core or 64
+}

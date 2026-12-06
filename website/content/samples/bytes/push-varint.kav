@@ -1,0 +1,9 @@
+fn main() {
+    let out = Bytes([])
+    out.push_varint(150)
+    out.push_svarint(-65)
+    print(out)
+    print(out.read_varint(0))
+    print(out.read_svarint(2))
+    print(Bytes([127]).read_svarint(0))   // -1 is the one byte 0x7f
+}

@@ -1,0 +1,13 @@
+fn describe(x: Unknown) -> String {
+    match x {
+        n: Int => `a number; the next is {n + 1}`,
+        s: String => `text of {s.len()} characters`,
+        _ => `something else: {x}`,
+    }
+}
+
+fn main() {
+    print(describe(41))
+    print(describe("hi"))
+    print(describe([true]))
+}

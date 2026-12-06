@@ -161,6 +161,7 @@ export const httpCallDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={HTTP_SPEC} label="spec 14.11 · a client's limits, lengths" />
         <SrcRef file="tests/conformance/14-standard-library/http-responses-past-the-fetch-limits-fail.kav" label="limits, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/http2-answers-past-the-fetch-limits-stop.kav" label="HTTP/2 limits, tested" />
         <SrcRef file="tests/conformance/14-standard-library/http-a-response-without-a-length-runs-until-close.kav" label="no length, tested" />
         <SrcRef file="tests/conformance/14-standard-library/http-an-unreadable-content-length-is-bad-message.kav" label="bad length, tested" />
       </div>
@@ -227,7 +228,7 @@ export const httpServeDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/14-standard-library/http-joins-traces.kav" label="joined traces, tested" />
         <SrcRef file="tests/conformance/14-standard-library/http-servers-can-start-their-own-traces.kav" label="own traces, tested" />
-        <SrcRef file="tools/cli/tests/log.rs" symbol="server_spans_are_named_by_method_not_path" line={381} label="named by method, tested" />
+        <SrcRef file="tools/cli/tests/log.rs" symbol="server_spans_are_named_by_method_not_path" line={387} label="named by method, tested" />
       </div>
       <H2>Limits</H2>
       <P>
@@ -273,10 +274,21 @@ export const httpServeDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>/report</C> was asked first, but <C>/ping</C> was answered first: its handler didn&apos;t wait for the slow one.</li>
         <li>On the client, each task gets its answer as soon as it comes, whatever order the requests were sent in.</li>
-        <li>At most 100 requests are answered at once on a connection, and the server tells the client so.</li>
+        <li>At most 100 requests are answered at once on a connection, and the server tells the client so. A client that opens more is cut off, its connection closed.</li>
         <li>The handler sees the same <C>Request</C> and gives the same <C>Response</C> as over HTTP/1.1.</li>
       </ul>
-      <SrcRef file="tests/conformance/14-standard-library/http2-servers-answer-streams-at-once.kav" label="tested" />
+      <P>The same <C>ServeLimits</C> hold over HTTP/2, counted together with HTTP/1.1&apos;s, and a request past one gets the same status without running the handler:</P>
+      <Ex name="http/h2-limits" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Headers past <C>max_header_bytes</C> get 431, counted as HTTP/1.1 writes them; a body past <C>max_body_bytes</C> 413; a request too slow to come 408. The connection is then closed, so each request here opens its own.</li>
+        <li>Past <C>max_in_flight</C> a request gets 503 with <C>retry-after</C>, and a connection with nothing coming or being answered for <C>idle_timeout</C> is closed.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/14-standard-library/http2-servers-answer-streams-at-once.kav" label="tested" />
+        <SrcRef file="tests/conformance/14-standard-library/http2-serve-limits-refuse-what-is-too-much.kav" label="limits, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/http2-clients-past-the-streams-allowed-are-cut-off.kav" label="100 streams, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/http2-idle-connections-are-closed.kav" label="idle, tested" />
+      </div>
       <H2>Large bodies</H2>
       <P>
         A body up to <C>buffered_body</C> (1 MB unless you say) is read whole into <C>r.body</C>. A larger one is
@@ -380,7 +392,7 @@ export const httpSessionDoc: LessonDoc = {
       </P>
       <Explainer id="https-get" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="stdlib/http/http.kav" line={362} symbol="open" />
+        <SrcRef file="stdlib/http/http.kav" line={408} symbol="open" />
         <SrcRef file="stdlib/http/http.kav" line={324} label="http.kav:324 · the request as text" />
         <SrcRef file="runtime/net/src/net/connect.rs" line={49} label="connect.rs:49 · lookup and connect" />
         <SrcRef file="runtime/net/src/net/tls.rs" line={84} label="tls.rs:84 · rustls, Mozilla's roots" />

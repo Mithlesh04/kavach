@@ -1,0 +1,7 @@
+fn main() {
+    const u: Unknown = 1
+    match u {
+        n: Int => print(n),
+        s: String => print(s),
+    }
+}

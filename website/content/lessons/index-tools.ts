@@ -7,7 +7,8 @@ import { watchDoc as kavachWatchDoc } from "./tools-watch";
 import { recordDoc } from "./tools-record";
 import { limitsDoc } from "./limits";
 import {
-  auditDoc as kavachAuditDoc, callingCDoc, cCallbacksDoc, cDotsDoc, cLoadedDoc, cNumbersDoc, cRecordsDoc, cTextDoc, libraryDoc,
+  auditDoc as kavachAuditDoc, callingCDoc, cCallbacksDoc, cDotsDoc, cLoadedDoc, cNumbersDoc, cRecordsDoc, cSourcesDoc, cTextDoc,
+  libraryDoc,
 } from "./other-languages";
 import { cPointerCallsDoc, cRecordsBackDoc, cStateDoc, cUnionsDoc, cUtf16Doc, cVariablesDoc, systemApisDoc } from "./other-languages-system";
 import {
@@ -28,6 +29,7 @@ export const toolsLessons: Record<string, LessonDoc> = {
   "other-languages/calling-c/records": cRecordsDoc,
   "other-languages/calling-c/more-arguments": cDotsDoc,
   "other-languages/calling-c/libraries-loaded-while-running": cLoadedDoc,
+  "other-languages/calling-c/c-files-in-a-package": cSourcesDoc,
   "other-languages/system-apis-from-c": systemApisDoc,
   "other-languages/system-apis-from-c/utf-16-text": cUtf16Doc,
   "other-languages/system-apis-from-c/calls-through-a-pointer": cPointerCallsDoc,

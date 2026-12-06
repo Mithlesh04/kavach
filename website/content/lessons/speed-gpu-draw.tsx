@@ -49,7 +49,7 @@ export const gpuDrawDoc: LessonDoc = {
           A list a draw used stays in GPU memory while the program holds it. Drawn again unchanged, it sends nothing,
           and its indices aren&apos;t checked again: a mesh is sent at its first draw only. Setting some of its items,{" "}
           <C>ground[3] = c</C>, sends only those. With <C>KAVACH_PAR_LOG=1</C>, each list a draw sends is noted.{" "}
-          <SrcRef file="tools/cli/tests/gpu_kept.rs" line={129} symbol="an_unchanged_list_is_drawn_without_sending_it" label="tested" />
+          <SrcRef file="tools/cli/tests/gpu_kept.rs" line={130} symbol="an_unchanged_list_is_drawn_without_sending_it" label="tested" />
         </li>
       </ul>
       <H2>A value every pixel reads</H2>
@@ -152,8 +152,8 @@ export const gpuDrawDoc: LessonDoc = {
         <SrcRef file="docs/spec/15-gpu.md" label="spec 15.3 · drawing" />
         <SrcRef file="docs/spec/14-standard-library/24-gpu.md" label="spec 14.24 · std.gpu" />
         <SrcRef file="tests/conformance/15-gpu/gpu-vertex-and-fragment-fns-run-on-the-cpu.kav" label="on the CPU, tested" />
-        <SrcRef file="compiler/backend/wgsl/src/tests.rs" symbol="a_pipeline_draws_what_its_gpu_fns_say" line={270} label="real pixels, tested" />
-        <SrcRef file="compiler/backend/wgsl/src/tests.rs" symbol="a_pipeline_compiles_before_its_first_draw" line={293} label="compiled before a draw, tested" />
+        <SrcRef file="compiler/backend/wgsl/src/tests.rs" symbol="a_pipeline_draws_what_its_gpu_fns_say" line={312} label="real pixels, tested" />
+        <SrcRef file="compiler/backend/wgsl/src/tests.rs" symbol="a_pipeline_compiles_before_its_first_draw" line={335} label="compiled before a draw, tested" />
         <SrcRef file="compiler/passes/src/gpu_stay.rs" symbol="a_list_drawn_is_not_fetched" line={434} label="drawn in place, tested" />
         <SrcRef file="docs/decisions/0106-drawing-on-the-gpu.md" label="decision 0106" />
         <SrcRef file="tests/conformance/15-gpu/gpu-pipeline-depth-is-true-or-false.kav" label="depth, tested" />

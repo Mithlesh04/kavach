@@ -15,6 +15,7 @@ warning: this arm never matches: the arm above it matches every value first. Rem
 $ kavach fix src
 src/main.kav: Remove this branch
 src/main.kav: Remove this arm
+src/main.kav: 2 fixes
 $ kavach fix src
 nothing to fix
 $ kavach run

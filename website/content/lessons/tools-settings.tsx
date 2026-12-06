@@ -23,7 +23,7 @@ const layoutRows: [string, string, string][] = [
   ["tests/", "Tests that tell a story across many modules, if any", "yes"],
   ["tests/found/", "Failing inputs kavach test found, replayed on every run (written by Kavach)", "yes"],
   ["kavach_modules/", "Fetched dependencies, one folder per package (written by Kavach; kavach.lock is enough to fetch them again)", "never"],
-  [".kavach/", "Build output and caches: the executable lands in .kavach/bin/", "never"],
+  [".kavach/", "Build output and caches: the executable lands in .kavach/bin/, and the files a build makes on the way in .kavach/tmp/", "never"],
 ];
 
 const created = loadProject("tools/settings", ["kavach.toml", "src/main.kav"]);

@@ -1,0 +1,6 @@
+fn main() {
+    const xs = [1, 2]
+    const one: Unknown = xs
+    const many: [Unknown] = xs
+    print(one, many)
+}

@@ -22,7 +22,8 @@ import { reflectDoc } from "./stdlib-reflect";
 import { tensorDoc } from "./stdlib-tensor";
 import { tensorIndexDoc, tensorMakeDoc } from "./stdlib-tensor-make";
 import { tensorMasksDoc, tensorMathDoc } from "./stdlib-tensor-math";
-import { tensorReduceDoc, tensorSortDoc } from "./stdlib-tensor-reduce";
+import { tensorReduceDoc, tensorSoftmaxDoc, tensorSortDoc } from "./stdlib-tensor-reduce";
+import { randomKeysDoc } from "./stdlib-random-keys";
 import { tensorFftDoc, tensorLinalgDoc } from "./stdlib-tensor-linalg";
 import { tableCsvDoc, tableDoc } from "./stdlib-table";
 import { loggingDoc } from "./stdlib-log";
@@ -57,6 +58,7 @@ export const stdlibLessons: Record<string, LessonDoc> = {
   "standard-library/time": timeDoc,
   "standard-library/time/patterns": timePatternsDoc,
   "standard-library/random-numbers": randomDoc,
+  "standard-library/random-numbers/keys": randomKeysDoc,
   "standard-library/regex": regexDoc,
   "standard-library/text-and-collections": textCollectionsDoc,
   "standard-library/logging": loggingDoc,
@@ -90,6 +92,7 @@ export const stdlibLessons: Record<string, LessonDoc> = {
   "standard-library/tensors/arithmetic-and-broadcasting": tensorMathDoc,
   "standard-library/tensors/masks": tensorMasksDoc,
   "standard-library/tensors/reductions": tensorReduceDoc,
+  "standard-library/tensors/softmax-and-sampling": tensorSoftmaxDoc,
   "standard-library/tensors/sorting-and-joining": tensorSortDoc,
   "standard-library/tensors/linear-algebra": tensorLinalgDoc,
   "standard-library/tensors/the-fft": tensorFftDoc,

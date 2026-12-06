@@ -59,6 +59,13 @@ export const filesDoc: LessonDoc = {
         <SrcRef file="runtime/native/src/rt_files.rs" line={176} symbol="pub fn open" />
         <SrcRef file="runtime/native/src/rt_files.rs" line={22} symbol="READ_AHEAD" />
       </div>
+      <P>
+        In a program with tasks, most of these calls are waits: each runs on a small pool of threads while the other
+        tasks take their turns, so a slow disk holds up only the task that reads it. Streamed reads,{" "}
+        <C>fs.map</C> and a writer&apos;s <C>write</C> keep the turn. See{" "}
+        <Link href="/docs/concurrency/taking-turns/#file-calls-are-waits-too">File calls are waits too</Link>.{" "}
+        <SrcRef file="docs/spec/14-standard-library/03-fs.md" line={31} label="spec 14.3 · which calls wait" />
+      </P>
     </>
   ),
   tryIt: {
@@ -259,7 +266,7 @@ export const foldersDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/03-fs.md" line={239} label="spec 14.3 · copying a folder" />
-        <SrcRef file="compiler/kir/src/rt_op/ops/system.ops" line={409} symbol="fs.copy_all" />
+        <SrcRef file="compiler/kir/src/rt_op/ops/system.ops" line={456} symbol="fs.copy_all" />
         <SrcRef file="runtime/core/src/copy_all.rs" line={18} symbol="pub fn copy_all" />
         <SrcRef file="tests/conformance/14-standard-library/fs-copy-all-merges-a-folder-into-its-target.kav" label="merged, tested" />
         <SrcRef file="tests/conformance/14-standard-library/fs-copy-all-copies-links-as-links.kav" label="links, tested" />

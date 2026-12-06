@@ -1,0 +1,7 @@
+use std.json
+
+fn main() ! Error {
+    const text = `\{"id": 7}`
+    const back = try json.decode<{String: Unknown}>(text)
+    print(back)
+}

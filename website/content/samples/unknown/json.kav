@@ -1,0 +1,6 @@
+use std.json
+
+fn main() {
+    const row: {String: Unknown} = {"id": 7, "tags": ["a"]}
+    print(json.stringify(row))
+}

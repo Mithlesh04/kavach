@@ -1,0 +1,7 @@
+fn main() {
+    const scores = [3, 1, 2]
+    print(scores.skip(1))
+    print(scores.reverse())
+    const n = Int.parse("42") catch _ => 0
+    print(n)
+}

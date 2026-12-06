@@ -150,7 +150,7 @@ export const cPointerCallsDoc: LessonDoc = {
         Every COM object on Windows starts with a pointer to its table of functions, and the first three are the
         same for all. The spec declares them as a record of function pointers:
       </P>
-      <SpecCode file={spec} number="10.7" text="type Unknown" name="main.kav" />
+      <SpecCode file={spec} number="10.7" text="Unknown {" name="main.kav" />
       <P>
         Objective-C&apos;s <C>objc_msgSend</C> on macOS is called the same way, with each method&apos;s own types: see{" "}
         <Link href={`${base}/c-variables/`}>C variables</Link>.

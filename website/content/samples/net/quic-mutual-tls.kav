@@ -1,0 +1,30 @@
+use std.net
+
+/// The first word of why a call failed.
+fn why(e: NetError) -> String {
+    match e {
+        NetError.Failed(_, reason) => reason.split(":")[0],
+        _ => "another error",
+    }
+}
+
+fn main() uses Net, Console {
+    // `clients` must be PEM certificates: this listener never starts.
+    const listened = match net.listen_quic("127.0.0.1:0", "not a certificate", "not a key", protocols: ["h3"], clients: "not a certificate") {
+        ok(l) => {
+            l.close()
+            "listening"
+        }
+        err(e) => why(e),
+    }
+    print(`listen: {listened}`)
+    // `cert` and `key` must be PEM: nothing is sent.
+    const connected = match net.connect_quic("127.0.0.1:9", ["h3"], cert: "not a certificate", key: "not a key") {
+        ok(c) => {
+            c.close()
+            "connected"
+        }
+        err(e) => why(e),
+    }
+    print(`connect: {connected}`)
+}

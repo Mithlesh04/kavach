@@ -1,0 +1,7 @@
+$ kavach check
+error: `Unknown` has no method `len`
+ --> src/main.kav:3:13
+  |
+3 |     print(u.len())
+  |             ^^^
+help: check its type first, with `is` or `match`: `if u is String { u.len() }`

@@ -1,0 +1,2 @@
+asking for 134217729 numbers
+panic: out of memory: a list of the 134217729 numbers of a range: a chain reads them one at a time, as (a..b).map(f).sum() does, with no list

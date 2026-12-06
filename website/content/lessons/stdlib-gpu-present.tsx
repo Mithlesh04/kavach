@@ -38,7 +38,7 @@ export const presentModesDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0157-drawing-without-a-usable-gpu.md" label="decision 0157" />
         <SrcRef file="stdlib/gpu/gpu.kav" line={115} symbol="Present" />
         <SrcRef file="stdlib/gpu/gpu.kav" line={120} symbol="screen" />
-        <SrcRef file="runtime/gpu/src/present.rs" line={31} symbol="present_mode" label="the fall backs" />
+        <SrcRef file="runtime/gpu/src/present.rs" line={32} symbol="present_mode" label="the fall backs" />
       </div>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`${TESTS}/gpu-screen-takes-a-present-mode.kav`} label="tested" />

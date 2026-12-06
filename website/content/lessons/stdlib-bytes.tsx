@@ -132,6 +132,31 @@ export const bytesDoc: LessonDoc = {
         <SrcRef file="stdlib/bytes/bytes.kav" line={14} symbol="fn read_varint" label="read_varint, in std.bytes" />
         <SrcRef file="tests/conformance/02-types/bytes-read-varints.kav" label="varints, tested" />
       </div>
+      <P>
+        DWARF and WebAssembly write signed numbers in signed LEB128: the same seven bits in each byte, and the
+        highest of the last byte&apos;s seven bits is the sign. <C>b.read_svarint(at)</C> reads one as an{" "}
+        <C>Int</C>, and gives <C>none</C> in the same cases as <C>read_varint</C>. Protocol Buffers&apos; signed{" "}
+        <C>sint64</C> is another form, &quot;zigzag&quot;, which <C>read_varint</C> reads.
+      </P>
+      <P>
+        <C>b.push_varint(n)</C> and <C>b.push_svarint(n)</C> write them: <C>n</C> in as few bytes as it needs, added
+        to the end of <C>b</C>, as <C>xs.push(x)</C> adds an item. <C>push_varint</C> takes a <C>UInt64</C>,{" "}
+        <C>push_svarint</C> an <C>Int</C>. Reading the bytes back gives the same number:
+      </P>
+      <Ex name="bytes/push-varint" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>They change <C>b</C>, so <C>b</C> must be a <C>let</C>, as for <C>b.write</C>.</li>
+        <li>Only <C>b</C> changes: another variable holding the same bytes keeps them. Nothing is copied when nothing else holds them.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/bytes/bytes.kav" line={47} symbol="fn read_svarint" label="read_svarint, in std.bytes" />
+        <SrcRef file="compiler/kir/src/rt_op/ops/collections.ops" line={249} symbol="Bytes.push_varint" label="push_varint, push_svarint" />
+        <SrcRef file="runtime/core/src/numbers.rs" line={78} symbol="pub fn push_varint" label="the encoding" />
+        <SrcRef file="tests/conformance/02-types/bytes-read-signed-varints.kav" label="read_svarint, tested" />
+        <SrcRef file="tests/conformance/02-types/bytes-push-varints.kav" label="push_varint, tested" />
+        <SrcRef file="tests/conformance/02-types/bytes-push-signed-varints.kav" label="push_svarint, tested" />
+        <SrcRef file="tests/conformance/02-types/bytes-push-varint-needs-a-let.kav" label="needs a let, tested" />
+      </div>
       <H2>Text from part of the bytes</H2>
       <P>
         A line read from a file or a network often holds words at known places. <C>b.text(start, end)</C> gives the

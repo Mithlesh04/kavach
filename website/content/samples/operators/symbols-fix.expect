@@ -20,5 +20,6 @@ $ kavach fix src
 src/main.kav: Write `not`
 src/main.kav: Write `and`
 src/main.kav: Write `or`
+src/main.kav: 3 fixes
 $ kavach run
 come in

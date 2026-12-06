@@ -68,6 +68,47 @@ export const turnsDoc: LessonDoc = {
         Why it matters: a bug in a program with threads often shows up once in a hundred runs. With fixed turns, the
         same program does the same thing every time, so a bug that happens once happens every time, and can be found.
       </Note>
+      <H2>A put with room is no wait</H2>
+      <P>
+        A <C>put</C> into a channel that has room doesn&apos;t wait, so the task keeps its turn. Here a stage of a
+        pipeline prints after its <C>put</C> before the taker prints, until a <C>put</C> finds no room and waits:
+      </P>
+      <Ex name="tasks/stage-turn" />
+      <P>
+        This holds on every core. An LLVM build lets a <C>spawn thread</C> task compute ahead on another core, but
+        only before its first effect, such as printing or putting. From then on it computes only while it holds its
+        turn, like any task.{" "}
+        <SrcRef file={SPEC} line={379} label="spec 9.7 · computing ahead" />{" "}
+        <SrcRef file="tests/conformance/09-concurrency/a-stage-keeps-its-turn-after-a-put.kav" label="tested" />
+      </P>
+      <H2>File calls are waits too</H2>
+      <P>
+        Most calls of <C>std.fs</C> are waits: reading or writing a whole file, listing a folder, a file&apos;s
+        details, moves and copies, <C>fs.open</C> with its <C>read_at</C> and <C>size</C>, and a writer&apos;s{" "}
+        <C>create_writer</C> and <C>finish</C>. The call runs on a small pool of threads, and the other tasks take
+        their turns while it works, so a slow disk holds up only the task that uses it. The tasks that are ready
+        when the call starts go first, however quick the call, so the order doesn&apos;t hang on the disk&apos;s
+        speed:
+      </P>
+      <Ex name="tasks/file-wait" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Each call goes to another thread and back, some microseconds, once the program has spawned a task. A program without tasks makes the call on its own thread.</li>
+        <li>A cancel or a time limit doesn&apos;t end the wait: the call finishes, and the cancel counts at the task&apos;s next wait.</li>
+        <li>Inside <C>Shared.update</C>, where a task never waits, the call runs at once and keeps the turn.</li>
+        <li>
+          Some file calls keep the turn while they work: streamed reads (<C>fs.lines</C>, <C>fs.chunks</C>), a
+          writer&apos;s <C>write</C>, which gathers the data in memory, <C>fs.map</C>, <C>fs.watch</C>, and console
+          input.
+        </li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={SPEC} line={404} label="spec 9.7 · file calls are waits" />
+        <SrcRef file="docs/spec/14-standard-library/03-fs.md" line={31} label="spec 14.3 · which calls wait" />
+        <SrcRef file="runtime/core/src/tasks/blocking.rs" line={101} symbol="pub fn off_worker" label="the pool" />
+        <SrcRef file="runtime/core/src/tasks/tests.rs" line={361} symbol="ready_tasks_go_before_a_quick_call_returns" label="ready tasks first, tested" />
+        <SrcRef file="tests/conformance/09-concurrency/a-file-call-lets-ready-tasks-run-first.kav" label="a whole file, tested" />
+        <SrcRef file="tests/conformance/09-concurrency/a-file-details-call-lets-ready-tasks-run-first.kav" label="a file's details, tested" />
+      </div>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 9.7 · taking turns" />
         <SrcRef file="docs/decisions/0020-tasks-take-turns.md" label="decision 0020" />

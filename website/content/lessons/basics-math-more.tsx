@@ -41,7 +41,7 @@ export const constantsDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/14-standard-library/math-tau-inf-and-nan.kav" label="tested" />
         <SrcRef file="tests/conformance/14-standard-library/math-constants-are-full-precision-floats.kav" label="pi and e, tested" />
-        <SrcRef file="compiler/checker/src/std_math.rs" line={102} symbol="tau" label="the constants" />
+        <SrcRef file="compiler/kir/src/catalog.rs" line={112} symbol="consts::TAU" label="the constants" />
       </div>
     </>
   ),

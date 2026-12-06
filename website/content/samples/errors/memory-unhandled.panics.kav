@@ -1,0 +1,6 @@
+fn main() {
+    const n = 134_217_729
+    print(`asking for {n} numbers`)
+    const xs = (0..n).to_list()
+    print(xs.len())
+}

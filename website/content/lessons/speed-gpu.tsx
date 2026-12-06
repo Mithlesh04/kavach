@@ -59,8 +59,8 @@ export const gpuDoc: LessonDoc = {
       </P>
       <Explainer id="gpu-map" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="runtime/native/src/rt_gpu.rs" line={35} symbol="worth_it" />
-        <SrcRef file="runtime/native/src/rt_gpu.rs" line={204} symbol="with_kernel_bytes" />
+        <SrcRef file="runtime/native/src/rt_gpu.rs" line={39} symbol="worth_it" />
+        <SrcRef file="runtime/native/src/rt_gpu.rs" line={220} symbol="with_kernel_bytes" />
         <SrcRef file="compiler/passes/src/gpu_stay.rs" line={77} symbol="set_by_gpu" />
         <SrcRef file="runtime/gpu/src/late.rs" line={61} symbol="finish" />
         <SrcRef file="runtime/native/src/rt_gpu/kept.rs" line={31} symbol="struct Resident" label="lists kept on the GPU" />
@@ -184,7 +184,7 @@ export const gpuFnDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/15-gpu/gpu-fn-has-no-log1p.kav" label="tested" />
         <SrcRef file="compiler/checker/src/std_math.rs" line={54} symbol="CPU_ONLY" label="the CPU-only list" />
-        <SrcRef file="compiler/checker/src/gpu_walk.rs" line={340} symbol="for the CPU only" label="the error" />
+        <SrcRef file="compiler/checker/src/gpu_walk.rs" line={341} symbol="for the CPU only" label="the error" />
       </div>
       <H2>Limits and sizes</H2>
       <Limits id="gpu" />
@@ -210,11 +210,15 @@ export const gpuMapDoc: LessonDoc = {
         The program checks its own results instead of printing a million numbers.
       </P>
       <P>
-        A lambda that reads a field of a captured record, such as <C>peer.x</C>, runs on the CPU, with the same
-        results, and the compiler warns, naming the field. Copy it into a <C>const</C> first:
+        A lambda may read a number field of a captured record, such as <C>peer.x</C>. That field is captured as a
+        number of its own, as if copied into a <C>const</C> first, so the GPU gets only the fields the lambda reads:
       </P>
-      <Ex name="gpu/captured-field.warns" />
-      <SrcRef file="tests/conformance/15-gpu/gpu-map-reading-a-captured-field-warns.kav" label="tested" />
+      <Ex name="gpu/captured-field" />
+      <P>A lambda that uses the whole record (<C>q =&gt; near(q, peer)</C>), or a field of a captured tuple (<C>t.0</C>), runs on the CPU: copy that into a <C>const</C> first.</P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/15-gpu.md" line={71} label="spec 15.2 · captured fields" />
+        <SrcRef file="tests/conformance/15-gpu/gpu-map-reads-a-captured-records-field.kav" label="tested" />
+      </div>
     </>
   ),
 };

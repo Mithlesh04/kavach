@@ -1,0 +1,9 @@
+fn main() {
+    const xs: Unknown = [1, 2]
+    print(xs is [Int])
+    print(xs is [Int32])
+    const age: Int? = 30
+    const v: Unknown = age
+    print(v is Int)
+    print(v is Int?)
+}

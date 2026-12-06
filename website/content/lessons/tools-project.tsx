@@ -304,6 +304,14 @@ export const packagesDoc: LessonDoc = {
         <li>The error names the function and the capability, so you can decide whether to trust the package with it.</li>
         <li>A dependency&apos;s own dependencies get at most what it was granted: a package granted only <C>Console</C> can&apos;t pass <C>Net</C> on to another.</li>
         <li>An update that starts using a new capability fails to build until you grant it, so it can&apos;t quietly start reaching the network.</li>
+        <li>
+          An interface&apos;s method may use a package&apos;s{" "}
+          <Link href="/docs/agents/capabilities/default-capabilities/">default capabilities</Link> without <C>uses</C>; in a dependency,
+          only those its entry grants. So a package granted <C>{'can = ["Net"]'}</C> may declare an interface without
+          a grant of <C>Console</C>, and an implementation of it that prints is still refused.{" "}
+          <SrcRef file="tests/conformance/10-modules/an-interface-in-a-dependency-needs-no-grant-for-its-defaults/src/main.kav" label="the interface, tested" />{" "}
+          <SrcRef file="tests/conformance/10-modules/a-dependencys-implementation-still-needs-its-grant/src/main.kav" label="a printing implementation, refused" />
+        </li>
       </ul>
       <P>
         <C>can</C> may grant part of a capability, as <C>uses</C> names it (<Link href="/docs/agents/capabilities/narrower-file-access/">narrower file access</Link>). With <C>{'can = ["Fs.read"]'}</C>,{" "}

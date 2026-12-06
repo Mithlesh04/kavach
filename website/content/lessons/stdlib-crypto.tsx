@@ -43,6 +43,7 @@ export const cryptoDoc: LessonDoc = {
         <li><C>hmac_sha256</C> proves a message came from someone who knows the key, as payment webhooks do.</li>
         <li>Compare secrets with <C>crypto.equal</C>, not <C>==</C>: it takes the same time wherever they differ, so a secret can&apos;t be guessed a byte at a time from how long the answer takes.</li>
         <li><C>token()</C> gives 32 random bytes as 43 letters of URL-safe text: a session id or a reset link.</li>
+        <li><C>random_bytes(n)</C> fails with a <Link href="/docs/errors/">MemoryError</Link> when <C>n</C> is past 1 GB, or the system won&apos;t give that many, before asking for any; not handled, it is a panic.</li>
       </ul>
       <H2>Every function</H2>
       <ModuleTable file="19-crypto.md" number="14.19" first="Function" />
@@ -55,6 +56,8 @@ export const cryptoDoc: LessonDoc = {
         <SrcRef file={CRYPTO_SPEC} label="spec 14.19 · std.crypto" />
         <SrcRef file="tests/conformance/14-standard-library/crypto-hashes-signs-and-seals.kav" label="tested" />
         <SrcRef file="tests/conformance/14-standard-library/crypto-checks-rsa-signatures.kav" label="RSA checks, tested" />
+        <SrcRef file="runtime/net/src/crypto.rs" line={60} symbol="fn random_bytes" />
+        <SrcRef file="tests/conformance/14-standard-library/crypto-random-bytes-too-many-fails-with-a-memory-error.kav" label="too many bytes, tested" />
         <SrcRef file="docs/decisions/0093-std-crypto.md" label="decision 0093" />
       </div>
     </>

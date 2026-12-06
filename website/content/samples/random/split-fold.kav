@@ -1,0 +1,12 @@
+use std.random
+
+fn main() {
+    const k = random.key(0)
+    const a = k.uniform<Float>()
+    const b = k.uniform<Float>()           // one key, one draw: b is a
+    const c = k.fold(1).uniform<Float>()   // a new key, a new number
+    print([a, b, c])                       // a and b are the same number
+    print(k.split(2))
+    print(k.fold(1))
+    print(k.split(5)[3] == k.fold(3))
+}

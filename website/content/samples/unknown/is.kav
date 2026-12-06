@@ -1,0 +1,13 @@
+fn total(x: Unknown) -> Int {
+    if x is Int { return x }
+    if x is [Int] { return x.sum(n => n) }
+    if x is String | Bool { return 0 }      // `x` is a `String | Bool` here
+    -1
+}
+
+fn main() {
+    print(total(5))
+    print(total([1, 2, 3]))
+    print(total(true))
+    print(total(2.5))
+}

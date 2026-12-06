@@ -1,0 +1,1 @@
+error: a `match` on an `Unknown` needs a `_ => …` arm: it may hold any type (spec 2.23)

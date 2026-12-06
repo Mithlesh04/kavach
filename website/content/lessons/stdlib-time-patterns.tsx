@@ -51,8 +51,8 @@ export const timePatternsDoc: LessonDoc = {
         <li><C>parse_moment</C>&apos;s pattern needs the date, the hour, the minutes and an offset. Without a pattern it reads ISO 8601, which must have an offset or <C>Z</C>.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="stdlib/time/format.kav" line={97} symbol="pub fn parse_moment" />
-        <SrcRef file="stdlib/time/time.kav" line={256} symbol="pub fn format(self, ms: Int, pattern: String)" label="z.format" />
+        <SrcRef file="stdlib/time/format.kav" line={99} symbol="pub fn parse_moment" />
+        <SrcRef file="stdlib/time/time.kav" line={257} symbol="pub fn format(self, ms: Int, pattern: String)" label="z.format" />
         <SrcRef file={`${TESTS}/time-patterns-write-and-read-offsets.kav`} label="offsets, tested" />
         <SrcRef file={`${TESTS}/time-patterns-offsets-are-only-for-moments.kav`} label="only moments, tested" />
       </div>
@@ -72,6 +72,7 @@ export const timePatternsDoc: LessonDoc = {
       <Ex name="time/pattern-swapped.panics" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/04-time.md" label="spec 14.4 · patterns" />
+        <SrcRef file="stdlib/time/patterns.kav" line={41} symbol="pub fn fits" label="the rules: patterns.fits, in std.time.patterns" />
         <SrcRef file={`${TESTS}/time-patterns-write-dates-and-times.kav`} label="writing, tested" />
         <SrcRef file={`${TESTS}/time-patterns-read-what-they-write.kav`} label="reading, tested" />
         <SrcRef file={`${TESTS}/time-patterns-refuse-swapped-minutes-and-months.kav`} label="swapped fields, tested" />

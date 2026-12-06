@@ -297,9 +297,13 @@ export const decimalDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>digits</C> is from 1 to 65,535 and <C>places</C> from 0 to <C>digits</C>, each a literal or a constant.</li>
         <li>A value keeps the places it has, so <C>1.5</C> prints <C>1.5</C>, not <C>1.50</C>. In JSON it is the number it is.</li>
-        <li>It is a type of its own: a plain <C>Decimal</C> and a <C>Decimal</C> with other numbers don&apos;t mix with it. <C>Decimal(price)</C> converts back.</li>
+        <li>It is a type of its own: a plain <C>Decimal</C> and a <C>Decimal</C> with other numbers don&apos;t mix with it. It isn&apos;t even given where a plain <C>Decimal</C> is expected, though other types with numbers, such as <C>Bytes&lt;len: 32&gt;</C>, go where the type without them is. <C>Decimal(price)</C> converts back.</li>
       </ul>
-      <P>A literal with more places or digits than the type has is a compile error: it is never rounded without a word.</P>
+      <P>
+        A literal with more places or digits than the type has is a compile error: it is never rounded without a word.
+        A literal beside an operator takes the type too, so <C>price * 0.185</C> is a compile error, as{" "}
+        <C>0.185</C> has 3 places:
+      </P>
       <Ex name="datatypes/decimal-places-literal.fails" />
       <P>A result with more digits before the point than the type has room for panics, as overflow does:</P>
       <Ex name="datatypes/decimal-places-overflow.panics" />

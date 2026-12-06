@@ -109,10 +109,10 @@ export const tableDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0135-tables-and-grouping.md" label="decision 0135" />
         <SrcRef file={`${SRC}/table.kav`} line={20} symbol="type Table" />
         <SrcRef file={`${SRC}/table.kav`} line={229} symbol="fn of" />
-        <SrcRef file={`${SRC}/table.kav`} line={85} symbol="fn map (to a table)" />
+        <SrcRef file={`${SRC}/table.kav`} line={85} symbol="fn map" />
         <SrcRef file={`${SRC}/table.kav`} line={185} symbol="fn inner_join" />
-        <SrcRef file={`${SRC}/grid.kav`} line={17} symbol="fn shown (printing)" />
-        <SrcRef file={`${SRC}/grid.kav`} line={69} symbol="fn summaries (describe)" />
+        <SrcRef file={`${SRC}/grid.kav`} line={16} symbol="fn shown" />
+        <SrcRef file={`${SRC}/grid.kav`} line={67} symbol="fn summaries" />
         <SrcRef file={`${TESTS}/table-of-a-list-has-its-rows.kav`} label="rows, tested" />
         <SrcRef file={`${TESTS}/table-a-column-is-a-typed-list.kav`} label="columns, tested" />
         <SrcRef file={`${TESTS}/table-a-misspelled-column-is-a-compile-error.kav`} label="misspelled, tested" />
@@ -225,9 +225,9 @@ export const tableCsvDoc: LessonDoc = {
         <SrcRef file={`docs/spec/${SPEC}`} label="spec 14.34 · CSV" />
         <SrcRef file={`${SRC}/csv.kav`} line={16} symbol="type CsvUnknown" />
         <SrcRef file={`${SRC}/csv.kav`} line={19} symbol="type CsvError" />
-        <SrcRef file={`${SRC}/csv.kav`} line={320} symbol="fn parse" />
-        <SrcRef file={`${SRC}/csv.kav`} line={336} symbol="fn read" />
-        <SrcRef file={`${SRC}/csv.kav`} line={364} symbol="fn write" />
+        <SrcRef file={`${SRC}/csv.kav`} line={235} symbol="fn parse" />
+        <SrcRef file={`${SRC}/csv.kav`} line={251} symbol="fn read" />
+        <SrcRef file={`${SRC}/csv.kav`} line={279} symbol="fn write" />
         <SrcRef file={`${SRC}/table.kav`} line={234} symbol="fn read_csv" />
         <SrcRef file={`${SRC}/table.kav`} line={239} symbol="fn parse_csv" />
         <SrcRef file={`${TESTS}/csv-reads-a-header-and-quoted-cells.kav`} label="quotes, tested" />

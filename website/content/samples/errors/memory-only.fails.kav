@@ -1,0 +1,7 @@
+fn numbers(n: Int) -> [Int] ! Error {
+    try (0..n).to_list()
+}
+
+fn main() {
+    print(numbers(3).len())
+}

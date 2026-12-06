@@ -1,0 +1,27 @@
+use std.http
+use std.http.h2
+use std.net
+
+/// The status `POST /` with `body` gets, over a new HTTP/2 connection.
+fn post(address: String, body: Bytes) -> String ! H2Error uses Net {
+    const conn = net.connect(address) catch e => fail H2Error.Network(error: e)
+    const reply = h2.request(conn, [
+        Header(name: ":method", value: "POST"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/"),
+    ], body) catch e => {
+        conn.close()
+        fail e
+    }
+    conn.close()
+    reply.headers.get(":status") ?? "-"
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const limits = ServeLimits(max_body_bytes: 10)
+    const _server = spawn http.serve(listener, r => http.text(200, `got {r.body.len()} bytes`), limits: limits)
+    print(`50 bytes: {try post(listener.address(), "x".repeat(50).bytes())}`)
+    print(`5 bytes: {try post(listener.address(), "hello".bytes())}`)
+}

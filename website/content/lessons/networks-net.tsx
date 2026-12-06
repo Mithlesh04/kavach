@@ -5,7 +5,7 @@ import { SrcRef } from "@/components/src-ref";
 import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
-import { Ex, H2, Note, P, Syntax } from "./parts";
+import { Ex, H2, Note, P, SpecCode, Syntax } from "./parts";
 import { Limits } from "./limits";
 import { ModuleTable } from "./spec-table";
 
@@ -98,6 +98,26 @@ export const tlsDoc: LessonDoc = {
         <li><C>key</C> takes a <Link href="/docs/agents/secrets/">secret</Link>, so a key read with <C>env</C> or kept in a <C>secret</C> field needs no <C>reveal</C>.</li>
         <li>A slow or silent client can&apos;t hold up the others: handshakes go on side by side.</li>
       </ul>
+      <H2>The system&apos;s certificates</H2>
+      <P>
+        With <C>roots: &quot;system&quot;</C>, the server&apos;s certificate is checked against the certificates the
+        operating system trusts, instead of the roots built into Kavach. A company that installs its own certificate
+        authority on its machines is then trusted without the program carrying its certificate:
+      </P>
+      <SpecCode file="14-standard-library/10-net.md" number="14.10" text={'roots: "system"'} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>It is opt-in. Without it, a program checks certificates the same way on every machine, whatever the machine has installed.</li>
+        <li>It works on <C>net.connect_tls</C>, <C>conn.start_tls</C> and <C>net.connect_quic</C>, and on an HTTP <Link href="/docs/networks/http/serving-http-3/#a-client-that-remembers">Client</Link>.</li>
+        <li>The store is the current user&apos;s trusted roots on Windows, the trust settings on macOS, and OpenSSL&apos;s file and folder (such as <C>/etc/ssl/certs</C>) on Linux. <C>SSL_CERT_FILE</C> or <C>SSL_CERT_DIR</C>, when set, take its place.</li>
+        <li>It is read once, the first time a connection asks for it. A store that can&apos;t be read, or holds no usable certificate, fails the call with <C>Failed</C>, its reason starting with <C>roots:</C>, before anything is sent.</li>
+        <li><C>&quot;system&quot;</C> is the whole value: the system&apos;s store and PEM certificates are not combined.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/10-net.md" line={127} label="spec 14.10 · the system's certificates" />
+        <SrcRef file="docs/decisions/0180-system-certificate-roots.md" label="decision 0180" />
+        <SrcRef file="runtime/net/src/net/tls.rs" line={75} symbol="fn roots" />
+        <SrcRef file="tools/cli/tests/tls.rs" line={323} symbol="system_roots_trust_what_the_store_holds" label="tested" />
+      </div>
       <H2>TLS begun on a plain connection</H2>
       <P>
         Some protocols speak plain TCP first and then switch to TLS, as PostgreSQL&apos;s <C>SSLRequest</C> and
@@ -149,8 +169,8 @@ export const timeoutsDoc: LessonDoc = {
         connects, and so does an <C>http.get</C> to it. When none answers, the last error is the one you get.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="runtime/net/src/net/connect.rs" line={76} symbol="connect_any" />
-        <SrcRef file="runtime/net/src/net/connect.rs" line={165} symbol="connecting_tries_the_next_address_when_one_fails" label="tested" />
+        <SrcRef file="runtime/net/src/net/connect.rs" line={78} symbol="connect_any" />
+        <SrcRef file="runtime/net/src/net/connect.rs" line={167} symbol="connecting_tries_the_next_address_when_one_fails" label="tested" />
       </div>
       <H2>A port nobody listens on</H2>
       <P>

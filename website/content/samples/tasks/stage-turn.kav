@@ -1,0 +1,14 @@
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    const _stage = spawn thread {
+        for i in 1..=2 {
+            print(`making {i}`)
+            send.put(i)
+            print(`put {i}`)
+        }
+        send.close()
+    }
+    for n in receive {
+        print(`took {n}`)
+    }
+}

@@ -212,6 +212,7 @@ export const panicsDoc: LessonDoc = {
         <li>a whole number too big for its type (checked in every build);</li>
         <li>a broken <Link href="/docs/errors/contracts/">contract</Link>, and calls nested too deeply;</li>
         <li>running out of memory: <C>panic: out of memory (asked for N bytes)</C>, with no file and line, because nothing more may be asked of memory;</li>
+        <li>asking for more than Kavach makes in one go (1 GB), as <C>&quot;ab&quot;.repeat(n)</C> with a huge <C>n</C> does. These calls fail with a <C>MemoryError</C> instead when the program handles it: see <Link href="/docs/errors/running-out-of-memory/">Running out of memory</Link>;</li>
         <li>an explicit <C>panic(&quot;…&quot;)</C>.</li>
       </ul>
       <Note>

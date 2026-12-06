@@ -1,0 +1,17 @@
+use std.reflect
+
+fn keep<T>(x: T) -> Unknown {
+    x
+}
+
+fn main() {
+    const items: [Unknown] = [1, "two", [3.0]]
+    print(items)
+    const s: String | Int = 5
+    const a: Unknown = s
+    print(reflect.type_of(a))           // the member it holds
+    const age: Int? = 30
+    const b: Unknown = age
+    print(reflect.type_of(b))           // still an optional
+    print(reflect.type_of(keep([2.5]))) // the type this call gives `T`
+}

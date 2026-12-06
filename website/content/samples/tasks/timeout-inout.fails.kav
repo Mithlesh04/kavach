@@ -1,0 +1,9 @@
+fn bump(inout n: Int) {
+    n += 1
+}
+
+fn main() {
+    let count = 1
+    bump(count).timeout(1.seconds) catch _ => {}
+    print(count)
+}

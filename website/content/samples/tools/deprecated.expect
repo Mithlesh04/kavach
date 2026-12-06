@@ -14,6 +14,7 @@ warning: `half` is deprecated: use half_of instead (spec 12.6)
   |           ^^^^
 $ kavach fix src
 src/main.kav: Replace with `billing.half_of(4)`
+src/main.kav: 1 fix
 $ kavach run
 2
 3

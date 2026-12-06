@@ -137,6 +137,11 @@ export const forRangeDoc: LessonDoc = {
         Methods that change a list, such as <C>push</C> and <C>pop</C>, are not a range&apos;s: a range is always the
         same numbers.
       </P>
+      <P>
+        <C>to_list()</C> of a range too big for one go, past 1 GB of numbers, fails with a <C>MemoryError</C>. The
+        methods above need no list, so they work on a range of any size. See{" "}
+        <Link href="/docs/errors/running-out-of-memory/">Running out of memory</Link>.
+      </P>
       <SrcRef file="tests/conformance/02-types/ranges-have-list-methods.kav" label="range methods, tested" />
       <H2>A range is a value</H2>
       <P>
