@@ -1,0 +1,31 @@
+// Rule: A function given to a method of a value frozen all the way down gets the items frozen, a built-in method or one added with `extend<T> [T]`, so changing one, or what it gives back, is a compile error.
+// Spec: 2.20
+// expect compile error
+
+type Order {
+    id: Int
+    lines: [String]
+}
+
+extend<T> [T] {
+    fn count_where(self, test: fn(T) -> Bool) -> Int {
+        self.count(test)
+    }
+}
+
+fn main() {
+    const orders = [Order(id: 7, lines: ["tea"])].freeze()
+    let first = orders.map(o => o)[0]
+    first.lines.push("cake")                // error: `first` is frozen
+    orders.for_each(o => {
+        let copy = o
+        copy.id = 8                         // error: `copy` is frozen
+        print(copy)
+    })
+    const n = orders.count_where(o => {
+        let copy = o
+        copy.lines.push("cake")             // error: `copy` is frozen
+        copy.id == 7
+    })
+    print(n)
+}

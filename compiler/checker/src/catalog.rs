@@ -52,16 +52,34 @@ pub fn waits(recv: &Ty, name: &str) -> bool {
 /// `[T].map(fn(T) -> U) -> [U]` doesn't (spec 2.20). `None` when the
 /// catalog has no such method.
 pub(crate) fn gives_items(recv: &Ty, name: &str) -> Option<bool> {
-    fn holds_arg(t: &Tpl) -> bool {
-        match t {
-            Tpl::Arg(_) => true,
-            Tpl::Named(_, ts) | Tpl::Tuple(ts) => ts.iter().any(holds_arg),
-            Tpl::List(t) | Tpl::Optional(t) => holds_arg(t),
-            Tpl::Map(a, b) | Tpl::Fails(a, b) => holds_arg(a) || holds_arg(b),
-            Tpl::Fn(..) | Tpl::Fresh(_) | Tpl::Unit => false,
-        }
-    }
     catalog::builtin(head(recv)?, name).map(|b| holds_arg(&b.ret))
+}
+
+/// For each parameter of built-in method `name` of `recv` that is a
+/// function, which of that function's parameters hold the receiver's
+/// items: `[T].map(fn(T) -> U)` gives `[[true]]` (spec 2.20). A
+/// parameter that is no function gives an empty list.
+pub(crate) fn items_given_to_fns(recv: &Ty, name: &str) -> Vec<Vec<bool>> {
+    let Some(b) = head(recv).and_then(|h| catalog::builtin(h, name)) else {
+        return Vec::new();
+    };
+    (b.params.iter())
+        .map(|p| match p {
+            Tpl::Fn(ps, _) => ps.iter().map(holds_arg).collect(),
+            _ => Vec::new(),
+        })
+        .collect()
+}
+
+/// Whether `t` holds one of the receiver's type arguments.
+fn holds_arg(t: &Tpl) -> bool {
+    match t {
+        Tpl::Arg(_) => true,
+        Tpl::Named(_, ts) | Tpl::Tuple(ts) => ts.iter().any(holds_arg),
+        Tpl::List(t) | Tpl::Optional(t) => holds_arg(t),
+        Tpl::Map(a, b) | Tpl::Fails(a, b) => holds_arg(a) || holds_arg(b),
+        Tpl::Fn(..) | Tpl::Fresh(_) | Tpl::Unit => false,
+    }
 }
 
 /// The built-in `recv.name(…)` calls, if it is a wait `.timeout(d)` gives

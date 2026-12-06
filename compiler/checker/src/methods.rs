@@ -165,7 +165,9 @@ impl Checker<'_> {
                 .and_then(|m| m.get(&name.name))
                 .cloned()
                 .map(|s| (s, HashMap::new())),
-            r => self.collection_ext(r, &name.name),
+            // A function given to it gets frozen items (spec 2.20).
+            r => (self.collection_ext(r, &name.name))
+                .map(|(sig, subst)| (self.ext_items_frozen(base, sig, &subst), subst)),
         };
         if let Some((sig, subst)) = found {
             self.method_calls
@@ -273,8 +275,8 @@ impl Checker<'_> {
                 return m.ret;
             }
             let named = m.named.into_iter().map(|(n, t)| (n.to_string(), t, true));
-            let params: Vec<_> = m
-                .params
+            // A function given to it gets frozen items (spec 2.20).
+            let params: Vec<_> = (self.items_frozen_in(base, &recv, &name.name, m.params))
                 .into_iter()
                 .enumerate()
                 .map(|(i, t)| (format!("argument {}", i + 1), t, false))

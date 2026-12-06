@@ -1,0 +1,35 @@
+// Rule: A function given to a method of a frozen value reads its frozen items as their type, `o.unfreeze()` gives a copy of one that can change, and the list `map` makes has the type the function gives back.
+// Spec: 2.20
+// expect output: [7, 8, 9]
+// expect output: true
+// expect output: 1
+// expect output: [Order(id: 7, lines: ["tea", "cake"]), Order(id: 8, lines: ["cake"])]
+// expect output: ["tea"]
+
+type Order {
+    id: Int
+    lines: [String]
+}
+
+extend<T> [T] {
+    fn count_where(self, test: fn(T) -> Bool) -> Int {
+        self.count(test)
+    }
+}
+
+fn main() {
+    const orders = [Order(id: 7, lines: ["tea"]), Order(id: 8, lines: [])].freeze()
+    let ids = orders.map(o => o.id)
+    ids.push(9)
+    print(ids)
+    print(orders.any(o => o.lines.contains("tea")))
+    print(orders.count_where(o => o.lines.len() > 0))
+    let mine = orders.map(o => {
+        let copy = o.unfreeze()
+        copy.lines.push("cake")
+        copy
+    })
+    print(mine)
+    const kept = orders.map(o => o)
+    print(kept[0].lines)
+}

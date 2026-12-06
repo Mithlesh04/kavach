@@ -4,11 +4,14 @@
 
 //! The parts of a value frozen all the way down stay frozen (spec 2.20):
 //! a field, a tuple's part, an item or a slice read out of it, a `for`
-//! loop's item, and the names a pattern takes it apart into.
+//! loop's item, the names a pattern takes it apart into, and the items a
+//! method gives or hands to a function.
 
-use crate::checker::{Checker, Shape};
+use crate::checker::{Checker, FnSig, Shape};
 use crate::ty::{Prim, Ty};
 use kavach_ast::Expr;
+use kavach_resolver::DefId;
+use std::collections::HashMap;
 
 impl Checker<'_> {
     /// Whether `t` is frozen all the way down (an optional one too, as
@@ -59,6 +62,71 @@ impl Checker<'_> {
             true => self.frozen_part(t),
             false => t,
         }
+    }
+
+    /// Whether `base`, a method's receiver already checked, is frozen
+    /// all the way down.
+    fn frozen_receiver(&self, base: &Expr) -> bool {
+        self.frozen.used && (self.type_at(base.span)).is_some_and(|t| self.deep_frozen(&t))
+    }
+
+    /// The parameters `params` of built-in method `name` of `base`: a
+    /// function given to it gets the items frozen too when `base` is
+    /// frozen all the way down (spec 2.20), so `orders.map(o => o)`'s
+    /// `o` is a `Frozen<Order>`.
+    pub(crate) fn items_frozen_in(
+        &self,
+        base: &Expr,
+        recv: &Ty,
+        name: &str,
+        params: Vec<Ty>,
+    ) -> Vec<Ty> {
+        if !matches!(recv, Ty::List(_) | Ty::Map(..) | Ty::Set(_)) || !self.frozen_receiver(base) {
+            return params;
+        }
+        let holds = crate::catalog::items_given_to_fns(recv, name);
+        (params.into_iter().enumerate())
+            .map(|(i, p)| match (self.inf.shallow_keep(&p), holds.get(i)) {
+                (Ty::Fn(ps, r, limit), Some(h)) => {
+                    let ps = (ps.into_iter().enumerate())
+                        .map(|(j, t)| match h.get(j) {
+                            Some(true) => self.frozen_part(t),
+                            _ => t,
+                        })
+                        .collect();
+                    Ty::Fn(ps, r, limit)
+                }
+                _ => p,
+            })
+            .collect()
+    }
+
+    /// `sig`, a method added with `extend<T> [T]` (spec 2.5) called on
+    /// `base` with `subst` for the extend's parameters: as
+    /// `items_frozen_in`, a function it takes gets frozen items, those of
+    /// its parameters that hold the extend's parameters.
+    pub(crate) fn ext_items_frozen(
+        &self,
+        base: &Expr,
+        mut sig: FnSig,
+        subst: &HashMap<DefId, Ty>,
+    ) -> FnSig {
+        if !self.frozen_receiver(base) {
+            return sig;
+        }
+        for p in &mut sig.params {
+            if let Ty::Fn(ps, r, limit) = self.inf.shallow_keep(&p.ty) {
+                let item = |t: &Ty| self.inf.params(t).iter().any(|q| subst.contains_key(q));
+                let ps = (ps.into_iter())
+                    .map(|t| match item(&t) {
+                        true => self.frozen_part(self.inf.subst(&t, subst)),
+                        false => t,
+                    })
+                    .collect();
+                p.ty = Ty::Fn(ps, r, limit);
+            }
+        }
+        sig
     }
 
     /// A part of type `t` of a value frozen all the way down: frozen, with

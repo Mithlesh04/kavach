@@ -72,7 +72,7 @@ let mine = order.lines.unfreeze()
 mine.push("cake")               // fine: `mine` is a plain `[String]`
 ```
 
-The same holds for what a method gives: an item, or a collection of items, that a method hands out of a value frozen all the way down is frozen too, as `xs[0]` is (a maintainer, 2026-12-06). So `xs.first()`, `xs.last()`, `xs.get(i)`, `xs.find(…)`, `xs.min()` and `xs.max()` give a `Frozen<T>?`, and `m.get(k)` a `Frozen<V>?`; `m.values()`, `m.keys()`, `xs.filter(…)`, `xs.sort()` and `xs.enumerate()` give a frozen list. One rule covers it all: anything taken out of a frozen value stays frozen, and `unfreeze()` gives a copy that can change. A result the call makes rather than takes out, such as the list `xs.map(f)` gives, a count or a `Bool`, is plain, and a part that can't change in place keeps its plain type, as above.
+The same holds for what a method gives: an item, or a collection of items, that a method hands out of a value frozen all the way down is frozen too, as `xs[0]` is (a maintainer, 2026-12-06). So `xs.first()`, `xs.last()`, `xs.get(i)`, `xs.find(…)`, `xs.min()` and `xs.max()` give a `Frozen<T>?`, and `m.get(k)` a `Frozen<V>?`; `m.values()`, `m.keys()`, `xs.filter(…)`, `xs.sort()` and `xs.enumerate()` give a frozen list. One rule covers it all: anything taken out of a frozen value stays frozen, and `unfreeze()` gives a copy that can change. A result the call makes rather than takes out, such as a count or a `Bool`, is plain, and a part that can't change in place keeps its plain type, as above.
 
 ```kavach
 const orders = [Order(id: 7, lines: ["tea"])].freeze()
@@ -82,6 +82,22 @@ first.lines.push("cake")                // compile error: `first` is frozen
 const ids = orders.map(o => o.id)       // a plain [Int]: `map` makes it
 let mine = first.unfreeze()
 mine.lines.push("cake")                 // fine: `mine` is a plain `Order`
+```
+
+A function given to such a method gets the items frozen too (a maintainer, 2026-12-07). In `orders.map(o => …)`, `orders.filter(o => …)`, `orders.sort_by(o => …)` and every other method that hands the items to a function, a built-in one or one added with `extend<T> [T]` (2.5), the function's parameter `o` is a `Frozen<Order>`. So nothing the function takes out of `o`, or makes from it, can change without `unfreeze()`, and `o.unfreeze()` gives a copy that can change. An item that can't change in place, such as an `Int`, keeps its plain type.
+
+The list `map` gives is made by the function, so its type is what the function gives back: `orders.map(o => o.id)` is a plain `[Int]`, `orders.map(o => o)` a `[Frozen<Order>]`, and `orders.map(o => o.unfreeze())` a plain `[Order]`.
+
+```kavach
+const orders = [Order(id: 7, lines: ["tea"])].freeze()
+const kept = orders.map(o => o)         // a [Frozen<Order>]
+let open = orders.map(o => {
+    let copy = o                        // a Frozen<Order>, as `o` is
+    copy.lines.push("cake")             // compile error: `copy` is frozen
+    copy
+})
+let mine = orders.map(o => o.unfreeze())
+mine[0].lines.push("cake")              // fine: `mine` is a plain `[Order]`
 ```
 
 ## Passing a frozen value
@@ -194,4 +210,4 @@ A value frozen without a key is the plain value while running, and freezing and 
 
 ## Open questions
 
-- **Items given to a function.** A function given to a method of a frozen value, as in `orders.map(o => o)`, gets each item as a plain copy, so it can hand one out unfrozen. Should its parameter be frozen too?
+None right now.
