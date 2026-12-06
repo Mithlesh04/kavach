@@ -43,6 +43,6 @@ Each section is a file of its own: new sections go at the end, with the next num
 - **`BigInt` back to `Int`:** comes with the conversions planned for every built-in type (`Int(b)`, failing when it doesn't fit).
 - **A range's type** (2.2): a range can be held in a variable or a list, but its type has no name to write, so a function's parameter or a record's field can't be a range. `Range<Int>`, as messages show it, is the likely name. Not decided.
 - **A number type's range as constants:** `Int.max` and the like are a compile error today, since `max` is already a method (`a.max(b)`); names such as `Int.largest` and `Int.smallest`, or none, with `checked_add` and the others (5.6) for arithmetic that may not fit.
-- **Types made from other types** (2.24, a maintainer, 2026-12-06): the words `without`, `only` and `partial` are for a maintainer's review. Not decided: unions declared with variants (`DbError without NotFound`), clearing an optional field with `x with changes`, and a record fitting a smaller shape on its own. The questions are listed in 2.24.
+- **Types made from other types** (2.24): giving a `partial` field only when an optional holds a value, and the default values of kept fields, are not decided. The questions are listed in 2.24.
 
 Decisions are recorded in [0013](../../decisions/0013-core-language-decisions.md) and, for `Json`, [0019](../../decisions/0019-json-values.md).

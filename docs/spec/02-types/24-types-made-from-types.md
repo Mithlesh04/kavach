@@ -1,8 +1,8 @@
 # 2.24 Types made from other types
 
-Three words make a new type from one that exists ([decision 0185](../../decisions/0185-types-made-from-other-types.md)):
+Three words make a new type from one that exists ([decision 0185](../../decisions/0185-types-made-from-other-types.md); the words, a maintainer, 2026-12-06):
 
-- `without` and `only` keep some of a record's fields, or some of an inline union's members.
+- `without` and `only` keep some of a record's fields, or some of a union's members or variants.
 - `partial` makes every field of a record one that may be left out, for changes sent to update a record.
 
 They are TypeScript's `Omit`, `Pick`, `Exclude`, `Extract` and `Partial`. The new type stays in step with the one it is made from: add a field to `User`, and `User without password` has it too.
@@ -12,10 +12,11 @@ type User {
     id: Int
     name: String
     email: String
+    nick?: String
     secret password: String
 }
 
-type PublicUser = User without password        // (id: Int, name: String, email: String)
+type PublicUser = User without password        // (id: Int, name: String, email: String, nick?: String)
 type Login = User only email, password         // (email: String, password: String)
 
 fn public(u: User) -> PublicUser {
@@ -25,15 +26,13 @@ fn public(u: User) -> PublicUser {
 
 The words are written in type positions and worked out when compiling. A type made this way costs nothing while the program runs.
 
-The exact words are for a maintainer's review (Open questions).
-
 ## Fields of a record
 
 `R without a, b` is `R` with every field except `a` and `b`. `R only a, b` is `R` with only `a` and `b`.
 
-- **What `R` may be:** a declared record (2.4), with its type arguments when it is generic (`Pair<Int, String> without right`); an anonymous record or its alias (2.14); or a type made by these words. Any other type, such as a union, a `Frozen<T>` (2.20), an optional or a type parameter, is a compile error.
+- **What `R` may be:** a declared record (2.4), with its type arguments when it is generic (`Pair<Int, String> without right`); an anonymous record or its alias (2.14); or a type made by these words. Any other type, such as a `Frozen<T>` (2.20), an optional or a type parameter, is a compile error.
 - **Each name must be a field of `R`.** A name it doesn't have is a compile error that lists the fields it has, as a misspelled field is. So is a name written twice, and a `without` that leaves no field.
-- **The result is an anonymous record** (2.14). It matches structurally: `User without password` is the same type as `(id: Int, name: String, email: String)` written out. Each kept field has its type, and stays one that may be left out when it was one (`nickname?: String`, 2.4).
+- **The result is an anonymous record** (2.14). It matches structurally: `User only id, name` is the same type as `(id: Int, name: String)` written out. Each kept field has its type, and stays one that may be left out when it was one (`nick?: String`, 2.4).
 - **Nothing else comes with it:** no methods, no `invariant`s, no interfaces, and no default values. A field that had a default (`age: Int = 0`) must be given.
 - **A `secret` field stays secret** (2.11), the one mark that comes along. It still prints as `<secret>`, and the secret rules (8.7) hold for it. A field left out with `without` is gone: it isn't in the value at all, a stronger promise than `secret`.
 
@@ -41,7 +40,7 @@ The exact words are for a maintainer's review (Open questions).
 type Login = User only email, password
 const l: Login = (email: "asha@example.com", password: "s3cret")
 print(l)                         // (email: "asha@example.com", password: <secret>)
-type Short = User without phone  // compile error: `User` has no field `phone`; its fields are `id`, `name`, `email`, `password`
+type Short = User without phone  // compile error: `User` has no field `phone`; its fields are `id`, `name`, `email`, `nick`, `password`
 ```
 
 - **In generic code**, the fields of `R` must be known where the form is written. Their types may hold type parameters: inside `fn f<T>(p: Pair<T, Int>)`, `Pair<T, Int> without right` is `(left: T)`. `T without name`, on a type parameter, is a compile error, as an inline union's member can't be a type parameter (2.6).
@@ -53,19 +52,19 @@ type Short = User without phone  // compile error: `User` has no field `phone`; 
 ```kavach
 const asha = User(id: 1, name: "Asha", email: "asha@example.com", password: "s3cret")
 const shown = asha.without(password)      // a `User without password`
-print(shown)                              // (id: 1, name: "Asha", email: "asha@example.com")
+print(shown)                              // (id: 1, name: "Asha", email: "asha@example.com", nick: none)
 const ids = asha.only(id)                 // (id: 1)
 ```
 
 - They work on every record value, declared or anonymous. The kept fields are copies (6.1).
-- **A frozen value** (2.20) gives a value that isn't frozen, as `with` does (for a maintainer's review).
+- **A frozen value** (2.20) gives a value that isn't frozen, as `with` does.
 - A method the type declares itself named `without` or `only` is used instead, as for the names in 2.6.
 - A literal works too, where the type is written: `const s: User only id, name = (id: 1, name: "Asha")`.
-- **A whole record doesn't fit on its own.** A `User` given where a `User without password` is expected is a compile error whose help line names `u.without(password)`. So the place where a field is dropped is always written in the code.
+- **A whole record doesn't fit on its own** (a maintainer, 2026-12-06). A `User` given where a `User without password` is expected is a compile error whose help line names `u.without(password)`. So the place where a field is dropped is always written in the code.
 
-## Members of an inline union
+## Members of a union
 
-`U without A, B` is the inline union `U` (2.6) with every member except `A` and `B`. `U only A, B` keeps only `A` and `B`. The names are types, the members of `U`.
+`U without A, B` is the union `U` with every member except `A` and `B`. `U only A, B` keeps only `A` and `B`. For an inline union (2.6) the names are its member types; for a union declared with variants, they are its variants' names.
 
 ```kavach
 type Item = String | Int | Bool
@@ -74,67 +73,87 @@ const a: Item without Bool = 5                     // a `String | Int`
 const b: (String | Int | Bool) only String = "hi"  // one member left: a `String`
 ```
 
-- **What `U` may be:** an inline union written in parentheses, its alias, or a type made by these words. `without` and `only` take the one type right before them, so `String | Int without Int` is `String | (Int without Int)`, a compile error: write `(String | Int) without Int`.
-- **Each name must be a member of `U`**, as written or under another name for the same type. Otherwise it is a compile error that lists the members, and so is a name written twice.
-- **The result** is the inline union of the members kept. One member left is that type itself. None left is a compile error.
-- **It fits where `U` is expected**, as a union with fewer members fits one with more (2.6). A `match` on it covers only the members it has.
+- **What `U` may be:** an inline union written in parentheses, a declared union, an alias of either, or a type made by these words. `without` and `only` take the one type right before them, so `String | Int without Int` is `String | (Int without Int)`, a compile error: write `(String | Int) without Int`.
+- **Each name must be a member of `U`**, as written or under another name for the same type. Otherwise it is a compile error that lists the members, and so is a name written twice. None left is a compile error too.
+- **It fits where `U` is expected**, as a union with fewer members fits one with more (2.6).
 - **An optional union** can't come before these words: `Item? without Bool` and `(String | Int | none) without Int` are compile errors whose help line says to make the result optional instead, `(Item without Bool)?`.
-- **A union declared with variants**, such as `type Status = Pending | Paid | Refunded`, is a compile error for now: its variants belong to the type (Open questions).
 
-The main use is an error type: a function that handles some of its errors and passes on the rest says so, and stays right when the union grows.
+**An inline union's result** is the inline union of the members kept. One member left is that type itself.
+
+### Variants of a declared union
+
+**A declared union's result** (a maintainer, 2026-12-06) holds the same values as `U`, but only of the variants kept. Its variants are still `U`'s: values are written `DbError.Conflict(key: k)`, and a value of it is a `DbError` whose variant is one of those kept.
 
 ```kavach
-use std.fs
-use std.json
+type DbError = NotFound(key: String) | Conflict(key: String) | Down(reason: String)
 
-type LoadError = FsError | JsonError
+fn load_settings(id: Int) -> Settings ! DbError uses Db { … }
 
-fn read_settings(path: String) -> Settings ! LoadError uses Fs {
-    const text = try fs.read_text(path)
-    try json.decode<Settings>(text)
-}
-
-fn settings_or_default(path: String) -> Settings ! LoadError without FsError uses Fs {
-    const text = fs.read_text(path) catch _ => {
-        return default_settings()          // a missing or unreadable file: the defaults
+fn settings_or_default(id: Int) -> Settings ! DbError without NotFound uses Db {
+    match load_settings(id) {
+        ok(s) => s,
+        err(DbError.NotFound(_)) => default_settings(),
+        err(other) => fail other,         // `other` is a `DbError without NotFound`
     }
-    try json.decode<Settings>(text)        // only a `JsonError` is passed on
 }
 ```
+
+- **Messages** call it as written, then list its variants: `` `DbError without NotFound`, that is `DbError.Conflict | DbError.Down` ``. `DbError only NotFound` is a type of one variant, still a `DbError`.
+- **Fitting:** it fits where `DbError` is expected, and where another form of `DbError` with more variants is. A `DbError` fits where the smaller type is expected only when its variant is known while compiling: a variant written out (`fail DbError.Conflict(key: k)`), or a name narrowed by `match` or `is` (below). Anything else, such as a `try` of a call that fails with a whole `DbError`, is a compile error whose help line says to handle the variants left out first.
+- **`match`** on it covers only the variants it has. An arm for a variant left out is a compile error: it could never match.
+- **Narrowing:** in a `match` on a declared union, or on its form, a name arm (`other =>`, `err(other)`) after arms that take every value of some variants (no guard, and only names or `_` inside) holds the union without those variants. After `if x is DbError.NotFound { … }`, `else` holds `DbError without NotFound`, as `else` narrows an inline union (2.15).
+- **What it has:** a value of it is a `DbError`, so it has `DbError`'s methods, `name()` and `value()` too (2.6), and it prints, compares and hashes as a `DbError`. `DbError.all()`, `parse` and `from` stay on the union itself.
+- **JSON** writes it as a `DbError` (2.12). Decoding reads it as a `DbError`, and a variant left out is a `Mismatch` at its path, expecting "a variant of `DbError without NotFound`". Its schema lists only the kept variants.
 
 ## Every field optional: `partial`
 
-`partial R` is `R` with every field one that may be left out: `name?: T` (2.4), so each field's type is `T?`, and `none` when it is left out. A field that is already optional stays `T?`, as optionals don't nest (2.7).
+`partial R` is `R` with every field one that may be left out. Reading a field gives `T?`: `none` when it is left out. A field that is already optional stays `T?`, as optionals don't nest (2.7).
 
 ```kavach
-type Changes = partial User without id, password   // (name?: String, email?: String)
+type Changes = partial User without id, password   // name, email and nick, each may be left out
 
-const c: Changes = (email: "asha@new.in")   // `name` is left out: it is `none`
+const c: Changes = (email: "asha@new.in")   // `name` and `nick` are left out
 print(c.name ?? "unchanged")                // unchanged
 ```
 
-- `R` may be what it may be for `without` and `only`, and the result is an anonymous record in the same way. A `secret` field stays secret.
+- `R` may be what it may be for `without` and `only` on a record. A `secret` field stays secret.
 - `partial` takes the one type right after it. The words read left to right, so `partial User without id` is `(partial User) without id`, which is the same type as `partial (User without id)`.
 - **A literal may leave fields out** where a `partial` type is written, as `c` above. A record value of type `R` doesn't fit on its own, as for `without`.
+- A `partial` type is an anonymous record that also knows which fields were given (below). Two `partial` types with the same fields are the same type, and messages show them as written: `partial User without id, password`. An anonymous record written with `?:` fields (2.14) is not a `partial`.
+
+### Given, left out, or cleared
+
+Each field of a `partial` value is in one of three states (a maintainer, 2026-12-06), as in JSON Merge Patch (RFC 7396):
+
+| State | Made by | `x with changes` |
+|---|---|---|
+| Left out | Not written in the literal, not in the JSON | Keeps `x`'s value |
+| Given a value | `(nick: "asha")`, `changes with { nick: "asha" }`, `changes.nick = "asha"`, a value in the JSON | Sets that value |
+| Cleared | `(nick: none)`, `changes with { nick: none }`, `changes.nick = none`, `null` in the JSON | Sets `none` |
+
+- **A field is given a value of `R`'s field type:** `name` takes a `String`, and `nick`, a `String?`, also takes `none`, which clears it. So only a field that is optional in `R` can be cleared: `(name: none)` is a compile error, as `User`'s `name` is a `String`.
+- **Reading** `changes.nick` gives a `String?`: `none` when it is left out or cleared. `changes.has(nick)` gives `true` when the field was given a value or cleared, and `false` when it was left out. A method the type declares itself named `has` is used instead.
+- **Printing** leaves out the fields left out: `print(c)` prints `(email: "asha@new.in")`, and a cleared field prints `nick: none`. `==` compares the states too: `(nick: none)` is not equal to `()`.
+- **`changes.without(a)` and `changes.only(a)`** give a `partial` of the fields kept, in the states they were in.
 
 ### Applying changes with `with`
 
-`x with changes`, where `changes` is a `partial` value, gives a copy of `x` with each field `changes` holds a value for. A field that is `none` in `changes` keeps the value it has in `x`.
+`x with changes`, where `changes` is a `partial` value, gives a copy of `x` with each field that `changes` gave a value or cleared. A field left out keeps the value it has in `x`.
 
 ```kavach
 fn update(u: User, changes: (partial User without id, password)) -> User {
     u with changes
 }
 
-const asha = User(id: 1, name: "Asha", email: "asha@example.com", password: "s3cret")
-const moved = update(asha, (email: "asha@new.in"))
+const asha = User(id: 1, name: "Asha", email: "asha@example.com", nick: "ash", password: "s3cret")
+const moved = update(asha, (email: "asha@new.in", nick: none))
 print(moved.email)                // asha@new.in
-print(moved.name)                 // Asha: not in the changes
+print(moved.nick)                 // none: cleared
+print(moved.name)                 // Asha: left out of the changes
 ```
 
-- Every field of `changes` must be a field of `x`, with `x`'s field type made optional. Otherwise it is a compile error that names the field.
+- Every field of `changes` must be a field of `x`, of the same type. Otherwise it is a compile error that names the field.
 - The result has `x`'s own type, so it is checked as `with { … }` checks a record (2.4): the type's invariants are checked again (7.3), and a frozen `x` gives a value that isn't frozen (2.20).
-- **`none` means "keep".** So a field of `x` that is itself optional can be set by `changes`, but not set back to `none` (Open questions).
 
 ## Where they are written
 
@@ -142,29 +161,29 @@ A type made by these words goes anywhere a type goes: a `const` or `let`, a para
 
 - **Where a `,` could end the type**, in a parameter list, type arguments, a tuple or an anonymous record type, a form that names two or more puts the whole type in parentheses, as `uses (Net, Db)` does (3.4): `fn f(u: (User without email, password), n: Int)`.
 - **An optional** of such a type is written in parentheses, as an optional function type is (2.7): `(User without password)?`. Without them, `password?` would read as a name.
-- **Messages** show the type as it was written, then the fields or members it gives: `` `User without password`, that is `(id: Int, name: String, email: String)` ``.
+- **Messages** show the type as it was written, then the fields or members it gives: `` `User only id, name`, that is `(id: Int, name: String)` ``.
 - **TypeScript's names** (`Omit`, `Pick`, `Partial`, `Exclude`, `Extract`) are not Kavach types. Writing one, when the program declares no type of that name, is a compile error whose help line shows the Kavach form: `` help: write `User without password` ``.
 
 ## JSON
 
-The results are anonymous records and inline unions, so JSON writes and reads them as it does those (2.12).
+The results of `without` and `only` on records and inline unions are anonymous records and inline unions, so JSON writes and reads them as it does those (2.12). Declared unions are above.
 
-- **Decoding a `partial` type:** a missing field is `none`, and so is a field set to `null`.
 - **Fields the type doesn't have are refused,** as always (decision [0096](../../decisions/0096-unknown-fields-are-refused.md)). So `json.decode<User without password>` of an object that holds a `password` is a problem at that path: the field can't be smuggled in.
-- **The schema** (`json.schema<T>()`) has only the kept fields, and lists no `partial` field under `"required"`.
+- **Decoding a `partial`** follows JSON Merge Patch: a missing field is left out, a value is given, and `null` clears the field. A `null` for a field that can't be cleared is a `Mismatch` at its path, expecting the field's type.
+- **Writing a `partial`** leaves out the fields left out and writes a cleared field as `null`, so it reads back the same.
+- **The schema** (`json.schema<T>()`) has only the kept fields, and lists no `partial` field under `"required"`. A `partial` field allows `null` only when it can be cleared.
 
 ```kavach
 use std.json
 
-const c = try json.decode<Changes>(`\{"email": "asha@new.in"}`)
-print(c.name)                     // none
+const c = try json.decode<Changes>(`\{"email": "asha@new.in", "nick": null}`)
+print(c.has(name))                // false: left out
+print(c.has(nick))                // true: cleared
+print(json.stringify(c))          // {"email":"asha@new.in","nick":null}
 ```
 
 ## Open questions
 
-- **The words, for a maintainer's review:** `without`, `only` and `partial`, with `partial` before the type, as `distinct` is (2.21).
-- **Unions declared with variants**, such as `DbError without NotFound`, the most wanted form for errors. The variants belong to the type (`DbError.NotFound`), so the smaller type would need to say whose variants it holds, and its values would have to go where a `DbError` is expected. Not decided.
-- **Setting an optional field back to `none`** with `x with changes`: `none` in `changes` means "keep". A way to say "clear this field" is needed, perhaps as JSON Merge Patch (RFC 7396) reads `null`, which would make a missing field and a `null` mean different things in a `partial`. Not decided.
-- **A record fitting on its own** where a smaller shape is expected, as TypeScript allows: a `User` passed where a `User without password` is expected, dropping the field without `.without(password)`. Not allowed today, so every dropped field is written.
+- **Giving a field only when an optional holds a value.** `(nick: n)` with `n: String?` clears `nick` when `n` is `none`. A short way to leave the field out instead is not decided; today it takes `if let v = n { changes.nick = v }`.
 - **Default values** of the fields kept by `without` and `only`, which aren't kept today.
 - **More forms, if a program needs them:** every field required (TypeScript's `Required`), a function's result and parameter types (`ReturnType`, `Parameters`, such as `result of f`), and the type inside a `Task<T>` or a `T?` (`Awaited`, `NonNullable`). Decision 0185 says why they wait.
