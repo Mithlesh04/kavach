@@ -1,0 +1,18 @@
+// Rule: `cli.on_stop(grace, also: [StopSignal.Usr1, StopSignal.Usr2])` names more signals that stop the program; naming them asks no stop, and on Windows, which has neither signal, it does nothing.
+// Spec: 5.8, 14.6
+// expect output: asked: false
+// expect output: let go
+
+use std.cli
+
+pub fn name_and_let_go() -> Bool {
+    const hold = cli.on_stop(grace: 2.seconds, also: [StopSignal.Usr1, StopSignal.Usr2])
+    const asked = hold.asked()
+    hold.done()
+    asked
+}
+
+fn main() {
+    print(`asked: {name_and_let_go()}`)
+    print("let go")
+}

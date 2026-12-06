@@ -7,7 +7,9 @@
 //! run and its output flushed, and exit code 130 (`SIGINT`), 143
 //! (`SIGTERM`) or 129 (`SIGHUP`, the terminal closed). A second one
 //! ends it at once. Holds (`cli.on_stop`, decision 0088) get their grace
-//! first (`kavach_runtime_core::stop_holds`).
+//! first (`kavach_runtime_core::stop_holds`). On Unix, `SIGUSR1` and
+//! `SIGUSR2` stop it too once a hold named them (spec 5.8), with exit
+//! code 128 plus their number; until then they end it at once.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
@@ -68,6 +70,11 @@ mod os {
         (libc::SIGHUP, 129),
     ];
 
+    /// The signals a hold may name (`also`, spec 5.8), with the number
+    /// `stop_holds` knows each by. Waited for like the others, as a
+    /// thread started before a hold named one would otherwise get it.
+    const NAMED: [(libc::c_int, i64); 2] = [(libc::SIGUSR1, 1), (libc::SIGUSR2, 2)];
+
     fn set() -> libc::sigset_t {
         // SAFETY: `sigemptyset` and `sigaddset` fill in the set they are
         // given, a local zeroed `sigset_t`, with signal numbers libc names.
@@ -75,6 +82,9 @@ mod os {
             let mut set: libc::sigset_t = std::mem::zeroed();
             libc::sigemptyset(&mut set);
             for (s, _) in STOPS {
+                libc::sigaddset(&mut set, s);
+            }
+            for (s, _) in NAMED {
                 libc::sigaddset(&mut set, s);
             }
             set
@@ -96,14 +106,36 @@ mod os {
                 if unsafe { libc::sigwait(&set, &mut got) } != 0 {
                     continue;
                 }
+                if let Some((_, which)) = NAMED.iter().find(|(s, _)| *s == got)
+                    && !kavach_runtime_core::stop_holds::stops_on(*which)
+                {
+                    as_by_default(got);
+                    continue;
+                }
                 let code = STOPS
                     .iter()
                     .find(|(s, _)| *s == got)
-                    .map_or(130, |(_, c)| *c);
+                    .map_or(128 + got, |(_, c)| *c);
                 // On a thread of its own, so a second signal is heard.
                 std::thread::spawn(move || super::stop(code));
             }
         });
+    }
+
+    /// Signal `got`, which no hold named, does what the system does by
+    /// default: it ends the program at once.
+    fn as_by_default(got: libc::c_int) {
+        // SAFETY: puts back the default action of `got`, a signal libc
+        // names, unblocks it in this thread only, through a set filled in
+        // here, and sends it to this thread, which then ends the program.
+        unsafe {
+            libc::signal(got, libc::SIG_DFL);
+            let mut one: libc::sigset_t = std::mem::zeroed();
+            libc::sigemptyset(&mut one);
+            libc::sigaddset(&mut one, got);
+            libc::pthread_sigmask(libc::SIG_UNBLOCK, &one, std::ptr::null_mut());
+            libc::raise(got);
+        }
     }
 }
 

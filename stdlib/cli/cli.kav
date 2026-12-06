@@ -4,7 +4,7 @@
 
 // std.cli (spec 14.6): the parts written in Kavach. Arguments, `exit` and
 // `parse` are built into the compiler and runtime; this file holds the
-// holds on a program's stop (spec 5.8, decision 0088), over three
+// holds on a program's stop (spec 5.8, decision 0088), over four
 // functions only the standard library may call.
 
 use std.cli
@@ -27,7 +27,18 @@ pub type StopHold {
     }
 }
 
-/// A hold on the program's stop, with `grace` to finish in.
-pub fn on_stop(grace: Duration = 10.seconds) -> StopHold {
+/// A signal a hold may name to stop the program too (spec 5.8): a batch
+/// scheduler's warning before it ends a job. Windows has neither.
+pub type StopSignal = Usr1 | Usr2
+
+/// A hold on the program's stop, with `grace` to finish in. Each signal
+/// in `also` stops the program from now on, as `SIGTERM` does.
+pub fn on_stop(grace: Duration = 10.seconds, also: [StopSignal] = []) -> StopHold {
+    for signal in also {
+        cli.stop_on(match signal {
+            StopSignal.Usr1 => 1,
+            StopSignal.Usr2 => 2,
+        })
+    }
     StopHold(id: cli.stop_hold(grace.ms))
 }

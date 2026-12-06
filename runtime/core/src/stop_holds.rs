@@ -7,8 +7,10 @@
 //! stop signal doesn't end the program: the signal's thread marks the
 //! stop as asked and waits, until every hold is let go of or the longest
 //! grace has passed, before the program ends with the signal's code.
+//! A hold may name more signals that stop the program (`also`, spec 5.8):
+//! `SIGUSR1` and `SIGUSR2`, which otherwise end it at once.
 
-use std::sync::atomic::{AtomicI32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicI32, AtomicU8, AtomicU64, Ordering};
 use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -17,6 +19,9 @@ static HOLDS: Mutex<Vec<(u64, u64)>> = Mutex::new(Vec::new());
 static NEXT: AtomicU64 = AtomicU64::new(1);
 /// The exit code of the stop asked for; 0 while none has been.
 static ASKED: AtomicI32 = AtomicI32::new(0);
+/// The named signals that stop the program, one bit each: 1 `SIGUSR1`,
+/// 2 `SIGUSR2`.
+static NAMED: AtomicU8 = AtomicU8::new(0);
 
 fn holds() -> MutexGuard<'static, Vec<(u64, u64)>> {
     HOLDS.lock().unwrap_or_else(|e| e.into_inner())
@@ -32,6 +37,19 @@ pub fn hold(grace_ms: i64) -> i64 {
 /// Lets go of hold `id`.
 pub fn done(id: i64) {
     holds().retain(|(h, _)| *h != id as u64);
+}
+
+/// Signal `which` (1 `SIGUSR1`, 2 `SIGUSR2`) stops the program from now
+/// on; other numbers are ignored.
+pub fn stop_on(which: i64) {
+    if let 1 | 2 = which {
+        NAMED.fetch_or(1 << (which - 1), Ordering::SeqCst);
+    }
+}
+
+/// Whether a hold named signal `which` (1 `SIGUSR1`, 2 `SIGUSR2`).
+pub fn stops_on(which: i64) -> bool {
+    matches!(which, 1 | 2) && NAMED.load(Ordering::SeqCst) & (1 << (which - 1)) != 0
 }
 
 /// Whether a stop has been asked for.
@@ -87,5 +105,15 @@ mod tests {
         let start = Instant::now();
         let_holders_finish(130);
         assert!(start.elapsed() >= Duration::from_millis(50));
+    }
+
+    #[test]
+    fn a_named_signal_stops_and_only_it() {
+        assert!(!stops_on(2));
+        stop_on(2);
+        stop_on(7);
+        assert!(stops_on(2));
+        assert!(!stops_on(1));
+        assert!(!stops_on(7));
     }
 }

@@ -273,6 +273,7 @@ mod tests {
             ("cli", "stop_hold", RtOp::CliStopHold),
             ("cli", "stop_asked", RtOp::CliStopAsked),
             ("cli", "stop_done", RtOp::CliStopDone),
+            ("cli", "stop_on", RtOp::CliStopOn),
             ("net", "send_file", RtOp::NetSendFile),
             ("net", "websocket_accept", RtOp::NetWebSocket),
             ("net", "websocket_key", RtOp::NetWebSocket),

@@ -6,13 +6,15 @@
 //! holding its stop finishes its work after `SIGTERM`, and a server
 //! answers the request under way before the program ends, in the
 //! interpreter, in native code and in a built program, and the errors of
-//! tasks nobody waited for are printed (spec 9.1). Signals are sent with
+//! tasks nobody waited for are printed (spec 9.1); a signal a hold named
+//! lets a job save its state (5.8). Signals are sent with
 //! `kill`, so these run on Unix.
 
 #![cfg(unix)]
 
 use std::fs;
 use std::io::{Read, Write};
+use std::os::unix::process::ExitStatusExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
@@ -74,11 +76,72 @@ fn start(cmd: &mut Command, ready: &Path) -> (Child, String) {
 }
 
 fn term(child: &Child) {
+    send(child, "TERM");
+}
+
+/// Sends `signal` (its name without `SIG`) to `child`.
+fn send(child: &Child, signal: &str) {
     let sent = Command::new("kill")
-        .args(["-s", "TERM", &child.id().to_string()])
+        .args(["-s", signal, &child.id().to_string()])
         .status()
         .unwrap();
     assert!(sent.success());
+}
+
+/// `SIGUSR1` and `SIGUSR2`'s numbers.
+#[cfg(target_os = "linux")]
+const USR: (i32, i32) = (10, 12);
+#[cfg(not(target_os = "linux"))]
+const USR: (i32, i32) = (30, 31);
+
+/// A signal a hold named (`also`, spec 5.8), a scheduler's warning, lets
+/// the program save its state and ends it with 128 plus its number; one
+/// no hold named still ends it at once, saving nothing.
+#[test]
+fn a_named_signal_lets_the_program_save_its_state() {
+    let dir = folder("named");
+    let ready = dir.join("ready");
+    let saved = dir.join("checkpoint");
+    let src = format!(
+        "use std.cli
+use std.fs
+use std.time
+
+fn main() ! Error {{
+    const hold = cli.on_stop(grace: 20.seconds, also: [StopSignal.Usr1])
+    try fs.write_text(\"{}\", \"yes\")
+    while not hold.asked() {{
+        time.sleep(20.ms)
+    }}
+    try fs.write_text(\"{}\", \"saved\")
+    print(\"saved\")
+    hold.done()
+}}
+",
+        ready.display(),
+        saved.display()
+    );
+    let file = dir.join("main.kav");
+    fs::write(&file, src).unwrap();
+    for (name, mut cmd) in ways(&file, &dir) {
+        let _ = fs::remove_file(&saved);
+        let (child, _) = start(&mut cmd, &ready);
+        send(&child, "USR1");
+        let out = child.wait_with_output().unwrap();
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(String::from_utf8_lossy(&out.stdout), "saved
+", "{name}: {err}");
+        assert_eq!(out.status.code(), Some(128 + USR.0), "{name}: {err}");
+        assert_eq!(fs::read_to_string(&saved).unwrap(), "saved", "{name}");
+        // `SIGUSR2` wasn't named: the system's default ends the program.
+        fs::remove_file(&saved).unwrap();
+        let (child, _) = start(&mut cmd, &ready);
+        send(&child, "USR2");
+        let out = child.wait_with_output().unwrap();
+        assert_eq!(out.status.signal(), Some(USR.1), "{name}");
+        assert!(!saved.exists(), "{name}");
+    }
+    let _ = fs::remove_dir_all(&dir);
 }
 
 #[test]

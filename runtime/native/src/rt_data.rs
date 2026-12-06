@@ -261,6 +261,10 @@ pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line:
             kavach_runtime_core::stop_holds::done(a);
             0
         }
+        RtOp::CliStopOn => {
+            kavach_runtime_core::stop_holds::stop_on(a);
+            0
+        }
         RtOp::ErrorAs => {
             let want = match shape(type_of(code)) {
                 Shape::Optional(t) => *t,

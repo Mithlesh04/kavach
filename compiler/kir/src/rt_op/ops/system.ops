@@ -102,6 +102,10 @@ CliStopAsked,
     std cli.stop_asked() -> Bool
 CliStopDone,
     std cli.stop_done(id: Int)
+/// `cli.stop_on(which)` in `std/cli.kav` (spec 5.8): signal `which`
+/// (1 `SIGUSR1`, 2 `SIGUSR2`) stops the program from now on.
+CliStopOn,
+    std cli.stop_on(which: Int)
 /// `time.zone_offset(name, ms)` (spec 14.4): seconds ahead of UTC, or
 /// `none` for an unknown zone (`runtime/native/src/rt_zone.rs`).
 ZoneOffset,

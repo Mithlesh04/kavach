@@ -182,6 +182,12 @@ impl<'a> Interp<'a> {
                 }
                 Value::Unit
             }
+            RtOp::CliStopOn => {
+                if let Some(Value::Int(n, _)) = args.first() {
+                    kavach_runtime_core::stop_holds::stop_on(*n as i64);
+                }
+                Value::Unit
+            }
             RtOp::RegexNew | RtOp::RegexAdvanced => {
                 let pattern = Pattern::new(&text(0), op == RtOp::RegexAdvanced)
                     .map_err(|e| Flow::Fail(Value::BuiltinError(e.into())))?;

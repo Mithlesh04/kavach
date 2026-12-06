@@ -131,7 +131,7 @@ impl Checker<'_> {
                 Code::WrongPlace,
                 "`fs.stat` is for `std.fs`: use `fs.info(path)` (spec 14.3)",
             )),
-            ("cli", "stop_hold" | "stop_asked" | "stop_done") => Some((
+            ("cli", "stop_hold" | "stop_asked" | "stop_done" | "stop_on") => Some((
                 Code::Check,
                 "this is for the standard library: use `cli.on_stop(grace)` (spec 14.6)",
             )),

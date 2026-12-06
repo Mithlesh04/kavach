@@ -228,6 +228,7 @@ The error's message becomes `loading settings: <original message>`. The original
 | Ctrl+C (`SIGINT`) | nothing | `130` |
 | The terminal or console closed (`SIGHUP`) | nothing | `129` |
 | `SIGTERM` (how Docker and systemd stop a program; on Windows, logging off or shutting down) | nothing | `143` |
+| `SIGUSR1` or `SIGUSR2`, once a hold named it (below) | nothing | 128 plus the signal's number |
 
 Ctrl+C, a closed terminal and `SIGTERM` end the program the way `cli.exit` does: what it printed is flushed, and logs and traces are sent before it ends ([decision 0062](../decisions/0062-crashes-restarts-and-clocks.md)). A second Ctrl+C ends it at once.
 
@@ -246,6 +247,26 @@ fn main() uses Clock {
     hold.done()
 }
 ```
+
+**Signals that warn a job.** A batch scheduler can warn a job before it ends it: Slurm's `--signal=USR1@120` sends `SIGUSR1` two minutes before the time limit. A hold names such signals with `also`: `StopSignal.Usr1` for `SIGUSR1`, `StopSignal.Usr2` for `SIGUSR2`. Once a hold has named one, that signal stops the program as `SIGTERM` does, for the rest of the run: `hold.asked()` turns `true`, every hold gets its grace, and the program ends with exit code 128 plus the signal's number (138 for `SIGUSR1` on Linux, 158 on macOS). A signal no hold has named keeps the system's default: it ends the program at once.
+
+```kavach
+use std.cli
+use std.time
+
+// #SBATCH --signal=USR1@120
+fn main() uses Clock {
+    const hold = cli.on_stop(grace: 110.seconds, also: [StopSignal.Usr1])
+    while not hold.asked() {
+        train_a_step()
+    }
+    save_checkpoint()       // Slurm's warning: this runs before the limit
+    hold.done()
+}
+```
+
+- A spot instance, a preempted cloud machine or a Kubernetes pod being taken away gets `SIGTERM`, so it needs no name.
+- Windows has no `SIGUSR1` or `SIGUSR2`: naming them does nothing there, so the same program runs on a laptop and on a cluster. Windows' own stops (Ctrl+C, Ctrl+Break, closing the console, logging off, shutting down) stop the program as the table above says.
 
 In debug builds, an error also records every `try` it passed through. When `main` returns the error, this **error trace** is printed below the message, so you can see the path the error took without a debugger.
 
@@ -321,6 +342,7 @@ fn main() {
 
 ## Open questions
 
+- **More signals that warn a job** (5.8): `also` names only `SIGUSR1` and `SIGUSR2`. Slurm's `--signal` can send others (`SIGQUIT`, `SIGXCPU`); add them when a scheduler needs one.
 - **More calls that fail with `MemoryError`** (5.10): reading a whole file (`fs.read`, naming `fs.lines`) and parsing a whole JSON text (`json.parse`, naming `json.items`), once streams are built (2.22).
 - **Each task's peak memory** (5.10), for run records of work spread over tasks. `process.peak_bytes()` counts the whole program. A task's own count needs the runtime to charge each allocation to the task running, which costs every allocation a little, so it would be compiled in only when a program reads it (decision 0024). Open: what a task's memory is when one task makes a value and another frees it (charged to the maker until it is freed, wherever that is, is the simplest), and whether it is `t.peak_bytes()` on a `Task` or a block that measures what runs inside it.
 - Where a panic in the standard library points (5.6): at the program's innermost call into the library that is running, as Rust's `#[track_caller]` points at the caller, with the library's line under it (a maintainer chose this, 2026-11-29). Still open: a package's (10.12) panics still point inside the package, and a library function called through a function value points inside the library in native code. Native code pays for it only on calls of library functions that can panic: two quick calls into the runtime each.
