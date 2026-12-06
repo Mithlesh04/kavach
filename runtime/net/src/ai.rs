@@ -458,6 +458,8 @@ fn sent<S: Side>(side: &mut S, sending: &send::Sending) -> Result<send::Sent, S:
     }
 }
 
+#[cfg(feature = "sockets")]
+mod aws_creds;
 mod compact;
 mod count;
 #[cfg(feature = "sockets")]

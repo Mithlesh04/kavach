@@ -143,14 +143,17 @@ fn run_in(
         cmd.arg("--env").arg(format!("{variable}={value}"));
     }
     // No real key, AWS credential or Google credentials reach the
-    // program: only the fake ones a test gives. `gcloud`'s default file
-    // is looked for in the test's own folder, and the metadata server at
-    // port 0, which is never there.
+    // program: only the fake ones a test gives. AWS's files and
+    // `gcloud`'s default file are looked for in the test's own folder,
+    // and the metadata server at port 0, which is never there.
     cmd.arg(&file)
         .env_remove("ANTHROPIC_API_KEY")
         .env_remove("AWS_ACCESS_KEY_ID")
         .env_remove("AWS_SECRET_ACCESS_KEY")
         .env_remove("AWS_SESSION_TOKEN")
+        .env_remove("AWS_PROFILE")
+        .env("AWS_SHARED_CREDENTIALS_FILE", dir.join("aws-credentials"))
+        .env("AWS_CONFIG_FILE", dir.join("aws-config"))
         .env_remove("GOOGLE_APPLICATION_CREDENTIALS")
         .env("CLOUDSDK_CONFIG", &dir)
         .env("GCE_METADATA_HOST", "127.0.0.1:0")

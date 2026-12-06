@@ -6,6 +6,7 @@ use super::*;
 use std::io::{Read, Write};
 use std::net::TcpListener;
 
+mod aws_profiles;
 mod fake_google_key;
 mod fallbacks;
 mod google;

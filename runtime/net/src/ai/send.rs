@@ -9,7 +9,7 @@
 //! Google gets an access token then, kept while it lasts.
 
 use super::wire::{Auth, Call, Failure, Kind};
-use super::{Request, gate, google, google_creds, http, sigv4};
+use super::{Request, aws_creds, gate, google, google_creds, http, sigv4};
 use std::sync::{Arc, mpsc};
 
 /// A request ready to send, as often as it is sent again.
@@ -57,9 +57,9 @@ impl Pending {
 
 impl Sending {
     /// `call` with its key, or why it can't be sent: its key's variable
-    /// (the `Model`'s `api_key_env`, else the provider's) is not set, or
-    /// for AWS, a credential's (spec 8.4); or, for Google, no credentials
-    /// are found, or their file can't be used.
+    /// (the `Model`'s `api_key_env`, else the provider's) is not set; or,
+    /// for AWS and Google, no credentials are found, or their file can't
+    /// be used (spec 8.4).
     pub(crate) fn new(call: Call, req: &Request) -> Result<Sending, Failure> {
         // As the program sees variables: `--env`, the environment, then
         // `[env.vars]` and `.env` (spec 10.13).
@@ -69,9 +69,9 @@ impl Sending {
         let mut google = None;
         let variable = match call.auth {
             Auth::AwsSignature(scope) => {
-                let keys = sigv4::Keys::read(get).map_err(|v| Failure::NoKey(v.into()))?;
+                let (keys, variable) = aws_creds::find(get)?;
                 aws = Some(Arc::new(Signer { keys, scope }));
-                sigv4::KEY_ID.to_string()
+                variable
             }
             Auth::GoogleToken(scope) => {
                 let (found, variable) = google_creds::find(req.api_key_env.as_deref(), get)?;

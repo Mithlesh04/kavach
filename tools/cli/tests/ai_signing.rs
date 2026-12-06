@@ -10,7 +10,7 @@
 
 mod ai_fake;
 
-use ai_fake::{MODES, fake_server, run_with};
+use ai_fake::{MODES, fake_server, run_forced, run_with};
 
 /// A provider for an AWS service, written in the program: the runtime
 /// signs its requests. Its address is never reached: `KAVACH_AI_URL`
@@ -181,4 +181,51 @@ fn a_counting_call_is_signed_too() {
         );
         check_signed(&sent[0], "host;x-amz-date");
     }
+}
+
+#[test]
+fn a_profile_in_awss_files_is_used_when_no_variable_is_set() {
+    // FAKE files in the test's build folder: no real AWS file is read.
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-aws-profile-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let credentials = dir.join("credentials");
+    let text = [
+        "[default]",
+        "aws_access_key_id = NOTTHISONE",
+        "aws_secret_access_key = x",
+        "",
+        "[shop]",
+        "aws_access_key_id = FAKEKEY",
+        "aws_secret_access_key = fake-secret",
+        "aws_session_token = fake-session-token",
+    ];
+    std::fs::write(&credentials, text.join("\n")).unwrap();
+    let credentials = credentials.to_string_lossy().into_owned();
+    let forced = [
+        ("AWS_SHARED_CREDENTIALS_FILE", credentials.as_str()),
+        ("AWS_PROFILE", "shop"),
+    ];
+    for native in MODES {
+        let (url, server) = fake_server(vec![("200 OK", "", r#"{"ok":true}"#.into())]);
+        let (out, _) = run_forced(SIGNED, &url, &forced, native);
+        let sent = server.join().unwrap();
+        assert_eq!(out, "true\n", "native: {native}");
+        let signed = "content-type;host;x-amz-date;x-amz-security-token";
+        check_signed(&sent[0], signed);
+        let token = header(&sent[0], "x-amz-security-token");
+        assert_eq!(token, Some("fake-session-token"));
+        // A profile that isn't there sends nothing.
+        let (url, server) = fake_server(vec![]);
+        let missing = [forced[0], ("AWS_PROFILE", "nope")];
+        let (out, _) = run_forced(SIGNED, &url, &missing, native);
+        assert!(server.join().unwrap().is_empty(), "native: {native}");
+        assert!(
+            out.starts_with("failed: BadKey(message: ")
+                && out.contains("nope")
+                && out.contains("that AWS_PROFILE names is in neither AWS file (spec 8.4)"),
+            "native: {native}: {out}"
+        );
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
 }
