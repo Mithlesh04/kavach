@@ -1,0 +1,25 @@
+// Rule: A call whose only error is `MemoryError`, left unhandled, gives its value, and a method called on it knows the value's type arguments.
+// Spec: 5.10
+// expect output: 1.0
+// expect output: 0.0
+
+use std.tensor
+
+type Box<T> {
+    items: [T]
+}
+
+extend<T> Box<T> {
+    fn one(self) -> T where T: Number {
+        T(1)
+    }
+}
+
+fn make<T>(x: T) -> Box<T> ! MemoryError {
+    Box(items: [x])
+}
+
+fn main() {
+    print(make(2.0).one())
+    print(tensor.zeros<Float>([2, 2]).sum())
+}

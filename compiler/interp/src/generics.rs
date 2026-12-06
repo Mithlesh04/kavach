@@ -88,9 +88,14 @@ impl<'a> Interp<'a> {
             true => HashMap::new(),
             false => self.type_args(f, call, args),
         };
+        // A receiver from a call that may fail but isn't handled, which
+        // only `MemoryError` allows (spec 5.10), has the value's type.
         if let ExprKind::Field { base, .. } = &callee.kind
             && let Some(t) = self.c.expr_types.get(&(base.span.start, base.span.end))
-            && let Ty::Adt(def, ts) = self.concrete(t)
+            && let Ty::Adt(def, ts) = self.concrete(match t {
+                Ty::Result(ok, _) => ok,
+                t => t,
+            })
             && !ts.is_empty()
         {
             self.owner_generics(f, def, &ts, &mut out);
