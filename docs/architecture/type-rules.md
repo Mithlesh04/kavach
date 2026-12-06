@@ -55,6 +55,8 @@ A value of type **A** fits where **B** is needed when the row for the first matc
 | 29 | inline union → inline union | Every member of A is a member of B: `String \| Int` fits `String \| Int \| Bool`. The value keeps its tag | 2.6 | `fits_union` (`inline_unions.rs`) |
 | 30 | member's type → inline union | The same type as a member, else the one member it fits (a number literal takes its own type first); more than one is a compile error that asks for a type. Only a value written here (`Flow::Value`) can be made a member: the checker notes where, for running code (`UnionFacts::wraps`) | 2.6 | `fits_union`, `member_for` |
 | 31 | `T?` → inline union with `none` | `T` is a member, or an inline union with no other members | 2.6, 2.7 | `fits_ty`, `fits_union` |
+| 32 | list, range, receiver → `Stream<T>` | Its items are `T`. A `Stream<T>` where a list is expected never fits: the message says to write `.to_list()`. A stream is read once (`streams_once.rs`) | 2.22 | `fits_ty`, `source_item` (`streams.rs`) |
+| 33 | record → a shape made from it (`User only id`) | Never: the help line names `u.only(…)` or `u.without(…)`. The shape is an anonymous record (row 23); what it was made from is ignored by equality | 2.24 | `whole_record` (`made_types.rs`) |
 
 ### Function limits inside other types
 
