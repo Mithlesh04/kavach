@@ -17,6 +17,7 @@ It also reads `kavach.toml` (spec 10.4; every key in 10.11), found in the file's
 | File | Job |
 |---|---|
 | `src/lib.rs` | `compile`, `compile_sources`, `Compiled` (tree, resolution, the checker's tables, file table, `kavach.toml`, messages); adds the standard library modules the program uses after its own files, and shows only syntax errors when there are any (spec 13.6) |
+| `src/compiled.rs` | Where things are in a `Compiled` program: the file and line of a byte offset, its own items, whether code is in the standard library, its messages rendered |
 | `src/render.rs` | Messages rendered for a terminal (`render`), and source files' paths as messages show them (`display_path`) |
 | `src/options.rs` | `Options`: what the compiler is told about a file, from `kavach.toml` |
 | `src/agent_config.rs` | Agents' and `ask` calls' settings as a run uses them: `agent_config`, `agents_folder`, `ask_model`, the default model (spec 8.4, 8.5) |
