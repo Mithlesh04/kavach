@@ -8,10 +8,12 @@
 //! tags of every type it may have (`UnionFacts::unknown_finds`), so
 //! native code's union for `Unknown` has them all: an interface's types,
 //! and for a type parameter, what each call of the function puts in for
-//! it, through calls from other generic functions too.
+//! it, through calls from other generic functions too. A
+//! `reflect.type_of` of such a value is found the same way (spec 14.32).
 
 use crate::checker::Checker;
 use crate::ty::Ty;
+use crate::type_of::TypeOf;
 use kavach_resolver::DefKind;
 use std::collections::HashMap;
 
@@ -62,6 +64,17 @@ impl Checker<'_> {
                     if !seen.contains(&next) && seen.len() < MOST {
                         seen.push(next.clone());
                         work.push(next);
+                    }
+                    continue;
+                }
+                if let Some(TypeOf::Generic(_, cases)) = self.unions.facts.type_ofs.get(&at) {
+                    if !cases.iter().any(|(c, _)| *c == t) {
+                        let answer = self.type_of_answer(&t);
+                        if let Some(TypeOf::Generic(_, cases)) =
+                            self.unions.facts.type_ofs.get_mut(&at)
+                        {
+                            cases.push((t, answer));
+                        }
                     }
                     continue;
                 }

@@ -40,7 +40,7 @@ const settings: {String: Unknown} = {"port": 8080, "name": "shop"}
   ```
 
 - **An optional inline union** keeps its whole type, as any optional does: a `(String | Int)?` stays a `(String | Int)?`, holding a member or `none`.
-- **Inside a generic function or a generic type's method**, a value whose type has a type parameter goes in with the type the running call gives it, through calls from other generic code too.
+- **Inside a generic function or a generic type's method**, a value whose type has a type parameter goes in with the type the running call gives it, through calls from other generic code too, as `reflect.type_of` gives it there (14.32).
 
   ```kavach
   fn keep<T>(x: T) -> Unknown { x }

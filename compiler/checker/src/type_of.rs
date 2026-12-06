@@ -34,6 +34,10 @@ pub enum TypeOf {
     /// The type of what an `Unknown` holds (spec 2.23): any type with a
     /// tag in `UnionFacts::unknown`.
     Unknown,
+    /// The type of a value whose type (the `Ty`) has a type parameter,
+    /// inside generic code: each whole type a call may give it, with the
+    /// answer for that type (`unknown_finds.rs`).
+    Generic(Ty, Vec<(Ty, TypeOf)>),
 }
 
 impl Checker<'_> {
@@ -58,7 +62,23 @@ impl Checker<'_> {
         else {
             return;
         };
-        let answer = match &ty {
+        let at = (e.span.start, e.span.end);
+        let answer = match self.inf.params(&ty).is_empty() {
+            true => self.type_of_answer(&ty),
+            false => {
+                // The type each call gives it (`unknown_finds.rs`).
+                let source = (self.current_fn, ty.clone(), at);
+                self.unions.generic_unknowns.push(source);
+                TypeOf::Generic(ty, Vec::new())
+            }
+        };
+        self.unions.facts.type_ofs.insert(at, answer);
+    }
+
+    /// What `reflect.type_of` gives for a value of type `ty`, which has
+    /// no type parameter.
+    pub(crate) fn type_of_answer(&self, ty: &Ty) -> TypeOf {
+        match ty {
             Ty::Union(members) => TypeOf::Held(members.iter().map(|m| self.type_name(m)).collect()),
             t if t.is_unknown() => TypeOf::Unknown,
             Ty::Adt(d, _) if self.res.defs[*d].kind == DefKind::Interface => {
@@ -66,11 +86,7 @@ impl Checker<'_> {
                 TypeOf::Held(held.iter().map(|t| self.type_name(t)).collect())
             }
             t => TypeOf::Known(self.type_name(t)),
-        };
-        self.unions
-            .facts
-            .type_ofs
-            .insert((e.span.start, e.span.end), answer);
+        }
     }
 
     /// The types that implement interface `iface`: declared ones and

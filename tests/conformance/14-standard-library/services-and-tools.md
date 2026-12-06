@@ -123,3 +123,4 @@ Conformance tests for std.log (14.12), std.term (14.13), std.random (14.15), std
 | 14.32 | [has-member-takes-a-literal.kav](has-member-takes-a-literal.kav) | `has_member` takes a text literal. | compile error |
 | 14.32 | [type-of-gives-a-kind-and-a-name.kav](type-of-gives-a-kind-and-a-name.kav) | `reflect.type_of(x)` gives a `Type` with its `kind` and `name`; it prints as its name. | runs |
 | 14.32 | [type-of-an-inline-union-gives-its-member.kav](type-of-an-inline-union-gives-its-member.kav) | `reflect.type_of` of an inline union gives the member it holds; a `Type` compares with a type's name. | runs |
+| 14.32, 2.9 | [type-of-in-generic-code-gives-the-calls-type.kav](type-of-in-generic-code-gives-the-calls-type.kav) | Inside generic code, `reflect.type_of` of a `T` gives the type the running call gave it: a `NetId`, not the `Int` it holds. | runs |

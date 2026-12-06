@@ -14,6 +14,7 @@
 //! for each set of whole types its calls give them
 //! (`UnionFacts::unknown_call_types`): `keep(NetId(1))` and `keep(1)`
 //! are two copies, though one would do for code that keeps them alike.
+//! A `reflect.type_of` of a `T` makes copies the same way (spec 14.32).
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast::Span;
@@ -102,6 +103,12 @@ impl Lowerer<'_> {
         Some(args.iter().map(whole).collect())
     }
 
+    /// Checked type `ty` as this copy of a generic function sees it: its
+    /// type parameters replaced by the whole types its calls give them.
+    pub(crate) fn with_types(&self, ty: &Ty) -> Ty {
+        with_types(ty, &self.types)
+    }
+
     /// `e`, of checked type `ty`, put into an `Unknown` with the tag, one
     /// of `tags`, of the type it has here (spec 2.23): in this copy of a
     /// generic function, the one of its whole type, or else of its code
@@ -127,7 +134,7 @@ impl Lowerer<'_> {
         if matches!(self.shapes.shape(e.ty), Some(Shape::Iface { .. })) {
             return self.iface_in_unknown(e, tags, &types, want, at);
         }
-        let whole = with_types(ty, &self.types);
+        let whole = self.with_types(ty);
         if let Some(i) = types.iter().position(|t| *t == whole) {
             return self.unknown_member(e, tags[i], want, at);
         }

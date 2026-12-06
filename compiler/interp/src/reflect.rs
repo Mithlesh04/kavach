@@ -45,6 +45,15 @@ impl<'a> Interp<'a> {
         let held = match answer {
             TypeOf::Known(t) => return self.type_value(&t.kind, &t.name, e.span),
             TypeOf::Held(held) => held,
+            // Inside generic code: the answer for the type the running
+            // call gives it (spec 14.32).
+            TypeOf::Generic(ty, cases) => {
+                let ty = self.concrete(ty);
+                let Some((_, answer)) = cases.iter().find(|(t, _)| *t == ty) else {
+                    return Err(self.panic("`type_of` found no type for this value", e.span));
+                };
+                return self.type_of(e, answer);
+            }
             // What an `Unknown` holds (spec 2.23), by its tag.
             TypeOf::Unknown => {
                 let v = self.eval(&args[0].value)?;

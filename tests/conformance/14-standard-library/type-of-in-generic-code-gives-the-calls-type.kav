@@ -1,0 +1,37 @@
+// Rule: Inside generic code, `reflect.type_of` of a value whose type has a type parameter gives the type the running call gave it, through other generic functions too.
+// Spec: 14.32, 2.9, 2.21
+// expect output: NetId
+// expect output: Int
+// expect output: [NetId]
+// expect output: Float
+// expect output: String
+// expect output: Int
+// expect output: true
+
+use std.reflect
+
+type NetId = distinct Int
+
+type Box<T> {
+    item: T
+    fn kind(self) -> String { `{reflect.type_of(self.item)}` }
+}
+
+fn show<T>(x: T) -> String {
+    `{reflect.type_of(x)}`
+}
+
+fn listed<T>(x: T) -> String {
+    show([x])
+}
+
+fn main() {
+    print(show(NetId(3)))
+    print(show(5))
+    print(listed(NetId(4)))
+    print(Box(item: 2.5).kind())
+    const s: String | Int = "hi"
+    print(show(s))
+    print(reflect.type_of(Box(item: 7).item))
+    print(show(NetId(1)) != show(1))
+}
