@@ -160,7 +160,8 @@ impl<'a> Interp<'a> {
             (Value::Wide(x, p), Value::Wide(y, _)) => {
                 let inclusive = op == BinaryOp::RangeInclusive;
                 self.wide_list(&x, &y, p, inclusive).map_err(|count| {
-                    let message = format!("out of memory: a list of the {count} numbers of a range");
+                    let message =
+                        format!("out of memory: a list of the {count} numbers of a range");
                     self.panic(message, span)
                 })
             }

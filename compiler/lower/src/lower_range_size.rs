@@ -177,6 +177,9 @@ impl<'a> Lowerer<'a> {
         let too_big = K::Binary(ir::BinOp::Gt, Box::new(get(self)), Box::new(most));
         let too_big = at(self, too_big, Type::Bool);
         let shown = get(self);
-        vec![Stmt::Let(held, count), self.too_big_act(too_big, shown, line)]
+        vec![
+            Stmt::Let(held, count),
+            self.too_big_act(too_big, shown, line),
+        ]
     }
 }

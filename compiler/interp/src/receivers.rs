@@ -74,7 +74,7 @@ impl<'a> Interp<'a> {
         if self.in_place(base, name) {
             return Ok(Receiver::Place(self.place(base, span)?));
         }
-        Ok(Receiver::Value(self.eval(base)?))
+        Ok(Receiver::Value(self.receiver(base, &name.name)?))
     }
 
     /// Whether `base.name(…)` changes `base` in place: `xs.push(x)` and
