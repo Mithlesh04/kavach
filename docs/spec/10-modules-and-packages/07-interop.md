@@ -146,14 +146,14 @@ fn profile() -> String? {
 
 ```kavach
 // The first three functions in the table of every COM object.
-type Unknown {
+type IUnknown {
     query: Ptr<UInt8>
-    add_ref: Ptr<fn(Ptr<Ptr<Unknown>>) -> UInt32>
-    release: Ptr<fn(Ptr<Ptr<Unknown>>) -> UInt32>
+    add_ref: Ptr<fn(Ptr<Ptr<IUnknown>>) -> UInt32>
+    release: Ptr<fn(Ptr<Ptr<IUnknown>>) -> UInt32>
 }
 
 // A COM object's first field points at its table.
-fn release(object: Ptr<Ptr<Unknown>>) -> UInt32 {
+fn release(object: Ptr<Ptr<IUnknown>>) -> UInt32 {
     unsafe { object.read(0).read(0).release.call(object) }
 }
 ```

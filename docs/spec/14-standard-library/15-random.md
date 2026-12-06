@@ -58,7 +58,7 @@ A **key** gives random numbers that repeat across tasks, cores and the GPU, as J
 use std.random
 
 fn simulate(key: random.Key) -> Float {
-    key.normal<Float>()
+    key.uniform<Float>()
 }
 
 const keys = random.key(42).split(8)
