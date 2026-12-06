@@ -31,16 +31,12 @@ pub(crate) fn reader_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) 
             off(line, move || readers::open(&p))
                 .unwrap_or_else(|e| crate::rt_std::fail("open", &path, e))
         }
-        RtOp::FsReaderRead => {
-            match off(line, move || readers::read(a, b, c)) {
-                Ok(data) => crate::rt_bytes::new_bytes(data, crate::rt::type_of(code)),
-                Err(e) => crate::rt_std::fail("read", &readers::path(a), e),
-            }
-        }
-        RtOp::FsReaderSize => {
-            off(line, move || readers::size(a))
-                .unwrap_or_else(|e| crate::rt_std::fail("size", &readers::path(a), e))
-        }
+        RtOp::FsReaderRead => match off(line, move || readers::read(a, b, c)) {
+            Ok(data) => crate::rt_bytes::new_bytes(data, crate::rt::type_of(code)),
+            Err(e) => crate::rt_std::fail("read", &readers::path(a), e),
+        },
+        RtOp::FsReaderSize => off(line, move || readers::size(a))
+            .unwrap_or_else(|e| crate::rt_std::fail("size", &readers::path(a), e)),
         _ => {
             readers::close(a);
             0
