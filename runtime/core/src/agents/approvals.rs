@@ -249,7 +249,9 @@ fn write_answer(folder: &Path, id: &str, a: &Answer) -> Result<(), String> {
 }
 
 /// The requests waiting in the agents' folders under `agents`: each
-/// request's agent folder and its fields (`kavach approvals`).
+/// request's agent folder and its fields (`kavach approvals`). Only the
+/// `.json` files: a request still being written is a temporary file
+/// beside them (`write_durably`), not yet one `kavach approve` answers.
 pub fn waiting(agents: &Path) -> Vec<(PathBuf, Vec<(String, Tree)>)> {
     let mut found = Vec::new();
     for agent in std::fs::read_dir(agents).into_iter().flatten().flatten() {
@@ -258,6 +260,7 @@ pub fn waiting(agents: &Path) -> Vec<(PathBuf, Vec<(String, Tree)>)> {
             .into_iter()
             .flatten()
             .flatten()
+            .filter(|r| r.path().extension().is_some_and(|x| x == "json"))
         {
             let id = r
                 .path()
@@ -319,4 +322,31 @@ fn shown_wait(ms: i64) -> String {
         s => (s, "second"),
     };
     format!("{n} {unit}{}", if n == 1 { "" } else { "s" })
+}
+
+#[cfg(test)]
+mod tests {
+    /// A request half written, or left by a program ended mid-write, is
+    /// a temporary file: not listed, as `kavach approve` couldn't
+    /// answer it.
+    #[test]
+    fn a_request_still_being_written_is_not_listed() {
+        let agents = std::env::temp_dir().join(format!("kavach-waiting-{}", std::process::id()));
+        let requests = agents.join("Bot").join("approvals");
+        std::fs::create_dir_all(&requests).unwrap();
+        for name in ["Bot-1-1.json", ".Bot-2-1.json.kavach-77-0.tmp"] {
+            let id = name.trim_start_matches('.').split(".json").next().unwrap();
+            let text = format!("{{\"id\": \"{id}\"}}");
+            std::fs::write(requests.join(name), text).unwrap();
+        }
+        let ids: Vec<String> = (super::waiting(&agents).into_iter())
+            .flat_map(|(_, fields)| fields)
+            .filter_map(|(k, v)| match (k.as_str(), v) {
+                ("id", super::Tree::Text(id)) => Some(id),
+                _ => None,
+            })
+            .collect();
+        let _ = std::fs::remove_dir_all(&agents);
+        assert_eq!(ids, ["Bot-1-1"]);
+    }
 }
