@@ -42,7 +42,7 @@ pub fn done(id: i64) {
 /// Signal `which` (1 `SIGUSR1`, 2 `SIGUSR2`) stops the program from now
 /// on; other numbers are ignored.
 pub fn stop_on(which: i64) {
-    if let 1 | 2 = which {
+    if matches!(which, 1 | 2) {
         NAMED.fetch_or(1 << (which - 1), Ordering::SeqCst);
     }
 }
