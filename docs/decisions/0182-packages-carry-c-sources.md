@@ -45,3 +45,7 @@ Two ways out: the package carries the C source files and the build compiles them
 - **Compiling with the `cc` crate inside the compiler:** it is built for `build.rs` scripts and reads Cargo's environment variables. Finding the compiler takes a few lines here, and `cc::windows_registry`, already used to find `link.exe`, finds `cl.exe`.
 - **Objects in each build's own folder, compiled every time:** simplest, but SQLite would add tens of seconds to every build and every native test run.
 - **Include folders and per-file flags now:** nothing needs them yet. Rejected until a package does.
+
+## Note, 2026-12-06
+
+`kavach run --native` with a package's C files, left for later in points 6 and 7, is built (spec [10.7](../spec/10-modules-and-packages/07-interop.md)): the C files the program calls are linked into one shared library, loaded before the run and kept in `.kavach/tmp/c/` for the next one.
