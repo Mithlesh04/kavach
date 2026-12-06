@@ -65,6 +65,9 @@ pub(crate) struct FnGen<'a, 'b> {
     /// `for` variables over a list of text that hold the address of their
     /// item instead of an object, because the body only asks their length.
     pub(crate) text_views: Vec<bool>,
+    /// For each enclosing `Fallback`'s fast block: its slow block, where
+    /// a failed check goes instead of panicking (`kavach_passes::fuse`).
+    pub(crate) fallbacks: Vec<CBlock>,
 }
 
 impl FnGen<'_, '_> {
@@ -121,8 +124,7 @@ impl FnGen<'_, '_> {
     pub(crate) fn panic(&mut self, message: &str, line: u32) {
         let (ptr, len) = self.constant_text(message);
         let line = self.i32(line as i64);
-        self.call_rt("kv_panic", &[ptr, len, line]);
-        self.b.ins().trap(TrapCode::user(1).expect("a trap code"));
+        self.fail_check("kv_panic", &[ptr, len, line]);
         self.after_terminator();
     }
 
@@ -435,9 +437,8 @@ impl FnGen<'_, '_> {
                 self.b.switch_to_block(merge);
                 ty.map(|_| self.b.block_params(merge)[0])
             }
-            // The code as written; only the LLVM backend runs the fast
-            // version (`kavach_passes::fuse`).
-            ExprKind::Block(block) | ExprKind::Fallback(_, block) => {
+            ExprKind::Fallback(fast, slow) => self.fallback(fast, slow, e.ty),
+            ExprKind::Block(block) => {
                 let v = self.block(block);
                 if ty.is_some() {
                     v.or_else(|| self.zero(e.ty))

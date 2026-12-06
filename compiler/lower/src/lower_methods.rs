@@ -138,6 +138,14 @@ impl<'a> Lowerer<'a> {
         {
             return Ok(text);
         }
+        // `(a..b).sum(f)`: a loop over the range, with no list (spec 6.1).
+        if let [f] = args
+            && LIST_LOOPS.contains(&name.name.as_str())
+            && !self.c.gpu_maps.contains(&(span.start, span.end))
+            && let Some(looped) = self.range_loop(&name.name, base, &f.value, ty, span)?
+        {
+            return Ok(looped);
+        }
         let receiver = self.expr(base)?;
         if let Some(m) = self.collection_method(base, &name.name) {
             return self.collection_method_call(m, receiver, args, ty, line, call);

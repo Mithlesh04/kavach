@@ -85,6 +85,16 @@ impl<'a> Lowerer<'a> {
             }) if spread && round.is_empty() => (*v, stmts),
             kind => (ir::Expr { kind, ..value }, round),
         };
+        // A method that has its answer stops, when nothing can tell: its
+        // function is quiet and can't fail or panic (spec 6.1).
+        let stops =
+            (self.c.chain_steps.get(&(span.start, span.end))).is_some_and(|s| !s.loud && !s.risky);
+        let answered = |mut b: Block| {
+            if stops {
+                b.stmts.push(Stmt::Break);
+            }
+            b
+        };
         let body = match method {
             "filter" => {
                 let keep = self.push_to(acc, self.local_expr(item, line));
@@ -104,7 +114,7 @@ impl<'a> Lowerer<'a> {
                     value
                 };
                 let flag = at(K::Bool(!flip), Type::Bool);
-                let set = self.assign(acc, flag);
+                let set = answered(self.assign(acc, flag));
                 at(K::If(Box::new(cond), set, Block::default()), Type::Unit)
             }
             "count" => {
@@ -123,10 +133,8 @@ impl<'a> Lowerer<'a> {
                 let first = at(K::Unary(UnOp::Not, Box::new(present)), Type::Bool);
                 let cond = at(K::And(Box::new(value), Box::new(first)), Type::Bool);
                 let found = self.coerce(self.local_expr(item, line), ty)?;
-                at(
-                    K::If(Box::new(cond), self.assign(acc, found), Block::default()),
-                    Type::Unit,
-                )
+                let set = answered(self.assign(acc, found));
+                at(K::If(Box::new(cond), set, Block::default()), Type::Unit)
             }
             "for_each" => value,
             "find_index" | "find_last_index" => {
@@ -142,10 +150,11 @@ impl<'a> Lowerer<'a> {
                     _ => value,
                 };
                 let found = self.coerce(self.local_expr(index, line), ty)?;
-                at(
-                    K::If(Box::new(cond), self.assign(acc, found), Block::default()),
-                    Type::Unit,
-                )
+                let set = match method {
+                    "find_index" => answered(self.assign(acc, found)),
+                    _ => self.assign(acc, found),
+                };
+                at(K::If(Box::new(cond), set, Block::default()), Type::Unit)
             }
             "sum" if let Some(sum) = exact => self.exact_add(sum, value, line),
             "sum" => {
@@ -184,6 +193,74 @@ impl<'a> Lowerer<'a> {
             }),
             ty,
         ))
+    }
+
+    /// `(a..b).sum(f)` and the other loops of a list's methods over a
+    /// range written where it is read: the loop counts through the range,
+    /// so its list is never made (spec 6.1). `None` for numbers wider
+    /// than 64 bits, a sum spread over cores, and methods that need an
+    /// item's index.
+    pub(crate) fn range_loop(
+        &mut self,
+        method: &str,
+        range: &'a ast::Expr,
+        f: &'a ast::Expr,
+        ty: Type,
+        span: ast::Span,
+    ) -> Lowered<Option<ir::Expr>> {
+        let ast::ExprKind::Binary(
+            op @ (ast::BinaryOp::Range | ast::BinaryOp::RangeInclusive),
+            lo,
+            hi,
+        ) = &range.kind
+        else {
+            return Ok(None);
+        };
+        let list_ty = self.ty_of(range)?;
+        let Some(Shape::List(item)) = self.shapes.shape(list_ty).cloned() else {
+            return Ok(None);
+        };
+        if item.is_ref() || method.ends_with("index") || self.spread_sum == Some(span) {
+            return Ok(None);
+        }
+        let line = self.line(span);
+        // A range inside its ends sets no error of this one's.
+        let error = self.range_error.take();
+        let ends = self.expr(lo).and_then(|lo| Ok((lo, self.expr(hi)?)));
+        self.range_error = error;
+        let (start, end) = ends?;
+        let (start, end) = (self.coerce(start, item)?, self.coerce(end, item)?);
+        let mut head = Vec::new();
+        let (start, end) = self.held_ends(start, end, &mut head);
+        // The method's loop over a list never made: `let src = []` goes,
+        // and `for item in src` counts through the range instead.
+        let none = self.at(K::List(Vec::new()), list_ty, line);
+        let mut looped = self.list_loop(method, none, f, ty, span)?;
+        let K::Block(b) = &mut looped.kind else {
+            return Err(self.unsupported("this range", span));
+        };
+        let at_loop = (b.stmts.iter()).position(|s| matches!(s, Stmt::ForEach { .. }));
+        let (Some(i), Some(Stmt::Let(..))) = (at_loop, b.stmts.first()) else {
+            return Err(self.unsupported("this range", span));
+        };
+        let Stmt::ForEach { var, body, .. } = b.stmts.remove(i) else {
+            unreachable!("found above")
+        };
+        let inclusive = *op == ast::BinaryOp::RangeInclusive;
+        b.stmts.insert(
+            i,
+            Stmt::ForRange {
+                var,
+                start,
+                end,
+                inclusive,
+                body,
+            },
+        );
+        b.stmts.remove(0);
+        head.append(&mut b.stmts);
+        b.stmts = head;
+        Ok(Some(looped))
     }
 
     /// For a loop over `item` with lambda `f` that can fail, as

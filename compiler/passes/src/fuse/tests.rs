@@ -52,9 +52,14 @@ fn list_loop_over(from: Expr, src: Local, acc: Local, var: Local, start: Expr, b
 /// `const doubled = items.map(x => x * 2); const total = doubled.sum(y => y)`,
 /// then `extra`.
 fn pipeline(sum_body: Stmt, extra: Vec<Stmt>) -> Function {
+    pipeline_of(BinOp::Mul, sum_body, extra)
+}
+
+/// `pipeline`, with `x <op> 2` in place of `x * 2`.
+fn pipeline_of(op: BinOp, sum_body: Stmt, extra: Vec<Stmt>) -> Function {
     let twice = e(
         ExprKind::Binary(
-            BinOp::Mul,
+            op,
             Box::new(local(4, Type::I64)),
             Box::new(e(ExprKind::Int(2), Type::I64)),
         ),
@@ -100,8 +105,14 @@ fn fuse(mut f: Function) -> Function {
     f
 }
 
+fn pushes(b: &Block) -> bool {
+    kavach_kir::walk::any_in_block(b, &mut |e| {
+        matches!(e.kind, ExprKind::Rt(RtOp::ListPush, _))
+    })
+}
+
 #[test]
-fn map_then_sum_becomes_one_loop_with_the_code_as_written_behind_it() {
+fn map_then_sum_becomes_one_loop_whose_steps_run_again_without_lists() {
     let f = fuse(pipeline(add_up(), vec![]));
     let [Stmt::Let(6, value)] = &f.body.stmts[..] else {
         panic!("one statement");
@@ -109,17 +120,62 @@ fn map_then_sum_becomes_one_loop_with_the_code_as_written_behind_it() {
     let ExprKind::Fallback(fast, slow) = &value.kind else {
         panic!("a fallback");
     };
-    // The fast block pushes nothing; the slow block is the code as written.
-    let pushes = |b: &Block| {
-        kavach_kir::walk::any_in_block(b, &mut |e| {
-            matches!(e.kind, ExprKind::Rt(RtOp::ListPush, _))
-        })
+    // Neither block pushes: the slow one runs the `map` alone, then both
+    // steps again (spec 6.1).
+    assert!(!pushes(fast) && !pushes(slow));
+    assert!(matches!(slow.stmts[..], [Stmt::Expr(_)]));
+    assert!(matches!(
+        slow.value.as_deref().map(|v| &v.kind),
+        Some(ExprKind::Block(_))
+    ));
+    // Their own locals are new ones.
+    for b in [fast, slow] {
+        assert!(!kavach_kir::walk::sets_local(b, 2) && !kavach_kir::walk::sets_local(b, 8));
+    }
+}
+
+#[test]
+fn a_loop_over_a_range_fuses_with_the_next() {
+    // `(0..10).map(x => x * 2).sum(y => y)`, the map counting through
+    // the range: `{ let acc = []; for x in 0..10 { acc.push(x * 2) }; acc }`.
+    let mut f = pipeline(add_up(), vec![]);
+    let Stmt::Let(_, map) = &mut f.body.stmts[0] else {
+        panic!("the map");
+    };
+    let ExprKind::Block(b) = &mut map.kind else {
+        panic!("a block");
+    };
+    let Some(Stmt::ForEach { var, body, .. }) = b.stmts.pop() else {
+        panic!("a loop");
+    };
+    let int = |n| e(ExprKind::Int(n), Type::I64);
+    b.stmts.remove(0);
+    b.stmts.push(Stmt::ForRange {
+        var,
+        start: int(0),
+        end: int(10),
+        inclusive: false,
+        body,
+    });
+    let f = fuse(f);
+    let [Stmt::Let(6, value)] = &f.body.stmts[..] else {
+        panic!("one statement");
+    };
+    let ExprKind::Fallback(fast, _) = &value.kind else {
+        panic!("a fallback");
     };
     assert!(!pushes(fast));
-    assert!(pushes(slow));
-    assert!(matches!(slow.stmts[..], [Stmt::Let(1, _)]));
-    // Its own locals are new ones.
-    assert!(!kavach_kir::walk::sets_local(fast, 2) && !kavach_kir::walk::sets_local(fast, 8));
+    assert!(matches!(fast.stmts.last(), Some(Stmt::ForRange { .. })));
+}
+
+#[test]
+fn a_loop_that_stops_early_fuses_only_after_steps_that_cant_fail() {
+    // `x * 2` may overflow, so its every item must still run: not fused.
+    let f = fuse(pipeline(Stmt::Break, vec![]));
+    assert_eq!(f.body.stmts.len(), 2);
+    // `x % 2` can't fail: fused, and the `break` leaves the one loop.
+    let f = fuse(pipeline_of(BinOp::Rem, Stmt::Break, vec![]));
+    assert_eq!(f.body.stmts.len(), 1);
 }
 
 #[test]

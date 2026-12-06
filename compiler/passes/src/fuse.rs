@@ -12,14 +12,16 @@
 //! The fused loop does the same operations in another order, so a check
 //! that fails (an overflow, an index out of range) could fail at another
 //! place than in the program as written. So it is the fast block of a
-//! `Fallback`: when a check in it fails, the code as written runs
-//! instead and fails where the program says. Every operation of the fast
-//! block is also one of the code as written, so that code fails too.
-//! Only code without effects is fused: arithmetic, comparisons, reading
-//! lists and text, and the loops' own locals.
+//! `Fallback`: when a check in it fails, the steps run again one at a
+//! time, still with no lists (`slow.rs`), and fail where the steps in
+//! turn would (spec 6.1). Only code without effects is fused:
+//! arithmetic, comparisons, reading lists and text, and the loops' own
+//! locals. A producer may be a loop over a list or over a range, and a
+//! consumer may stop early (`any`, `find`) when nothing before it can
+//! fail.
 
 use kavach_kir::ir::*;
-use kavach_kir::walk::{any_expr, any_in_block, exprs_mut, locals_mut};
+use kavach_kir::walk::{any_expr, any_in_block, exprs_mut};
 
 pub fn fuse_loops(f: &mut Function, shapes: &[Shape]) {
     let log = std::env::var_os("KAVACH_FUSE_SKELETON").is_some() && f.name == "main";
@@ -56,14 +58,13 @@ struct Cx<'a> {
     name: &'a str,
 }
 
-/// A loop that builds list `acc` from the items of local `src`, which is
-/// set to `list`: `{ let src = list; var acc = []; for var in src { … } acc }`.
+/// A loop that builds list `acc`: `{ <head>; var acc = []; <each> } acc`,
+/// where `each` is `for var in src` and `head` is `let src = list`, or
+/// `each` is `for var in a..b` and `head` the `let`s of its ends.
 struct Producer<'b> {
-    src: Local,
-    list: &'b Expr,
+    head: &'b [Stmt],
     acc: Local,
-    var: Local,
-    index: Local,
+    each: &'b Stmt,
     body: &'b Block,
 }
 
@@ -119,18 +120,17 @@ impl Cx<'_> {
         if self.reads[*a as usize] != 1 {
             return None;
         }
-        let p = producer(match &made.kind {
-            ExprKind::Fallback(fast, _) => fast,
-            ExprKind::Block(b) => b,
+        // An earlier fusing's slow block checks the steps before `made`'s.
+        let (made, checks) = match &made.kind {
+            ExprKind::Fallback(fast, slow) => (fast, &slow.stmts[..]),
+            ExprKind::Block(b) => (b, &[][..]),
             _ => return None,
-        })?;
+        };
+        let p = producer(made)?;
         let mut next = next.clone();
         let consumer = first_evaluated(&mut next)?;
         let fast = self.fused(&p, *a, consumer)?;
-        let slow = Block {
-            stmts: vec![stmt.clone()],
-            value: Some(Box::new(consumer.clone())),
-        };
+        let slow = self.slow(&p, checks, &fast, consumer);
         if std::env::var_os("KAVACH_FUSE_LOG").is_some() {
             eprintln!("fuse: {} line {}", self.name, consumer.line);
         }
@@ -187,44 +187,39 @@ impl Cx<'_> {
                 e.kind = ExprKind::Block(Block { stmts, value: None });
             }
         });
-        let mut stmts = vec![Stmt::Let(p.src, p.list.clone())];
+        let mut stmts = p.head.to_vec();
         stmts.extend(lets.iter().cloned());
-        stmts.push(Stmt::ForEach {
-            var: p.var,
-            index: p.index,
-            list: p.src,
-            body,
-        });
-        let mut fast = Block {
+        stmts.push(slow::with_body(p.each, body));
+        let fast = Block {
             stmts,
             value: c.value.clone(),
         };
-        if mentions(&fast, &[p.acc]) || body2.value.is_some() || !self.pure(&fast) {
+        // A consumer that stops early may skip a failure of the steps
+        // before it, unless they can't fail (spec 6.1). Its own locals
+        // must not be read after it, as the fast block's are new ones.
+        let stops = slow::has_break(body2);
+        if mentions(&fast, &[p.acc])
+            || body2.value.is_some()
+            || !self.pure(&fast)
+            || (stops && slow::can_panic(p.body))
+            || lets
+                .iter()
+                .any(|s| matches!(s, Stmt::Let(l, _) if self.read_outside(*l, c)))
+        {
             return None;
         }
-        // Moves are worked out again later (`moves.rs`); the code as
-        // written may still need what the fast block reads.
-        exprs_mut(&mut fast, &mut |e| {
-            if let ExprKind::Move(l) = e.kind {
-                e.kind = ExprKind::Local(l);
-            }
+        Some(self.renamed(fast))
+    }
+
+    /// Whether local `l` is read outside block `c`.
+    fn read_outside(&self, l: Local, c: &Block) -> bool {
+        let mut inside = 0;
+        any_in_block(c, &mut |e| {
+            inside +=
+                usize::from(matches!(e.kind, ExprKind::Local(x) | ExprKind::Move(x) if x == l));
+            false
         });
-        let mut own = Vec::new();
-        defined(&fast, &mut own);
-        let renamed: Vec<(Local, Local)> = own
-            .iter()
-            .map(|l| {
-                self.locals.push(self.locals[*l as usize]);
-                self.reads.push(0);
-                (*l, (self.locals.len() - 1) as Local)
-            })
-            .collect();
-        locals_mut(&mut fast, &mut |l| {
-            if let Some((_, to)) = renamed.iter().find(|(from, _)| from == l) {
-                *l = *to;
-            }
-        });
-        Some(fast)
+        self.reads[l as usize] > inside
     }
 
     /// Whether `b` has no effects but setting its own locals and failing
@@ -240,6 +235,7 @@ impl Cx<'_> {
         let is_list = |t| matches!(shape(t), Some(Shape::List(_)));
         let is_text = |t| matches!(shape(t), Some(Shape::Str));
         plain_stmts(b)
+            && slow::breaks_leave(b)
             && !any_in_block(b, &mut |e| match &e.kind {
                 ExprKind::Int(_)
                 | ExprKind::Float(_)
@@ -283,28 +279,31 @@ impl Cx<'_> {
 /// `b` as a producer (see [`Producer`]): its only use of `acc` is one
 /// `acc = acc.push(item)`.
 fn producer(b: &Block) -> Option<Producer<'_>> {
-    let [
-        Stmt::Let(src, list),
-        Stmt::Let(acc, start),
-        Stmt::ForEach {
-            var,
-            index,
-            list: over,
-            body,
-        },
-    ] = &b.stmts[..]
-    else {
+    let [head @ .., Stmt::Let(acc, start), each] = &b.stmts[..] else {
         return None;
+    };
+    let body = match each {
+        Stmt::ForEach {
+            list: over, body, ..
+        } => {
+            let [Stmt::Let(src, list)] = head else {
+                return None;
+            };
+            if !matches!(list.kind, ExprKind::Local(_) | ExprKind::Move(_))
+                || over != src
+                || mentions(body, &[*src])
+            {
+                return None;
+            }
+            body
+        }
+        Stmt::ForRange { body, .. } if head.iter().all(|s| matches!(s, Stmt::Let(..))) => body,
+        _ => return None,
     };
     let value = b.value.as_deref()?;
     let is =
         |e: &Expr, l: Local| matches!(e.kind, ExprKind::Local(x) | ExprKind::Move(x) if x == l);
-    if !matches!(&start.kind, ExprKind::List(items) if items.is_empty())
-        || !matches!(list.kind, ExprKind::Local(_) | ExprKind::Move(_))
-        || over != src
-        || !is(value, *acc)
-        || mentions(body, &[*src])
-    {
+    if !matches!(&start.kind, ExprKind::List(items) if items.is_empty()) || !is(value, *acc) {
         return None;
     }
     let (mut pushes, mut uses) = (0, 0);
@@ -323,11 +322,9 @@ fn producer(b: &Block) -> Option<Producer<'_>> {
     });
     // One push, and `acc` read only as the list pushed onto.
     (pushes == 1 && uses == 2).then_some(Producer {
-        src: *src,
-        list,
+        head,
         acc: *acc,
-        var: *var,
-        index: *index,
+        each,
         body,
     })
 }
@@ -345,11 +342,11 @@ fn first_evaluated(s: &mut Stmt) -> Option<&mut Expr> {
     }
 }
 
-/// Whether `b`'s statements, at any depth, are only `let`, expressions
-/// and loops (no printing, `return`, `break`, `continue` or checks).
+/// Whether `b`'s statements, at any depth, are only `let`, expressions,
+/// loops and `break` (no printing, `return`, `continue` or checks).
 fn plain_stmts(b: &Block) -> bool {
     b.stmts.iter().all(|s| match s {
-        Stmt::Let(..) | Stmt::Expr(_) => true,
+        Stmt::Let(..) | Stmt::Expr(_) | Stmt::Break => true,
         Stmt::While { body, .. } | Stmt::ForRange { body, .. } | Stmt::ForEach { body, .. } => {
             plain_stmts(body)
         }
@@ -415,5 +412,6 @@ fn touches(e: &Expr, ls: &[Local]) -> bool {
 }
 
 mod hoist;
+mod slow;
 #[cfg(test)]
 mod tests;

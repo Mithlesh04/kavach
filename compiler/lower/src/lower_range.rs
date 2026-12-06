@@ -127,7 +127,7 @@ impl<'a> Lowerer<'a> {
 
     /// The ends of a range, read more than once: as they are when both
     /// are constants or locals, otherwise each set once into a local.
-    fn held_ends(
+    pub(crate) fn held_ends(
         &mut self,
         start: ir::Expr,
         end: ir::Expr,

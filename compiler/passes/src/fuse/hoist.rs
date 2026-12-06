@@ -81,7 +81,7 @@ fn spine_block(e: &mut Expr) -> Option<&mut Expr> {
     };
     let lifts = matches!(&e.kind, ExprKind::Block(b)
         if b.value.is_some()
-            && (b.stmts.iter().any(|s| matches!(s, Stmt::ForEach { .. }))
+            && (b.stmts.iter().any(|s| matches!(s, Stmt::ForEach { .. } | Stmt::ForRange { .. }))
                 || matches!(b.value.as_deref().map(|v| &v.kind), Some(ExprKind::Block(_))))
             && self_contained(b));
     if lifts {

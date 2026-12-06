@@ -32,6 +32,7 @@ Text constants are placed in the module's data, never as addresses from the comp
 | `src/codegen.rs` | Functions, statements, control flow, `print`, contracts, text constants |
 | `src/errors.rs` | Calls that can fail, `fail`, and in-place changes to variables |
 | `src/loops.rs` | `for` over ranges and lists |
+| `src/fallback.rs` | A fused chain's fast block, whose failed checks go to its slow block instead of panicking (spec 6.1, `kavach_passes::fuse`) |
 | `src/calls.rs` | Calls of program functions and through function values: a closure's function borrows its closure (`kavach_kir::borrows`) |
 | `src/data.rs` | Heap values: text, lists, records, optionals; values as 64-bit slots |
 | `src/bytes.rs` | `b[i]` on `Bytes` (spec 2.13): the address and length from the runtime, a bounds check and one load |

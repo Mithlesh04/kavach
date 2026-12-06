@@ -28,7 +28,8 @@ The passes over [KIR](../kir/README.md) after lowering. Each takes KIR and gives
 | `src/gpu_stay.rs` | GPU `map` results kept in a local, or read only by a GPU op, stay on the GPU; other reads of the local fetch them first |
 | `src/gpu_later.rs` | A loop's `total += xs.map(f).sum(g)` doesn't wait for the sum: its statement runs later, in order (tests in `src/gpu_later/tests.rs`) |
 | `src/gpu_later/fits.rs` | Which statements of a loop can run later (spec 15.2) |
-| `src/fuse.rs` | Fusing list pipelines into one loop, with the code as written as a fallback (tests in `src/fuse/tests.rs`) |
+| `src/fuse.rs` | Fusing list pipelines over a list or range into one loop, with the steps run again one at a time as a fallback (tests in `src/fuse/tests.rs`) |
+| `src/fuse/slow.rs` | A fused loop's slow block: the steps run again one at a time with no lists, so a failure is the first step's (spec 6.1); which consumers may stop early |
 | `src/fuse/hoist.rs` | A chain written as one expression pulled apart into one stage per `const`, the shape fusing matches |
 | `src/ranges.rs` | Value ranges of integer locals, narrowed by the `if`s and `Check`s before a use; removes checks they prove unnecessary, and divides in 32 bits what fits (what `a op b` ranges to, and what it rewrites, in `src/ranges/arith.rs`, where `(acc + v) % m` with `acc` in `0..m` becomes `acc + v % m` less at most one `m`, so a loop's running total waits for no division; a branch's condition holds until the branch sets its local; a counted loop's accumulators bounded by its rounds in `src/ranges/accumulate.rs`, also when a step is a remainder or `version.rs` made two copies of the loop, tested in `src/ranges/accumulate/tests.rs`; other tests in `src/ranges/tests.rs`) |
 | `src/ranges/interval.rs` | Ranges of integer values, and what a branch's condition says about a local's range |

@@ -141,10 +141,7 @@ impl FnGen<'_, '_> {
     /// call and a trap, so the rare path stays small and out of the way.
     fn index_panic(&mut self, len: Value, index: Value, line: u32) {
         let line = self.i32(line as i64);
-        self.call_rt("kv_bad_index", &[index, len, line]);
-        self.b
-            .ins()
-            .trap(cranelift_codegen::ir::TrapCode::user(1).expect("a trap code"));
+        self.fail_check("kv_bad_index", &[index, len, line]);
     }
 
     /// Whether values of type `t` are always fixed objects with their

@@ -41,10 +41,7 @@ impl FnGen<'_, '_> {
         let mut args = values.to_vec();
         let (code, line) = (self.i32(type_code(ty)), self.i32(line as i64));
         args.extend([code, line]);
-        self.call_rt(name, &args);
-        self.b
-            .ins()
-            .trap(cranelift_codegen::ir::TrapCode::user(1).expect("a trap code"));
+        self.fail_check(name, &args);
         self.b.switch_to_block(ok);
     }
 
@@ -211,10 +208,7 @@ impl FnGen<'_, '_> {
         self.b.ins().brif(is_zero, zero_block, &[], ok, &[]);
         self.b.switch_to_block(zero_block);
         let line_value = self.i32(line as i64);
-        self.call_rt("kv_div_zero", &[line_value]);
-        self.b
-            .ins()
-            .trap(cranelift_codegen::ir::TrapCode::user(1).expect("a trap code"));
+        self.fail_check("kv_div_zero", &[line_value]);
         self.b.switch_to_block(ok);
         if !ty.is_signed() {
             return if op == BinOp::Div {
