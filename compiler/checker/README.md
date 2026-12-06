@@ -104,6 +104,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/std_matrix.rs` | The signature of `matrix.product_id<T>`, behind `std.tensor`'s `@` (spec 14.33); only the standard library may use it |
 | `src/std_table.rs` | `std.table`'s rules that need types (spec 14.34): a row type's fields are cells, and `t["name"]` is typed by its field |
 | `src/std_tensor.rs` | What the checker knows of `std.tensor` (spec 14.33): items are numbers or `Bool`s, `Tensor<U>(t)`, and numbers given where a tensor is asked for |
+| `src/joined_chains.rs` | Each step of a chain over a list or range (`map`, `filter`, …, `sum`, `any`, …): loud or quiet, and whether it can fail or panic (spec 6.1), the one answer both engines join chains by |
 | `src/grouped_sums.rs` | Whether a call is `xs.group_by(key).map_values(g => g.sum(f))`, a sum per key run in one pass (spec 14.2), so the interpreter and lowering decide alike |
 | `src/more_methods.rs` | More methods of built-in types the catalog doesn't have: `Bytes`' typed reads, lists' with type conditions, numbers', regular expressions' (spec 14.2) |
 | `src/order.rs` | Which values have an order (spec 1.8), and the waits refused inside `Shared.update` (spec 6.2) |
@@ -153,6 +154,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `tests/types.rs` | Valid programs pass; each mistake gets its message on the right line |
 | `tests/int_types.rs` | `Int<bits: n>`, `UInt<bits: n>` and `Int<range: a..=b>` (spec 2.1): right code passes, and each mistake gets its message |
 | `tests/std_messages.rs` | Messages in programs that use the standard library, compiled with it as the driver adds it |
+| `tests/chain_steps.rs` | Each step of a chain marked loud or quiet, and safe or able to fail or panic (spec 6.1) |
 | `tests/clock_reads.rs` | Which functions read the clock, through what they call; a function's examples don't count (spec 7.6, 11.5) |
 | `tests/method_calls.rs` | Which declared method each method call reaches (a type's own, an `extend`'s, an interface's, a static one), for an editor; built-in methods aren't recorded |
 | `tests/warnings.rs` | Warnings on the right line, and none where the code is fine (spec 1.8, 3.3, 5.2) |

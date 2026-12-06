@@ -30,6 +30,10 @@ impl Checker<'_> {
                 "`time.freeze` is only for tests: call it directly in a `test` block (spec 14.4)",
             );
         }
+        // Reading the clock and logging do more than compute (spec 6.1).
+        if reads_clock || module == "log" {
+            self.note_loud();
+        }
         if let (true, Some(f)) = (reads_clock, self.current_fn) {
             self.reads_clock.insert(f);
         }

@@ -151,6 +151,7 @@ impl Checker<'_> {
             // event (its type and module choose its lowest level), written
             // as `kavach.toml` says. Programs log typed events instead.
             "log_write" => {
+                self.note_loud();
                 let module = &self.res.modules[self.res.module_at(span.start)].name;
                 if !module.starts_with("std.") {
                     self.error(

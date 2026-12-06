@@ -118,6 +118,8 @@ pub struct Compiled {
     pub uses: HashMap<kavach_resolver::DefId, Vec<String>>,
     /// The functions that read the clock, directly or through calls.
     pub reads_clock: std::collections::HashSet<kavach_resolver::DefId>,
+    /// Each step of a chain, by its call's span (spec 6.1).
+    pub chain_steps: HashMap<(u32, u32), kavach_checker::ChainStep>,
     /// The type of each field, by record or variant and field name.
     pub field_types: HashMap<(kavach_resolver::DefId, String), Ty>,
     /// The type of every local variable, by its definition.
@@ -464,6 +466,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         embed_links: embeds.links,
         uses: checked.uses,
         reads_clock: checked.reads_clock,
+        chain_steps: checked.chain_steps,
         field_types: checked.field_types,
         drop_types: checked.drop_types.clone(),
         display_types: checked.display_types.clone(),

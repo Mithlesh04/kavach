@@ -73,6 +73,7 @@ mod instances;
 mod int_numbers;
 mod is_checks;
 mod items;
+mod joined_chains;
 mod json;
 mod json_texts;
 mod lambdas;
@@ -147,6 +148,7 @@ pub use grouped_sums::{GroupedSum, grouped_sum};
 pub use hooks::SITE_STEP;
 pub use inline_unions::{TypeTest, UnionFacts};
 pub use int_numbers::bits_type;
+pub use joined_chains::{READS as CHAIN_READS, STEPS as CHAIN_STEPS, Step as ChainStep};
 pub use json::json_literal_kind;
 use kavach_ast::{Expr, File, Span};
 pub use kavach_resolver::Diagnostic;
@@ -229,6 +231,9 @@ pub struct Checked {
     /// The functions that read the clock, directly or through calls: no
     /// capability (spec 14.4), but a native test can't fake it (11.2).
     pub reads_clock: HashSet<DefId>,
+    /// Each step of a chain over a list or range, by its call's span:
+    /// whether it is loud and whether it can fail or panic (spec 6.1).
+    pub chain_steps: HashMap<(u32, u32), ChainStep>,
     /// The type of each field of every record and union variant, by the
     /// record's or variant's definition and the field's name: for
     /// decoding JSON (spec 2.12).
@@ -448,6 +453,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
         expr_types,
         uses: checker.fn_uses,
         reads_clock: std::mem::take(&mut checker.reads_clock),
+        chain_steps: std::mem::take(&mut checker.chain_steps),
         field_types,
         local_types,
         drop_types,

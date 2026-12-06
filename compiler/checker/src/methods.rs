@@ -230,6 +230,15 @@ impl Checker<'_> {
             if waits(&recv, &name.name) {
                 self.no_wait_in_update(e.span, &format!("`.{}`", name.name));
             }
+            // A `Shared`, a channel or a task: more than computing (6.1).
+            if waits(&recv, &name.name)
+                || matches!(
+                    recv,
+                    Ty::Builtin("Shared" | "Sender" | "Receiver" | "Task", _)
+                )
+            {
+                self.note_loud();
+            }
             if matches!(recv, Ty::Builtin("Ptr", _)) {
                 self.need_unsafe(&format!("`.{}` of a `Ptr`", name.name), e.span);
             }
@@ -298,6 +307,7 @@ impl Checker<'_> {
                 self.check_callback_args(&ps, args);
             }
             self.updating -= u32::from(update);
+            self.note_chain_step(e, &recv, &name.name, args);
             if name.name == "sum" && matches!(recv, Ty::List(_) | Ty::Set(_)) {
                 self.sum_gives_a_number(&ret, e.span);
             }

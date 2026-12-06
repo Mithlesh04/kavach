@@ -250,6 +250,7 @@ impl Checker<'_> {
                     let duration = self.builtin_ty("Duration");
                     self.check_expect(d, &duration);
                 }
+                self.note_loud();
                 self.copies.push((x.span.start, "task"));
                 let outer_loops = std::mem::take(&mut self.loops);
                 let t = self.infer(x, None);

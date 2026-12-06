@@ -203,6 +203,13 @@ pub(crate) struct Checker<'a> {
     /// The lambdas being checked, innermost last, and what each needs.
     pub(crate) lambdas: Vec<Span>,
     pub(crate) lambda_needs: HashMap<(u32, u32), Vec<crate::capabilities::Need>>,
+    /// Chains joined into one loop (spec 6.1, `joined_chains.rs`): each
+    /// step's function as noted, the functions and lambdas that do more
+    /// than compute, and each step settled.
+    pub(crate) chain_fns: Vec<((u32, u32), crate::joined_chains::StepFn)>,
+    pub(crate) loud_fns: HashSet<DefId>,
+    pub(crate) loud_lambdas: HashSet<(u32, u32)>,
+    pub(crate) chain_steps: HashMap<(u32, u32), crate::joined_chains::Step>,
     /// The loops around the code being checked, innermost last, with
     /// their labels (spec 4.6). A function's or lambda's body starts with
     /// none: a `break` can't leave it.
@@ -375,6 +382,10 @@ impl<'a> Checker<'a> {
             uses_limits: Vec::new(),
             lambdas: Vec::new(),
             lambda_needs: HashMap::new(),
+            chain_fns: Vec::new(),
+            loud_fns: HashSet::new(),
+            loud_lambdas: HashSet::new(),
+            chain_steps: HashMap::new(),
             loops: Vec::new(),
             in_contract: false,
             in_example: false,
