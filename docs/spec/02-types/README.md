@@ -41,7 +41,6 @@ Each section is a file of its own: new sections go at the end, with the next num
 - **`Decimal<digits: d, places: p>` rounding a half to even:** a type that rounds a half to even (`round_even`, the accountants' rule), beside the half away from zero it uses now (2.1). Not decided.
 - **`BigInt` and bits:** should `& | ^ << >> ~` work on `BigInt`, as on the other whole numbers? Not yet.
 - **`BigInt` back to `Int`:** comes with the conversions planned for every built-in type (`Int(b)`, failing when it doesn't fit).
-- **A range's type** (2.2): a range can be held in a variable or a list, but its type has no name to write, so a function's parameter or a record's field can't be a range. `Range<Int>`, as messages show it, is the likely name. Not decided.
 - **A number type's range as constants:** `Int.max` and the like are a compile error today, since `max` is already a method (`a.max(b)`); names such as `Int.largest` and `Int.smallest`, or none, with `checked_add` and the others (5.6) for arithmetic that may not fit.
 - **Types made from other types** (2.24): giving a `partial` field only when an optional holds a value, and the default values of kept fields, are not decided. The questions are listed in 2.24.
 

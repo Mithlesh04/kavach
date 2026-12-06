@@ -222,6 +222,10 @@ The tests are listed in five files, by section:
 | 2.2 | [a-range-in-a-variable-reads-as-its-numbers.kav](a-range-in-a-variable-reads-as-its-numbers.kav) | A variable, a list or a lambda's parameter can hold a range, and a `for` and the list methods read it as the same range written in place. | runs |
 | 2.2 | [a-range-prints-its-end-left-out.kav](a-range-prints-its-end-left-out.kav) | A range held in a value prints as its start and its end left out, so `0..=4` prints `0..5`. | runs |
 | 2.2 | [ranges-are-equal-by-start-and-end-left-out.kav](ranges-are-equal-by-start-and-end-left-out.kav) | Two ranges are equal when their starts are equal and their ends, counted as left out, are equal: `0..=4 == 0..5`. | runs |
+| 2.2 | [a-range-type-is-written-range-of-its-numbers.kav](a-range-type-is-written-range-of-its-numbers.kav) | A range's type is written `Range<T>`, so a parameter, a result, a field, a list's item and a dict's value can be a range, and `0..n` goes in as written. | runs |
+| 2.2 | [a-range-of-floats-is-not-a-type.kav](a-range-of-floats-is-not-a-type.kav) | A range counts whole numbers, so `Range<Float>` is a compile error. | compile error |
+| 2.2, 2.12 | [json-of-a-range-is-its-printed-form.kav](json-of-a-range-is-its-printed-form.kav) | A range is written to JSON as its printed form, `"0..5"`, one way only. | runs |
+| 2.2, 2.12 | [json-decode-of-a-range-is-a-compile-error.kav](json-decode-of-a-range-is-a-compile-error.kav) | `json.decode` of a type that holds a range is a compile error. | compile error |
 | 2.2 | [remove-from-a-const-map-is-an-error.kav](remove-from-a-const-map-is-an-error.kav) | `remove` changes the map it is called on, so it needs a `let`. | compile error |
 | 2.2 | [removing-a-key-keeps-the-order-of-the-rest.kav](removing-a-key-keeps-the-order-of-the-rest.kav) | Removing from a map or set leaves the other items in the order they were added, in large ones too. | runs |
 | 2.2 | [setting-a-key-of-a-const-map-is-an-error.kav](setting-a-key-of-a-const-map-is-an-error.kav) | `ages[name] = v` changes the map, so like assignment it needs a `let`. | compile error |

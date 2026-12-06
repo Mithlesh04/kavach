@@ -1,0 +1,11 @@
+// Rule: A range counts whole numbers, so `Range<T>` with `T` not a whole-number type, as `Range<Float>`, is a compile error.
+// Spec: 2.2, 1.8
+// expect compile error
+
+fn width(_r: Range<Float>) -> Int {      // error: a range counts whole numbers, so `Range<Float>` is not a type
+    0
+}
+
+fn main() {
+    print(width(0..1))
+}

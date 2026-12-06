@@ -1,0 +1,37 @@
+// Rule: A range's type is written `Range<T>`, with `T` the whole-number type it counts, so a parameter, a result, a field, a list's item and a dict's value can be a range, and `0..n` or `0..=n` goes in as written.
+// Spec: 2.2
+// expect output: 4 6
+// expect output: 2..5 3
+// expect output: [0..2, 2..4] 4
+// expect output: 1..3 true
+// expect output: 250..256 6
+
+type Window {
+    name: String
+    span: Range<Int>
+}
+
+fn total(r: Range<Int>) -> Int {
+    r.sum(i => i)
+}
+
+fn middle(n: Int) -> Range<Int> {
+    1..=n - 2
+}
+
+fn halves(n: Int) -> [Range<Int>] {
+    [0..n / 2, n / 2..n]
+}
+
+fn main() {
+    print(`{total(0..4) - 2} {total(1..=3)}`)
+    const w = Window(name: "w", span: 2..5)
+    print(`{w.span} {w.span.len()}`)
+    const parts = halves(4)
+    print(`{parts} {parts.map(p => p.len()).sum(i => i)}`)
+    const named: {String: Range<Int>} = {"low": 1..3}
+    const low = named["low"] ?? 0..0
+    print(`{low} {low == middle(4)}`)
+    const bytes: Range<UInt8> = 250..=255
+    print(`{bytes} {bytes.len()}`)
+}

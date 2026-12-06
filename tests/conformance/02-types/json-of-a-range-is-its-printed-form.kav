@@ -1,0 +1,16 @@
+// Rule: A range is written to JSON as its printed form, `"0..5"`, one way only.
+// Spec: 2.2, 2.12
+// expect output: "0..5"
+// expect output: {"name":"w","span":"2..5"}
+
+use std.json
+
+type Window {
+    name: String
+    span: Range<Int>
+}
+
+fn main() {
+    print(json.of(0..=4))
+    print(json.stringify(Window(name: "w", span: 2..5)))
+}

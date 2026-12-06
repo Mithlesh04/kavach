@@ -321,6 +321,10 @@ impl Writer {
             Shape::Record { name, fields, .. } if crate::rt_json::is_table(name, fields) => {
                 self.value(slots(p)[0] as i64, fields[0].ty, level);
             }
+            // A range as its printed form, `"0..5"`, one way only (spec 2.2).
+            Shape::Record { name, .. } if name == kavach_kir::RANGE => {
+                write_text(&mut self.out, &crate::display::display(p, ty, true));
+            }
             Shape::Record { fields, .. } => match crate::rt_json::date_text(ty, slots(p)) {
                 Some(text) => write_text(&mut self.out, &text),
                 None => self.fields(fields, slots(p), level),

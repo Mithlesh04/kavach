@@ -31,6 +31,7 @@ pub const TYPES: &[&str] = &[
     "Weak",
     "Frozen",
     "Ring",
+    "Range",
     "StrView",
     "TextBuilder",
     "Task",

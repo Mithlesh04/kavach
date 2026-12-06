@@ -63,6 +63,9 @@ impl Checker<'_> {
                         self.int_type(&name, &nums, t.span)
                     }
                     DefKind::Builtin if d.name == "UInt" => self.bare_uint(t.span),
+                    DefKind::Builtin if d.name == "Range" => {
+                        self.written_range(args, &nums, t.span)
+                    }
                     // `Decimal<digits: 10, places: 2>` (spec 2.1).
                     DefKind::Builtin if d.name == "Decimal" && !nums.is_empty() => {
                         self.decimal_type(&nums, t.span)
@@ -170,6 +173,31 @@ impl Checker<'_> {
                 Ty::Error
             }
             TypeKind::Error => Ty::Error,
+        }
+    }
+
+    /// `Range<T>`, a range of the whole-number type `T` (spec 2.2).
+    fn written_range(&mut self, args: Vec<Ty>, nums: &[&TypeExpr], span: Span) -> Ty {
+        let [item] = args.as_slice() else {
+            self.error(
+                span,
+                Code::Arguments,
+                "`Range` takes one type, the type of its numbers, as `Range<Int>` (spec 2.2)",
+            );
+            return Ty::Error;
+        };
+        if !nums.is_empty() {
+            self.error(span, Code::Arguments, "`Range` takes no number: write the type of its numbers alone, as `Range<Int>` (spec 2.2)");
+            return Ty::Error;
+        }
+        match item {
+            Ty::Prim(p) if p.is_int() => Ty::Range(Box::new(item.clone())),
+            Ty::Error => Ty::Error,
+            other => {
+                let shown = self.show(other);
+                self.error(span, Code::TypeMismatch, format!("a range counts whole numbers, so `Range<{shown}>` is not a type: write `Range<Int>` or another whole-number type (spec 1.8, 2.2)"));
+                Ty::Error
+            }
         }
     }
 }

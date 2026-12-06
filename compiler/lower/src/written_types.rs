@@ -70,6 +70,18 @@ impl Lowerer<'_> {
                         let item = self.written_type(&args[0])?;
                         self.list_type(item)
                     }
+                    // A range held in a value (spec 2.2), as `types.rs` has it.
+                    Some(DefKind::Builtin) if first.name == "Range" && args.len() == 1 => {
+                        match self.written_type(&args[0])? {
+                            item if item.is_ref() => {
+                                return Err(self.unsupported(
+                                    "ranges wider than 64 bits held in values",
+                                    span,
+                                ));
+                            }
+                            item => self.range_type(item),
+                        }
+                    }
                     Some(DefKind::Builtin) if first.name == "Set" && args.len() == 1 => {
                         let item = self.written_type(&args[0])?;
                         self.shapes.intern(Shape::Set(item))

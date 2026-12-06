@@ -308,6 +308,10 @@ pub(crate) fn encode(slot: i64, ty: Type) -> Tree {
         Shape::Record { name, fields, .. } if name == kavach_kir::SEALED => {
             encode(slots(p)[0] as i64, fields[0].ty)
         }
+        // A range as its printed form, `"0..5"`, one way only (spec 2.2).
+        Shape::Record { name, .. } if name == kavach_kir::RANGE => {
+            Tree::Text(crate::display::display(p, ty, true))
+        }
         Shape::Record { fields, .. } => match date_text(ty, &items_of(p)) {
             Some(text) => Tree::Text(text),
             None => object(

@@ -1,0 +1,15 @@
+// Rule: A range is written as its printed form one way only: `json.decode` of a type that holds one is a compile error.
+// Spec: 2.2, 2.12
+// expect compile error
+
+use std.json
+
+type Window {
+    name: String
+    span: Range<Int>
+}
+
+fn main() ! Error {
+    const w = try json.decode<Window>(`\{"name": "w", "span": "2..5"}`)     // error: `Range<Int>` can't be read from JSON
+    print(w.name)
+}
