@@ -16,12 +16,6 @@ pub type ProtoError = Malformed(reason: String) | Unsupported(reason: String)
 /// A field as the wire carries it (wire types 0, 1, 2 and 5).
 type Raw = Varint(value: UInt64) | Fixed64(value: UInt64) | Chunk(data: Bytes) | Fixed32(value: UInt64)
 
-/// A number read from `data`, and where the bytes after it start.
-type Read {
-    value: UInt64
-    next: Int
-}
-
 /// `value` (as `json.of` gives it) as a message with `schema`'s fields.
 pub fn encode(value: Json, schema: Json) -> Bytes ! ProtoError {
     const fields = value.object() ?? {:}
@@ -165,41 +159,33 @@ pub fn varint(n: Int) -> Bytes
     example varint(150) == Bytes([UInt8(150), UInt8(1)])
     example varint(-1).len() == 10
 {
-    let out: [UInt8] = []
-    let rest = n
-    // `>>` keeps the sign: the mask drops the copies of the sign bit, as
-    // an unsigned shift would.
-    let first = true
-    while first or rest != 0 {
-        first = false
-        const low = rest & 127
-        rest = (rest >> 7) & 144_115_188_075_855_871
-        out.push(UInt8(if rest == 0 { low } else { low | 128 }))
-    }
-    Bytes(out)
+    let out = Bytes([])
+    // A negative `n` goes as its 64 bits, the inverse of `signed`.
+    out.push_varint(if n >= 0 { UInt64(n) } else { ~UInt64(-(n + 1)) })
+    out
 }
 
-/// The varint at `at` in `data`.
-fn read_varint(data: Bytes, at: Int) -> Read ! ProtoError
+/// The varint at `at` in `data`, and where the bytes after it start.
+fn varint_at(data: Bytes, at: Int) -> (value: UInt64, next: Int) ! ProtoError
     require at >= 0
 {
-    let value: UInt64 = 0
-    let shift = 0
-    let i = at
-    while true {
-        const b = data.get(i) ?? fail ProtoError.Malformed(reason: "a number is cut off")
-        i += 1
-        const part = UInt64(b & 127)
-        if shift == 63 and part > 1 or shift > 63 {
-            fail ProtoError.Malformed(reason: "a number is too long")
-        }
-        value = value | part << UInt64(shift)
-        shift += 7
-        if b & 128 == 0 {
-            return Read(value: value, next: i)
+    data.read_varint(at) ?? fail ProtoError.Malformed(reason: varint_fault(data, at))
+}
+
+/// Why the varint at `at` in `data` can't be read. Only its tenth byte
+/// can go past 64 bits, once the nine before it all go on.
+fn varint_fault(data: Bytes, at: Int) -> String {
+    for i in at..at + 9 {
+        if (data.get(i) ?? 0) < 128 {
+            return "a number is cut off"
         }
     }
-    fail ProtoError.Malformed(reason: "a number is cut off")
+    const tenth = data.get(at + 9) ?? 0
+    if tenth & 127 > 1 or data.len() > at + 10 {
+        "a number is too long"
+    } else {
+        "a number is cut off"
+    }
 }
 
 /// `n` bytes at `at`, little-endian.
@@ -222,12 +208,12 @@ fn fields(data: Bytes) -> {Int: [Raw]} ! ProtoError {
     let out: {Int: [Raw]} = {:}
     let at = 0
     while at < data.len() {
-        const k = try read_varint(data, at)
+        const k = try varint_at(data, at)
         at = k.next
         const n = Int(k.value >> 3)
         const raw = match k.value & 7 {
             0 => {
-                const v = try read_varint(data, at)
+                const v = try varint_at(data, at)
                 at = v.next
                 Raw.Varint(value: v.value)
             }
@@ -237,7 +223,7 @@ fn fields(data: Bytes) -> {Int: [Raw]} ! ProtoError {
                 Raw.Fixed64(value: v)
             }
             2 => {
-                const len = try read_varint(data, at)
+                const len = try varint_at(data, at)
                 if len.value > UInt64(data.len() - len.next) {
                     fail ProtoError.Malformed(reason: "a field is cut off")
                 }
@@ -276,7 +262,7 @@ fn value_of(raws: [Raw], s: Json) -> Json ! ProtoError {
                             items.push(number(try read_fixed(data, at, 8)))
                             at += 8
                         } else {
-                            const v = try read_varint(data, at)
+                            const v = try varint_at(data, at)
                             at = v.next
                             items.push(try one(Raw.Varint(value: v.value), item))
                         }
