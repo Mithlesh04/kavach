@@ -87,8 +87,9 @@ impl<'a> Lowerer<'a> {
         };
         // A method that has its answer stops, when nothing can tell: its
         // function is quiet and can't fail or panic (spec 6.1).
-        let stops =
-            (self.c.chain_steps.get(&(span.start, span.end))).is_some_and(|s| !s.loud && !s.risky);
+        let stops = self.stream_stop
+            || (self.c.chain_steps.get(&(span.start, span.end)))
+                .is_some_and(|s| !s.loud && !s.risky);
         let answered = |mut b: Block| {
             if stops {
                 b.stmts.push(Stmt::Break);

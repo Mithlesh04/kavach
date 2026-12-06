@@ -112,6 +112,7 @@ mod std_watch;
 mod std_window;
 mod std_writers;
 mod stmts;
+mod streams;
 mod tagged_templates;
 mod task_errors;
 mod task_waits;

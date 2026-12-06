@@ -67,6 +67,12 @@ impl Checker<'_> {
                     self.whole_record(e, *d, fs, &want, &got),
                 )
             }
+            (Ty::List(_), Ty::Builtin("Stream", _), _) => (
+                Code::TypeMismatch,
+                format!(
+                    "a `{got}` is not a list: write `.to_list()` to keep all of it in memory (spec 2.22)"
+                ),
+            ),
             _ if self.only_limits_differ(&we, &ga) => (
                 Code::Capability,
                 format!(

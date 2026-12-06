@@ -110,6 +110,7 @@ mod rt_serial;
 mod rt_slices;
 pub mod rt_std;
 pub mod rt_stop;
+mod rt_streams;
 mod rt_strings;
 mod rt_task_errors;
 mod rt_tasks;

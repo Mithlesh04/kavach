@@ -1,0 +1,10 @@
+// Rule: Reading a stream in a loop that comes round again reads it twice, which is a compile error.
+// Spec: 2.22
+// expect compile error
+
+fn main() {
+    const s: Stream<Int> = [1, 2]
+    for i in 0..2 {
+        print(s.sum(x => x * i))   // error: `s` is read in a loop that comes round again
+    }
+}

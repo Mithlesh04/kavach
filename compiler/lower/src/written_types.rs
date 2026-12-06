@@ -140,6 +140,11 @@ impl Lowerer<'_> {
                         };
                         self.shapes.intern(Shape::Reader(item))
                     }
+                    // A stream is read as a reader is (spec 2.22).
+                    Some(DefKind::Builtin) if first.name == "Stream" && args.len() == 1 => {
+                        let item = self.written_type(&args[0])?;
+                        self.shapes.intern(Shape::Reader(item))
+                    }
                     Some(DefKind::Builtin) => Prim::from_name(&first.name)
                         .and_then(prim_type)
                         .ok_or_else(|| {

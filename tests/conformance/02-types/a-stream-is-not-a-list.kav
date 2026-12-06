@@ -1,0 +1,12 @@
+// Rule: A stream given where a list is expected is a compile error that says to write `.to_list()`.
+// Spec: 2.22
+// expect compile error
+
+fn shortest(names: [String]) -> Int {
+    names.len()
+}
+
+fn main() {
+    const s: Stream<String> = ["asha"]
+    print(shortest(s))   // error: is not a list: write `.to_list()`
+}

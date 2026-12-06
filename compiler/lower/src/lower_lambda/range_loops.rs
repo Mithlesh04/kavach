@@ -101,8 +101,9 @@ impl<'a> Lowerer<'a> {
     /// A range loop's body for the number in a new local, run through
     /// `steps` (written last first) before `body`, which reads `var`: each
     /// `map` gives the next value, each `filter` keeps the rest to its
-    /// items. Gives the loop's variable and body.
-    fn through_steps(
+    /// items; a stream's steps too (`lower_streams.rs`). Gives the loop's
+    /// variable and body.
+    pub(crate) fn through_steps(
         &mut self,
         steps: &[(&'a ast::Expr, &str, &'a ast::Expr)],
         var: Local,
@@ -122,7 +123,7 @@ impl<'a> Lowerer<'a> {
                 layers.push(Err(v));
                 continue;
             }
-            let Some(Shape::List(want)) =
+            let Some(Shape::List(want) | Shape::Reader(want)) =
                 self.ty_of(call).map(|t| self.shapes.shape(t).cloned())?
             else {
                 return Err(self.unsupported("this chain", call.span));

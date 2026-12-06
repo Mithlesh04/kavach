@@ -13,7 +13,7 @@ fn main() ! FsError uses Fs, Console {
 
 A stream gives the same items, in the same order, with the same errors, in the interpreter and in native code.
 
-*Not built yet:* all of this section. Today `fs.lines` and `fs.chunks` give the types `Lines` and `Chunks`, which only a `for` reads (14.3), and a response's `stream` takes only a reader of `fs.chunks` (14.11). Those two names go when streams are built.
+*Not built yet:* `fs.lines` and `fs.chunks` still give the types `Lines` and `Chunks`, which only a `for` reads (14.3), and a response's `stream` takes only a reader of `fs.chunks` (14.11); those two names go when streams take their place. Also not built: `r.body_chunks()`, `json.items`, slices of a stream, failed reads sent to the statement's `try` or `catch`, endless ranges refused as streams, the errors for printing, comparing and indexing a stream and for a stream in a written list type, and, in native code, `flat_map`, `enumerate`, `contains`, `index_of`, `min`, `max` and `join` on a stream, and a step kept in a value instead of read where it is written.
 
 ## Where streams come from
 

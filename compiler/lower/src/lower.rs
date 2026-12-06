@@ -35,6 +35,9 @@ pub(crate) struct Lowerer<'a> {
     /// The `sum(f)` call written `on cores` (spec 14.2): its loop's rounds
     /// are flat lists of statements, so `par.rs` can spread it.
     pub(crate) spread_sum: Option<ast::Span>,
+    /// A list method's loop that reads a stream: it stops at its answer
+    /// (spec 2.22, `lower_streams.rs`).
+    pub(crate) stream_stop: bool,
     /// Each `spawn process` call's entry in a child (`lower_process.rs`).
     pub(crate) process_entries: Vec<FuncId>,
     pub(crate) method_ids: HashMap<(Owner, String), FuncId>,
@@ -207,6 +210,7 @@ fn lower_all(
         fn_ids: HashMap::new(),
         on_cores: std::collections::HashSet::new(),
         spread_sum: None,
+        stream_stop: false,
         process_entries: Vec::new(),
         method_ids: HashMap::new(),
         iface_shims: HashMap::new(),

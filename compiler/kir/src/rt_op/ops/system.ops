@@ -459,6 +459,9 @@ FileInfoCopyAll,
 /// (`runtime/native/src/rt_file_info.rs`).
 FileInfoChown,
     std fs.chown_ids(path: String, owner: Int, group: Int) -> nothing ! FsError
+/// A list, a range or a receiver given where a stream is expected
+/// (spec 2.22): a stream that reads it, which `ReaderNext` reads.
+ReaderOf,
 // Lowered without an op of their own (`compiler/lower/src/lower_std.rs`).
 _,
     time.freeze(ms: Int)

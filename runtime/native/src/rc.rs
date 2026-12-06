@@ -124,6 +124,7 @@ pub extern "C-unwind" fn kv_free(p: i64) {
             Data::Context(c) => release(c.1 as i64),
             Data::View(of, ..) => release(*of as i64),
             Data::Json(_, _, made) => release(*made),
+            Data::Items(list, ..) => release(*list),
             // Cells that copies share (`send.rs`): what they hold goes
             // with the last copy.
             Data::Task(_) | Data::Channel(_) | Data::Receiver(_) | Data::Shared(_) => {

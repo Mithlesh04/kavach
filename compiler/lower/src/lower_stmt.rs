@@ -343,10 +343,10 @@ impl<'a> Lowerer<'a> {
             }));
             return Ok(());
         }
-        if let Some(kavach_checker::Ty::Builtin("Receiver" | "Lines" | "Chunks", _)) =
+        if let Some(kavach_checker::Ty::Builtin("Receiver" | "Lines" | "Chunks" | "Stream", _)) =
             self.c.expr_types.get(&(iter.span.start, iter.span.end))
         {
-            return self.receive_loop(pattern, iter, body, out);
+            return self.stream_for(pattern, iter, body, out);
         }
         // `for (i, x) in list.enumerate()` walks the list with its index.
         let (list_expr, index_pattern, item_pattern) = match (&pattern.kind, &iter.kind) {

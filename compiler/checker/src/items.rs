@@ -446,6 +446,8 @@ impl Checker<'_> {
             Ty::Builtin("Receiver", args) => args.first().cloned().unwrap_or(Ty::Error),
             // A file read as the loop goes (spec 14.3).
             Ty::Builtin("Lines", _) => Ty::Prim(Prim::String),
+            // Read item by item (spec 2.22).
+            Ty::Builtin("Stream", args) => args.first().cloned().unwrap_or(Ty::Error),
             Ty::Builtin("Chunks", _) => Ty::Prim(Prim::Bytes),
             Ty::Map(k, v) => Ty::Tuple(vec![*k, *v]),
             Ty::Error | Ty::Var(_) => Ty::Error,

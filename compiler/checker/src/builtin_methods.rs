@@ -14,7 +14,8 @@ use kavach_kir::RtOp;
 impl Checker<'_> {
     /// Methods of built-in types, with fresh types for generic results.
     pub(crate) fn builtin_method(&mut self, recv: &Ty, name: &str) -> Option<MethodSig> {
-        self.catalog_method(recv, name)
+        self.stream_method(recv, name)
+            .or_else(|| self.catalog_method(recv, name))
             .or_else(|| self.core_method(recv, name))
             .or_else(|| self.more_methods(recv, name))
             .or_else(|| self.enum_method(recv, name))

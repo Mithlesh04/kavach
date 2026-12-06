@@ -57,7 +57,7 @@ impl<'a> MapValue<'a> {
             .get(&key_hash(key))?
             .iter()
             .copied()
-            .find(|e| crate::value::same_key(&self.entries[*e].0, key))
+            .find(|e| same_key(&self.entries[*e].0, key))
     }
 
     pub fn get(&self, key: &Value<'a>) -> Option<&Value<'a>> {
@@ -155,6 +155,7 @@ fn hash_into(v: &Value<'_>, h: &mut DefaultHasher) {
         Value::Task(t) => t.id.hash(h),
         Value::Bytes(b) => b.hash(h),
         Value::Reader(r) => std::rc::Rc::as_ptr(r).hash(h),
+        Value::Stream(s) => std::rc::Rc::as_ptr(s).hash(h),
         Value::Socket(s) => std::sync::Arc::as_ptr(s).hash(h),
         Value::FakeConn(c) => std::rc::Rc::as_ptr(c).hash(h),
         Value::Channel(c, end) => (std::rc::Rc::as_ptr(c), end.is_none()).hash(h),
@@ -173,4 +174,24 @@ fn float_bits(x: f64) -> u64 {
     } else {
         (x + 0.0).to_bits()
     }
+}
+
+thread_local! {
+    /// Whether `==` is comparing map keys or set items, where NaN equals
+    /// NaN (spec 2.2); elsewhere NaN is equal to nothing, as IEEE has it.
+    static KEYS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Whether `a` and `b` are the same key of a map or item of a set (spec
+/// 2.2): equal, with any NaN, however deep, equal to NaN.
+pub(crate) fn same_key<'a>(a: &Value<'a>, b: &Value<'a>) -> bool {
+    let before = KEYS.with(|k| k.replace(true));
+    let same = a == b;
+    KEYS.with(|k| k.set(before));
+    same
+}
+
+/// Two floats equal: by value, NaN equal to NaN only as keys.
+pub(crate) fn same_float(x: f64, y: f64) -> bool {
+    x == y || (x.is_nan() && y.is_nan() && KEYS.with(std::cell::Cell::get))
 }

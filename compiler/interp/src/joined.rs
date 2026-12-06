@@ -179,6 +179,34 @@ impl<'a> Interp<'a> {
         Ok(self.finish(sink, span))
     }
 
+    /// Stream `s` read to its end `name` with function `f` (`None`: into
+    /// a list, as `to_list()` does), item by item, stopping at the end's
+    /// answer (spec 2.22).
+    pub(crate) fn stream_end(
+        &mut self,
+        name: Option<&'static str>,
+        f: Value<'a>,
+        span: Span,
+        s: &crate::streams::Stream<'a>,
+    ) -> Eval<'a> {
+        let end = name.map(|name| Stage {
+            name,
+            f,
+            span,
+            step: ChainStep::default(),
+        });
+        let mut sink = match &end {
+            None => Sink::List(Rc::new(Items::new(Vec::new()))),
+            Some(e) => self.sink_for(e),
+        };
+        while let Some(x) = self.pull(s, span)? {
+            if self.take(&mut sink, end.as_ref(), x, span)? {
+                break;
+            }
+        }
+        Ok(self.finish(sink, span))
+    }
+
     /// The chain as written: each step builds its list.
     fn step_by_step(
         &mut self,

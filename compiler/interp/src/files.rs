@@ -88,11 +88,12 @@ impl<'a> Interp<'a> {
     /// The next item of a `for` loop over a reader, or `None` at the end.
     /// A failed read goes to the `try` or `catch` of the loop's header
     /// `iter` (spec 14.3): `try` returns the error, `catch` runs its
-    /// handler and ends the loop. Without either it is a panic.
+    /// handler and ends the loop. Without either, or with no header (a
+    /// stream's reader, spec 2.22), it is a panic.
     pub(crate) fn reader_next(
         &mut self,
         r: &Shared,
-        iter: &'a Expr,
+        iter: Option<&'a Expr>,
         span: Span,
     ) -> Result<Option<Value<'a>>, Flow<'a>> {
         let read = next(&mut r.borrow_mut());
@@ -100,8 +101,13 @@ impl<'a> Interp<'a> {
             Ok(item) => item,
             Err(e) => {
                 let path = r.borrow().path.clone();
-                return match &iter.kind {
-                    ExprKind::Try { .. } | ExprKind::Catch { .. } => {
+                return match iter {
+                    Some(
+                        iter @ Expr {
+                            kind: ExprKind::Try { .. } | ExprKind::Catch { .. },
+                            ..
+                        },
+                    ) => {
                         let Flow::Fail(err) = self.fs_error(&path, e) else {
                             unreachable!("fs_error gives a failure")
                         };

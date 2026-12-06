@@ -272,6 +272,7 @@ pub(crate) fn builtin_name(name: &str) -> &'static str {
         "Regex",
         "RegexError",
         "Ticker",
+        "Stream",
         "Lines",
         "Chunks",
         "Display",

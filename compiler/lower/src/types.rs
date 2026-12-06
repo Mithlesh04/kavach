@@ -144,6 +144,11 @@ impl Lowerer<'_> {
                 let text = self.str_type();
                 self.shapes.intern(Shape::Reader(text))
             }
+            // A stream is read as a reader is (spec 2.22).
+            Ty::Builtin("Stream", args) if args.len() == 1 => {
+                let item = self.kir_type(&args[0], span)?;
+                self.shapes.intern(Shape::Reader(item))
+            }
             Ty::Builtin("Chunks", _) => {
                 let bytes = self.shapes.intern(Shape::Bytes);
                 self.shapes.intern(Shape::Reader(bytes))

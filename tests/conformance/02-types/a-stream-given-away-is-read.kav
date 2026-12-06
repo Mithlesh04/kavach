@@ -1,0 +1,14 @@
+// Rule: Giving a stream to a variable or a parameter gives it away: the old name can't be read after that.
+// Spec: 2.22
+// expect compile error
+
+fn total(xs: Stream<Int>) -> Int {
+    xs.sum(x => x)
+}
+
+fn main() {
+    const s: Stream<Int> = [1, 2]
+    const t = s
+    print(total(t))
+    print(s.count(x => x > 0))   // error: `s` was read before, and a stream is read once
+}

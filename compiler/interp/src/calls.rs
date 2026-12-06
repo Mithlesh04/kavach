@@ -8,7 +8,6 @@ use crate::interp::{Frame, Interp};
 use crate::receivers::Receiver;
 use crate::value::{Eval, Field, Flow, Value};
 use kavach_ast::*;
-use kavach_checker::Prim;
 use kavach_resolver::{DefId, DefKind};
 use std::rc::Rc;
 
@@ -379,6 +378,13 @@ impl<'a> Interp<'a> {
             Receiver::Value(v) => v,
             _ => self.eval(base)?,
         };
+        // A stream's methods read it item by item (spec 2.22).
+        if let Some(t) = self.c.expr_types.get(&(base.span.start, base.span.end))
+            && kavach_checker::is_stream(t)
+        {
+            let args = args.into_iter().map(|(_, v)| v).collect();
+            return self.stream_method(receiver, &name.name, args, span);
+        }
         if let Value::Agent(agent) = &receiver {
             return self.agent_event(agent.clone(), &name.name, args, span);
         }
@@ -439,43 +445,6 @@ impl<'a> Interp<'a> {
             _ => args.into_iter().map(|(_, v)| v).collect(),
         };
         self.builtin_method(receiver, &name.name, args, span)
-    }
-
-    /// `Int(text)` and friends (spec 2.1): the text read whole, with
-    /// spaces around it allowed, or a failure that says why.
-    pub(crate) fn read_text(&self, prim: Prim, text: &str) -> Eval<'a> {
-        let s = text.trim();
-        let parsed = match prim {
-            Prim::Float32 => s.parse::<f32>().ok().map(Value::Float32),
-            Prim::Float => s.parse::<f64>().ok().map(Value::Float),
-            Prim::Decimal => {
-                kavach_runtime_core::AnyDecimal::read(s).map(crate::bigint::decimal_value)
-            }
-            Prim::BigInt => s.parse().ok().map(|n| Value::BigInt(std::rc::Rc::new(n))),
-            p if p.is_wide() => crate::wide::from_text(s, p),
-            Prim::Bool => match s {
-                "true" => Some(Value::Bool(true)),
-                "false" => Some(Value::Bool(false)),
-                _ => None,
-            },
-            Prim::Char => {
-                let mut chars = text.chars();
-                chars
-                    .next()
-                    .filter(|_| chars.next().is_none())
-                    .map(Value::Char)
-            }
-            p => s
-                .parse::<i128>()
-                .ok()
-                .and_then(|n| crate::ops::fits(n, p))
-                .map(|n| Value::Int(n, p)),
-        };
-        parsed.ok_or_else(|| {
-            Flow::Fail(Value::BuiltinError(
-                format!("`{text}` is not a valid {}", prim.name()).into(),
-            ))
-        })
     }
 }
 

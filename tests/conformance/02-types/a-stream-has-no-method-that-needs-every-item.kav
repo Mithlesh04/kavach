@@ -1,0 +1,8 @@
+// Rule: The list methods that need every item, as `sort` and `len`, are compile errors on a stream that say to write `.to_list()` first.
+// Spec: 2.22
+// expect compile error
+
+fn main() {
+    const names: Stream<String> = ["b", "a"]
+    print(names.sort())   // error: `sort` needs every item: write `names.to_list().sort(…)`
+}

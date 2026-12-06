@@ -1,0 +1,19 @@
+// Rule: A method that has its answer stops reading a stream: the rest of the source is left unread.
+// Spec: 2.22
+// expect output: read 1
+// expect output: read 2
+// expect output: true
+// expect output: read 1
+// expect output: 1
+
+fn seen(x: Int) -> Int {
+    print(`read {x}`)
+    x
+}
+
+fn main() {
+    const s: Stream<Int> = [1, 2, 3, 4]
+    print(s.map(seen).any(x => x == 2))
+    const t: Stream<Int> = 1..1_000_000
+    print(t.map(seen).find(x => x > 0) ?? 0)
+}

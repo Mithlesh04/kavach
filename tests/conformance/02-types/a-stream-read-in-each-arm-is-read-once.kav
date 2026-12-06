@@ -1,0 +1,17 @@
+// Rule: Only paths that can run one after the other count: reading a stream in each arm of an `if` reads it once.
+// Spec: 2.22
+// expect output: 6
+// expect output: 3
+
+fn add_or_count(xs: Stream<Int>, add: Bool) -> Int {
+    if add {
+        xs.sum(x => x)
+    } else {
+        xs.count(x => x > 0)
+    }
+}
+
+fn main() {
+    print(add_or_count([1, 2, 3], true))
+    print(add_or_count([1, 2, 3], false))
+}

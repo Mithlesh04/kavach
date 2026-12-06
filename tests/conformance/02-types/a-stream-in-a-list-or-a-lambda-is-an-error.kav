@@ -1,0 +1,12 @@
+// Rule: A stream can't be held in a list, dict, set or tuple, or used by a lambda or a task, for now.
+// Spec: 2.22
+// expect compile error
+
+fn main() {
+    const s: Stream<Int> = [1, 2]
+    const t: Stream<Int> = [3]
+    const f = () => s.sum(x => x)   // error: a lambda or a task can't use
+    const held = [t]   // error: a list, set or tuple can't hold a stream
+    print(f())
+    print(held.len())
+}

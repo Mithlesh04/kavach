@@ -1,0 +1,10 @@
+// Rule: A stream is read once: reading it again, after a method or a `for`, is a compile error that says to keep it with `.to_list()`.
+// Spec: 2.22
+// expect compile error
+
+fn main() {
+    const lines: Stream<String> = ["ERROR a", "WARN b"]
+    const errors = lines.count(l => l.contains("ERROR"))
+    const warnings = lines.count(l => l.contains("WARN"))   // error: `lines` was read before, and a stream is read once
+    print(errors + warnings)
+}

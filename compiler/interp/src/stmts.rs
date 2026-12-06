@@ -161,6 +161,7 @@ impl<'a> Interp<'a> {
         let mut ticker = None;
         let mut receiver = None;
         let mut reader = None;
+        let mut stream = None;
         // A range wider than 64 bits (spec 2.1) is counted one at a time.
         let mut wide = None;
         let looped = match &iter.kind {
@@ -207,6 +208,11 @@ impl<'a> Interp<'a> {
                 reader = Some(r);
                 Box::new(std::iter::repeat(Value::Unit))
             }
+            // Item by item, through every step (spec 2.22).
+            Value::Stream(s) => {
+                stream = Some(s);
+                Box::new(std::iter::repeat(Value::Unit))
+            }
             // The list made in the loop's head is a temporary: it holds
             // its items to the end of the `for` statement (spec 6.1).
             Value::List(items) => Box::new((0..items.len()).map(move |i| items[i].clone())),
@@ -244,8 +250,15 @@ impl<'a> Interp<'a> {
                 },
                 None => item,
             };
+            let item = match &stream {
+                Some(s) => match self.pull(s, span)? {
+                    Some(v) => v,
+                    None => break,
+                },
+                None => item,
+            };
             let item = match &reader {
-                Some(r) => match self.reader_next(r, iter, span)? {
+                Some(r) => match self.reader_next(r, Some(iter), span)? {
                     Some(v) => v,
                     None => break,
                 },

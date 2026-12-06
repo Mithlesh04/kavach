@@ -1,0 +1,25 @@
+// Rule: Each item of a stream goes through every step before the next item is read; on a list, each step runs over the whole list first.
+// Spec: 2.22
+// expect output: read 1
+// expect output: got 1
+// expect output: read 2
+// expect output: got 2
+// expect output: read 1
+// expect output: read 2
+// expect output: got 1
+// expect output: got 2
+
+fn seen(x: Int) -> Int {
+    print(`read {x}`)
+    x
+}
+
+fn main() {
+    const s: Stream<Int> = [1, 2]
+    for x in s.map(seen) {
+        print(`got {x}`)
+    }
+    for x in [1, 2].map(seen) {
+        print(`got {x}`)
+    }
+}

@@ -17,8 +17,8 @@ use std::collections::HashSet;
 
 /// Built-in types that need type arguments: alone, they are not a type.
 const NEEDS_ARGS: &[&str] = &[
-    "List", "Dict", "Set", "Ring", "Range", "Shared", "Weak", "Frozen", "Task", "Channel",
-    "Sender", "Receiver", "Ptr", "Self",
+    "List", "Dict", "Set", "Ring", "Range", "Stream", "Shared", "Weak", "Frozen", "Task",
+    "Channel", "Sender", "Receiver", "Ptr", "Self",
 ];
 
 /// Makes each union declaration whose variants are all bare type names

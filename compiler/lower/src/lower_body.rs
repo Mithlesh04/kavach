@@ -110,6 +110,23 @@ impl<'a> Lowerer<'a> {
                 let boxed = self.iface_value(expr, inner)?;
                 self.coerce(boxed, want)
             }
+            // A list, a range or a receiver where a stream is (spec 2.22).
+            Some(Shape::Reader(_))
+                if expr.ty != want
+                    && (self.range_item(expr.ty).is_some()
+                        || matches!(
+                            self.shapes.shape(expr.ty),
+                            Some(Shape::List(_) | Shape::Channel(_))
+                        )) =>
+            {
+                let line = expr.line;
+                let kind = ir::ExprKind::Rt(kavach_kir::RtOp::ReaderOf, vec![expr]);
+                Ok(ir::Expr {
+                    kind,
+                    ty: want,
+                    line,
+                })
+            }
             // A function that can't fail where one that can is wanted.
             Some(Shape::Func(_, _, Some(_))) if self.fn_error(expr.ty).is_none() => {
                 self.never_failing(expr, want)

@@ -155,6 +155,10 @@ pub enum Data {
     Mapped(std::sync::Arc<crate::rt_map::Mapping>),
     /// A file read as a `for` loop goes (spec 14.3, `rt_files.rs`).
     Reader(crate::rt_files::Shared),
+    /// A list or a range read as a stream (spec 2.22, `rt_streams.rs`):
+    /// the list (0 for a range), then the next place or number, and the
+    /// end.
+    Items(i64, i64, i64),
     /// A TCP listener or connection (spec 14.10, `rt_net.rs`): a
     /// `kavach_runtime_net::net::Shared`. Like `Regex`, an `Opaque`, so
     /// freeing an object doesn't link the network's code into every

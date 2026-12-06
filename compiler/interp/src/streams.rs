@@ -1,0 +1,178 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! Streams (spec 2.22, decision 0177): a source read one item at a time.
+//! Each step (`map`, `filter`, `flat_map`, `enumerate`) is a node that
+//! pulls from the one before it, so each item goes through every step
+//! before the next is read. A list, a range or a receiver given where a
+//! stream is expected is read the same way, with no copy.
+
+use crate::interp::Interp;
+use crate::items::Items;
+use crate::value::{Eval, Flow, Value};
+use kavach_ast::Span;
+use kavach_checker::{Prim, STREAM_READS};
+use std::cell::RefCell;
+use std::rc::Rc;
+
+pub(crate) type Stream<'a> = Rc<RefCell<Node<'a>>>;
+
+/// A stream: its source, or a step over another stream.
+#[derive(Debug)]
+pub(crate) enum Node<'a> {
+    /// A list, and the place of its next item.
+    List(Rc<Items<'a>>, usize),
+    /// The next number, the end (excluded) and their type.
+    Range(i128, i128, Prim),
+    Receiver(crate::channels::Channel<'a>),
+    Reader(crate::files::Shared),
+    /// A step: the stream it reads, its function and its call.
+    Map(Stream<'a>, Value<'a>, Span),
+    Filter(Stream<'a>, Value<'a>, Span),
+    /// The items left of the list the function gave last.
+    FlatMap(Stream<'a>, Value<'a>, Span, Option<(Rc<Items<'a>>, usize)>),
+    /// The number of the next item.
+    Enumerate(Stream<'a>, i128),
+}
+
+type Pulled<'a> = Result<Option<Value<'a>>, Flow<'a>>;
+
+/// A step that calls its function on each item it reads.
+enum Step {
+    Map,
+    Filter,
+    FlatMap,
+}
+
+impl<'a> Interp<'a> {
+    /// `v` read as a stream: a stream itself, or a list, a range, a
+    /// receiver or a file's reader given where one is expected.
+    fn as_stream(&mut self, v: Value<'a>, span: Span) -> Result<Stream<'a>, Flow<'a>> {
+        let node = match v {
+            Value::Stream(s) => return Ok(s),
+            Value::List(xs) => Node::List(xs, 0),
+            Value::Range(a, b, k) => Node::Range(a, b, k),
+            Value::Channel(c, Some(_)) => Node::Receiver(c),
+            Value::Reader(r) => Node::Reader(r),
+            other => return Err(self.panic(format!("{} is not a stream", other.display()), span)),
+        };
+        Ok(Rc::new(RefCell::new(node)))
+    }
+
+    /// The next item of stream `s`, or `None` at its end.
+    pub(crate) fn pull(&mut self, s: &Stream<'a>, span: Span) -> Pulled<'a> {
+        loop {
+            let mut node = s.borrow_mut();
+            let (step, inner, f, at) = match &mut *node {
+                Node::List(xs, i) => {
+                    let item = xs.get(*i).cloned();
+                    *i += 1;
+                    return Ok(item);
+                }
+                Node::Range(a, b, k) if *a < *b => {
+                    *a += 1;
+                    return Ok(Some(Value::Int(*a - 1, *k)));
+                }
+                Node::Range(..) => return Ok(None),
+                Node::Receiver(c) => {
+                    let c = c.clone();
+                    drop(node);
+                    return self.channel_next(&c, None, span);
+                }
+                Node::Reader(r) => {
+                    let r = r.clone();
+                    drop(node);
+                    return self.reader_next(&r, None, span);
+                }
+                Node::Enumerate(inner, n) => {
+                    let (inner, k) = (inner.clone(), *n);
+                    *n += 1;
+                    drop(node);
+                    let pair = |x| Value::Tuple(vec![Value::Int(k, Prim::Int), x]);
+                    return Ok(self.pull(&inner, span)?.map(pair));
+                }
+                Node::FlatMap(_, _, _, Some((xs, i))) if *i < xs.len() => {
+                    *i += 1;
+                    return Ok(Some(xs[*i - 1].clone()));
+                }
+                Node::Map(inner, f, at) => (Step::Map, inner.clone(), f.clone(), *at),
+                Node::Filter(inner, f, at) => (Step::Filter, inner.clone(), f.clone(), *at),
+                Node::FlatMap(inner, f, at, cur) => {
+                    *cur = None;
+                    (Step::FlatMap, inner.clone(), f.clone(), *at)
+                }
+            };
+            drop(node);
+            let Some(x) = self.pull(&inner, span)? else {
+                return Ok(None);
+            };
+            match step {
+                Step::Map => return Ok(Some(self.call_value(f, vec![x], at)?)),
+                Step::Filter => {
+                    if self.call_value(f, vec![x.clone()], at)? == Value::Bool(true) {
+                        return Ok(Some(x));
+                    }
+                }
+                Step::FlatMap => match self.call_value(f, vec![x], at)? {
+                    Value::List(xs) => {
+                        if let Node::FlatMap(.., cur) = &mut *s.borrow_mut() {
+                            *cur = Some((xs, 0));
+                        }
+                    }
+                    other => return Ok(Some(other)),
+                },
+            }
+        }
+    }
+
+    /// `recv.name(args)` on a stream (spec 2.22): a step gives a new
+    /// stream; any other method reads it.
+    pub(crate) fn stream_method(
+        &mut self,
+        recv: Value<'a>,
+        name: &str,
+        args: Vec<Value<'a>>,
+        span: Span,
+    ) -> Eval<'a> {
+        let s = self.as_stream(recv, span)?;
+        let f = args.first().cloned().unwrap_or(Value::Unit);
+        let node = match name {
+            "map" => Node::Map(s, f, span),
+            "filter" => Node::Filter(s, f, span),
+            "flat_map" => Node::FlatMap(s, f, span, None),
+            "enumerate" => Node::Enumerate(s, 0),
+            "contains" | "index_of" => {
+                let mut i = 0;
+                while let Some(x) = self.pull(&s, span)? {
+                    if x == f {
+                        let found = if name == "contains" {
+                            Value::Bool(true)
+                        } else {
+                            Value::Int(i, Prim::Int)
+                        };
+                        return Ok(found);
+                    }
+                    i += 1;
+                }
+                return Ok(if name == "contains" {
+                    Value::Bool(false)
+                } else {
+                    Value::None
+                });
+            }
+            // These need every item: they read them into a list.
+            "min" | "max" | "join" => {
+                let all = self.stream_end(None, Value::Unit, span, &s)?;
+                return self.builtin_method(all, name, args, span);
+            }
+            _ => {
+                let end = STREAM_READS
+                    .iter()
+                    .find(|n| **n == name && **n != "to_list");
+                return self.stream_end(end.copied(), f, span, &s);
+            }
+        };
+        Ok(Value::Stream(Rc::new(RefCell::new(node))))
+    }
+}

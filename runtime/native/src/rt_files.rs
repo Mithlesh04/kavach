@@ -222,6 +222,10 @@ pub fn open(path: i64, size: Option<i64>, code: i64) -> i64 {
 /// `code`: `none` at the end. A failed read is 0 with the `FsError` set
 /// when the loop's header handles it (`fails`, spec 14.3), else a panic.
 pub fn next(r: i64, code: i64, fails: bool, line: i32) -> i64 {
+    // A list, a range or a receiver read as a stream (spec 2.22).
+    if let Some(item) = crate::rt_streams::next(r, code, line) {
+        return item;
+    }
     crate::rt_tasks::turn();
     let reader = match &*crate::heap::data(r).borrow() {
         Data::Reader(x) => Arc::clone(x),
@@ -288,6 +292,7 @@ pub fn reader_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
     match op {
         RtOp::FsLines => open(a, None, code),
         RtOp::FsChunks => open(a, Some(b), code),
+        RtOp::ReaderOf => crate::rt_streams::reader_of(a, code),
         _ => next(a, code, op == RtOp::ReaderTryNext, line),
     }
 }

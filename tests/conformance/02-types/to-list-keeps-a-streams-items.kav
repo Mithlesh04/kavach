@@ -1,0 +1,16 @@
+// Rule: `to_list()` reads a stream to its end and keeps its items in a list, which can be read again.
+// Spec: 2.22
+// expect output: [2, 4, 6]
+// expect output: 3
+// expect output: 2
+
+fn evens(xs: Stream<Int>) -> [Int] {
+    xs.map(x => x * 2).to_list()
+}
+
+fn main() {
+    const kept = evens([1, 2, 3])
+    print(kept)
+    print(kept.len())
+    print(kept[0])
+}

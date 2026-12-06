@@ -144,6 +144,11 @@ impl Checker<'_> {
         if let (Ty::Fn(..), Ty::Fn(..)) = (&a, &e) {
             return self.fn_fits(&a, &e);
         }
+        // A list, a range or a receiver where a stream is expected: read
+        // item by item, with no copy (spec 2.22).
+        if let (Ty::Builtin("Stream", want), Some(item)) = (&e, crate::streams::source_item(&a)) {
+            return want.first().is_some_and(|w| self.same(&item, w, Way::Out));
+        }
         if let Ty::Optional(inner) = &e {
             // A number literal is never itself optional, so it fills the inner type.
             let literal = matches!(a, Ty::Var(v) if self.inf.kind(v) != crate::infer::VarKind::Any);

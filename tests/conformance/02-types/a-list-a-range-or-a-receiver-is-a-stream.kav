@@ -1,0 +1,24 @@
+// Rule: A list, a range or a channel's receiver can be given where a stream is expected, and is read item by item.
+// Spec: 2.22
+// expect output: 8
+// expect output: 15
+// expect output: 3
+
+fn longest(names: Stream<String>) -> Int {
+    names.map(n => n.len()).sum(n => n)
+}
+
+fn total(xs: Stream<Int>) -> Int {
+    xs.filter(x => x > 0).sum(x => x)
+}
+
+fn main() {
+    print(longest(["asha", "ravi"]))
+    print(total(1..=5))
+    const (send, receive) = Channel<Int>(capacity: 4)
+    send.put(1)
+    send.put(-5)
+    send.put(2)
+    send.close()
+    print(total(receive))
+}
