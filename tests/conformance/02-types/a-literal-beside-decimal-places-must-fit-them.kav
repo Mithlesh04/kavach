@@ -1,0 +1,10 @@
+// Rule: A literal beside an operator on a `Decimal<digits: d, places: p>` takes its type, so a literal with more places than `p` is a compile error.
+// Spec: 2.1
+// expect compile error
+
+fn main() {
+    const price: Decimal<digits: 10, places: 2> = 19.99
+    print(price * 1.5)             // fine: 1.5 has 1 place
+    print(price * 0.185)           // error: `0.185` has 3 places
+    print(price + 0.001)           // error: `0.001` has 3 places
+}
