@@ -377,7 +377,7 @@ impl<'a> Interp<'a> {
         }
         let receiver = match first {
             Receiver::Value(v) => v,
-            _ => self.eval(base)?,
+            _ => self.receiver(base, &name.name)?,
         };
         if let Value::Agent(agent) = &receiver {
             return self.agent_event(agent.clone(), &name.name, args, span);

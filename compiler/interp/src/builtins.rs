@@ -8,7 +8,7 @@ use crate::calls::Args;
 use crate::interp::Interp;
 use crate::ops::{fits, int_range};
 use crate::value::{Eval, Flow, Value};
-use kavach_ast::{BinaryOp, Span};
+use kavach_ast::{BinaryOp, Expr, ExprKind, Span};
 use kavach_checker::Prim;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -199,6 +199,31 @@ impl<'a> Interp<'a> {
             );
             Flow::Fail(Value::BuiltinError(why.into()))
         })
+    }
+
+    /// The receiver `base` of method `name`. A range of numbers wider
+    /// than 64 bits is a list once made, so `(a..b).to_list()` of one
+    /// checks its size first: past 1 GB, a `MemoryError` (spec 5.10).
+    #[inline]
+    pub(crate) fn receiver(&mut self, base: &'a Expr, name: &str) -> Eval<'a> {
+        if let ExprKind::Binary(op @ (BinaryOp::Range | BinaryOp::RangeInclusive), l, r) =
+            &base.kind
+            && name == "to_list"
+        {
+            let (a, b) = (self.eval(l)?, self.eval(r)?);
+            if let (Value::Wide(x, p), Value::Wide(y, _)) = (&a, &b) {
+                let inclusive = *op == BinaryOp::RangeInclusive;
+                return self.wide_list(x, y, *p, inclusive).map_err(|n| {
+                    let why = format!(
+                        "out of memory: a list of the {n}{}",
+                        kavach_runtime_core::RANGE_LIST_HELP
+                    );
+                    Flow::Fail(Value::BuiltinError(why.into()))
+                });
+            }
+            return self.range(*op, a, b, base.span);
+        }
+        self.eval(base)
     }
 
     /// The numbers of `a..b` as a list, or their count when they are

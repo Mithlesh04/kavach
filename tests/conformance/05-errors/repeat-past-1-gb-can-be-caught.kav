@@ -1,0 +1,13 @@
+// Rule: `repeat` asking for more than 1 GB of text fails with a `MemoryError` that `catch` handles, instead of panicking.
+// Spec: 5.10, 14.2
+// expect output: out of memory: `repeat` asked for 1000000000 copies of 2 bytes
+// expect output: 2
+
+fn main() {
+    const copies = 1_000_000_000
+    const text = "ab".repeat(copies) catch e => {
+        print(e)
+        "ab"
+    }
+    print(text.len())
+}

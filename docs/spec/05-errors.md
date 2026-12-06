@@ -299,7 +299,9 @@ fn batch(rows: Int) -> Tensor<Float32> {
 | Call | Fails with a `MemoryError` when |
 |---|---|
 | `r.to_list()` of a range (2.2) | its list would take more than the 1 GB Kavach makes in one go (5.6) |
-| `tensor.full`, `zeros`, `ones`, `eye`, `linspace`, `random`, `normal` (14.33) | the system won't give the memory for its numbers, or their size in bytes doesn't fit an `Int` |
+| `s.repeat(n)` of text (14.2) | its text would take more than the 1 GB Kavach makes in one go (5.6), or the system won't give it |
+| `tensor.full`, `zeros`, `ones`, `eye`, `arange`, `linspace`, `random`, `normal` (14.33) | the system won't give the memory for its numbers, or their size in bytes doesn't fit an `Int`. `arange` works out how many numbers it makes before it makes any |
+| `crypto.random_bytes(n)` (14.19) | the system won't give `n` bytes |
 
 **Not handled, it is a panic** (a maintainer, 2026-12-06). A call whose only error is `MemoryError` may be written without `try`, `catch` or `match`. When it fails there, the program panics with the error's message, as it did before `MemoryError` existed (5.6). So a script that makes a tensor writes nothing new, and only code that can do something better handles it. This is the one error that may go unhandled: a call that can fail with any other error, alone or with `MemoryError`, still needs `try`, `catch` or `match` (5.2).
 
@@ -315,11 +317,11 @@ fn main() {
 - **The system decides what it can give.** Windows refuses a block past what its memory and page file can hold. Linux refuses one larger than its memory and swap together, but may give one it can't back and end the program later, when the block is filled (code 137, 5.6). A program that must not be ended that way compares the size it needs with `system.memory().available` first (14.25).
 - **GPU memory never fails a call.** A list or tensor that doesn't fit in a GPU's memory moves others out of it, or runs on the next device or the CPU (15.6, 15.7). Only main memory can be short.
 - **How much a run took.** `process.peak_bytes()` gives the most memory the program has held so far, for a run's record (14.23).
-- *Not built yet:* a range of numbers wider than 64 bits still panics past 1 GB under `try`, as its list is made where the range is.
+- A range of numbers wider than 64 bits (2.1) fails the same way: `(a..b).to_list()` checks its count before it makes the list, even though such a range is a list as soon as it is written. Read by another list method, as `(a..b).map(f)` is, its list past 1 GB is still a panic (5.6).
 
 ## Open questions
 
-- **More calls that fail with `MemoryError`** (5.10): `"ab".repeat(n)` past 1 GB, `tensor.arange` (which counts its numbers as it makes them), `Bytes` of a size, reading a whole file (`fs.read`, naming `fs.lines`) and parsing a whole JSON text (`json.parse`, naming `json.items`), once streams are built (2.22).
+- **More calls that fail with `MemoryError`** (5.10): reading a whole file (`fs.read`, naming `fs.lines`) and parsing a whole JSON text (`json.parse`, naming `json.items`), once streams are built (2.22).
 - **Each task's peak memory** (5.10), for run records of work spread over tasks. `process.peak_bytes()` counts the whole program. A task's own count needs the runtime to charge each allocation to the task running, which costs every allocation a little, so it would be compiled in only when a program reads it (decision 0024). Open: what a task's memory is when one task makes a value and another frees it (charged to the maker until it is freed, wherever that is, is the simplest), and whether it is `t.peak_bytes()` on a `Task` or a block that measures what runs inside it.
 - Where a panic in the standard library points (5.6): at the program's innermost call into the library that is running, as Rust's `#[track_caller]` points at the caller, with the library's line under it (a maintainer chose this, 2026-11-29). Still open: a package's (10.12) panics still point inside the package, and a library function called through a function value points inside the library in native code. Native code pays for it only on calls of library functions that can panic: two quick calls into the runtime each.
 - The NaN watch (5.9, chosen 2026-11-23, for a maintainer's review): a setting read when the program is compiled, so it costs nothing when off, rather than a check while it runs or the processor's floating-point traps (fast when on, but each system reports them its own way). It watches the program's own code and stops at the first `NaN`, even one that came from outside; not yet the methods of lists (`sum`, `mean`) or the GPU.

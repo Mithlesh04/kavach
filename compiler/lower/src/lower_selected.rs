@@ -12,8 +12,10 @@ use kavach_ast as ast;
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, ExprKind as K, Type};
 
-/// The `std.crypto` functions that can fail.
-const FAILING: [&str; 6] = [
+/// The `std.crypto` functions that can fail; `random_bytes` with a
+/// `MemoryError` (spec 5.10).
+const FAILING: [&str; 7] = [
+    "random_bytes",
     "ed25519_public",
     "ed25519_sign",
     "p256_public",

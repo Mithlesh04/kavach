@@ -332,11 +332,15 @@ pub fn eye<T: Number>(n: Int) -> Tensor<T> ! MemoryError
 }
 
 /// `start + i * step` for `i` from 0 up, while below `end` (above it for
-/// a negative `step`).
-pub fn arange<T: Number>(start: T, end: T, step: T = T(1)) -> Tensor<T>
+/// a negative `step`). How many there are is worked out first, so the
+/// memory for all of them is asked for at once (spec 5.10).
+pub fn arange<T: Number>(start: T, end: T, step: T = T(1)) -> Tensor<T> ! MemoryError
     require step != T(0)
 {
-    let items: [T] = []
+    const count = math.ceil((Float(end) - Float(start)) / Float(step))
+    // 0 for a count below 1 or `NaN`, the largest `Int` for one past it.
+    const n = if not (count > 0.0) { 0 } else if count < 9.2e18 { Int(count) } else { 9_223_372_036_854_775_807 }
+    let items: [T] = try room_for(n)
     let i = 0
     while true {
         const x = start + T(i) * step

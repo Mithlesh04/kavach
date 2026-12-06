@@ -11,7 +11,7 @@
 //! lists in `more_methods.rs`, numbers in `numbers.rs`.
 
 use crate::interp::Interp;
-use crate::value::{Eval, Value};
+use crate::value::{Eval, Flow, Value};
 use kavach_ast::Span;
 use kavach_checker::Prim;
 use kavach_kir::RtOp;
@@ -158,9 +158,10 @@ impl<'a> Interp<'a> {
                         self.steps = self.steps.saturating_add(kilobytes as u64);
                         self.step(span)?;
                     }
+                    // Past 1 GB, a `MemoryError` (spec 5.10).
                     match kavach_runtime_core::repeat(s, n) {
                         Ok(text) => self.str_value(&text),
-                        Err(message) => return Err(self.panic(message, span)),
+                        Err(why) => return Err(Flow::Fail(Value::BuiltinError(why.into()))),
                     }
                 }
                 _ => self.str_value(""),

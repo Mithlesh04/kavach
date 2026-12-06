@@ -122,9 +122,9 @@ pub fn char_check(c: char, check: usize) -> bool {
 /// The longest text `repeat` makes: 1 GB.
 pub const MAX_REPEAT: usize = 1 << 30;
 
-/// `s.repeat(n)` (spec 14.2), or the panic message when the text would be
-/// longer than `MAX_REPEAT` or the memory can't be had (spec 5.6): asking
-/// for that much text is a bug in the program, not a crash of Kavach.
+/// `s.repeat(n)` (spec 14.2), or the `MemoryError`'s message when the
+/// text would be longer than `MAX_REPEAT` or the memory can't be had
+/// (spec 5.10): a panic when the program doesn't handle it, not a crash.
 pub fn repeat(s: &str, n: usize) -> Result<String, String> {
     let too_big = || {
         format!(

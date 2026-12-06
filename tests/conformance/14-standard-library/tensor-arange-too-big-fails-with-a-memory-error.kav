@@ -1,0 +1,14 @@
+// Rule: `tensor.arange` works out how many numbers it makes first, so too many fail with a `MemoryError` before any is made.
+// Spec: 14.33, 5.10
+// expect output: out of memory: no room for 4611686018427387904 items
+// expect output: [0, 1, 2]
+
+use std.tensor
+
+fn main() {
+    const t = tensor.arange(0, 1 << 62) catch e => {
+        print(e)
+        tensor.arange(0, 3)
+    }
+    print(t.items)
+}

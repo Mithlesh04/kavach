@@ -148,7 +148,12 @@ crate::rt_data::entry!(kv_rt_text, |op, a, b, c, code, line| {
             let n = usize::try_from(b).unwrap_or(0);
             match read(a, |s| kavach_runtime_core::repeat(s, n)) {
                 Ok(text) => new_str(text, result),
-                Err(message) => panic_with(&message, line),
+                // A `MemoryError` (spec 5.10).
+                Err(why) => {
+                    let text = new_str(why, crate::heap::first_of(&Shape::Str));
+                    crate::rt_errors::set_error(text);
+                    0
+                }
             }
         }
         // `s[a:b]` with no step and no `#` (Sakshi's S8): no list of

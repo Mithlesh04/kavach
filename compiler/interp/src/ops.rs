@@ -8,6 +8,7 @@ use crate::interp::Interp;
 use crate::value::{Eval, Value};
 use kavach_ast::{BinaryOp, Expr, ExprKind, Span, UnaryOp};
 use kavach_checker::Prim;
+use kavach_runtime_core::BigInt;
 use std::cmp::Ordering;
 
 /// The end of `a..infinity` (spec 1.8): one past the largest `Int` and
@@ -155,27 +156,38 @@ impl<'a> Interp<'a> {
             }
             // Wider than 64 bits (spec 2.1): the list of its numbers, as
             // native code makes it; a `for` counts them one at a time.
+            // Past 1 GB it is a panic before the list is made (spec 5.6).
             (Value::Wide(x, p), Value::Wide(y, _)) => {
                 let inclusive = op == BinaryOp::RangeInclusive;
-                // Past 1 GB, each number at its width in whole 8-byte
-                // words, is a panic before the list is made (spec 5.6).
-                let bytes = match p {
-                    Prim::Bits(n, _) => usize::from(n).div_ceil(64) * 8,
-                    _ => 16,
-                };
-                let count = &*y - &*x + u8::from(inclusive);
-                let most =
-                    kavach_runtime_core::BigInt::from(kavach_runtime_core::MAX_REPEAT / bytes);
-                if count > most {
-                    let message =
-                        format!("out of memory: a list of the {count} numbers of a range");
-                    return Err(self.panic(message, span));
-                }
-                let items: Vec<Value<'a>> = crate::wide::counted(&x, &y, inclusive, p).collect();
-                Ok(Value::List(std::rc::Rc::new(items.into())))
+                self.wide_list(&x, &y, p, inclusive).map_err(|count| {
+                    let message = format!("out of memory: a list of the {count} numbers of a range");
+                    self.panic(message, span)
+                })
             }
             _ => Err(self.panic("ranges need integers", span)),
         }
+    }
+
+    /// The numbers `x..y` (`..=` when `inclusive`) of a type wider than 64
+    /// bits as a list, or their count when they take more than 1 GB, each
+    /// at its width in whole 8-byte words (spec 5.6).
+    pub(crate) fn wide_list(
+        &self,
+        x: &BigInt,
+        y: &BigInt,
+        p: Prim,
+        inclusive: bool,
+    ) -> Result<Value<'a>, BigInt> {
+        let bytes = match p {
+            Prim::Bits(n, _) => usize::from(n).div_ceil(64) * 8,
+            _ => 16,
+        };
+        let count = y - x + u8::from(inclusive);
+        if count > BigInt::from(kavach_runtime_core::MAX_REPEAT / bytes) {
+            return Err(count);
+        }
+        let items: Vec<Value<'a>> = crate::wide::counted(x, y, inclusive, p).collect();
+        Ok(Value::List(std::rc::Rc::new(items.into())))
     }
 
     /// Whether `a op b` holds, for a comparison `op`.

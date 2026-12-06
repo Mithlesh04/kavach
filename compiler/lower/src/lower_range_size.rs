@@ -112,10 +112,17 @@ impl<'a> Lowerer<'a> {
                 at(self, kind, Type::U64)
             }
         };
+        let too_big = at(self, too_big, Type::Bool);
+        vec![Stmt::Let(held, gap), self.too_big_act(too_big, count, line)]
+    }
+
+    /// When `too_big`, a list of `count` numbers past 1 GB: a panic, or,
+    /// in a failing `to_list()`, its `MemoryError` set, whose message
+    /// names the chain that needs no list (spec 5.10).
+    fn too_big_act(&mut self, too_big: ir::Expr, count: ir::Expr, line: u32) -> Stmt {
+        let at = |me: &Self, kind, ty| me.at(kind, ty, line);
         let text = self.str_type();
         let words = |w: &str| at(self, K::Str(w.into()), text);
-        // A failing `to_list()` sets its `MemoryError`, whose message names
-        // the chain that needs no list (spec 5.10).
         let tail = match self.range_error {
             Some(_) => kavach_runtime_core::RANGE_LIST_HELP,
             None => " numbers of a range",
@@ -131,20 +138,18 @@ impl<'a> Lowerer<'a> {
             None => K::Rt(RtOp::PanicText, vec![message]),
         };
         let check = K::If(
-            Box::new(at(self, too_big, Type::Bool)),
+            Box::new(too_big),
             crate::lower_expr::wrap(at(self, act, Type::Unit), false),
             Block::default(),
         );
-        vec![
-            Stmt::Let(held, gap),
-            Stmt::Expr(at(self, check, Type::Unit)),
-        ]
+        Stmt::Expr(at(self, check, Type::Unit))
     }
 
     /// `too_big_check` for a range of numbers wider than 64 bits, each
-    /// counted at `bytes` (spec 5.6). Their count is a `BigInt`, worked
-    /// out with plain `BigInt` arithmetic, so it never overflows; a range
-    /// that ends before it starts counts below 0 and passes.
+    /// counted at `bytes` (spec 5.6), failing a `to_list()` the same way
+    /// (spec 5.10). Their count is a `BigInt`, worked out with plain
+    /// `BigInt` arithmetic, so it never overflows; a range that ends
+    /// before it starts counts below 0 and passes.
     pub(crate) fn wide_too_big_check(
         &mut self,
         start: &ir::Expr,
@@ -170,22 +175,8 @@ impl<'a> Lowerer<'a> {
         let get = |me: &Self| me.local_expr(held, line);
         let most = big(self, kavach_runtime_core::MAX_REPEAT / bytes);
         let too_big = K::Binary(ir::BinOp::Gt, Box::new(get(self)), Box::new(most));
-        let text = self.str_type();
-        let words = |w: &str| at(self, K::Str(w.into()), text);
-        let message = K::Format(vec![
-            words("out of memory: a list of the "),
-            get(self),
-            words(" numbers of a range"),
-        ]);
-        let panic = K::Rt(RtOp::PanicText, vec![at(self, message, text)]);
-        let check = K::If(
-            Box::new(at(self, too_big, Type::Bool)),
-            crate::lower_expr::wrap(at(self, panic, Type::Unit), false),
-            Block::default(),
-        );
-        vec![
-            Stmt::Let(held, count),
-            Stmt::Expr(at(self, check, Type::Unit)),
-        ]
+        let too_big = at(self, too_big, Type::Bool);
+        let shown = get(self);
+        vec![Stmt::Let(held, count), self.too_big_act(too_big, shown, line)]
     }
 }

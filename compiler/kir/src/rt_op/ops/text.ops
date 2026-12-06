@@ -16,7 +16,7 @@ StrStartsWith,
 StrEndsWith,
     String.ends_with(String) -> Bool
 StrRepeat,
-    String.repeat(Int) -> String
+    String.repeat(Int) -> String ! MemoryError
 WrappingAdd,
 WrappingSub,
 WrappingMul,

@@ -137,6 +137,7 @@ impl RtOp {
                 | RtOp::ProcessRun
                 | RtOp::AgentRun
                 | RtOp::ListRoom
+                | RtOp::StrRepeat
         )
     }
 

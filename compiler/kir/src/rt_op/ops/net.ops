@@ -83,7 +83,7 @@ CryptoRsaVerify,
 // checker's `std_crypto.rs`: a digest's length is in its type.
 _,
     crypto.equal(a: Bytes, b: Bytes) -> Bool
-    crypto.random_bytes(n: Int) -> Bytes
+    crypto.random_bytes(n: Int) -> Bytes ! MemoryError
     crypto.token() -> String
     crypto.hash_password(password: String) -> String
     crypto.check_password(password: String, hash: String) -> Bool

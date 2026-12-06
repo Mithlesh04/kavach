@@ -82,7 +82,8 @@ impl<'a> Lowerer<'a> {
             let bytes = wide.unwrap_or(16);
             stmts.extend(self.wide_too_big_check(&start, &end, inclusive, bytes, line));
             stmts.push(Stmt::Let(acc, empty));
-            stmts.extend(self.wide_count(var, start, end, inclusive, round, line));
+            let fill = self.wide_count(var, start, end, inclusive, round, line);
+            stmts.extend(self.unless_too_big(fill, line));
         } else {
             let (start, end) = self.held_ends(start, end, &mut stmts);
             stmts.extend(self.too_big_check(&start, &end, inclusive, item, line));
@@ -94,22 +95,7 @@ impl<'a> Lowerer<'a> {
                 inclusive,
                 body: round,
             };
-            // Past 1 GB, with the error set, the list isn't built.
-            match self.range_error {
-                Some(error) => {
-                    let built = Block {
-                        stmts: vec![fill],
-                        value: None,
-                    };
-                    let unless = K::If(
-                        Box::new(self.succeeded(error, line)),
-                        built,
-                        Block::default(),
-                    );
-                    stmts.push(Stmt::Expr(self.at(unless, Type::Unit, line)));
-                }
-                None => stmts.push(fill),
-            }
+            stmts.extend(self.unless_too_big(vec![fill], line));
         }
         Ok(self.at(
             K::Block(Block {
@@ -119,6 +105,24 @@ impl<'a> Lowerer<'a> {
             ty,
             line,
         ))
+    }
+
+    /// `fill`, the statements that build a range's list: past 1 GB, with
+    /// a failing `to_list()`'s error set, the list isn't built (spec 5.10).
+    fn unless_too_big(&mut self, fill: Vec<Stmt>, line: u32) -> Vec<Stmt> {
+        let Some(error) = self.range_error else {
+            return fill;
+        };
+        let built = Block {
+            stmts: fill,
+            value: None,
+        };
+        let unless = K::If(
+            Box::new(self.succeeded(error, line)),
+            built,
+            Block::default(),
+        );
+        vec![Stmt::Expr(self.at(unless, Type::Unit, line))]
     }
 
     /// The ends of a range, read more than once: as they are when both

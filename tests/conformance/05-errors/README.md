@@ -59,3 +59,5 @@ Conformance tests for spec chapter [5. Errors](../../../docs/spec/05-errors.md).
 | 5.10 | [try-passes-a-memory-error-on.kav](try-passes-a-memory-error-on.kav) | `try` passes a `MemoryError` on to the caller, as any other error. | runs |
 | 5.10 | [an-unhandled-memory-error-is-a-panic.kav](an-unhandled-memory-error-is-a-panic.kav) | A call whose only error is `MemoryError` may be left unhandled; when it fails there, the program panics with the error's message. | panic |
 | 5.10 | [only-a-memory-error-may-go-unhandled.kav](only-a-memory-error-may-go-unhandled.kav) | A call that can fail with an error other than `MemoryError` must still be handled. | compile error |
+| 5.10, 14.2 | [repeat-past-1-gb-can-be-caught.kav](repeat-past-1-gb-can-be-caught.kav) | `repeat` asking for more than 1 GB of text fails with a `MemoryError` that `catch` handles, instead of panicking. | runs |
+| 5.10 | [a-wide-range-list-past-1-gb-can-be-caught.kav](a-wide-range-list-past-1-gb-can-be-caught.kav) | A range of numbers wider than 64 bits made into a list past 1 GB fails with a `MemoryError` that `catch` handles, as a range of `Int`s does. | runs |

@@ -72,7 +72,14 @@ crate::rt_data::entry!(kv_rt_crypto, |op, a, b, c, code, _line| {
         1 => new_bytes(crypto::sha512(&bytes(a)), ty),
         2 => new_bytes(crypto::hmac_sha256(&bytes(a), &bytes(b)), ty),
         3 => i64::from(crypto::equal(&bytes(a), &bytes(b))),
-        4 => new_bytes(crypto::random_bytes(usize::try_from(a).unwrap_or(0)), ty),
+        4 => match crypto::random_bytes(usize::try_from(a).unwrap_or(0)) {
+            Ok(v) => new_bytes(v, ty),
+            // A `MemoryError` (spec 5.10).
+            Err(why) => {
+                set_error(new_str(why, crate::shapes::first_of(&Shape::Str)));
+                0
+            }
+        },
         5 => new_str(crypto::token(), ty),
         6 => new_str(crypto::hash_password(&text(a)), ty),
         7 => i64::from(crypto::check_password(&text(a), &text(b))),

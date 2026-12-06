@@ -54,18 +54,35 @@ pub fn equal(a: &[u8], b: &[u8]) -> bool {
     ring::constant_time::verify_slices_are_equal(a, b).is_ok()
 }
 
-pub fn random_bytes(n: usize) -> Vec<u8> {
+/// `crypto.random_bytes(n)`: `n` random bytes, or the `MemoryError`'s
+/// message when the system won't give their memory (spec 5.10).
+pub fn random_bytes(n: usize) -> Result<Vec<u8>, String> {
+    let mut out = Vec::new();
+    if out.try_reserve_exact(n).is_err() {
+        return Err(format!("out of memory: no room for {n} random bytes"));
+    }
+    out.resize(n, 0);
+    fill(&mut out);
+    Ok(out)
+}
+
+/// A few random bytes, for keys, salts and nonces.
+fn random(n: usize) -> Vec<u8> {
     let mut out = vec![0u8; n];
-    SystemRandom::new()
-        .fill(&mut out)
-        .expect("the operating system gave no random bytes");
+    fill(&mut out);
     out
+}
+
+fn fill(out: &mut [u8]) {
+    SystemRandom::new()
+        .fill(out)
+        .expect("the operating system gave no random bytes");
 }
 
 /// 32 random bytes as URL-safe base64 without padding.
 pub fn token() -> String {
     const DIGITS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-    let data = random_bytes(32);
+    let data = random(32);
     let mut out = String::new();
     for chunk in data.chunks(3) {
         let n =
@@ -79,7 +96,7 @@ pub fn token() -> String {
 
 /// `password` hashed with Argon2id, as a PHC text with its salt.
 pub fn hash_password(password: &str) -> String {
-    let salt = SaltString::encode_b64(&random_bytes(16)).expect("16 bytes make a salt");
+    let salt = SaltString::encode_b64(&random(16)).expect("16 bytes make a salt");
     argon2::Argon2::default()
         .hash_password(password.as_bytes(), &salt)
         .map(|h| h.to_string())
@@ -164,7 +181,7 @@ pub fn rsa_verify(n: &[u8], e: &[u8], data: &[u8], sig: &[u8], pss: bool) -> boo
 }
 
 pub fn aes_key() -> Vec<u8> {
-    random_bytes(32)
+    random(32)
 }
 
 fn aes(key: &[u8]) -> Done<ring::aead::LessSafeKey> {
@@ -176,7 +193,7 @@ fn aes(key: &[u8]) -> Done<ring::aead::LessSafeKey> {
 /// `data` sealed: a new random 12-byte nonce, then the ciphertext and tag.
 pub fn encrypt(key: &[u8], data: &[u8]) -> Done<Vec<u8>> {
     let key = aes(key)?;
-    let nonce: [u8; 12] = random_bytes(12).try_into().expect("12 bytes");
+    let nonce: [u8; 12] = random(12).try_into().expect("12 bytes");
     let mut sealed = data.to_vec();
     key.seal_in_place_append_tag(
         ring::aead::Nonce::assume_unique_for_key(nonce),
@@ -221,6 +238,14 @@ mod tests {
             .step_by(2)
             .map(|i| u8::from_str_radix(&h[i..i + 2], 16).unwrap())
             .collect()
+    }
+
+    /// Too many to have fails before asking the system for any (spec 5.10).
+    #[test]
+    fn random_bytes_too_many_is_an_error() {
+        assert_eq!(random_bytes(16).map(|b| b.len()), Ok(16));
+        let why = random_bytes(1 << 62).expect_err("no room");
+        assert_eq!(why, "out of memory: no room for 4611686018427387904 random bytes");
     }
 
     #[test]

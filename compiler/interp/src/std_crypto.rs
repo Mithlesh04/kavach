@@ -32,7 +32,10 @@ impl<'a> Interp<'a> {
                     Some(Value::Int(n, _)) => usize::try_from(*n).unwrap_or(0),
                     _ => 0,
                 };
-                Ok(b(crypto::random_bytes(n)))
+                // A `MemoryError` when the system won't give them (spec 5.10).
+                return crypto::random_bytes(n)
+                    .map(b)
+                    .map_err(|why| Flow::Fail(Value::BuiltinError(why.into())));
             }
             "token" => Ok(self.str_value(&crypto::token())),
             "hash_password" => Ok(self.str_value(&crypto::hash_password(&text(0)))),

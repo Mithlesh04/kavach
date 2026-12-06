@@ -34,7 +34,7 @@ fn main() {
 | `tensor.full(shape: [Int], value: T) -> Tensor<T> ! MemoryError` | Every number `value` |
 | `tensor.zeros<T>(shape: [Int])`, `tensor.ones<T>(shape: [Int])` | Every number 0, or 1 |
 | `tensor.eye<T: Number>(n: Int) -> Tensor<T, dims: 2> ! MemoryError` | `n` × `n`, 1 on the diagonal and 0 elsewhere |
-| `tensor.arange<T: Number>(start: T, end: T, step: T = T(1)) -> Tensor<T, dims: 1>` | `start + i * step` for `i` from 0 up, while below `end` (above it for a negative `step`), as `start..end` counts |
+| `tensor.arange<T: Number>(start: T, end: T, step: T = T(1)) -> Tensor<T, dims: 1> ! MemoryError` | `start + i * step` for `i` from 0 up, while below `end` (above it for a negative `step`), as `start..end` counts |
 | `tensor.linspace<T: Floating>(start: T, end: T, count: Int) -> Tensor<T, dims: 1> ! MemoryError` | `count` numbers from `start` to `end`, both included, evenly spaced |
 | `tensor.random<T: Floating>(shape: [Int]) -> Tensor<T> ! MemoryError uses Random` | Each number from 0 up to, not including, 1, as `random.float()` (14.15) |
 | `tensor.normal<T: Floating>(shape: [Int], mean: T = 0.0, std: T = 1.0) -> Tensor<T> ! MemoryError uses Random` | Numbers from the normal distribution with this mean and standard deviation |
@@ -56,7 +56,7 @@ random.seeded(7) {
 ```
 
 - A shape's sizes are 0 or more, and their product fits an `Int`: what `full`, `zeros`, `ones`, `eye`, `random` and `normal` require. `tensor.full([], 2.5)` has shape `[]`: one number and no dimensions.
-- **Running out of memory.** `full`, `zeros`, `ones`, `eye`, `linspace`, `random` and `normal` ask for the memory of all their numbers at once, before making any. When the system won't give it, they fail with a `MemoryError`, so a trainer can try a smaller batch: `tensor.zeros<Float32>([rows, 4096]) catch _ => …`. Not handled, it is a panic, as before (5.10). `zeros` and `ones` are written `-> Tensor<T> ! MemoryError` too.
+- **Running out of memory.** `full`, `zeros`, `ones`, `eye`, `arange`, `linspace`, `random` and `normal` ask for the memory of all their numbers at once, before making any; `arange` first works out how many it makes, from `(end - start) / step`. When the system won't give it, they fail with a `MemoryError`, so a trainer can try a smaller batch: `tensor.zeros<Float32>([rows, 4096]) catch _ => …`. Not handled, it is a panic, as before (5.10). `zeros` and `ones` are written `-> Tensor<T> ! MemoryError` too.
 - `arange` requires a `step` other than 0. Each number is worked out as `start + i * step`, not by adding `step` again and again, so no rounding builds up.
 - `linspace`'s number `i` is `start + T(i) * ((end - start) / T(count - 1))`, and the last is exactly `end`. A `count` of 1 gives `[start]`, of 0 an empty tensor; it requires one of 0 or more.
 - Random tensors draw their numbers in order, through `std.random` (14.15). So `random.seeded(s) { … }` gives the same tensor on every machine and device, and under `kavach test` the `Random` fake gives repeatable ones (11.5). A `Float32` from `random` is never 1.0: a number that rounds up to 1.0 is drawn again. `normal` uses the Box–Muller method, with `std.math`'s functions, which give the same bits everywhere (decision 0122). It draws two numbers for each two it gives: `u = 1.0 - random.float()` and `v = random.float()` give `sqrt(-2 ln u) cos(2πv)`, then `sqrt(-2 ln u) sin(2πv)`, worked out as `Float`s; each `z` becomes `mean + std * T(z)`. For an odd count the last sine is not used.

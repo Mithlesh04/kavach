@@ -1,0 +1,14 @@
+// Rule: A range of numbers wider than 64 bits made into a list past 1 GB fails with a `MemoryError` that `catch` handles, as a range of `Int`s does.
+// Spec: 5.10
+// expect output: out of memory: a list of the 67108865 numbers of a range: a chain reads them one at a time, as (a..b).map(f).sum() does, with no list
+// expect output: 0
+
+fn main() {
+    const a: Int<bits: 128> = 0
+    const b: Int<bits: 128> = 67108864
+    const xs = (a..=b).to_list() catch e => {
+        print(e)
+        []
+    }
+    print(xs.len())
+}
