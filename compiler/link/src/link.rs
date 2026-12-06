@@ -180,7 +180,7 @@ pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), 
             cmd.args(["-Wl,--gc-sections", "-s", "-lpthread", "-ldl", "-lm"]);
         }
     }
-    run(cmd)
+    run(cmd).and_then(|()| made(out))
 }
 
 /// Moves an old program at `out` out of the linker's way on Windows. A
@@ -289,7 +289,19 @@ pub fn link_library(
             ]);
         }
     }
-    run(cmd)
+    run(cmd).and_then(|()| made(out))
+}
+
+/// Whether the linker left `out` where it was asked to: a build never
+/// says it made a file that isn't there.
+fn made(out: &Path) -> Result<(), String> {
+    match out.is_file() {
+        true => Ok(()),
+        false => Err(format!(
+            "the linker ended without an error, but {} isn't there",
+            out.display()
+        )),
+    }
 }
 
 pub(crate) fn run(mut cmd: Command) -> Result<(), String> {
@@ -365,6 +377,16 @@ mod tests {
         let message = super::run(cmd).expect_err("it exits with 7");
         assert!(message.starts_with("the linker failed ("), "{message}");
         assert!(message.contains('7'), "{message}");
+    }
+
+    /// A link that left no file is a failed build, whatever the linker
+    /// said.
+    #[test]
+    fn a_missing_output_is_an_error() {
+        let gone = std::env::temp_dir().join(format!("kavach-no-exe-{}", std::process::id()));
+        let message = super::made(&gone).expect_err("there is no such file");
+        assert!(message.contains("isn't there"), "{message}");
+        assert!(super::made(&std::env::current_exe().unwrap()).is_ok());
     }
 
     /// A build stopped half way leaves its folder; the next one removes

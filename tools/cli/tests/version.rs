@@ -22,12 +22,12 @@ fn kavach(dir: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
-/// `kavach build` in `dir`, which must make the program: on Windows under
-/// a full test run it once said "built" with no program there, so a
-/// failure shows what the build itself said.
-fn build(dir: &Path) {
+/// `kavach build` in `dir` with `flags`, which must make the program;
+/// a failure shows what the build said.
+fn build(dir: &Path, flags: &[&str]) {
     let out = Command::new(env!("CARGO_BIN_EXE_kavach"))
         .arg("build")
+        .args(flags)
         .current_dir(dir)
         .env("SOURCE_DATE_EPOCH", "86400")
         .env_remove("KAVACH_BACKEND")
@@ -50,20 +50,6 @@ fn program(dir: &Path, arg: &str) -> String {
     let exe = dir
         .join(".kavach/bin")
         .join(format!("app{}", std::env::consts::EXE_SUFFIX));
-    if !exe.is_file() {
-        // Built again, to show why it wasn't.
-        let out = Command::new(env!("CARGO_BIN_EXE_kavach"))
-            .arg("build")
-            .current_dir(dir)
-            .output()
-            .unwrap();
-        panic!(
-            "`kavach build` made no {}: {}{}",
-            exe.display(),
-            String::from_utf8_lossy(&out.stdout),
-            String::from_utf8_lossy(&out.stderr)
-        );
-    }
     let out = Command::new(exe).arg(arg).output().unwrap();
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
@@ -82,11 +68,11 @@ fn a_program_says_what_built_it_and_answers_version_only_when_asked_to() {
     let system = format!("{}-{}", std::env::consts::ARCH, std::env::consts::OS);
     let built = format!("{says}built 1970-01-02T00:00:00Z for {system}\n");
 
-    // In Cargo's own folder for this test's files, not the system's temp
-    // folder: on Windows a new program there was sometimes not yet on
-    // disk when the test looked for it, under a full test run.
+    // In Cargo's own folder for this test's files, as every CLI test.
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("kavach-version-{}", std::process::id()));
+    // A folder a failed run left, under a process number used again.
+    let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     let toml = "[package]\nname = \"app\"\nversion = \"2.3.0\"\n";
     std::fs::write(dir.join("kavach.toml"), toml).unwrap();
@@ -94,7 +80,7 @@ fn a_program_says_what_built_it_and_answers_version_only_when_asked_to() {
     std::fs::write(dir.join("src/main.kav"), main).unwrap();
 
     // Without the setting, `--version` is the program's own argument.
-    build(&dir);
+    build(&dir, &[]);
     assert_eq!(program(&dir, "--version"), "[\"--version\"]\n");
     assert_eq!(
         kavach(&dir, &["run", "--", "--version"]),
@@ -109,13 +95,13 @@ fn a_program_says_what_built_it_and_answers_version_only_when_asked_to() {
         format!("{toml}\n[build]\nversion_flag = true\n"),
     )
     .unwrap();
-    build(&dir);
+    build(&dir, &[]);
     assert_eq!(program(&dir, "--version"), built);
     assert_eq!(program(&dir, "x"), "[\"x\"]\n");
     assert_eq!(kavach(&dir, &["run", "--", "--version"]), says);
     assert_eq!(kavach(&dir, &["run", "--native", "--", "--version"]), says);
     // The options that change what is built are named.
-    kavach(&dir, &["build", "--compress"]);
+    build(&dir, &["--compress"]);
     let compressed = format!("{says}built 1970-01-02T00:00:00Z for {system} with --compress\n");
     assert_eq!(kavach(&dir, &["version", &exe]), compressed);
     std::fs::remove_dir_all(&dir).unwrap();
