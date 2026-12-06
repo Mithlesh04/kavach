@@ -20,16 +20,62 @@ function* tsxFiles(dir) {
   }
 }
 
+/**
+ * The file's own text constants (`const SPEC = "docs/spec/…"`, or a template
+ * of others, `` const T = `${DIR}/x` ``), so `file={SPEC}` and
+ * `` file={`${TESTS}/a.kav`} `` are checked too, not only `file="…"`.
+ */
+function constants(src) {
+  const raw = new Map();
+  for (const m of src.matchAll(/^const (\w+) = (?:"([^"]*)"|`([^`]*)`);?$/gm)) raw.set(m[1], m[2] ?? m[3]);
+  const known = new Map();
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (const [name, text] of raw) {
+      if (known.has(name)) continue;
+      const value = fill(text, known);
+      if (value !== undefined) {
+        known.set(name, value);
+        changed = true;
+      }
+    }
+  }
+  return known;
+}
+
+/** A template's text with its `${NAME}`s filled in; undefined if one isn't known. */
+function fill(text, known) {
+  let missing = false;
+  const value = text.replace(/\$\{(\w+)\}/g, (_, name) => known.get(name) ?? ((missing = true), ""));
+  // `${m.file}` or `${SPEC("…")}`: only the page knows it.
+  return missing || value.includes("${") ? undefined : value;
+}
+
+/** The file a SrcRef names, if it can be known without running the page. */
+function fileOf(tag, known) {
+  const plain = tag.match(/file="([^"]+)"/)?.[1];
+  if (plain) return plain;
+  const name = tag.match(/file=\{(\w+)\}/)?.[1];
+  if (name) return known.get(name);
+  const template = tag.match(/file=\{`([^`]*)`\}/)?.[1];
+  return template === undefined ? undefined : fill(template, known);
+}
+
 let failed = 0;
 let checked = 0;
+let unknown = 0;
 for (const file of tsxFiles(contentDir)) {
   const src = fs.readFileSync(file, "utf8");
   const rel = path.relative(root, file);
+  const known = constants(src);
   for (const m of src.matchAll(/<SrcRef\b[^>]*?\/>/gs)) {
     const tag = m[0];
     if (tag.includes("repo={")) continue; // someone else's repository
-    const fileAttr = tag.match(/file="([^"]+)"/)?.[1];
-    if (!fileAttr) continue;
+    const fileAttr = fileOf(tag, known);
+    if (!fileAttr) {
+      unknown++;
+      continue;
+    }
     checked++;
     const target = path.join(repo, fileAttr);
     if (!fs.existsSync(target)) {
@@ -58,4 +104,7 @@ if (failed) {
   console.error(`check-refs: ${failed} of ${checked} source references rot — fix them before shipping docs`);
   process.exit(1);
 }
-console.log(`check-refs: ${checked} source references verified against the working tree`);
+console.log(
+  `check-refs: ${checked} source references verified against the working tree` +
+    (unknown ? `; ${unknown} name their file in a way only the page knows, so are not checked` : ""),
+);
