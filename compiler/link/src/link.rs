@@ -256,6 +256,8 @@ pub fn link_library(
     let c_objects = crate::c_files::objects()?;
     let mut cmd = linker()?;
     if cfg!(windows) {
+        // A library a program loaded a moment ago is held as a program is.
+        set_aside(out);
         // A DLL exports only what `/EXPORT` names; next to it, the import
         // library (`.lib`) that programs link with.
         cmd.arg("/NOLOGO")
@@ -298,8 +300,11 @@ pub(crate) fn run(mut cmd: Command) -> Result<(), String> {
     if output.status.success() {
         return Ok(());
     }
+    // Its exit status too: a linker stopped from outside (by another
+    // program, or for want of memory) prints nothing.
     Err(format!(
-        "the linker failed:\n{}{}",
+        "the linker failed ({}):\n{}{}",
+        output.status,
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     ))
@@ -344,6 +349,22 @@ mod tests {
         let message = super::run(cmd).expect_err("there is no such linker");
         assert!(message.contains("`kavach-no-such-linker`"), "{message}");
         assert!(message.contains("install"), "{message}");
+    }
+
+    /// A linker that fails printing nothing, as one stopped from outside
+    /// does, still says how it ended.
+    #[test]
+    fn a_silent_failure_names_the_exit_status() {
+        let (shell, flag) = if cfg!(windows) {
+            ("cmd", "/C")
+        } else {
+            ("sh", "-c")
+        };
+        let mut cmd = std::process::Command::new(shell);
+        cmd.args([flag, "exit 7"]);
+        let message = super::run(cmd).expect_err("it exits with 7");
+        assert!(message.starts_with("the linker failed ("), "{message}");
+        assert!(message.contains('7'), "{message}");
     }
 
     /// A build stopped half way leaves its folder; the next one removes

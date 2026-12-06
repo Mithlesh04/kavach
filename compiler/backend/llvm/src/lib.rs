@@ -190,8 +190,9 @@ pub(crate) fn run(cmd: &mut Command) -> Result<(), String> {
         return Ok(());
     }
     Err(format!(
-        "{:?} failed: {}",
+        "{:?} failed ({}): {}",
         cmd.get_program(),
+        output.status,
         String::from_utf8_lossy(&output.stderr)
     ))
 }
@@ -229,7 +230,14 @@ pub(crate) fn tools() -> Option<PathBuf> {
         }
     }
     let found = tools_from_rustc()?;
-    let _ = std::fs::write(&cache, found.to_string_lossy().as_bytes());
+    // Written beside it and renamed, so two first builds at once never
+    // read each other's half-written path.
+    let partial = cache.with_extension(format!("{}.tmp", std::process::id()));
+    if std::fs::write(&partial, found.to_string_lossy().as_bytes()).is_ok()
+        && std::fs::rename(&partial, &cache).is_err()
+    {
+        let _ = std::fs::remove_file(&partial);
+    }
     Some(found)
 }
 
