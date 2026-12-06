@@ -33,6 +33,34 @@ impl Checker<'_> {
         }
     }
 
+    /// `t`, given by method `name` of `base`: frozen too when `base` is
+    /// frozen all the way down and the method gives back its items
+    /// (`xs.first()`, `m.values()`), not a value the call makes
+    /// (`xs.map(f)`, `xs.len()`).
+    pub(crate) fn method_part(&self, base: &Expr, name: &str, t: Ty) -> Ty {
+        if !self.frozen.used || matches!(name, "freeze" | "unfreeze") {
+            return t;
+        }
+        let recv = match self.type_at(base.span) {
+            Some(r) if self.deep_frozen(&r) => self.inf.resolve(&r),
+            _ => return t,
+        };
+        // A method added with `extend<T> [T]` (spec 2.5) gives items when
+        // its result holds the extend's parameters; a built-in one, when
+        // the catalog's result holds the receiver's type arguments.
+        let gives = match self.collection_ext(&recv, name) {
+            Some((sig, subst)) => (self.inf.params(&sig.ret).iter()).any(|p| subst.contains_key(p)),
+            None => crate::catalog::gives_items(&recv, name).unwrap_or(matches!(
+                (&recv, name),
+                (Ty::List(_), "sort" | "min" | "max")
+            )),
+        };
+        match gives {
+            true => self.frozen_part(t),
+            false => t,
+        }
+    }
+
     /// A part of type `t` of a value frozen all the way down: frozen, with
     /// no key, when it could change in place; an optional's value frozen
     /// inside it; anything else as it is.

@@ -72,6 +72,18 @@ let mine = order.lines.unfreeze()
 mine.push("cake")               // fine: `mine` is a plain `[String]`
 ```
 
+The same holds for what a method gives: an item, or a collection of items, that a method hands out of a value frozen all the way down is frozen too, as `xs[0]` is (a maintainer, 2026-12-06). So `xs.first()`, `xs.last()`, `xs.get(i)`, `xs.find(…)`, `xs.min()` and `xs.max()` give a `Frozen<T>?`, and `m.get(k)` a `Frozen<V>?`; `m.values()`, `m.keys()`, `xs.filter(…)`, `xs.sort()` and `xs.enumerate()` give a frozen list. One rule covers it all: anything taken out of a frozen value stays frozen, and `unfreeze()` gives a copy that can change. A result the call makes rather than takes out, such as the list `xs.map(f)` gives, a count or a `Bool`, is plain, and a part that can't change in place keeps its plain type, as above.
+
+```kavach
+const orders = [Order(id: 7, lines: ["tea"])].freeze()
+let first = orders.first() ?? panic("no orders")   // a Frozen<Order>
+print(first.lines)                      // ["tea"]: reading works
+first.lines.push("cake")                // compile error: `first` is frozen
+const ids = orders.map(o => o.id)       // a plain [Int]: `map` makes it
+let mine = first.unfreeze()
+mine.lines.push("cake")                 // fine: `mine` is a plain `Order`
+```
+
 ## Passing a frozen value
 
 A `Frozen<T>` goes where a `T` is written only as an argument, and only to a function that **only reads** that parameter. The compiler knows which functions do. So a reading function stays plain, `fn total(o: Order) -> Int`, and still takes a frozen order, while no function can hand back a copy that can change.
@@ -182,4 +194,4 @@ A value frozen without a key is the plain value while running, and freezing and 
 
 ## Open questions
 
-- **Items given by methods.** `xs.first()`, `xs.get(i)` and `m.values()` on a value frozen all the way down give plain copies. Should they give frozen parts, as `xs[0]` does?
+- **Items given to a function.** A function given to a method of a frozen value, as in `orders.map(o => o)`, gets each item as a plain copy, so it can hand one out unfrozen. Should its parameter be frozen too?

@@ -24,7 +24,8 @@ impl Checker<'_> {
         let t = self.method_call_typed(e, base, name, generics, args);
         // After the call, so the arguments' types are known (spec 6.3).
         self.check_arena_call(base, name, args);
-        t
+        // An item a method gives out of a frozen value is frozen (2.20).
+        self.method_part(base, &name.name, t)
     }
 
     fn method_call_typed(

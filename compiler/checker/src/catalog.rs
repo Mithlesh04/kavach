@@ -46,6 +46,24 @@ pub fn waits(recv: &Ty, name: &str) -> bool {
     head(recv).is_some_and(|h| catalog::waits(h, name))
 }
 
+/// Whether built-in method `name` of `recv` gives back the receiver's
+/// items: its result holds one of the receiver's type arguments, as
+/// `[T].first() -> T?` and `{K: V}.values() -> [V]` do, and
+/// `[T].map(fn(T) -> U) -> [U]` doesn't (spec 2.20). `None` when the
+/// catalog has no such method.
+pub(crate) fn gives_items(recv: &Ty, name: &str) -> Option<bool> {
+    fn holds_arg(t: &Tpl) -> bool {
+        match t {
+            Tpl::Arg(_) => true,
+            Tpl::Named(_, ts) | Tpl::Tuple(ts) => ts.iter().any(holds_arg),
+            Tpl::List(t) | Tpl::Optional(t) => holds_arg(t),
+            Tpl::Map(a, b) | Tpl::Fails(a, b) => holds_arg(a) || holds_arg(b),
+            Tpl::Fn(..) | Tpl::Fresh(_) | Tpl::Unit => false,
+        }
+    }
+    catalog::builtin(head(recv)?, name).map(|b| holds_arg(&b.ret))
+}
+
 /// The built-in `recv.name(…)` calls, if it is a wait `.timeout(d)` gives
 /// a time limit of its own (spec 9.6, 14.10): one the catalog marks
 /// `wait(Op)`, as `task.wait()`, `receive.take()`, `send.put(v)`, the

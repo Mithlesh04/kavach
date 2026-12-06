@@ -1,0 +1,40 @@
+// Rule: An item a method gives out of a frozen value reads as its type, and `unfreeze()` gives a copy of it that can change; a result the call makes, such as `map`'s list, is plain.
+// Spec: 2.20
+// expect output: ["tea"]
+// expect output: 7 tea
+// expect output: ["hot"]
+// expect output: ["hot", "iced"]
+// expect output: Order(id: 7, lines: ["tea", "cake"])
+// expect output: [8, 9]
+// expect output: ["reader"]
+
+type Key {
+    n: Int
+}
+
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    const orders = [Order(id: 7, lines: ["tea"])].freeze()
+    print((orders.first() ?? panic("missing")).lines)
+    const last = orders.last() ?? panic("missing")
+    print(`{last.id} {last.lines[0]}`)
+    const menu = {"tea": ["hot"]}.freeze()
+    for v in menu.values() {
+        print(v)
+    }
+    let hot = (menu.get("tea") ?? panic("missing")).unfreeze()
+    hot.push("iced")
+    print(hot)
+    let mine = (orders.get(0) ?? panic("missing")).unfreeze()
+    mine.lines.push("cake")
+    print(mine)
+    let ids = orders.map(o => o.id + 1)
+    ids.push(9)
+    print(ids)
+    const sealed = [["reader"]].freeze(key: Key(n: 1))
+    print(sealed.first() ?? panic("missing"))
+}

@@ -1,0 +1,27 @@
+// Rule: An item, or a collection of items, that a method gives out of a value frozen all the way down is frozen too, so changing it is a compile error.
+// Spec: 2.20
+// expect compile error
+
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    const orders = [Order(id: 7, lines: ["tea"])].freeze()
+    let first = orders.first() ?? panic("missing")
+    first.lines.push("cake")                // error: `first` is frozen
+    let got = orders.get(0) ?? panic("missing")
+    got.id = 8                              // error: `got` is frozen
+    let found = orders.find(o => o.id == 7) ?? panic("missing")
+    found.lines.push("cake")                // error: `found` is frozen
+    const menu = {"tea": ["hot"]}.freeze()
+    let hot = menu.get("tea") ?? panic("missing")
+    hot.push("iced")                        // error: `hot` is frozen
+    let all = menu.values()
+    all.push(["cold"])                      // error: `all` is frozen
+    for v in menu.values() {
+        const plain: [String] = v           // error: which never changes
+        print(plain)
+    }
+}
