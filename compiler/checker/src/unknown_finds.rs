@@ -1,0 +1,79 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! Values put into an `Unknown` whose type is found only while the
+//! program runs (spec 2.23): an interface value, and one whose type has
+//! a type parameter, inside a generic function. Each such place gets the
+//! tags of every type it may have (`UnionFacts::unknown_finds`), so
+//! native code's union for `Unknown` has them all: an interface's types,
+//! and for a type parameter, what each call of the function puts in for
+//! it, through calls from other generic functions too.
+
+use crate::checker::Checker;
+use crate::ty::Ty;
+use kavach_resolver::DefKind;
+use std::collections::HashMap;
+
+/// How many types a type parameter's places may learn before the search
+/// stops: a guard against calls that keep making bigger types.
+const MOST: usize = 4096;
+
+impl Checker<'_> {
+    /// Whether `ty` is an interface value's type.
+    pub(crate) fn is_interface(&self, ty: &Ty) -> bool {
+        matches!(ty, Ty::Adt(d, _) if self.res.defs[*d].kind == DefKind::Interface)
+    }
+
+    /// The tags a value of type `ty`, with no type parameter, may go into
+    /// an `Unknown` with, each noted: an inline union's members, the
+    /// types that implement an interface, none for an `Unknown`, which is
+    /// passed as it is, or `ty`'s own.
+    pub(crate) fn unknown_tags(&mut self, ty: &Ty) -> Vec<u32> {
+        let types = match ty {
+            t if t.is_unknown() => Vec::new(),
+            Ty::Union(members) => members.clone(),
+            Ty::Adt(d, _) if self.is_interface(ty) => self.implementers(*d),
+            t => vec![t.clone()],
+        };
+        let tags: Vec<u32> = types.into_iter().map(|t| self.tag_for(t)).collect();
+        tags.iter().for_each(|t| self.note_unknown(*t));
+        tags
+    }
+
+    /// Fills in the tags of each place where a value whose type has a
+    /// type parameter goes into an `Unknown`, from the calls of the
+    /// function it is in.
+    pub(crate) fn find_generic_unknowns(&mut self) {
+        let mut work = std::mem::take(&mut self.unions.generic_unknowns);
+        let mut seen: Vec<(Option<kavach_resolver::DefId>, Ty, (u32, u32))> = work.clone();
+        let calls = std::mem::take(&mut self.unions.unknown_calls);
+        while let Some((f, ty, at)) = work.pop() {
+            for (caller, callee, args, _) in &calls {
+                if f != Some(*callee) {
+                    continue;
+                }
+                let map: HashMap<_, _> = args.iter().cloned().collect();
+                let t = self.inf.subst(&ty, &map);
+                let t = self.settled(&t);
+                if !self.inf.params(&t).is_empty() {
+                    // Inside another generic function: its callers decide.
+                    let next = (*caller, t, at);
+                    if !seen.contains(&next) && seen.len() < MOST {
+                        seen.push(next.clone());
+                        work.push(next);
+                    }
+                    continue;
+                }
+                let tags = self.unknown_tags(&t);
+                if let Some((_, found)) = self.unions.facts.unknown_finds.get_mut(&at) {
+                    for tag in tags {
+                        if !found.contains(&tag) {
+                            found.push(tag);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,19 @@
+// Rule: An optional inline union goes into an `Unknown` with its whole type, as any optional does, even while it holds a member or `none`.
+// Spec: 2.23, 2.7
+// expect output: true
+// expect output: false
+// expect output: 5
+// expect output: true
+// expect output: none
+
+fn main() {
+    const a: (String | Int)? = 5
+    const u: Unknown = a
+    print(u is (String | Int)?)
+    print(u is Int)
+    print(u)
+    const b: (String | Int)? = none
+    const v: Unknown = b
+    print(v is (String | Int)?)
+    print(v)
+}

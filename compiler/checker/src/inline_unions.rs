@@ -63,6 +63,11 @@ pub struct UnionFacts {
     /// expression that gives the value. A value that may be `none`
     /// (an `Int?`) is made a member too.
     pub unknown_wraps: HashMap<(u32, u32), u32>,
+    /// The values put into an `Unknown` whose type is found only while
+    /// the program runs (spec 2.23): an interface value, or one whose
+    /// type has a type parameter. By the span of the expression: its
+    /// type there, and the tags of the types it may have.
+    pub unknown_finds: HashMap<(u32, u32), (Ty, Vec<u32>)>,
     /// The tags of the types an `Unknown` may hold or is checked for, in
     /// the order first seen: native code's union for `Unknown`.
     pub unknown: Vec<u32>,
@@ -76,6 +81,7 @@ impl UnionFacts {
             || !self.unwraps.is_empty()
             || !self.type_names.is_empty()
             || !self.unknown_wraps.is_empty()
+            || !self.unknown_finds.is_empty()
     }
 
     /// The tag of member type `ty`, if any value has it.
@@ -98,6 +104,11 @@ impl UnionFacts {
 #[derive(Default)]
 pub(crate) struct Unions {
     pub(crate) facts: UnionFacts,
+    /// Values put into an `Unknown` whose type has a type parameter: the
+    /// function they are in, their type and where (`unknown_finds.rs`).
+    pub(crate) generic_unknowns: Vec<(Option<DefId>, Ty, (u32, u32))>,
+    /// Each call with type arguments, a method's type's own included.
+    pub(crate) unknown_calls: Vec<crate::generic_json::GenericCall>,
     /// One order for each set of members: the first written.
     orders: Vec<Vec<Ty>>,
     /// The expression `fits` is asked about, while it is.

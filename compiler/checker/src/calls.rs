@@ -188,6 +188,12 @@ impl Checker<'_> {
                 subst.insert(*g, t);
             }
         }
+        // Every call with type arguments, a generic type's own included,
+        // for an `Unknown` (`unknown_finds.rs`).
+        if let Some(def) = sig.def.filter(|_| !subst.is_empty()) {
+            let all = subst.iter().map(|(g, t)| (*g, t.clone())).collect();
+            (self.unions.unknown_calls).push((self.current_fn, def, all, span));
+        }
         if let Some(def) = sig.def.filter(|_| !sig.generics.is_empty()) {
             let args = sig
                 .generics

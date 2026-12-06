@@ -54,6 +54,18 @@ impl Checker<'_> {
             );
             return true;
         }
+        if !self.inf.params(&ty).is_empty() {
+            // Its type comes from each call (`unknown_finds.rs`).
+            let source = (self.current_fn, ty.clone(), at);
+            self.unions.generic_unknowns.push(source);
+            self.unions.facts.unknown_finds.insert(at, (ty, Vec::new()));
+            return true;
+        }
+        if self.is_interface(&ty) {
+            let tags = self.unknown_tags(&ty);
+            self.unions.facts.unknown_finds.insert(at, (ty, tags));
+            return true;
+        }
         let tag = self.tag_for(ty);
         self.note_unknown(tag);
         self.unions.facts.unknown_wraps.insert(at, tag);
@@ -62,7 +74,7 @@ impl Checker<'_> {
 
     /// `t` all the way down, a number literal's type its own: `2` is an
     /// `Int`, `[2.5]` a `[Float]`.
-    fn settled(&mut self, t: &Ty) -> Ty {
+    pub(crate) fn settled(&mut self, t: &Ty) -> Ty {
         let mut vars = Vec::new();
         vars_in(&self.inf.resolve_keep(t), &mut vars);
         for v in vars {
@@ -83,23 +95,7 @@ impl Checker<'_> {
         if !vars.is_empty() {
             return Some("this value has no type yet, so it can't go into an `Unknown`: give it one first, as `const empty: [Int] = []` (spec 2.23)".to_string());
         }
-        let not_built = |what: &str| {
-            Some(format!(
-                "{what} can't go into an `Unknown` yet: that is not built (spec 2.23)"
-            ))
-        };
-        if !self.inf.params(ty).is_empty() {
-            return not_built("a value whose type has a type parameter");
-        }
-        match ty {
-            Ty::Adt(d, _) if self.res.defs[*d].kind == DefKind::Interface => {
-                not_built("an interface value")
-            }
-            Ty::Optional(inner) if matches!(**inner, Ty::Union(_)) => {
-                not_built("an optional inline union")
-            }
-            _ => None,
-        }
+        None
     }
 
     /// The tag of `ty`, already resolved, as it is: a `Frozen<Order>` is
@@ -119,7 +115,7 @@ impl Checker<'_> {
 
     /// Notes that an `Unknown` may hold, or is checked for, the type with
     /// `tag`.
-    fn note_unknown(&mut self, tag: u32) {
+    pub(crate) fn note_unknown(&mut self, tag: u32) {
         if !self.unions.facts.unknown.contains(&tag) {
             self.unions.facts.unknown.push(tag);
         }

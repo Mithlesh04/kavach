@@ -1,0 +1,29 @@
+// Rule: In a method of a generic type, a value whose type has the type's own parameter, or the method's, goes into an `Unknown` with the type each call gives it.
+// Spec: 2.23, 2.9
+// expect output: Int
+// expect output: String
+// expect output: [Bool]
+
+use std.reflect
+
+type Box<T> {
+    value: T
+
+    fn get(self) -> Unknown {
+        self.value
+    }
+
+    fn twice(self) -> Unknown {
+        self.get()
+    }
+
+    fn hold<U>(self, x: U) -> Unknown {
+        x
+    }
+}
+
+fn main() {
+    print(reflect.type_of(Box(value: 1).get()))
+    print(reflect.type_of(Box(value: "a").twice()))
+    print(reflect.type_of(Box(value: 1).hold([true])))
+}

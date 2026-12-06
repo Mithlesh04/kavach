@@ -1,0 +1,26 @@
+// Rule: Inside a generic function, a value whose type has a type parameter goes into an `Unknown` with the type each call gives it, through other generic functions too.
+// Spec: 2.23, 2.9
+// expect output: Int
+// expect output: String
+// expect output: [Float]
+// expect output: 8
+
+use std.reflect
+
+fn keep<T>(x: T) -> Unknown {
+    x
+}
+
+fn listed<T>(x: T) -> Unknown {
+    keep([x])
+}
+
+fn main() {
+    print(reflect.type_of(keep(5)))
+    print(reflect.type_of(keep("hi")))
+    print(reflect.type_of(listed(2.5)))
+    const u = keep(7)
+    if u is Int {
+        print(u + 1)
+    }
+}

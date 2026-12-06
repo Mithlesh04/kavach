@@ -13,8 +13,10 @@
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast::Span;
-use kavach_checker::Ty;
-use kavach_kir::ir::{self, ExprKind as K, FieldShape, Shape, Type, TypeId, VariantShape};
+use kavach_checker::{Ty, TypeTest};
+use kavach_kir::ir::{
+    self, Block, ExprKind as K, FieldShape, Shape, Stmt, Type, TypeId, VariantShape,
+};
 
 impl Lowerer<'_> {
     /// The KIR type of `Unknown`: one union for the whole program. Its
@@ -53,13 +55,22 @@ impl Lowerer<'_> {
     /// `e`, the value of expression `at`, put into an `Unknown` when the
     /// checker said so (spec 2.23): the member of the type it went in with.
     pub(crate) fn put_in_unknown(&mut self, e: ir::Expr, at: Span) -> Lowered<ir::Expr> {
-        let Some(&tag) = self.c.unions.unknown_wraps.get(&(at.start, at.end)) else {
+        let (key, c) = ((at.start, at.end), self.c);
+        if let Some((_, tags)) = c.unions.unknown_finds.get(&key) {
+            return self.find_in_unknown(e, tags, at);
+        }
+        let Some(&tag) = self.c.unions.unknown_wraps.get(&key) else {
             return Ok(e);
         };
         let want = self.unknown_type(at)?;
         if e.ty == want {
             return Ok(e);
         }
+        self.unknown_member(e, tag, want, at)
+    }
+
+    /// `e` as the member of `Unknown` (`want`) with `tag`.
+    fn unknown_member(&mut self, e: ir::Expr, tag: u32, want: Type, at: Span) -> Lowered<ir::Expr> {
         let line = e.line;
         let variants = self.members_of(want).unwrap_or_default();
         let index = (self.member_index(want, tag))
@@ -73,6 +84,88 @@ impl Lowerer<'_> {
             ty: want,
             line,
         })
+    }
+
+    /// `e` put into an `Unknown` with the tag, one of `tags`, of the type
+    /// it has here (spec 2.23): in this copy of a generic function, the
+    /// one whose code type is `e`'s; for an interface value, the one its
+    /// type code names while the program runs.
+    fn find_in_unknown(&mut self, e: ir::Expr, tags: &[u32], at: Span) -> Lowered<ir::Expr> {
+        let want = self.unknown_type(at)?;
+        if e.ty == want {
+            return Ok(e);
+        }
+        if self.members_of(e.ty).is_some() {
+            return self.make_member(e, want);
+        }
+        let c = self.c;
+        let members = &c.unions.members;
+        let types: Vec<Ty> = tags.iter().map(|t| members[*t as usize].clone()).collect();
+        if matches!(self.shapes.shape(e.ty), Some(Shape::Iface { .. })) {
+            return self.iface_in_unknown(e, tags, &types, want, at);
+        }
+        let mut found = None;
+        for (tag, t) in tags.iter().zip(&types) {
+            if self.kir_type(&plain(t), at)? != e.ty {
+                continue;
+            }
+            if found.is_some() {
+                // A `NetId` and an `Int` share one copy (spec 2.21).
+                let what = "two types kept alike, put into an `Unknown` by one generic function";
+                return Err(self.unsupported(what, at));
+            }
+            found = Some(*tag);
+        }
+        let tag = found.ok_or_else(|| self.unsupported("this value in an `Unknown`", at))?;
+        self.unknown_member(e, tag, want, at)
+    }
+
+    /// Interface value `e` put into an `Unknown` (`want`): the member
+    /// of the type, one of `types` (with `tags`), its type code names.
+    fn iface_in_unknown(
+        &mut self,
+        e: ir::Expr,
+        tags: &[u32],
+        types: &[Ty],
+        want: Type,
+        at: Span,
+    ) -> Lowered<ir::Expr> {
+        let line = e.line;
+        let tmp = self.new_local(e.ty);
+        let mut value = ir::Expr {
+            kind: K::Panic("found no type for this value in an `Unknown`".to_string()),
+            ty: want,
+            line,
+        };
+        for (tag, t) in tags.iter().zip(types).rev() {
+            let test = TypeTest::Type(t.clone());
+            let read = self.local_expr(tmp, line);
+            let cond = self.type_cond(read, &test, at)?;
+            let read = self.local_expr(tmp, line);
+            let bound = self.type_bound(read, &test, at)?;
+            let made = self.unknown_member(bound, *tag, want, at)?;
+            value = ir::Expr {
+                kind: K::If(Box::new(cond), block(made), block(value)),
+                ty: want,
+                line,
+            };
+        }
+        Ok(ir::Expr {
+            kind: K::Block(Block {
+                stmts: vec![Stmt::Let(tmp, e)],
+                value: Some(Box::new(value)),
+            }),
+            ty: want,
+            line,
+        })
+    }
+}
+
+/// A block that gives `v`.
+fn block(v: ir::Expr) -> Block {
+    Block {
+        stmts: Vec::new(),
+        value: Some(Box::new(v)),
     }
 }
 

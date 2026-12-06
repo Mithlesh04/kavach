@@ -32,11 +32,15 @@ impl<'a> Interp<'a> {
             v = (**inner).clone();
         }
         // A value put into an `Unknown`, even `none` (spec 2.23); one
-        // that is a member already stays as it is.
+        // that is a member already stays as it is, but an optional inline
+        // union's value goes in whole.
         if let Some(&tag) = self.c.unions.unknown_wraps.get(&at)
-            && !matches!(v, Value::Member(..))
+            && (!matches!(v, Value::Member(..)) || self.whole_optional(tag))
         {
             return Ok(Value::Member(tag, Rc::new(v)));
+        }
+        if let Some((ty, tags)) = self.c.unions.unknown_finds.get(&at) {
+            return self.find_in_unknown(v, ty, tags, e.span);
         }
         match self.c.unions.wraps.get(&at) {
             // A present optional is its value, so `none` stays `none`.
@@ -44,6 +48,34 @@ impl<'a> Interp<'a> {
                 Ok(Value::Member(tag, Rc::new(v)))
             }
             _ => Ok(v),
+        }
+    }
+
+    /// Whether the member with `tag` is an optional inline union, whose
+    /// value, a member itself, goes into an `Unknown` whole (spec 2.23).
+    fn whole_optional(&self, tag: u32) -> bool {
+        matches!(&self.c.unions.members[tag as usize], Ty::Optional(t) if matches!(**t, Ty::Union(_)))
+    }
+
+    /// `v`, of type `ty` here, put into an `Unknown` with the tag, one of
+    /// `tags`, of the type found now (spec 2.23): the type the running
+    /// call gives a type parameter, or the type an interface value holds.
+    fn find_in_unknown(&self, v: Value<'a>, ty: &Ty, tags: &[u32], span: Span) -> Eval<'a> {
+        let ty = self.concrete(ty);
+        let members = &self.c.unions.members;
+        let exact = tags.iter().find(|t| members[**t as usize] == ty);
+        let tag = match (exact, &v) {
+            (Some(t), _) => Some(*t),
+            // An inline union's member or an `Unknown`, as it is.
+            (None, Value::Member(..)) => return Ok(v),
+            (None, _) => (tags.iter().copied()).find(|t| {
+                let m = &members[*t as usize];
+                holds(&v, m) && self.args_fit(&v, m)
+            }),
+        };
+        match tag {
+            Some(t) => Ok(Value::Member(t, Rc::new(v))),
+            None => Err(self.panic("found no type for this value in an `Unknown`", span)),
         }
     }
 

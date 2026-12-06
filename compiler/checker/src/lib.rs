@@ -130,6 +130,7 @@ mod ty;
 mod type_args;
 mod type_of;
 mod unknown;
+mod unknown_finds;
 mod unwraps;
 mod user_index;
 mod user_ops;
@@ -335,6 +336,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
     checker.iface_bounds_later();
     checker.open_type_args();
     checker.check_growing_calls();
+    checker.find_generic_unknowns();
     checker.check_tensor_items();
     checker.check_pointees();
     checker.check_float32_literals();

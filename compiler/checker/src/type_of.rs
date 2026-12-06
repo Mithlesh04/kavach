@@ -75,7 +75,7 @@ impl Checker<'_> {
 
     /// The types that implement interface `iface`: declared ones and
     /// built-in ones an `extend` gave it.
-    fn implementers(&self, iface: kavach_resolver::DefId) -> Vec<Ty> {
+    pub(crate) fn implementers(&self, iface: kavach_resolver::DefId) -> Vec<Ty> {
         let mut out: Vec<Ty> = (self.implements.iter())
             .filter(|(_, is)| is.contains(&iface))
             .map(|(d, _)| Ty::Adt(*d, Vec::new()))
