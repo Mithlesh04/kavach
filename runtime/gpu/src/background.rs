@@ -9,6 +9,7 @@
 //! laptop's second GPU, cut off by a short program's end, did so about
 //! once in twenty runs.
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -40,6 +41,22 @@ pub fn in_background(f: impl FnOnce() + Send + 'static) {
         let _counted = counted;
         f();
     });
+}
+
+/// Whether a thread nobody counts was left inside the driver: a listing
+/// given up at its limit (`listing.rs`).
+static LEFT_BEHIND: AtomicBool = AtomicBool::new(false);
+
+/// Notes a thread left inside the driver, never to be waited for.
+pub(crate) fn left_behind() {
+    LEFT_BEHIND.store(true, Ordering::Relaxed);
+}
+
+/// Whether a thread of ours may still be inside a GPU's driver: one left
+/// behind, or one `settle` didn't see end. Then the program's end skips
+/// the process's own clean-up, where it could hang (spec 15.6).
+pub fn in_driver() -> bool {
+    LEFT_BEHIND.load(Ordering::Relaxed) || *under_way() > 0
 }
 
 /// Waits until no such thread runs, at most `limit`: whether none does.

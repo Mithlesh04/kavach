@@ -255,7 +255,20 @@ pub unsafe fn run_entry(entry: *const u8, fails: bool) -> i32 {
     } else if check_leaks && live() != 0 && !panicked {
         eprintln!("kavach: {} heap objects were not freed", live());
     }
+    end_past_the_driver(exit_code);
     exit_code
+}
+
+/// Ends the process now with `code` when a thread of ours may still be
+/// inside a GPU's driver (spec 15.6): a listing given up, or a device
+/// still opening after the end's wait. A process that ends the usual way
+/// then can hang in the driver's clean-up, for good; ended now, its
+/// output written and its finishing hooks run, it skips that clean-up,
+/// as on `cli.exit`. Otherwise it returns.
+pub fn end_past_the_driver(code: i32) {
+    if kavach_runtime_gpu::in_driver() {
+        rt_end::end_now(code);
+    }
 }
 
 fn call_entry(entry: *const u8, fails: bool) -> i64 {

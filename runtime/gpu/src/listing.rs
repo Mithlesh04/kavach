@@ -180,7 +180,8 @@ pub(crate) fn real() -> Vec<Real> {
 
 /// What `list` gives, worked out on a thread of its own, or nothing when
 /// it takes longer than `limit`: the program goes on with no GPU. A
-/// thread still in the driver is left behind; nothing waits for it.
+/// thread still in the driver is left behind; nothing waits for it, the
+/// program's end included (`background::in_driver`).
 fn within<T: Send + 'static>(
     limit: Duration,
     list: impl FnOnce() -> Vec<T> + Send + 'static,
@@ -191,7 +192,15 @@ fn within<T: Send + 'static>(
         .spawn(move || {
             let _ = sent.send(list());
         });
-    let listed = started.ok().and_then(|_| got.recv_timeout(limit).ok());
+    let listed = started.ok().and_then(|_| match got.recv_timeout(limit) {
+        Ok(listed) => Some(listed),
+        Err(e) => {
+            if e == std::sync::mpsc::RecvTimeoutError::Timeout {
+                crate::background::left_behind();
+            }
+            None
+        }
+    });
     listed.unwrap_or_else(|| {
         if std::env::var_os("KAVACH_PAR_LOG").is_some() {
             let s = limit.as_secs_f64();
@@ -264,6 +273,7 @@ mod tests {
         });
         let took = started.elapsed();
         assert!(hung.is_empty(), "no GPU when the driver doesn't answer");
+        assert!(crate::in_driver(), "the program's end won't wait for it");
         assert!(took >= limit, "waited its limit: {took:?}");
         assert!(took < Duration::from_secs(5), "didn't hang: {took:?}");
         assert_eq!(within(Duration::from_secs(10), || vec![1, 2]), vec![1, 2]);

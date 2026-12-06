@@ -358,7 +358,10 @@ fn command(path: &str, run: impl FnOnce(&Compiled) -> kavach_interp::Output) -> 
     }
     // `main` returned while a stop signal let it finish (decision 0088).
     let code = kavach_runtime_core::stop_holds::asked_code().filter(|_| output.exit_code == 0);
-    ExitCode::from(u8::try_from(code.unwrap_or(output.exit_code)).unwrap_or(1))
+    let code = code.unwrap_or(output.exit_code);
+    // Not held up by a GPU's driver at the end (spec 15.6).
+    kavach_runtime_native::end_past_the_driver(code);
+    ExitCode::from(u8::try_from(code).unwrap_or(1))
 }
 
 /// Stops `kavach test` when one test or example runs past sixty times the
