@@ -119,15 +119,17 @@ fn answer_stream(conn: Connection, stream: Int, handler: fn(Request) -> Response
 }
 
 /// The request on `stream`, held to `limits`: its frames counted as
-/// `http.get3` counts a response's (`h3.past`), its headers toward
+/// `http.get3` counts a response's (`h3.count`), its headers toward
 /// `max_header_bytes` and its body toward `max_body_bytes`; all of it
 /// within `header_timeout`, and the time `min_body_rate` gives its body.
 fn read_request(conn: Connection, stream: Int, limits: ServeLimits) -> Got uses Net {
     const most = FetchLimits(max_header_bytes: limits.max_header_bytes, max_body_bytes: limits.max_body_bytes)
     const started = time.monotonic_ms()
     let got = Bytes([])
+    let counted = Counted()
     while true {
-        if let field = h3.past(got, most) {
+        counted = h3.count(got, counted, most)
+        if let field = counted.past {
             return Got.Refused(status: if field == "max_body_bytes" { 413 } else { 431 })
         }
         const allowed = limits.header_timeout.ms + got.len() * 1_000 / limits.min_body_rate.max(1)
@@ -139,7 +141,7 @@ fn read_request(conn: Connection, stream: Int, limits: ServeLimits) -> Got uses 
             NetError.TimedOut(_) => return Got.Refused(status: 408),
             _ => return Got.Gone,
         }
-        got = got + (data ?? break)
+        got += data ?? break
     }
     const m = h3.read_message(got) catch e => return Got.Refused(status: 400)
     if message.malformed(m.headers) {

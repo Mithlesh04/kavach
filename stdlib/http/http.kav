@@ -188,9 +188,10 @@ pub fn text(status: Int, body: String) -> Response {
 
 /// A request with any `method`, `headers` and `body`, over HTTP/2 when
 /// the server offers it with TLS, else HTTP/1.1 (spec 14.11), the
-/// response held to `limits`.
-pub fn request(method: String, url: String, headers: [Header] = [], body: Bytes = Bytes([]), limits: FetchLimits = FetchLimits()) -> Response ! HttpError uses Net {
-    try client.call(method, url, headers, body, limits, "")
+/// response held to `limits`, a TLS server's certificate checked with
+/// `roots` (spec 14.10).
+pub fn request(method: String, url: String, headers: [Header] = [], body: Bytes = Bytes([]), limits: FetchLimits = FetchLimits(), roots: String = "") -> Response ! HttpError uses Net {
+    try client.call(method, url, headers, body, limits, roots)
 }
 
 /// `GET url`.
@@ -328,14 +329,15 @@ fn decoded<T>(r: Response) -> T ! HttpError {
     json.decode<T>(text, unknown: JsonUnknown.Ignore) catch e => fail HttpError.BadJson(error: e)
 }
 
-/// `GET url` over HTTP/3 (an `https://` URL).
-pub fn get3(url: String) -> Response ! HttpError uses Net {
+/// `GET url` over HTTP/3 (an `https://` URL), the server's certificate
+/// checked with `roots` (spec 14.10).
+pub fn get3(url: String, roots: String = "") -> Response ! HttpError uses Net {
     const target = try client.split_url(url)
     if not target.secure {
         fail HttpError.BadUrl(url: url)
     }
     const name = target.name
-    const conn = net.connect_quic(target.host, ["h3"]) catch e => {
+    const conn = net.connect_quic(target.host, ["h3"], roots: roots) catch e => {
         fail HttpError.Network(error: e)
     }
     const pseudo = [

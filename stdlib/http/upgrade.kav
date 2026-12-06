@@ -57,7 +57,7 @@ pub type WebSocket {
                 kind = frame.opcode
                 message = frame.data
             } else if frame.opcode == 0 {
-                message = message + frame.data
+                message += frame.data
             } else {
                 fail broken("a frame of an unknown kind")
             }
@@ -183,12 +183,23 @@ pub type WebSocket {
     }
 
     /// Reads until `held` has `n` bytes: `false` when the connection
-    /// closed first.
+    /// closed first. The pieces grow one buffer in place, put back in
+    /// `held` once, so a large frame takes time in proportion to its size.
     fn fill(self, n: Int) -> Bool ! NetError uses Net {
-        while self.held.get().len() < n {
-            const piece = (try self.conn.read()) ?? return false
-            self.held.update(h => h + piece)
+        let have = self.held.get()
+        while have.len() < n {
+            const got = self.conn.read() catch e => {
+                self.held.update(_ => have)
+                fail e
+            }
+            if let piece = got {
+                have += piece
+            } else {
+                self.held.update(_ => have)
+                return false
+            }
         }
+        self.held.update(_ => have)
         true
     }
 }

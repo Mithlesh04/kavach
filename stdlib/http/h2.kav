@@ -37,17 +37,27 @@ pub type Within = Answer(message: H2Message) | Past(field: String)
 /// -1): its headers past `most_head` bytes, its header blocks counted as
 /// they come and the headers in them as HTTP/1.1 writes them, or its
 /// body past `most_body` bytes. std.http's client limits (spec 14.11).
+/// The body is taken out of the link as each frame comes and kept in
+/// one buffer that grows in place, so a large one takes time in
+/// proportion to its size.
 pub fn request_within(conn: Connection, headers: [Header], body: Bytes, most_head: Int, most_body: Int) -> Within ! H2Error uses Net {
     try wire.client_hello(conn)
     let first = wire.start(conn, Bytes([]))
     first.most_head = most_head
     let l = try wire.send(first, 1, headers, body, [])
+    let got = Bytes([])
     while l.done.is_empty() {
         if l.past_head {
             return Within.Past(field: "max_header_bytes")
         }
         if let p = l.partial.get(1) {
-            if most_body >= 0 and p.body.len() > most_body {
+            if p.body.len() > 0 {
+                got += p.body
+                let drained = p
+                drained.body = Bytes([])
+                l.partial[1] = drained
+            }
+            if most_body >= 0 and got.len() > most_body {
                 return Within.Past(field: "max_body_bytes")
             }
         }
@@ -59,10 +69,12 @@ pub fn request_within(conn: Connection, headers: [Header], body: Bytes, most_hea
         }
         l = try wire.step(l) ?? fail H2Error.Protocol(reason: "the connection closed")
     }
-    if most_body >= 0 and l.done[0].body.len() > most_body {
+    const m = l.done[0]
+    got += m.body
+    if most_body >= 0 and got.len() > most_body {
         return Within.Past(field: "max_body_bytes")
     }
-    Within.Answer(message: l.done[0])
+    Within.Answer(message: H2Message(stream: m.stream, headers: m.headers, body: got))
 }
 
 /// Opens a request without waiting for the answer: `pull` then reads

@@ -32,22 +32,26 @@ pub fn request(conn: Connection, headers: [Header], body: Bytes) -> H3Message ! 
         const data = (conn.read_stream(stream) catch e => {
             fail H3Error.Network(error: e)
         }) ?? break
-        got = got + data
+        got += data
     }
     try read_message(got)
 }
 
 /// `request`, the response held to `limits` as it comes (spec 14.11):
-/// `http.get3`'s.
+/// `http.get3`'s. What comes is kept in one buffer that grows in place,
+/// and each frame is counted once, so a large response takes time in
+/// proportion to its size.
 pub fn request_within(conn: Connection, headers: [Header], body: Bytes, limits: FetchLimits) -> H3Message ! HttpError uses Net {
     const stream = start(conn, headers, body) catch e => fail http_error(e)
     let got = Bytes([])
+    let counted = Counted()
     while true {
         const data = (conn.read_stream(stream) catch e => {
             fail HttpError.Network(error: e)
         }) ?? break
-        got = got + data
-        if let field = past(got, limits) {
+        got += data
+        counted = count(got, counted, limits)
+        if let field = counted.past {
             fail HttpError.TooLarge(field: field, limit: if field == "max_body_bytes" { limits.max_body_bytes } else { limits.max_header_bytes })
         }
     }
@@ -76,43 +80,58 @@ fn http_error(e: H3Error) -> HttpError {
     }
 }
 
-/// The `FetchLimits` field the response so far in `data` passes, if any
-/// (spec 14.11). Each frame counts by the length it declares, as soon as
-/// that has come: a DATA frame, its type and length included, toward
-/// `max_body_bytes`, and any other toward `max_header_bytes`.
-pub fn past(data: Bytes, limits: FetchLimits) -> String?
-    example past(frame(0, Bytes([1, 2, 3])), FetchLimits(max_body_bytes: 5)) == none
-    example past(frame(0, Bytes([1, 2, 3])), FetchLimits(max_body_bytes: 4)) == "max_body_bytes"
-    example past(frame(0, Bytes([1, 2])) + frame(0, Bytes([3])), FetchLimits(max_body_bytes: 6)) == "max_body_bytes"
-    example past(frame(1, Bytes([0, 0, 1])), FetchLimits(max_header_bytes: 4)) == "max_header_bytes"
-    example past(number(0) + number(1_000_000), FetchLimits(max_body_bytes: 999_999)) == "max_body_bytes"
-    example past(Bytes([64]), FetchLimits(max_body_bytes: 0)) == none
+/// How far `count` has come through a stream's frames: where the next
+/// frame starts, the bytes counted toward each limit, and the
+/// `FetchLimits` field passed, if any.
+pub type Counted {
+    pub at: Int = 0
+    pub head: Int = 0
+    pub body: Int = 0
+    pub past: String? = none
+}
+
+/// `from`, with the frames in `data`, all of a stream so far, that came
+/// after it counted (spec 14.11): each by the length it declares, as soon
+/// as that has come, a DATA frame, its type and length included, toward
+/// `max_body_bytes`, and any other toward `max_header_bytes`. Only what
+/// came since `from` is looked at.
+pub fn count(data: Bytes, from: Counted, limits: FetchLimits) -> Counted
+    require from.at >= 0 and from.head >= 0 and from.body >= 0
+    example count(frame(0, Bytes([1, 2, 3])), Counted(), FetchLimits(max_body_bytes: 5)).past == none
+    example count(frame(0, Bytes([1, 2, 3])), Counted(), FetchLimits(max_body_bytes: 4)).past == "max_body_bytes"
+    example count(frame(0, Bytes([1, 2])) + frame(0, Bytes([3])), Counted(), FetchLimits(max_body_bytes: 6)).past == "max_body_bytes"
+    example count(frame(0, Bytes([1, 2])) + frame(0, Bytes([3])), Counted(at: 4, body: 4), FetchLimits(max_body_bytes: 6)).past == "max_body_bytes"
+    example count(frame(0, Bytes([1, 2])) + frame(0, Bytes([3])), Counted(at: 4), FetchLimits(max_body_bytes: 6)).past == none
+    example count(frame(1, Bytes([0, 0, 1])), Counted(), FetchLimits(max_header_bytes: 4)).past == "max_header_bytes"
+    example count(number(0) + number(1_000_000), Counted(), FetchLimits(max_body_bytes: 999_999)).past == "max_body_bytes"
+    example count(Bytes([64]), Counted(), FetchLimits(max_body_bytes: 0)) == Counted()
+    example count(number(0) + number(5) + Bytes([1, 2]), Counted(), FetchLimits()) == Counted(at: 7, body: 7)
 {
-    let head = 0
-    let body = 0
+    let c = from
     // A limit below 0 counts as 0. Counted up to each limit at most, and
     // compared before it is added: a declared length can be 2^62.
     const most_head = limits.max_header_bytes.max(0)
     const most_body = limits.max_body_bytes.max(0)
-    let i = 0
-    while i < data.len() {
-        const kind = read_number(data, i) catch e => break
+    while c.at < data.len() {
+        const kind = read_number(data, c.at) catch e => break
         const size = read_number(data, kind.next) catch e => break
-        const n = size.next - i
+        const n = size.next - c.at
         if kind.value == 0 {
-            if size.value > most_body - body - n {
-                return "max_body_bytes"
+            if size.value > most_body - c.body - n {
+                c.past = "max_body_bytes"
+                return c
             }
-            body += n + size.value
+            c.body += n + size.value
         } else {
-            if size.value > most_head - head - n {
-                return "max_header_bytes"
+            if size.value > most_head - c.head - n {
+                c.past = "max_header_bytes"
+                return c
             }
-            head += n + size.value
+            c.head += n + size.value
         }
-        i = size.next + size.value
+        c.at = size.next + size.value
     }
-    none
+    c
 }
 
 fn open(conn: Connection, two_way: Bool) -> Int ! H3Error uses Net {
@@ -158,7 +177,7 @@ pub fn read_message(data: Bytes) -> H3Message ! H3Error {
             }
             final = not (headers.get(":status") ?? "").starts_with("1")
         } else if kind.value == 0 {
-            body = body + payload
+            body += payload
         }
         i = end
     }
