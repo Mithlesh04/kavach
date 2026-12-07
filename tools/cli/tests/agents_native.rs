@@ -101,10 +101,13 @@ fn run(dir: &Path, native: bool) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr)
 }
 
-/// The audit log without its times, which differ from run to run.
+/// The audit log without its times, which differ from run to run, and
+/// without each record's `prev` hash, which covers its time (spec 8.6;
+/// the chain itself is tested in `audit.rs`).
 fn audit(dir: &Path) -> String {
     let log = std::fs::read_to_string(dir.join("audit/bot.log")).unwrap_or_default();
     log.lines()
+        .filter(|l| !l.starts_with("  prev: "))
         .map(|l| match l.starts_with(' ') {
             true => l.to_string(),
             false => l.split_once(' ').map_or(l, |(_, rest)| rest).to_string(),

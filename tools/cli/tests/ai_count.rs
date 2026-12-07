@@ -223,7 +223,11 @@ fn a_count_is_in_the_audit_log_and_no_limit_counts_it() {
         let entries: Vec<&str> = log.split("\n20").collect();
         assert_eq!(entries.len(), 3, "{log}");
         for entry in &entries[..2] {
-            let lines: Vec<&str> = entry.lines().collect();
+            // Each record's `prev` hash (spec 8.6) is tested in `audit.rs`.
+            let lines: Vec<&str> = entry
+                .lines()
+                .filter(|l| !l.starts_with("  prev: "))
+                .collect();
             assert!(
                 lines[0].ends_with("Sizer request#1 ai.count(\"Fine?\")"),
                 "{log}"

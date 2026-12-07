@@ -92,7 +92,8 @@ fn enforce_refuses_and_the_audit_log_says_why() {
     );
     let log = read(&dir.join("audit/bot.log"));
     std::fs::remove_dir_all(&dir).unwrap();
-    let lines: Vec<&str> = log.lines().collect();
+    // Each record's `prev` hash (spec 8.6) is tested in `audit.rs`.
+    let lines: Vec<&str> = log.lines().filter(|l| !l.starts_with("  prev: ")).collect();
     assert_eq!(lines.len(), 6, "{log}");
     assert!(
         lines[0].ends_with("Bot request#1 Payments.refund(order_id: 1, amount: 50)"),
