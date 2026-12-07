@@ -5,6 +5,8 @@
 | `kavach new my-app` | Create a project |
 | `kavach run` | Compile quickly and run (a project, or one file: 10.9) |
 | `kavach run --dry-run` | Run without executing capability calls |
+| `kavach run --native` | Compile to machine code first, as `build` does, then run |
+| `kavach check [file]` | Only check the program for errors and warnings, without running it (13.6); `--format json` gives one JSON line per message |
 | `kavach run --record <journal>` / `kavach run --replay <journal>` | Run, writing down what the program gets from outside (the clock, random numbers, environment variables, files read); or run again with the answers the journal holds (10.18) |
 | `kavach run --watch` | Run, and run again each time a `.kav` file, `kavach.toml`, an embedded file or a file the program read changes: the running program is stopped first (below) |
 | `kavach run --hot` | Run, and swap in each function changed in a `.kav` file while the program goes on, keeping its values (below) |
@@ -24,9 +26,14 @@
 | `kavach audit verify <log> [--key <public key>]` | Check an agent's audit log (8.6): each record carries the hash of the one before, and with `--key` (base64), each is signed by that key. Exit code 0 when it holds, 1 at the first record that breaks, with its number and line |
 | `kavach approvals` | List the requests a project's agents wait on: number, call, role, when asked, until when (8.3) |
 | `kavach approve <id> --as <name>` / `kavach deny <id> --as <name> [--reason <text>]` | Answer one; the program waiting sees it within a second, or the next start finds it (8.3) |
+| `kavach audit --panics` | *Not built yet:* list every place that can panic (11.10) |
 | `kavach proto` | Write the `.proto` file for a program's types, so other languages' gRPC tools can talk to it (14.14) |
 | `kavach svd <file.svd>` | Print a Kavach module of typed register blocks for the chip a CMSIS-SVD file describes (6.5) |
 | `kavach fix [files or folders]` | Apply safe fixes: compiler suggestions, what is gone from Kavach written the new way (12.7), deprecations (12.6), names in the wrong style renamed with every use (1.5), edition upgrades (10.8). To the `.kav` files given and every `.kav` file in the folders given; with none, to every `.kav` file in `src/` and `tests/` of the project, and of each member of its workspace (10.14). It prints a line for each fix, then how many each file got: `src/main.kav: 3 fixes` |
+| `kavach outline <file>` | A file's declarations without function bodies (13.3) |
+| `kavach query callers\|uses\|fails\|type\|find <name> [file]` | Ask the compiler where a name is used, what can touch a capability or fail with an error, a type's members, or declarations by name (13.2) |
+| `kavach context <name> [file] [--budget N]` | A declaration's code plus what it uses, within a token budget (13.4) |
+| `kavach mcp` | Serve `query`, `outline`, `context` and `check` to AI assistants over MCP, on stdin and stdout (13.8) |
 | `kavach api check` | Find breaking changes in `pub` signatures before a release (12.5) |
 | `kavach repl` / `kavach eval` | Try code interactively or evaluate one expression (10.9) |
 | `kavach --version` | Print the compiler's version and the commit it was built from: `kavach 0.2.0 (commit 8f8ae051)` |

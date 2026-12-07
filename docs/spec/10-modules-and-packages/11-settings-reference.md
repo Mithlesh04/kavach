@@ -2,6 +2,8 @@
 
 Every setting a program can have, in one place. A key or section that isn't listed here is an error in `kavach.toml`, so a misspelled setting (`taks = "threads"`) can't be ignored silently; the error names the keys the section has.
 
+Every command that reads `kavach.toml` (`run`, `build`, `test`, `check` and the others) checks it first, and its error ends with the file, line and column of the problem: `--> kavach.toml:7:1`.
+
 ### kavach.toml
 
 | Section | Key | Values | Default | Spec |
@@ -23,8 +25,8 @@ Every setting a program can have, in one place. A key or section that isn't list
 | `[limits]` | `file_lines` | a whole number | `500` | 12.1 |
 | `[limits]` | `fn_lines` | a whole number | `80` | 12.1 |
 | `[limits]` | `level` | `"error"`, `"warn"`, `"off"` | `"error"` | 12.1 |
-| `[limits]` | `include` | a list of file patterns | `["**/*.kav"]` | 12.1 |
-| `[limits]` | `exclude` | a list of file patterns | `[]` | 12.1 |
+| `[limits]` | `include` | a list of file patterns | `["**/*.kav"]` | 12.1; *not built yet*: accepted, not read |
+| `[limits]` | `exclude` | a list of file patterns | `[]` | 12.1; *not built yet*: accepted, not read |
 | `[limits.files]` | a file's path | a whole number: that file's own limit | none | 12.1 |
 | `[run]` | `cores` | a whole number, 1 or more | all the machine gives the program | 4.9: the most cores the program uses; `KAVACH_CORES` wins |
 | `[run]` | `threads` | a whole number, 1 or more | `256` | 4.9: the most `on threads` rounds running at once in the whole program |
@@ -32,7 +34,7 @@ Every setting a program can have, in one place. A key or section that isn't list
 | `[run]` | `watch_nan` | `true`, `false` | `false` | 5.9: a float operation of the program's code that gives `NaN` panics, naming it; `--watch-nan` turns it on for one run or build |
 | `[test]` | `cases` | a whole number | `200` | 11.9 |
 | `[test]` | `deep_cases` | a whole number | `10000` | 11.9 |
-| `[test]` | `time_budget` | a time per call: `"500ms"`, `"1s"`, `"2m"` | `"1s"` | 11.9 |
+| `[test]` | `time_budget` | a time per call, a whole number then `ms`, `s` or `m`: `"500ms"`, `"1s"`, `"2m"` | `"1s"` | 11.9; *not built yet:* only `kavach test` reports a wrong one today, not every command |
 | `[ai]` | `provider` | `"anthropic"` | `"anthropic"` | 8.4 |
 | `[agents]` | `folder` | a folder's path | `"agents"` | 8.5: each agent's state, journal and audit log go in `<folder>/<Name>/`; the rest of an agent's settings are in its code (`settings`) |
 | `[log]` | `level` | `"debug"`, `"info"`, `"warn"`, `"error"` | `"info"` | 14.12 |
@@ -50,7 +52,7 @@ Every setting a program can have, in one place. A key or section that isn't list
 | `[c]` | `defines` | a list of `NAME` or `NAME=value` | `[]` | 10.7: C's `-D` for each of the package's C files |
 | `[env]` | `file`, `vars` | the `.env` file to read; single variables that override it | `.env`, none | 10.13 |
 
-Paths are relative to the folder `kavach.toml` is in. `[build.release]`, `[workspace]` and `[architecture]` are accepted and described where they are used (10.4), but not read yet.
+Paths are relative to the folder `kavach.toml` is in. `[build.release]` and `[architecture]` are accepted and described where they are used (10.4), but not read yet.
 
 ### Environment variables
 

@@ -32,6 +32,8 @@ error: billing.kav has 612 lines (limit 500)
 
 ### Other files
 
+*Not built yet:* `include` and `exclude` are accepted but not read (10.11); today the limit covers the program's `.kav` files.
+
 Developers can apply the same limit to any text file in the project, such as docs or config:
 
 ```toml
@@ -76,7 +78,7 @@ company/
     └── refund-bot/       an AI agent
 ```
 
-- Settings in the root (`[limits]`, `[test]`, `[architecture]`) apply to every member. A member can tighten them, but loosening them needs a line in the root file.
+- Each member's settings (`[limits]`, `[test]`, `[architecture]`) are its own, read from its own `kavach.toml`, as 10.14 says. The root's apply only to the root, when it is a package too.
 - Each member keeps its own `kavach.toml` with `[package]` and `[dependencies]`.
 - Members depend on each other by path: `orders = { path = "../../libs/orders" }`.
 
@@ -110,9 +112,11 @@ error: libs/payments/refund.kav:3 uses libs/orders
   libs/payments may not depend on libs/orders (kavach.toml, [architecture])
 ```
 
+*Not built yet:* `[architecture]` is accepted but not read (10.11), so these rules are not checked.
+
 Always enforced, with no configuration:
 
-- **No dependency cycles** between modules or packages.
+- **No dependency cycles** between modules or packages. *Not built yet:* nothing checks this today.
 - **Capabilities stay visible:** a module can only use a capability its package lists. This is the rule from chapter 8, checked across the whole workspace.
 
 ## 12.5 Stable public APIs

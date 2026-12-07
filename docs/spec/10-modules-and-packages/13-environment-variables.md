@@ -20,8 +20,8 @@ PORT=8080
 GREETING="Hello, world"
 ```
 
-- **Lines** are `NAME=value`, and `export NAME=value` is accepted too. A name is letters, digits and `_`, not starting with a digit. `#` starts a comment line, and blank lines are skipped. A value in double quotes may hold `\n`, `\"` and `\\`; a value in single quotes is taken as written. Nothing is expanded: `$HOME` stays as written. Any other line is an error that names the file and line.
-- **Which file:** `--env-file <path>`, else `[env] file` in `kavach.toml`, else `.env` beside `kavach.toml`, when there is one. A dependency's `.env` is never read.
+- **Lines** are `NAME=value`, and `export NAME=value` is accepted too. A name is letters, digits and `_`, not starting with a digit. `#` starts a comment line, and blank lines are skipped. A value in double quotes may hold `\n`, `\"` and `\\`; a value in single quotes is taken as written. Nothing is expanded: `$HOME` stays as written. Spaces around the `=` and the value are trimmed. A `#` after a value is part of it, not a comment: `PORT=8080 # web` gives `"8080 # web"`. A name given twice keeps its last value. Any other line is an error that names the file and line.
+- **Which file:** `--env-file <path>`, else `[env] file` in `kavach.toml`, else `.env` beside `kavach.toml`, when there is one. A file `[env] file` or `--env-file` names that is missing is an error; a missing `.env` is not. A lone file outside a project (10.9) reads no `.env`. A dependency's `.env` is never read.
 - **Single variables** come from `--env NAME=value` (repeatable) and from `[env.vars]` in `kavach.toml`. They override the file.
 - **Values are text,** as environment variables are on every system. In a `.env` file and in `--env`, every value is text: `PORT=8080` gives `"8080"`. In `[env.vars]`, text, a number, `true` or `false`, and a date are accepted, each given as its text (`8080` gives `"8080"`, `1.5` gives `"1.5"`, `true` gives `"true"`). A list or a table is an error: write a list as text, such as `"a,b,c"`, and split it in the program. The program converts what it reads:
 

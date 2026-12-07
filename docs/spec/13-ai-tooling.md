@@ -72,6 +72,8 @@ Returns the full code of `orders.refund`, plus the outline (13.3) of everything 
 
 ## 13.5 Edit by name, not by text: `kavach edit`
 
+*Not built yet* (Phase 3, 13.11): `kavach edit` and `kavach rename`. Today they give "unknown command".
+
 The assistant writes only the new code. It never repeats unchanged lines to place an edit:
 
 ```
@@ -92,7 +94,7 @@ kavach check --format json
 {"file":"src/a.kav","line":3,"col":11,"severity":"error","code":"unknown-name","message":"`totl` is not defined; did you mean `total`?","fix":{"replace":"totl","with":"total","safe":false}}
 ```
 
-- One line per message, with no source excerpt unless asked for (`--context`).
+- One line per message, with no source excerpt. *Not built yet:* `--context`, which adds the excerpt.
 - `code` says what kind of mistake it is, so a tool can act on the kind without reading the wording. The codes are stable; the wording may change.
 
 | Code | The message says |

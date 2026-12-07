@@ -310,6 +310,8 @@ never reached:
   billing.kav:88  BankError.Frozen is declared but never returned
 ```
 
+*Not built yet:* the `never reached` part.
+
 A function whose `example` fails counts as `✗` there, even when its generated cases pass (`✗ half: an example failed`), and the run fails, as with any other failure.
 
 The goal is not a coverage percentage. The goal is that every **weakly tested** line is a conscious choice.
@@ -420,6 +422,8 @@ Kavach has no exceptions (decision [0007](../decisions/0007-errors-as-values.md)
   Apply one: kavach fix stats.kav:14 --option 1   (or the editor's quick fix)
 ```
 
+*Not built yet:* the `Apply one:` line, and `kavach fix file:line --option N`, which applies one suggestion.
+
 Fixes are **never applied automatically**. The developer picks one, because only they know what the input means.
 
 ### The rule behind the suggestions
@@ -444,7 +448,7 @@ Fixes are **never applied automatically**. The developer picks one, because only
 
 ### Finding crash points before running
 
-`kavach audit --panics` lists every place in the code that **can** panic: indexing, `.unwrap()`, division, explicit `panic`, and calls to functions with a `require`. For each one it shows whether generated tests or a contract shows it is safe:
+*Not built yet* (Phase 3, 11.11): `kavach audit --panics` lists every place in the code that **can** panic: indexing, `.unwrap()`, division, explicit `panic`, and calls to functions with a `require`. For each one it shows whether generated tests or a contract shows it is safe:
 
 ```
 stats.kav:14    total / items.len()     ✗ crashes for items = []

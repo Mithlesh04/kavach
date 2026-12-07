@@ -104,7 +104,7 @@ When the program ends early instead, by a stop (Ctrl+C), a panic or `cli.exit`, 
 
 A `spawn` on a line of its own starts a task nobody waits for, as `go f()` does in Go: `spawn serve(app)` is the same as `const _t = spawn serve(app)`. The task is still cancelled when the function that spawned it returns (9.2), and an error in it is still printed. A `Task` kept in a name that is never used gets a warning (1.4); a name starting with `_`, as above, says nobody waits for it on purpose and silences the warning.
 
-A panic (5.6) stops only the task it happens in. It is printed when it happens, `panic: <message>` and its place, and `.wait()` on that task fails with an error whose message is `panicked: <message> at <file>:<line>` ([decision 0065](../decisions/0065-a-panic-stops-only-its-task.md)). When that error ends `main`, the program's last line doesn't print it again: it says `error: the panic above ended the program`. A panic in the main task ends the program (5.8). A panic inside the function of a `Shared` value's `update` (6.2) leaves the value as it was, and other tasks can go on using it.
+A panic (5.6) stops only the task it happens in. It is printed when it happens, `panic: <message>` and its place, and `.wait()` on that task fails with an error whose message is `panicked: <message> at <file>:<line>` ([decision 0065](../decisions/0065-a-panic-stops-only-its-task.md)). When that error ends `main`, the program's last line doesn't print it again: it says `error: the panic above ended the program`. A panicked task nobody waits for prints its panic only once too: it isn't printed again as an error nobody read (above). A panic in the main task ends the program (5.8). A panic inside the function of a `Shared` value's `update` (6.2) leaves the value as it was, and other tasks can go on using it.
 
 ```kavach
 const task = spawn [1, 2][5]        // not a call: it all runs in the task
@@ -159,7 +159,7 @@ for order in receive {
 
 | Method | Does |
 |---|---|
-| `send.put(v)` | Adds `v`. When the channel already holds `capacity` values, it waits until one is taken. Putting into a closed channel panics, and so does putting into one whose receivers are all gone: nobody could ever take the value. A `put` waiting for room panics when the last receiver goes. |
+| `send.put(v)` | Adds `v`. When the channel already holds `capacity` values, it waits until one is taken. Putting into a closed channel panics (`` `put` into a closed channel ``), and so does putting into one whose receivers are all gone, as nobody could ever take the value (`` `put` into a channel whose receivers are all gone ``). A `put` waiting for room panics when the last receiver goes. |
 | `send.try_put(v) -> Bool` | Adds `v` if the channel has room and gives `true`; when it is full or closed, or its receivers are all gone, gives `false` at once and `v` is let go. It never waits, so one slow taker can't hold up a task that sends to many. |
 | `send.close()` | No more values will come. Values already in the channel can still be taken. Closing it again does nothing. |
 | `receive.take() -> Taken<T>` | The next value, in the order they were put, as `Taken.Item(value)`. It waits while the channel is empty, and gives `Taken.Closed` once the channel is closed and empty. |
@@ -173,7 +173,7 @@ match receive.take() {
 }
 ```
 
-`for v in receive` takes values until `take()` gives `Closed`. Waiting in `put` and `take` is waiting in the sense of 9.7: other tasks run meanwhile, and tasks waiting on one channel go on in the order they started waiting. If every task waits and none can go on (a receiver whose sender never closes, say), the program panics with a deadlock.
+`for v in receive` takes values until `take()` gives `Closed`. Waiting in `put` and `take` is waiting in the sense of 9.7: other tasks run meanwhile, and tasks waiting on one channel go on in the order they started waiting. If every task waits and none can go on (a receiver whose sender never closes, say), the program panics: `every task is waiting for another one (a deadlock)`.
 
 `capacity` must be at least 1. Copies of an end share the channel, like `Shared` (6.2).
 
@@ -221,7 +221,7 @@ A cancel always wins: no code can put it off. Nothing is left half-done all the 
 - An agent's event that is cut short stays unfinished in its journal and runs again after a restart (8.5).
 - A durable write (`fs.write_durable`, 14.3) is all there or not at all, as after a crash.
 
-**Cleanup that must run however a task ends** (cancelled, failed or done) is a value whose type implements `Drop` (6.1). There is no `defer` or `on_cancel` block: one way covers every exit. A panic runs them too, as it stops the task (5.6). A pool gives each borrower a guard, and the guard gives the slot back:
+**Cleanup that must run however a task ends** (cancelled, failed or done) is a value whose type implements `Drop` (6.1). There is no `defer` or `on_cancel` block: one way covers every exit. A panic runs them too, as it stops the task (5.6). The one exception is a cancelled `spawn process` task (9.8): its process ends at once, so no `drop` in it runs. A pool gives each borrower a guard, and the guard gives the slot back:
 
 ```kavach
 type Slot: Drop {
@@ -263,13 +263,13 @@ Only a program that calls `cancel()` or gives a time limit somewhere gets these 
 use std.time
 
 fn watch() {
-    const ticker = spawn {
+    const _ticker = spawn {
         for tick in time.every_ms(100) {
             print(`tick {tick}`)
         }
     }
     time.sleep_ms(350)
-}   // `ticker` is cancelled here: it stops at its next round
+}   // `_ticker` is cancelled here: it stops at its next round
 
 fn main() {
     watch()
@@ -295,7 +295,7 @@ const next = receive.take().timeout(200.ms) catch e => Taken.Closed
 - `d` is worked out first, then the call's arguments (9.1). Then the call runs, with `d` to finish.
 - If the call ends in time, `.timeout` gives what it gave: its value, or its error.
 - It is a wait, so the function given to `Shared.update` can't have one (6.2).
-- If `d` passes first, the call's work stops at its next stop point: a wait (it ends at the limit), the start of a function call, or the end of a loop's round. Everything inside the call returns at once, its `Drop` cleanup runs, and the tasks it spawned are cancelled. Then `.timeout` fails with `timed out after 5000 ms`. The caller goes on.
+- If `d` passes first, the call's work stops at its next stop point: a wait (it ends at the limit, except a file call on the pool of 9.7, which finishes first), the start of a function call, or the end of a loop's round. Everything inside the call returns at once, its `Drop` cleanup runs, and the tasks it spawned are cancelled. Then `.timeout` fails with `timed out after 5000 ms`. The caller goes on.
 - It gives `T ! Error`, as `.wait()` does: an error of the call comes out as an `Error` too, and so does a panic in it (5.6). The time limit's error is the one `.wait()` gives for a task that ran out of time, `timed out after 5000 ms`, as for the waits above.
 - The call works on copies of what it reads, as any task does (9.5). So a call that changes a place can't be given a time limit: one with an `inout` argument (3.9), or a changing method such as `push` called on a list, dict or set (2.2). The task would change only its own copy, so this is a compile error that says so. Give the value back instead: `const fixed = fix(xs).timeout(d)`.
 
@@ -374,7 +374,7 @@ fn main() ! Error {
 // slow done
 ```
 
-Turns fix the order of what tasks do that others can see, not when they compute. For a task spawned with `spawn thread` (9.8), an LLVM build (`kavach build`, decision 0018) lets a new task compute ahead, on another core, until its first such effect (printing, files, channels, spawning, waiting, ending), which then waits for its turn ([decision 0020](../decisions/0020-tasks-take-turns.md)). Values are copied into a task (9.5), so this changes no program's results, only how fast it runs.
+Turns fix the order of what tasks do that others can see, not when they compute. For a task spawned with `spawn thread` (9.8), an LLVM build (`kavach build`, decision 0018) lets a new task compute ahead, on another core, until its first such effect (printing, files, channels, a `Shared` value's `get`, `set` or `update`, spawning, waiting, a panic, ending), which then waits for its turn ([decision 0020](../decisions/0020-tasks-take-turns.md)). Values are copied into a task (9.5), so this changes no program's results, only how fast it runs.
 
 A task computes ahead only before its first effect. From then on it computes only while it holds its turn, like any task. So a stage of a pipeline doesn't go on to its next value on another core while the next stage works on the one it put: a `put` with room is no wait (9.4), so the stage keeps its turn, and what it computes and prints after the `put` comes before what the taker prints, until the stage waits (a maintainer chose this, 2026-12-06):
 
