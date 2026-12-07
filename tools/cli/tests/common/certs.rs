@@ -115,8 +115,10 @@ pub fn run_with_certificates(name: &str, program: &str, expected: &str) {
         let started = std::time::Instant::now();
         let out = cmd.arg(&file).arg(&dir).output().unwrap();
         // A handshake that blocked would wait for a 30-second deadline.
+        // A native run also compiles, which takes about 20 seconds on a
+        // slow two-core machine, so the limit sits between the two.
         let took = started.elapsed();
-        assert!(took.as_secs() < 15, "native: {native}: {took:?}");
+        assert!(took.as_secs() < 25, "native: {native}: {took:?}");
         let said = String::from_utf8_lossy(&out.stderr);
         assert_eq!(
             String::from_utf8_lossy(&out.stdout),
