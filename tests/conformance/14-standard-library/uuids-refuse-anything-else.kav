@@ -1,0 +1,21 @@
+// Rule: `uuid.parse` fails with `Invalid(text)` for anything but 36 characters of hexadecimal digits in groups of 8, 4, 4, 4 and 12 with a `-` between them: no braces, no missing dashes, no other letters, no spaces.
+// Spec: 14.36
+// Checks: misuse
+// expect output: Invalid(text: "0190163d8694739baea5966c26f8ad91")
+// expect output: Invalid(text: "{0190163d-8694-739b-aea5-966c26f8ad91}")
+// expect output: Invalid(text: "0190163d-8694-739b-aea5-966c26f8ad9g")
+// expect output: Invalid(text: "0190163d-8694-739b-aea50966c26f8ad91")
+// expect output: Invalid(text: " 0190163d-8694-739b-aea5-966c26f8ad91")
+// expect output: Invalid(text: "")
+
+use std.uuid
+
+fn main() {
+    for text in ["0190163d8694739baea5966c26f8ad91", "{0190163d-8694-739b-aea5-966c26f8ad91}", "0190163d-8694-739b-aea5-966c26f8ad9g", "0190163d-8694-739b-aea50966c26f8ad91", " 0190163d-8694-739b-aea5-966c26f8ad91", ""] {
+        const id = uuid.parse(text) catch e => {
+            print(`{e}`)
+            continue
+        }
+        print(`accepted {id}`)
+    }
+}

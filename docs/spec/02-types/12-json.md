@@ -81,7 +81,7 @@ const order: Json = {
 - A `Float` keeps its point: `2.0` is written `2.0`, not `2`, so it reads back as a `Float`.
 - Lists, sets and tuples are arrays. Records are objects, with the fields in declared order; an anonymous record's, in the order its type writes them (2.14). Dicts are objects, with their keys as text (below).
 - An optional is its value, or `null` for `none`. A union variant without fields is its name as text; one with fields is `{"Variant": {fields}}`. A variant that carries a value (2.6) is that value instead: its text, or its number (below).
-- `Bytes` is base64 text, and `std.time`'s `Date`, `Time` and `DateTime` are ISO 8601 text (both below). `std.net`'s `IpAddress` and `Cidr` are their text, such as `"10.0.0.0/8"` ([14.10](../14-standard-library/10-net.md#ip-addresses-and-networks)). `Json` is itself.
+- `Bytes` is base64 text, and `std.time`'s `Date`, `Time`, `DateTime` and `Period` are ISO 8601 text, and `std.uuid`'s `Uuid` its text (all below). `std.net`'s `IpAddress` and `Cidr` are their text, such as `"10.0.0.0/8"` ([14.10](../14-standard-library/10-net.md#ip-addresses-and-networks)). `Json` is itself.
 - `Shared(x)` is `x`. A `Weak` is its value while it lives, and `null` once it was freed.
 - A `secret` field (2.11) is written `"<secret>"`, as `print` shows it (1.11), so a secret never reaches JSON.
 - Values with no JSON meaning, such as functions, ranges (2.2), `Task`, `Channel`, files and sockets, are written as their printed form, `"<function>"`. This goes one way: `json.decode` of a type that holds one is a compile error.
@@ -133,6 +133,8 @@ print(b.data)                                        // Bytes(6869)
 ```
 
 **Dates and times** from `std.time` (14.4) are ISO 8601 text, as their `iso()` writes them: `"2024-01-02"`, `"03:04:05.120"`. A `DateTime` gets a `Z`, `"2024-01-02T03:04:05Z"`: JSON holds it in UTC, as `time.now()` and `time.utc` give it, so other programs read the right moment. Decoding reads the text as `time.parse_date` and `time.parse_time` do, so digits of a second past milliseconds are dropped (`03:04:05.123456` is 123 ms). A `DateTime` may end in `Z`, in an offset, which is turned to UTC (`2024-01-01T02:00:00+05:30` is `2023-12-31T20:30:00`), or in neither. Anything else, such as PostgreSQL's `infinity`, is a problem expecting ``a date such as `2024-01-02` ``, ``a time of day such as `03:04:05` `` or ``a date and time such as `2024-01-02T03:04:05Z` ``. In a schema, a `Date` is `{"type": "string", "format": "date"}`, a `DateTime` has `"format": "date-time"`, and a `Time` has a `"pattern"` (JSON Schema's `time` format needs an offset).
+
+**Periods and UUIDs** are text too, as `p.iso()` and `print` write them: a `Period` (14.4) is `"P1Y2M3DT4H5.5S"`, and a `Uuid` (14.36) is `"0190163d-8694-739b-aea5-966c26f8ad91"`. Decoding reads them as `time.parse_period` and `uuid.parse` do; other text is a problem expecting ``a period such as `P1Y2M3DT4H5.5S` `` or ``a UUID such as `0190163d-8694-739b-aea5-966c26f8ad91` ``. In a schema, a `Period` has `"format": "duration"` and a `Uuid` `"format": "uuid"`.
 
 ```kavach
 use std.json

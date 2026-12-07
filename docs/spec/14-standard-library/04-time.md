@@ -66,6 +66,7 @@ Reading the clock (`now_ms`, `monotonic_ms`, `today`, `now`) needs no capability
 | `Time` | A time of day, with no date and no zone: `hour` (0 to 23), `minute`, `second`, `ms` |
 | `DateTime` | A `date` and a `time`, with no zone: what a calendar and a wall clock show |
 | `Weekday` | `Monday` to `Sunday` |
+| `Period` | Months, days and a `Duration`: a length of calendar time, such as a month of a subscription (see "Periods") |
 
 A **moment** is a number of milliseconds since 1970-01-01 UTC, as `time.now_ms()` gives it. A `DateTime` is not a moment: it has no zone, so the two can't be mixed by accident. `time.utc(ms)` gives the `DateTime` a moment is in UTC, and `dt.utc_ms()` the moment back.
 
@@ -197,7 +198,7 @@ const none_of_it = time.parse_moment("2026-11-04T09:05:30") catch e => {
 - A leap second (`23:59:60`) fails: a `Time` has no such second, as in Java's `java.time`.
 - An offset may have seconds (`+05:21:10`): some zones' oldest offsets do, and `z.iso` writes them, so `parse_moment` reads back any moment `z.iso` wrote.
 
-In JSON, a `Date`, `Time` and `DateTime` are this text too, with a `DateTime` in UTC (spec [2.12](../02-types/12-json.md)).
+In JSON, a `Date`, `Time` and `DateTime` are this text too, with a `DateTime` in UTC (spec [2.12](../02-types/12-json.md)), and a `Period` is its own text (see "Periods").
 
 ## Patterns
 
@@ -283,3 +284,67 @@ test "a trial ends after 30 days" {
 Calling `time.freeze` again makes the clock jump, forward or back, as when a person changes the machine's clock. `monotonic_ms` doesn't jump: on a frozen clock it counts only what the test slept, as a real one counts only time that passed (decision 0062). `monotonic_ns` is then `monotonic_ms` times 1,000,000, and `sleep_ns` moves the clock on by whole milliseconds, rounded up.
 
 `time.freeze` is only for tests: anywhere but directly in a `test` block it is a compile error. Generated tests (11.5) need no call: their clock is already frozen, at 2026-01-01 00:00 UTC.
+
+## Periods
+
+A **`Period`** is a length of calendar time: whole months, whole days and a `Duration`, as PostgreSQL's `interval` and ISO 8601's durations (`P1Y2M3DT4H5.5S`) hold one. A month is 28 to 31 days long, and a day 23 to 25 hours where the clocks change, so the three are kept apart, and adding a period follows the calendar.
+
+| Field | Is |
+|---|---|
+| `months` | Whole months, a year being 12; `0` when left out |
+| `days` | Whole days; `0` when left out |
+| `duration` | The rest, a `Duration`; `0.ms` when left out |
+
+Each may be negative. Invariants (7.3) keep `months` within ±12,000,000 (a million years), `days` within ±365,000,000, and the duration within ±10^15 ms, as durations are kept.
+
+| Function, method or operator | Gives |
+|---|---|
+| `time.Period(months: 1, days: 2, duration: 3.hours)` | A period; any field may be left out |
+| `time.parse_period(text)` | The period of `P1Y2M3DT4H5.5S`; fails with `Invalid(text)` for anything else |
+| `p.iso()` | `P1Y2M3DT4H5.5S`, as below |
+| `d + p` | For a `Date` `d`: `p`'s months, then its days, as `add_months` and `add_days` move them. A `Date` has no time of day, so a period with a duration other than 0 breaks the `require` of `+` (7.4): add it to a `DateTime` |
+| `dt + p` | For a `DateTime` `dt`: the months, then the days, then the duration, on the wall clock |
+| `z.add(ms, p)` | The moment `p` after the moment `ms` in the zone `z`: the months and days on the zone's calendar, the time of day kept, and a skipped or repeated time resolved as `z.moment` resolves it; then the duration, as time that passes. A period of only a duration is `ms + p.duration.ms` |
+
+```kavach
+use std.time
+
+const p = try time.parse_period("P1Y2M3DT4H5.5S")
+print(p.months)                          // 14
+print(p.duration.ms)                     // 14405500
+print(p.iso())                           // P1Y2M3DT4H5.5S
+const due = time.Date(year: 2024, month: 1, day: 31)
+print((due + time.Period(months: 1, days: 1)).iso())     // 2024-03-01
+const late = try time.parse_datetime("2026-01-31T22:00")
+print((late + time.Period(months: 1, duration: 3.hours)).iso())   // 2026-03-01T01:00:00
+const berlin = try time.zone("Europe/Berlin")
+const noon = berlin.moment(try time.parse_datetime("2026-03-28T12:00"))
+print(berlin.iso(berlin.add(noon, time.Period(days: 1))))             // 2026-03-29T12:00:00+02:00
+print(berlin.iso(berlin.add(noon, time.Period(duration: 24.hours))))  // 2026-03-29T13:00:00+02:00
+```
+
+The clocks in Berlin jump an hour forward on the night of 29 March 2026: one day after noon is noon again, 23 hours later, while 24 hours later is 13:00.
+
+The rules of adding, as PostgreSQL and JavaScript's `Temporal` add:
+
+- **Months first, then days, then the duration.** A month too short for the day gives its last day, as `add_months` does, so January 31 and `P1M1D` is March 1 in 2024: February 29, and a day.
+- A negative period goes back in the same order.
+- Two periods are equal when their months, days and durations are: `P1Y` is `P12M`, but `P1D` is not `PT24H`, since a day is not always 24 hours.
+
+**As text**, a period is written as ISO 8601 writes a duration:
+
+- `P`, then the years, months and days, then `T` and the hours, minutes and seconds, each only when it is not 0: `P1Y2M3DT4H5.5S`. A period of nothing is `PT0S`.
+- Years are the whole twelves of the months, and the hours and minutes are taken from the duration; days are never turned into weeks or months, nor hours into days.
+- Seconds have the milliseconds as a fraction, without zeros at its end: `5.5S`, `0.25S`.
+- A negative part has its own sign, as PostgreSQL and Java write it: `P-1Y-2M`, `PT-0.5S`.
+
+`time.parse_period` reads that, and also:
+
+- weeks, `W`, of 7 days each, between the months and the days: `P2W` is `P14D`;
+- a `-` before the `P`, which turns the whole period around, as `Temporal` writes it: `-P1M1D` is `P-1M-1D`.
+
+The units come in the order above, each at most once, and there is at least one. A number has 1 to 12 digits. Only seconds have a fraction: a `.` and 1 to 9 digits, of which digits past milliseconds are dropped, as for times of day. `P`, `PT`, `P1D2M`, `P1.5D`, lower-case letters, a comma before a fraction, spaces, and a period past the invariants' limits fail with `Invalid(text)`.
+
+In JSON, a `Period` is this text too: decoding reads it as `time.parse_period` does, and other text is a problem expecting ``a period such as `P1Y2M3DT4H5.5S` `` (spec [2.12](../02-types/12-json.md)). Its schema is `{"type": "string", "format": "duration"}`.
+
+Chosen 2026-12-08, for a maintainer's review: a `Date` plus a period with a duration is a broken `require`, rather than a date that drops the hours or a `DateTime`; text with commas, a fraction of hours or minutes, or several `T`s is refused.

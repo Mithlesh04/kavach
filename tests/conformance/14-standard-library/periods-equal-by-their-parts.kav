@@ -1,0 +1,12 @@
+// Rule: Two periods are equal when their months, days and durations are: a year is twelve months, but a day is not 24 hours.
+// Spec: 14.4
+// expect output: true
+// expect output: false
+
+use std.time
+
+fn main() ! Error {
+    const year = try time.parse_period("P1Y")
+    print(year == time.Period(months: 12))
+    print(time.Period(days: 1) == time.Period(duration: 24.hours))
+}

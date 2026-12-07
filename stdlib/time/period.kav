@@ -1,0 +1,255 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.time.period (spec 14.4, "Periods"): `Period`, months, days and a
+// `Duration`, as ISO 8601 text both ways, and where adding one lands.
+// `std.time` gives `Period` and `parse_period` under its own name, and
+// adds periods to dates, times and moments in a zone. JSON's text is the
+// runtime's (`runtime/core/src/json/period.rs`), which reads and writes
+// the same text.
+
+use std.time
+use std.time.digits
+
+/// A length of calendar time: whole months, whole days and a `Duration`,
+/// as PostgreSQL's `interval` holds one. Months and days have no fixed
+/// length, so they are kept apart from the duration, and adding a period
+/// follows the calendar (spec 14.4).
+pub type Period {
+    pub months: Int = 0
+    pub days: Int = 0
+    pub duration: Duration = Duration(ms: 0)
+
+    invariant months >= -12_000_000 and months <= 12_000_000
+    invariant days >= -365_000_000 and days <= 365_000_000
+    invariant duration.ms >= -1_000_000_000_000_000 and duration.ms <= 1_000_000_000_000_000
+
+    /// `P1Y2M3DT4H5.5S`, as ISO 8601 writes a duration: each part only
+    /// when it is not 0, a negative one with its own sign, and `PT0S` for
+    /// a period of nothing.
+    pub fn iso(self) -> String
+        example Period(months: 14, days: 3, duration: Duration(ms: 14_405_500)).iso() == "P1Y2M3DT4H5.5S"
+        example Period().iso() == "PT0S"
+        example Period(days: 1).iso() == "P1D"
+        example Period(months: -14, duration: Duration(ms: -500)).iso() == "P-1Y-2MT-0.5S"
+        example Period(duration: Duration(ms: 90_061_250)).iso() == "PT25H1M1.25S"
+    {
+        const date = `{part(self.months / 12, "Y")}{part(self.months % 12, "M")}{part(self.days, "D")}`
+        const ms = self.duration.ms
+        if ms == 0 {
+            return if date == "" { "PT0S" } else { `P{date}` }
+        }
+        `P{date}T{part(ms / 3_600_000, "H")}{part(ms / 60_000 % 60, "M")}{seconds(ms % 60_000)}`
+    }
+}
+
+/// The period `text` writes as ISO 8601 does: `P1Y2M3DT4H5.5S`. Weeks
+/// (`P2W`) are 7 days each, a sign may come before each number, and a
+/// `-` before the `P` turns the whole period around (spec 14.4).
+pub fn parse_period(text: String) -> Period ! DateError
+    example parse_period("P1Y2M3DT4H5.5S") == Period(months: 14, days: 3, duration: Duration(ms: 14_405_500))
+    example parse_period("P2W1D") == Period(days: 15)
+    example parse_period("-P1M1D") == Period(months: -1, days: -1)
+    example parse_period("PT-0.5S") == Period(duration: Duration(ms: -500))
+    example parse_period("PT0.1239S") == Period(duration: Duration(ms: 123))
+    example parse_period("PT0S") == Period()
+    example parse_period("P") fails DateError.Invalid(text: "P")
+    example parse_period("PT") fails DateError.Invalid(text: "PT")
+    example parse_period("P1DT") fails DateError.Invalid(text: "P1DT")
+    example parse_period("P1D2M") fails DateError.Invalid(text: "P1D2M")
+    example parse_period("P1.5D") fails DateError.Invalid(text: "P1.5D")
+    example parse_period("p1d") fails DateError.Invalid(text: "p1d")
+    example parse_period("P1000001Y") fails DateError.Invalid(text: "P1000001Y")
+{
+    const bad = DateError.Invalid(text: text)
+    const west = text.starts_with("-")
+    const body = if west { text[1:] } else { text }
+    const halves = body.split("T")
+    if not body.starts_with("P") or halves.len() > 2 {
+        fail bad
+    }
+    const date = halves[0][1:]
+    const clock = if halves.len() == 2 { halves[1] } else { "" }
+    const months = total(date, "YMWD", [12, 1, 0, 0]) ?? fail bad
+    const days = total(date, "YMWD", [0, 0, 7, 1]) ?? fail bad
+    const ms = total(clock, "HMS", [3_600_000, 60_000, 1_000]) ?? fail bad
+    // At least one number, and one after a `T`.
+    if months.1 + ms.1 == 0 or (halves.len() == 2 and ms.1 == 0) {
+        fail bad
+    }
+    const sign = if west { -1 } else { 1 }
+    if months.0.abs() > 12_000_000 or days.0.abs() > 365_000_000 or ms.0.abs() > 1_000_000_000_000_000 {
+        fail bad
+    }
+    Period(months: sign * months.0, days: sign * days.0, duration: Duration(ms: sign * ms.0))
+}
+
+/// `date` moved by `months` and then by `days`, as `add_months` and
+/// `add_days` move it, when the result is a date `Date` holds.
+pub fn moved(date: Date, months: Int, days: Int) -> Date?
+    example moved(Date(year: 2024, month: 1, day: 31), 1, 1) == Date(year: 2024, month: 3, day: 1)
+    example moved(Date(year: 2024, month: 3, day: 1), -1, -1) == Date(year: 2024, month: 1, day: 31)
+    example moved(Date(year: 999_999, month: 12, day: 1), 12_000_000, 0) == none
+{
+    if months < -24_000_000 or months > 24_000_000 or days < -730_000_000 or days > 730_000_000 {
+        return none
+    }
+    const total_months = date.year * 12 + months
+    if total_months < -11_990_000 or total_months > 11_990_000 {
+        return none
+    }
+    const month = date.add_months(months)
+    const day = Date(year: 1970, month: 1, day: 1).days_until(month) + days
+    if day < -365_000_000 or day > 364_000_000 {
+        return none
+    }
+    month.add_days(days)
+}
+
+/// The moment, counted as if the wall clock were in UTC, that is `p`
+/// after `dt`: none past what `time.utc` takes.
+pub fn wall_ms(dt: DateTime, p: Period) -> Int?
+    example wall_ms(time.utc(0), Period(days: 1, duration: Duration(ms: 5))) == 86_400_005
+{
+    const day = moved(dt.date, p.months, p.days) ?? return none
+    const ms = DateTime(date: day, time: dt.time).utc_ms() + p.duration.ms
+    if ms < -31_000_000_000_000_000 or ms > 31_000_000_000_000_000 {
+        return none
+    }
+    ms
+}
+
+/// Where the months and days of `p` move the moment `ms` on the clocks of
+/// the zone `z`, the time of day kept: none when that is past what the
+/// zone can resolve.
+pub fn landing(z: Zone, ms: Int, p: Period) -> DateTime?
+    example landing(Zone(name: "UTC"), 0, Period(months: 1)) == time.utc(2_678_400_000)
+{
+    if ms < -30_000_000_000_000_000 or ms > 30_000_000_000_000_000 {
+        return none
+    }
+    const wall = z.at(ms)
+    const day = moved(wall.date, p.months, p.days) ?? return none
+    if day.year < -100_000 or day.year > 100_000 {
+        return none
+    }
+    DateTime(date: day, time: wall.time)
+}
+
+/// `n` and its unit, or nothing when `n` is 0.
+fn part(n: Int, unit: String) -> String
+    example part(3, "D") == "3D"
+    example part(-2, "M") == "-2M"
+    example part(0, "Y") == ""
+{
+    if n == 0 { "" } else { `{n}{unit}` }
+}
+
+/// Seconds and their milliseconds as a fraction, without zeros at its
+/// end; nothing for 0.
+fn seconds(ms: Int) -> String
+    require ms > -60_000 and ms < 60_000
+    example seconds(5_500) == "5.5S"
+    example seconds(-500) == "-0.5S"
+    example seconds(1_250) == "1.25S"
+    example seconds(30_000) == "30S"
+    example seconds(0) == ""
+{
+    if ms == 0 {
+        return ""
+    }
+    const sign = if ms < 0 { "-" } else { "" }
+    const fraction = ms.abs() % 1_000
+    if fraction == 0 {
+        return `{sign}{ms.abs() / 1_000}S`
+    }
+    let shown = digits.padded(fraction, 3)
+    while shown.ends_with("0") {
+        shown = shown.remove_suffix("0")
+    }
+    `{sign}{ms.abs() / 1_000}.{shown}S`
+}
+
+/// One half of a period's text, before or after its `T`: the sum of each
+/// number times its unit's size in `sizes`, and how many numbers there
+/// were. The units come in the order of `units`, each at most once; only
+/// seconds (`S`) have a fraction. `none` for anything else.
+fn total(text: String, units: String, sizes: [Int]) -> (Int, Int)?
+    require sizes.len() == units.len()
+    require sizes.all(s => s >= 0 and s <= 3_600_000) and sizes.sum(s => s) <= 3_661_000
+    example total("1Y2M", "YMWD", [12, 1, 0, 0]) == (14, 2)
+    example total("4H5.5S", "HMS", [3_600_000, 60_000, 1_000]) == (14_405_500, 2)
+    example total("", "HMS", [3_600_000, 60_000, 1_000]) == (0, 0)
+    example total("2M1Y", "YMWD", [12, 1, 0, 0]) == none
+    example total("1Y1Y", "YMWD", [12, 1, 0, 0]) == none
+    example total("1", "YMWD", [12, 1, 0, 0]) == none
+{
+    let sum = 0
+    let count = 0
+    let next = 0
+    let number = ""
+    for c in text.chars() {
+        if c == '-' or c == '.' or (c >= '0' and c <= '9') {
+            number = `{number}{c}`
+            continue
+        }
+        const at = next + (units[next:].index_of(`{c}`) ?? return none)
+        const value = amount(number, c == 'S') ?? return none
+        sum += value.0 * sizes[at] + value.1
+        next = at + 1
+        count += 1
+        number = ""
+    }
+    if number != "" {
+        return none
+    }
+    (sum, count)
+}
+
+/// A number of a period's text, with its sign: the whole number, and the
+/// milliseconds of its fraction, which only seconds may have. The whole
+/// number has 1 to 12 digits, the fraction 1 to 9, of which the first 3
+/// count.
+fn amount(text: String, of_seconds: Bool) -> (Int, Int)?
+    example amount("5", false) == (5, 0)
+    example amount("-5.25", true) == (-5, -250)
+    example amount("5.5", false) == none
+    example amount("--5", true) == none
+    example amount("", true) == none
+    example amount("1234567890123", false) == none
+{
+    const west = text.starts_with("-")
+    const parts = (if west { text[1:] } else { text }).split(".")
+    if parts.len() > 2 or (parts.len() == 2 and not of_seconds) {
+        return none
+    }
+    if not all_digits(parts[0], 12) {
+        return none
+    }
+    const whole = Int(parts[0]) catch _ => return none
+    let ms = 0
+    if parts.len() == 2 {
+        if not all_digits(parts[1], 9) {
+            return none
+        }
+        ms = Int(`{parts[1]}00`[:3]) catch _ => return none
+    }
+    if west {
+        return (-whole, -ms)
+    }
+    (whole, ms)
+}
+
+/// Whether `text` is 1 to `most` digits, with no sign or spaces.
+fn all_digits(text: String, most: Int) -> Bool
+    example all_digits("042", 3)
+    example not all_digits("+42", 3)
+    example not all_digits("", 3)
+    example not all_digits("1234", 3)
+{
+    if text.len() < 1 or text.len() > most {
+        return false
+    }
+    text.chars().all(c => c >= '0' and c <= '9')
+}

@@ -1,0 +1,41 @@
+// Rule: A `Period` is its ISO 8601 text in JSON: decoding reads it as `time.parse_period` does, other text is a problem, and its schema is a string of format `duration`.
+// Spec: 14.4
+// expect output: {"every":"P1M","grace":"P1DT12H","zero":"PT0S"}
+// expect output: true
+// expect output: P-1Y-2MT-0.5S
+// expect output: [every] a period such as `P1Y2M3DT4H5.5S`
+// expect output: [grace] a period such as `P1Y2M3DT4H5.5S`
+// expect output: "string" "duration"
+
+use std.json
+use std.time.{Period}
+
+type Plan {
+    every: Period
+    grace: Period
+    zero: Period
+}
+
+fn main() {
+    const plan = Plan(every: Period(months: 1), grace: Period(days: 1, duration: 12.hours), zero: Period())
+    const text = json.stringify(plan)
+    print(text)
+    const back = json.decode<Plan>(text) catch _ => Plan(every: Period(), grace: Period(), zero: Period())
+    print(back == plan)
+    const read = json.decode<Period>(`"-P1Y2MT0.5S"`) catch _ => Period()
+    print(read.iso())
+    const bad = `\{"every": "1 month", "grace": 5, "zero": "PT0S"}`
+    const _ = json.decode<Plan>(bad) catch e => {
+        match e {
+            JsonError.Invalid(problems) => {
+                for p in problems {
+                    print(`[{p.path}] {p.expected}`)
+                }
+            }
+            _ => {}
+        }
+        plan
+    }
+    const schema = json.schema<Period>()
+    print(`{schema["type"]} {schema["format"]}`)
+}

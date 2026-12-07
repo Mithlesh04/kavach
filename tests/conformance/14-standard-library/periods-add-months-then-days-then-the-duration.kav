@@ -1,0 +1,21 @@
+// Rule: Adding a period to a `Date` or a `DateTime` moves it by the months, then the days, then the duration, a month too short giving its last day; a negative period goes back the same way.
+// Spec: 14.4
+// expect output: 2024-03-01 2024-03-01 2024-02-29
+// expect output: 2026-03-01T01:00:00 2026-01-28T21:00:00
+// expect output: 2025-12-31
+
+use std.time
+
+fn main() ! Error {
+    const jan30 = time.Date(year: 2024, month: 1, day: 30)
+    const one_and_one = time.Period(months: 1, days: 1)
+    let d = jan30
+    d += time.Period(days: 1)
+    d += time.Period(months: 1)
+    print(`{(jan30 + one_and_one).iso()} {jan30.add(one_and_one).iso()} {d.iso()}`)
+    const late = try time.parse_datetime("2026-01-31T22:00")
+    const ahead = late + time.Period(months: 1, duration: 3.hours)
+    const back = (late + time.Period(months: 1)) + time.Period(months: -1, duration: Duration(ms: -3_600_000))
+    print(`{ahead.iso()} {back.iso()}`)
+    print((time.Date(year: 2026, month: 3, day: 31) + time.Period(months: -3)).iso())
+}

@@ -1,0 +1,14 @@
+// Rule: `uuid.v4()` gives a random UUID of version 4 and RFC 9562's variant, its text's 13th digit `4` and 17th one of `8`, `9`, `a` and `b`; two are not the same.
+// Spec: 14.36
+// expect output: 4 4 true
+// expect output: true
+
+use std.uuid
+
+fn main() {
+    const a = uuid.v4()
+    const b = uuid.v4()
+    const text = a.display()
+    print(`{a.version()} {text[14]} {"89ab".contains(text[19])}`)
+    print(a != b)
+}

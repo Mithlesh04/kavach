@@ -8,7 +8,7 @@ The tests are listed in five files, by area:
 |---|---|---|
 | The core modules | 14.1 to 14.9 | Below |
 | Networking | 14.10, 14.11, 14.14 | [network.md](network.md) |
-| Services and tools | 14.12, 14.13, 14.15, 14.16, 14.19 to 14.21, 14.23, 14.32 | [services-and-tools.md](services-and-tools.md) |
+| Services and tools | 14.12, 14.13, 14.15, 14.16, 14.19 to 14.21, 14.23, 14.32, 14.36 | [services-and-tools.md](services-and-tools.md) |
 | The machine and media | 14.17, 14.18, 14.22, 14.24 to 14.31, 14.33 | [machine-and-media.md](machine-and-media.md) |
 | Tables | 14.34 | [tables.md](tables.md) |
 
@@ -250,6 +250,13 @@ The tests are listed in five files, by area:
 | 14.4 | [utc-moments-round-trip.kav](utc-moments-round-trip.kav) | `time.utc(ms)` gives the `DateTime` a moment is in UTC, with its milliseconds, and `dt.utc_ms()` gives the moment back, before 1970 too. | runs |
 | 14.4, 8.1 | [waiting-needs-the-clock-capability.kav](waiting-needs-the-clock-capability.kav) | Waiting (`sleep`, `every`, `after`) needs the `Clock` capability, where reading the clock doesn't. | compile error |
 | 14.4 | [zone-offset-is-only-for-named-zones.kav](zone-offset-is-only-for-named-zones.kav) | `time.zone_offset(name, ms)` gives a named zone's offset in seconds, and `none` for any other name, a fixed offset too. | runs |
+| 14.4 | [periods-read-and-write-iso-text.kav](periods-read-and-write-iso-text.kav) | `time.parse_period` reads ISO 8601 text, weeks and signs too, and `iso()` writes it back in its one form, `PT0S` for nothing. | runs |
+| 14.4 | [periods-refuse-anything-else.kav](periods-refuse-anything-else.kav) | `time.parse_period` fails with `Invalid(text)` for anything but a period as ISO 8601 writes it, or one past its limits. | runs |
+| 14.4 | [periods-equal-by-their-parts.kav](periods-equal-by-their-parts.kav) | Two periods are equal when their months, days and durations are: a year is twelve months, a day is not 24 hours. | runs |
+| 14.4 | [periods-add-months-then-days-then-the-duration.kav](periods-add-months-then-days-then-the-duration.kav) | Adding a period to a `Date` or a `DateTime` moves it by the months, then the days, then the duration. | runs |
+| 14.4 | [periods-with-a-duration-do-not-add-to-dates.kav](periods-with-a-duration-do-not-add-to-dates.kav) | Adding a period with a duration to a `Date` breaks the `require` of `+`. | panic |
+| 14.4 | [periods-in-a-zone-follow-its-calendar.kav](periods-in-a-zone-follow-its-calendar.kav) | `z.add(ms, p)` moves the months and days on the zone's calendar and the duration as time that passes. | runs |
+| 14.4 | [periods-are-iso-text-in-json.kav](periods-are-iso-text-in-json.kav) | A `Period` is its ISO 8601 text in JSON; other text is a problem; its schema has format `duration`. | runs |
 | 14.5 | [math-functions.kav](math-functions.kav) | std.math has sqrt, pow, floor, ceil, round, pi and e. | runs |
 | 14.5 | [math-angles-exp-and-ln.kav](math-angles-exp-and-ln.kav) | `std.math` has `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp` and `ln`, for `Float` and `Float32`. | runs |
 | 14.5 | [math-roots-logs-and-gamma.kav](math-roots-logs-and-gamma.kav) | `std.math` has `log10`, `cbrt`, `hypot`, `remainder`, `erfc` and `lgamma`; `remainder` rounds to even at a tie. | runs |

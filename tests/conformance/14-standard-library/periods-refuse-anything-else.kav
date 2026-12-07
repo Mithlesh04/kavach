@@ -1,0 +1,26 @@
+// Rule: `time.parse_period` fails with `Invalid(text)` for anything but a period as ISO 8601 writes it: no number, units out of order or twice, a fraction anywhere but the seconds, lower case, a comma, or a period past its limits.
+// Spec: 14.4
+// Checks: misuse
+// expect output: Invalid(text: "P")
+// expect output: Invalid(text: "PT")
+// expect output: Invalid(text: "P1DT")
+// expect output: Invalid(text: "P1D2M")
+// expect output: Invalid(text: "P1Y1Y")
+// expect output: Invalid(text: "P1.5D")
+// expect output: Invalid(text: "PT1.5M")
+// expect output: Invalid(text: "p1d")
+// expect output: Invalid(text: "PT1,5S")
+// expect output: Invalid(text: "P1000001Y")
+// expect output: Invalid(text: "1 day")
+
+use std.time
+
+fn main() {
+    for text in ["P", "PT", "P1DT", "P1D2M", "P1Y1Y", "P1.5D", "PT1.5M", "p1d", "PT1,5S", "P1000001Y", "1 day"] {
+        const p = time.parse_period(text) catch e => {
+            print(`{e}`)
+            continue
+        }
+        print(`accepted {p.iso()}`)
+    }
+}

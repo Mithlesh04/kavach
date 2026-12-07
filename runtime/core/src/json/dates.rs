@@ -3,13 +3,14 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! The records JSON holds as text (spec 2.12): `std.time`'s `Date`,
-//! `Time` and `DateTime` as ISO 8601, as their `iso()` methods write it,
-//! and `std.net`'s `IpAddress` and `Cidr` as their text (14.10,
-//! `addresses.rs`), the same in the interpreter, native code and a
-//! type's schema. A `DateTime` in JSON is in UTC: it is written with `Z`,
+//! `Time`, `DateTime` and `Period` as ISO 8601, as their `iso()` methods
+//! write it (a `Period` in `period.rs`), `std.net`'s `IpAddress` and
+//! `Cidr` as their text (14.10, `addresses.rs`), and `std.uuid`'s `Uuid`
+//! as its text (14.36, `uuid.rs`), the same in the interpreter, native
+//! code and a type's schema. A `DateTime` in JSON is in UTC: it is written with `Z`,
 //! and read with `Z`, an offset (turned to UTC) or none.
 
-use super::addresses;
+use super::{addresses, period, uuid};
 
 /// Which of them a record is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -19,6 +20,11 @@ pub enum Kind {
     DateTime,
     Ip,
     Cidr,
+    Period,
+    Uuid,
+    /// A `Period`'s `Duration`, only as its part: JSON holds a `Duration`
+    /// of its own as a record, so `Kind::of` never gives it.
+    Duration,
 }
 
 impl Kind {
@@ -42,6 +48,13 @@ impl Kind {
                 ("w3", None),
             ],
             Kind::Cidr => &[("address", Some(Kind::Ip)), ("prefix", None)],
+            Kind::Period => &[
+                ("months", None),
+                ("days", None),
+                ("duration", Some(Kind::Duration)),
+            ],
+            Kind::Uuid => &[("high", None), ("low", None)],
+            Kind::Duration => &[("ms", None)],
         }
     }
 
@@ -53,7 +66,7 @@ impl Kind {
     }
 
     /// The kind of a record named `name` with `fields`, in order: the
-    /// fields of `std.time`'s or `std.net`'s type of that name.
+    /// fields of the `std.time`, `std.net` or `std.uuid` type of that name.
     pub fn of<'s>(name: &str, fields: impl IntoIterator<Item = &'s str>) -> Option<Kind> {
         let kind = match name {
             "Date" => Kind::Date,
@@ -61,6 +74,8 @@ impl Kind {
             "DateTime" => Kind::DateTime,
             "IpAddress" => Kind::Ip,
             "Cidr" => Kind::Cidr,
+            "Period" => Kind::Period,
+            "Uuid" => Kind::Uuid,
             _ => return None,
         };
         let want = kind.fields().iter().map(|(n, _)| *n);
@@ -75,6 +90,9 @@ impl Kind {
             Kind::DateTime => "a date and time such as `2024-01-02T03:04:05Z`",
             Kind::Ip => "an IP address such as `192.0.2.7` or `2001:db8::7`",
             Kind::Cidr => "a network such as `10.0.0.0/8` or `2001:db8::/32`",
+            Kind::Period => "a period such as `P1Y2M3DT4H5.5S`",
+            Kind::Uuid => "a UUID such as `0190163d-8694-739b-aea5-966c26f8ad91`",
+            Kind::Duration => "a whole number of milliseconds",
         }
     }
 
@@ -89,6 +107,9 @@ impl Kind {
             Kind::DateTime => ("format", "date-time"),
             Kind::Ip => ("pattern", r"^[0-9A-Fa-f:.]+$"),
             Kind::Cidr => ("pattern", r"^[0-9A-Fa-f:.]+(/[0-9]{1,3})?$"),
+            Kind::Period => ("format", "duration"),
+            Kind::Uuid => ("format", "uuid"),
+            Kind::Duration => ("pattern", r"^-?[0-9]+$"),
         }
     }
 }
@@ -113,11 +134,15 @@ fn time_text(out: &mut String, n: &[i64]) {
 }
 
 /// The text for `n`, the kind's numbers in order: year, month and day,
-/// then hour, minute, second and milliseconds.
+/// then hour, minute, second and milliseconds; a period's months, days
+/// and milliseconds; a UUID's high and low 64 bits.
 pub fn write(kind: Kind, n: &[i64]) -> String {
     match kind {
         Kind::Ip => return addresses::write_ip(n),
         Kind::Cidr => return addresses::write_cidr(n),
+        Kind::Period => return period::write(n),
+        Kind::Uuid => return uuid::write(n),
+        Kind::Duration => return n[0].to_string(),
         _ => {}
     }
     let mut out = String::new();
@@ -129,7 +154,7 @@ pub fn write(kind: Kind, n: &[i64]) -> String {
         padded(&mut out, n[2], 2);
     }
     match kind {
-        Kind::Date | Kind::Ip | Kind::Cidr => {}
+        Kind::Date | Kind::Ip | Kind::Cidr | Kind::Period | Kind::Uuid | Kind::Duration => {}
         Kind::Time => time_text(&mut out, n),
         Kind::DateTime => {
             out.push('T');
@@ -259,6 +284,9 @@ pub fn read(kind: Kind, text: &str) -> Option<Vec<i64>> {
         Kind::Date => date(text).map(|d| d.to_vec()),
         Kind::Ip => addresses::read_ip(text),
         Kind::Cidr => addresses::read_cidr(text),
+        Kind::Period => period::read(text).map(|p| p.to_vec()),
+        Kind::Uuid => uuid::read(text).map(|u| u.to_vec()),
+        Kind::Duration => text.parse().ok().map(|ms| vec![ms]),
         Kind::Time => time(text).map(|t| t.to_vec()),
         Kind::DateTime => {
             let (day, clock) = text.split_once('T')?;
@@ -345,5 +373,11 @@ mod tests {
         let cidr = Kind::of("Cidr", ["address", "prefix"]);
         assert_eq!(cidr.map(Kind::width), Some(6));
         assert_eq!(Kind::DateTime.width(), 7);
+        let period = Kind::of("Period", ["months", "days", "duration"]);
+        assert_eq!(period.map(Kind::width), Some(3));
+        assert_eq!(Kind::of("Uuid", ["high", "low"]), Some(Kind::Uuid));
+        assert_eq!(Kind::of("Uuid", ["low", "high"]), None);
+        // A `Duration` of its own stays a record in JSON.
+        assert_eq!(Kind::of("Duration", ["ms"]), None);
     }
 }

@@ -1,0 +1,39 @@
+// Rule: A `Uuid` is its text in JSON: decoding reads it as `uuid.parse` does, upper case too, other text is a problem, and its schema is a string of format `uuid`.
+// Spec: 14.36
+// expect output: {"id":"0190163d-8694-739b-aea5-966c26f8ad91","parent":null}
+// expect output: true
+// expect output: 0190163d-8694-739b-aea5-966c26f8ad91
+// expect output: [id] a UUID such as `0190163d-8694-739b-aea5-966c26f8ad91`
+// expect output: "string" "uuid"
+
+use std.json
+use std.uuid
+
+type Order {
+    id: uuid.Uuid
+    parent: uuid.Uuid?
+}
+
+fn main() ! Error {
+    const id = try uuid.parse("0190163d-8694-739b-aea5-966c26f8ad91")
+    const order = Order(id: id, parent: none)
+    const text = json.stringify(order)
+    print(text)
+    const back = json.decode<Order>(text) catch _ => Order(id: uuid.Uuid(high: 0, low: 0), parent: none)
+    print(back == order)
+    const upper = json.decode<uuid.Uuid>(`"0190163D-8694-739B-AEA5-966C26F8AD91"`) catch _ => uuid.Uuid(high: 0, low: 0)
+    print(upper)
+    const _ = json.decode<Order>(`\{"id": "0190163d8694739baea5966c26f8ad91", "parent": null}`) catch e => {
+        match e {
+            JsonError.Invalid(problems) => {
+                for p in problems {
+                    print(`[{p.path}] {p.expected}`)
+                }
+            }
+            _ => {}
+        }
+        order
+    }
+    const schema = json.schema<Uuid>()
+    print(`{schema["type"]} {schema["format"]}`)
+}

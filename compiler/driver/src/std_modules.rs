@@ -62,8 +62,10 @@ fn names() -> &'static Vec<HashSet<String>> {
                     // a program reading a CSV names `CsvError` or `table`.
                     // `std.reflect`'s `Kind` has one per type (`Int`, `Json`):
                     // they go with `Kind` or `reflect` (spec 14.32).
+                    // `std.uuid`'s `Invalid` goes with `uuid` or `UuidError`.
                     if *module == "std.ai"
                         || *module == "std.reflect"
+                        || *module == "std.uuid"
                         || module.starts_with("std.table")
                     {
                         continue;
@@ -327,6 +329,7 @@ mod tests {
                     "std.time",
                     "std.time.patterns",
                     "std.time.format",
+                    "std.time.period",
                     "std.net",
                     "std.http",
                     "std.cli",
@@ -384,6 +387,7 @@ fn f(e: Event) {}",
                     "std.time",
                     "std.time.patterns",
                     "std.time.format",
+                    "std.time.period",
                 ],
             ),
             // `std.table`'s variants are common words (`Value`, `File`).
@@ -397,6 +401,7 @@ fn f(e: Event) {}",
                     "std.time",
                     "std.time.patterns",
                     "std.time.format",
+                    "std.time.period",
                     "std.ai",
                     "std.ai.anthropic",
                 ],
@@ -410,6 +415,7 @@ fn f(e: Event) {}",
                     "std.time",
                     "std.time.patterns",
                     "std.time.format",
+                    "std.time.period",
                     "std.ai",
                     "std.ai.anthropic",
                 ],

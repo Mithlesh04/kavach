@@ -1,0 +1,17 @@
+// Rule: `z.add(ms, p)` moves a moment by the period's months and days on the zone's calendar, keeping the time of day, and then by its duration as time that passes, so a day is 23 hours when the clocks jump forward.
+// Spec: 14.4
+// expect output: 2026-03-29T12:00:00+02:00
+// expect output: 2026-03-29T13:00:00+02:00
+// expect output: 2026-04-28T12:00:00+02:00
+// expect output: true
+
+use std.time
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    const noon = berlin.moment(try time.parse_datetime("2026-03-28T12:00"))
+    print(berlin.iso(berlin.add(noon, time.Period(days: 1))))
+    print(berlin.iso(berlin.add(noon, time.Period(duration: 24.hours))))
+    print(berlin.iso(berlin.add(noon, time.Period(months: 1))))
+    print(berlin.add(noon, time.Period(duration: 5.minutes)) == noon + 300_000)
+}

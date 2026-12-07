@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `std.time`'s `Date`, `Time` and `DateTime` read by `json.decode` from
-//! their ISO 8601 text (spec 2.12), and `std.net`'s `IpAddress` and
-//! `Cidr` from theirs (14.10), as native code reads them.
+//! `std.time`'s `Date`, `Time`, `DateTime` and `Period` read by
+//! `json.decode` from their ISO 8601 text (spec 2.12), and `std.net`'s
+//! `IpAddress` and `Cidr` (14.10) and `std.uuid`'s `Uuid` (14.36) from
+//! theirs, as native code reads them.
 
 use crate::interp::Interp;
 use crate::value::{Field, Flow, Value};
@@ -14,8 +15,8 @@ use kavach_runtime_core::json::dates::{self, Kind};
 use std::rc::Rc;
 
 impl<'a> Interp<'a> {
-    /// A `std.time` `Date`, `Time` or `DateTime` (record `def`) from its
-    /// ISO 8601 text (spec 2.12).
+    /// A record JSON holds as text (record `def`), from that text (spec
+    /// 2.12).
     pub(crate) fn decode_date(
         &mut self,
         t: &Tree,

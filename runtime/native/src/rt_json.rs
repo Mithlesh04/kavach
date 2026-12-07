@@ -61,9 +61,10 @@ pub(crate) fn is_table(name: &str, fields: &[FieldShape]) -> bool {
     name == "Table" && names == ["kept", "plan"]
 }
 
-/// `std.time`'s `Date`, `Time` or `DateTime`, which JSON holds as ISO 8601
-/// text (spec 2.12), or `std.net`'s `IpAddress` or `Cidr`, which it holds
-/// as their text (14.10): which, when `ty` is one.
+/// `std.time`'s `Date`, `Time`, `DateTime` or `Period`, which JSON holds
+/// as ISO 8601 text (spec 2.12), or `std.net`'s `IpAddress` or `Cidr`
+/// (14.10) or `std.uuid`'s `Uuid` (14.36), which it holds as their text:
+/// which, when `ty` is one.
 pub(crate) fn date_kind(ty: Type) -> Option<Kind> {
     match shape(ty) {
         Shape::Record { name, fields, .. } => {
@@ -73,8 +74,8 @@ pub(crate) fn date_kind(ty: Type) -> Option<Kind> {
     }
 }
 
-/// The ISO 8601 text of the record of type `ty` with slots `items`, when
-/// it is a `Date`, `Time` or `DateTime`.
+/// The text of the record of type `ty` with slots `items`, when it is
+/// one JSON holds as text.
 pub(crate) fn date_text(ty: Type, items: &[u64]) -> Option<String> {
     fn numbers(ty: Type, items: &[u64], n: &mut Vec<i64>) {
         if let Shape::Record { fields, .. } = shape(ty) {
@@ -92,8 +93,7 @@ pub(crate) fn date_text(ty: Type, items: &[u64]) -> Option<String> {
     Some(dates::write(kind, &n))
 }
 
-/// A `Date`, `Time`, `DateTime`, `IpAddress` or `Cidr` of type `ty`
-/// holding numbers `n`.
+/// A record JSON holds as text, of type `ty`, holding numbers `n`.
 pub(crate) fn date_value(ty: Type, kind: Kind, n: &[i64]) -> u64 {
     let Shape::Record { fields, .. } = shape(ty) else {
         return 0;

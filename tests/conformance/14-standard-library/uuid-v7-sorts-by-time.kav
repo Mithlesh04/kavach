@@ -1,0 +1,20 @@
+// Rule: `uuid.v7()` gives a UUID of version 7 whose first 48 bits are the milliseconds since 1970, so one made in a later millisecond sorts after an earlier one, as a `Uuid` and as text.
+// Spec: 14.36
+// expect test pass
+
+use std.time
+use std.uuid
+
+test "a later v7 sorts after an earlier one" {
+    time.freeze(1_767_225_600_000)        // 2026-01-01 00:00 UTC
+    const first = uuid.v7()
+    time.sleep(1.ms)
+    const second = uuid.v7()
+    time.sleep(1.days)
+    const third = uuid.v7()
+    assert first.version() == 7
+    assert first.display().starts_with("019b76da-a800-7")
+    assert first < second and second < third
+    assert first.display() < second.display() and second.display() < third.display()
+    assert [third, first, second].sort() == [first, second, third]
+}

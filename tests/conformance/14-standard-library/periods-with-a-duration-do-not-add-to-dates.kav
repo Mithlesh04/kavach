@@ -1,0 +1,10 @@
+// Rule: A `Date` has no time of day, so adding a period with a duration other than 0 to one breaks the `require` of `+`.
+// Spec: 14.4
+// expect panic: contract failed: require other.duration.ms == 0
+
+use std.time
+
+fn main() {
+    const day = time.Date(year: 2026, month: 1, day: 1)
+    print((day + time.Period(days: 1, duration: 1.hours)).iso())
+}

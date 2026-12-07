@@ -9,7 +9,9 @@ use std.time
 use std.time.digits
 use std.time.format
 use std.time.patterns
+use std.time.period
 pub use std.time.format.{parse_date, parse_time, parse_datetime, parse_moment}
+pub use std.time.period.{Period, parse_period}
 
 /// A length of time, in milliseconds. Written with a unit after a whole
 /// number: `200.ms`, `5.seconds`, `2.minutes`, `1.hours`, `3.days`.
@@ -62,7 +64,7 @@ pub type DateError = Invalid(text: String)
 /// A day of the calendar, with no time and no zone: months 1 to 12, days
 /// 1 to the month's last. The calendar is the Gregorian one, for every
 /// year, with no exceptions (spec 14.4).
-pub type Date {
+pub type Date: Add<Period> {
     pub year: Int
     pub month: Int
     pub day: Int
@@ -111,6 +113,17 @@ pub type Date {
         const year = months.div_floor(12)
         const month = months.mod(12) + 1
         Date(year: year, month: month, day: self.day.min(days_in_month(year, month)))
+    }
+
+    /// `d + p`: the period's months, then its days, as `add_months` and
+    /// `add_days` move them. A date has no time of day, so `p` has no
+    /// duration (spec 14.4).
+    pub fn add(self, other: Period) -> Date
+        require other.duration.ms == 0
+        require period.moved(self, other.months, other.days) != none
+        example Date(year: 2024, month: 1, day: 31) + Period(months: 1, days: 1) == Date(year: 2024, month: 3, day: 1)
+    {
+        period.moved(self, other.months, other.days) ?? self
     }
 
     /// How many days from this date to `other`: negative when `other`
@@ -176,7 +189,7 @@ pub type Time {
 /// A date and a time of day, with no zone: what a wall clock and a
 /// calendar show. A moment is a number of milliseconds (`time.now_ms()`);
 /// `time.utc` turns one into this, as it is in UTC.
-pub type DateTime {
+pub type DateTime: Add<Period> {
     pub date: Date
     pub time: Time
 
@@ -193,6 +206,15 @@ pub type DateTime {
         example utc(0).format("DD/MM/YYYY HH:mm") == "01/01/1970 00:00"
     {
         patterns.with_pattern(pattern, "datetime", self)
+    }
+
+    /// `dt + p`: the period's months, then its days, then its duration, on
+    /// the wall clock (spec 14.4).
+    pub fn add(self, other: Period) -> DateTime
+        require period.wall_ms(self, other) != none
+        example utc(0) + Period(months: 1, duration: Duration(ms: 10_800_000)) == utc(2_689_200_000)
+    {
+        utc(period.wall_ms(self, other) ?? 0)
     }
 
     /// The moment this is in UTC, in milliseconds since 1970-01-01 UTC.
@@ -261,6 +283,21 @@ pub type Zone {
         example Zone(name: "UTC").format(0, "HH:mm Z") == "00:00 +00:00"
     {
         patterns.with_pattern(pattern, "moment", self.at(ms), self.offset_seconds(ms))
+    }
+
+    /// The moment `p` after the moment `ms`: the months and days on the
+    /// zone's calendar, the time of day kept and resolved as `moment`
+    /// resolves it, then the duration as time that passes (spec 14.4).
+    pub fn add(self, ms: Int, p: Period) -> Int
+        require period.landing(self, ms, p) != none
+        example Zone(name: "+05:30").add(0, Period(months: 1)) == 2_678_400_000
+        example Zone(name: "UTC").add(0, Period(days: 1, duration: Duration(ms: 3_600_000))) == 90_000_000
+    {
+        if p.months == 0 and p.days == 0 {
+            return ms + p.duration.ms
+        }
+        const wall = period.landing(self, ms, p) ?? return ms
+        self.moment(wall) + p.duration.ms
     }
 
     /// Which moments the clocks in the zone show `dt`.

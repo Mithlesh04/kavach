@@ -41,6 +41,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 | 14.33 std.tensor: Kavach's one array type, as NumPy's | [33-tensor.md](33-tensor.md) |
 | 14.34 std.table | [34-table.md](34-table.md) (on the GPU: not built yet) |
 | 14.35 Quantized tensors: weights in blocks of 8 or 4 bits, as GGUF's | [35-quantized.md](35-quantized.md) |
+| 14.36 std.uuid | [36-uuid.md](36-uuid.md) |
 
 ## Open questions
 

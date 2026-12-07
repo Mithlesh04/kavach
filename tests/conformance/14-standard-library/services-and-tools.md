@@ -1,6 +1,6 @@
 # 14. Standard library: services and tools
 
-Conformance tests for std.log (14.12), std.term (14.13), std.random (14.15), std.agents (14.16), std.crypto (14.19), std.base64 (14.20), std.compress (14.21) and std.process (14.23). Part of the [14-standard-library](README.md) list; format: [../README.md](../README.md).
+Conformance tests for std.log (14.12), std.term (14.13), std.random (14.15), std.agents (14.16), std.crypto (14.19), std.base64 (14.20), std.compress (14.21), std.process (14.23) and std.uuid (14.36). Part of the [14-standard-library](README.md) list; format: [../README.md](../README.md).
 
 | Spec | Test | Rule | Expects |
 |---|---|---|---|
@@ -124,3 +124,8 @@ Conformance tests for std.log (14.12), std.term (14.13), std.random (14.15), std
 | 14.32 | [type-of-gives-a-kind-and-a-name.kav](type-of-gives-a-kind-and-a-name.kav) | `reflect.type_of(x)` gives a `Type` with its `kind` and `name`; it prints as its name. | runs |
 | 14.32 | [type-of-an-inline-union-gives-its-member.kav](type-of-an-inline-union-gives-its-member.kav) | `reflect.type_of` of an inline union gives the member it holds; a `Type` compares with a type's name. | runs |
 | 14.32, 2.9 | [type-of-in-generic-code-gives-the-calls-type.kav](type-of-in-generic-code-gives-the-calls-type.kav) | Inside generic code, `reflect.type_of` of a `T` gives the type the running call gave it: a `NetId`, not the `Int` it holds. | runs |
+| 14.36 | [uuids-read-and-write-their-text.kav](uuids-read-and-write-their-text.kav) | `uuid.parse` reads a UUID in either case, and a `Uuid` prints as its text in lower case. | runs |
+| 14.36 | [uuids-refuse-anything-else.kav](uuids-refuse-anything-else.kav) | `uuid.parse` fails with `Invalid(text)` for anything but the 36-character form. | runs |
+| 14.36 | [uuid-v4-is-random-with-version-4.kav](uuid-v4-is-random-with-version-4.kav) | `uuid.v4()` gives a random UUID of version 4 and RFC 9562's variant. | runs |
+| 14.36 | [uuid-v7-sorts-by-time.kav](uuid-v7-sorts-by-time.kav) | `uuid.v7()` holds the milliseconds in its first 48 bits, so a later one sorts after an earlier one. | test pass |
+| 14.36 | [uuids-are-text-in-json.kav](uuids-are-text-in-json.kav) | A `Uuid` is its text in JSON; other text is a problem; its schema has format `uuid`. | runs |

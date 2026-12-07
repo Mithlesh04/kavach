@@ -1,0 +1,164 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.uuid (spec 14.36): UUIDs as RFC 9562 defines them, written in
+// Kavach on `std.random` and the clock. JSON holds one as its text, which
+// the runtime reads and writes (`runtime/core/src/json/uuid.rs`), the same
+// text as here.
+
+use std.random
+use std.time
+
+/// Why text isn't a UUID.
+pub type UuidError = Invalid(text: String)
+
+/// A UUID (RFC 9562): 128 bits, written `0190163d-8694-739b-aea5-966c26f8ad91`.
+/// They sort by their bits, as unsigned numbers, which is the order of
+/// their text (spec 14.36).
+pub type Uuid: Comparable, Display {
+    /// The first 64 bits, as an `Int` holds them: negative when the first
+    /// of them is 1.
+    pub high: Int
+    /// The last 64 bits, the same way.
+    pub low: Int
+
+    /// Its text: 32 hexadecimal digits in lower case, in groups of 8, 4,
+    /// 4, 4 and 12.
+    pub fn display(self) -> String
+        example Uuid(high: 0, low: 0).display() == "00000000-0000-0000-0000-000000000000"
+        example Uuid(high: -1, low: -1).display() == "ffffffff-ffff-ffff-ffff-ffffffffffff"
+        example Uuid(high: 0x0123456789abcdef, low: 0x0123456789abcdef).display() == "01234567-89ab-cdef-0123-456789abcdef"
+    {
+        `{hex(self.high, 0, 8)}-{hex(self.high, 8, 4)}-{hex(self.high, 12, 4)}-{hex(self.low, 0, 4)}-{hex(self.low, 4, 12)}`
+    }
+
+    /// Its version, the 4 bits RFC 9562 keeps for it: 4 for `v4`, 7 for
+    /// `v7`.
+    pub fn version(self) -> Int
+        ensure result >= 0 and result <= 15
+        example Uuid(high: 0x7000, low: 0).version() == 7
+        example Uuid(high: -1, low: 0).version() == 15
+    {
+        (self.high >> 12) & 15
+    }
+
+    /// `a < b` and the others: by the bits, as unsigned numbers.
+    pub fn compare(self, other: Uuid) -> Int
+        example Uuid(high: 1, low: 0).compare(Uuid(high: 0, low: -1)) > 0
+        example Uuid(high: -1, low: 0).compare(Uuid(high: 1, low: 0)) > 0
+        example Uuid(high: 0, low: 5).compare(Uuid(high: 0, low: 5)) == 0
+    {
+        const first = unsigned_compare(self.high, other.high)
+        if first != 0 {
+            return first
+        }
+        unsigned_compare(self.low, other.low)
+    }
+}
+
+/// The UUID `text` writes: 36 characters, hexadecimal digits in upper or
+/// lower case in groups of 8, 4, 4, 4 and 12, with a `-` between them.
+pub fn parse(text: String) -> Uuid ! UuidError
+    example parse("01234567-89AB-cdef-0123-456789abcdef") == Uuid(high: 0x0123456789abcdef, low: 0x0123456789abcdef)
+    example parse("ffffffff-ffff-ffff-ffff-ffffffffffff") == Uuid(high: -1, low: -1)
+    example parse("0123456789abcdef0123456789abcdef") fails UuidError.Invalid(text: "0123456789abcdef0123456789abcdef")
+    example parse("{01234567-89ab-cdef-0123-456789abcdef}") fails UuidError.Invalid(text: "{01234567-89ab-cdef-0123-456789abcdef}")
+    example parse("01234567-89ab-cdef-0123-456789abcdeg") fails UuidError.Invalid(text: "01234567-89ab-cdef-0123-456789abcdeg")
+    example parse("01234567-89ab-cdef-01230456789abcdef") fails UuidError.Invalid(text: "01234567-89ab-cdef-01230456789abcdef")
+{
+    const chars = text.chars()
+    if chars.len() != 36 {
+        fail UuidError.Invalid(text: text)
+    }
+    let high = 0
+    let low = 0
+    let count = 0
+    for i in 0..36 {
+        const c = chars[i]
+        if i == 8 or i == 13 or i == 18 or i == 23 {
+            if c != '-' {
+                fail UuidError.Invalid(text: text)
+            }
+            continue
+        }
+        const digit = "0123456789abcdef".index_of(`{c}`.lower()) ?? fail UuidError.Invalid(text: text)
+        if count < 16 {
+            high = high.wrapping_mul(16) | digit
+        } else {
+            low = low.wrapping_mul(16) | digit
+        }
+        count += 1
+    }
+    Uuid(high: high, low: low)
+}
+
+/// A random UUID, version 4: 122 random bits.
+pub fn v4() -> Uuid uses Random
+    ensure result.version() == 4
+{
+    const b = random.bytes(16)
+    Uuid(high: (word(b, 0) & ~0xf000) | 0x4000, low: variant(word(b, 8)))
+}
+
+/// A UUID ordered by time, version 7: the milliseconds since 1970-01-01
+/// UTC in its first 48 bits, then 74 random bits. Two made in the same
+/// millisecond are in a random order (spec 14.36).
+pub fn v7() -> Uuid uses Random
+    ensure result.version() == 7
+{
+    const b = random.bytes(10)
+    const ms = time.now_ms() & 0xffffffffffff
+    const rand_a = (Int(b[0]) * 256 + Int(b[1])) & 0xfff
+    Uuid(high: ms.wrapping_mul(65_536) | 0x7000 | rand_a, low: variant(word(b, 2)))
+}
+
+/// `count` hexadecimal digits of the 64 bits `bits`, from digit `from`,
+/// the first being 0.
+fn hex(bits: Int, from: Int, count: Int) -> String
+    require from >= 0 and from <= 16 and count >= 0 and count <= 16 - from
+    example hex(0x0123456789abcdef, 0, 4) == "0123"
+    example hex(0x0123456789abcdef, 12, 4) == "cdef"
+    example hex(-1, 15, 1) == "f"
+{
+    const digits = "0123456789abcdef"
+    let out = ""
+    for i in from..from + count {
+        out = `{out}{digits[(bits >> (60 - 4 * i)) & 15]}`
+    }
+    out
+}
+
+/// The 64 bits of bytes `at` to `at + 7` of `b`, the first the highest.
+fn word(b: Bytes, at: Int) -> Int
+    require at >= 0 and at <= b.len() - 8
+    example word(Bytes([1, 2, 3, 4, 5, 6, 7, 8]), 0) == 0x0102030405060708
+    example word(Bytes([255, 255, 255, 255, 255, 255, 255, 255]), 0) == -1
+{
+    let w = 0
+    for i in at..at + 8 {
+        w = w.wrapping_mul(256) | Int(b[i])
+    }
+    w
+}
+
+/// `bits` with its top two bits `10`: the variant RFC 9562 defines.
+fn variant(bits: Int) -> Int
+    example variant(0) == -9_223_372_036_854_775_807 - 1
+    example variant(-1) == -4_611_686_018_427_387_905
+{
+    (bits & 0x3fffffffffffffff) | (-9_223_372_036_854_775_807 - 1)
+}
+
+/// How two `Int`s compare as the unsigned numbers their 64 bits are.
+fn unsigned_compare(a: Int, b: Int) -> Int
+    example unsigned_compare(-1, 1) == 1
+    example unsigned_compare(1, -1) == -1
+    example unsigned_compare(-2, -1) == -1
+    example unsigned_compare(3, 3) == 0
+{
+    const top = -9_223_372_036_854_775_807 - 1
+    const x = a ^ top
+    const y = b ^ top
+    if x < y { -1 } else if x > y { 1 } else { 0 }
+}

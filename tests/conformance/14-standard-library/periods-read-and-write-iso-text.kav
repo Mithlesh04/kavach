@@ -1,0 +1,26 @@
+// Rule: `time.parse_period` reads ISO 8601 text, weeks and signs too, and `iso()` writes it back: years from twelves of months, hours and minutes from the duration, a fraction of seconds without its end zeros, a sign on each negative part, and `PT0S` for nothing.
+// Spec: 14.4
+// expect output: P1Y2M3DT4H5.5S 14 3 14405500
+// expect output: P15D P-1M-1D PT-0.5S PT0S
+// expect output: P1Y PT1H30M PT36H PT0.123S
+
+use std.time
+
+fn shown(texts: [String]) -> String {
+    let out: [String] = []
+    for text in texts {
+        const p = time.parse_period(text) catch e => {
+            out.push(`{e}`)
+            continue
+        }
+        out.push(p.iso())
+    }
+    out.join(" ")
+}
+
+fn main() ! Error {
+    const p = try time.parse_period("P1Y2M3DT4H5.5S")
+    print(`{p.iso()} {p.months} {p.days} {p.duration.ms}`)
+    print(shown(["P2W1D", "-P1M1D", "PT-0.5S", "PT0S"]))
+    print(shown(["P12M", "PT90M", "PT36H", "PT0.1239S"]))
+}

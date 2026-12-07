@@ -298,6 +298,8 @@ pub fn key_tree(key: &str, kind: KeyKind) -> Tree {
 mod addresses;
 pub mod dates;
 mod parse;
+mod period;
+mod uuid;
 pub use parse::parse_with;
 use parse::{Seen, duplicate, value_at};
 

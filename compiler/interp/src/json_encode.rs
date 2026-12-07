@@ -157,19 +157,28 @@ pub(crate) fn key_text(k: &Value<'_>, o: Encode) -> String {
     }
 }
 
-/// A `std.time` `Date`, `Time` or `DateTime` (spec 2.12): which, and its
-/// numbers in order, for its ISO 8601 text.
+/// A record JSON holds as text (spec 2.12): a `Date`, `Time`, `DateTime`,
+/// `Period`, `IpAddress`, `Cidr` or `Uuid`: which, and its numbers in
+/// order, for its text.
 fn date_numbers(name: &str, fields: &[Field<'_>]) -> Option<(json::dates::Kind, Vec<i64>)> {
     let kind = json::dates::Kind::of(name, fields.iter().map(|f| &*f.name))?;
     let mut n = Vec::new();
+    numbers(fields, &mut n)?;
+    Some((kind, n))
+}
+
+/// The whole numbers of `fields`, and of the records in them (a
+/// `DateTime`'s `Date`, a `Cidr`'s address, a `Period`'s `Duration`), in
+/// order.
+fn numbers(fields: &[Field<'_>], n: &mut Vec<i64>) -> Option<()> {
     for f in fields {
         match &f.value {
             Value::Int(v, _) => n.push(i64::try_from(*v).ok()?),
-            Value::Record { name, fields, .. } => n.extend(date_numbers(name, fields)?.1),
+            Value::Record { fields, .. } => numbers(fields, n)?,
             _ => return None,
         }
     }
-    Some((kind, n))
+    Some(())
 }
 
 /// A `Json` value as a tree for the writer.

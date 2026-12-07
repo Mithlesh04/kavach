@@ -54,6 +54,11 @@ pub(crate) const BUILTIN: &[(&str, &str, &str)] = &[
         include_str!("../../../stdlib/time/format.kav"),
     ),
     (
+        "std/time/period.kav",
+        "std.time.period",
+        include_str!("../../../stdlib/time/period.kav"),
+    ),
+    (
         "std/net.kav",
         "std.net",
         include_str!("../../../stdlib/net/net.kav"),
@@ -337,6 +342,11 @@ pub(crate) const BUILTIN: &[(&str, &str, &str)] = &[
         "std/random.kav",
         "std.random",
         include_str!("../../../stdlib/random/random.kav"),
+    ),
+    (
+        "std/uuid.kav",
+        "std.uuid",
+        include_str!("../../../stdlib/uuid/uuid.kav"),
     ),
     (
         "std/clipboard.kav",

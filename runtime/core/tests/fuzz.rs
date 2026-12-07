@@ -241,13 +241,23 @@ fn hostile_dates_and_text_fields_never_crash() {
         "24",
         "60",
         "+05:30",
+        "P",
+        "W",
+        "S",
+        "0190163d-8694",
     ];
     let mut rng = Seeded::new(6);
     let inputs: Vec<String> = (0..cases(400))
         .map(|_| soup(&mut rng, PIECES, 40))
         .collect();
     run(inputs, |text| {
-        for kind in [dates::Kind::Date, dates::Kind::Time, dates::Kind::DateTime] {
+        for kind in [
+            dates::Kind::Date,
+            dates::Kind::Time,
+            dates::Kind::DateTime,
+            dates::Kind::Period,
+            dates::Kind::Uuid,
+        ] {
             let _ = dates::read(kind, text);
         }
         for kind in [

@@ -1,0 +1,18 @@
+// Rule: `uuid.parse` reads a UUID's 36 characters in either case, and a `Uuid` prints as its text in lower case, so text read and written back differs only in case; `high` and `low` hold its 64-bit halves.
+// Spec: 14.36
+// expect output: 0190163d-8694-739b-aea5-966c26f8ad91
+// expect output: 7 true
+// expect output: 00000000-0000-0000-0000-000000000000 ffffffff-ffff-ffff-ffff-ffffffffffff
+// expect output: 112614444190954395 -1
+
+use std.uuid
+
+fn main() ! Error {
+    const id = try uuid.parse("0190163D-8694-739B-AEA5-966C26F8AD91")
+    print(id)
+    const again = try uuid.parse(id.display())
+    print(`{id.version()} {again == id}`)
+    const max = try uuid.parse("ffffffff-ffff-ffff-ffff-ffffffffffff")
+    print(`{uuid.Uuid(high: 0, low: 0)} {max}`)
+    print(`{id.high} {max.low}`)
+}
