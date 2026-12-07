@@ -33,7 +33,7 @@ fn floats(p: i64) -> Vec<f64> {
 }
 
 // `a` is a sound's or a voice's number, or what a sound is made from;
-// `b` and `c` as `system.ops` says for each op.
+// `b` and `c` as `media.ops` says for each op.
 crate::rt_data::entry!(kv_rt_audio, |op, a, b, c, code, _line| {
     match op {
         RtOp::AudioSound => {

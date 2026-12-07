@@ -15,11 +15,12 @@ mod catalog;
 use std::fmt::Write;
 
 /// The op lists, in the order of their codes.
-const FAMILIES: [&str; 8] = [
+const FAMILIES: [&str; 9] = [
     "text",
     "collections",
     "json",
     "system",
+    "media",
     "net",
     "tasks",
     "agents",
