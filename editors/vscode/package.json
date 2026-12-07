@@ -43,7 +43,12 @@
       {
         "language": "kavach",
         "scopeName": "source.kavach",
-        "path": "./syntaxes/kavach.tmLanguage.json",
+        "path": "./syntaxes/kavach.tmLanguage.json"
+      },
+      {
+        "scopeName": "source.kavach.embedded",
+        "path": "./syntaxes/kavach-embedded.tmLanguage.json",
+        "injectTo": ["source.kavach", "text.html.markdown"],
         "embeddedLanguages": {
           "meta.embedded.block.sql": "sql",
           "meta.embedded.line.sql": "sql"

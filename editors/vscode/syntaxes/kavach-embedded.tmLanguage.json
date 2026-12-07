@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Kavach embedded languages",
+  "comment": "Text inside a tagged literal colored as its language (spec 10.15), injected into Kavach code (in .kav files and in ```kavach blocks in Markdown) outside strings and comments, so a highlighter with no language server colors it too: `sql\"…\"` and `` sql`…` `` as SQL. The language server colors any tag by the `language` it declares",
+  "scopeName": "source.kavach.embedded",
+  "injectionSelector": "L:source.kavach -string -comment, L:meta.embedded.block.kavach -string -comment",
+  "patterns": [
+    {
+      "name": "string.template.tagged.kavach",
+      "begin": "\\b(sql)(`)",
+      "end": "`",
+      "beginCaptures": { "1": { "name": "entity.name.function.tag.kavach" } },
+      "contentName": "meta.embedded.block.sql",
+      "patterns": [{ "include": "source.kavach#template-parts" }, { "include": "source.sql" }]
+    },
+    {
+      "name": "string.quoted.double.tagged.kavach",
+      "begin": "\\b(sql)(\")",
+      "end": "\"",
+      "beginCaptures": { "1": { "name": "entity.name.function.tag.kavach" } },
+      "contentName": "meta.embedded.line.sql",
+      "patterns": [{ "include": "source.sql" }]
+    }
+  ]
+}

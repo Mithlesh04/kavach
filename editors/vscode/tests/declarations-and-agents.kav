@@ -228,6 +228,9 @@ fn tags() {
 //                                              ^^ - constant.character.escape.kavach
     const p = pg.sql"select 1"
 //               ^^^ entity.name.function.tag.kavach
+    const s = script"select id from c"
+//            ^^^^^^ entity.name.function.tag.kavach
+//                  ^^^^^^^^^^^^^^^^^^ string.quoted.double.tagged.kavach
     const g = glob"src/**/*.kav"
 //            ^^^^ entity.name.function.tag.kavach
 //                ^^^^^^^^^^^^^^ string.quoted.double.tagged.kavach
@@ -247,6 +250,7 @@ fn tags() {
     const t = sql`select id from c where owner = {owner} and n = \{x}`
 //            ^^^ entity.name.function.tag.kavach
 //                ^^^^^^^^^ string.template.tagged.kavach
+//                ^^^^^^ meta.embedded.block.sql
 //                                               ^ punctuation.definition.template-expression.begin.kavach
 //                                                ^^^^^ meta.template.expression.kavach
 //                                                               ^^ constant.character.escape.kavach

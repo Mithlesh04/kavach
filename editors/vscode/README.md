@@ -44,6 +44,7 @@ To build the extension from this repository instead, follow the steps in [Instal
 | `extension.js` | Starts `kavach lsp` and connects it to VS Code: open and saved files, errors, hover, go to definition, references, uses, links, call hierarchy, rename, completion, quick fixes, colors, restarts |
 | [`client/`](client/README.md) | The messages to and from the server (JSON-RPC as LSP frames it), in plain Node: no npm packages |
 | `syntaxes/kavach.tmLanguage.json` | The grammar: which text is a keyword, string, type, comment… |
+| `syntaxes/kavach-embedded.tmLanguage.json` | Colors the text of `sql"…"` and `` sql`…` `` as SQL, injected into Kavach code, so it works with no language server too |
 | `syntaxes/kavach-markdown.tmLanguage.json` | Highlights ```` ```kavach ```` blocks in Markdown |
 | `language-configuration.json` | Comments, brackets, auto-closing, indentation |
 | `icons/kavach.svg` | File icon for `.kav` files: a shield (*kavach* means armor) with a K |
