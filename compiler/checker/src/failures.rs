@@ -103,7 +103,12 @@ impl Checker<'_> {
             )),
             Some(own) if !self.error_fits(&err, &own) => {
                 let (e, o) = (self.show(&err), self.show(&own));
-                self.error(expr.span, Code::CanFail, format!("`try` can't pass on `{e}`: `{name}` only returns `! {o}`"));
+                // Some variants of a union (spec 2.24).
+                let help = match matches!(self.inf.shallow_keep(&own), Ty::Variants(..)) {
+                    true => "\nhelp: handle the variants left out first, with `catch` or `match`",
+                    false => "",
+                };
+                self.error(expr.span, Code::CanFail, format!("`try` can't pass on `{e}`: `{name}` only returns `! {o}`{help}"));
             }
             Some(_) => self.lambda_failed = true,
         }
@@ -119,6 +124,9 @@ impl Checker<'_> {
     }
 
     pub(crate) fn error_fits(&mut self, err: &Ty, own: &Ty) -> bool {
+        if let Some(fits) = self.variants_error_fits(err, own) {
+            return fits;
+        }
         if matches!(own, Ty::Builtin("Error", _)) || self.inf.unify(err, own) {
             return true;
         }

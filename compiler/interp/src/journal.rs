@@ -78,7 +78,7 @@ impl<'a> Interp<'a> {
             // as the checker keeps them.
             TypeKind::AnonRecord(fs) => {
                 let mut fs = (fs.iter())
-                    .map(|(n, t)| Some((n.name.clone(), self.ty_of(t)?)))
+                    .map(|(n, t, _)| Some((n.name.clone(), self.ty_of(t)?)))
                     .collect::<Option<Vec<_>>>()?;
                 fs.sort_by(|a, b| a.0.cmp(&b.0));
                 Ty::Anon(fs, Default::default())

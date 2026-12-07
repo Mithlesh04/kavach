@@ -90,8 +90,8 @@ const data = Bytes([150, 1, 8, 255, 255, 255, 255, 255, 255, 255, 255, 255, 1])
 const first = data.read_varint(0) ?? (value: 0, next: 0)
 print(first.value)                    // 150
 print(first.next)                     // 2
-print(data.read_varint(first.next))   // (next: 3, value: 8)
-print(data.read_varint(3))            // (next: 13, value: 18446744073709551615)
+print(data.read_varint(first.next))   // (value: 8, next: 3)
+print(data.read_varint(3))            // (value: 18446744073709551615, next: 13)
 print(data.read_varint(13))           // none: no bytes are left
 print(Bytes([128]).read_varint(0))    // none: the number goes on past the end
 ```
@@ -105,9 +105,9 @@ let out = Bytes([])
 out.push_varint(150)
 out.push_svarint(-65)
 print(out)                            // Bytes(9601bf7f)
-print(out.read_varint(0))             // (next: 2, value: 150)
-print(out.read_svarint(2))            // (next: 4, value: -65)
-print(Bytes([127]).read_svarint(0))   // (next: 1, value: -1)
+print(out.read_varint(0))             // (value: 150, next: 2)
+print(out.read_svarint(2))            // (value: -65, next: 4)
+print(Bytes([127]).read_svarint(0))   // (value: -1, next: 1)
 ```
 
 **A fixed length: `Bytes<len: n>`** ([decision 0137](../../decisions/0137-numbers-in-types.md), 2.9). `Bytes<len: 32>` is exactly 32 bytes: a hash, a key, a field of a file format. `crypto.sha256` gives one (14.19). An index written as a number is checked while compiling: one past the end is a compile error (`always-fails`, 13.6).

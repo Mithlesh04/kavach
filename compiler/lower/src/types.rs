@@ -225,10 +225,11 @@ impl Lowerer<'_> {
                 self.adt_instance(*def, args, span)?
             }
             // An anonymous record (spec 2.14): a record shape with no
-            // name, interned by its fields, so equal shapes share one.
+            // name, interned by its fields, so equal shapes share one, in
+            // the order the shape was first written, which it prints in.
             // A `secret` field kept by `without` or `only` (spec 2.24).
             Ty::Anon(fs, made) => {
-                let fields = fs
+                let mut fields = fs
                     .iter()
                     .map(|(n, t)| {
                         Ok(FieldShape {
@@ -238,6 +239,7 @@ impl Lowerer<'_> {
                         })
                     })
                     .collect::<Lowered<Vec<_>>>()?;
+                self.c.made.sort_fields(&mut fields, |f| &f.name);
                 self.shapes.intern(Shape::Record {
                     name: String::new(),
                     fields,
@@ -263,6 +265,8 @@ impl Lowerer<'_> {
             }
             // `String | Int` (spec 2.6).
             Ty::Union(members) => self.members_type(members, span)?,
+            // `DbError without NotFound` (spec 2.24): a `DbError`.
+            Ty::Variants(base, ..) => self.kir_type(base, span)?,
             // A number in a type (spec 2.9).
             Ty::Num(n) => self.shapes.intern(Shape::Num(*n)),
             // A call that can fail: its success value (spec 5).

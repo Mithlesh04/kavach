@@ -1,6 +1,6 @@
 // Rule: `R without a, b` is an anonymous record of every field of `R` except `a` and `b`.
 // Spec: 2.24
-// expect output: (email: "asha@example.com", id: 1, name: "Asha")
+// expect output: (id: 1, name: "Asha", email: "asha@example.com")
 // expect output: Asha
 
 type User {

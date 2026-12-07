@@ -79,6 +79,7 @@ impl<'a> Interp<'a> {
                 // Inside a generic function, `T` is the running call's.
                 let ty = self.c.expr_types.get(&(e.span.start, e.span.end));
                 let ty = ty.map(|t| self.concrete(t));
+                let ty = self.decoded_as(e, ty);
                 self.json_decode(name, args, ty)
             }
             "decode_texts" => {

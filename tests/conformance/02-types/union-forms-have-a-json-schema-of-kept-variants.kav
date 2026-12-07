@@ -1,0 +1,11 @@
+// Rule: The JSON schema of `DbError without NotFound` lists only the variants kept.
+// Spec: 2.24, 2.12
+// expect output: {"anyOf":[{"type":"string","enum":["Down"]},{"type":"object","properties":{"Conflict":{"type":"object","properties":{"key":{"type":"string"}},"required":["key"],"additionalProperties":false}},"required":["Conflict"],"additionalProperties":false}]}
+
+use std.json
+
+type DbError = NotFound(key: String) | Conflict(key: String) | Down
+
+fn main() {
+    print(json.schema<DbError without NotFound>())
+}

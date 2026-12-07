@@ -17,6 +17,9 @@ impl Checker<'_> {
         if let Some((code, message)) = self.frozen_mismatch(e, expected, actual) {
             return self.error(e.span, code, message);
         }
+        if let Some(message) = self.variants_mismatch(expected, actual) {
+            return self.error(e.span, Code::TypeMismatch, message);
+        }
         let (want, got) = (self.show(expected), self.show(actual));
         let (we, ga) = (self.inf.resolve(expected), self.inf.resolve(actual));
         let (code, message) = match (&we, &ga, &e.kind) {

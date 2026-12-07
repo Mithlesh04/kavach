@@ -259,7 +259,7 @@ impl<'a> Lowerer<'a> {
                 return self.is_test(x, e.span);
             }
             ExprKind::AnonRecord(fs) => {
-                // The shape's fields are sorted by name (spec 2.14);
+                // The shape's fields are in the order shown (spec 2.14);
                 // build in that order.
                 let Some(Shape::Record { fields, .. }) = self.shapes.shape(ty).cloned() else {
                     return Err(self.unsupported("this record here", e.span));
@@ -268,7 +268,7 @@ impl<'a> Lowerer<'a> {
                 for f in &fields {
                     // A field left out takes its default (spec 2.24).
                     let Some(at) = fs.iter().position(|(n, _)| n.name == f.name) else {
-                        let v = self.made_default(e, &f.name)?;
+                        let v = self.made_default(e, &f.name, f.ty)?;
                         written.push(None);
                         acts.push(crate::lower_order::may_act(&v));
                         exprs.push(self.coerce(v, f.ty)?);

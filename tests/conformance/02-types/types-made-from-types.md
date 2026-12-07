@@ -1,6 +1,6 @@
 # 2. Types: types made from other types
 
-Conformance tests for spec section [2.24 Types made from other types](../../../docs/spec/02-types/24-types-made-from-types.md): `without` and `only` on records, as types and as values. Part of the [02-types](README.md) list; format: [../README.md](../README.md).
+Conformance tests for spec section [2.24 Types made from other types](../../../docs/spec/02-types/24-types-made-from-types.md): `without` and `only` on records, as types and as values, and on unions; with the anonymous records of 2.14 they make. Part of the [02-types](README.md) list; format: [../README.md](../README.md).
 
 | Spec | Test | Rule | Expects |
 |---|---|---|---|
@@ -30,3 +30,14 @@ Conformance tests for spec section [2.24 Types made from other types](../../../d
 | 2.24 | [made-types-have-a-json-schema-of-kept-fields.kav](made-types-have-a-json-schema-of-kept-fields.kav) | The JSON schema of a made type lists only the kept fields. | runs |
 | 2.24 | [made-types-decode-json-with-default-values.kav](made-types-decode-json-with-default-values.kav) | Decoding JSON into a made type fills a kept field left out of the object with its default value. | runs |
 | 2.24, 2.20 | [without-on-a-frozen-value-gives-one-not-frozen.kav](without-on-a-frozen-value-gives-one-not-frozen.kav) | `u.without(…)` on a frozen value gives a value that isn't frozen. | runs |
+| 2.14 | [anonymous-records-print-fields-as-written.kav](anonymous-records-print-fields-as-written.kav) | An anonymous record prints its fields, and JSON writes them, in the order written; equality ignores the order. | runs |
+| 2.14, 2.24 | [made-types-print-in-their-records-order.kav](made-types-print-in-their-records-order.kav) | A type made with `without` or `only` prints its fields in its record's order. | runs |
+| 2.14 | [anonymous-record-fields-may-be-left-out.kav](anonymous-record-fields-may-be-left-out.kav) | A field written `note?: String` in an anonymous record type may be left out of a literal, and is `none`. | runs |
+| 2.14 | [anonymous-record-optional-field-takes-a-plain-type.kav](anonymous-record-optional-field-takes-a-plain-type.kav) | `note?: String?` in an anonymous record type is a compile error. | compile error |
+| 2.24 | [without-on-an-inline-union.kav](without-on-an-inline-union.kav) | `without` and `only` on an inline union keep some of its members; one left is that type, and the result fits where the union is expected. | runs |
+| 2.24 | [union-forms-name-only-members-they-have.kav](union-forms-name-only-members-they-have.kav) | Each name after `without` or `only` on a union must be a member or variant; the message lists them. | compile error |
+| 2.24 | [without-on-a-declared-unions-variants.kav](without-on-a-declared-unions-variants.kav) | `DbError without NotFound` holds the other variants' values; a name arm after variant arms holds it, and it fits where a `DbError` is expected. | runs |
+| 2.24 | [a-whole-union-does-not-fit-its-form.kav](a-whole-union-does-not-fit-its-form.kav) | A whole `DbError` fits a form of it only when its variant is known; `try` of one is refused with a help line. | compile error |
+| 2.24 | [a-match-on-a-union-form-covers-only-its-variants.kav](a-match-on-a-union-form-covers-only-its-variants.kav) | A `match` on a form covers only its variants, and `else` after `is` holds the union without that variant. | runs |
+| 2.24 | [a-match-arm-for-a-left-out-variant-is-an-error.kav](a-match-arm-for-a-left-out-variant-is-an-error.kav) | An arm for a variant the form leaves out is a compile error. | compile error |
+| 2.24, 2.12 | [union-forms-have-a-json-schema-of-kept-variants.kav](union-forms-have-a-json-schema-of-kept-variants.kav) | The JSON schema of a form of a declared union lists only the variants kept. | runs |

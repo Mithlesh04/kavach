@@ -215,12 +215,12 @@ impl Lowerer<'_> {
                     .collect::<Lowered<Vec<_>>>()?;
                 self.shapes.intern(Shape::Tuple(items))
             }
-            // An anonymous record type (spec 2.14): fields sorted by
-            // name, as the checker sorts them.
+            // An anonymous record type (spec 2.14): fields in the order
+            // shown, as for the checker's type.
             TypeKind::AnonRecord(fs) => {
                 let mut fields = fs
                     .iter()
-                    .map(|(n, t)| {
+                    .map(|(n, t, _)| {
                         Ok(FieldShape {
                             name: n.name.clone(),
                             ty: self.written_type(t)?,
@@ -228,7 +228,7 @@ impl Lowerer<'_> {
                         })
                     })
                     .collect::<Lowered<Vec<_>>>()?;
-                fields.sort_by(|a, b| a.name.cmp(&b.name));
+                self.c.made.sort_fields(&mut fields, |f| &f.name);
                 self.shapes.intern(Shape::Record {
                     name: String::new(),
                     fields,

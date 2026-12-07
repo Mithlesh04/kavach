@@ -40,7 +40,7 @@ impl Infer {
     /// number in a collection's type (`[Int]<max: 2>` is a `[Int]` here).
     pub(crate) fn shallow(&self, ty: &Ty) -> Ty {
         let mut ty = self.shallow_keep(ty);
-        while let Ty::Sized(base, ..) | Ty::Frozen(base, ..) = ty {
+        while let Ty::Sized(base, ..) | Ty::Frozen(base, ..) | Ty::Variants(base, ..) = ty {
             ty = self.shallow_keep(&base);
         }
         ty
@@ -132,6 +132,7 @@ impl Infer {
             Ty::Builtin(n, ts) => Ty::Builtin(n, ts.iter().map(g).collect()),
             Ty::Sized(t, k, n) => Ty::Sized(b(t), *k, b(n)),
             Ty::Frozen(t, deep, key) => Ty::Frozen(b(t), *deep, key.as_ref().map(|k| b(k))),
+            Ty::Variants(t, kept, m) => Ty::Variants(b(t), kept.clone(), m.clone()),
             other => other.clone(),
         }
     }
@@ -177,6 +178,10 @@ impl Infer {
                     }
             }
             (Ty::Frozen(x, _, None), t) | (t, Ty::Frozen(x, _, None)) => self.unify(x, t),
+            // Some of a union's variants (spec 2.24): which may go where is
+            // checked where a value is given (`Checker::coerce_variants`).
+            (Ty::Variants(x, k1, _), Ty::Variants(y, k2, _)) => k1 == k2 && self.unify(x, y),
+            (Ty::Variants(x, ..), t) | (t, Ty::Variants(x, ..)) => self.unify(x, t),
             (Ty::Num(x), Ty::Num(y)) => x == y,
             (Ty::Prim(p), Ty::Prim(q)) => p == q,
             (Ty::Unit, Ty::Unit) => true,
@@ -227,6 +232,7 @@ fn contains_var(ty: &Ty, var: u32) -> bool {
         Ty::Var(v) => *v == var,
         Ty::List(t) | Ty::Set(t) | Ty::Optional(t) | Ty::Range(t) => contains_var(t, var),
         Ty::Sized(t, _, n) => contains_var(t, var) || contains_var(n, var),
+        Ty::Variants(t, ..) => contains_var(t, var),
         Ty::Frozen(t, _, k) => {
             contains_var(t, var) || k.as_ref().is_some_and(|k| contains_var(k, var))
         }

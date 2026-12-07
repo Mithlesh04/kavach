@@ -1,6 +1,6 @@
 // Rule: Decoding JSON into a made type fills a kept field left out of the object with its default value, as for the record.
 // Spec: 2.24, 2.12
-// expect output: (age: 7, id: 1, nick: none)
+// expect output: (id: 1, age: 7, nick: none)
 
 use std.json
 

@@ -262,8 +262,13 @@ impl<'a> Lowerer<'a> {
         span: ast::Span,
     ) -> Lowered<ir::Expr> {
         let t = self.written_type(written)?;
-        let tree = self
-            .checker_ty(t)
+        // `DbError without NotFound` lists only the variants kept (2.24).
+        let at = (written.span.start, written.span.end);
+        let ty = match self.c.made.types.get(&at) {
+            Some(v @ Ty::Variants(..)) => Some(v.clone()),
+            _ => self.checker_ty(t),
+        };
+        let tree = ty
             .and_then(|ty| kavach_driver::json_schema(self.c, &ty))
             .ok_or_else(|| self.unsupported("the JSON Schema of this type", span))?;
         Ok(self.tree_value(&tree, json, line))
@@ -299,9 +304,11 @@ impl<'a> Lowerer<'a> {
                     // An anonymous record (spec 2.14) has no name.
                     Shape::Record { name, fields, .. } if name.is_empty() => {
                         let fields = fields.clone();
-                        let fields = (fields.iter())
+                        let mut fields = (fields.iter())
                             .map(|f| Some((f.name.clone(), self.checker_ty(f.ty)?)))
                             .collect::<Option<Vec<_>>>()?;
+                        // The checker's anonymous records are by name.
+                        fields.sort_by(|a, b| a.0.cmp(&b.0));
                         Some(Ty::Anon(fields, Default::default()))
                     }
                     // A generic record's instance keeps its type arguments:

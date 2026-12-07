@@ -2,9 +2,9 @@
 // Spec: 2.13
 // expect output: 150
 // expect output: 2
-// expect output: (next: 3, value: 8)
-// expect output: (next: 13, value: 18446744073709551615)
-// expect output: (next: 2, value: 0)
+// expect output: (value: 8, next: 3)
+// expect output: (value: 18446744073709551615, next: 13)
+// expect output: (value: 0, next: 2)
 // expect output: none
 // expect output: none
 // expect output: none

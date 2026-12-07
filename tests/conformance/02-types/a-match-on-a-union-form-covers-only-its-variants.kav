@@ -1,0 +1,31 @@
+// Rule: A `match` on a form of a declared union covers only the variants it keeps, and after `if x is U.V`, `else` holds the union without `V`.
+// Spec: 2.24
+// expect output: conflict on a
+// expect output: down: disk
+// expect output: not found
+// expect output: Conflict
+
+type DbError = NotFound(key: String) | Conflict(key: String) | Down(reason: String)
+
+fn explain(e: DbError without NotFound) -> String {
+    match e {
+        DbError.Conflict(key) => `conflict on {key}`,
+        DbError.Down(reason) => `down: {reason}`,
+    }
+}
+
+fn sort(e: DbError) -> String {
+    if e is DbError.NotFound {
+        return "not found"
+    } else {
+        return explain(e)
+    }
+}
+
+fn main() {
+    print(explain(DbError.Conflict(key: "a")))
+    print(sort(DbError.Down(reason: "disk")))
+    print(sort(DbError.NotFound(key: "k")))
+    const only: DbError only Conflict = DbError.Conflict(key: "b")
+    print(only.name())
+}

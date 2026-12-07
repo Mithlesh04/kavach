@@ -418,9 +418,11 @@ impl Checker<'_> {
                         _ => t.clone(),
                     };
                     let deep = !named && self.deep_frozen(&t);
-                    self.with_frozen_parts(deep, |c| {
-                        c.bind(&arm.pattern, if named { &held } else { &read })
-                    });
+                    // A name after variant arms holds the variants left (2.24).
+                    let left = self.arm_type(&t, &arms[..i], arm);
+                    let whole = if named { &held } else { &read };
+                    let t = left.as_ref().unwrap_or(whole);
+                    self.with_frozen_parts(deep, |c| c.bind(&arm.pattern, t));
                     if let Some(g) = &arm.guard {
                         self.check_expect(g, &Ty::Prim(Prim::Bool));
                     }

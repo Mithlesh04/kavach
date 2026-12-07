@@ -1,0 +1,17 @@
+// Rule: A `match` arm for a variant a form of a union leaves out is a compile error: it could never match.
+// Spec: 2.24
+// expect compile error
+
+type DbError = NotFound(key: String) | Conflict(key: String) | Down(reason: String)
+
+fn explain(e: DbError without NotFound) -> String {
+    match e {
+        DbError.NotFound(key) => `missing {key}`,          // error: could never match
+        DbError.Conflict(key) => `conflict on {key}`,
+        DbError.Down(reason) => `down: {reason}`,
+    }
+}
+
+fn main() {
+    print(explain(DbError.Down(reason: "disk")))
+}

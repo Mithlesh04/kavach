@@ -1,6 +1,6 @@
 // Rule: `u.without(…)` on a frozen value gives a value that isn't frozen, as `with` does.
 // Spec: 2.24, 2.20
-// expect output: (age: 8, id: 1)
+// expect output: (id: 1, age: 8)
 
 type User {
     id: Int

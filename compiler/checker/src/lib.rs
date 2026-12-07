@@ -86,6 +86,7 @@ mod literal_values;
 mod literals;
 mod loop_place;
 mod made_types;
+mod made_unions;
 mod made_values;
 mod method_names;
 mod methods;

@@ -21,8 +21,8 @@ pub(crate) struct MadeTypes {
     /// Each record's type parameters and fields as written, so a form
     /// written before its record is collected can be worked out.
     records: HashMap<DefId, (Vec<DefId>, Vec<Field>)>,
-    /// The unions, which these forms don't take yet.
-    unions: HashSet<DefId>,
+    /// Each declared union's variant names, as written (`made_unions.rs`).
+    pub(crate) unions: HashMap<DefId, Vec<String>>,
     /// Records being worked out, so one made from itself stops.
     busy: Vec<DefId>,
     pub(crate) facts: MadeFacts,
@@ -36,6 +36,35 @@ pub struct MadeFacts {
     /// Each `u.without(…)` and `u.only(…)` of the built-in methods, by
     /// the call's span.
     pub calls: HashSet<(u32, u32)>,
+    /// Each anonymous record shape's fields in the order first written
+    /// (spec 2.14), by its names sorted and joined with `,`, with where
+    /// that order is written.
+    pub orders: HashMap<String, (u32, Vec<String>)>,
+}
+
+impl MadeFacts {
+    /// Puts `items`, an anonymous record's fields, in the order they are
+    /// shown (spec 2.14): as the shape was first written in the program,
+    /// or by name for a shape never written.
+    pub fn sort_fields<T>(&self, items: &mut [T], name: impl Fn(&T) -> &str) {
+        let mut key: Vec<&str> = items.iter().map(&name).collect();
+        key.sort_unstable();
+        match self.orders.get(&key.join(",")) {
+            Some((_, order)) => items.sort_by_key(|x| order.iter().position(|n| n == name(x))),
+            None => items.sort_by(|a, b| name(a).cmp(name(b))),
+        }
+    }
+
+    /// Notes `names`, an anonymous record's fields in the order written
+    /// at `at`; the order written first is kept.
+    pub(crate) fn note_order(&mut self, at: u32, names: Vec<String>) {
+        let mut key: Vec<&str> = names.iter().map(|n| n.as_str()).collect();
+        key.sort_unstable();
+        let key = key.join(",");
+        if self.orders.get(&key).is_none_or(|(first, _)| at < *first) {
+            self.orders.insert(key, (at, names));
+        }
+    }
 }
 
 impl Checker<'_> {
@@ -56,8 +85,9 @@ impl Checker<'_> {
                         .collect();
                     self.made.records.insert(def, (generics, r.fields.clone()));
                 }
-                TypeBody::Union(_) => {
-                    self.made.unions.insert(def);
+                TypeBody::Union(vs) => {
+                    let names = vs.iter().map(|v| v.name.name.clone()).collect();
+                    self.made.unions.insert(def, names);
                 }
                 TypeBody::Alias(_) => {}
             }
@@ -93,6 +123,9 @@ impl Checker<'_> {
         only: bool,
         names: &[Ident],
     ) -> Ty {
+        if let Some(made) = self.made_union(ty, whole, only, names) {
+            return made;
+        }
         let Some((fields, from)) = self.fields_to_make_from(ty, at, only, names) else {
             return Ty::Error;
         };
@@ -130,6 +163,9 @@ impl Checker<'_> {
             .iter()
             .map(|f| (f.name.clone(), f.ty.clone()))
             .collect();
+        // Shown in the order of the type it is made from (spec 2.14).
+        let order = fs.iter().map(|(n, _)| n.clone()).collect();
+        self.made.facts.note_order(whole.start, order);
         fs.sort_by(|a, b| a.0.cmp(&b.0));
         let made = MadeFrom {
             written,
@@ -159,16 +195,13 @@ impl Checker<'_> {
             Ty::Error => return None,
             Ty::Adt(def, args) => match self.fields_of_record(def, &args) {
                 Some(fields) => return Some((fields, Some(def))),
-                None if self.made.unions.contains(&def) => format!(
-                    "`{word}` on a union's variants isn't built yet: today it takes a record (spec 2.24)"
-                ),
                 None => {
                     format!("`{shown}` is not a record, so it has no fields to keep (spec 2.24)")
                 }
             },
             Ty::Anon(fs, made) => {
                 let m = made.0.as_ref();
-                let fields = (fs.into_iter())
+                let mut fields: Vec<FieldInfo> = (fs.into_iter())
                     .map(|(name, ty)| FieldInfo {
                         has_default: made.has_default(&name),
                         secret: made.is_secret(&name),
@@ -178,6 +211,7 @@ impl Checker<'_> {
                         read_only: false,
                     })
                     .collect();
+                self.made.facts.sort_fields(&mut fields, |f| &f.name);
                 return Some((fields, m.and_then(|m| m.record)));
             }
             Ty::Param(_) => format!(
@@ -187,13 +221,10 @@ impl Checker<'_> {
                 let names: Vec<&str> = names.iter().map(|n| n.name.as_str()).collect();
                 let inner = shown.trim_end_matches('?');
                 format!(
-                    "`{shown}` is an optional: `{word}` takes the record itself (spec 2.24)\nhelp: make the result optional, `({inner} {word} {})?`",
+                    "`{shown}` is an optional: `{word}` takes the type itself (spec 2.24)\nhelp: make the result optional, `({inner} {word} {})?`",
                     names.join(", ")
                 )
             }
-            Ty::Union(_) => format!(
-                "`{word}` on an inline union's members isn't built yet: today it takes a record (spec 2.24)"
-            ),
             _ => format!("`{shown}` is not a record, so it has no fields to keep (spec 2.24)"),
         };
         self.error(at, Code::TypeMismatch, message);

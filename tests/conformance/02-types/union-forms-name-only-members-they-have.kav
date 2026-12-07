@@ -1,0 +1,15 @@
+// Rule: Each name after `without` or `only` on a union must be one of its members or variants; the message lists them.
+// Spec: 2.24
+// expect compile error
+
+type Item = String | Int | Bool
+type DbError = NotFound(key: String) | Conflict(key: String) | Down(reason: String)
+
+const a: Item without Float = 5                   // error: its members are `String`, `Int`, `Bool`
+fn _show(e: DbError without Missing) {                // error: its variants are `NotFound`, `Conflict`, `Down`
+    print(e)
+}
+
+fn main() {
+    print(a)
+}

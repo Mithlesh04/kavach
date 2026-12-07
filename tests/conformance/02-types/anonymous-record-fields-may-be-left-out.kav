@@ -1,0 +1,23 @@
+// Rule: A field of an anonymous record type written `note?: String` may be left out of a literal where the type is expected, and is then `none`.
+// Spec: 2.14
+// expect output: Asha: none
+// expect output: Ravi: on leave
+// expect output: (name: "Mei", note: none)
+
+use std.json
+
+type Entry = (name: String, note?: String)
+
+fn show(e: (name: String, note?: String)) {
+    const note = e.note ?? "none"
+    print(`{e.name}: {note}`)
+}
+
+fn main() {
+    show((name: "Asha"))
+    show((name: "Ravi", note: "on leave"))
+    const mei = json.decode<Entry>(`\{"name": "Mei"}`) catch _ => {
+        return
+    }
+    print(mei)
+}

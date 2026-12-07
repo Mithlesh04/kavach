@@ -43,21 +43,32 @@ impl Checker<'_> {
             );
             return;
         }
-        let union_missing = |def: DefId, pats: &[&Pattern]| -> Vec<String> {
-            match self.types.get(&def).map(|t| &t.shape) {
-                // Named as a case is written: with the union (decision 0070).
-                Some(Shape::Union(vs)) => vs
-                    .iter()
-                    .filter(|v| !self.variant_covered(pats, def, v.def, 0))
-                    .flat_map(|v| self.missing_in(pats, def, v.def, 0))
-                    .collect(),
-                // Every value of a record fits its pattern's shape.
-                Some(Shape::Record(fs)) if self.fields_covered(pats, def, fs, 0) => Vec::new(),
-                _ => vec![OTHER.to_string()],
-            }
+        // A form of a union has only the variants it keeps (spec 2.24).
+        let kept = |t: &Ty| match self.inf.shallow_keep(t) {
+            Ty::Variants(_, kept, _) => Some(kept),
+            _ => None,
         };
+        let (kept_top, kept_err) = match self.inf.shallow_keep(ty) {
+            Ty::Result(_, err) => (None, kept(&err)),
+            _ => (kept(ty), None),
+        };
+        let union_missing =
+            |def: DefId, pats: &[&Pattern], kept: &Option<Vec<String>>| -> Vec<String> {
+                match self.types.get(&def).map(|t| &t.shape) {
+                    // Named as a case is written: with the union (decision 0070).
+                    Some(Shape::Union(vs)) => vs
+                        .iter()
+                        .filter(|v| kept.as_ref().is_none_or(|k| k.contains(&v.name)))
+                        .filter(|v| !self.variant_covered(pats, def, v.def, 0))
+                        .flat_map(|v| self.missing_in(pats, def, v.def, 0))
+                        .collect(),
+                    // Every value of a record fits its pattern's shape.
+                    Some(Shape::Record(fs)) if self.fields_covered(pats, def, fs, 0) => Vec::new(),
+                    _ => vec![OTHER.to_string()],
+                }
+            };
         let missing: Vec<String> = match self.inf.resolve(ty) {
-            Ty::Adt(def, _) => union_missing(def, &open),
+            Ty::Adt(def, _) => union_missing(def, &open, &kept_top),
             Ty::Prim(Prim::Bool) => ["true", "false"]
                 .into_iter()
                 .filter(|b| !open.iter().any(|p| matches!(&p.kind, PatternKind::Literal(Expr { kind: ExprKind::Bool(v), .. }) if v.to_string() == *b)))
@@ -88,7 +99,7 @@ impl Checker<'_> {
                 let errs: Vec<&Pattern> = open.iter().filter_map(|p| match &p.kind { PatternKind::Err(i) => Some(&**i), _ => None }).collect();
                 if !errs.iter().any(|p| irrefutable(p)) {
                     match self.inf.resolve(&err) {
-                        Ty::Adt(def, _) => missing.extend(union_missing(def, &errs).into_iter().map(|v| format!("err({v})"))),
+                        Ty::Adt(def, _) => missing.extend(union_missing(def, &errs, &kept_err).into_iter().map(|v| format!("err({v})"))),
                         _ => missing.push("err(…)".to_string()),
                     }
                 }

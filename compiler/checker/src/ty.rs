@@ -185,6 +185,12 @@ pub enum Ty {
     /// one order in a program, the first written (`inline_unions.rs`),
     /// so equal unions are equal here.
     Union(Vec<Ty>),
+    /// `DbError without NotFound` (spec 2.24): values of a declared
+    /// union (the `Adt`) of only the variants named, in the union's order.
+    /// `Made` keeps the type as written, for messages; equality ignores
+    /// it. `Infer::shallow` sees through it, so a value works as the
+    /// union's.
+    Variants(Box<Ty>, Vec<String>, Made),
 }
 
 /// What a type made from a record (`User without password`, spec 2.24)
@@ -195,7 +201,8 @@ pub struct Made(pub Option<std::sync::Arc<MadeFrom>>);
 
 #[derive(Clone, Debug)]
 pub struct MadeFrom {
-    /// The type as written, for messages: `User only id, name`.
+    /// The type as written, for messages: `User only id, name`; empty
+    /// for an anonymous record written out.
     pub written: String,
     /// The declared record it was made from, whose default values fill
     /// the kept fields left out of a literal.
@@ -213,6 +220,29 @@ impl PartialEq for Made {
 }
 
 impl Made {
+    /// The mark of an anonymous record type written with fields that may
+    /// be left out, `(id: Int, note?: String)` (spec 2.14); none when
+    /// `names` is empty.
+    pub fn may_leave_out(names: Vec<String>) -> Made {
+        if names.is_empty() {
+            return Made::default();
+        }
+        Made(Some(std::sync::Arc::new(MadeFrom {
+            written: String::new(),
+            record: None,
+            defaults: names,
+            secret: Vec::new(),
+        })))
+    }
+
+    /// The type as written, for a type made from another (spec 2.24).
+    pub fn written(&self) -> Option<&str> {
+        self.0
+            .as_ref()
+            .map(|m| m.written.as_str())
+            .filter(|w| !w.is_empty())
+    }
+
     /// Whether field `name` is secret.
     pub fn is_secret(&self, name: &str) -> bool {
         self.0

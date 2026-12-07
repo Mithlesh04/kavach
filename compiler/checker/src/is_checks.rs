@@ -275,6 +275,11 @@ impl Checker<'_> {
                         self.union_of(taken)
                     }
                     Some(TypeTest::Type(t)) => t,
+                    // `x is DbError.NotFound`: `else` holds the other
+                    // variants (spec 2.24).
+                    Some(TypeTest::Variant(name)) if !changed(&id.name) => {
+                        return self.variant_narrowing(def, &own, &name);
+                    }
                     _ => return Vec::new(),
                 };
                 if changed(&id.name) && self.may_change(def) {
@@ -295,6 +300,25 @@ impl Checker<'_> {
             }
             _ => Vec::new(),
         }
+    }
+
+    /// What `x is U.V` narrows `x`, of type `own`, to: the variant `V`,
+    /// and otherwise the union without it (spec 2.24).
+    fn variant_narrowing(&mut self, def: DefId, own: &Ty, name: &str) -> Vec<Narrowed> {
+        let Some(have) = self.variants_in(own) else {
+            return Vec::new();
+        };
+        let others: Vec<&str> = (have.iter().map(String::as_str))
+            .filter(|v| *v != name)
+            .collect();
+        let then = (self.variants_left(own, &have, &others)).unwrap_or_else(|| own.clone());
+        let otherwise = self.variants_left(own, &have, &[name]);
+        vec![Narrowed {
+            def,
+            then,
+            otherwise,
+            assigned: false,
+        }]
     }
 
     /// Whether variable `def` can be assigned to: a `let`.
@@ -373,7 +397,9 @@ impl Checker<'_> {
         let Some(&def) = self.res.uses.get(&id.span.start) else {
             return;
         };
-        if self.unions.narrowed.contains(&def) && self.union_inside(ty).is_none() {
+        // A form of a declared union is still the union (spec 2.24).
+        let variants = matches!(self.inf.shallow_keep(ty), Ty::Variants(..));
+        if self.unions.narrowed.contains(&def) && self.union_inside(ty).is_none() && !variants {
             self.unions.facts.unwraps.insert((span.start, span.end));
         }
     }

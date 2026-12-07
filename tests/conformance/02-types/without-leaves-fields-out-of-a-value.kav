@@ -1,6 +1,6 @@
 // Rule: `u.without(a)` gives the record value with those fields left out; `u.only(a)` gives it with only those.
 // Spec: 2.24
-// expect output: (email: "asha@example.com", id: 1, name: "Asha")
+// expect output: (id: 1, name: "Asha", email: "asha@example.com")
 // expect output: (id: 1)
 // expect output: Asha
 

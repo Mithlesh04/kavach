@@ -111,6 +111,9 @@ struct Schemas<'c> {
     /// The records and unions being described, with their type
     /// arguments: one met again inside itself has no schema.
     open: std::cell::RefCell<Vec<(DefId, Vec<Ty>)>>,
+    /// The variants kept by `DbError without NotFound` (spec 2.24), for
+    /// the union's schema being made next.
+    kept: std::cell::RefCell<Option<Vec<String>>>,
 }
 
 impl<'c> Schemas<'c> {
@@ -120,6 +123,7 @@ impl<'c> Schemas<'c> {
             args: Default::default(),
             ask: false,
             open: Default::default(),
+            kept: Default::default(),
         }
     }
 
@@ -254,11 +258,20 @@ impl<'c> Schemas<'c> {
                 Tree::Object(Vec::new())
             }
             Ty::Adt(def, args) => self.instance_schema(*def, args)?,
+            // Only the variants kept (spec 2.24).
+            Ty::Variants(base, kept, _) => {
+                *self.kept.borrow_mut() = Some(kept.clone());
+                let s = self.schema(base);
+                self.kept.borrow_mut().take();
+                s?
+            }
             // An anonymous record (spec 2.14): an object with its fields,
-            // in the order of their names.
+            // in the order they are shown.
             Ty::Anon(fs, _) => {
                 let mut properties = Vec::new();
                 let mut required = Vec::new();
+                let mut fs: Vec<&(String, Ty)> = fs.iter().collect();
+                self.c.made.sort_fields(&mut fs, |f| &f.0);
                 for (name, ty) in fs {
                     let ty = self.apply(ty);
                     properties.push((name.clone(), self.schema(&ty)?));
@@ -293,6 +306,7 @@ impl<'c> Schemas<'c> {
     /// A record: an object with its fields; a union: one of its variants,
     /// as JSON writes them (spec 2.12): a name, or `{"Name": {fields}}`.
     fn shape_schema(&self, def: DefId, decl: &TypeDecl) -> Option<Tree> {
+        let kept = self.kept.borrow_mut().take();
         let vs = match &decl.body {
             // A distinct type is the value it holds (spec 2.21).
             TypeBody::Record(r) if r.distinct => {
@@ -311,7 +325,9 @@ impl<'c> Schemas<'c> {
                 }
                 return self.object(def, &r.fields);
             }
-            TypeBody::Union(vs) => vs,
+            TypeBody::Union(vs) => (vs.iter())
+                .filter(|v| kept.as_ref().is_none_or(|k| k.contains(&v.name.name)))
+                .collect::<Vec<_>>(),
             // An alias names an anonymous shape; `ask<T>` and JSON take
             // declared types (spec 2.14).
             TypeBody::Alias(_) => return None,

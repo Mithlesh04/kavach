@@ -1,0 +1,20 @@
+// Rule: An anonymous record prints its fields in the order they are written, and JSON writes them in that order; equality ignores the order.
+// Spec: 2.14
+// expect output: (name: "Asha", id: 1)
+// expect output: (lo: 1, hi: 4)
+// expect output: {"name":"Asha","id":1}
+// expect output: true
+
+use std.json
+
+fn minmax(xs: [Int]) -> (lo: Int, hi: Int) {
+    (hi: xs.max() ?? 0, lo: xs.min() ?? 0)
+}
+
+fn main() {
+    const asha = (name: "Asha", id: 1)
+    print(asha)
+    print(minmax([3, 1, 4]))
+    print(json.stringify(asha))
+    print(asha == (id: 1, name: "Asha"))
+}

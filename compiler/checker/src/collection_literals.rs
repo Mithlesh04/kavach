@@ -112,6 +112,10 @@ impl Checker<'_> {
                 fs.push((name.clone(), want.clone()));
             }
         }
+        if let Some((first, _)) = fields.first() {
+            let order = fs.iter().map(|(n, _)| n.clone()).collect();
+            self.made.facts.note_order(first.span.start, order);
+        }
         fs.sort_by(|a, b| a.0.cmp(&b.0));
         // Its fields' marks (`secret`, defaults) when it is that shape.
         let same = fs.len() == wanted.len() && fs.iter().zip(&wanted).all(|(a, b)| a.0 == b.0);

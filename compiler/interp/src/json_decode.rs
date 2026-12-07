@@ -345,6 +345,8 @@ impl<'a> Interp<'a> {
             (Ty::Union(members), _) => self.decode_member(t, members, path),
             // `User without password` (spec 2.24): an anonymous record.
             (Ty::Anon(fs, made), Tree::Object(given)) => self.decode_anon(given, fs, made, path),
+            // `DbError without NotFound`: a `DbError` of a variant kept.
+            (Ty::Variants(base, kept, made), _) => self.decode_variants(t, base, kept, made, path),
             _ => wrong(expected::OBJECT),
         }
     }

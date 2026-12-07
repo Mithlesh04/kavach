@@ -25,8 +25,10 @@ pub enum TypeKind {
     Optional(Box<TypeExpr>),
     /// `(A, B)`
     Tuple(Vec<TypeExpr>),
-    /// `(lo: Int, hi: Int)`: an anonymous record type (spec 2.14).
-    AnonRecord(Vec<(Ident, TypeExpr)>),
+    /// `(lo: Int, hi: Int)`: an anonymous record type (spec 2.14). A
+    /// field written `note?: String` may be left out: its type is
+    /// `String?`, and the `bool` is set.
+    AnonRecord(Vec<(Ident, TypeExpr, bool)>),
     /// `fn(Int, Int) -> Int ! E uses (Net, Db)` (spec 3.4)
     Fn {
         params: Vec<TypeExpr>,

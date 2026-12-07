@@ -100,8 +100,12 @@ impl Checker<'_> {
             TypeKind::Tuple(ts) => Ty::Tuple(ts.iter().map(|t| self.lower(t, self_ty)).collect()),
             TypeKind::AnonRecord(fields) => {
                 let mut fs: Vec<(String, Ty)> = Vec::new();
-                for (name, ft) in fields {
+                let mut skip = Vec::new();
+                for (name, ft, may_skip) in fields {
                     let ty = self.lower(ft, self_ty);
+                    if *may_skip {
+                        skip.push(name.name.clone());
+                    }
                     if fs.iter().any(|(n, _)| *n == name.name) {
                         self.error(
                             name.span,
@@ -112,8 +116,11 @@ impl Checker<'_> {
                     }
                     fs.push((name.name.clone(), ty));
                 }
+                // Its values print their fields in this order (2.14).
+                let order = fs.iter().map(|(n, _)| n.clone()).collect();
+                self.made.facts.note_order(t.span.start, order);
                 fs.sort_by(|a, b| a.0.cmp(&b.0));
-                Ty::Anon(fs, Default::default())
+                Ty::Anon(fs, crate::ty::Made::may_leave_out(skip))
             }
             // A function that can fail returns a `Result` (spec 3.4).
             TypeKind::Fn {

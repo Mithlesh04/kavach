@@ -50,15 +50,22 @@ impl<'a> Lowerer<'a> {
         Ok(self.at(K::Block(block), ty, line))
     }
 
-    /// The default value of field `name`, left out of the anonymous record
-    /// literal `e` whose type was made from a record (spec 2.24).
-    pub(crate) fn made_default(&mut self, e: &ast::Expr, name: &str) -> Lowered<ir::Expr> {
+    /// The default value of field `name`, of KIR type `ty`, left out of
+    /// the anonymous record literal `e` whose type was made from a record
+    /// (spec 2.24), or `none` for a field written `note?: String` (2.14).
+    pub(crate) fn made_default(
+        &mut self,
+        e: &ast::Expr,
+        name: &str,
+        ty: Type,
+    ) -> Lowered<ir::Expr> {
         let made = match self.c.expr_types.get(&(e.span.start, e.span.end)) {
             Some(Ty::Anon(_, made)) => made.0.clone(),
             _ => None,
         };
         let Some(def) = made.and_then(|m| m.record) else {
-            return Err(self.unsupported("this record here", e.span));
+            let line = self.line(e.span);
+            return Ok(self.at(K::None, ty, line));
         };
         let c = self.c;
         let decl_span = c.resolution.defs[def].span;
@@ -76,7 +83,7 @@ impl<'a> Lowerer<'a> {
         });
         match default {
             Some(d) => self.field_default(def, d, Type::Unit),
-            None => Err(self.unsupported("this record here", e.span)),
+            None => Ok(self.at(K::None, ty, self.line(e.span))),
         }
     }
 
@@ -99,5 +106,17 @@ impl<'a> Lowerer<'a> {
             }
         }
         None
+    }
+
+    /// Refusing a union's left-out variants when decoding JSON (spec
+    /// 2.24) is in the interpreter only for now: a `json.decode` call at
+    /// `span` of such a type is a gap here, not read differently.
+    pub(crate) fn no_variants_decoded(&self, span: ast::Span) -> Lowered<()> {
+        let variants = (self.c.made.types.iter())
+            .any(|(at, t)| at.0 >= span.start && at.1 <= span.end && matches!(t, Ty::Variants(..)));
+        match variants {
+            true => Err(self.unsupported("decoding some of a union's variants", span)),
+            false => Ok(()),
+        }
     }
 }

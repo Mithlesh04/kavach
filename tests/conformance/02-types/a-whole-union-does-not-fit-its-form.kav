@@ -1,0 +1,27 @@
+// Rule: A whole `DbError` fits where `DbError without NotFound` is expected only when its variant is known; the message lists the form's variants.
+// Spec: 2.24
+// expect compile error
+
+type DbError = NotFound(key: String) | Conflict(key: String) | Down(reason: String)
+
+fn load() -> Int ! DbError {
+    fail DbError.Down(reason: "disk")
+}
+
+fn pass_on(e: DbError) -> DbError without NotFound {
+    e                                                    // error: that is `DbError.Conflict | DbError.Down`
+}
+
+fn written() -> Int ! DbError without NotFound {
+    fail DbError.Conflict(key: "a")
+}
+
+fn tried() -> Int ! DbError without NotFound {
+    try load()                                           // error: handle the variants left out first
+}
+
+fn main() {
+    print(pass_on(DbError.Down(reason: "x")))
+    print(written() catch _ => 0)
+    print(tried() catch _ => 0)
+}

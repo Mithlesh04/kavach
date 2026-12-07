@@ -86,8 +86,24 @@ impl Resolver {
                 args.iter().for_each(|a| self.type_expr(a));
             }
             TypeKind::List(inner) | TypeKind::Optional(inner) => self.type_expr(inner),
-            // The names after `without` and `only` are fields (spec 2.24).
-            TypeKind::Made { base, .. } => self.type_expr(base),
+            // The names after `without` and `only` are fields, variants or
+            // an inline union's member types (spec 2.24): a name that is a
+            // type here is linked, for the checker to compare.
+            TypeKind::Made { base, names, .. } => {
+                self.type_expr(base);
+                for n in names {
+                    let kind = self.lookup(&n.name).map(|d| self.res.defs[d].kind);
+                    let upper = n.name.starts_with(|c: char| c.is_ascii_uppercase());
+                    if upper
+                        && matches!(
+                            kind,
+                            Some(DefKind::Type | DefKind::Builtin | DefKind::Import)
+                        )
+                    {
+                        self.use_type(n);
+                    }
+                }
+            }
             TypeKind::Map(k, v) => {
                 self.type_expr(k);
                 self.type_expr(v);
@@ -95,7 +111,7 @@ impl Resolver {
             TypeKind::Tuple(items) | TypeKind::Union(items) => {
                 items.iter().for_each(|x| self.type_expr(x))
             }
-            TypeKind::AnonRecord(fields) => fields.iter().for_each(|(_, x)| self.type_expr(x)),
+            TypeKind::AnonRecord(fields) => fields.iter().for_each(|(_, x, _)| self.type_expr(x)),
             TypeKind::Fn {
                 params,
                 ret,

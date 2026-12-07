@@ -172,8 +172,9 @@ impl<'a> Interp<'a> {
                 self.limited(e.span, Value::Map(Rc::new(map)))
             }
             ExprKind::AnonRecord(fs) => {
-                // Fields are evaluated as written, kept sorted by name so
-                // equal shapes compare equal (spec 2.14).
+                // Fields are evaluated as written, kept in the order the
+                // shape was first written, so equal shapes compare equal
+                // and print alike (spec 2.14).
                 let mut fields = Vec::new();
                 for (name, x) in fs {
                     let value = self.eval(x)?;
@@ -184,7 +185,7 @@ impl<'a> Interp<'a> {
                     });
                 }
                 self.made_literal(&mut fields, e.span)?;
-                fields.sort_by(|a, b| a.name.cmp(&b.name));
+                self.c.made.sort_fields(&mut fields, |f| &f.name);
                 Ok(Value::Record {
                     def: usize::MAX,
                     name: Rc::from(""),

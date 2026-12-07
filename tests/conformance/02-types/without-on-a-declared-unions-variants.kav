@@ -1,0 +1,37 @@
+// Rule: `DbError without NotFound` holds the `DbError` values of the other variants: a name arm after variant arms holds it, and it fits where a `DbError` is expected.
+// Spec: 2.24
+// expect output: default
+// expect output: failed: Down(reason: "disk")
+// expect output: Down
+
+type DbError = NotFound(key: String) | Conflict(key: String) | Down(reason: String)
+
+fn load(id: Int) -> String ! DbError {
+    if id == 1 {
+        fail DbError.NotFound(key: "settings")
+    }
+    fail DbError.Down(reason: "disk")
+}
+
+fn load_or_default(id: Int) -> String ! DbError without NotFound {
+    match load(id) {
+        ok(s) => s,
+        err(DbError.NotFound(_)) => "default",
+        err(other) => fail other,
+    }
+}
+
+fn show(e: DbError) -> String {
+    e.name()
+}
+
+fn main() {
+    print(load_or_default(1) catch _ => "none")
+    match load_or_default(2) {
+        ok(s) => print(s),
+        err(e) => {
+            print(`failed: {e}`)
+            print(show(e))
+        },
+    }
+}

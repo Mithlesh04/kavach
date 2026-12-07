@@ -51,7 +51,7 @@ impl<'a> Interp<'a> {
         let mut out: Vec<Field<'a>> = (fields.into_iter())
             .filter(|f| kept.iter().any(|(n, _)| **n == *f.name))
             .collect();
-        out.sort_by(|a, b| a.name.cmp(&b.name));
+        self.c.made.sort_fields(&mut out, |f| &f.name);
         Ok(Value::Record {
             def: usize::MAX,
             name: Rc::from(""),
@@ -88,7 +88,8 @@ impl<'a> Interp<'a> {
     }
 
     /// Adds field `name` with its default value from the record `made`
-    /// was made from, when it has one.
+    /// was made from, or `none` for a field written `note?: String` in
+    /// an anonymous record type (spec 2.14).
     fn made_default(
         &mut self,
         fields: &mut Vec<Field<'a>>,
@@ -102,14 +103,15 @@ impl<'a> Interp<'a> {
             _ => &[],
         };
         let found = declared.iter().find(|f| f.name.name == name);
-        if let Some(default) = found.and_then(|f| f.default.as_ref()) {
-            let value = self.eval(default)?;
-            fields.push(Field {
-                name: Rc::from(name),
-                value,
-                secret: made.is_secret(name),
-            });
-        }
+        let value = match found.and_then(|f| f.default.as_ref()) {
+            Some(default) => self.eval(default)?,
+            None => Value::None,
+        };
+        fields.push(Field {
+            name: Rc::from(name),
+            value,
+            secret: made.is_secret(name),
+        });
         Ok(())
     }
 
@@ -138,10 +140,7 @@ impl<'a> Interp<'a> {
                 None if made.has_default(name) => {
                     let mut one = Vec::new();
                     self.made_default(&mut one, made, name)?;
-                    match one.pop() {
-                        Some(f) => f.value,
-                        None => Value::None,
-                    }
+                    one.pop().map_or(Value::None, |f| f.value)
                 }
                 None if matches!(ty, Ty::Optional(_)) => Value::None,
                 None => self.problem(path, &expected::field(name))?,
@@ -152,6 +151,7 @@ impl<'a> Interp<'a> {
                 secret: made.is_secret(name),
             });
         }
+        self.c.made.sort_fields(&mut fields, |f| &f.name);
         Ok(Value::Record {
             def: usize::MAX,
             name: Rc::from(""),
@@ -159,5 +159,42 @@ impl<'a> Interp<'a> {
             args: None,
             life: None,
         })
+    }
+
+    /// JSON read as `DbError without NotFound` (spec 2.24): read as the
+    /// union, and a variant left out is a problem at `path`.
+    pub(crate) fn decode_variants(
+        &mut self,
+        t: &Tree,
+        base: &Ty,
+        kept: &[String],
+        made: &Made,
+        path: &str,
+    ) -> Eval<'a> {
+        let value = self.decode(t, base, path)?;
+        match &value {
+            Value::Variant { name, .. } if !kept.iter().any(|k| **k == **name) => {
+                let written = made.written().unwrap_or_default();
+                self.problem(path, &format!("a variant of `{written}`"))
+            }
+            _ => Ok(value),
+        }
+    }
+
+    /// The type `json.decode<T>` call `e` reads, `ty` as the checker gave
+    /// it, but with `T` as written when it is `DbError without NotFound`,
+    /// whose left-out variants decoding refuses (spec 2.24).
+    pub(crate) fn decoded_as(&self, e: &Expr, ty: Option<Ty>) -> Option<Ty> {
+        let ExprKind::Call { generics, .. } = &e.kind else {
+            return ty;
+        };
+        let written =
+            (generics.first()).and_then(|g| self.c.made.types.get(&(g.span.start, g.span.end)));
+        match (written, ty) {
+            (Some(v @ Ty::Variants(..)), Some(Ty::Result(_, err))) => {
+                Some(Ty::Result(Box::new(v.clone()), err))
+            }
+            (_, ty) => ty,
+        }
     }
 }

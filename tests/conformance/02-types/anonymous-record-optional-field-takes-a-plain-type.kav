@@ -1,0 +1,11 @@
+// Rule: A field written `note?: String?` in an anonymous record type is a compile error: the `?` after the name already makes it optional.
+// Spec: 2.14
+// expect compile error
+
+fn show(e: (name: String, note?: String?)) {          // error: already makes the field optional
+    print(e.name)
+}
+
+fn main() {
+    show((name: "Asha"))
+}

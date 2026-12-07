@@ -1,0 +1,23 @@
+// Rule: `U without A` on an inline union keeps its other members, and `U only A` keeps only `A`; one member left is that type itself, and the result fits where `U` is expected.
+// Spec: 2.24
+// expect output: 5
+// expect output: HI
+// expect output: an Int: 5
+
+type Item = String | Int | Bool
+
+fn describe(i: Item) -> String {
+    match i {
+        s: String => `a String: {s}`,
+        n: Int => `an Int: {n}`,
+        b: Bool => `a Bool: {b}`,
+    }
+}
+
+fn main() {
+    const a: Item without Bool = 5
+    print(a)
+    const b: (String | Int | Bool) only String = "hi"
+    print(b.upper())
+    print(describe(a))
+}

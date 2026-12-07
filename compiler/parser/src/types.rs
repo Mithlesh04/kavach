@@ -6,7 +6,7 @@
 //! name starts the type arguments of a call.
 
 use crate::parser::Parser;
-use kavach_ast::{Code, Expr, ExprKind, GenericParam, Path, TypeExpr, TypeKind};
+use kavach_ast::{Code, Expr, ExprKind, GenericParam, Ident, Path, TypeExpr, TypeKind};
 use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
@@ -96,14 +96,15 @@ impl Parser<'_> {
                 self.with_nums(kind, start)
             }
             TokenKind::LParen
-                if *self.nth(1) == TokenKind::Ident && *self.nth(2) == TokenKind::Colon =>
+                if *self.nth(1) == TokenKind::Ident
+                    && (*self.nth(2) == TokenKind::Colon
+                        || (*self.nth(2) == TokenKind::Question
+                            && *self.nth(3) == TokenKind::Colon)) =>
             {
                 self.bump();
                 let mut fields = Vec::new();
                 while !self.at(&TokenKind::RParen) && !self.at(&TokenKind::Eof) {
-                    let name = self.ident("a field name");
-                    self.expect(&TokenKind::Colon, "`:` and the field's type");
-                    fields.push((name, self.type_in(true)));
+                    fields.push(self.anon_field());
                     if !self.eat(&TokenKind::Comma) {
                         break;
                     }
@@ -182,6 +183,29 @@ impl Parser<'_> {
     /// What follows `uses` in a function type (spec 3.4): one capability,
     /// or several in parentheses, so a `,` after the type still ends it.
     /// `uses ()` lists none: its functions may use nothing at all.
+    /// A field of an anonymous record type: `id: Int`, or `note?: String`,
+    /// which may be left out and is a `String?` (spec 2.14).
+    fn anon_field(&mut self) -> (Ident, TypeExpr, bool) {
+        let name = self.ident("a field name");
+        let may_skip = self.eat(&TokenKind::Question);
+        self.expect(&TokenKind::Colon, "`:` and the field's type");
+        let mut ty = self.type_in(true);
+        if may_skip && matches!(ty.kind, TypeKind::Optional(_)) {
+            let message = format!(
+                "`{}?` already makes the field optional: write the type without `?`",
+                name.name
+            );
+            self.error(ty.span, Code::Syntax, message);
+        } else if may_skip {
+            let span = ty.span;
+            ty = TypeExpr {
+                kind: TypeKind::Optional(Box::new(ty)),
+                span,
+            };
+        }
+        (name, ty, may_skip)
+    }
+
     fn fn_type_uses(&mut self) -> Vec<Path> {
         if !self.eat(&TokenKind::LParen) {
             return vec![self.path("a capability")];

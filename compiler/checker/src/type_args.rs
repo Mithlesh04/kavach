@@ -62,7 +62,7 @@ impl Checker<'_> {
             TypeKind::Tuple(ts) | TypeKind::Union(ts) => {
                 ts.iter().for_each(|x| self.bare_generics(x))
             }
-            TypeKind::AnonRecord(fs) => fs.iter().for_each(|(_, x)| self.bare_generics(x)),
+            TypeKind::AnonRecord(fs) => fs.iter().for_each(|(_, x, _)| self.bare_generics(x)),
             TypeKind::Fn {
                 params,
                 ret,

@@ -63,6 +63,12 @@ impl Checker<'_> {
     /// Whether a value of type `actual` fits where `expected` is needed,
     /// coming there as `flow` says.
     pub(crate) fn fits(&mut self, actual: &Ty, expected: &Ty, flow: Flow) -> bool {
+        // A variant written out where some variants are expected (2.24).
+        if let Flow::Value(e) = flow
+            && let Some(fits) = self.variant_value_fits(e, actual, expected)
+        {
+            return fits;
+        }
         let made = match flow {
             Flow::Value(e) => Some(self.made(e)),
             Flow::Typed => None,
@@ -93,6 +99,10 @@ impl Checker<'_> {
         }
         // Frozen values (spec 2.20).
         if let Some(fits) = self.coerce_frozen(actual, expected) {
+            return fits;
+        }
+        // Some of a union's variants (spec 2.24).
+        if let Some(fits) = self.coerce_variants(actual, expected) {
             return fits;
         }
         let (a, e) = (self.inf.shallow(actual), self.inf.shallow(expected));

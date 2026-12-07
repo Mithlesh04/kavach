@@ -74,7 +74,10 @@ pub fn ty(t: &TypeExpr) -> String {
         TypeKind::Tuple(ts) => format!("({})", list(ts, ty)),
         TypeKind::AnonRecord(fs) => format!(
             "(anon {})",
-            list(fs, |(n, t)| format!("{}: {}", n.name, ty(t)))
+            list(fs, |(n, t, skip)| {
+                let q = if *skip { "?" } else { "" };
+                format!("{}{q}: {}", n.name, ty(t))
+            })
         ),
         TypeKind::Fn {
             params,

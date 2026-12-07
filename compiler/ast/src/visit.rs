@@ -229,7 +229,7 @@ pub fn walk_type<V: VisitMut + ?Sized>(v: &mut V, t: &mut TypeExpr) {
         TypeKind::Tuple(items) | TypeKind::Union(items) => {
             items.iter_mut().for_each(|x| v.type_expr(x))
         }
-        TypeKind::AnonRecord(fields) => fields.iter_mut().for_each(|(_, x)| v.type_expr(x)),
+        TypeKind::AnonRecord(fields) => fields.iter_mut().for_each(|(_, x, _)| v.type_expr(x)),
         TypeKind::Fn {
             params,
             ret,

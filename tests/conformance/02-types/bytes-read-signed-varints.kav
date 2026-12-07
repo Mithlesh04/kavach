@@ -1,12 +1,12 @@
 // Rule: `b.read_svarint(at)` reads the signed LEB128 number whose bytes start at `at` and gives it with where the bytes after it start, or `none` when it runs past the end, `at` is outside the bytes, or it doesn't fit `Int`.
 // Spec: 2.13
-// expect output: (next: 1, value: -1)
-// expect output: (next: 3, value: 64)
-// expect output: (next: 5, value: -65)
-// expect output: (next: 6, value: 0)
-// expect output: (next: 16, value: -9223372036854775808)
-// expect output: (next: 26, value: 9223372036854775807)
-// expect output: (next: 2, value: -1)
+// expect output: (value: -1, next: 1)
+// expect output: (value: 64, next: 3)
+// expect output: (value: -65, next: 5)
+// expect output: (value: 0, next: 6)
+// expect output: (value: -9223372036854775808, next: 16)
+// expect output: (value: 9223372036854775807, next: 26)
+// expect output: (value: -1, next: 2)
 // expect output: none
 // expect output: none
 // expect output: none

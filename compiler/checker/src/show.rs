@@ -25,17 +25,28 @@ impl Checker<'_> {
     /// messages that quote a type in backticks read right.
     pub(crate) fn show(&self, ty: &Ty) -> String {
         match self.inf.resolve_keep(ty) {
-            Ty::Anon(fs, made @ Made(Some(_))) => {
-                let written = made.0.as_ref().map_or("", |m| m.written.as_str());
+            Ty::Anon(fs, made) if made.written().is_some() => {
+                let written = made.written().unwrap_or_default();
                 format!("{written}`, that is `{}", self.show_fields(&fs, &made))
+            }
+            // Then its variants (2.24): `DbError.Conflict | DbError.Down`.
+            Ty::Variants(u, kept, made) => {
+                let union = self.show_in(&u);
+                let union = union.split('<').next().unwrap_or_default().to_string();
+                let variants: Vec<String> = kept.iter().map(|v| format!("{union}.{v}")).collect();
+                let written = made.written().unwrap_or_default();
+                format!("{written}`, that is `{}", variants.join(" | "))
             }
             _ => self.show_in(ty),
         }
     }
 
     /// An anonymous record's fields: `(id: Int, nick?: String)`.
+    /// They show in the order first written (spec 2.14).
     pub(crate) fn show_fields(&self, fs: &[(String, Ty)], made: &Made) -> String {
-        let shown: Vec<String> = (fs.iter())
+        let mut fs: Vec<&(String, Ty)> = fs.iter().collect();
+        self.made.facts.sort_fields(&mut fs, |f| &f.0);
+        let shown: Vec<String> = (fs.into_iter())
             .map(|(n, t)| match self.inf.resolve_keep(t) {
                 Ty::Optional(inner) if made.has_default(n) => {
                     format!("{n}?: {}", self.show_in(&inner))
@@ -82,7 +93,10 @@ impl Checker<'_> {
                 .join(" | "),
             Ty::Range(t) => format!("Range<{}>", self.show_in(&t)),
             Ty::Tuple(ts) => format!("({})", list(&ts)),
-            Ty::Anon(_, Made(Some(m))) => m.written.clone(),
+            Ty::Anon(_, made) | Ty::Variants(_, _, made) if made.written().is_some() => {
+                made.written().unwrap_or_default().to_string()
+            }
+            Ty::Variants(base, ..) => self.show_in(&base),
             Ty::Anon(fs, made) => self.show_fields(&fs, &made),
             Ty::Fn(ps, r, limit) => {
                 let uses = match limit.as_deref() {
