@@ -92,7 +92,7 @@ fn free_8080() ! SystemError uses System.critical.read, System.critical.write, C
 |---|---|---|
 | `system.running() -> [RunningApp]` | Each program running: `RunningApp(pid:, name:, path:, memory:)`, `memory` its resident bytes; `path` is `""` where the system doesn't show it | `System.critical.read` |
 | `system.ports() -> [PortUse]` | Each port in use: `PortUse(protocol:, address:, port:, state:, pid:, program:)`, `protocol` `"tcp"` or `"udp"`, `state` `"listen"`, `"established"` or another (`""` for UDP) | `System.critical.read` |
-| `system.terminate(pid, force: false) ! SystemError` | Ends program `pid`: asked to stop, or, with `force`, stopped at once (Windows always stops it at once) | `System.critical.write` |
+| `system.terminate(pid, force: false) ! SystemError` | Ends program `pid`: asked to stop (`SIGTERM`), or, with `force`, stopped at once (`SIGKILL`); Windows always stops it at once. A pid no program has, or one not above 0, is `NotFound(what: "program 4242")` | `System.critical.write` |
 | `system.free_port(port, force: false) -> [Int] ! SystemError` | Ends every program listening on `port`, and gives their pids. A port held by a program this user can't see (another user's, shown in `ports()` with pid 0) is `Denied`; a port nobody holds gives `[]` | `System.critical.write` |
 | `system.user() -> User` | The user this program runs as: `User(name:, home:, admin:)`, `admin` whether it runs with administrator or root rights now | `System` |
 | `system.users() -> [Account]` | Every account a person logs in with: `Account(name:, full_name:, admin:)` | `System.critical.read` |

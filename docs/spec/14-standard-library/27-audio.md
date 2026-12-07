@@ -82,6 +82,11 @@ fn main() ! Error uses Microphone, Audio {
 - `AudioError` is `Unavailable(reason: String)`, when nothing can play or record (the machine has no sound device or microphone, as a server, or, on Linux, no ALSA library, `libasound.so.2`, which Kavach loads only when a program first plays or records sound; or 256 voices play already), or `BadSound(reason: String)`, when the bytes aren't a sound file Kavach reads.
 - A file of more than two channels keeps its first two. A sound at another rate than the device's is played at the device's rate, blended between its frames.
 - Voices add up. Where they add past 1, the sound is held at 1.
+- A number outside its range breaks the function's `require` (chapter 7), so it panics: a `volume` outside 0 to 4 or a `pan` outside -1 to 1 (`play`, `stream`, `voice`, `set_volume`, `set_pan`); `seconds` not above 0 or above 3,600 (`record`); and in `sound`, a `rate` outside 1,000 to 384,000, `channels` other than 1 or 2, or samples that don't make whole frames (`samples.len() % channels != 0`):
+
+  ```kavach
+  const odd = audio.sound([Float32(0.5), Float32(0.5), Float32(0.5)], 48_000, 2)   // panics: 3 samples, 2 channels
+  ```
 - Letting a `Voice` go doesn't stop it, so `audio.play(boom)` alone plays the whole sound. Letting a `Sound` go while it plays plays it to its end.
 - Generated tests (11.5) skip functions that use `Audio` or `Microphone`, so a test run plays and records nothing.
 

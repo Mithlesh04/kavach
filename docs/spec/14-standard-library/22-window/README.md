@@ -12,7 +12,7 @@ A function that only draws needs no `Input`, so it can't read what a person type
 | Function or method | Gives |
 |---|---|
 | `window.open(title, width, height) -> AppWindow ! WindowError` | A new window of `width` × `height` pixels, shown at once |
-| `win.events() -> [Event]` | The events that came, waiting for at least one while other tasks run (9.7) |
+| `win.events() -> [Event]` | The events that came, waiting for at least one while other tasks run (9.7). On a closed window it gives `[]` at once |
 | `win.poll() -> [Event]` | The events that came, without waiting; empty when none did |
 | `win.run(f)` | Calls `f(event)` for each event as it comes, until `f` gives `false` or the window closes |
 | `win.wake()` | Makes the window's waiting `events()` give a `Woken` event, from any task: a task that finished work, or a timer, tells the window's loop to look |
@@ -54,7 +54,7 @@ print(win.title())                      // notes.txt - Editor
 | `PadConnected(pad: Int, name: String)` | A gamepad is connected, or was when the window began to listen: its number and its name (14.26) |
 | `PadGone(pad: Int)` | The gamepad was disconnected |
 | `PadButton(pad: Int, button: String, down: Bool)` | A button of the standard layout went down or up, named by its place: `South`, `Start`, `DPadUp` (14.26) |
-| `PadAxis(pad: Int, axis: String, value: Float)` | A stick or trigger moved: `LeftX`, `LeftY`, `RightX`, `RightY` from -1 to 1, `LeftTrigger`, `RightTrigger` from 0 to 1 |
+| `PadAxis(pad: Int, axis: String, value: Float)` | A stick or trigger moved: `LeftX`, `LeftY`, `RightX`, `RightY` from -1 to 1 (left and down are -1, so `LeftY` and `RightY` are positive upwards), `LeftTrigger`, `RightTrigger` from 0 to 1 |
 | `Touch(id: Int, x: Float, y: Float, phase: String, pressure: Float)` | A finger or pen on a touch screen, in pixels from the window's top left. `phase` is `Began`, `Moved`, `Ended` or `Cancelled` (the system took the touch away); `id` is the same from `Began` to its end, so several fingers are told apart. `pressure` is from 0 to 1, or 1 where the screen doesn't measure it |
 | `Redraw` | The system asks for the window to be drawn again: it was shown, uncovered or resized |
 | `Woken` | `win.wake()` was called |
@@ -81,7 +81,9 @@ fn main() ! WindowError uses Window, Input, Console {
     win.listen_input()
     let running = true
     while running {
-        for e in win.events() {
+        const events = win.events()
+        running = not events.is_empty()     // `[]` only once the window is closed
+        for e in events {
             match e {
                 Event.Closed => { running = false },
                 Event.Key(key, down) => if down and key == "Escape" { running = false },

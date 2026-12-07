@@ -32,7 +32,7 @@
 | `std.time` | Clocks, waiting, dates and times of day (14.4) | `Clock` to wait; reading the time needs none |
 | `std.math` | Math functions and constants (14.5) | none |
 | `std.io` | Reading the terminal (14.6) | `Console` |
-| `std.cli` | Command-line arguments and exit codes (14.6) | `Env` |
+| `std.cli` | Command-line arguments and exit codes (14.6) | `Env`; `cli.on_stop` needs none |
 | `std.regex` | Regular expressions (14.8) | none |
 | `std.json` | JSON text to and from `Json` values and typed values ([2.12](../02-types/12-json.md)) | none |
 | `std.text` | Numbers found in text, Unicode normal forms (14.9) | none |
@@ -41,3 +41,8 @@
 | `std.log` | Log events the program defines (14.12) | none |
 | `std.term` | Colors and styles for the terminal (14.13) | `Console` |
 | `std.grpc` | gRPC clients and servers from Kavach types (14.14) | `Net` |
+| `std.net` | TCP connections and UDP datagrams (14.10) | `Net` |
+| `std.http` | HTTP clients and servers (14.11) | `Net` |
+| `std.random` | Random numbers (14.15) | `Random` |
+| `std.agents` | A durable agent's call key, and the approvals that wait (14.16) | none; `Approvals` to list or answer approvals |
+| `std.clipboard` | The system clipboard (14.17) | `Clipboard` |

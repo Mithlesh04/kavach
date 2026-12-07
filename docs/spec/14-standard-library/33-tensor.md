@@ -372,8 +372,8 @@ Each job has one name (14.2). Where NumPy's name differs, it is a compile error 
 | `t.T` | `t.transpose()` |
 | `a.dot(b)` | `a @ b` |
 | `t.tolist()` | `t.items`, or `t.to_rows()` for a matrix |
-| `tensor.concat`, `tensor.cat` | `tensor.concatenate` (not built yet) |
-| `tensor.identity` | `tensor.eye` (not built yet) |
+| `tensor.concat`, `tensor.cat` | `tensor.concatenate` |
+| `tensor.identity` | `tensor.eye` |
 | `t.scale(k)` | `t * k` |
 | `a.product(b, fast: true)` | `a.matmul(b, fast: true)` |
 

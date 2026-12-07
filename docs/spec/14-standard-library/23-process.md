@@ -19,7 +19,7 @@ fn lint(file: String) -> Int ! ProcessError uses Process("verilator") {
 | `child.next() -> Output?` | The next line the program printed, waiting for it; `none` once it has ended and every line was read |
 | `child.each(f)` | Calls `f(output)` with each line as it comes, until `f` gives `false` or the program has ended and every line was read |
 | `child.wait() -> Exit` | Waits for the program's end, skipping what it still prints |
-| `child.kill()` | Ends the program, and every program it started, at once |
+| `child.kill()` | Ends the program, and every program it started, at once. A `wait()` after it gives the code 137 on Linux and macOS (128 plus `SIGKILL`'s 9), and 1 on Windows |
 | `process.peak_bytes() -> Int` | The most memory this program has held so far, in bytes. Needs no capability |
 | `process.cpu_ms() -> Int` | The processor time this program has spent so far, on all its threads, in milliseconds. Needs no capability |
 
@@ -76,7 +76,7 @@ Waiting for a line or for the end lets other tasks take their turns (9.7), so a 
 
 The name is checked when the program runs, since it is a value: while a function with `uses Process("verilator")` runs, every `run` and `start` in it, and in everything it calls, must name that program, or fails with `Denied(program)`. A name without a `/` matches only that name, looked up on `PATH`; a name with one matches only that path. As folders do, names nest: inside two of them, a program must match both, so a function that runs two tools has `uses Process`, or calls one function per tool. A task keeps the names of the function that spawned it.
 
-- `process.start_id`, `next_id`, `exit_id`, `kill_id`, `close_id` and `peak_bytes_id` are what `run`, `start` and the methods are built on, by the child's number.
+- `process.start_id`, `next_id`, `exit_id`, `kill_id`, `close_id`, `peak_bytes_id` and `cpu_ms_id` are what `run`, `start` and the methods are built on, by the child's number.
 - Generated tests (11.5) skip functions that use `Process`: there is no fake yet.
 
 ## Open questions

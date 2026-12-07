@@ -3,13 +3,15 @@
 HTTP/1.1, HTTP/2 and HTTP/3 clients and servers, written in Kavach on top of `std.net` (`stdlib/http/`), behind `Net` ([decision 0022](../../decisions/0022-http2-and-http3.md)).
 
 ```kavach
-pub type Request { method: String, path: String, headers: [Header], body: Bytes, peer: String = "", client_cert: ClientCert? = none }
-pub type Response { status: Int, headers: [Header], body: Bytes }
+pub type Request { method: String, path: String, headers: [Header], body: Bytes, stream: BodyStream? = none, peer: String = "", client_cert: ClientCert? = none }
+pub type Response { status: Int, headers: [Header], body: Bytes, stream: Stream<Bytes>? = none, file: String? = none, take_over: TakeOver? = none }
 pub type HttpError = Network(error: NetError) | BadUrl(url: String) | BadMessage(reason: String) |
     Status(code: Int) | BadJson(error: JsonError) | TooLarge(field: String, limit: Int)
 ```
 
 A served request's `peer` is the address of whoever opened the connection (`conn.peer()`, 14.10), for limits per client; behind a proxy it is the proxy's, so trust a forwarded address only from a proxy you list. A request made by hand has `""`. With mutual TLS, `r.client_cert` holds the names on the client's certificate (`conn.client_cert()`, 14.10), for allowing callers by name; `none` otherwise.
+
+The server sets the other fields; a program rarely writes them itself. A request's `stream` holds a body too large to read whole, which `r.read_body()` reads (*Large bodies*, below). A response's `stream` is sent after `body` (*Large bodies*), `file` is the file `http.file` sends, and `take_over` is what runs on the connection after the head, set by `http.websocket` and `http.events`.
 
 Headers are a list of `Header(name:, value:)` in the order they are sent, names in lower case, and a name may come more than once: two `set-cookie` lines stay two headers, never one value. `r.header(name)` gives the first value of a name (`String?`, the name in any case), and `r.headers_named(name)` all of them, in order ([decision 0087](../../decisions/0087-http-headers-and-server-limits.md)).
 
@@ -55,6 +57,15 @@ fn main() ! Error {
     const server = spawn http.serve(listener, hello)
     const page = try http.get("http://127.0.0.1:8080/home")
     print(page.body.text() ?? "")      // hello from /home
+}
+```
+
+`http.get`, `http.post` and `http.request` give the server's response whatever its status: a 404 or a 500 is a `Response`, not an `HttpError`, so check `status`. They don't follow redirects: a 301 or 302 comes back as it is, with its `location` header. Only the JSON calls, `get_json` and `post_json`, fail on a status:
+
+```kavach
+const r = try http.get("http://127.0.0.1:8080/missing")
+if r.status == 404 {
+    print("not there")
 }
 ```
 

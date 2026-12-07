@@ -36,7 +36,10 @@ fn main() {
 
 - A field `name` is the option `--name` (an `_` in the name is written `-`).
 - Fields may be `String`, numbers, `Bool` (a flag with no value) or optionals of these. A field without a default and not optional is required.
-- `--help` gives an error whose text is the usage, listing every option with its type and default. A `Bool` flag shows only its default, `--verbose  (default false)`: it takes no value, so it has no type to write.
+- A value may follow the option or be joined to it with `=`: `--limit 5` and `--limit=5` are the same.
+- An option given twice keeps the last value: `--limit 5 --limit 7` gives 7.
+- Every argument is an option: one that doesn't start with `--` is an error, ``unexpected argument `data.csv`: options start with `--` ``. There are no positional arguments.
+- `--help`, or `-h`, gives an error whose text is the usage, listing every option with its type and default. A `Bool` flag shows only its default, `--verbose  (default false)`: it takes no value, so it has no type to write.
 
 ### Commands
 

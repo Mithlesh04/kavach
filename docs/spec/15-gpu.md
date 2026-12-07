@@ -356,7 +356,7 @@ Where several choices cover one call, the nearest wins: the call's `on:`, then t
 **With no code change**, for one run or for a project:
 
 - `KAVACH_GPU` at launch takes a vendor's name (`nvidia`, `amd`, `intel`, `apple`, `qualcomm`, `arm` or `microsoft`, in any case: the best device of that maker), a device's number (`KAVACH_GPU=1`), a kind, or `cpu`. The kinds are `software`, the first software GPU (14.24.3), and `low-power`, the best integrated GPU, which uses less power, or the system's choice on a machine with none. A name, number or kind takes the system's place; the code's own choices still win. `cpu` (or `off`) keeps every GPU `map` on the CPU, the code's choices too, as do `on` and `check` (15.2).
-- `[run] gpu` in `kavach.toml` takes the same: `gpu = "amd"`, `gpu = "1"`, `gpu = "low-power"`, `gpu = "cpu"`, or `"auto"`, the default, for the system's choice (10.11). `KAVACH_GPU` at launch wins.
+- `[run] gpu` in `kavach.toml` takes the same devices, kinds and `cpu`, plus `auto`: `gpu = "amd"`, `gpu = "1"`, `gpu = "low-power"`, `gpu = "cpu"`, or `"auto"`, the default, for the system's choice (10.11). `on` and `check`, which are for debugging (15.2), are refused there. `KAVACH_GPU` at launch wins.
 - Drawing (15.3, 14.24) uses the program's GPU: the device `KAVACH_GPU` or `[run] gpu` names, or else the best one. A list a `map` left on another device is copied over to be drawn. When no other device opens, drawing uses a software GPU (14.24.3); GPU `map`s go to the CPU, as before.
 - `KAVACH_PAR_LOG=1` notes each device when it opens, each device skipped, with why, and a listing given up at its limit.
 

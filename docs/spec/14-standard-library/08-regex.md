@@ -24,13 +24,13 @@ Methods of `Regex`:
 
 | Method | Gives |
 |---|---|
-| `is_match(text)` | Whether the pattern matches anywhere in `text` |
-| `find(text)` | The first match, or `none` |
-| `find_all(text)` | Every match that doesn't overlap the one before |
-| `captures(text)` | For the first match: the whole match then each group, `none` for a group that didn't take part; or `none` without a match |
-| `named_captures(text)` | For the first match: each named group that took part, by name; or `none` |
-| `replace(text, with)`, `replace_all(text, with)` | The text with the first or every match replaced; in `with`, `$1` and `${name}` insert a group (a string in quotes, `"${name}"`, fills nothing in) |
-| `split(text)` | The parts of `text` between matches |
+| `is_match(text) -> Bool` | Whether the pattern matches anywhere in `text` |
+| `find(text) -> String?` | The first match, or `none` |
+| `find_all(text) -> [String]` | Every match that doesn't overlap the one before |
+| `captures(text) -> [String?]?` | For the first match: the whole match then each group, `none` for a group that didn't take part; or `none` without a match |
+| `named_captures(text) -> {String: String}?` | For the first match: each named group that took part, by name; or `none` |
+| `replace(text, with)`, `replace_all(text, with) -> String` | The text with the first or every match replaced; in `with`, `$1` and `${name}` insert a group (a string in quotes, `"${name}"`, fills nothing in) |
+| `split(text) -> [String]` | The parts of `text` between matches |
 
 A `Regex` prints as `Regex("pattern")`. Two are equal when their patterns are.
 

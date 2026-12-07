@@ -61,7 +61,7 @@ bar.done()
 | Function or method | Does |
 |---|---|
 | `term.progress(total) -> Progress` | A bar for a job of `total` steps, drawn at 0% |
-| `bar.step(n) -> Progress` | `n` more steps are done: the bar is drawn again (only when its percentage changed) |
+| `bar.step(n) -> Progress` | `n` more steps are done: the bar is drawn again (only when its percentage changed). Steps past `total` leave the bar full; a negative `n` breaks its `require` and panics |
 | `bar.done()` | The job is over: the bar is drawn full, and its line ends |
 
 The bar is drawn only when output is a terminal. Otherwise these print nothing, so a log or a pipe gets no half-drawn lines.
@@ -89,8 +89,8 @@ connect(token.text)                 // `fn connect(secret token: String)`
 ```
 
 ```kavach
-const name = term.ask("Your name?") ?? "friend"
-const age = term.ask_int("Your age?") ?? 0
+const name = term.prompt("Your name?") ?? "friend"
+const age = term.prompt_int("Your age?") ?? 0
 if term.confirm(`Delete {count} files?`, default: false) {
     remove_all()
 }

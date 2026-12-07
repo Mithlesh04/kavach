@@ -1,6 +1,6 @@
 # 14. Standard Library
 
-The standard library stays **small**: anything that can be a package is a package. This chapter lists what Phase 1 provides, and `std.net` (14.10) from Phase 2. Later phases add `std.log`, HTTP, TLS and more ([platform plan](../../vision/platform.md)).
+The standard library stays **small**: anything that can be a package is a package. This chapter lists the modules built so far, from Phase 1 and Phase 2. The [platform plan](../../vision/platform.md) says what comes later.
 
 Each section is a file of its own: new sections go at the end, with the next number.
 
@@ -45,7 +45,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 ## Open questions
 
 - Matching on kinds of the other standard errors (`RegexError`, `CliError`).
-- `std.time`: formats other than ISO 8601 (`4 Nov 2026`), for both reading and writing. Chosen 2026-11-22, for a maintainer's review: patterns with a small fixed set of fields and English names (14.4, "Patterns"), rather than `strftime`'s `%` codes or named formats. Not in yet: an offset field (`+0530`, for RFC 2822 mail dates) and reading a moment with a pattern in one step.
+- `std.time`: formats other than ISO 8601 (`4 Nov 2026`), for both reading and writing. Chosen 2026-11-22, for a maintainer's review: patterns with a small fixed set of fields and English names (14.4, "Patterns"), rather than `strftime`'s `%` codes or named formats.
 - `fs.map` (14.3, chosen 2026-11-23, for a maintainer's review): a read-only mapping that gives ordinary `Bytes`, so every `Bytes` method works on it, rather than a type of its own. Chosen 2026-12-05, for a maintainer's review: `fs.map(path, at:, len:)` and `f.read_at(offset, n)` are clamped to the file as slices are, rather than failing past the end. Not yet: writing through a mapping.
 - `std.clipboard`: other kinds of content (HTML, files). Images are in (14.17).
 - `std.devices`: a serial wait that lets other tasks run (as the network's do, 9.7), and line settings other than 8N1.

@@ -63,10 +63,10 @@ const images = Filter(name: "Images", extensions: ["png", "jpg"])
 const photo = app.open_file("Choose a photo", filters: [images])
 ```
 
-- `AppError` is `Unavailable(reason: String)`: the system gives no such folder (no home folder, as for some services), or it can't be made.
+- `AppError` is `Unavailable(reason: String)`: the system gives no such folder (no home folder, as for some services), or it can't be made. A `name` that is empty, `.` or `..`, or holds `/` or `\`, is `Unavailable` too: `app.data_dir("../saves")` fails.
 - A dialog gives a path the person chose; reading or writing it still needs `Fs` (8.1).
 - On a machine with no screen a dialog gives `none`, or `false` for `confirm`.
-- Under `kavach test`, files are fake (11.5): a folder is the path `/fake/data/name` (or `config`, `cache`) and none is made, and `crash_reports` writes nothing.
+- On the fake file system (11.5; `with Fs = fake` in a `test` block, 11.8), a folder is the path `/fake/data/name` (or `config`, `cache`) and none is made, and `crash_reports` writes nothing.
 - Under `kavach test`, with `Window` faked (11.5), a dialog shows nothing and the person cancels: `none`, or `false` for `confirm`.
 
 ## Open questions

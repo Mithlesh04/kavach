@@ -58,7 +58,7 @@ print(limit < 3.seconds)             // true
 
 ## Dates and times of day
 
-Reading the clock (`now_ms`, `monotonic_ms`, `today`, `now`) needs no capability: it changes nothing outside the program, and under `kavach test` the clock is faked (11.5). Waiting (`sleep`, `every`, `after`) needs `Clock` (8.1). A contract may not read the clock, since its answer would change from run to run ([decision 0058](../../decisions/0058-dates-in-std-time.md)).
+Reading the clock (`now_ms`, `monotonic_ms`, `today`, `now`) needs no capability: it changes nothing outside the program. A generated case and an example get a fake clock (11.5, 7.6); a `test` block reads the real one unless it is given `with Clock = fake` (11.8) or freezes it (below). Waiting (`sleep`, `every`, `after`) needs `Clock` (8.1). A contract may not read the clock, since its answer would change from run to run ([decision 0058](../../decisions/0058-dates-in-std-time.md)).
 
 | Type | Is |
 |---|---|

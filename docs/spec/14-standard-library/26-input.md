@@ -43,6 +43,7 @@ A `Pad` is a record:
 The buttons are named by their place, not by the letter printed on them, as keys are named by their place (14.22): `South` is A on an Xbox pad and Cross on a PlayStation pad. They are `South`, `East`, `North`, `West`, `LeftBumper`, `RightBumper`, `LeftTrigger`, `RightTrigger`, `Select`, `Start`, `Mode`, `LeftStick` and `RightStick` (the sticks pressed in), `DPadUp`, `DPadDown`, `DPadLeft` and `DPadRight`.
 
 - A trigger is a button and an axis: `LeftTrigger` is held once it is pressed far enough, and its axis says how far.
+- `rumble` with `strong` or `weak` outside 0 to 1, or `millis` outside 0 to 60,000, breaks its `require` (chapter 7), so it panics: `pad.rumble(2.0, 0.0, 100)`.
 - A small movement around a stick's middle counts as no movement, so a pad left alone reads 0.
 - The gyroscope is state only: it comes as no events, which would arrive a thousand times a second. A game reads it once a frame, multiplied by the frame's time, to turn its camera.
 - A machine where gamepads can't be read (no udev on Linux, as in a container) has no pads: `input.pads()` is empty and no pad events come. That is not an error.
