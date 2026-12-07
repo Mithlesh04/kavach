@@ -18,7 +18,7 @@ use std.time
 
 fn slow_square(n: Int) -> Int {
     print(`start {n}`)
-    time.sleep_ms(n * 100)
+    time.sleep_ms(n * 300)
     print(`end {n}`)
     n * n
 }
@@ -28,9 +28,9 @@ fn main() {
     const squares = [1, 2, 3, 4, 5].parallel_map(n => slow_square(n), max: 2)
     print(squares)
     // With at most 2 at a time the longest chain is 1 → 3 → 5:
-    // 100 + 300 + 500 ms. All five at once would finish in about 500 ms,
+    // 300 + 900 + 1500 ms. All five at once would finish in about 1500 ms,
     // so the elapsed time proves the limit; load only raises it. Events
-    // are 100 ms apart, so a busy machine doesn't swap printed lines.
-    print(`throttled: {time.monotonic_ms() - start >= 850}`)
+    // are 300 ms apart, so a busy machine doesn't swap printed lines.
+    print(`throttled: {time.monotonic_ms() - start >= 2550}`)
     print([7, 8].parallel_map(n => `#{n}`))
 }

@@ -21,9 +21,9 @@ fn why(e: GrpcError, address: String) -> String {
 }
 
 fn main() ! Error {
-    const listener = try net.listen("127.0.0.1:0")
-    const address = listener.address()
-    listener.close()
+    // Port 1: no system gives it out for port 0, so no other program's
+    // listener can take it while this runs, and nothing serves it.
+    const address = "127.0.0.1:1"
     const target = `http://{address}`
     const called = match grpc.call<Ping, Ping>(target, "/test.Ping/Ping", Ping(n: 1)) {
         ok(p) => `answered {p.n}`,

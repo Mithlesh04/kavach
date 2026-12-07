@@ -198,6 +198,14 @@ fn conformance_tests_pass_on_a_deep_stack() {
     let mut files = Vec::new();
     kav_files(&root.join("tests/conformance"), &mut files);
     assert!(files.len() > 100, "found only {} tests", files.len());
+    // A working folder of its own, as in `native.rs`, for the files
+    // programs write: in the source tree, two runs of one checkout at
+    // once would remove each other's files.
+    let work = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-conformance-{}", std::process::id()));
+    fs::create_dir_all(&work).unwrap();
+    let home = std::env::current_dir().unwrap();
+    std::env::set_current_dir(&work).unwrap();
     let running = common::Running::new(1);
     let failures: Vec<String> = std::thread::scope(|scope| {
         scope.spawn(|| running.watch());
@@ -211,6 +219,8 @@ fn conformance_tests_pass_on_a_deep_stack() {
             })
             .collect()
     });
+    std::env::set_current_dir(home).unwrap();
+    let _ = fs::remove_dir_all(&work);
     assert!(
         failures.is_empty(),
         "{} of {} conformance tests failed:\n{}",

@@ -5,10 +5,9 @@
 use std.net
 
 fn main() ! Error {
-    // Port 0 picks a free port; closing the listener leaves nobody there.
-    const listener = try net.listen("127.0.0.1:0")
-    const address = listener.address()
-    listener.close()
+    // Port 1: no system gives it out for port 0, so no other program's
+    // listener can take it while this runs, and nothing serves it.
+    const address = "127.0.0.1:1"
     const conn = net.connect(address) catch e => {
         match e {
             NetError.Refused(a) => print(`refused at the address: {a == address}`),

@@ -10,8 +10,12 @@
 mod ai_fake;
 
 use ai_fake::{MODES, answer, error, fake_server, run, run_with, test_with};
-use std::net::TcpListener;
 use std::time::{Duration, Instant};
+
+/// An address nobody listens at. Port 1 is never given out for port 0,
+/// so no fake server of another test can take it while a program, built
+/// for native code first, gets there; and nothing serves it.
+const NOBODY: &str = "127.0.0.1:1";
 
 const PROGRAM: &str = "type Yes {
     ok: Bool
@@ -119,9 +123,7 @@ fn an_overloaded_provider_is_asked_again_then_fails_as_overloaded() {
 
 #[test]
 fn no_connection_is_a_network_error() {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let url = format!("http://{}", listener.local_addr().unwrap());
-    drop(listener);
+    let url = format!("http://{NOBODY}");
     for native in MODES {
         let out = run(PROGRAM, &url, "ANTHROPIC_API_KEY", native);
         assert!(
@@ -364,9 +366,7 @@ test "the model goes to the fake server" uses Ai {
 
 #[test]
 fn kavach_ai_url_moves_a_model_with_its_own_address_only_under_kavach_test() {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let nowhere = format!("http://{}", listener.local_addr().unwrap());
-    drop(listener);
+    let nowhere = format!("http://{NOBODY}");
     let program = OWN_ADDRESS.replace("NOWHERE", &nowhere);
     let key = [("ANTHROPIC_API_KEY", "sk-fake")];
     for native in MODES {

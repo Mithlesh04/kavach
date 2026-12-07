@@ -219,7 +219,8 @@ print('failed', lib.back_outer(sys.argv[1].encode('utf-8'), None), flush=True)
 /// thread's stack, however often it called back in on the way down.
 #[test]
 fn a_call_back_in_gives_the_outer_call_its_stack_limit_back() {
-    let dir = std::env::temp_dir().join(format!("kavach-lib-back-{}", std::process::id()));
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-lib-back-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     let toml = "[package]\nname = \"back\"\nunsafe = true\n";

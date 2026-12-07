@@ -291,8 +291,8 @@ fn a_token_the_provider_refuses_is_fetched_again() {
 fn gclouds_default_file_gives_a_users_token() {
     for native in MODES {
         let (url, server) = fake_server(vec![token("ya29.user", 3599), ok(), ok()]);
-        let dir =
-            std::env::temp_dir().join(format!("kavach-gcloud-{}-{native}", std::process::id()));
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-gcloud-{}-{native}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let user = format!(
             r#"{{"type":"authorized_user","client_id":"fake-id","client_secret":"fake-secret","refresh_token":"fake-refresh","token_uri":"{url}/token"}}"#
