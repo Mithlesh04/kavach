@@ -92,11 +92,12 @@ const conn = try net.connect("127.0.0.1:9000").timeout(500.ms)
 
 ## Socket options
 
-Three settings tune a socket ([decision 0167](../../decisions/0167-socket-options.md)). For everything else, the system's defaults hold.
+Four settings tune a socket ([decision 0167](../../decisions/0167-socket-options.md)). For everything else, the system's defaults hold.
 
 | Function or method | Gives |
 |---|---|
 | `conn.set_no_delay(on: Bool)` | Whether each `write` goes out at once (`true`, the default) or a small one may wait to join the next |
+| `net.set_keepalive(conn, idle: Duration, interval: Duration, count: Int) ! NetError` | TCP keepalive on `conn`: after `idle` with nothing received, the system sends a probe every `interval`, and drops the connection after `count` probes with no answer |
 | `net.listen(address, reuse_port: true)` | A listener that shares its address with other listeners that asked for the same |
 | `sock.join_multicast(group) ! NetError` | The UDP socket receives the datagrams sent to the multicast group `group` |
 | `sock.leave_multicast(group) ! NetError` | It stops receiving them |
@@ -106,6 +107,17 @@ Three settings tune a socket ([decision 0167](../../decisions/0167-socket-option
 ```kavach
 const conn = try net.connect("127.0.0.1:9000")
 conn.set_no_delay(false)    // the system may now join small writes
+```
+
+**Seeing a lost peer early.** A TCP connection whose other side is gone, such as a server that lost power or a NAT path a router forgot, looks idle, not broken: a pooled connection fails only when it is next used, and the system may wait hours before it gives up on its own. With keepalive on, the system checks the path itself. When nothing has come for `idle`, it sends a probe every `interval`; after `count` probes with no answer, it drops the connection, and its next `read` or `write` fails. A live peer answers the probes, and the program never sees them.
+
+- `idle` and `interval` count in whole seconds, rounded up, from 1 second to 32,767 seconds (about 9 hours); `count` goes from 1 to 127. Other values fail with `Failed(address, reason)` before the system is asked (for a maintainer's review: these are Linux's limits, the narrowest of the three systems).
+- It works on every TCP connection, made or accepted, plain or TLS. On a QUIC connection, which has keep-alive of its own, and on a closed one, it does nothing.
+- Keepalive is off until it is set, as is the system's default. Setting it again changes the three values; there is no call to turn it off again. It is a function of `std.net`, not a method of `Connection`, because it is written in Kavach, and a built-in type can't be given methods there yet (both for a maintainer's review).
+
+```kavach
+const conn = try net.connect("db.internal:5432")
+try net.set_keepalive(conn, 30.seconds, 10.seconds, 3)   // silent for 60 s: dropped
 ```
 
 **Sharing a port.** With `reuse_port: true`, several listeners, each asking for it, may listen at the same address. On Linux the system spreads new connections across them, so a server can give each core its own listener and its own `accept` loop. macOS lets them share the address but doesn't promise to spread the connections. On Windows, `listen` with `reuse_port: true` fails with `Failed(address, reason)`: Windows has no such option, and its nearest one lets a second listener take the port while one of them gets every connection, so a server would seem to run on every core and use one.

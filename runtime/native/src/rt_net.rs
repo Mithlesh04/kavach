@@ -282,6 +282,14 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             s.set_no_delay(b != 0);
             0
         }
+        // `b` the idle seconds, `c` the interval's times 256 plus the
+        // count, checked in `std/net.kav`.
+        RtOp::NetKeepAlive => {
+            if let Err(f) = s.set_keepalive(b as u64, (c >> 8) as u64, (c & 255) as u32) {
+                fail(f, &address);
+            }
+            0
+        }
         RtOp::NetJoinMulticast | RtOp::NetLeaveMulticast => {
             let group = str_of(b);
             release(b);

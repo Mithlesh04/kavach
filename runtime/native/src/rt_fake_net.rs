@@ -74,9 +74,10 @@ pub(crate) fn conn_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> Option<i64
             0
         }
         RtOp::NetAddress => new_text(conn.address(), type_of(code)),
-        // No delay to set, no file sent by the system, and no TLS
-        // agreed or certificates.
+        // No delay or keepalive to set, no file sent by the system, and
+        // no TLS agreed or certificates.
         RtOp::NetSetNoDelay
+        | RtOp::NetKeepAlive
         | RtOp::NetSendFile
         | RtOp::NetProtocol
         | RtOp::NetClientCert

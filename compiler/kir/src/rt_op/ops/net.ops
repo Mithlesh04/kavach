@@ -128,3 +128,8 @@ NetListenQuic,
     net.listen_quic(address: String, cert: String, key: String, protocols: [String] = default, clients: String = default) -> Listener ! NetError
 NetAcceptStream,
     wait(NetDeadline) Connection.accept_stream() -> Int? ! NetError
+/// TCP keepalive (spec 14.10), the hook of `net.set_keepalive` in
+/// `std/net.kav`: `b` the idle time in seconds, `c` the interval in
+/// seconds times 256 plus the count, all checked there. It can fail.
+NetKeepAlive,
+    std wait net.keepalive(conn: Connection, idle: Int, interval_count: Int) -> nothing ! NetError

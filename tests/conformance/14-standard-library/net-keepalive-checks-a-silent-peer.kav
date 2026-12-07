@@ -1,0 +1,45 @@
+// Rule: `net.set_keepalive(conn, idle, interval, count)` turns on TCP keepalive on a connection made or accepted, and the same bytes still arrive; times outside 1 to 32,767 seconds, rounded up, or a count outside 1 to 127 fail with `NetError.Failed` before the system is asked; on a closed connection it does nothing.
+// Spec: 14.10
+// expect output: hello
+// expect output: idle 0 s: keepalive: `idle` and `interval` go from 1 to 32,767 seconds
+// expect output: interval 9 h: keepalive: `idle` and `interval` go from 1 to 32,767 seconds
+// expect output: count 0: keepalive: `count` goes from 1 to 127
+// expect output: count 128: keepalive: `count` goes from 1 to 127
+// expect output: closed: ok
+
+use std.net
+
+fn serve(listener: Listener) -> String ! NetError uses Net {
+    const conn = try listener.accept()
+    try net.set_keepalive(conn, 1.seconds, 1.seconds, 1)
+    const data = (try conn.read()) ?? return ""
+    data.text() ?? "?"
+}
+
+fn show(what: String, conn: Connection, idle: Duration, interval: Duration, count: Int) uses Net {
+    net.set_keepalive(conn, idle, interval, count) catch e => {
+        match e {
+            NetError.Failed(address: _, reason: why) => print(`{what}: {why}`)
+            _ => print(`{what}: another error`)
+        }
+        return
+    }
+    print(`{what}: set`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn serve(listener)
+    const conn = try net.connect(listener.address())
+    try net.set_keepalive(conn, 30.seconds, 10.seconds, 3)
+    try net.set_keepalive(conn, 500.ms, 32767.seconds, 127)
+    try conn.write("hello".bytes())
+    print(try server.wait())
+    show("idle 0 s", conn, 0.seconds, 10.seconds, 3)
+    show("interval 9 h", conn, 30.seconds, 32768.seconds, 3)
+    show("count 0", conn, 30.seconds, 10.seconds, 0)
+    show("count 128", conn, 30.seconds, 10.seconds, 128)
+    conn.close()
+    try net.set_keepalive(conn, 30.seconds, 10.seconds, 3)
+    print("closed: ok")
+}

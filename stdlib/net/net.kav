@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 // std.net (spec 14.10): the `NetError` union network operations fail with,
-// and the `Datagram` record, written in Kavach. Listening, connecting,
+// the `Datagram` record and `net.set_keepalive`, written in Kavach. Listening, connecting,
 // reading, writing and datagrams need the operating system, so the
 // runtime provides them.
 
@@ -46,4 +46,33 @@ pub fn is_free(port: Int) -> Bool uses Net
 {
     const listener = net.listen(`127.0.0.1:{port}`) catch _ => return false
     listener.address() != ""
+}
+
+/// TCP keepalive on `conn` (spec 14.10): after `idle` with nothing
+/// received, the system sends a probe every `interval`, and drops the
+/// connection after `count` probes with no answer. Both times count in
+/// whole seconds, rounded up, from 1 to 32,767; `count` goes from 1 to 127.
+pub fn set_keepalive(conn: Connection, idle: Duration, interval: Duration, count: Int) ! NetError uses Net {
+    const idle_s = whole_seconds(idle)
+    const every_s = whole_seconds(interval)
+    if idle_s < 1 or idle_s > 32767 or every_s < 1 or every_s > 32767 {
+        fail NetError.Failed(address: conn.peer(), reason: "keepalive: `idle` and `interval` go from 1 to 32,767 seconds")
+    }
+    if count < 1 or count > 127 {
+        fail NetError.Failed(address: conn.peer(), reason: "keepalive: `count` goes from 1 to 127")
+    }
+    try net.keepalive(conn, idle_s, every_s * 256 + count)
+}
+
+/// `d` in whole seconds, rounded up; 0 or less for no time.
+fn whole_seconds(d: Duration) -> Int
+    require d.ms >= -1_000_000_000_000_000 and d.ms <= 1_000_000_000_000_000
+    example whole_seconds(1500.ms) == 2
+    example whole_seconds(2.seconds) == 2
+    example whole_seconds(0.ms) == 0
+{
+    if d.ms <= 0 {
+        return 0
+    }
+    (d.ms + 999) / 1000
 }

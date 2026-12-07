@@ -111,6 +111,21 @@ impl<'a> Interp<'a> {
                 _ => {}
             }
         }
+        // `net.set_keepalive`'s hook (`std/net.kav`): the idle seconds,
+        // then the interval's times 256 plus the count. A connection to
+        // the fake server of a generated test has none to set.
+        if name == "keepalive" {
+            let int = |i: usize| match args.get(i) {
+                Some(Value::Int(n, _)) => *n as u64,
+                _ => 0,
+            };
+            let (idle, rest) = (int(1), int(2));
+            if let Some(Value::Socket(s)) = args.first() {
+                s.set_keepalive(idle, rest >> 8, (rest & 255) as u32)
+                    .map_err(|f| self.net_error(f, &s.address))?;
+            }
+            return Ok(Value::Unit);
+        }
         let address = address.as_str();
         // An address a `uses Net(host:, port:)` doesn't allow (spec 8.1).
         if !kavach_runtime_core::fs_scope::may_reach(&self.fs_scopes, address) {

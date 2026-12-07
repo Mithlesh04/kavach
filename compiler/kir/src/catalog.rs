@@ -235,6 +235,7 @@ mod tests {
             ("net", "connect", net),
             ("net", "connect_quic", net),
             ("net", "connect_tls", net),
+            ("net", "keepalive", None),
         ];
         assert_eq!(found, want);
         let sockets = ["Listener", "Connection", "UdpSocket"];
@@ -275,6 +276,7 @@ mod tests {
             ("cli", "stop_done", RtOp::CliStopDone),
             ("cli", "stop_on", RtOp::CliStopOn),
             ("net", "send_file", RtOp::NetSendFile),
+            ("net", "keepalive", RtOp::NetKeepAlive),
             ("net", "websocket_accept", RtOp::NetWebSocket),
             ("net", "websocket_key", RtOp::NetWebSocket),
             ("net", "websocket_mask", RtOp::NetWebSocket),
@@ -393,7 +395,7 @@ mod tests {
             assert_eq!(op(module, name), Some(o), "{module}.{name}");
         }
         let family = |m: &str| BUILTINS.iter().filter(|b| b.recv == m).count();
-        assert_eq!(family("net"), 11);
+        assert_eq!(family("net"), 12);
         assert_eq!(family("devices"), 5);
         // `connect_tls` has the defaults a program may leave out.
         let tls = builtin("net", "connect_tls").expect("in the catalog");

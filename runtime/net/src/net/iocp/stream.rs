@@ -11,7 +11,7 @@ use super::op::{Op, Phase, Side, Started};
 use super::port::{self, Number, Source};
 use std::io::{self, ErrorKind, Read, Write};
 use std::net::TcpStream;
-use std::os::windows::io::{AsRawSocket, OwnedSocket, RawSocket};
+use std::os::windows::io::{AsRawSocket, AsSocket, BorrowedSocket, OwnedSocket, RawSocket};
 use std::sync::Arc;
 use windows_sys::Win32::Networking::WinSock::{SOCKET, WSABUF, WSAGetLastError, WSARecv, WSASend};
 
@@ -243,6 +243,13 @@ impl Stream {
             Started::Pending => Err(would_block()),
             Started::Failed(e) => Err(e),
         }
+    }
+}
+
+/// For socket options through `socket2` (`options.rs`).
+impl AsSocket for Stream {
+    fn as_socket(&self) -> BorrowedSocket<'_> {
+        self.socket().as_socket()
     }
 }
 

@@ -3,11 +3,14 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Socket options (spec 14.10, decision 0167): whether a TCP connection
-//! sends each write at once, and the multicast groups a UDP socket
-//! receives. Sharing a port is chosen while listening (`listen.rs`).
+//! sends each write at once, its keepalive, and the multicast groups a
+//! UDP socket receives. Sharing a port is chosen while listening
+//! (`listen.rs`).
 
 use super::{NetFail, Shared, Socket, fail_of, tls};
+use socket2::{SockRef, TcpKeepalive};
 use std::net::{IpAddr, Ipv4Addr};
+use std::time::Duration;
 
 impl Shared {
     /// `conn.set_no_delay(on)`: TCP_NODELAY, on for every TCP connection
@@ -22,6 +25,24 @@ impl Shared {
                 _ => Ok(()),
             };
         });
+    }
+
+    /// `net.set_keepalive(conn, idle, interval, count)`: after `idle` seconds
+    /// with nothing received, a probe every `interval` seconds, and the
+    /// connection dropped after `count` with no answer. `std/net.kav`
+    /// checks the values. It does nothing on a QUIC connection, which
+    /// has keep-alive of its own, or on a closed one.
+    pub fn set_keepalive(&self, idle: u64, interval: u64, count: u32) -> Result<(), NetFail> {
+        let keepalive = TcpKeepalive::new()
+            .with_time(Duration::from_secs(idle))
+            .with_interval(Duration::from_secs(interval))
+            .with_retries(count);
+        self.with(|s| match s {
+            Socket::Stream(st) => SockRef::from(&*st).set_tcp_keepalive(&keepalive),
+            Socket::Tls(t) => SockRef::from(&*tls::socket(t)).set_tcp_keepalive(&keepalive),
+            _ => Ok(()),
+        })
+        .map_err(fail_of)
     }
 
     /// Whether TCP_NODELAY is on: `None` for anything but TCP.
@@ -62,7 +83,8 @@ impl Shared {
 #[cfg(test)]
 mod tests {
     use super::super::poller::{Ready, Want, wait_alone};
-    use super::super::{NetFail, Shared, Try, bind, connect, listen};
+    use super::super::{NetFail, Shared, Socket, Try, bind, connect, listen};
+    use socket2::SockRef;
     use std::time::{Duration, Instant};
 
     /// Tries `once` until it is done, waiting on `ready` between tries.
@@ -111,6 +133,49 @@ mod tests {
         client.close();
         client.set_no_delay(false);
         assert_eq!(client.no_delay(), None, "closed: nothing to set");
+    }
+
+    /// What the system says a connection's keepalive is: whether it is
+    /// on, its idle time and interval (Windows can't read those back), and
+    /// its count.
+    type Keepalive = (
+        Option<bool>,
+        Option<Duration>,
+        Option<Duration>,
+        Option<u32>,
+    );
+
+    fn keepalive_of(s: &Shared) -> Keepalive {
+        s.with(|sock| match sock {
+            Socket::Stream(st) => {
+                let r = SockRef::from(&*st);
+                #[cfg(unix)]
+                let times = (r.tcp_keepalive_time().ok(), r.tcp_keepalive_interval().ok());
+                #[cfg(windows)]
+                let times = (Some(Duration::from_secs(30)), Some(Duration::from_secs(10)));
+                let count = r.tcp_keepalive_retries().ok();
+                (r.keepalive().ok(), times.0, times.1, count)
+            }
+            _ => (None, None, None, None),
+        })
+    }
+
+    #[test]
+    fn keepalive_is_set_on_connections_made_and_accepted() {
+        let (client, server) = pair();
+        let (secs30, secs10) = (Duration::from_secs(30), Duration::from_secs(10));
+        for s in [&client, &server] {
+            assert_eq!(keepalive_of(s).0, Some(false), "off until set");
+            s.set_keepalive(30, 10, 3)
+                .unwrap_or_else(|f| panic!("{}", reason(f)));
+            let set = (Some(true), Some(secs30), Some(secs10), Some(3));
+            assert_eq!(keepalive_of(s), set);
+        }
+        client.close();
+        assert!(
+            client.set_keepalive(30, 10, 3).is_ok(),
+            "closed: nothing to set"
+        );
     }
 
     #[cfg(unix)]
