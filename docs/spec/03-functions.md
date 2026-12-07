@@ -455,6 +455,19 @@ fn main() {
 }
 ```
 
+## 3.13 No limit on parameters and arguments
+
+A function may have any number of parameters, and a call may pass any number of arguments (a maintainer, 2026-12-08, [decision 0189](../decisions/0189-usage-test-corpus.md)). The language sets no maximum. A project that wants one sets it with its own rules (12.4).
+
+```kavach
+fn sum_nine(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int, h: Int, i: Int) -> Int {
+    a + b + c + d + e + f + g + h + i
+}
+print(sum_nine(1, 2, 3, 4, 5, 6, 7, 8, 9))     // 45
+```
+
+How deep calls may go is the stack's size: going past it is a panic that names the function (3.8, 5.6), never a crash.
+
 ## Open questions
 
 - **For a maintainer's review: the order of 3.10.** Left to right as written was chosen under the standing rule to take the recommended option, as Java, C#, JavaScript and Go do. In particular, `place = value` works out the place's keys before the value, while a tuple assignment (1.14) keeps its right side first, as Python does for both.

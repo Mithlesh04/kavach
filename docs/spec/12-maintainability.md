@@ -192,6 +192,19 @@ Many small rules matter at scale because they remove arguments between teams:
   ```
 - *Not built yet:* **No warnings in release builds** by default: `kavach build --release` treats warnings as errors unless `[build.release] warnings = "allow"`.
 
+## 12.8 Stable and experimental features
+
+Every feature in this spec is **stable** unless the list below names it as **experimental** ([decision 0190](../decisions/0190-stable-and-experimental-features.md)). After 1.0, a stable feature changes only in a new major version, as 12.5 asks of a package's `pub` API. An experimental feature may still change in a minor version. When it settles, it leaves the list, and the release notes say so.
+
+| Experimental feature | Spec |
+|---|---|
+| `gpu vertex fn` and `gpu fragment fn` (drawing), kernels and atomics | [15](15-gpu.md), [14.24](14-standard-library/24-gpu.md) |
+| Agents: `agent`, approvals, `ask<T>`, models and providers, `std.agents` | [8](08-capabilities-and-agents/README.md), [14.16](14-standard-library/16-agents.md) |
+| `std.window`, `std.audio`, `std.input`, `std.app`, `std.font`, `std.image` | [14.22](14-standard-library/22-window/README.md), [14.27](14-standard-library/27-audio.md), [14.26](14-standard-library/26-input.md), [14.30](14-standard-library/30-app.md), [14.31](14-standard-library/31-font.md), [14.29](14-standard-library/29-image.md) |
+| `std.tensor`, `std.table`, `std.vec` | [14.33](14-standard-library/33-tensor.md), [14.34](14-standard-library/34-table.md), [14.28](14-standard-library/28-vec.md) |
+
+The usage tests ([tests/usage/](../../tests/usage/README.md)) cover an experimental feature with `basic` cases only, and every way of using it once it is stable.
+
 ## Open questions
 
 - Should `fn_lines` default to 80, or to `off` until people have used the language?
@@ -199,3 +212,4 @@ Many small rules matter at scale because they remove arguments between teams:
 - Checking the type of a `fix` expression against the function's, at the declaration.
 - Should `[architecture]` rules also apply between modules inside one package, or only between packages?
 - Ownership: should `kavach.toml` map folders to teams (like a CODEOWNERS file), so tools know whom to ask?
+- **Experimental features (12.8):** should using one warn, or need a setting in `kavach.toml`, as Rust's `#![feature]` does? Not decided.
