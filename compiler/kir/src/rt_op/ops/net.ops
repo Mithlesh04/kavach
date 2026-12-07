@@ -133,3 +133,12 @@ NetAcceptStream,
 /// seconds times 256 plus the count, all checked there. It can fail.
 NetKeepAlive,
     std wait net.keepalive(conn: Connection, idle: Int, interval_count: Int) -> nothing ! NetError
+/// Unix sockets (spec 14.10, decision 0188): a connection to or a
+/// listener at a path, and the peer's user id on Linux. Connecting and
+/// listening can fail.
+NetConnectUnix,
+    wait(NetDeadline) net.connect_unix(path: String) -> Connection ! NetError
+NetListenUnix,
+    net.listen_unix(path: String) -> Listener ! NetError
+NetPeerUser,
+    wait Connection.peer_user() -> Int?

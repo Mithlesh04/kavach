@@ -98,6 +98,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/stopping.rs` | A program holding its stop finishes its work after `SIGTERM`, and a server answers the request under way (decision 0088; Unix) |
 | `tests/task_kinds.rs` | `spawn`, `spawn thread` and `spawn cores` print the same, alone and together (spec 9.8, decision 0069) |
 | `tests/tls.rs` | TLS servers and mutual TLS, with certificates made for the test by `openssl` |
+| `tests/unix_sockets.rs` | Unix sockets in both engines: a listener at a path in the test's own folder, a connection both ways, the peer's user on Linux, a path already taken, and the socket file gone with its listener (spec 14.10) |
 | `tests/http_client.rs` | A `Client` remembers where a server speaks HTTP/3 (`alt-svc`) and sends its next requests there, on 127.0.0.1 with certificates made by `openssl` (spec 14.11) |
 | `tests/http3_limits.rs` | HTTP/3's limits against a real server over QUIC: `ServeLimits` on requests, `FetchLimits` on answers (spec 14.11) |
 | `tests/http3_serving.rs` | Serving HTTP/3 against a real server over QUIC: large bodies read piece by piece, handlers cancelled when their client leaves, several requests on one connection, `h3.request`'s limits (spec 14.11) |

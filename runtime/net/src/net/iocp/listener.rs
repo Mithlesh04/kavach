@@ -8,7 +8,7 @@
 use super::op::{Op, Phase, Side, Started};
 use super::port::{self, Number, Source};
 use super::stream::Stream;
-use socket2::{Domain, Protocol, Socket, Type};
+use socket2::{SockRef, Socket, Type};
 use std::io::{self, ErrorKind};
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::os::windows::io::{AsRawSocket, OwnedSocket, RawSocket};
@@ -54,6 +54,20 @@ impl Listener {
     /// The next client, and its address. `WouldBlock` while an accept is
     /// in flight: its completion wakes the task.
     pub fn accept(&mut self) -> io::Result<(Stream, SocketAddr)> {
+        self.accept_with(|s| {
+            let peer = s.peer_addr()?;
+            Ok((Stream::from_std(s), peer))
+        })
+    }
+
+    /// The next client of a Unix socket (spec 14.10), which has no
+    /// address.
+    pub fn accept_unix(&mut self) -> io::Result<Stream> {
+        self.accept_with(|s| Ok(Stream::from_std(s)))
+    }
+
+    /// The next client, as `done` makes it of its socket.
+    fn accept_with<T>(&mut self, done: impl Fn(TcpStream) -> io::Result<T>) -> io::Result<T> {
         loop {
             let status = match self.accept.take() {
                 Phase::Flight => return Err(io::Error::from(ErrorKind::WouldBlock)),
@@ -74,7 +88,7 @@ impl Listener {
                 return Err(e);
             }
             let client = client.expect("an accept fills in its socket");
-            match self.finish(client) {
+            match self.finish(client).and_then(&done) {
                 Ok(done) => return Ok(done),
                 Err(e) if client_left(&e) => continue,
                 Err(e) => return Err(e),
@@ -93,8 +107,9 @@ impl Listener {
                 skips
             }
         };
-        let domain = Domain::for_address(self.sock.local_addr()?);
-        let client = Socket::new(domain, Type::STREAM, Some(Protocol::TCP))?;
+        // TCP over IPv4 or IPv6, or a Unix socket.
+        let domain = SockRef::from(&self.sock).local_addr()?.domain();
+        let client = Socket::new(domain, Type::STREAM, None)?;
         let (listening, into) = (self.raw() as SOCKET, client.as_raw_socket() as SOCKET);
         *self.accept.accepted() = Some(OwnedSocket::from(client));
         let accept = Arc::clone(&self.accept);
@@ -136,9 +151,9 @@ impl Listener {
         }
     }
 
-    /// The accepted `client`, as a stream that knows its listener (so
-    /// its addresses and `shutdown` work), and its address.
-    fn finish(&self, client: OwnedSocket) -> io::Result<(Stream, SocketAddr)> {
+    /// The accepted `client`, as a socket that knows its listener (so its
+    /// addresses and `shutdown` work).
+    fn finish(&self, client: OwnedSocket) -> io::Result<TcpStream> {
         let listening = self.raw() as SOCKET;
         // SAFETY: both sockets are open; the call reads the listener's
         // handle from `listening`, whose size it is given.
@@ -154,9 +169,7 @@ impl Listener {
         if r != 0 {
             return Err(io::Error::last_os_error());
         }
-        let s = TcpStream::from(client);
-        let peer = s.peer_addr()?;
-        Ok((Stream::from_std(s), peer))
+        Ok(TcpStream::from(client))
     }
 }
 

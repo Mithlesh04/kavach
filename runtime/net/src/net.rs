@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! TCP (spec 14.10), the same for the interpreter and native code. Each
-//! operation is tried without blocking. When it can't go on yet, the
-//! caller waits through the scheduler, so other tasks run (spec 9.7) and
-//! a cancelled task stops (9.6), then tries again: a TCP or UDP socket
+//! TCP and Unix sockets (spec 14.10, `net/unix.rs`), the same for the
+//! interpreter and native code. Each operation is tried without
+//! blocking. When it can't go on yet, the caller waits through the
+//! scheduler, so other tasks run (spec 9.7) and a cancelled task stops
+//! (9.6), then tries again: a TCP or UDP socket
 //! wakes it when the system says it is ready (`net/poller.rs`, decision
 //! 0046), or on Windows when its overlapped read or write finished
 //! (`net/iocp.rs`, decision 0159); QUIC tries again after a short sleep
@@ -27,11 +28,13 @@ mod quic;
 mod ready;
 mod sendfile;
 mod tls;
+mod unix;
 mod upgrade;
 
 pub use connect::{Connecting, connect, connect_quic, connect_tls};
 pub use listen::{bind, listen, listen_quic, listen_tls};
 pub use tls::ClientTls;
+pub use unix::{connect_unix, listen_unix};
 pub use upgrade::{accept_tls, start_tls};
 
 use std::io::{ErrorKind, Read, Write};
@@ -73,10 +76,12 @@ pub fn backoff(n: u32) -> Duration {
 /// or on Windows those whose reads and writes complete (decision 0159).
 mod sock {
     #[cfg(not(windows))]
-    pub(super) use mio::net::{TcpListener, TcpStream, UdpSocket};
+    pub(super) use mio::net::{TcpListener, TcpStream, UdpSocket, UnixListener};
 
     #[cfg(windows)]
-    pub(super) use super::iocp::{Listener as TcpListener, Stream as TcpStream, Udp as UdpSocket};
+    pub(super) use super::iocp::{
+        Listener as TcpListener, Listener as UnixListener, Stream as TcpStream, Udp as UdpSocket,
+    };
 }
 
 enum Socket {
@@ -84,7 +89,11 @@ enum Socket {
     /// A listener whose connections speak TLS, with its settings and the
     /// handshakes in progress.
     TlsListener(sock::TcpListener, tls::ServerTls, Vec<tls::Handshake>),
+    /// A connection: TCP, or a Unix socket's (`unix.rs`), read and
+    /// written the same way.
     Stream(sock::TcpStream),
+    /// A Unix socket listener, which removes its socket file when it goes.
+    UnixListener(Box<unix::Listener>),
     Tls(Box<tls::Stream>),
     Quic(Box<quic::Conn>),
     /// A QUIC listener: its connections share its UDP socket.
@@ -117,6 +126,7 @@ impl Shared {
     fn new(mut socket: Socket, address: String) -> Shared {
         let token = match &mut socket {
             Socket::Listener(l) | Socket::TlsListener(l, ..) => poller::register(l),
+            Socket::UnixListener(l) => poller::register(&mut l.socket),
             Socket::Stream(s) => poller::register(s),
             Socket::Tls(t) => poller::register(tls::socket(t)),
             Socket::Udp(u) => poller::register(u),
@@ -153,6 +163,7 @@ impl Shared {
         }
         let moved = self.with(|s| match s {
             Socket::Listener(l) => poller::move_here(l, n),
+            Socket::UnixListener(l) => poller::move_here(&mut l.socket, n),
             Socket::Stream(s) => poller::move_here(s, n),
             Socket::Tls(t) => poller::move_here(tls::socket(t), n),
             Socket::Udp(u) => poller::move_here(u, n),
@@ -261,6 +272,11 @@ impl Shared {
         self.with(|s| match s {
             Socket::Listener(l) => {
                 attempt(l.accept()).map(|(s, peer)| listen::tcp_stream(s, peer.to_string()))
+            }
+            // The program that connected has no path of its own: its
+            // address is the listener's (spec 14.10).
+            Socket::UnixListener(l) => {
+                attempt(l.accept()).map(|s| listen::tcp_stream(s, self.address.clone()))
             }
             Socket::TlsListener(l, config, pending) => {
                 listen::tls_accept(l, config, pending, token)

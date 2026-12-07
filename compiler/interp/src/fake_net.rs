@@ -24,7 +24,7 @@ impl<'a> Interp<'a> {
     pub(crate) fn fake_net(&mut self, name: &str, address: &str) -> Eval<'a> {
         use kavach_runtime_core::fake_net::{Fail, open};
         let seed = self.fake.as_ref().map_or(0, |w| w.borrow().seed());
-        let connects = matches!(name, "connect" | "connect_tls");
+        let connects = matches!(name, "connect" | "connect_tls" | "connect_unix");
         let variant = match open(seed, address, connects) {
             Ok(conn) => return Ok(Value::FakeConn(Rc::new(RefCell::new(conn)))),
             Err(Fail::Refused) => "Refused",
@@ -63,7 +63,7 @@ impl<'a> Interp<'a> {
             }
             "set_no_delay" => Value::Unit,
             "address" | "peer" => self.str_value(conn.address()),
-            "protocol" | "client_cert" | "peer_certificate" => Value::None,
+            "protocol" | "client_cert" | "peer_certificate" | "peer_user" => Value::None,
             // The case's connection, as if TLS had begun on it.
             "start_tls" | "accept_tls" => {
                 drop(conn);

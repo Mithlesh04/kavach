@@ -213,6 +213,7 @@ mod tests {
             ("Connection", "open_stream", None),
             ("Connection", "peer", None),
             ("Connection", "peer_certificate", None),
+            ("Connection", "peer_user", None),
             ("Connection", "protocol", None),
             ("Connection", "read", net),
             ("Connection", "read_stream", net),
@@ -235,6 +236,7 @@ mod tests {
             ("net", "connect", net),
             ("net", "connect_quic", net),
             ("net", "connect_tls", net),
+            ("net", "connect_unix", net),
             ("net", "keepalive", None),
         ];
         assert_eq!(found, want);
@@ -389,13 +391,15 @@ mod tests {
             ("net", "listen_tls", RtOp::NetListenTls),
             ("net", "connect_quic", RtOp::NetConnectQuic),
             ("net", "listen_quic", RtOp::NetListenQuic),
+            ("net", "connect_unix", RtOp::NetConnectUnix),
+            ("net", "listen_unix", RtOp::NetListenUnix),
             ("devices", "serial_ports", RtOp::SerialPorts),
         ];
         for (module, name, o) in want {
             assert_eq!(op(module, name), Some(o), "{module}.{name}");
         }
         let family = |m: &str| BUILTINS.iter().filter(|b| b.recv == m).count();
-        assert_eq!(family("net"), 12);
+        assert_eq!(family("net"), 14);
         assert_eq!(family("devices"), 5);
         // `connect_tls` has the defaults a program may leave out.
         let tls = builtin("net", "connect_tls").expect("in the catalog");

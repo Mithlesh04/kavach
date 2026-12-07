@@ -33,7 +33,10 @@ pub(crate) fn open(op: RtOp, address: &str, ty: Type) -> Option<i64> {
     if !crate::rt_std::faking("Net") {
         return None;
     }
-    let connects = matches!(op, RtOp::NetConnect | RtOp::NetConnectTls);
+    let connects = matches!(
+        op,
+        RtOp::NetConnect | RtOp::NetConnectTls | RtOp::NetConnectUnix
+    );
     Some(match fake_net::open(SEED, address, connects) {
         Ok(conn) => alloc(ty, Data::Socket(wrap(Arc::new(Mutex::new(conn))))),
         Err(Fail::Refused) => fail(NetFail::Refused, address),
@@ -78,6 +81,7 @@ pub(crate) fn conn_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> Option<i64
         // no TLS agreed or certificates.
         RtOp::NetSetNoDelay
         | RtOp::NetKeepAlive
+        | RtOp::NetPeerUser
         | RtOp::NetSendFile
         | RtOp::NetProtocol
         | RtOp::NetClientCert

@@ -1,6 +1,6 @@
 # 14.10 std.net
 
-TCP connections and UDP datagrams, behind the `Net` capability (8.1). Addresses are text: `"127.0.0.1:8080"`, `"example.com:443"`; port `0` lets the system pick a free one.
+TCP connections, UDP datagrams and Unix sockets ([below](#unix-sockets)), behind the `Net` capability (8.1). Addresses are text: `"127.0.0.1:8080"`, `"example.com:443"`; port `0` lets the system pick a free one.
 
 | Function or method | Gives |
 |---|---|
@@ -112,7 +112,7 @@ conn.set_no_delay(false)    // the system may now join small writes
 **Seeing a lost peer early.** A TCP connection whose other side is gone, such as a server that lost power or a NAT path a router forgot, looks idle, not broken: a pooled connection fails only when it is next used, and the system may wait hours before it gives up on its own. With keepalive on, the system checks the path itself. When nothing has come for `idle`, it sends a probe every `interval`; after `count` probes with no answer, it drops the connection, and its next `read` or `write` fails. A live peer answers the probes, and the program never sees them.
 
 - `idle` and `interval` count in whole seconds, rounded up, from 1 second to 32,767 seconds (about 9 hours); `count` goes from 1 to 127. Other values fail with `Failed(address, reason)` before the system is asked (for a maintainer's review: these are Linux's limits, the narrowest of the three systems).
-- It works on every TCP connection, made or accepted, plain or TLS. On a QUIC connection, which has keep-alive of its own, and on a closed one, it does nothing.
+- It works on every TCP connection, made or accepted, plain or TLS. On a QUIC connection, which has keep-alive of its own, and on a closed one, it does nothing. On a Unix socket ([below](#unix-sockets)), which has no TCP under it, it fails with `Failed`.
 - Keepalive is off until it is set, as is the system's default. Setting it again changes the three values; there is no call to turn it off again. It is a function of `std.net`, not a method of `Connection`, because it is written in Kavach, and a built-in type can't be given methods there yet (both for a maintainer's review).
 
 ```kavach
@@ -179,3 +179,29 @@ print(try net.parse_ip("2001:0DB8:0000::0001"))     // 2001:db8::1
 ```
 
 `std.net`'s own addresses, such as `conn.peer()` and `listener.address()`, stay text with a port (`203.0.113.7:51234`).
+
+## Unix sockets
+
+A Unix socket connects two programs on one machine, named by a path in the file system instead of a host and a port. PostgreSQL listens on one (`/var/run/postgresql/.s.PGSQL.5432`), and so does D-Bus. Its connections are `Connection`s, as TCP's are: `read`, `write`, `close`, `.timeout(d)` and `start_tls` work the same.
+
+| Function or method | Gives |
+|---|---|
+| `net.connect_unix(path) -> Connection ! NetError` | A connection to the Unix socket at `path` |
+| `net.listen_unix(path) -> Listener ! NetError` | Listens at `path`, making the socket file there; `accept` gives each connection |
+| `conn.peer_user() -> Int?` | On Linux, the user id of the program on the other side of a Unix socket, as the system recorded it when they connected; `none` on other systems and on TCP |
+
+- **Paths.** `path` is a file path, absolute or relative to the working folder, of at most about 100 bytes (the system's limit: 107 on Linux and Windows, 103 on macOS); a longer one fails with `Failed(address: path, reason)`. `listener.address()` and `conn.peer()` give the path, on both sides, as the program that connects has no path of its own (for a maintainer's review).
+- **Nobody listening.** `connect_unix` fails with `Refused` when nobody listens at `path`, whether a socket file a program left behind is there or no file at all.
+- **The socket file.** `listen_unix` fails with `Failed` when a file is already at `path`, even a socket file a program left behind when it stopped; remove it first (`fs.remove`, 14.3). Closing the listener, or its last holder letting it go (6.1), removes the socket file.
+- **Who connected.** `peer_user` is what PostgreSQL's `peer` sign-in trusts: the system's word, which the program on the other side can't change ([decision 0188](../../decisions/0188-peer-credentials-through-rustix.md)). On macOS and Windows it is `none` for now (for a maintainer's review).
+- **Windows.** Windows 10 and later has Unix sockets too: the same calls work there, and the socket file is removed the same way.
+- **Capabilities.** Unix sockets need `Net`, as TCP does. A `uses Net(host:, port:)` names hosts and ports, which a Unix socket has none of: under one, both calls fail with `Denied`.
+- Passing open files to the other program over a Unix socket (`SCM_RIGHTS`) isn't possible yet.
+
+```kavach
+const db = try net.connect_unix("/var/run/postgresql/.s.PGSQL.5432")
+
+const listener = try net.listen_unix("app.sock")
+const client = try listener.accept()
+print(client.peer_user())   // 1000 on Linux, none elsewhere
+```

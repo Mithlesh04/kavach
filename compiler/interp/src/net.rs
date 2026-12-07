@@ -128,7 +128,11 @@ impl<'a> Interp<'a> {
         }
         let address = address.as_str();
         // An address a `uses Net(host:, port:)` doesn't allow (spec 8.1).
-        if !kavach_runtime_core::fs_scope::may_reach(&self.fs_scopes, address) {
+        // A Unix socket's path has no host or port, so any such scope
+        // refuses it.
+        let unix = matches!(name, "connect_unix" | "listen_unix");
+        let reach = if unix { "" } else { address };
+        if !kavach_runtime_core::fs_scope::may_reach(&self.fs_scopes, reach) {
             return Err(self.net_error(NetFail::Denied, address));
         }
         // A generated test never reaches the network (spec 11.5).
@@ -157,6 +161,8 @@ impl<'a> Interp<'a> {
                 .map_err(|f| self.net_error(f, address))?
         } else if name == "bind" {
             net::bind(address).map_err(|f| self.net_error(f, address))?
+        } else if name == "listen_unix" {
+            net::listen_unix(address).map_err(|f| self.net_error(f, address))?
         } else {
             // `(address, protocols, roots, cert, key)`, arranged by `tls_args`.
             let extra = net::ClientTls {
@@ -167,6 +173,7 @@ impl<'a> Interp<'a> {
             let connecting = match name {
                 "connect_tls" => net::connect_tls(address, &protocols, &extra),
                 "connect_quic" => net::connect_quic(address, &protocols, &extra),
+                "connect_unix" => net::connect_unix(address),
                 _ => net::connect(address),
             };
             let deadline = Some(Instant::now() + limit.unwrap_or(net::DEADLINE));
@@ -320,6 +327,11 @@ impl<'a> Interp<'a> {
                     })?;
                 Value::Socket(Arc::new(made))
             }
+            // A Unix socket's peer user, on Linux (decision 0188).
+            "peer_user" => match s.peer_user() {
+                Some(uid) => Value::Int(i128::from(uid), kavach_checker::Prim::Int),
+                None => Value::None,
+            },
             "peer_certificate" => match s.peer_certificate() {
                 Some(der) => Value::Bytes(der.into()),
                 None => Value::None,

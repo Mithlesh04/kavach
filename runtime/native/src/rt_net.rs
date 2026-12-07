@@ -151,6 +151,8 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             | RtOp::NetConnectTls
             | RtOp::NetConnectQuic
             | RtOp::NetBind
+            | RtOp::NetConnectUnix
+            | RtOp::NetListenUnix
     ) {
         let address = str_of(a);
         release(a);
@@ -159,15 +161,17 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         let texts = texts_of(c);
         release(c);
         // An address a `uses Net(host:, port:)` doesn't allow (spec 8.1),
-        // or the `Net` fake of `kavach test` (spec 11.2): no network.
-        let denied = !crate::rt_scopes::may_reach(&address);
+        // or the `Net` fake of `kavach test` (spec 11.2): no network. A
+        // Unix socket's path has no host or port, so any such scope
+        // refuses it.
+        let unix = matches!(op, RtOp::NetConnectUnix | RtOp::NetListenUnix);
+        let denied = !crate::rt_scopes::may_reach(if unix { "" } else { &address });
         let faked = match denied {
             true => None,
             false => crate::rt_fake_net::open(op, &address, type_of(code)),
         };
         if denied || faked.is_some() {
-            let plain = [RtOp::NetListen, RtOp::NetConnect, RtOp::NetBind];
-            if !plain.contains(&op) {
+            if !plain_address(op) {
                 release(b);
             }
             return faked.unwrap_or_else(|| fail(NetFail::Denied, &address));
@@ -192,6 +196,10 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
                 .ok()
         } else if op == RtOp::NetBind {
             net::bind(&address).map_err(|f| fail(f, &address)).ok()
+        } else if op == RtOp::NetListenUnix {
+            net::listen_unix(&address)
+                .map_err(|f| fail(f, &address))
+                .ok()
         } else {
             let connecting = if matches!(op, RtOp::NetConnectTls | RtOp::NetConnectQuic) {
                 let protocols = texts_of(b);
@@ -206,6 +214,8 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
                 } else {
                     net::connect_tls(&address, &protocols, &extra)
                 }
+            } else if op == RtOp::NetConnectUnix {
+                net::connect_unix(&address)
             } else {
                 net::connect(&address)
             };
@@ -298,6 +308,8 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             }
             0
         }
+        // A Unix socket's peer user, on Linux (decision 0188).
+        RtOp::NetPeerUser => crate::rt_data::optional(s.peer_user(), code),
         RtOp::NetPeerCertificate => {
             let ty = match shape(type_of(code)) {
                 Shape::Optional(t) => *t,
@@ -398,6 +410,19 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             0
         }
     }
+}
+
+/// Whether `op`, one that opens a socket at an address, has only the
+/// address: the others bring more in `b`, which it owns.
+fn plain_address(op: RtOp) -> bool {
+    matches!(
+        op,
+        RtOp::NetListen
+            | RtOp::NetConnect
+            | RtOp::NetBind
+            | RtOp::NetConnectUnix
+            | RtOp::NetListenUnix
+    )
 }
 
 /// A `ClientCert` record of type `ty` (decision 0099).

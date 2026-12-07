@@ -45,7 +45,9 @@ impl Shared {
     /// write.
     pub fn wants_read(&self) -> poller::Want {
         self.with(|s| match s {
-            Socket::Stream(_) | Socket::Listener(_) | Socket::Udp(_) => poller::Want::Read,
+            Socket::Stream(_) | Socket::Listener(_) | Socket::UnixListener(_) | Socket::Udp(_) => {
+                poller::Want::Read
+            }
             _ => poller::Want::Any,
         })
     }

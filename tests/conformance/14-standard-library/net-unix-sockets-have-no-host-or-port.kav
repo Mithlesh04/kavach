@@ -1,0 +1,49 @@
+// Rule: a Unix socket is named by a path, not a host and port: under `uses Net(host: …)` or `uses Net(port: …)`, `net.connect_unix` and `net.listen_unix` fail with `Denied` before the system is asked; a path longer than the system takes fails with `Failed`; and a TCP connection has no peer user.
+// Spec: 14.10
+// expect output: host: denied
+// expect output: port: denied
+// expect output: listen: denied
+// expect output: long: failed
+// expect output: tcp user: none
+
+use std.net
+
+fn reason(e: NetError) -> String {
+    match e {
+        NetError.Denied(address: _) => "denied"
+        NetError.Failed(address: _, reason: _) => "failed"
+        _ => "another error"
+    }
+}
+
+fn by_host(path: String) -> String uses Net(host: "db.internal") {
+    const _c = net.connect_unix(path) catch e => return reason(e)
+    "connected"
+}
+
+fn by_port(path: String) -> String uses Net(port: 5432) {
+    const _c = net.connect_unix(path) catch e => return reason(e)
+    "connected"
+}
+
+fn listen_by_host(path: String) -> String uses Net(host: "db.internal") {
+    const _l = net.listen_unix(path) catch e => return reason(e)
+    "listening"
+}
+
+fn long(path: String) -> String uses Net {
+    const _l = net.listen_unix(path) catch e => return reason(e)
+    "listening"
+}
+
+fn main() ! Error {
+    print(`host: {by_host("pg.sock")}`)
+    print(`port: {by_port("pg.sock")}`)
+    print(`listen: {listen_by_host("pg.sock")}`)
+    print(`long: {long("x".repeat(300))}`)
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    const user = if conn.peer_user() == none { "none" } else { "some" }
+    print(`tcp user: {user}`)
+    listener.close()
+}
