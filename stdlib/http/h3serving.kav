@@ -7,7 +7,9 @@
 // on any core, and each request stream the client opens is answered in a
 // task of its own, as HTTP/2's streams are; QUIC lets a client open 100
 // at once. Every client is held to the server's `ServeLimits`, counted
-// with the TCP side's, and a stop drains both.
+// with the TCP side's, and a stop drains both, each connection told with
+// GOAWAY. A large body is read by its handler (`r.read_body()`), and the
+// handlers of a client that leaves are cancelled, as over HTTP/1.1.
 
 use std.cli
 use std.http
@@ -27,7 +29,10 @@ type Load {
 }
 
 /// What reading a request stream found.
-type Got = Ready(message: H3Message) | Refused(status: Int) | Gone
+type Got = Ready(message: H3Message) |
+    Streamed(message: H3Message, length: Int, first: Bytes) |
+    Refused(status: Int) |
+    Gone
 
 /// Serves HTTP/3 on `listener`, from `net.listen_quic`, until a stop is
 /// asked; then it closes new connections at once while the others finish
@@ -54,7 +59,9 @@ pub fn serve(listener: Listener, handler: fn(Request) -> Response, limits: Serve
 
 /// Serves the QUIC connection `conn`: the server's SETTINGS, then each
 /// request stream in a task of its own, until the client closes it, opens
-/// no stream for `idle_timeout`, or a stop is asked.
+/// no stream for `idle_timeout`, or a stop is asked. When the client
+/// leaves, the handlers still answering are cancelled; on a stop, GOAWAY
+/// names the first request stream not taken (RFC 9114 5.2).
 fn answer(conn: Connection, handler: fn(Request) -> Response, limits: ServeLimits, load: Load) uses Net {
     if load.connections.get() > limits.max_connections {
         return finish(conn, load)
@@ -68,7 +75,11 @@ fn answer(conn: Connection, handler: fn(Request) -> Response, limits: ServeLimit
     // Each stream's task says when it is done: how many are being
     // answered, and when the last one ended.
     const (done, ended) = Channel<Bool>(capacity: 128)
+    // Closed when the client leaves: nothing is ever put in it.
+    const (leaving, gone) = Channel<Bool>(capacity: 1)
     let open = 0
+    let next = 0
+    let left = false
     let quiet = time.monotonic_ms()
     while not load.stop.asked() {
         while open > 0 {
@@ -87,11 +98,24 @@ fn answer(conn: Connection, handler: fn(Request) -> Response, limits: ServeLimit
                 }
                 continue
             },
-            _ => break,
+            _ => {
+                left = true
+                break
+            },
+        }
+        if got == none {
+            left = true
+            break
         }
         const stream = got ?? break
         open += 1
-        const _ = spawn answer_stream(conn, stream, handler, limits, load, done)
+        next = stream + 4
+        const _ = spawn answer_stream(conn, stream, handler, limits, load, done, gone)
+    }
+    if left {
+        leaving.close()
+    } else if load.stop.asked() {
+        conn.write_stream(control, h3.goaway(next), false) catch e => {}
     }
     // The requests under way finish first.
     for _ in 0..open {
@@ -107,9 +131,15 @@ fn finish(conn: Connection, load: Load) uses Net {
 }
 
 /// Reads the request on `stream`, answers it, and says it is done.
-fn answer_stream(conn: Connection, stream: Int, handler: fn(Request) -> Response, limits: ServeLimits, load: Load, done: Sender<Bool>) uses Net {
+fn answer_stream(conn: Connection, stream: Int, handler: fn(Request) -> Response, limits: ServeLimits, load: Load, done: Sender<Bool>, gone: Receiver<Bool>) uses Net {
     match read_request(conn, stream, limits) {
-        Got.Ready(m) => respond(conn, stream, m, handler, limits, load),
+        Got.Ready(m) => respond(conn, stream, m, none, handler, limits, load, gone),
+        // A body too large to read whole: the handler reads it.
+        Got.Streamed(m, length, first) => {
+            const body = BodyStream(conn: conn, first: Shared(first), left: Shared(length), after: Shared(Bytes([])), wait: limits.header_timeout, quic_stream: stream)
+            respond(conn, stream, m, body, handler, limits, load, gone)
+            drop_rest(conn, stream, limits)
+        }
         Got.Refused(status) => {
             send(conn, stream, http.text(status, message.reason(status)), false) catch e => {}
         }
@@ -122,11 +152,14 @@ fn answer_stream(conn: Connection, stream: Int, handler: fn(Request) -> Response
 /// `http.get3` counts a response's (`h3.count`), its headers toward
 /// `max_header_bytes` and its body toward `max_body_bytes`; all of it
 /// within `header_timeout`, and the time `min_body_rate` gives its body.
+/// One whose `content-length` is past `buffered_body` is handed on as
+/// soon as its headers have come (`streamed`).
 fn read_request(conn: Connection, stream: Int, limits: ServeLimits) -> Got uses Net {
     const most = FetchLimits(max_header_bytes: limits.max_header_bytes, max_body_bytes: limits.max_body_bytes)
     const started = time.monotonic_ms()
     let got = Bytes([])
     let counted = Counted()
+    let decided = false
     while true {
         counted = h3.count(got, counted, most)
         if let field = counted.past {
@@ -142,6 +175,16 @@ fn read_request(conn: Connection, stream: Int, limits: ServeLimits) -> Got uses 
             _ => return Got.Gone,
         }
         got += data ?? break
+        if not decided {
+            if let f = h3.frame_head(got, 0) {
+                if f.kind != 1 or got.len() >= f.start + f.size {
+                    decided = true
+                    if let early = streamed(got, f, limits) {
+                        return early
+                    }
+                }
+            }
+        }
     }
     const m = h3.read_message(got) catch e => return Got.Refused(status: 400)
     if message.malformed(m.headers) {
@@ -150,30 +193,95 @@ fn read_request(conn: Connection, stream: Int, limits: ServeLimits) -> Got uses 
     Got.Ready(message: m)
 }
 
-/// Answers request `m` with `handler` in a task of its own (500 when it
-/// panics), or with 503 when too many are being answered.
-fn respond(conn: Connection, stream: Int, m: H3Message, handler: fn(Request) -> Response, limits: ServeLimits, load: Load) uses Net {
+/// What request `got` is, decided once its first frame `f` has all come:
+/// one whose `content-length` is past `buffered_body` is left for the
+/// handler, and one past `max_body_bytes` gets 413 before its body is
+/// read (spec 14.11); `none` reads it whole.
+fn streamed(got: Bytes, f: FrameHead, limits: ServeLimits) -> Got? {
+    if f.kind != 1 {
+        return none
+    }
+    const m = h3.read_message(got[:f.start + f.size]) catch e => return Got.Refused(status: 400)
+    if message.malformed(m.headers) {
+        return Got.Refused(status: 400)
+    }
+    const given = message.content_length(message.plain(m.headers)) catch e => return Got.Refused(status: 400)
+    const length = given ?? return none
+    if length > limits.max_body_bytes {
+        return Got.Refused(status: 413)
+    }
+    if length <= limits.buffered_body {
+        return none
+    }
+    Got.Streamed(message: m, length: length, first: got[f.start + f.size:])
+}
+
+/// The next piece of a large request body over HTTP/3 (`r.read_body()`,
+/// spec 14.11): the bytes of its DATA frames as they come, other frames
+/// left out; `none` once its `content-length` has come. `s.first` holds
+/// what came and wasn't handed out yet, from a frame's head: what is left
+/// of a frame handed out in part gets a head of its own.
+pub fn read_piece(s: BodyStream) -> Bytes? ! NetError uses Net {
+    while s.left.get() > 0 {
+        const buf = s.first.get()
+        if let f = h3.frame_head(buf, 0) {
+            const has = (buf.len() - f.start).min(f.size)
+            if f.size == 0 or has > 0 {
+                const rest = if has < f.size { h3.frame_prefix(f.kind, f.size - has) } else { Bytes([]) }
+                s.first.update(_ => rest + buf[f.start + has:])
+                if f.kind == 0 and has > 0 {
+                    if has > s.left.get() {
+                        fail NetError.Failed(address: "", reason: "the client sent more than its content-length")
+                    }
+                    s.left.update(n => n - has)
+                    return buf[f.start:f.start + has]
+                }
+                continue
+            }
+        }
+        const got = try s.conn.read_stream(s.quic_stream).timeout(s.wait)
+        const more = got ?? fail NetError.Failed(address: "", reason: "the client ended its body before its content-length")
+        s.first.update(b => b + more)
+    }
+    none
+}
+
+/// Reads what is left of a large body's stream after its answer, and
+/// drops it, at most `max_body_bytes`: its stream ends, and the
+/// connection's other requests go on.
+fn drop_rest(conn: Connection, stream: Int, limits: ServeLimits) uses Net {
+    let dropped = 0
+    while dropped <= limits.max_body_bytes {
+        const got = conn.read_stream(stream).timeout(limits.header_timeout) catch e => return
+        dropped += (got ?? return).len()
+    }
+}
+
+/// Answers request `m`, its large body in `body`, with `handler` in a
+/// task of its own (500 when it panics), or with 503 when too many are
+/// being answered; nothing when the client left (`gone`).
+fn respond(conn: Connection, stream: Int, m: H3Message, body: BodyStream?, handler: fn(Request) -> Response, limits: ServeLimits, load: Load, gone: Receiver<Bool>) uses Net {
     const request = Request(
         method: m.headers.get(":method") ?? "GET",
         path: m.headers.get(":path") ?? "/",
         headers: message.plain(m.headers),
         body: m.body,
+        stream: body,
         peer: conn.peer(),
         client_cert: conn.client_cert(),
     )
     load.in_flight.update(n => n + 1)
-    let response = server.busy(limits)
+    let answered: Response? = server.busy(limits)
     if load.in_flight.get() <= limits.max_in_flight {
         // A trace of its own when the server doesn't follow its clients'
         // (`ServeLimits.follow_trace`, spec 14.11).
         const parent = if limits.follow_trace { request.header("traceparent") ?? "" } else { "" }
-        response = log.span(request.method, from: parent) {
-            const work = spawn handler(request)
-            work.wait() catch _ => http.text(500, "the handler failed")
+        answered = log.span(request.method, from: parent) {
+            run_watched(handler, request, gone)
         }
     }
     load.in_flight.update(n => n - 1)
-    response = message.checked(response)
+    let response = message.checked(answered ?? return)
     // Not offered over HTTP/3 yet (spec 14.11).
     if response.take_over != none {
         response = http.text(501, "WebSockets and events need HTTP/1.1")
@@ -219,4 +327,44 @@ fn send(conn: Connection, stream: Int, response: Response, head_only: Bool) ! Ne
         }
     }
     try conn.write_stream(stream, Bytes([]), true)
+}
+
+/// `handler` on `request` in a task of its own, while another waits for
+/// the client to leave (`gone` closed), which cancels it: then there is
+/// no response. A handler that panics gets 500.
+fn run_watched(handler: fn(Request) -> Response, request: Request, gone: Receiver<Bool>) -> Response? {
+    const work = spawn handler(request)
+    // Most handlers answer in their first turn, and need no watch.
+    match work.wait().timeout(0.ms) {
+        ok(r) => {
+            return r
+        }
+        err(_) => {}
+    }
+    const watch = spawn watch(gone, work)
+    let done: Response? = none
+    match work.wait() {
+        ok(r) => {
+            done = r
+        }
+        err(_) => {}
+    }
+    watch.cancel()
+    const left = watch.wait() catch e => false
+    if left {
+        return none
+    }
+    done ?? http.text(500, "the handler failed")
+}
+
+/// Waits for the client to leave, and then cancels `work`: whether it
+/// left.
+fn watch(gone: Receiver<Bool>, work: Task<Response>) -> Bool {
+    match gone.take() {
+        Taken.Item(_) => false,
+        Taken.Closed => {
+            work.cancel()
+            true
+        }
+    }
 }

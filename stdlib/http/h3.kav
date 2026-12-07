@@ -23,18 +23,11 @@ pub type H3Message {
     pub body: Bytes
 }
 
-/// Sends one request on a new connection and reads the response.
-/// `headers` has `:method`, `:scheme`, `:authority`, `:path`.
+/// Sends a request on `conn` and reads the response, held to the
+/// default `FetchLimits` as `http.get3` holds one (spec 14.11). `headers`
+/// has `:method`, `:scheme`, `:authority`, `:path`.
 pub fn request(conn: Connection, headers: [Header], body: Bytes) -> H3Message ! H3Error uses Net {
-    const stream = try start(conn, headers, body)
-    let got = Bytes([])
-    while true {
-        const data = (conn.read_stream(stream) catch e => {
-            fail H3Error.Network(error: e)
-        }) ?? break
-        got += data
-    }
-    try read_message(got)
+    request_within(conn, headers, body, FetchLimits()) catch e => fail h3_error(e)
 }
 
 /// `request`, the response held to `limits` as it comes (spec 14.11):
@@ -58,19 +51,33 @@ pub fn request_within(conn: Connection, headers: [Header], body: Bytes, limits: 
     read_message(got) catch e => fail http_error(e)
 }
 
-/// Opens the control stream and a request stream on `conn`, and sends
-/// the request on it: the stream to read the response from.
+/// Opens a request stream on `conn` and sends the request on it: the
+/// stream to read the response from. The connection's first request
+/// (stream 0) opens its control stream too: one for each connection.
 fn start(conn: Connection, headers: [Header], body: Bytes) -> Int ! H3Error uses Net {
-    // The control stream (type 0), with empty SETTINGS: no dynamic table.
-    const control = try open(conn, false)
-    try send(conn, control, Bytes([UInt8(0)]) + frame(4, Bytes([])), false)
     const stream = try open(conn, true)
+    if stream == 0 {
+        // The control stream (type 0), with empty SETTINGS: no dynamic
+        // table.
+        const control = try open(conn, false)
+        try send(conn, control, Bytes([UInt8(0)]) + frame(4, Bytes([])), false)
+    }
     let out = frame(1, encode(headers))
     if body.len() > 0 {
         out = out + frame(0, body)
     }
     try send(conn, stream, out, true)
     stream
+}
+
+/// `e` as an `H3Error`: a limit passed is named in its reason.
+fn h3_error(e: HttpError) -> H3Error {
+    match e {
+        HttpError.Network(n) => H3Error.Network(error: n),
+        HttpError.TooLarge(field, limit) => H3Error.Protocol(reason: `the response is past {field} ({limit})`),
+        HttpError.BadMessage(reason) => H3Error.Protocol(reason: reason),
+        _ => H3Error.Protocol(reason: `{e}`),
+    }
 }
 
 fn http_error(e: H3Error) -> HttpError {
@@ -152,6 +159,42 @@ pub fn frame(kind: Int, payload: Bytes) -> Bytes
     require kind >= 0 and kind < 64
 {
     number(kind) + number(payload.len()) + payload
+}
+
+/// A frame's type and length, and where its payload starts.
+pub type FrameHead {
+    pub kind: Int
+    pub size: Int
+    pub start: Int
+}
+
+/// The head of the frame at `at` in `data`, or `none` until it has all
+/// come.
+pub fn frame_head(data: Bytes, at: Int) -> FrameHead?
+    require at >= 0
+    example frame_head(frame(0, Bytes([7, 8])), 0) == FrameHead(kind: 0, size: 2, start: 2)
+    example frame_head(Bytes([1, 64]), 0) == none
+{
+    const kind = read_number(data, at) catch e => return none
+    const size = read_number(data, kind.next) catch e => return none
+    FrameHead(kind: kind.value, size: size.value, start: size.next)
+}
+
+/// The type and length of a frame of `size` bytes, before its payload.
+pub fn frame_prefix(kind: Int, size: Int) -> Bytes
+    require kind >= 0 and size >= 0
+    example frame_prefix(0, 100) == Bytes([0, 64, 100])
+{
+    number(kind) + number(size)
+}
+
+/// A GOAWAY frame (type 7, RFC 9114 5.2): requests on streams from
+/// `stream` on are not answered.
+pub fn goaway(stream: Int) -> Bytes
+    require stream >= 0
+    example goaway(8) == Bytes([7, 1, 8])
+{
+    frame_prefix(7, number(stream).len()) + number(stream)
 }
 
 /// The message in a stream's frames, a response or a request: the final

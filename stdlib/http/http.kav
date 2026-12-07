@@ -19,6 +19,7 @@ use std.fs
 use std.http.client
 use std.http.h2
 use std.http.h3
+use std.http.h3.serving as h3serving
 use std.http.hpack
 use std.json
 use std.log
@@ -63,6 +64,9 @@ pub type Request {
     /// all come; `none` for a body read whole.
     pub fn read_body(self) -> Bytes? ! NetError uses Net {
         const s = self.stream ?? return none
+        if s.quic_stream >= 0 {
+            return try h3serving.read_piece(s)
+        }
         if s.left.get() <= 0 {
             return none
         }
@@ -96,6 +100,9 @@ pub type BodyStream {
     pub after: Shared<Bytes>
     /// How long one piece may take to come.
     pub wait: Duration
+    /// The request's stream over HTTP/3, where `first` holds frames; -1
+    /// over TCP.
+    pub quic_stream: Int = -1
 }
 
 /// An HTTP response.

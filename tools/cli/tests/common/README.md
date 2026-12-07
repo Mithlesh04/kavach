@@ -4,6 +4,6 @@ Code several test targets in `tools/cli/tests/` use, through `mod common;`. It i
 
 | File | What it holds |
 |---|---|
-| `certs.rs` | For the TLS and HTTP targets (`tls.rs`, `http_client.rs`, `http3_limits.rs`), through `#[path]`: a certificate authority and a server and a client certificate made with `openssl`, and a program run with them, interpreted and natively |
+| `certs.rs` | For the TLS and HTTP targets (`tls.rs`, `http_client.rs`, `http3_limits.rs`, `http3_serving.rs`), through `#[path]`: a certificate authority and a server and a client certificate made with `openssl`, and a program run with them, interpreted and natively |
 | `programs.rs` | For the targets that run many programs natively (`native.rs`, `passes_off.rs`), through `#[path]`: finding the programs, which of them run (`runnable`), their `// args:`, a panic's first line, and checking them several at once (`KAVACH_TEST_WORKERS`) |
 | `mod.rs` | `interpret`: the interpreter's run of a test program, in a `kavach run` child when it starts itself again or reads standard input; `Running`: names a program still running after a minute, so a run of many programs that hangs says which one |
