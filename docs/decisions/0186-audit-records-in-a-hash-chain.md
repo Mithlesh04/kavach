@@ -1,6 +1,6 @@
 # 0186. Audit records in a hash chain, optionally signed with Ed25519
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-08: accepted as built, its open points settled as written)
 - **Date:** 2026-12-07
 - **Changes:** spec [8.6](../spec/08-capabilities-and-agents/06-audit-log.md) (the chain, signing and checking), [8.5](../spec/08-capabilities-and-agents/05-agent-modes.md) (`Audit.signing_key_env`) and [10.5](../spec/10-modules-and-packages/05-command-line.md) (`kavach audit verify`); to-do "Noted for later", *Agent activity to outside tools*
 
