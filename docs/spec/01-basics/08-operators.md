@@ -2,7 +2,7 @@
 
 | Group | Operators | Notes |
 |---|---|---|
-| Arithmetic | `+ - * / % ** @` | `Int / Int` is an `Int` (truncated). Overflow is checked (see 5.6). `a ** b` is `a` to the power `b`, both the same number type; for whole numbers it panics when `b` is negative or the result doesn't fit. `+` also joins two `String`s, two `Bytes` (2.13), and two lists of the same type (2.2). A program's own types get operators through interfaces (2.16). `a @ b` is the matrix product (14.33), for a type with `MatMul` |
+| Arithmetic | `+ - * / % ** @` | `Int / Int` is an `Int` (truncated). Overflow is checked (see 5.6). `a ** b` is `a` to the power `b`, both the same number type, a whole number or a float: on `Decimal` it is a compile error that says to multiply instead. For whole numbers it panics when `b` is negative or the result doesn't fit. `+` also joins two `String`s, two `Bytes` (2.13), and two lists of the same type (2.2). A program's own types get operators through interfaces (2.16). `a @ b` is the matrix product (14.33), for a type with `MatMul` |
 | Comparison | `== != < <= > >=` | |
 | Logic | `and or not` | Words, not symbols, for readability: `!ready`, `&&` and `\|\|` are compile errors that say which word to write |
 | Bits | `& \| ^ << >> ~` | Integers only. `a << n` panics when the result doesn't fit (5.6); both shifts panic when `n` is negative or not less than the type's width in bits. `>>` keeps the sign |
@@ -15,16 +15,17 @@ Precedence, from highest to lowest:
 
 1. `.` `?.` calls, indexing and slicing
 2. `**`, right to left: `2 ** 3 ** 2` is `2 ** 9`. It binds tighter than a minus on its left, as in mathematics: `-2 ** 2` is `-(2 ** 2)`, `-4`
-3. `not` `~` unary `-`
+3. `not` `~` unary `-`, and `try` (5.2): `try total(a) + 1` is `(try total(a)) + 1`
 4. `* / % @`
 5. `+ -`
 6. `<< >>`
 7. `&`, then `^`, then `|`
 8. `.. ..=`
-9. `== != < <= > >=`
+9. `== != < <= > >=`, and `is` (2.15)
 10. `and`
 11. `or`
 12. `??`, right to left: `a ?? b ?? c` is `a ?? (b ?? c)`, so `b` may be an optional too, and the first value present wins
+13. `catch` (5.3), loosest of all: `count(p) + 1 catch 0` is `(count(p) + 1) catch 0`
 
 ```kavach
 let flags = 0b1010

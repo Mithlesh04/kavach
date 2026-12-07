@@ -161,7 +161,7 @@ pub fn withdraw(account: Account, amount: Decimal) -> Account ! BankError
     require amount > 0
     ensure result.balance == account.balance - amount
     example withdraw(Account(owner: "Asha", balance: 100), 30).balance == 70
-    example withdraw(Account(owner: "Asha", balance: 10), 50) fails InsufficientFunds(needed: 40)
+    example withdraw(Account(owner: "Asha", balance: 10), 50) fails BankError.InsufficientFunds(needed: 40)
 { … }
 ```
 

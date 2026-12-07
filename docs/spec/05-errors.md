@@ -224,6 +224,7 @@ The error's message becomes `loading settings: <original message>`. The original
 | What happened | Printed to standard error | Exit code |
 |---|---|---|
 | `main` returned an error | `error: <message>` | `1` |
+| `main` returned the error of a task's panic, which was printed when it happened (9.1) | `error: the panic above ended the program` | `1` |
 | A panic in the main task | `panic: <message>`, then `  at <file>:<line>`, then `  inside <file>:<line>` for a panic in the standard library's code (5.6) | `101` |
 | Ctrl+C (`SIGINT`) | nothing | `130` |
 | The terminal or console closed (`SIGHUP`) | nothing | `129` |

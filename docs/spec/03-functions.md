@@ -68,7 +68,7 @@ limit = 0
 over(5)          // false: the lambda still sees 10
 ```
 
-A lambda can't change an outside variable either. Changing its copy, with `=`, `+=` or a method that changes a value (`push`, `add`, `remove`), lasts only for that call: each call starts again from the copy taken when the lambda was made. The compiler warns, since the change is almost always a mistake:
+A lambda can't change an outside variable either. Changing its copy, with `=`, `+=` or a method that changes a value (`push`, `add`, `remove`), lasts only for that call: each call starts again from the copy taken when the lambda was made. The compiler warns, since the change is almost always a mistake, and the same inside `spawn { … }` (9.5):
 
 ```kavach
 let total = 0
@@ -78,6 +78,8 @@ const sums = [1, 2, 3].map(x => {
 })
 // sums is [1, 2, 3], and total is still 0
 ```
+
+Give the value back instead, or use `Shared<T>` (6.2) when tasks must change the same thing.
 
 A `try` or `fail` inside a lambda belongs to the lambda: it ends that call of the lambda with the error, and the lambda is a function that can fail (3.4). The error never jumps out of the function the lambda was written in, since the lambda may be called long after that function has returned ([decision 0085](../decisions/0085-function-types-with-errors-and-uses.md)). A built-in method given such a lambda passes its error on (5.2):
 
@@ -97,19 +99,6 @@ const labels = xs.map(x => {
 ```
 
 ### Dot shorthand
-
-Assigning to an outside variable inside a lambda changes only the lambda's copy, so the variable outside stays as it was. That is rarely what was meant, so it gives a warning, and the same inside `spawn { … }` (9.5):
-
-```kavach
-let count = 0
-const items = [1, 2, 3].parallel_map(n => {
-    count += 1              // warning: `count` is a copy inside this lambda
-    n
-})
-print(count)                // 0
-```
-
-Give the value back instead (`items.len()` here), or use `Shared<T>` (6.2) when tasks must change the same thing.
 
 In an argument, an expression starting with `.` is a lambda over one value:
 

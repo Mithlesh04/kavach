@@ -34,6 +34,14 @@ const two = Int("2")                 // a literal is checked while compiling: ju
 
 A number literal must fit its type: `const x: Float32 = 1e300` is a compile error, as `Float32` reaches only about `3.4e38`. A value worked out while the program runs that passes a float's largest is `inf`, as IEEE 754 says: `Float32(1e300)` of a `Float` variable is `inf`.
 
+`NaN` and the infinities fit no whole-number type and no `Decimal`, so converting one panics: `NaN doesn't fit in Int`. Into a whole-number type under `try` or `catch`, it fails with a `SizeError` instead (below). A float becomes a `Decimal` through its shortest text (1.11), so `Decimal(0.1)` is exactly `0.1`, not the float's binary value:
+
+```kavach
+print(Decimal(0.1))                // 0.1, exactly
+const nan = 0.0 / 0.0
+print(Int(nan))                    // panics: NaN doesn't fit in Int
+```
+
 When the text is a literal, the compiler reads it itself: `Int("2")` is the number `2` and can't fail, and `Int("abc")` is a compile error.
 
 To find a number inside other text (`"order 23 shipped"`), use `std.text` (14.9).

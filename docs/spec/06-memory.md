@@ -195,7 +195,7 @@ const now = counter.get()
 
 - `Shared<T>` is the only way to get shared, mutable state. Seeing `Shared` in code tells readers "this is shared".
 - A module constant can't hold a `Shared` (1.13): create it in `main` and pass it to the functions that use it.
-- `update` holds the value's lock while its function runs, so updates from many tasks, on any number of cores, never lose one ([decision 0052](../decisions/0052-shared-update-holds-its-lock-and-never-waits.md)). The function may not wait: no channel `put` or `take`, no `.wait()`, no `sleep`, no network or file call, no `ask`. A wait in the function itself is a compile error; one reached through another function panics. Get what the update needs first:
+- `update` holds the value's lock while its function runs, so updates from many tasks, on any number of cores, never lose one ([decision 0052](../decisions/0052-shared-update-holds-its-lock-and-never-waits.md)). The function may not wait: no channel `put` or `take`, no `.wait()`, no `sleep`, no network or file call, no `ask`. A wait in the function itself is a compile error. One reached through another function panics: ``can't wait inside `update`: the `Shared` value stays locked until its function returns. Get what the update needs first, then update``. A file call reached that way is the exception: it runs at once and keeps the turn (9.7). Get what the update needs first:
 
 ```kavach
 const page = try fetch(url)
@@ -220,7 +220,7 @@ count.update(n => {
     n + 1
 })
 ```
-- An `update` inside an `update` waits for its value's lock. If two tasks' `update`s would wait for each other, the task whose wait would close the circle panics with "these `update`s wait for each other", and the other goes on ([decision 0153](../decisions/0153-crossed-updates-panic.md)). Whether it happens depends on timing: if the two `update`s don't overlap, both end and nothing panics. Only tasks started with `spawn cores` (9.8) run at the same time; other tasks take turns. So don't update two `Shared` values inside each other in both orders:
+- An `update` inside an `update` waits for its value's lock. If two tasks' `update`s would wait for each other, the task whose wait would close the circle panics with "these `update`s wait for each other", and the other goes on ([decision 0153](../decisions/0153-crossed-updates-panic.md)). Whether it happens depends on timing: if the two `update`s don't overlap, both end and nothing panics. Only tasks that compute on several cores at once can overlap: those started with `spawn cores` (9.8), and the item tasks of `parallel_map` (9.3); other tasks take turns. So don't update two `Shared` values inside each other in both orders:
 
 ```kavach
 fn cross(first: Shared<Int>, second: Shared<Int>) {

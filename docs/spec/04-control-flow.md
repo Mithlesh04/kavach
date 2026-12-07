@@ -42,6 +42,12 @@ const text = match shape {
 }
 ```
 
+Arms are separated by a line end or a comma, so short arms fit on one line; a comma after the last arm is allowed:
+
+```kavach
+const word = match n { 0 => "none", 1 => "one", _ => "many" }
+```
+
 Patterns:
 
 | Pattern | Matches |
@@ -66,7 +72,7 @@ match c {                                        // c: Customer
     Customer(name, age) if age >= 18 => `adult {name}`,
     Customer(name) => `child {name}`,            // covers every Customer
 }
-match parcel {
+match parcel {                                   // parcel: Box<Point>, a `Full(item: Point)` or `Empty`
     Box.Full(item: Point(x: 0, y)) => `on the axis at {y}`,
     Box.Full(item) => "elsewhere",
     Box.Empty => "empty",
@@ -76,15 +82,15 @@ match parcel {
 Covering every case looks inside nested variants: arms that differ in one field cover the variant when, between them, they cover that field's type. A `match` on an optional may list `none` and the variants of the value inside, which match a present value:
 
 ```kavach
-match parcel {                                   // parcel: Box, a `Full(s: Shape)` or `Empty`
-    Box.Full(s: Shape.Circle(radius)) => …,
-    Box.Full(s: Shape.Square(side)) => …,        // with the arm above, covers every `Box.Full`
+match parcel {                                   // parcel: Box<Shape>, a `Full(item: Shape)` or `Empty`
+    Box.Full(item: Shape.Circle(radius)) => …,
+    Box.Full(item: Shape.Rect(width, height)) => …, // with the arm above, covers every `Box.Full`
     Box.Empty => …,
 }
 
 match found {                                    // found: Shape?
     Shape.Circle(radius) => …,                   // a present circle
-    Shape.Square(side) => …,
+    Shape.Rect(width, height) => …,
     none => …,
 }
 ```
@@ -193,7 +199,7 @@ Code that can never run is almost always a mistake, made under pressure and foun
 
 - **A `match` arm that can't match**: it comes after an arm that matches everything (`_`, or a name), or its pattern is the same as an earlier arm's. The earlier arm always wins.
 - **An `else if` that can't be true** when the branches before it are false: its condition compares the same variable with a number in a way an earlier condition already covers (`x > 20` after `x > 10`), or repeats an earlier condition.
-- **A `while` loop that never ends**: its condition reads only variables the loop never changes, and nothing inside leaves it (`break`, `return`, `fail` or `?`). `while true { … }` says an endless loop is meant, so it gets no warning.
+- **A `while` loop that never ends**: its condition reads only variables the loop never changes, and nothing inside leaves it (`break`, `return`, `fail` or `try`). `while true { … }` says an endless loop is meant, so it gets no warning.
 
 The arm and the branch have one right fix: take them out. The editor's quick fix does it for one, and `kavach fix <files or folders>` for all of them (10.4).
 
@@ -259,9 +265,9 @@ fn shade(w: Int, h: Int) -> [Int] {
 ```
 
 A list is written one way in a loop: its own slots or its rows, with one `w`. Written both ways, two rounds could reach the same item, so it is a compile error.
-- **`on threads(n)` is for waiting work:** its rounds run at the same time, each in a task of its own as `spawn thread` makes it (9.8), at most `n` at once; before round `i` starts, round `i - n` is waited for, as `parallel_map` does (9.3). A round may do I/O, and what rounds print or write happens in the order of their turns (9.7). It follows the same rules as `on cores` for what it changes: each round gets copies of the values it reads (9.5), and its slot writes and whole-number sums are applied when it is waited for, in round order, so the loop's result is the one-core result. A loop whose body leaves early (`break`, `return`, `fail`, `?`) runs its rounds one after another.
+- **`on threads(n)` is for waiting work:** its rounds run at the same time, each in a task of its own as `spawn thread` makes it (9.8), at most `n` at once; before round `i` starts, round `i - n` is waited for, as `parallel_map` does (9.3). A round may do I/O, and what rounds print or write happens in the order of their turns (9.7). It follows the same rules as `on cores` for what it changes: each round gets copies of the values it reads (9.5), and its slot writes and whole-number sums are applied when it is waited for, in round order, so the loop's result is the one-core result. A loop whose body leaves early (`break`, `return`, `fail`, `try`) runs its rounds one after another.
 - **It covers that loop only.** A loop nested inside runs on one core in each round unless it has its own `on`; when both levels do, they share the cores.
-- **Leaving early works as on one core.** `continue`, `break`, labels, `return`, `fail` and `?` are allowed: the first round in order that leaves decides, and rounds after it change nothing.
+- **Leaving early works as on one core.** `continue`, `break`, labels, `return`, `fail` and `try` are allowed: the first round in order that leaves decides, and rounds after it change nothing.
 - **How many cores:** `cores` is all the program may use (`[run] cores` in `kavach.toml`, or `KAVACH_CORES`, which wins when both are set; all of the machine's by default, never more than a container or CPU affinity allows). `cores(n)` asks for at most `n`; more than exist uses all it may. A count of 0 or less is a compile error when written as a number, a panic when worked out while running. `threads(n)` may exceed the cores, as its rounds mostly wait, up to `[run] threads` (256 by default) in all: when that many rounds of all the program's `on threads` loops run, a loop waits for its own oldest round before starting another, and a loop with none running still starts one, so nested loops can't wait for each other forever.
 - `while` can't take `on`: each round depends on the one before. `on`, `cores` and `threads` are names everywhere else.
 - `on` also goes before a value, for library work and the GPU (15.2): `on cores(1) numbers.sort()` works the value out with library work (a big `sort`, a matrix `@`) on at most 1 core, `on cpu particles.map(step)` keeps its GPU maps on the CPU, and `on gpu(1) particles.map(step)` runs them on GPU 1. It covers the one value after it, and gives the same value as without it: `on cores xs.sum(f)` spreads a list's sum over the cores with exact part sums, so even a float sum has the same bits (14.2, [Grouping and statistics](14-standard-library/02-built-in-methods.md#grouping-and-statistics)). A count of 0 or less is a compile error when written as a number, a panic when worked out while running. `on gpu(n)` numbers the GPUs from 0, as `system.gpus()` lists them; a negative number written in the code is a compile error, and choosing a GPU needs `uses Gpu` (15.6).
