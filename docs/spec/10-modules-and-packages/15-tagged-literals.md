@@ -28,7 +28,7 @@ const mine = sql`select id, item from orders where owner = {owner}`
 const bad = sql"selct id from orders"      // compile error at `selct`, from check_sql
 ```
 
-- **Declaring a tag.** `literal name: T check f` declares the tag `name`. `T` is a record whose first field is a `String`: the literal's value is a `T` holding its text, its other fields taking their defaults. `f` takes the text and gives `[LiteralProblem]`. It must be pure, with no `uses` (8.1), as it runs while the program is compiled. `param p` is optional: the tag then takes parameters (below). `language "sql"` is optional: it tells editors which language to colour inside the literal.
+- **Declaring a tag.** `literal name: T check f` declares the tag `name`. `T` is a record whose first field is a `String`: the literal's value is a `T` holding its text, its other fields taking their defaults. `f` takes the text and gives `[LiteralProblem]`. It must be pure, with no `uses` (8.1), as it runs while the program is compiled. `param p` is optional: the tag then takes parameters (below). `language "sql"` is optional: it tells editors which language to colour inside the literal (**Colours in editors**, below).
 - **Writing one.** The tag's name is written right before the quote or backtick, with no space: `sql"…"`, `` sql`…` ``, or `pg.sql"…"` through the package. A literal over lines is a tagged template, as all text over lines is written in backticks (1.7): `sql"""…"""` is a compile error that shows `` sql`…` ``.
 - **Text in quotes is raw.** Inside `sql"…"`, `\` and `{` are characters like any other: no escapes and no interpolation, and `at` counts characters of the text as written. Values go in separately, as `$1` does in SQL.
 - **A tagged template.** `` sql`…` `` is a template (1.7, [decision 0131](../../decisions/0131-plain-strings-and-backtick-templates.md)): escapes are read (`\n`, `\{` for a brace, `` \` `` for a backtick), and it spans lines as a template does, when its text starts on the line after the backtick. Each `{…}` in it is a **parameter**: its value is never pasted into the text, so a value can't change what the text means ([decision 0142](../../decisions/0142-tagged-template-parameters.md)).
@@ -84,6 +84,17 @@ const bad = size"1280"             // compile error: a size is `width x height`
 - **Only a literal makes one.** The record's text field isn't `pub`, so outside its package a `T` comes only from a literal (10.1); inside, its own code may still build one. A function that makes a `T` from text known only when the program runs (migrations read from files, a query builder) is marked `audited fn`, and `kavach audit` lists each call of it, as it lists `reveal` and `unsafe`.
 - **Tests.** Generated tests (11.4) don't make a `T` from made-up text: a function that takes one is tested through its `example` clauses and `test` blocks, which write literals.
 - **Joining.** `sql"…" + sql"…"` is not part of this version.
+- **Colours in editors.** The language server (`kavach lsp`, 13.12) colours the text of a literal by the `language` its tag's declaration names, whatever the tag is called. It sends the colours as semantic tokens: keywords, strings, numbers and comments, and in JSON and CSS the names before a `:` as properties. So every editor with a language client shows them, and no editor needs a setting for each tag. The server knows `sql`, `json` and `css`; text in any other language, or under a tag with no `language`, is coloured as plain text. A tagged template's `{…}` stay Kavach code.
+
+```kavach
+// In package lite:
+pub(out) literal script: Query check check_sql language "sql"
+
+// In a program:
+use lite.{script}
+
+const q = script"select id from orders -- newest first"   // `select` and `from` as keywords, the comment as a comment
+```
 
 ```kavach
 /// One problem a tag's checker found (built in, every program has it).

@@ -8,7 +8,10 @@
 //! `imported`; a call to a built-in method (`xs.push(1)`) is a method that
 //! is `defaultLibrary`, and a method the program defines is a plain one.
 //! The name a `pub(out)` declaration offers to other packages is
-//! `offered` (spec 10.1). Everything else keeps the grammar's colors.
+//! `offered` (spec 10.1). Inside a tagged literal whose tag names a
+//! `language`, the text's keywords, strings, numbers and comments are
+//! marked (`embedded.rs`, spec 10.15). Everything else keeps the
+//! grammar's colors.
 
 use crate::position::position;
 use kavach_ast::visit::{VisitMut, walk_expr, walk_file};
@@ -17,10 +20,21 @@ use kavach_checker::Ty;
 use kavach_driver::Compiled;
 use kavach_resolver::DefKind;
 use serde_json::{Value, json};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 /// The token types and modifiers, in the order the legend lists them.
-pub const TYPES: [&str; 5] = ["namespace", "function", "method", "variable", "type"];
+pub const TYPES: [&str; 10] = [
+    "namespace",
+    "function",
+    "method",
+    "variable",
+    "type",
+    "keyword",
+    "string",
+    "number",
+    "comment",
+    "property",
+];
 pub const MODIFIERS: [&str; 3] = ["imported", "defaultLibrary", "offered"];
 
 const NAMESPACE: u32 = 0;
@@ -28,6 +42,11 @@ const FUNCTION: u32 = 1;
 const METHOD: u32 = 2;
 const VARIABLE: u32 = 3;
 const TYPE: u32 = 4;
+pub(crate) const KEYWORD: u32 = 5;
+pub(crate) const STRING: u32 = 6;
+pub(crate) const NUMBER: u32 = 7;
+pub(crate) const COMMENT: u32 = 8;
+pub(crate) const PROPERTY: u32 = 9;
 const IMPORTED: u32 = 1;
 const LIBRARY: u32 = 2;
 const OFFERED: u32 = 4;
@@ -79,6 +98,7 @@ pub fn marks(c: &Compiled, path: &str, text: &str) -> Vec<Mark> {
         c,
         methods: own_methods(c),
         modules: modules(c),
+        languages: crate::embedded::languages(c),
         found: Vec::new(),
     };
     let mut ast = c.file.clone();
@@ -210,6 +230,8 @@ struct Marks<'c> {
     methods: HashSet<(String, String)>,
     /// The names of the modules brought in with `use` (`modules`).
     modules: HashSet<String>,
+    /// The `language` of each tag, by where its name is declared.
+    languages: HashMap<u32, String>,
     /// (where, length, type, modifiers), in the combined source.
     found: Vec<(u32, u32, u32, u32)>,
 }
@@ -342,6 +364,12 @@ impl VisitMut for Marks<'_> {
             // The program's own function used as a value, `[add, sub]` or
             // `xs.map(double)`: a function, not a variable.
             ExprKind::Name(id) if self.kind(id) == Some(DefKind::Fn) => self.mark(id, FUNCTION, 0),
+            ExprKind::Tagged { tag, args } => {
+                for a in args {
+                    let found = crate::embedded::marks(self.c, &self.languages, tag, &a.value);
+                    self.found.extend(found);
+                }
+            }
             _ => {}
         }
         walk_expr(self, e);

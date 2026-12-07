@@ -16,6 +16,7 @@ mod complete;
 mod decl;
 mod deprecated;
 mod diagnostics;
+mod embedded;
 mod fixes;
 mod freed;
 mod gone;
@@ -427,6 +428,8 @@ fn publish(uri: &str, diagnostics: Vec<Value>) -> Value {
 
 #[cfg(test)]
 mod editor_tests;
+#[cfg(test)]
+mod embedded_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

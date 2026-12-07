@@ -18,6 +18,7 @@ And through the language server (`kavach lsp`, `tools/lsp`), started when a `.ka
 - completion: the names in scope, and after a `.` the fields and methods of the value or a module's `pub` names; modules on a `use` line; letters in order (`tot` finds `order_total`), locals first; another module's `pub` name adds its `use` line
 - quick fixes (`Ctrl+.`), the same ones `kavach fix` applies
 - colors for names the compiler knows: imported names and standard library methods
+- colors inside a tagged literal by the `language` its tag declares (`sql`, `json`, `css`), whatever the tag is called: `script"select 1"` is colored as SQL when `script` is declared with `language "sql"` (spec 10.15)
 - the server's own messages in the **Kavach** output channel, and **Kavach: Restart language server** in the command palette; a server that stops starts again once by itself
 
 ## Requirements
@@ -163,7 +164,7 @@ With the language server running (`kavach lsp`), two more colors show what the g
 | A built-in method (`xs.push(2)`, `s.len()`) | `method` with `defaultLibrary` | gold (`#D7BA7D`, `#8A6D00`) |
 | A method the program defines (`order.total()`) | `method` | your theme's method color |
 
-So a call shows whether it is the language's or the program's. The colors are the extension's own (`editor.semanticTokenColorCustomizations`), for Kavach files only. The quick fix "Mark `helper` as a `gpu fn`" adds `gpu` to a plain `fn` that a `gpu fn` calls, when it fits the GPU's rules (spec 15.1). "Remove this arm" and "Remove this branch" take out a `match` arm that can't match and an `else if` that can't be true (spec 4.7).
+So a call shows whether it is the language's or the program's. Inside a tagged literal, the server marks the text of its tag's `language` with the standard `keyword`, `string`, `number`, `comment` and `property` tokens, so your theme's colors apply. Without the server, only the text of a tag called `sql` is colored, as SQL, by the grammar. The colors are the extension's own (`editor.semanticTokenColorCustomizations`), for Kavach files only. The quick fix "Mark `helper` as a `gpu fn`" adds `gpu` to a plain `fn` that a `gpu fn` calls, when it fits the GPU's rules (spec 15.1). "Remove this arm" and "Remove this branch" take out a `match` arm that can't match and an `else if` that can't be true (spec 4.7).
 
 ## Publishing
 
