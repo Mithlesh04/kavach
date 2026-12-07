@@ -123,7 +123,7 @@ impl Checker<'_> {
         let written = format!("{} {word} {}", self.show_in(ty), seen.join(", "));
         if kept.is_empty() {
             let message = format!("`{written}` leaves no field (spec 2.24)");
-            self.error(whole, Code::Check, message);
+            self.error(whole, Code::NoField, message);
             return Ty::Error;
         }
         let mut fs: Vec<(String, Ty)> = kept
