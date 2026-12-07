@@ -68,7 +68,7 @@ Each phase ends with a clear **exit test**. We move on only when it passes. No d
 ## Phase 4: Reach
 
 - WASM target (browser and edge)
-- `std.ui`: native UI toolkit, desktop first, then web and mobile
+- User interfaces on the web and mobile: the native parts UI frameworks need there (windows, input, drawing, fonts); the frameworks themselves are packages ([decision 0191](../decisions/0191-ui-frameworks-as-packages.md))
 - Android (NDK), iOS, RISC-V
 - Kernels and bare metal: a freestanding profile, interrupt handlers, inline assembly, drivers and kernel modules
 - Generated plans: agents emit Kavach code that is verified before it runs

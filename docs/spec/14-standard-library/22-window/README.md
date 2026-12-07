@@ -1,6 +1,6 @@
 # 14.22 std.window
 
-Windows on the screen, and the keyboard and mouse input that comes to them. Games, tools, charts and user interfaces (`std.ui`, later) start here. Windows come through the `winit` crate on Windows, Linux (X11 and Wayland) and macOS ([decision 0104](../../../decisions/0104-windows-through-winit.md)).
+Windows on the screen, and the keyboard and mouse input that comes to them. Games, tools, charts and user interfaces start here; UI frameworks are packages built on this module, `std.gpu` and `std.font` ([decision 0191](../../../decisions/0191-ui-frameworks-as-packages.md)). Windows come through the `winit` crate on Windows, Linux (X11 and Wayland) and macOS ([decision 0104](../../../decisions/0104-windows-through-winit.md)).
 
 Two capabilities (8.1) keep them apart:
 

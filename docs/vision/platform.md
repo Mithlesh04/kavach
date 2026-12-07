@@ -217,8 +217,11 @@ Companies that build operating systems, drivers, firmware and hardware tools nee
 
 ## User interfaces
 
-`std.ui` (Phase 4): a declarative toolkit where a screen is a function from state to a view, rendered on the GPU.
+There is no `std.ui`: UI frameworks are packages ([decision 0191](../decisions/0191-ui-frameworks-as-packages.md)). The standard library gives the native parts a framework can't write in plain Kavach, each in the module that owns it. Games, tools and charts use the same parts.
 
-- Desktop first (Windows, Linux, macOS), then the web through WASM, then mobile.
-- Layout, text and accessibility are built in, not optional.
-- State changes go through typed messages, so UI logic is tested like any other code (spec 11).
+- [`std.window`](../spec/14-standard-library/22-window/README.md): windows, keyboard, mouse, touch and text input, and desktop preferences; next, an accessibility tree for screen readers.
+- [`std.gpu`](../spec/14-standard-library/24-gpu.md): drawing, with clipping, blending and canvases.
+- [`std.font`](../spec/14-standard-library/31-font.md): fonts, shaping and glyph atlases.
+- [`std.app`](../spec/14-standard-library/30-app.md): the system's dialogs and crash reports.
+- Desktop first (Windows, Linux, macOS), then the web through WASM, then mobile (Phase 4).
+- UI code is tested like any other code: `Window` and `Input` are faked under `kavach test` (spec 11).

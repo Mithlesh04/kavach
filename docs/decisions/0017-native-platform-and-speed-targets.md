@@ -1,6 +1,7 @@
 # 0017. A native platform, and speed targets we can prove
 
 - **Status:** Accepted
+- **Amended by:** [0191](0191-ui-frameworks-as-packages.md), 2026-12-08 (no `std.ui`: UI frameworks are packages)
 - **Date:** 2026-10-30
 
 ## Context

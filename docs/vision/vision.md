@@ -22,7 +22,7 @@ Kavach is a general-purpose language in which **what code is allowed to do is pa
 |---|---|
 | **Primary:** teams putting AI agents into production (fintech, e-commerce, SaaS, internal ops) | They can finally prove what an agent can and cannot do |
 | **Secondary:** backend and systems developers | Native speed and memory safety in a language that is easy to learn |
-| **Later:** user interfaces, GPU and embedded developers | A native UI toolkit, GPU compute and microcontroller builds come after the core platform ([platform](platform.md), Phase 3–4) |
+| **Later:** user interfaces, GPU and embedded developers | Native parts for UI frameworks (the frameworks are packages), GPU compute and microcontroller builds come after the core platform ([platform](platform.md), Phase 3–4) |
 | **Not now:** data science notebooks | Served through Python interop |
 
 ## Goals
